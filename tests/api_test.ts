@@ -102,3 +102,10 @@ Deno.test("port fallback", async () => {
     await srv.close();
   }
 });
+
+Deno.test("demo data ends near today and carries a few MMR entries", async () => {
+  const app = await demo();
+  const newest = app.repo.listMatches({ accountId: "demo" }, { limit: 1, offset: 0 })[0];
+  assertEquals(Date.now() - Date.parse(newest.playedAt) < 2 * 86400_000, true);
+  assertEquals(app.repo.mmrPoints("demo").length >= 4, true);
+});

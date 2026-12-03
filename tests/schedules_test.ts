@@ -34,3 +34,13 @@ Deno.test("network failure keeps the cached copy", async () => {
   await broken.refresh(AT.getTime() + 3600_000);
   assertEquals(broken.current(AT).length, 4);
 });
+
+Deno.test("demo schedules parse into a current X slot", async () => {
+  const { demoSchedulesJson } = await import("../app/demo/fixtures.ts");
+  const now = new Date("2026-12-03T19:30:00Z");
+  const slots = parseSchedules(demoSchedulesJson(now), {});
+  const cur = slots.filter((s) => s.mode === "x" && s.start <= now.toISOString() && now.toISOString() < s.end);
+  assertEquals(cur.length, 1);
+  assertEquals(cur[0].stages.length, 2);
+  assertEquals(slots.some((s) => s.mode === "anarchy_series") && slots.some((s) => s.mode === "turf"), true);
+});

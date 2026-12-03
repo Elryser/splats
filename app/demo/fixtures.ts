@@ -93,7 +93,9 @@ function stamp(d: Date) {
   return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}`;
 }
 
-export function generateFixtures(seed = 42): FixtureSet {
+export const DEFAULT_START = Date.UTC(2026, 9, 19, 18, 0, 0); // 2026-10-19 18:00Z
+
+export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet {
   const rnd = mulberry32(seed);
   const pick = <T>(xs: T[]) => xs[Math.floor(rnd() * xs.length)];
   const int = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
@@ -120,7 +122,7 @@ export function generateFixtures(seed = 42): FixtureSet {
     [slots[i], slots[j]] = [slots[j], slots[i]];
   }
 
-  const start = Date.UTC(2026, 9, 19, 18, 0, 0); // 2026-10-19 18:00Z
+  const start = startAt;
   const xp: Record<string, number> = { AREA: 2010, LOFT: 1960, GOAL: 1935, CLAM: 2040 };
   let anarchyPts = 120;
   const battles = new Map<string, VsInfo>();
@@ -278,4 +280,39 @@ export function generateFixtures(seed = 42): FixtureSet {
     { code: "RN8T2KQ4WV7C5H2B", battleId: xIds[3] },
   ];
   return { battles, lists, profile: { name: "Demo", nameId: "0000", byname: "Fresh Squid", level: 600 }, replays };
+}
+
+/** splatoon3.ink-shaped schedules around `now` (2-hour slots), using the fixture stages, for --demo. */
+export function demoSchedulesJson(now = new Date()): unknown {
+  const ruleList: [string, string][] = [["AREA", "Splat Zones"], ["CLAM", "Clam Blitz"], ["GOAL", "Rainmaker"], ["LOFT", "Tower Control"]];
+  const start = new Date(now);
+  start.setUTCMinutes(0, 0, 0);
+  if (start.getUTCHours() % 2 === 0) start.setUTCHours(start.getUTCHours() - 1); // SplatNet slots start on odd UTC hours
+  const slot = (i: number, k: number) => {
+    const s = new Date(start.getTime() + i * 2 * 3600_000);
+    const e = new Date(s.getTime() + 2 * 3600_000);
+    const st = (n: number) => {
+      const [id, name] = STAGES[(i * 2 + n + k) % 12];
+      return { vsStageId: id, name, image: { url: "" }, id: btoa(`VsStage-${id}`) };
+    };
+    const [rule, name] = ruleList[(i + k) % 4];
+    return { startTime: s.toISOString(), endTime: e.toISOString(), setting: { vsStages: [st(0), st(1)], vsRule: { rule, name, id: btoa(`VsRule-${rule}`) } } };
+  };
+  const nodes = (k: number, key: string) =>
+    Array.from({ length: 6 }, (_, i) => {
+      const s = slot(i, k);
+      return { startTime: s.startTime, endTime: s.endTime, [key]: s.setting };
+    });
+  return {
+    data: {
+      xSchedules: { nodes: nodes(0, "xMatchSetting") },
+      regularSchedules: { nodes: nodes(5, "regularMatchSetting").map((n) => ({ ...n, regularMatchSetting: { ...n.regularMatchSetting as object, vsRule: { rule: "TURF_WAR", name: "Turf War", id: "" } } })) },
+      bankaraSchedules: {
+        nodes: Array.from({ length: 6 }, (_, i) => {
+          const a = slot(i, 1), b = slot(i, 2);
+          return { startTime: a.startTime, endTime: a.endTime, bankaraMatchSettings: [{ ...a.setting, bankaraMode: "CHALLENGE" }, { ...b.setting, bankaraMode: "OPEN" }] };
+        }),
+      },
+    },
+  };
 }
