@@ -102,12 +102,14 @@ jobs:
         shell: pwsh
         run: |
           $v = (Select-String -Path app\config.ts -Pattern 'APP_VERSION = "(.+)"').Matches[0].Groups[1].Value
+          "SPLATS_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Compress-Archive -Path dist\SPLATS -DestinationPath "dist\SPLATS-$v-win64.zip"
 
+      # The artifact is the app folder itself: downloading it from the Actions page gives one zip to extract.
       - uses: actions/upload-artifact@v4
         with:
-          name: SPLATS-win64
-          path: dist/SPLATS-*-win64.zip
+          name: SPLATS-${{ env.SPLATS_VERSION }}-win64
+          path: dist/SPLATS
           retention-days: 30
 
       - name: Release
