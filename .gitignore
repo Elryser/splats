@@ -1,0 +1,6 @@
+.superpowers/
+dist/
+.demo-data/
+node_modules/
+*.exe
+!launcher/*.ico
