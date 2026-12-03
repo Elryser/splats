@@ -1,0 +1,112 @@
+import { assertEquals } from "./_assert.ts";
+import { generateFixtures } from "./fixtures/gen.ts";
+import { FakeSource } from "../app/collect/fake_source.ts";
+import { SyncService } from "../app/collect/sync.ts";
+import { openDb } from "../app/db/db.ts";
+import { Repo } from "../app/db/repo.ts";
+import { Archive } from "../app/collect/archive.ts";
+import { memoryLogger } from "../app/log.ts";
+import { matchKey } from "../app/collect/match_key.ts";
+
+const MIN = 60_000;
+
+async function setup(mutate?: (fx: ReturnType<typeof generateFixtures>) => void) {
+  const fx = generateFixtures(42);
+  mutate?.(fx);
+  const repo = new Repo(openDb(":memory:"));
+  const archive = new Archive(await Deno.makeTempDir());
+  const source = new FakeSource(fx);
+  let clock = Date.UTC(2026, 11, 3, 18, 0, 0);
+  const sync = new SyncService({
+    repo, archive, source, accountId: "acc", log: memoryLogger(), intervalMin: 5, now: () => clock,
+  });
+  return { fx, repo, archive, source, sync, advance: (ms: number) => (clock += ms), now: () => clock };
+}
+
+async function archivedCount(a: Archive) {
+  let n = 0;
+  for await (const _ of a.keys("acc")) n++;
+  return n;
+}
+
+Deno.test("first sync stores every unique match once", async () => {
+  const { repo, archive, sync } = await setup();
+  const r = await sync.runOnce();
+  assertEquals(r.fetched, 260);
+  assertEquals(repo.countMatches({ accountId: "acc" }), 260);
+  assertEquals(await archivedCount(archive), 260);
+  assertEquals(sync.status().state, "ok");
+  assertEquals(sync.status().matchesStored, 260);
+  assertEquals(repo.getAccount("acc")?.name, "Demo");
+});
+
+Deno.test("second sync fetches nothing", async () => {
+  const { sync, source } = await setup();
+  await sync.runOnce();
+  const before = source.fetchCount;
+  const r = await sync.runOnce();
+  assertEquals([r.fetched, r.skipped], [0, 260]);
+  assertEquals(source.fetchCount, before);
+});
+
+Deno.test("auth failure sets auth_broken and keeps data", async () => {
+  const { sync, source, repo, now } = await setup();
+  await sync.runOnce();
+  source.failNext("auth", 1);
+  await sync.runOnce();
+  const s = sync.status();
+  assertEquals(s.state, "auth_broken");
+  assertEquals(repo.countMatches({ accountId: "acc" }), 260);
+  assertEquals(Date.parse(s.nextRunAt!) - now(), 5 * MIN);
+  assertEquals(typeof s.lastError, "string");
+});
+
+Deno.test("backoff doubles and caps at 60 min", async () => {
+  const { sync, source, advance, now } = await setup();
+  source.failNext("network", 6);
+  const gaps: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    await sync.runOnce();
+    const next = Date.parse(sync.status().nextRunAt!);
+    gaps.push((next - now()) / MIN);
+    advance(next - now());
+  }
+  assertEquals(gaps, [5, 10, 20, 40, 60, 60]);
+  assertEquals(sync.status().state, "network_error");
+  await sync.runOnce();
+  assertEquals(sync.status().state, "ok");
+  assertEquals((Date.parse(sync.status().nextRunAt!) - now()) / MIN, 5);
+});
+
+Deno.test("one bad match does not stop the run", async () => {
+  const { sync, repo } = await setup((fx) => {
+    const v = fx.battles.get(fx.lists.x[2])!;
+    // deno-lint-ignore no-explicit-any
+    (v.detail as any).myTeam = undefined;
+  });
+  const r = await sync.runOnce();
+  assertEquals([r.fetched, r.failed], [259, 1]);
+  assertEquals(repo.countMatches({ accountId: "acc" }), 259);
+});
+
+Deno.test("replay codes are attached", async () => {
+  const { sync, repo, fx } = await setup();
+  await sync.runOnce();
+  const m = repo.getMatch("acc", matchKey(fx.replays[0].battleId))!;
+  assertEquals(m.replayCode, fx.replays[0].code);
+});
+
+Deno.test("replay failures do not change the state", async () => {
+  const { sync, source } = await setup();
+  source.failReplays = true;
+  await sync.runOnce();
+  assertEquals(sync.status().state, "ok");
+});
+
+Deno.test("paused service does not sync", async () => {
+  const { sync, repo } = await setup();
+  sync.setPaused(true);
+  await sync.runOnce();
+  assertEquals(sync.status().state, "paused");
+  assertEquals(repo.countMatches({ accountId: "acc" }), 0);
+});

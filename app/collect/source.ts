@@ -121,3 +121,22 @@ export type VsInfo = {
 
 export type RawProfile = { name: string; nameId: string; byname?: string; level: number | null; nameplateUrl?: string };
 export type RawReplay = { code: string; battleId: string };
+
+export type SourceErrorKind = "auth" | "network" | "upstream" | "unknown";
+
+export class SourceError extends Error {
+  constructor(readonly kind: SourceErrorKind, message: string) {
+    super(message);
+    this.name = "SourceError";
+  }
+}
+
+/** Everything SPLATS needs from SplatNet 3. The real implementation lives in s3si_source.ts. */
+export interface SplatnetSource {
+  getProfile(): Promise<RawProfile>;
+  /** All battle lists, newest first. The same match may appear under several ids. */
+  listBattleIds(): Promise<string[]>;
+  fetchBattle(id: string): Promise<VsInfo>;
+  /** Replays the player published from the in-game Terminal. */
+  listReplays(): Promise<RawReplay[]>;
+}
