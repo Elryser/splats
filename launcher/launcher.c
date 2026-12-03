@@ -1,0 +1,323 @@
+// SPLATS.exe — tray launcher for the SPLATS engine (Deno).
+// Starts the engine hidden, keeps it alive, shows a tray icon, manages "start with Windows".
+// Build: see build.sh (zig cc, x86_64-windows-gnu, -municode -mwindows).
+#define WIN32_LEAN_AND_MEAN
+#ifndef UNICODE
+#define UNICODE
+#endif
+#ifndef _UNICODE
+#define _UNICODE
+#endif
+#include <windows.h>
+#include <shellapi.h>
+#include <stdio.h>
+#include <wchar.h>
+
+#define WM_TRAY (WM_APP + 1)
+#define WM_ENGINE_EXIT (WM_APP + 2)
+#define ID_OPEN 1001
+#define ID_AUTOSTART 1002
+#define ID_QUIT 1003
+#define TIMER_RESTART 1
+#define TIMER_AUTOSTART_SYNC 2
+#define MAX_CRASHES 5
+#define CRASH_WINDOW_MS (10 * 60 * 1000)
+
+static const wchar_t *RUN_KEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+static wchar_t g_exe[MAX_PATH], g_dir[MAX_PATH], g_data[MAX_PATH], g_runDir[MAX_PATH];
+static HWND g_hwnd;
+static HANDLE g_job, g_proc;
+static NOTIFYICONDATAW g_nid;
+static UINT g_taskbarCreated;
+static BOOL g_quitting = FALSE, g_firstStart = TRUE, g_fr = TRUE;
+static DWORD g_crashTimes[MAX_CRASHES];
+static int g_crashCount = 0, g_restartIndex = 0;
+static DWORD g_startTick = 0;
+static const UINT RESTART_DELAYS_S[] = {2, 5, 15, 30, 60};
+
+static const wchar_t *T(const wchar_t *fr, const wchar_t *en) { return g_fr ? fr : en; }
+
+static void joinPath(wchar_t *out, size_t n, const wchar_t *a, const wchar_t *b) {
+  swprintf(out, n, L"%ls\\%ls", a, b);
+}
+
+static BOOL fileExists(const wchar_t *p) {
+  DWORD a = GetFileAttributesW(p);
+  return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+static int readSmallFile(const wchar_t *path, char *buf, int size) {
+  HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+  if (f == INVALID_HANDLE_VALUE) return -1;
+  DWORD got = 0;
+  BOOL ok = ReadFile(f, buf, size - 1, &got, NULL);
+  CloseHandle(f);
+  if (!ok) return -1;
+  buf[got] = 0;
+  return (int)got;
+}
+
+static void writeSmallFile(const wchar_t *path, const char *text) {
+  HANDLE f = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+  if (f == INVALID_HANDLE_VALUE) return;
+  DWORD put;
+  WriteFile(f, text, (DWORD)strlen(text), &put, NULL);
+  CloseHandle(f);
+}
+
+static int enginePort(void) {
+  wchar_t p[MAX_PATH];
+  char buf[32];
+  joinPath(p, MAX_PATH, g_runDir, L"port");
+  if (readSmallFile(p, buf, sizeof buf) <= 0) return 0;
+  int port = atoi(buf);
+  return (port > 0 && port < 65536) ? port : 0;
+}
+
+static void openUi(void) {
+  int port = enginePort();
+  if (!port) port = 47321;
+  wchar_t url[64];
+  swprintf(url, 64, L"http://127.0.0.1:%d/", port);
+  ShellExecuteW(NULL, L"open", url, NULL, NULL, SW_SHOWNORMAL);
+}
+
+static void balloon(const wchar_t *title, const wchar_t *text) {
+  g_nid.uFlags = NIF_INFO;
+  wcsncpy(g_nid.szInfoTitle, title, 63);
+  wcsncpy(g_nid.szInfo, text, 255);
+  g_nid.dwInfoFlags = NIIF_WARNING;
+  Shell_NotifyIconW(NIM_MODIFY, &g_nid);
+}
+
+/* ---------- start with Windows ---------- */
+
+static BOOL autostartEnabled(void) {
+  HKEY k;
+  if (RegOpenKeyExW(HKEY_CURRENT_USER, RUN_KEY, 0, KEY_QUERY_VALUE, &k) != ERROR_SUCCESS) return FALSE;
+  LONG r = RegQueryValueExW(k, L"SPLATS", NULL, NULL, NULL, NULL);
+  RegCloseKey(k);
+  return r == ERROR_SUCCESS;
+}
+
+static void setAutostart(BOOL on) {
+  HKEY k;
+  if (RegCreateKeyExW(HKEY_CURRENT_USER, RUN_KEY, 0, NULL, 0, KEY_SET_VALUE, NULL, &k, NULL) != ERROR_SUCCESS) return;
+  if (on) {
+    wchar_t cmd[MAX_PATH + 4];
+    swprintf(cmd, MAX_PATH + 4, L"\"%ls\"", g_exe);
+    RegSetValueExW(k, L"SPLATS", 0, REG_SZ, (const BYTE *)cmd, (DWORD)((wcslen(cmd) + 1) * sizeof(wchar_t)));
+  } else {
+    RegDeleteValueW(k, L"SPLATS");
+  }
+  RegCloseKey(k);
+}
+
+/* The wizard and the settings page write <data>\run\autostart ("1" or "0"); apply it to the registry. */
+static void syncAutostartFromFile(void) {
+  wchar_t p[MAX_PATH];
+  char buf[8];
+  joinPath(p, MAX_PATH, g_runDir, L"autostart");
+  if (readSmallFile(p, buf, sizeof buf) <= 0) return;
+  BOOL want = buf[0] == '1';
+  if (want != autostartEnabled()) setAutostart(want);
+}
+
+/* ---------- engine process ---------- */
+
+static DWORD WINAPI waitEngine(LPVOID proc) {
+  WaitForSingleObject((HANDLE)proc, INFINITE);
+  PostMessageW(g_hwnd, WM_ENGINE_EXIT, 0, 0);
+  return 0;
+}
+
+static BOOL startEngine(void) {
+  wchar_t deno[MAX_PATH], mainTs[MAX_PATH], denoDir[MAX_PATH];
+  joinPath(deno, MAX_PATH, g_dir, L"runtime\\deno.exe");
+  joinPath(mainTs, MAX_PATH, g_dir, L"app\\main.ts");
+  joinPath(denoDir, MAX_PATH, g_dir, L"deno_dir");
+  if (!fileExists(deno) || !fileExists(mainTs)) {
+    MessageBoxW(NULL, T(L"Fichiers de SPLATS introuvables (runtime\\deno.exe, app\\main.ts). Décompresse tout le dossier SPLATS avant de lancer SPLATS.exe.",
+                        L"SPLATS files not found (runtime\\deno.exe, app\\main.ts). Extract the whole SPLATS folder before starting SPLATS.exe."),
+                L"SPLATS", MB_ICONERROR);
+    return FALSE;
+  }
+  SetEnvironmentVariableW(L"DENO_DIR", denoDir);
+  SetEnvironmentVariableW(L"DENO_NO_UPDATE_CHECK", L"1");
+  SetEnvironmentVariableW(L"NO_COLOR", L"1");
+
+  static wchar_t cmd[4 * MAX_PATH + 512];
+  swprintf(cmd, sizeof cmd / sizeof cmd[0],
+           L"\"%ls\" run --cached-only --no-prompt --allow-net --allow-read --allow-write --allow-env --allow-sys "
+           L"--allow-run=explorer.exe \"%ls\" --data \"%ls\"%ls",
+           deno, mainTs, g_data, g_firstStart ? L" --open" : L"");
+
+  STARTUPINFOW si;
+  ZeroMemory(&si, sizeof si);
+  si.cb = sizeof si;
+  PROCESS_INFORMATION pi;
+  if (!CreateProcessW(NULL, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW | CREATE_SUSPENDED, NULL, g_dir, &si, &pi)) {
+    return FALSE;
+  }
+  AssignProcessToJobObject(g_job, pi.hProcess);
+  ResumeThread(pi.hThread);
+  CloseHandle(pi.hThread);
+  if (g_proc) CloseHandle(g_proc);
+  g_proc = pi.hProcess;
+  g_firstStart = FALSE;
+  g_startTick = GetTickCount();
+  CloseHandle(CreateThread(NULL, 0, waitEngine, g_proc, 0, NULL));
+  return TRUE;
+}
+
+static void onEngineExit(void) {
+  if (g_quitting) return;
+  DWORD now = GetTickCount();
+  if (now - g_startTick > CRASH_WINDOW_MS) g_restartIndex = 0; /* it ran fine for a while: restart fast again */
+  int recent = 0;
+  for (int i = 0; i < g_crashCount; i++)
+    if (now - g_crashTimes[i] < CRASH_WINDOW_MS) g_crashTimes[recent++] = g_crashTimes[i];
+  g_crashCount = recent;
+  if (g_crashCount < MAX_CRASHES) g_crashTimes[g_crashCount++] = now;
+  if (g_crashCount >= MAX_CRASHES) {
+    balloon(L"SPLATS", T(L"SPLATS s'est arrêté plusieurs fois. Ouvre le fichier de diagnostic depuis l'appli, ou relance SPLATS.exe.",
+                          L"SPLATS stopped several times. Get the diagnostic file from the app, or restart SPLATS.exe."));
+    return;
+  }
+  UINT delay = RESTART_DELAYS_S[g_restartIndex < 4 ? g_restartIndex : 4];
+  if (g_restartIndex < 4) g_restartIndex++;
+  SetTimer(g_hwnd, TIMER_RESTART, delay * 1000, NULL);
+}
+
+/* ---------- tray ---------- */
+
+static void addTrayIcon(void) {
+  ZeroMemory(&g_nid, sizeof g_nid);
+  g_nid.cbSize = sizeof g_nid;
+  g_nid.hWnd = g_hwnd;
+  g_nid.uID = 1;
+  g_nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
+  g_nid.uCallbackMessage = WM_TRAY;
+  g_nid.hIcon = (HICON)LoadImageW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON),
+                                  GetSystemMetrics(SM_CYSMICON), 0);
+  wcsncpy(g_nid.szTip, L"SPLATS", 127);
+  Shell_NotifyIconW(NIM_ADD, &g_nid);
+}
+
+static void showMenu(void) {
+  HMENU m = CreatePopupMenu();
+  AppendMenuW(m, MF_STRING, ID_OPEN, T(L"Ouvrir SPLATS", L"Open SPLATS"));
+  AppendMenuW(m, MF_STRING | (autostartEnabled() ? MF_CHECKED : 0), ID_AUTOSTART, T(L"Lancer avec Windows", L"Start with Windows"));
+  AppendMenuW(m, MF_SEPARATOR, 0, NULL);
+  AppendMenuW(m, MF_STRING, ID_QUIT, T(L"Quitter", L"Quit"));
+  SetMenuDefaultItem(m, ID_OPEN, FALSE);
+  POINT pt;
+  GetCursorPos(&pt);
+  SetForegroundWindow(g_hwnd);
+  TrackPopupMenu(m, TPM_RIGHTBUTTON, pt.x, pt.y, 0, g_hwnd, NULL);
+  PostMessageW(g_hwnd, WM_NULL, 0, 0);
+  DestroyMenu(m);
+}
+
+static void quit(void) {
+  g_quitting = TRUE;
+  Shell_NotifyIconW(NIM_DELETE, &g_nid);
+  if (g_job) CloseHandle(g_job); /* JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE stops the engine */
+  PostQuitMessage(0);
+}
+
+static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
+  if (msg == g_taskbarCreated && g_taskbarCreated) {
+    addTrayIcon();
+    return 0;
+  }
+  switch (msg) {
+  case WM_TRAY:
+    if (LOWORD(lp) == WM_LBUTTONUP) openUi();
+    else if (LOWORD(lp) == WM_RBUTTONUP || LOWORD(lp) == WM_CONTEXTMENU) showMenu();
+    return 0;
+  case WM_COMMAND:
+    switch (LOWORD(wp)) {
+    case ID_OPEN: openUi(); break;
+    case ID_AUTOSTART: {
+      BOOL on = !autostartEnabled();
+      setAutostart(on);
+      wchar_t p[MAX_PATH];
+      joinPath(p, MAX_PATH, g_runDir, L"autostart");
+      writeSmallFile(p, on ? "1\n" : "0\n");
+      break;
+    }
+    case ID_QUIT: quit(); break;
+    }
+    return 0;
+  case WM_ENGINE_EXIT:
+    onEngineExit();
+    return 0;
+  case WM_TIMER:
+    if (wp == TIMER_RESTART) {
+      KillTimer(h, TIMER_RESTART);
+      if (!g_quitting) startEngine();
+    } else if (wp == TIMER_AUTOSTART_SYNC) {
+      syncAutostartFromFile();
+    }
+    return 0;
+  case WM_ENDSESSION:
+    if (wp) quit();
+    return 0;
+  }
+  return DefWindowProcW(h, msg, wp, lp);
+}
+
+int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show) {
+  (void)prev; (void)cmdLine; (void)show;
+  g_fr = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_FRENCH;
+
+  GetModuleFileNameW(NULL, g_exe, MAX_PATH);
+  wcscpy(g_dir, g_exe);
+  wchar_t *slash = wcsrchr(g_dir, L'\\');
+  if (slash) *slash = 0;
+
+  wchar_t local[MAX_PATH];
+  if (!GetEnvironmentVariableW(L"LOCALAPPDATA", local, MAX_PATH)) wcscpy(local, g_dir);
+  joinPath(g_data, MAX_PATH, local, L"SPLATS");
+  joinPath(g_runDir, MAX_PATH, g_data, L"run");
+  CreateDirectoryW(g_data, NULL);
+  CreateDirectoryW(g_runDir, NULL);
+
+  HANDLE mutex = CreateMutexW(NULL, TRUE, L"Local\\SPLATS");
+  if (GetLastError() == ERROR_ALREADY_EXISTS) {
+    openUi(); /* already running: just bring the interface up */
+    return 0;
+  }
+
+  g_job = CreateJobObjectW(NULL, NULL);
+  JOBOBJECT_EXTENDED_LIMIT_INFORMATION lim;
+  ZeroMemory(&lim, sizeof lim);
+  lim.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+  SetInformationJobObject(g_job, JobObjectExtendedLimitInformation, &lim, sizeof lim);
+
+  WNDCLASSW wc = {0};
+  wc.lpfnWndProc = wndProc;
+  wc.hInstance = inst;
+  wc.lpszClassName = L"SPLATSTray";
+  RegisterClassW(&wc);
+  g_hwnd = CreateWindowW(L"SPLATSTray", L"SPLATS", 0, 0, 0, 0, 0, NULL, NULL, inst, NULL);
+  g_taskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
+  addTrayIcon();
+
+  if (!startEngine()) {
+    quit();
+  }
+  SetTimer(g_hwnd, TIMER_AUTOSTART_SYNC, 5000, NULL);
+
+  MSG msg;
+  while (GetMessageW(&msg, NULL, 0, 0) > 0) {
+    TranslateMessage(&msg);
+    DispatchMessageW(&msg);
+  }
+  if (mutex) {
+    ReleaseMutex(mutex);
+    CloseHandle(mutex);
+  }
+  return 0;
+}
