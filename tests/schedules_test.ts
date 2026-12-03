@@ -44,3 +44,17 @@ Deno.test("demo schedules parse into a current X slot", async () => {
   assertEquals(cur[0].stages.length, 2);
   assertEquals(slots.some((s) => s.mode === "anarchy_series") && slots.some((s) => s.mode === "turf"), true);
 });
+
+Deno.test("a failed refresh is not retried for 5 minutes", async () => {
+  let calls = 0;
+  const s = new Schedules(await Deno.makeTempDir(), () => {
+    calls++;
+    return Promise.reject(new TypeError("offline"));
+  }, "fr");
+  const t0 = Date.UTC(2026, 11, 3, 18);
+  await s.refresh(t0);
+  await s.refresh(t0 + 60_000);
+  assertEquals(calls, 2); // schedules + locale fetched in parallel on the first attempt only
+  await s.refresh(t0 + 6 * 60_000);
+  assertEquals(calls, 4);
+});
