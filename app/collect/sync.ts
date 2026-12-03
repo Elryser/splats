@@ -1,0 +1,184 @@
+import type { Repo } from "../db/repo.ts";
+import type { Archive } from "./archive.ts";
+import type { Logger } from "../log.ts";
+import { SourceError, type SplatnetSource } from "./source.ts";
+import { matchKey } from "./match_key.ts";
+import { normalizeVs } from "./normalize.ts";
+import { recomputeXp } from "./xp.ts";
+
+export type SyncState = "idle" | "syncing" | "ok" | "auth_broken" | "network_error" | "paused";
+export type SyncStatus = {
+  state: SyncState;
+  lastSyncAt: string | null;
+  lastError: string | null;
+  nextRunAt: string | null;
+  matchesStored: number;
+  progress: { done: number; total: number } | null;
+};
+export type SyncResult = { fetched: number; skipped: number; failed: number; newKeys: string[] };
+
+const BACKOFF_MIN = [5, 10, 20, 40, 60];
+const MINUTE = 60_000;
+
+export type SyncDeps = {
+  repo: Repo;
+  archive: Archive;
+  source: SplatnetSource;
+  accountId: string;
+  log: Logger;
+  intervalMin: number;
+  now?: () => number;
+  onNewMatches?: (keys: string[]) => void;
+};
+
+export class SyncService {
+  private state: SyncState = "idle";
+  private lastSyncAt: string | null = null;
+  private lastError: string | null = null;
+  private nextRunAt: number | null = null;
+  private failures = 0;
+  private paused = false;
+  private running: Promise<SyncResult> | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private progress: SyncStatus["progress"] = null;
+  private now: () => number;
+
+  constructor(private d: SyncDeps) {
+    this.now = d.now ?? Date.now;
+  }
+
+  status(): SyncStatus {
+    return {
+      state: this.paused ? "paused" : this.state,
+      lastSyncAt: this.lastSyncAt,
+      lastError: this.lastError,
+      nextRunAt: this.nextRunAt === null ? null : new Date(this.nextRunAt).toISOString(),
+      matchesStored: this.d.repo.countMatches({ accountId: this.d.accountId }),
+      progress: this.progress,
+    };
+  }
+
+  setInterval(min: number) {
+    this.d.intervalMin = min;
+  }
+
+  setPaused(p: boolean) {
+    this.paused = p;
+    if (!p) this.schedule(0);
+  }
+
+  runOnce(): Promise<SyncResult> {
+    if (this.running) return this.running;
+    this.running = this.doRun().finally(() => (this.running = null));
+    return this.running;
+  }
+
+  private async doRun(): Promise<SyncResult> {
+    const result: SyncResult = { fetched: 0, skipped: 0, failed: 0, newKeys: [] };
+    if (this.paused) return result;
+    const { repo, archive, source, accountId, log } = this.d;
+    this.state = "syncing";
+    try {
+      try {
+        const p = await source.getProfile();
+        repo.upsertAccount({ id: accountId, name: p.name, nameId: p.nameId, byname: p.byname ?? null, level: p.level });
+      } catch (e) {
+        if (e instanceof SourceError && (e.kind === "auth" || e.kind === "network")) throw e;
+        log.warn("profile unavailable", e);
+      }
+
+      const ids = await source.listBattleIds();
+      const unique = new Map<string, string>();
+      for (const id of ids) {
+        let key: string;
+        try {
+          key = matchKey(id);
+        } catch {
+          continue;
+        }
+        if (!unique.has(key)) unique.set(key, id);
+      }
+      const todo = [...unique].filter(([key]) => {
+        if (repo.hasMatch(accountId, key)) {
+          result.skipped++;
+          return false;
+        }
+        return true;
+      });
+      this.progress = { done: 0, total: todo.length };
+      for (const [key, id] of todo) {
+        try {
+          const info = await source.fetchBattle(id);
+          await archive.write(accountId, key, info);
+          const m = normalizeVs(info, accountId, (w) => log.warn(w));
+          if (repo.insertMatch(m)) {
+            result.fetched++;
+            result.newKeys.push(key);
+          }
+        } catch (e) {
+          if (e instanceof SourceError && (e.kind === "auth" || e.kind === "network")) throw e;
+          result.failed++;
+          log.error(`match ${key} skipped`, e);
+        }
+        this.progress = { done: this.progress.done + 1, total: todo.length };
+      }
+      if (result.fetched > 0) await recomputeXp(repo, archive, accountId);
+
+      try {
+        for (const r of await source.listReplays()) {
+          let key: string;
+          try {
+            key = matchKey(r.battleId);
+          } catch {
+            continue;
+          }
+          if (repo.hasMatch(accountId, key)) repo.setReplay(accountId, key, r.code);
+        }
+      } catch (e) {
+        log.warn("replays unavailable", e);
+      }
+
+      this.state = "ok";
+      this.failures = 0;
+      this.lastError = null;
+      this.lastSyncAt = new Date(this.now()).toISOString();
+      this.nextRunAt = this.now() + this.d.intervalMin * MINUTE;
+      repo.logSync({ accountId, kind: "sync", fetched: result.fetched, skipped: result.skipped, failed: result.failed });
+      if (result.newKeys.length) this.d.onNewMatches?.(result.newKeys);
+    } catch (e) {
+      const kind = e instanceof SourceError ? e.kind : "unknown";
+      this.state = kind === "auth" ? "auth_broken" : "network_error";
+      this.lastError = e instanceof Error ? e.message : String(e);
+      const wait = BACKOFF_MIN[Math.min(this.failures, BACKOFF_MIN.length - 1)];
+      this.failures++;
+      this.nextRunAt = this.now() + wait * MINUTE;
+      log.error(`sync failed (${kind}), retry in ${wait} min`, e);
+      repo.logSync({ accountId, kind: `error:${kind}`, fetched: result.fetched, failed: result.failed, error: this.lastError });
+    } finally {
+      this.progress = null;
+    }
+    return result;
+  }
+
+  private schedule(delayMs: number) {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = setTimeout(async () => {
+      this.timer = null;
+      await this.runOnce();
+      if (this.nextRunAt !== null && !this.paused) this.schedule(Math.max(0, this.nextRunAt - this.now()));
+    }, delayMs);
+  }
+
+  start() {
+    this.schedule(0);
+  }
+
+  triggerNow() {
+    if (!this.paused) this.schedule(0);
+  }
+
+  stop() {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
+  }
+}

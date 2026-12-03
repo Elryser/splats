@@ -1,0 +1,49 @@
+import type { FixtureSet } from "../demo/fixtures.ts";
+import { type RawProfile, type RawReplay, SourceError, type SourceErrorKind, type SplatnetSource, type VsInfo } from "./source.ts";
+import { matchKey } from "./match_key.ts";
+
+/** SplatnetSource backed by generated fixtures: used by tests and by --demo. */
+export class FakeSource implements SplatnetSource {
+  fetchCount = 0;
+  failReplays = false;
+  private failures: { kind: SourceErrorKind; left: number } | null = null;
+  private byKey = new Map<string, VsInfo>();
+
+  constructor(private fx: FixtureSet) {
+    for (const [id, v] of fx.battles) this.byKey.set(matchKey(id), v);
+  }
+
+  failNext(kind: SourceErrorKind, times: number) {
+    this.failures = { kind, left: times };
+  }
+
+  private maybeFail() {
+    if (this.failures && this.failures.left > 0) {
+      this.failures.left--;
+      throw new SourceError(this.failures.kind, `simulated ${this.failures.kind} failure`);
+    }
+  }
+
+  getProfile(): Promise<RawProfile> {
+    this.maybeFail();
+    return Promise.resolve(structuredClone(this.fx.profile));
+  }
+
+  listBattleIds(): Promise<string[]> {
+    this.maybeFail();
+    const l = this.fx.lists;
+    return Promise.resolve([...l.latest, ...l.regular, ...l.bankara, ...l.x, ...l.event, ...l.private]);
+  }
+
+  fetchBattle(id: string): Promise<VsInfo> {
+    this.fetchCount++;
+    const v = this.byKey.get(matchKey(id));
+    if (!v) return Promise.reject(new SourceError("upstream", "unknown battle"));
+    return Promise.resolve(structuredClone(v));
+  }
+
+  listReplays(): Promise<RawReplay[]> {
+    if (this.failReplays) return Promise.reject(new SourceError("upstream", "replay query hash unknown"));
+    return Promise.resolve(structuredClone(this.fx.replays));
+  }
+}
