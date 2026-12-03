@@ -1,0 +1,281 @@
+// Deterministic, realistic SplatNet 3 data for tests and --demo mode.
+// Shapes follow app/collect/source.ts (copied from s3si.ts types).
+import type {
+  JudgementRaw,
+  PlayerGear,
+  RawProfile,
+  RawReplay,
+  VsHistoryDetail,
+  VsInfo,
+  VsModeRaw,
+  VsPlayer,
+  VsRuleRaw,
+  VsTeam,
+  XMatchMeasurement,
+} from "../../app/collect/source.ts";
+
+export type ListName = "latest" | "regular" | "bankara" | "x" | "event" | "private";
+export type FixtureSet = {
+  battles: Map<string, VsInfo>;
+  lists: Record<ListName, string[]>;
+  profile: RawProfile;
+  replays: RawReplay[];
+};
+
+function mulberry32(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export const SELF_UID = "a5ga4fxbbp4e7nqk3f3n";
+
+export const STAGES: [number, string][] = [
+  [1, "Scorch Gorge"], [2, "Eeltail Alley"], [3, "Hagglefish Market"], [4, "Undertow Spillway"],
+  [5, "Mincemeat Metalworks"], [6, "Hammerhead Bridge"], [7, "Museum d'Alfonsino"], [8, "Mahi-Mahi Resort"],
+  [9, "Inkblot Art Academy"], [10, "Sturgeon Shipyard"], [11, "MakoMart"], [12, "Wahoo World"],
+  [13, "Flounder Heights"], [14, "Brinewater Springs"], [15, "Manta Maria"], [16, "Um'ami Ruins"],
+  [17, "Humpback Pump Track"], [18, "Crableg Capital"], [19, "Shipshape Cargo Co."], [20, "Robo ROM-en"],
+  [21, "Bluefin Depot"], [22, "Marlin Airport"], [23, "Lemuria Hub"], [24, "Barnacle & Dime"],
+];
+
+// [id, name, sub, special]
+export const WEAPONS: [number, string, string, string][] = [
+  [50, ".52 Gal", "Splash Wall", "Killer Wail 5.1"],
+  [40, "Splattershot", "Suction Bomb", "Trizooka"],
+  [10, "Splattershot Jr.", "Splat Bomb", "Big Bubbler"],
+  [70, "Splattershot Pro", "Angle Shooter", "Crab Tank"],
+  [80, ".96 Gal", "Sprinkler", "Ink Vac"],
+  [90, "Jet Squelcher", "Toxic Mist", "Ink Storm"],
+  [210, "Range Blaster", "Suction Bomb", "Wave Breaker"],
+  [250, "Rapid Blaster Pro", "Toxic Mist", "Ink Vac"],
+  [1010, "Splat Roller", "Curling Bomb", "Big Bubbler"],
+  [1020, "Dynamo Roller", "Sprinkler", "Tacticooler"],
+  [1110, "Inkbrush", "Splat Bomb", "Killer Wail 5.1"],
+  [2010, "Splat Charger", "Splat Bomb", "Ink Vac"],
+  [2030, "E-liter 4K", "Ink Mine", "Wave Breaker"],
+  [3010, "Tri-Slosher", "Toxic Mist", "Inkjet"],
+  [3040, "Bloblobber", "Sprinkler", "Ink Storm"],
+  [4020, "Heavy Splatling", "Sprinkler", "Wave Breaker"],
+  [4030, "Hydra Splatling", "Autobomb", "Booyah Bomb"],
+  [5010, "Splat Dualies", "Suction Bomb", "Crab Tank"],
+  [5030, "Dark Tetra Dualies", "Autobomb", "Reefslider"],
+  [6000, "Splat Brella", "Sprinkler", "Triple Inkstrike"],
+  [7010, "Tri-Stringer", "Toxic Mist", "Killer Wail 5.1"],
+  [8000, "Splatana Stamper", "Burst Bomb", "Zipcaster"],
+  [100, "Splattershot Nova", "Point Sensor", "Killer Wail 5.1"],
+];
+
+const ABILITIES = [
+  "Ink Saver (Main)", "Ink Saver (Sub)", "Ink Recovery Up", "Run Speed Up", "Swim Speed Up",
+  "Special Charge Up", "Special Saver", "Special Power Up", "Quick Respawn", "Quick Super Jump",
+  "Sub Power Up", "Ink Resistance Up", "Sub Resistance Up", "Intensify Action",
+];
+const MAINS_HEAD = ["Opening Gambit", "Last-Ditch Effort", "Tenacity", "Comeback"];
+const MAINS_SHOES = ["Stealth Jump", "Object Shredder", "Drop Roller"];
+const MAINS_CLOTHES = ["Ninja Squid", "Haunt", "Thermal Ink", "Respawn Punisher"];
+const NAMES = [
+  "Kaito", "Mira", "Nox", "Yuzu", "Bloop", "Rin", "Sora", "Taro", "Lumi", "Pika", "Zed", "Hana", "Kiri", "Moko",
+  "Vex", "Ume", "Rei", "Tako", "Juno", "Ika", "Sumi", "Nagi", "Ryo", "Aki", "Momo", "Kuro", "Shiro", "Fuyu",
+];
+
+const RANKED: [VsRuleRaw, string][] = [["AREA", "Splat Zones"], ["LOFT", "Tower Control"], ["GOAL", "Rainmaker"], ["CLAM", "Clam Blitz"]];
+
+function pad(n: number, w = 2) {
+  return String(n).padStart(w, "0");
+}
+function stamp(d: Date) {
+  return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}`;
+}
+
+export function generateFixtures(seed = 42): FixtureSet {
+  const rnd = mulberry32(seed);
+  const pick = <T>(xs: T[]) => xs[Math.floor(rnd() * xs.length)];
+  const int = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
+  const uuid = () =>
+    "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      const r = Math.floor(rnd() * 16);
+      return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+    });
+  const uidOf = () => Array.from({ length: 20 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[int(0, 35)]).join("");
+  const pool = NAMES.map((n) => ({ name: n, nameId: String(int(1000, 9999)), uid: uidOf() }));
+
+  // Plan of the 260 matches, oldest first.
+  type Slot = { mode: VsModeRaw; sub?: "OPEN" | "CHALLENGE"; rule: [VsRuleRaw, string] };
+  const slots: Slot[] = [];
+  for (let i = 0; i < 140; i++) slots.push({ mode: "X_MATCH", rule: RANKED[Math.floor(i / 7) % 4] });
+  for (let i = 0; i < 50; i++) slots.push({ mode: "BANKARA", sub: "OPEN", rule: RANKED[(i * 3) % 4] });
+  for (let i = 0; i < 20; i++) slots.push({ mode: "BANKARA", sub: "CHALLENGE", rule: RANKED[(i + 1) % 4] });
+  for (let i = 0; i < 30; i++) slots.push({ mode: "REGULAR", rule: ["TURF_WAR", "Turf War"] });
+  for (let i = 0; i < 15; i++) slots.push({ mode: "PRIVATE", rule: RANKED[i % 4] });
+  for (let i = 0; i < 5; i++) slots.push({ mode: "FEST", rule: ["TRI_COLOR", "Tricolor Turf War"] });
+  // Interleave deterministically.
+  for (let i = slots.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [slots[i], slots[j]] = [slots[j], slots[i]];
+  }
+
+  const start = Date.UTC(2026, 9, 19, 18, 0, 0); // 2026-10-19 18:00Z
+  const xp: Record<string, number> = { AREA: 2010, LOFT: 1960, GOAL: 1935, CLAM: 2040 };
+  let anarchyPts = 120;
+  const battles = new Map<string, VsInfo>();
+  const lists: Record<ListName, string[]> = { latest: [], regular: [], bankara: [], x: [], event: [], private: [] };
+  const xGroups: { rule: VsRuleRaw; ids: string[] }[] = [];
+
+  let t = start;
+  slots.forEach((slot, i) => {
+    // Sessions: ~6 matches per evening, spaced ~7 minutes, one session per day.
+    if (i > 0 && i % 6 === 0) t += 24 * 3600 * 1000 - 6 * 7 * 60 * 1000 + int(-3600, 3600) * 1000;
+    else if (i > 0) t += int(380, 480) * 1000;
+    const when = new Date(t);
+    const ts = stamp(when);
+    const u = uuid();
+    const listName = slot.mode === "X_MATCH" ? "XMATCH" : slot.mode === "BANKARA" ? "BANKARA" : slot.mode === "PRIVATE" ? "PRIVATE" : slot.mode === "FEST" ? "REGULAR" : "REGULAR";
+    const id = btoa(`VsHistoryDetail-u-${SELF_UID}:${listName}:${ts}_${u}`);
+
+    let judgement: JudgementRaw = rnd() < 0.55 ? "WIN" : "LOSE";
+    if (i === 30 || i === 120) judgement = "EXEMPTED_LOSE";
+    if (i === 45 || i === 200) judgement = "DEEMED_LOSE";
+    if (slot.mode === "REGULAR" && slots.slice(0, i).filter((s) => s.mode === "REGULAR").length === 3) judgement = "DRAW";
+    const won = judgement === "WIN";
+    const ranked = slot.rule[0] !== "TURF_WAR" && slot.rule[0] !== "TRI_COLOR";
+    const ko = ranked && judgement !== "DRAW" && rnd() < 0.3;
+    let duration = ko ? int(110, 280) : 300 + (ranked ? int(0, 40) : 0);
+    if (i === 77) duration = 40;
+
+    const gear = (mains: string[]): PlayerGear => ({
+      name: "Gear",
+      primaryGearPower: { name: pick(mains.concat(ABILITIES)) },
+      additionalGearPowers: [pick(ABILITIES), pick(ABILITIES), pick(ABILITIES)].map((name) => ({ name })),
+    });
+    const mkPlayer = (isSelf: boolean, k: number): VsPlayer => {
+      const w = isSelf ? WEAPONS[0] : pick(WEAPONS.slice(1));
+      const who = isSelf ? { name: "Demo", nameId: "0000", uid: SELF_UID } : pool[(i * 7 + k * 3) % pool.length];
+      const kills = int(0, 12), assists = int(0, 6);
+      return {
+        id: btoa(`VsPlayer-u-${SELF_UID}:${listName}:${ts}_${u}:u-${who.uid}`),
+        nameId: who.nameId,
+        name: who.name,
+        isMyself: isSelf,
+        byname: "Fresh Squid",
+        weapon: {
+          id: btoa(`Weapon-${w[0]}`),
+          name: w[1],
+          subWeapon: { id: btoa(`SubWeapon-${w[0]}`), name: w[2] },
+          specialWeapon: { id: btoa(`SpecialWeapon-${w[0]}`), name: w[3] },
+        },
+        species: rnd() < 0.5 ? "INKLING" : "OCTOLING",
+        result: { kill: kills + assists, death: int(1, 10), assist: assists, special: int(0, 5), noroshiTry: null },
+        paint: int(400, 1400),
+        crown: false,
+        headGear: isSelf ? { ...gear(MAINS_HEAD), primaryGearPower: { name: "Opening Gambit" } } : gear(MAINS_HEAD),
+        clothingGear: gear(MAINS_CLOTHES),
+        shoesGear: isSelf ? { ...gear(MAINS_SHOES), primaryGearPower: { name: "Stealth Jump" } } : gear(MAINS_SHOES),
+      };
+    };
+    const scoreMine = ranked ? (ko ? (won ? 100 : int(0, 60)) : int(20, 99)) : null;
+    const scoreTheirs = ranked ? (ko ? (won ? int(0, 60) : 100) : (won ? int(0, (scoreMine ?? 50) - 1) : int((scoreMine ?? 50) + 1, 99))) : null;
+    const team = (order: number, players: VsPlayer[], mine: boolean, role: VsTeam["tricolorRole"], score: number | null): VsTeam => ({
+      order,
+      judgement: mine ? judgement : (won ? "LOSE" : "WIN"),
+      players,
+      color: { a: 1, r: rnd(), g: rnd(), b: rnd() },
+      tricolorRole: role,
+      festTeamName: null,
+      result: { paintRatio: ranked ? null : (mine ? (won ? 0.55 : 0.45) : (won ? 0.45 : 0.55)), score, noroshi: null },
+    });
+    const isTri = slot.rule[0] === "TRI_COLOR";
+    const mine = [mkPlayer(true, 0), mkPlayer(false, 1), mkPlayer(false, 2), mkPlayer(false, 3)];
+    const others = isTri
+      ? [team(2, [mkPlayer(false, 4), mkPlayer(false, 5)], false, "ATTACK1", null), team(3, [mkPlayer(false, 6), mkPlayer(false, 7)], false, "ATTACK2", null)]
+      : [team(2, [mkPlayer(false, 4), mkPlayer(false, 5), mkPlayer(false, 6), mkPlayer(false, 7)], false, null, scoreTheirs)];
+    if (i === 150) mine[2].result = null; // disconnected teammate
+
+    let xBefore: number | null = null;
+    if (slot.mode === "X_MATCH") {
+      xBefore = Math.round(xp[slot.rule[0]] * 10) / 10;
+      xp[slot.rule[0]] += won ? int(6, 16) : -int(6, 16);
+    }
+    if (slot.mode === "BANKARA") anarchyPts += won ? 8 : -4;
+
+    const detail: VsHistoryDetail = {
+      id,
+      vsRule: { name: slot.rule[1], id: btoa(`VsRule-${slot.rule[0]}`), rule: slot.rule[0] },
+      vsMode: { id: btoa(`VsMode-${slot.mode}`), mode: slot.mode },
+      vsStage: (() => {
+        const s = STAGES[int(0, 11)];
+        return { id: btoa(`VsStage-${s[0]}`), name: s[1] };
+      })(),
+      xMatch: slot.mode === "X_MATCH" ? (i === 99 ? null : { lastXPower: xBefore }) : null,
+      playedTime: when.toISOString().replace(/\.\d{3}Z$/, "Z"),
+      bankaraMatch: slot.mode === "BANKARA"
+        ? { earnedUdemaePoint: won ? 8 : -4, mode: slot.sub!, bankaraPower: slot.sub === "OPEN" ? { power: 1900 + int(-30, 30) + 0.4 } : null }
+        : null,
+      festMatch: slot.mode === "FEST" ? { dragonMatchType: "NORMAL", contribution: int(10, 40), myFestPower: null } : null,
+      leagueMatch: null,
+      myTeam: team(1, mine, true, isTri ? "DEFENSE" : null, scoreMine),
+      otherTeams: others,
+      judgement,
+      knockout: ranked ? (ko ? (won ? "WIN" : "LOSE") : "NEITHER") : null,
+      awards: [{ name: "#1 Splatter", rank: "GOLD" }],
+      duration,
+    };
+
+    const info: VsInfo = {
+      type: "VsInfo",
+      groupInfo: null,
+      listNode: slot.mode === "BANKARA"
+        ? { id, udemae: "S+42", judgement, bankaraMatch: { earnedUdemaePoint: won ? 8 : -4 } }
+        : null,
+      bankaraMatchChallenge: null,
+      challengeProgress: null,
+      rankState: null,
+      rankBeforeState: null,
+      detail,
+    };
+    battles.set(id, info);
+    if (slot.mode === "X_MATCH") {
+      lists.x.push(id);
+      const g = xGroups.find((g) => g.rule === slot.rule[0] && g.ids.length < 5);
+      if (g) g.ids.push(id);
+      else xGroups.push({ rule: slot.rule[0], ids: [id] });
+    } else if (slot.mode === "BANKARA") lists.bankara.push(id);
+    else if (slot.mode === "PRIVATE") lists.private.push(id);
+    else lists.regular.push(id);
+  });
+
+  // X measurement groups (5 matches each). The very first group of zones is an initial, in-progress one.
+  xGroups.forEach((g, gi) => {
+    const last = battles.get(g.ids[g.ids.length - 1])!;
+    const initial = gi === 0;
+    const m: XMatchMeasurement = {
+      state: initial ? "INPROGRESS" : "COMPLETED",
+      xPowerAfter: initial ? null : Math.round(((last.detail.xMatch?.lastXPower ?? 2000) + (last.detail.judgement === "WIN" ? 9.6 : -9.6)) * 10) / 10,
+      isInitial: initial,
+      winCount: 3,
+      loseCount: 2,
+      maxInitialBattleCount: 5,
+      maxWinCount: 5,
+      maxLoseCount: 5,
+      vsRule: { name: last.detail.vsRule.name, rule: last.detail.vsRule.rule, id: last.detail.vsRule.id },
+    };
+    for (const id of g.ids) battles.get(id)!.groupInfo = { bankaraMatchChallenge: null, xMatchMeasurement: m };
+  });
+
+  // Newest first, like SplatNet. "latest" re-lists the 50 newest matches under RECENT ids.
+  for (const k of Object.keys(lists) as ListName[]) lists[k].reverse();
+  const all = [...battles.keys()].sort((a, b) => (atob(b).split(":")[2] < atob(a).split(":")[2] ? -1 : 1));
+  lists.latest = all.slice(0, 50).map((id) => btoa(atob(id).replace(/:(XMATCH|BANKARA|PRIVATE|REGULAR):/, ":RECENT:")));
+
+  const xIds = lists.x;
+  const replays: RawReplay[] = [
+    { code: "RK3P7Y2MQX9D4F1A", battleId: xIds[0] },
+    { code: "RN8T2KQ4WV7C5H2B", battleId: xIds[3] },
+  ];
+  return { battles, lists, profile: { name: "Demo", nameId: "0000", byname: "Fresh Squid", level: 600 }, replays };
+}
