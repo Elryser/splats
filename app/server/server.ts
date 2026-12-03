@@ -124,7 +124,9 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       return json({ ok: true });
     }
     if (req.method === "GET" && p === "/api/schedules") {
-      await app.schedules.refresh();
+      // Answer from the cached rotations right away; only the very first load waits for the network.
+      if (app.schedules.hasData()) app.schedules.refresh().catch(() => {});
+      else await app.schedules.refresh();
       const now = new Date();
       return json({ current: app.schedules.current(now), nextX: app.schedules.upcoming(now, "x", 6) });
     }

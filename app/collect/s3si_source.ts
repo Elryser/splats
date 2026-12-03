@@ -6,11 +6,12 @@ import { DEFAULT_ENV, type Env } from "../../vendor/s3si/src/env.ts";
 import { loginSteps } from "../../vendor/s3si/src/iksm.ts";
 import { Splatnet3 } from "../../vendor/s3si/src/splatnet3.ts";
 import { GameFetcher } from "../../vendor/s3si/src/GameFetcher.ts";
-import { APIError } from "../../vendor/s3si/src/APIError.ts";
 import { Queries } from "../../vendor/s3si/src/constant.ts";
 import type { Logger } from "../log.ts";
 import { type RawProfile, type RawReplay, SourceError, type SplatnetSource, type VsInfo } from "./source.ts";
 import { resolveQueryHash } from "./query_hash.ts";
+import { classify } from "./classify.ts";
+export { classify };
 
 function envFor(log: Logger): Env {
   const needLogin = () => Promise.reject(new SourceError("auth", "Nintendo login required"));
@@ -24,21 +25,6 @@ function envFor(log: Logger): Env {
     },
     newFetcher: DEFAULT_ENV.newFetcher,
   };
-}
-
-export function classify(e: unknown): SourceError {
-  if (e instanceof SourceError) return e;
-  const msg = e instanceof Error ? e.message : String(e);
-  if (e instanceof APIError) {
-    const status = e.response?.status;
-    if (status === 401 || status === 403 || status === 406) return new SourceError("auth", `SplatNet HTTP ${status}`);
-    return new SourceError("upstream", `SplatNet HTTP ${status}`);
-  }
-  if (/nxapi|token|login|session|consent|406/i.test(msg)) return new SourceError("auth", msg);
-  if (e instanceof TypeError || /timed? ?out|network|dns|connect|ECONN|sending request/i.test(msg)) {
-    return new SourceError("network", msg);
-  }
-  return new SourceError("upstream", msg);
 }
 
 class Splatnet3Plus extends Splatnet3 {

@@ -32,6 +32,7 @@ export function parseSchedules(json: Json, locale: Json): RotationSlot[] {
 }
 
 const REFRESH_MS = 30 * 60 * 1000;
+const RETRY_MS = 5 * 60 * 1000;
 const BASE = "https://splatoon3.ink/data";
 
 export async function fetchJsonWithUA(url: string): Promise<unknown> {
@@ -43,6 +44,7 @@ export async function fetchJsonWithUA(url: string): Promise<unknown> {
 export class Schedules {
   private slots: RotationSlot[] = [];
   private fetchedAt = 0;
+  private lastAttemptAt = Number.NEGATIVE_INFINITY;
   private file: string;
 
   constructor(cacheDir: string, private fetchJson: (url: string) => Promise<unknown> = fetchJsonWithUA, private lang: "fr" | "en" = "fr") {
@@ -58,10 +60,17 @@ export class Schedules {
     if (lang === this.lang) return;
     this.lang = lang;
     this.fetchedAt = 0;
+    this.lastAttemptAt = Number.NEGATIVE_INFINITY;
+  }
+
+  hasData(): boolean {
+    return this.slots.length > 0;
   }
 
   async refresh(now = Date.now()): Promise<void> {
     if (now - this.fetchedAt < REFRESH_MS && this.slots.length) return;
+    if (now - this.lastAttemptAt < RETRY_MS) return; // offline: don't hammer (and don't make every page wait)
+    this.lastAttemptAt = now;
     try {
       const [json, locale] = await Promise.all([
         this.fetchJson(`${BASE}/schedules.json`),

@@ -109,3 +109,27 @@ Deno.test("demo data ends near today and carries a few MMR entries", async () =>
   assertEquals(Date.now() - Date.parse(newest.playedAt) < 2 * 86400_000, true);
   assertEquals(app.repo.mmrPoints("demo").length >= 4, true);
 });
+
+Deno.test("re-login replaces the running sync service", async () => {
+  const app = await demo();
+  const before = app.sync;
+  await handle(post("/api/setup/consent", {}), app, PORT);
+  const r = await handle(post("/api/setup/login/finish", { callbackUrl: "npf71b963c1b7b6d119://auth#session_token_code=x" }), app, PORT);
+  assertEquals(r.status, 200);
+  assertEquals(app.sync !== null && app.sync !== before, true);
+  app.sync!.stop();
+});
+
+Deno.test("schedules endpoint answers from cache while a refresh hangs", async () => {
+  const { Schedules } = await import("../app/schedules/schedules.ts");
+  const app = await demo();
+  const good = new Schedules(app.paths.cache, app.schedules["fetchJson" as keyof typeof app.schedules] as never, "fr");
+  await good.refresh(0);
+  app.schedules = new Schedules(app.paths.cache, () => new Promise(() => {}), "fr");
+  const res = await Promise.race([
+    handle(get("/api/schedules"), app, PORT),
+    new Promise<Response>((_, rej) => setTimeout(() => rej(new Error("blocked")), 1500)),
+  ]);
+  assertEquals(res.status, 200);
+  assertEquals((await res.json()).nextX.length >= 0, true);
+});

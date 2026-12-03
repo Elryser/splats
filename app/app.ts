@@ -117,8 +117,11 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
         await (await loadS3si()).finishLogin(stateFile, verifier.value, callbackUrl);
         verifier = null;
       }
+      // A new login means new tokens: drop the running source (it caches the old ones) and start a fresh one.
+      app.sync?.stop();
+      app.sync = null;
       await activate();
-      app.sync?.triggerNow();
+      (app.sync as SyncService | null)?.triggerNow();
     },
     close() {
       app.sync?.stop();
