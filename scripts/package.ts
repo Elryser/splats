@@ -1,0 +1,66 @@
+// Assembles the Windows app folder:
+//   deno run -A scripts/package.ts --out dist/SPLATS --deno <deno.exe> --launcher <SPLATS.exe>
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { APP_VERSION } from "../app/config.ts";
+
+function arg(name: string): string {
+  const i = Deno.args.indexOf(`--${name}`);
+  if (i < 0 || !Deno.args[i + 1]) throw new Error(`missing --${name}`);
+  return Deno.args[i + 1];
+}
+
+async function copyDir(from: string, to: string) {
+  await Deno.mkdir(to, { recursive: true });
+  for await (const e of Deno.readDir(from)) {
+    const a = join(from, e.name), b = join(to, e.name);
+    if (e.isDirectory) await copyDir(a, b);
+    else if (e.isFile) await Deno.copyFile(a, b);
+  }
+}
+
+const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const out = resolve(arg("out"));
+await Deno.remove(out, { recursive: true }).catch(() => {});
+await Deno.mkdir(join(out, "runtime"), { recursive: true });
+
+await copyDir(join(root, "app"), join(out, "app"));
+await copyDir(join(root, "vendor"), join(out, "vendor"));
+for (const f of ["deno.json", "LICENSE", "README.md"]) await Deno.copyFile(join(root, f), join(out, f));
+await Deno.copyFile(resolve(arg("deno")), join(out, "runtime", "deno.exe"));
+await Deno.copyFile(resolve(arg("launcher")), join(out, "SPLATS.exe"));
+
+// Pre-fill the module cache so the app starts offline with --cached-only.
+const cache = await new Deno.Command(Deno.execPath(), {
+  args: ["cache", "app/main.ts", "app/collect/s3si_source.ts", "app/selfcheck.ts"],
+  cwd: out,
+  env: { DENO_DIR: join(out, "deno_dir"), NO_COLOR: "1" },
+  stdout: "inherit",
+  stderr: "inherit",
+}).output();
+if (!cache.success) throw new Error("deno cache failed");
+
+await Deno.writeTextFile(
+  join(out, "LISEZMOI.txt"),
+  `SPLATS ${APP_VERSION} — tracker de stats Splatoon 3 (application non affiliée à Nintendo)
+
+INSTALLATION
+1. Décompresse tout le dossier SPLATS où tu veux (par exemple dans Documents).
+2. Double-clique sur SPLATS.exe.
+   Windows peut afficher « Windows a protégé votre ordinateur » : clique sur
+   « Informations complémentaires », puis « Exécuter quand même ».
+   (L'application n'est pas signée numériquement ; c'est normal pendant la phase de test.)
+3. Ton navigateur s'ouvre sur l'assistant : langue, accord nxapi, connexion Nintendo, première synchro.
+
+AU QUOTIDIEN
+- L'icône SPLATS est près de l'horloge (clic : ouvrir ; clic droit : menu).
+- Coche « Lancer avec Windows » pour ne jamais perdre de match (SplatNet n'en garde que 50 par mode).
+- Tes données sont dans %LOCALAPPDATA%\\SPLATS.
+
+UN PROBLÈME ?
+En bas de chaque page : « Fichier de diagnostic ». Il ne contient ni jeton ni pseudo d'autres joueurs.
+
+Licence GPL-3.0. Embarque s3si.ts (GPL-3.0), Deno (MIT), Montserrat et DotGothic16 (SIL OFL 1.1).
+`,
+);
+console.log(`packaged SPLATS ${APP_VERSION} in ${out}`);
