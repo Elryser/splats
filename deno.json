@@ -1,0 +1,17 @@
+{
+  "tasks": {
+    "test": "deno test -A tests/",
+    "check": "deno check app/main.ts tests/",
+    "check:full": "deno check app/main.ts app/collect/s3si_source.ts tests/",
+    "demo": "deno run -A app/main.ts --demo --data ./.demo-data --open",
+    "fmt": "deno fmt app tests scripts",
+    "lint": "deno lint app tests scripts"
+  },
+  "compilerOptions": {
+    "lib": ["deno.window", "dom"],
+    "strict": true
+  },
+  "fmt": { "lineWidth": 110, "exclude": ["vendor/", "dist/", ".demo-data/"] },
+  "lint": { "exclude": ["vendor/", "dist/", ".demo-data/", "app/ui/"] },
+  "exclude": ["dist/", ".demo-data/", ".superpowers/"]
+}
