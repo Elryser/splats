@@ -1,0 +1,204 @@
+import { extname, join, normalize, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { type App, LoginError } from "../app.ts";
+import { checkRequest } from "./security.ts";
+import { DEFAULT_PORT, PORT_RANGE } from "../config.ts";
+import { buildOverview } from "../analyze/overview.ts";
+import { buildHeatmap } from "../analyze/heatmap.ts";
+import { buildXpSeries } from "../analyze/xpseries.ts";
+import { buildDiagnostics } from "../diag/diagnostics.ts";
+import type { Filters, Mode, Rule } from "../types.ts";
+import { SourceError } from "../collect/source.ts";
+
+const UI_DIR = resolve(fileURLToPath(new URL("../ui/", import.meta.url)));
+const TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+};
+const MODES: Mode[] = ["turf", "anarchy_open", "anarchy_series", "x", "challenge", "private", "fest"];
+const RULES: Rule[] = ["turf", "zones", "tower", "rainmaker", "clams", "tricolor"];
+const GROUPS: Record<string, Mode[]> = {
+  x: ["x"],
+  anarchy: ["anarchy_open", "anarchy_series"],
+  turf: ["turf", "fest"],
+  private: ["private"],
+};
+
+function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+  });
+}
+
+export function parseFilters(url: URL, accountId: string): Filters {
+  const list = <T extends string>(k: string, allowed: T[]) =>
+    (url.searchParams.get(k) ?? "").split(",").filter((x): x is T => (allowed as string[]).includes(x));
+  const f: Filters = { accountId };
+  const group = url.searchParams.get("group");
+  const modes = group && GROUPS[group] ? GROUPS[group] : list("modes", MODES);
+  if (modes.length) f.modes = modes;
+  const rules = list("rules", RULES);
+  if (rules.length) f.rules = rules;
+  const from = url.searchParams.get("from"), to = url.searchParams.get("to");
+  if (from && !isNaN(Date.parse(from))) f.from = new Date(from).toISOString();
+  if (to && !isNaN(Date.parse(to))) f.to = new Date(to).toISOString();
+  const w = url.searchParams.get("weaponId");
+  if (w) f.weaponId = w;
+  return f;
+}
+
+async function body(req: Request): Promise<Record<string, unknown>> {
+  try {
+    const b = await req.json();
+    return b && typeof b === "object" ? b : {};
+  } catch {
+    return {};
+  }
+}
+
+async function serveStatic(pathname: string): Promise<Response> {
+  let rel: string;
+  try {
+    rel = decodeURIComponent(pathname);
+  } catch {
+    return new Response("Not found", { status: 404 });
+  }
+  if (rel === "/" || rel === "") rel = "/index.html";
+  const file = normalize(join(UI_DIR, rel));
+  if (!file.startsWith(UI_DIR) || rel.includes("..")) return new Response("Not found", { status: 404 });
+  try {
+    const data = await Deno.readFile(file);
+    const type = TYPES[extname(file)] ?? "application/octet-stream";
+    return new Response(data, {
+      headers: { "content-type": type, "cache-control": type.startsWith("text/html") ? "no-store" : "max-age=300", "x-content-type-options": "nosniff" },
+    });
+  } catch {
+    return new Response("Not found", { status: 404 });
+  }
+}
+
+async function status(app: App) {
+  const account = app.accountId ? app.repo.getAccount(app.accountId) : null;
+  return {
+    version: app.version,
+    demo: app.demo,
+    consent: app.hasConsent(),
+    loggedIn: await app.isLoggedIn(),
+    account: account ? { name: account.name, nameId: account.nameId, byname: account.byname, level: account.level } : null,
+    sync: app.sync ? app.sync.status() : null,
+    settings: app.settings(),
+  };
+}
+
+export async function handle(req: Request, app: App, port: number): Promise<Response> {
+  const denied = checkRequest(req, port);
+  if (denied) return denied;
+  const url = new URL(req.url);
+  const p = url.pathname;
+  if (!p.startsWith("/api/")) return req.method === "GET" ? await serveStatic(p) : new Response(null, { status: 405 });
+
+  try {
+    if (req.method === "GET" && p === "/api/status") return json(await status(app));
+    if (req.method === "GET" && p === "/api/settings") return json(app.settings());
+    if (req.method === "POST" && p === "/api/settings") return json(await app.saveSettings(await body(req)));
+    if (req.method === "POST" && p === "/api/setup/consent") {
+      app.giveConsent();
+      return json({ ok: true });
+    }
+    if (req.method === "POST" && p === "/api/setup/login/start") {
+      if (!app.hasConsent()) return json({ code: "consent_required" }, 409);
+      return json(await app.loginStart());
+    }
+    if (req.method === "POST" && p === "/api/setup/login/finish") {
+      if (!app.hasConsent()) return json({ code: "consent_required" }, 409);
+      const b = await body(req);
+      await app.loginFinish(String(b.callbackUrl ?? ""));
+      return json({ ok: true });
+    }
+    if (req.method === "GET" && p === "/api/schedules") {
+      await app.schedules.refresh();
+      const now = new Date();
+      return json({ current: app.schedules.current(now), nextX: app.schedules.upcoming(now, "x", 6) });
+    }
+
+    const accountId = app.accountId;
+    if (!accountId) return json({ code: "not_logged_in" }, 409);
+    if (req.method === "POST" && p === "/api/sync") {
+      app.sync?.triggerNow();
+      return json({ ok: true });
+    }
+    if (req.method === "POST" && p === "/api/sync/pause") {
+      app.sync?.setPaused((await body(req)).paused === true);
+      return json(app.sync?.status() ?? null);
+    }
+    if (req.method === "GET" && p === "/api/overview") return json(buildOverview(app.repo, parseFilters(url, accountId)));
+    if (req.method === "GET" && p === "/api/heatmap") return json(buildHeatmap(app.repo, parseFilters(url, accountId)));
+    if (req.method === "GET" && p === "/api/xp") {
+      const rule = url.searchParams.get("rule") as Rule;
+      if (!RULES.includes(rule)) return json({ code: "bad_rule" }, 400);
+      return json(buildXpSeries(app.repo, accountId, rule));
+    }
+    if (req.method === "GET" && p === "/api/matches") {
+      const f = parseFilters(url, accountId);
+      const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit") ?? 50) || 50));
+      const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0) || 0);
+      return json({ total: app.repo.countMatches(f), items: app.repo.listMatches(f, { limit, offset }) });
+    }
+    const mmr = /^\/api\/matches\/([\w-]+)\/mmr$/.exec(p);
+    if (req.method === "POST" && mmr) {
+      const value = Number((await body(req)).value);
+      try {
+        app.repo.setMmr(accountId, mmr[1], value);
+      } catch (e) {
+        if (e instanceof RangeError) return json({ code: "bad_value", message: e.message }, 400);
+        throw e;
+      }
+      return json({ ok: true });
+    }
+    const one = /^\/api\/matches\/([\w-]+)$/.exec(p);
+    if (req.method === "GET" && one) {
+      const m = app.repo.getMatch(accountId, one[1]);
+      return m ? json(m) : json({ code: "not_found" }, 404);
+    }
+    if (req.method === "GET" && p === "/api/diagnostics") {
+      const zip = await buildDiagnostics({
+        paths: app.paths, repo: app.repo, archive: app.archive, accountId, status: app.sync?.status() ?? null, version: app.version,
+      });
+      return new Response(zip as Uint8Array<ArrayBuffer>, {
+        headers: { "content-type": "application/zip", "content-disposition": 'attachment; filename="SPLATS-diagnostic.zip"' },
+      });
+    }
+    return json({ code: "not_found" }, 404);
+  } catch (e) {
+    if (e instanceof LoginError) return json({ code: e.code }, 400);
+    if (e instanceof SourceError) {
+      app.log.error("source error in API", e);
+      return json({ code: `source_${e.kind}`, message: e.message }, 502);
+    }
+    app.log.error(`API ${req.method} ${p} failed`, e);
+    return json({ code: "internal" }, 500);
+  }
+}
+
+export async function startServer(opts: { app: App; basePort?: number }): Promise<{ port: number; close(): Promise<void> }> {
+  const base = opts.basePort ?? DEFAULT_PORT;
+  for (let port = base; port < base + PORT_RANGE; port++) {
+    try {
+      const server = Deno.serve({ hostname: "127.0.0.1", port, onListen: () => {} }, (req) => handle(req, opts.app, port));
+      await Deno.writeTextFile(join(opts.app.paths.run, "port"), `${port}\n`);
+      return { port, close: () => server.shutdown() };
+    } catch (e) {
+      if (e instanceof Deno.errors.AddrInUse) continue;
+      throw e;
+    }
+  }
+  throw new Error(`No free port between ${base} and ${base + PORT_RANGE - 1}`);
+}

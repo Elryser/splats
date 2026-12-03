@@ -1,0 +1,104 @@
+import { assertEquals } from "./_assert.ts";
+import { createApp } from "../app/app.ts";
+import { handle, startServer } from "../app/server/server.ts";
+
+const PORT = 47321;
+async function demo() {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  return app;
+}
+const get = (path: string) => new Request(`http://127.0.0.1:${PORT}${path}`, { headers: { host: `127.0.0.1:${PORT}` } });
+const post = (path: string, body: unknown) =>
+  new Request(`http://127.0.0.1:${PORT}${path}`, {
+    method: "POST",
+    headers: { host: `127.0.0.1:${PORT}`, origin: `http://127.0.0.1:${PORT}`, "x-splats": "1", "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+Deno.test("demo overview responds", async () => {
+  const app = await demo();
+  const r = await handle(get("/api/overview"), app, PORT);
+  assertEquals(r.status, 200);
+  const j = await r.json();
+  assertEquals(j.rules.length, 4);
+  assertEquals(j.lastMatches.length, 8);
+});
+
+Deno.test("matches list, filters and match detail", async () => {
+  const app = await demo();
+  const list = await (await handle(get("/api/matches?modes=x&rules=zones&limit=5"), app, PORT)).json();
+  assertEquals(list.items.length, 5);
+  assertEquals(list.items.every((m: { mode: string; rule: string }) => m.mode === "x" && m.rule === "zones"), true);
+  const detail = await handle(get(`/api/matches/${list.items[0].key}`), app, PORT);
+  assertEquals((await detail.json()).players.length, 8);
+  assertEquals((await handle(get("/api/matches/nope"), app, PORT)).status, 404);
+  const anarchy = await (await handle(get("/api/matches?group=anarchy&limit=500"), app, PORT)).json();
+  assertEquals(anarchy.total, 70);
+});
+
+Deno.test("heatmap, xp and mmr entry", async () => {
+  const app = await demo();
+  assertEquals((await (await handle(get("/api/heatmap?group=x"), app, PORT)).json()).rules.length, 4);
+  const xp = await (await handle(get("/api/xp?rule=zones"), app, PORT)).json();
+  const key = xp.points[0].key;
+  assertEquals((await handle(post(`/api/matches/${key}/mmr`, { value: 2118 }), app, PORT)).status, 200);
+  assertEquals((await handle(post(`/api/matches/${key}/mmr`, { value: 50 }), app, PORT)).status, 400);
+  const xp2 = await (await handle(get("/api/xp?rule=zones"), app, PORT)).json();
+  assertEquals(xp2.mmr[0].value, 2118);
+});
+
+Deno.test("bad login link gives bad_link", async () => {
+  const app = await demo();
+  await handle(post("/api/setup/consent", {}), app, PORT);
+  const r = await handle(post("/api/setup/login/finish", { callbackUrl: "https://x" }), app, PORT);
+  assertEquals(r.status, 400);
+  assertEquals((await r.json()).code, "bad_link");
+});
+
+Deno.test("login needs consent first", async () => {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  const r = await handle(post("/api/setup/login/start", {}), app, PORT);
+  assertEquals(r.status, 409);
+  assertEquals((await r.json()).code, "consent_required");
+});
+
+Deno.test("status never contains tokens", async () => {
+  const app = await demo();
+  const text = await (await handle(get("/api/status"), app, PORT)).text();
+  assertEquals(/token/i.test(text), false);
+  assertEquals(JSON.parse(text).demo, true);
+});
+
+Deno.test("settings persist and write the autostart flag", async () => {
+  const app = await demo();
+  const r = await handle(post("/api/settings", { syncIntervalMin: 99, autostart: true, lang: "en" }), app, PORT);
+  assertEquals(r.status, 200);
+  const s = await (await handle(get("/api/settings"), app, PORT)).json();
+  assertEquals([s.syncIntervalMin, s.autostart, s.lang], [15, true, "en"]);
+  assertEquals((await Deno.readTextFile(`${app.paths.run}/autostart`)).trim(), "1");
+});
+
+Deno.test("static UI and path traversal", async () => {
+  const app = await demo();
+  const r = await handle(get("/"), app, PORT);
+  assertEquals(r.status, 200);
+  assertEquals(r.headers.get("content-type")?.startsWith("text/html"), true);
+  await r.body?.cancel();
+  assertEquals((await handle(get("/../deno.json"), app, PORT)).status, 404);
+  assertEquals((await handle(get("/%2e%2e/deno.json"), app, PORT)).status, 404);
+});
+
+Deno.test("port fallback", async () => {
+  const app = await demo();
+  const base = 48321;
+  const blocker = Deno.listen({ hostname: "127.0.0.1", port: base });
+  const srv = await startServer({ app, basePort: base });
+  try {
+    assertEquals(srv.port, base + 1);
+    assertEquals((await Deno.readTextFile(`${app.paths.run}/port`)).trim(), String(base + 1));
+  } finally {
+    blocker.close();
+    await srv.close();
+  }
+});
