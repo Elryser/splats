@@ -1,0 +1,85 @@
+import { assertEquals, assertThrows } from "./_assert.ts";
+import { generateFixtures } from "./fixtures/gen.ts";
+import { normalizeVs } from "../app/collect/normalize.ts";
+import { openDb } from "../app/db/db.ts";
+import { Repo } from "../app/db/repo.ts";
+
+const fx = generateFixtures(42);
+const matches = [...fx.battles.values()].map((v) => normalizeVs(v, "acc"));
+
+function freshRepo() {
+  const repo = new Repo(openDb(":memory:"));
+  repo.upsertAccount({ id: "acc", name: "Demo", nameId: "0000", level: 600 });
+  return repo;
+}
+
+Deno.test("insertMatch is idempotent", () => {
+  const repo = freshRepo();
+  assertEquals(repo.insertMatch(matches[0]), true);
+  assertEquals(repo.insertMatch(matches[0]), false);
+  assertEquals(repo.countMatches({ accountId: "acc" }), 1);
+  assertEquals(repo.playerCount(), 8);
+  assertEquals(repo.hasMatch("acc", matches[0].key), true);
+});
+
+Deno.test("insert is atomic", () => {
+  const repo = freshRepo();
+  const bad = structuredClone(matches[1]);
+  // deno-lint-ignore no-explicit-any
+  (bad.players[4] as any).weaponId = undefined;
+  assertThrows(() => repo.insertMatch(bad));
+  assertEquals(repo.countMatches({ accountId: "acc" }), 0);
+  assertEquals(repo.playerCount(), 0);
+});
+
+Deno.test("filters by mode, rule and dates", () => {
+  const repo = freshRepo();
+  for (const m of matches) repo.insertMatch(m);
+  const expected = matches.filter((m) => m.mode === "x" && m.rule === "zones").length;
+  assertEquals(repo.countMatches({ accountId: "acc", modes: ["x"], rules: ["zones"] }), expected);
+  const sorted = matches.map((m) => m.playedAt).sort();
+  const from = sorted[100];
+  assertEquals(repo.countMatches({ accountId: "acc", from }), matches.filter((m) => m.playedAt >= from).length);
+  const page = repo.listMatches({ accountId: "acc" }, { limit: 10, offset: 0 });
+  assertEquals(page.length, 10);
+  assertEquals(page[0].playedAt >= page[9].playedAt, true);
+  assertEquals(page[0].weaponName, ".52 Gal");
+  assertEquals(repo.countMatches({ accountId: "acc", weaponId: matches[0].self.weaponId }), 260);
+});
+
+Deno.test("getMatch round-trips players and gear", () => {
+  const repo = freshRepo();
+  repo.insertMatch(matches[5]);
+  const back = repo.getMatch("acc", matches[5].key)!;
+  assertEquals(back.players.length, 8);
+  assertEquals(back.self.gear, matches[5].self.gear);
+  assertEquals(back.stageName, matches[5].stageName);
+});
+
+Deno.test("mmr range validated", () => {
+  const repo = freshRepo();
+  repo.insertMatch(matches[0]);
+  assertThrows(() => repo.setMmr("acc", matches[0].key, 999), RangeError);
+  repo.setMmr("acc", matches[0].key, 2118);
+  assertEquals(repo.mmrPoints("acc").map((p) => p.value), [2118]);
+  assertEquals(repo.listMatches({ accountId: "acc" }, { limit: 1, offset: 0 })[0].mmr, 2118);
+});
+
+Deno.test("xp after and replay code are stored", () => {
+  const repo = freshRepo();
+  const x = matches.find((m) => m.mode === "x")!;
+  repo.insertMatch(x);
+  repo.setXpAfter("acc", x.key, 2015.1);
+  repo.setReplay("acc", x.key, "RK3P7Y2MQX9D4F1A");
+  const rows = repo.xMatchesByRule("acc", x.rule);
+  assertEquals(rows[0].xpAfter, 2015.1);
+  assertEquals(repo.getMatch("acc", x.key)!.replayCode, "RK3P7Y2MQX9D4F1A");
+});
+
+Deno.test("account and meta", () => {
+  const repo = freshRepo();
+  assertEquals(repo.getAccount("acc")?.level, 600);
+  repo.setMeta("syncIntervalMin", "7");
+  assertEquals(repo.getMeta("syncIntervalMin"), "7");
+  assertEquals(repo.getMeta("missing"), null);
+});

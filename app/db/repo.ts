@@ -1,0 +1,290 @@
+import type { Db } from "./db.ts";
+import type { Filters, MatchRow, NormalizedMatch, NormalizedPlayer, Rule } from "../types.ts";
+
+type Row = Record<string, unknown>;
+
+export type Account = { id: string; name: string; nameId: string | null; byname: string | null; level: number | null };
+export type SyncLogEntry = {
+  accountId: string | null;
+  kind: string;
+  fetched?: number;
+  skipped?: number;
+  failed?: number;
+  error?: string | null;
+};
+
+function where(f: Filters): { sql: string; args: (string | number)[] } {
+  const parts = ["m.account_id = ?"];
+  const args: (string | number)[] = [f.accountId];
+  if (f.modes?.length) {
+    parts.push(`m.mode IN (${f.modes.map(() => "?").join(",")})`);
+    args.push(...f.modes);
+  }
+  if (f.rules?.length) {
+    parts.push(`m.rule IN (${f.rules.map(() => "?").join(",")})`);
+    args.push(...f.rules);
+  }
+  if (f.from) {
+    parts.push("m.played_at >= ?");
+    args.push(f.from);
+  }
+  if (f.to) {
+    parts.push("m.played_at < ?");
+    args.push(f.to);
+  }
+  if (f.weaponId) {
+    parts.push("m.weapon_id = ?");
+    args.push(f.weaponId);
+  }
+  return { sql: parts.join(" AND "), args };
+}
+
+function toRow(r: Row): MatchRow {
+  return {
+    key: r.key as string,
+    playedAt: r.played_at as string,
+    mode: r.mode as MatchRow["mode"],
+    rule: r.rule as MatchRow["rule"],
+    stageId: r.stage_id as string,
+    stageName: r.stage_name as string,
+    outcome: r.outcome as MatchRow["outcome"],
+    judgement: r.judgement as MatchRow["judgement"],
+    knockout: (r.knockout as MatchRow["knockout"]) ?? null,
+    durationSec: r.duration_sec as number,
+    myScore: (r.my_score as number) ?? null,
+    theirScore: (r.their_score as number) ?? null,
+    weaponId: r.weapon_id as string,
+    weaponName: r.weapon_name as string,
+    kills: (r.kills as number) ?? null,
+    assists: (r.assists as number) ?? null,
+    deaths: (r.deaths as number) ?? null,
+    specials: (r.specials as number) ?? null,
+    paint: r.paint as number,
+    xpBefore: (r.xp_before as number) ?? null,
+    xpAfter: (r.xp_after as number) ?? null,
+    anarchyRank: (r.anarchy_rank as string) ?? null,
+    replayCode: (r.replay_code as string) ?? null,
+    mmr: (r.mmr as number) ?? null,
+  };
+}
+
+export class Repo {
+  constructor(readonly db: Db) {}
+
+  private tx<T>(fn: () => T): T {
+    this.db.exec("BEGIN");
+    try {
+      const out = fn();
+      this.db.exec("COMMIT");
+      return out;
+    } catch (e) {
+      this.db.exec("ROLLBACK");
+      throw e;
+    }
+  }
+
+  upsertAccount(a: { id: string; name: string; nameId: string | null; byname?: string | null; level?: number | null }) {
+    this.db.prepare(
+      `INSERT INTO accounts (id, name, name_id, byname, level, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET name = excluded.name, name_id = excluded.name_id,
+         byname = COALESCE(excluded.byname, accounts.byname), level = COALESCE(excluded.level, accounts.level),
+         updated_at = excluded.updated_at`,
+    ).run(a.id, a.name, a.nameId, a.byname ?? null, a.level ?? null, new Date().toISOString());
+  }
+
+  getAccount(id: string): Account | null {
+    const r = this.db.prepare("SELECT * FROM accounts WHERE id = ?").get(id) as Row | undefined;
+    return r
+      ? {
+        id: r.id as string,
+        name: r.name as string,
+        nameId: (r.name_id as string) ?? null,
+        byname: (r.byname as string) ?? null,
+        level: (r.level as number) ?? null,
+      }
+      : null;
+  }
+
+  listAccounts(): Account[] {
+    return (this.db.prepare("SELECT id FROM accounts ORDER BY updated_at DESC").all() as Row[]).map((r) =>
+      this.getAccount(r.id as string)!
+    );
+  }
+
+  hasMatch(accountId: string, key: string): boolean {
+    return !!this.db.prepare("SELECT 1 FROM matches WHERE account_id = ? AND key = ?").get(accountId, key);
+  }
+
+  insertMatch(m: NormalizedMatch): boolean {
+    return this.tx(() => {
+      const res = this.db.prepare(
+        `INSERT OR IGNORE INTO matches (account_id, key, played_at, mode, rule, stage_id, stage_name, stage_image,
+          judgement, outcome, knockout, duration_sec, my_score, their_score, my_paint_ratio, xp_before, anarchy_rank,
+          anarchy_points_delta, anarchy_power, fest_power, replay_code, weapon_id, weapon_name, kills, assists, deaths,
+          specials, paint)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      ).run(
+        m.accountId, m.key, m.playedAt, m.mode, m.rule, m.stageId, m.stageName, m.stageImage,
+        m.judgement, m.outcome, m.knockout, m.durationSec, m.myScore, m.theirScore, m.myPaintRatio, m.xpBefore,
+        m.anarchyRank, m.anarchyPointsDelta, m.anarchyPower, m.festPower, m.replayCode, m.self.weaponId,
+        m.self.weaponName, m.self.kills, m.self.assists, m.self.deaths, m.self.specials, m.self.paint,
+      );
+      if (Number(res.changes) === 0) return false;
+      const ins = this.db.prepare(
+        `INSERT INTO players (account_id, match_key, ord, team, is_self, uid, name, name_id, weapon_id, weapon_name,
+          sub_name, special_name, kills, assists, deaths, specials, paint, gear_json)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      );
+      m.players.forEach((p, i) => {
+        if (typeof p.weaponId !== "string") throw new TypeError(`player ${i} has no weapon id`);
+        ins.run(
+          m.accountId, m.key, i, p.team, p.isSelf ? 1 : 0, p.uid, p.name, p.nameId, p.weaponId, p.weaponName,
+          p.subName, p.specialName, p.kills, p.assists, p.deaths, p.specials, p.paint, JSON.stringify(p.gear),
+        );
+      });
+      return true;
+    });
+  }
+
+  countMatches(f: Filters): number {
+    const w = where(f);
+    return (this.db.prepare(`SELECT COUNT(*) AS n FROM matches m WHERE ${w.sql}`).get(...w.args) as { n: number }).n;
+  }
+
+  listMatches(f: Filters, page: { limit: number; offset: number }): MatchRow[] {
+    const w = where(f);
+    const rows = this.db.prepare(
+      `SELECT m.*, e.value AS mmr FROM matches m
+       LEFT JOIN mmr_entries e ON e.account_id = m.account_id AND e.match_key = m.key
+       WHERE ${w.sql} ORDER BY m.played_at DESC LIMIT ? OFFSET ?`,
+    ).all(...w.args, page.limit, page.offset) as Row[];
+    return rows.map(toRow);
+  }
+
+  /** Every match matching the filters, oldest first (analytics). */
+  allMatches(f: Filters): MatchRow[] {
+    const w = where(f);
+    const rows = this.db.prepare(
+      `SELECT m.*, e.value AS mmr FROM matches m
+       LEFT JOIN mmr_entries e ON e.account_id = m.account_id AND e.match_key = m.key
+       WHERE ${w.sql} ORDER BY m.played_at ASC`,
+    ).all(...w.args) as Row[];
+    return rows.map(toRow);
+  }
+
+  getMatch(accountId: string, key: string): (NormalizedMatch & { xpAfter: number | null; mmr: number | null }) | null {
+    const r = this.db.prepare(
+      `SELECT m.*, e.value AS mmr FROM matches m
+       LEFT JOIN mmr_entries e ON e.account_id = m.account_id AND e.match_key = m.key
+       WHERE m.account_id = ? AND m.key = ?`,
+    ).get(accountId, key) as Row | undefined;
+    if (!r) return null;
+    const players = (this.db.prepare(
+      "SELECT * FROM players WHERE account_id = ? AND match_key = ? ORDER BY ord",
+    ).all(accountId, key) as Row[]).map((p): NormalizedPlayer => ({
+      team: p.team as NormalizedPlayer["team"],
+      isSelf: p.is_self === 1,
+      uid: (p.uid as string) ?? null,
+      name: p.name as string,
+      nameId: (p.name_id as string) ?? null,
+      weaponId: p.weapon_id as string,
+      weaponName: p.weapon_name as string,
+      subName: p.sub_name as string,
+      specialName: (p.special_name as string) ?? null,
+      kills: (p.kills as number) ?? null,
+      assists: (p.assists as number) ?? null,
+      deaths: (p.deaths as number) ?? null,
+      specials: (p.specials as number) ?? null,
+      paint: p.paint as number,
+      gear: JSON.parse(p.gear_json as string),
+    }));
+    return {
+      accountId,
+      key,
+      playedAt: r.played_at as string,
+      mode: r.mode as NormalizedMatch["mode"],
+      rule: r.rule as NormalizedMatch["rule"],
+      stageId: r.stage_id as string,
+      stageName: r.stage_name as string,
+      stageImage: (r.stage_image as string) ?? null,
+      judgement: r.judgement as NormalizedMatch["judgement"],
+      outcome: r.outcome as NormalizedMatch["outcome"],
+      knockout: (r.knockout as NormalizedMatch["knockout"]) ?? null,
+      durationSec: r.duration_sec as number,
+      myScore: (r.my_score as number) ?? null,
+      theirScore: (r.their_score as number) ?? null,
+      myPaintRatio: (r.my_paint_ratio as number) ?? null,
+      xpBefore: (r.xp_before as number) ?? null,
+      xpAfter: (r.xp_after as number) ?? null,
+      anarchyRank: (r.anarchy_rank as string) ?? null,
+      anarchyPointsDelta: (r.anarchy_points_delta as number) ?? null,
+      anarchyPower: (r.anarchy_power as number) ?? null,
+      festPower: (r.fest_power as number) ?? null,
+      replayCode: (r.replay_code as string) ?? null,
+      mmr: (r.mmr as number) ?? null,
+      self: players.find((p) => p.isSelf)!,
+      players,
+    };
+  }
+
+  playerCount(): number {
+    return (this.db.prepare("SELECT COUNT(*) AS n FROM players").get() as { n: number }).n;
+  }
+
+  setXpAfter(accountId: string, key: string, xp: number | null) {
+    this.db.prepare("UPDATE matches SET xp_after = ? WHERE account_id = ? AND key = ?").run(xp, accountId, key);
+  }
+
+  xMatchesByRule(accountId: string, rule: Rule): { key: string; playedAt: string; xpBefore: number | null; xpAfter: number | null }[] {
+    return (this.db.prepare(
+      `SELECT key, played_at, xp_before, xp_after FROM matches
+       WHERE account_id = ? AND mode = 'x' AND rule = ? ORDER BY played_at ASC`,
+    ).all(accountId, rule) as Row[]).map((r) => ({
+      key: r.key as string,
+      playedAt: r.played_at as string,
+      xpBefore: (r.xp_before as number) ?? null,
+      xpAfter: (r.xp_after as number) ?? null,
+    }));
+  }
+
+  setReplay(accountId: string, key: string, code: string) {
+    this.db.prepare("UPDATE matches SET replay_code = ? WHERE account_id = ? AND key = ?").run(code, accountId, key);
+  }
+
+  setMmr(accountId: string, key: string, value: number) {
+    if (!Number.isFinite(value) || value < 1000 || value > 4000) throw new RangeError("MMR must be between 1000 and 4000");
+    if (!this.hasMatch(accountId, key)) throw new RangeError("Unknown match");
+    this.db.prepare(
+      `INSERT INTO mmr_entries (account_id, match_key, value, source, entered_at) VALUES (?, ?, ?, 'inksight', ?)
+       ON CONFLICT(account_id, match_key) DO UPDATE SET value = excluded.value, entered_at = excluded.entered_at`,
+    ).run(accountId, key, value, new Date().toISOString());
+  }
+
+  mmrPoints(accountId: string, rule?: Rule): { key: string; playedAt: string; rule: Rule; value: number }[] {
+    const rows = this.db.prepare(
+      `SELECT m.key, m.played_at, m.rule, e.value FROM mmr_entries e
+       JOIN matches m ON m.account_id = e.account_id AND m.key = e.match_key
+       WHERE e.account_id = ? ${rule ? "AND m.rule = ?" : ""} ORDER BY m.played_at ASC`,
+    ).all(...(rule ? [accountId, rule] : [accountId])) as Row[];
+    return rows.map((r) => ({ key: r.key as string, playedAt: r.played_at as string, rule: r.rule as Rule, value: r.value as number }));
+  }
+
+  getMeta(k: string): string | null {
+    const r = this.db.prepare("SELECT v FROM meta WHERE k = ?").get(k) as { v: string } | undefined;
+    return r ? r.v : null;
+  }
+
+  setMeta(k: string, v: string) {
+    this.db.prepare("INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(k, v);
+  }
+
+  logSync(e: SyncLogEntry) {
+    this.db.prepare(
+      "INSERT INTO sync_log (at, account_id, kind, fetched, skipped, failed, error) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    ).run(new Date().toISOString(), e.accountId, e.kind, e.fetched ?? null, e.skipped ?? null, e.failed ?? null, e.error ?? null);
+  }
+
+  recentSyncLog(limit = 50): Row[] {
+    return this.db.prepare("SELECT * FROM sync_log ORDER BY id DESC LIMIT ?").all(limit) as Row[];
+  }
+}
