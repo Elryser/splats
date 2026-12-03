@@ -1,0 +1,123 @@
+// Raw SplatNet 3 shapes, as produced by s3si.ts (vendor/s3si/src/types.ts @34cdc5f).
+// Only the fields SPLATS reads are typed; the raw JSON keeps everything else and is archived as-is.
+
+export type Image = { url?: string | { pathname: string }; width?: number; height?: number };
+
+export type PlayerGear = {
+  name: string;
+  image?: Image;
+  primaryGearPower: { name: string; image?: Image };
+  additionalGearPowers: { name: string; image?: Image }[];
+  brand?: { name: string; id: string };
+};
+
+export type PlayerWeapon = {
+  id: string;
+  name: string;
+  image?: Image;
+  subWeapon: { id: string; name: string; image?: Image };
+  specialWeapon?: { id: string; name: string; image?: Image } | null;
+};
+
+export type VsPlayer = {
+  id: string;
+  nameId: string | null;
+  name: string;
+  isMyself: boolean;
+  byname: string;
+  weapon: PlayerWeapon;
+  species: "INKLING" | "OCTOLING";
+  result: { kill: number; death: number; assist: number; special: number; noroshiTry: null | number } | null;
+  paint: number;
+  crown: boolean;
+  festDragonCert?: "NONE" | "DRAGON" | "DOUBLE_DRAGON";
+  headGear: PlayerGear;
+  clothingGear: PlayerGear;
+  shoesGear: PlayerGear;
+  nameplate?: unknown;
+};
+
+export type VsTeam = {
+  order: number;
+  judgement: string;
+  players: VsPlayer[];
+  color: { a: number; b: number; g: number; r: number };
+  tricolorRole: null | "DEFENSE" | "ATTACK1" | "ATTACK2";
+  festTeamName: null | string;
+  result: null | { paintRatio: null | number; score: null | number; noroshi: null | number };
+};
+
+export type VsModeRaw = "REGULAR" | "BANKARA" | "PRIVATE" | "FEST" | "X_MATCH" | "LEAGUE";
+export type VsRuleRaw = "TURF_WAR" | "AREA" | "LOFT" | "GOAL" | "CLAM" | "TRI_COLOR";
+export type JudgementRaw = "LOSE" | "WIN" | "DEEMED_LOSE" | "EXEMPTED_LOSE" | "DRAW";
+
+export type VsHistoryDetail = {
+  id: string;
+  vsRule: { name: string; id: string; rule: VsRuleRaw };
+  vsMode: { id: string; mode: VsModeRaw };
+  vsStage: { id: string; name: string; image?: Image };
+  xMatch: null | { lastXPower: null | number };
+  playedTime: string;
+  bankaraMatch: {
+    earnedUdemaePoint: null | number;
+    mode: "OPEN" | "CHALLENGE";
+    bankaraPower?: null | { power?: null | number };
+  } | null;
+  festMatch: {
+    dragonMatchType: "NORMAL" | "DECUPLE" | "DRAGON" | "DOUBLE_DRAGON";
+    contribution: number;
+    myFestPower: number | null;
+  } | null;
+  leagueMatch: { leagueMatchEvent: { name: string; id: string } | null; myLeaguePower: number | null } | null;
+  myTeam: VsTeam;
+  otherTeams: VsTeam[];
+  judgement: JudgementRaw;
+  knockout: null | undefined | "NEITHER" | "WIN" | "LOSE";
+  awards: { name: string; rank: string }[];
+  duration: number;
+};
+
+export type BankaraMatchChallenge = {
+  winCount: number;
+  loseCount: number;
+  maxWinCount: number;
+  maxLoseCount: number;
+  state: "FAILED" | "SUCCEEDED" | "INPROGRESS";
+  isPromo: boolean;
+  isUdemaeUp: boolean | null;
+  udemaeAfter: string | null;
+  earnedUdemaePoint: number | null;
+};
+
+export type XMatchMeasurement = {
+  state: "COMPLETED" | "INPROGRESS";
+  xPowerAfter: null | number;
+  isInitial: boolean;
+  winCount: number;
+  loseCount: number;
+  maxInitialBattleCount: number;
+  maxWinCount: number;
+  maxLoseCount: number;
+  vsRule: { name: string; rule: string; id: string };
+};
+
+export type BattleListNode = {
+  id: string;
+  udemae?: string;
+  judgement: JudgementRaw;
+  bankaraMatch: null | { earnedUdemaePoint: null | number };
+};
+
+export type VsInfo = {
+  type: "VsInfo";
+  groupInfo: null | { bankaraMatchChallenge: null | BankaraMatchChallenge; xMatchMeasurement: null | XMatchMeasurement };
+  listNode: null | BattleListNode;
+  bankaraMatchChallenge: null | BankaraMatchChallenge;
+  challengeProgress: null | { index: number; winCount: number; loseCount: number };
+  rankState: null | unknown;
+  rankBeforeState: null | unknown;
+  detail: VsHistoryDetail;
+};
+
+export type RawProfile = { name: string; nameId: string; byname?: string; level: number | null; nameplateUrl?: string };
+export type RawReplay = { code: string; battleId: string };
