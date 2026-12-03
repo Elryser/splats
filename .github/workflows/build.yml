@@ -1,0 +1,118 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      NO_COLOR: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.6
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tests
+        run: deno task test
+
+      - name: Type check (including the Nintendo adapter)
+        run: deno task check:full
+
+      - name: Build the tray launcher
+        shell: bash
+        run: |
+          python -m pip install --quiet ziglang==0.17.1 pillow
+          mkdir -p dist-launcher
+          PYTHON=python bash launcher/build.sh "$PWD/dist-launcher/SPLATS.exe"
+
+      - name: Package
+        shell: pwsh
+        run: deno run -A scripts/package.ts --out dist/SPLATS --deno (Get-Command deno).Source --launcher dist-launcher/SPLATS.exe
+
+      - name: Copy to a folder with spaces and accents
+        shell: pwsh
+        run: |
+          $dest = Join-Path (Split-Path $env:GITHUB_WORKSPACE) "SPLATS test é"
+          Copy-Item -Recurse dist\SPLATS $dest
+          "SPLATS_DEST=$dest" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Offline self-check of the Nintendo adapter
+        shell: pwsh
+        run: |
+          $env:DENO_DIR = "$env:SPLATS_DEST\deno_dir"
+          & "$env:SPLATS_DEST\runtime\deno.exe" run --cached-only -A "$env:SPLATS_DEST\app\selfcheck.ts"
+          if ($LASTEXITCODE -ne 0) { throw "selfcheck failed" }
+
+      - name: Smoke test the engine (demo data)
+        shell: pwsh
+        run: |
+          $env:DENO_DIR = "$env:SPLATS_DEST\deno_dir"
+          $args = @("run", "--cached-only", "-A", "`"$env:SPLATS_DEST\app\main.ts`"", "--demo", "--data", "`"$env:SPLATS_DEST\demo-data`"", "--port", "47400")
+          $p = Start-Process -FilePath "$env:SPLATS_DEST\runtime\deno.exe" -ArgumentList $args -PassThru -NoNewWindow
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            try { $s = Invoke-RestMethod http://127.0.0.1:47400/api/status; if ($s.sync.state -eq "ok") { $ok = $true; break } } catch {}
+            Start-Sleep -Seconds 1
+          }
+          if (-not $ok) { throw "engine did not become ready" }
+          $o = Invoke-RestMethod http://127.0.0.1:47400/api/overview
+          if ($o.rules.Count -ne 4) { throw "overview: expected 4 rules" }
+          $h = Invoke-WebRequest http://127.0.0.1:47400/ -UseBasicParsing
+          if ($h.Content -notmatch 'id="app"') { throw "UI not served" }
+          $evil = $null
+          try { Invoke-WebRequest http://127.0.0.1:47400/api/sync -Method Post -Headers @{ Origin = "https://evil.example"; "X-SPLATS" = "1" } -UseBasicParsing } catch { $evil = $_.Exception.Response.StatusCode.value__ }
+          if ($evil -ne 403) { throw "cross-site POST was not rejected ($evil)" }
+          Stop-Process -Id $p.Id -Force
+          Write-Host "engine smoke test passed"
+
+      - name: Smoke test the launcher (real mode, not logged in)
+        shell: pwsh
+        run: |
+          Start-Process -FilePath "$env:SPLATS_DEST\SPLATS.exe"
+          $portFile = Join-Path $env:LOCALAPPDATA "SPLATS\run\port"
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            if (Test-Path $portFile) {
+              $port = (Get-Content $portFile).Trim()
+              try { $s = Invoke-RestMethod "http://127.0.0.1:$port/api/status"; if ($s.loggedIn -eq $false -and $s.demo -eq $false) { $ok = $true; break } } catch {}
+            }
+            Start-Sleep -Seconds 1
+          }
+          Get-Content (Join-Path $env:LOCALAPPDATA "SPLATS\logs\engine.log") -ErrorAction SilentlyContinue | Select-Object -Last 20
+          Stop-Process -Name SPLATS -Force -ErrorAction SilentlyContinue
+          if (-not $ok) { throw "launcher did not start the engine" }
+          Start-Sleep -Seconds 2
+          if (Get-Process -Name deno -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$env:SPLATS_DEST*" }) { throw "engine survived the launcher" }
+          Write-Host "launcher smoke test passed"
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path app\config.ts -Pattern 'APP_VERSION = "(.+)"').Matches[0].Groups[1].Value
+          Compress-Archive -Path dist\SPLATS -DestinationPath "dist\SPLATS-$v-win64.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPLATS-win64
+          path: dist/SPLATS-*-win64.zip
+          retention-days: 30
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/SPLATS-*-win64.zip
+          prerelease: true

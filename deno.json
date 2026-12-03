@@ -8,10 +8,35 @@
     "lint": "deno lint app tests scripts"
   },
   "compilerOptions": {
-    "lib": ["deno.window", "dom"],
+    "lib": [
+      "deno.window",
+      "dom"
+    ],
     "strict": true
   },
-  "fmt": { "lineWidth": 110, "exclude": ["vendor/", "dist/", ".demo-data/"] },
-  "lint": { "exclude": ["vendor/", "dist/", ".demo-data/", "app/ui/"] },
-  "exclude": ["dist/", ".demo-data/", ".superpowers/"]
+  "fmt": {
+    "lineWidth": 110,
+    "exclude": [
+      "vendor/",
+      "dist/",
+      ".demo-data/"
+    ]
+  },
+  "lint": {
+    "exclude": [
+      "vendor/",
+      "dist/",
+      ".demo-data/",
+      "app/ui/"
+    ]
+  },
+  "exclude": [
+    "dist/",
+    ".demo-data/",
+    ".superpowers/"
+  ],
+  "lock": {
+    "path": "vendor/s3si/deno.lock",
+    "frozen": false
+  }
 }
