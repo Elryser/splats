@@ -119,7 +119,14 @@ export type VsInfo = {
   detail: VsHistoryDetail;
 };
 
-export type RawProfile = { name: string; nameId: string; byname?: string; level: number | null; nameplateUrl?: string };
+export type RawProfile = {
+  name: string;
+  nameId: string;
+  byname?: string;
+  level: number | null;
+  iconUrl?: string | null;
+  udemae?: string | null;
+};
 export type RawReplay = { code: string; battleId: string };
 
 export type SourceErrorKind = "auth" | "network" | "upstream" | "unknown";
