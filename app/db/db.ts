@@ -1,0 +1,60 @@
+import { DatabaseSync } from "node:sqlite";
+
+export type Db = DatabaseSync;
+
+const MIGRATIONS: string[] = [
+  `
+  CREATE TABLE accounts (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, name_id TEXT, byname TEXT, level INTEGER, updated_at TEXT NOT NULL
+  );
+  CREATE TABLE matches (
+    account_id TEXT NOT NULL, key TEXT NOT NULL, played_at TEXT NOT NULL, mode TEXT NOT NULL, rule TEXT NOT NULL,
+    stage_id TEXT NOT NULL, stage_name TEXT NOT NULL, stage_image TEXT, judgement TEXT NOT NULL, outcome TEXT NOT NULL,
+    knockout TEXT, duration_sec INTEGER NOT NULL, my_score INTEGER, their_score INTEGER, my_paint_ratio REAL,
+    xp_before REAL, xp_after REAL, anarchy_rank TEXT, anarchy_points_delta INTEGER, anarchy_power REAL, fest_power REAL,
+    replay_code TEXT, weapon_id TEXT NOT NULL, weapon_name TEXT NOT NULL, kills INTEGER, assists INTEGER,
+    deaths INTEGER, specials INTEGER, paint INTEGER NOT NULL,
+    PRIMARY KEY (account_id, key)
+  );
+  CREATE INDEX matches_time ON matches(account_id, played_at);
+  CREATE INDEX matches_mode_rule ON matches(account_id, mode, rule);
+  CREATE INDEX matches_stage ON matches(account_id, stage_id);
+  CREATE TABLE players (
+    account_id TEXT NOT NULL, match_key TEXT NOT NULL, ord INTEGER NOT NULL, team TEXT NOT NULL, is_self INTEGER NOT NULL,
+    uid TEXT, name TEXT NOT NULL, name_id TEXT, weapon_id TEXT NOT NULL, weapon_name TEXT NOT NULL, sub_name TEXT NOT NULL,
+    special_name TEXT, kills INTEGER, assists INTEGER, deaths INTEGER, specials INTEGER, paint INTEGER NOT NULL,
+    gear_json TEXT NOT NULL,
+    PRIMARY KEY (account_id, match_key, ord),
+    FOREIGN KEY (account_id, match_key) REFERENCES matches(account_id, key) ON DELETE CASCADE
+  );
+  CREATE INDEX players_uid ON players(account_id, uid);
+  CREATE TABLE mmr_entries (
+    account_id TEXT NOT NULL, match_key TEXT NOT NULL, value REAL NOT NULL, source TEXT NOT NULL, entered_at TEXT NOT NULL,
+    PRIMARY KEY (account_id, match_key)
+  );
+  CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+  CREATE TABLE sync_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, account_id TEXT, kind TEXT NOT NULL,
+    fetched INTEGER, skipped INTEGER, failed INTEGER, error TEXT
+  );
+  `,
+];
+
+export function openDb(path: string): Db {
+  const db = new DatabaseSync(path);
+  db.exec("PRAGMA foreign_keys = ON;");
+  if (path !== ":memory:") db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;");
+  const version = (db.prepare("PRAGMA user_version").get() as { user_version: number }).user_version;
+  for (let v = version; v < MIGRATIONS.length; v++) {
+    db.exec("BEGIN");
+    try {
+      db.exec(MIGRATIONS[v]);
+      db.exec(`PRAGMA user_version = ${v + 1}`);
+      db.exec("COMMIT");
+    } catch (e) {
+      db.exec("ROLLBACK");
+      throw e;
+    }
+  }
+  return db;
+}
