@@ -1,0 +1,36 @@
+import { assertEquals } from "./_assert.ts";
+import { parseSchedules, Schedules } from "../app/schedules/schedules.ts";
+
+const sample = JSON.parse(Deno.readTextFileSync(new URL("./fixtures/schedules.sample.json", import.meta.url)));
+const fr = JSON.parse(Deno.readTextFileSync(new URL("./fixtures/locale-fr.sample.json", import.meta.url)));
+const AT = new Date("2026-12-03T19:00:00Z");
+
+Deno.test("parse slots for every mode with localized stage names", () => {
+  const slots = parseSchedules(sample, fr);
+  const x = slots.filter((s) => s.mode === "x");
+  assertEquals(x.length, 2); // the Splatfest slot without xMatchSetting is skipped
+  assertEquals(x[0].rule, "zones");
+  assertEquals(x[0].stages.map((s) => s.name), ["Allée salée", "Marché Grefin"]);
+  assertEquals(x[0].stages[0].id, "VnNTdGFnZS0y");
+  assertEquals(slots.filter((s) => s.mode === "anarchy_series")[0].rule, "clams");
+  assertEquals(slots.filter((s) => s.mode === "anarchy_open")[0].rule, "tower");
+  assertEquals(slots.filter((s) => s.mode === "turf")[0].stages[1].name, "Crableg Capital");
+});
+
+Deno.test("current and upcoming", async () => {
+  const dir = await Deno.makeTempDir();
+  const s = new Schedules(dir, (url) => Promise.resolve(url.includes("locale") ? fr : sample), "fr");
+  await s.refresh(AT.getTime());
+  assertEquals(s.current(AT).map((x) => x.mode).sort(), ["anarchy_open", "anarchy_series", "turf", "x"]);
+  const up = s.upcoming(AT, "x", 3);
+  assertEquals(up.map((u) => u.rule), ["clams"]);
+});
+
+Deno.test("network failure keeps the cached copy", async () => {
+  const dir = await Deno.makeTempDir();
+  const ok = new Schedules(dir, (url) => Promise.resolve(url.includes("locale") ? fr : sample), "fr");
+  await ok.refresh(AT.getTime());
+  const broken = new Schedules(dir, () => Promise.reject(new TypeError("network down")), "fr");
+  await broken.refresh(AT.getTime() + 3600_000);
+  assertEquals(broken.current(AT).length, 4);
+});
