@@ -20,3 +20,11 @@ Deno.test("fixtures are deterministic and cover edge cases", () => {
   assertEquals(a.replays.length, 2);
   assertEquals([...a.battles.values()].some((v) => v.groupInfo?.xMatchMeasurement?.isInitial === true), true);
 });
+
+Deno.test("fixtures can be anchored to another start date", () => {
+  const start = Date.UTC(2027, 0, 1, 18);
+  const fx = generateFixtures(42, start);
+  const times = [...fx.battles.values()].map((v) => Date.parse(v.detail.playedTime));
+  assertEquals(Math.min(...times) >= start, true);
+  assertEquals(Math.max(...times) < start + 47 * 86400_000, true);
+});

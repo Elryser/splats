@@ -7,7 +7,7 @@ import { Repo } from "./db/repo.ts";
 import { Archive } from "./collect/archive.ts";
 import { SyncService } from "./collect/sync.ts";
 import { FakeSource } from "./collect/fake_source.ts";
-import { generateFixtures } from "./demo/fixtures.ts";
+import { DEFAULT_START, demoSchedulesJson, generateFixtures } from "./demo/fixtures.ts";
 import { Schedules } from "./schedules/schedules.ts";
 import type { SplatnetSource } from "./collect/source.ts";
 
@@ -55,7 +55,11 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
     autostart: repo.getMeta("autostart") === "1",
     lang: repo.getMeta("lang") === "en" ? "en" : "fr",
   });
-  const schedules = new Schedules(paths.cache, undefined, settings().lang);
+  const schedules = new Schedules(
+    paths.cache,
+    demo ? (url: string) => Promise.resolve(url.includes("/locale/") ? {} : demoSchedulesJson()) : undefined,
+    settings().lang,
+  );
   let verifier: { value: string; until: number } | null = null;
 
   // deno-lint-ignore no-explicit-any
@@ -126,7 +130,10 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
     if (app.sync) return;
     let source: SplatnetSource;
     if (demo) {
-      source = new FakeSource(generateFixtures(42));
+      // Demo data ends about now, so every screen (season, 30 days, rotations) has something to show.
+      const probe = [...generateFixtures(42).battles.values()].map((v) => Date.parse(v.detail.playedTime));
+      const shift = Date.now() - 3600_000 - Math.max(...probe); // newest demo match: one hour ago
+      source = new FakeSource(generateFixtures(42, DEFAULT_START + shift));
       app.accountId = DEMO_ACCOUNT;
     } else {
       const { S3siSource } = await loadS3si();
@@ -135,6 +142,7 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
     }
     app.sync = new SyncService({
       repo, archive, source, accountId: app.accountId!, log, intervalMin: settings().syncIntervalMin,
+      onNewMatches: demo ? () => seedDemoMmr(repo, app.accountId!) : undefined,
     });
     if (startTimers) app.sync.start();
   }
@@ -148,6 +156,16 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
   }
   if (startTimers && !demo) schedules.refresh().catch(() => {});
   return app;
+}
+
+/** Demo only: a few plausible Inksight MMR entries so the XP & MMR chart shows both series. */
+function seedDemoMmr(repo: Repo, accountId: string) {
+  for (const rule of ["zones", "tower", "rainmaker", "clams"] as const) {
+    const xs = repo.xMatchesByRule(accountId, rule);
+    xs.forEach((m, i) => {
+      if (i % 9 === 4 && m.xpBefore !== null) repo.setMmr(accountId, m.key, Math.round(m.xpBefore + 70 + ((i * 37) % 40) - 20));
+    });
+  }
 }
 
 export class LoginError extends Error {

@@ -140,3 +140,4 @@ table.data tr.self td { background: rgba(214, 245, 61, 0.06); }
 .footer { border-top: 1px solid var(--border); }
 .footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 16px; padding-bottom: 24px; font-size: 12px; color: var(--dim); font-weight: 600; }
 .footer .go { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 16px; }
+.welcome-body .progress > div { background: var(--win); transition: width 0.4s; }
