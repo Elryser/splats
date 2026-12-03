@@ -1,0 +1,23 @@
+async function call(method, path, body) {
+  const res = await fetch(path, {
+    method,
+    headers: method === "GET" ? {} : { "content-type": "application/json", "x-splats": "1" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch { /* empty body */ }
+  if (!res.ok) {
+    const err = new Error(data?.code ?? `HTTP ${res.status}`);
+    err.code = data?.code ?? `http_${res.status}`;
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+export const api = {
+  get: (path) => call("GET", path),
+  post: (path, body = {}) => call("POST", path, body),
+};

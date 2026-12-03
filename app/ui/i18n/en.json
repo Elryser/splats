@@ -1,0 +1,69 @@
+{
+  "app": { "notAffiliated": "Not affiliated with Nintendo", "goSplatnet": "Open SplatNet 3", "demoBadge": "Demo · sample data", "diagnostics": "Diagnostic file", "version": "Version {v}" },
+  "nav": { "home": "Home", "xp": "XP & MMR", "maps": "Maps & modes", "history": "History", "main": "Main navigation" },
+  "header": { "searchPlaceholder": "Search a player you met…", "searchSoon": "Coming soon", "alerts": "Sync status", "level": "Level" },
+  "status": {
+    "ok": "Sync OK · {ago}", "syncing": "Syncing… {done}/{total}", "broken": "Nintendo connection lost",
+    "network": "No network", "paused": "Sync paused", "idle": "Waiting",
+    "brokenBanner": "Nintendo connection lost. Your matches are no longer fetched: don't play more than 50 matches per mode until it's fixed.",
+    "networkBanner": "Can't reach Nintendo. SPLATS keeps retrying; your matches stay on SplatNet (50 per mode).",
+    "reconnect": "Reconnect", "syncNow": "Sync now"
+  },
+  "ticker": {
+    "session": "TODAY · {w} W – {l} L", "rotationX": "X ROTATION: {rule} · {stages}", "next": "NEXT AT {time}: {rule}",
+    "connOk": "NINTENDO CONNECTION OK", "connBroken": "NINTENDO CONNECTION LOST", "lastSync": "LAST SYNC {ago}", "noRotation": "ROTATION UNAVAILABLE"
+  },
+  "time": { "justNow": "just now", "minutesAgo": "{n} min ago", "hoursAgo": "{n} h ago", "never": "never" },
+  "modes": { "x": "X Battle", "anarchy": "Anarchy", "turf": "Turf", "private": "Private", "anarchy_open": "Anarchy Open", "anarchy_series": "Anarchy Series", "challenge": "Challenge", "fest": "Splatfest" },
+  "rules": { "zones": "Splat Zones", "tower": "Tower Control", "rainmaker": "Rainmaker", "clams": "Clam Blitz", "turf": "Turf War", "tricolor": "Tricolor Turf War" },
+  "rulesShort": { "zones": "Zones", "tower": "Tower", "rainmaker": "Rainmaker", "clams": "Clams", "turf": "Turf", "tricolor": "Tricolor" },
+  "outcome": { "win": "W", "loss": "L", "excluded": "—", "winLong": "Win", "lossLong": "Loss", "excludedLong": "Not counted", "ko": "KO" },
+  "common": {
+    "matches": "{n} matches", "n": "{n} m.", "lowSample": "small sample", "loading": "Loading…", "error": "Error: {msg}",
+    "retry": "Retry", "noData": "No data yet.", "all": "All", "season": "Season", "last30": "30 days", "period": "Period",
+    "mode": "Mode", "rule": "Mode", "cancel": "Cancel", "seeAll": "See all", "prev": "← Previous", "next": "Next →",
+    "page": "Page {p} / {n}", "ci": "95% interval: {lo} – {hi}", "wins": "{w} W – {l} L"
+  },
+  "welcome": {
+    "tagline": "All your Splatoon 3 stats in one place. XP, MMR, sessions, maps, matchups.",
+    "local": "Your matches are fetched automatically from SplatNet 3 and stay on your PC.",
+    "connect": "CONNECT MY NINTENDO ACCOUNT", "restore": "RESTORE A BACKUP", "restoreSoon": "Available in a future version",
+    "stepLang": "Language", "stepConsent": "nxapi consent", "stepLogin": "Login", "stepSync": "First sync",
+    "langTitle": "Choose your language", "continue": "CONTINUE",
+    "consentTitle": "Before you log in",
+    "consentBody1": "To talk to SplatNet 3, SPLATS goes through nxapi, a third-party service used by every tool of this kind (s3s, Splatelo…).",
+    "consentBody2": "On each login, nxapi receives your Nintendo account ID, an ID token and the Nintendo Switch Online app traffic, to sign it.",
+    "consentBody3": "Your Nintendo password never goes through SPLATS or nxapi. Your matches stay on your PC.",
+    "accept": "I AGREE", "decline": "Cancel",
+    "loginTitle": "Connect your Nintendo account",
+    "loginStep1": "1. Open the Nintendo page and log in.", "openNintendo": "OPEN THE NINTENDO PAGE",
+    "loginStep2": "2. Right-click the red \"Select this account\" button, then \"Copy link address\".",
+    "loginStep3": "3. Paste the link here:", "pasteLabel": "Link copied from \"Select this account\"", "validate": "CONFIRM",
+    "badLink": "That's not the right link: copy the address of the \"Select this account\" button, not the page's.",
+    "expired": "The link expired. Open the Nintendo page again and retry.", "loginError": "Login failed: {msg}",
+    "syncTitle": "First sync", "syncBody": "SPLATS is fetching your latest matches, up to 50 per mode. It takes a minute or two.",
+    "syncProgress": "{done} / {total} matches", "syncDone": "{n} matches fetched",
+    "autostart": "Start SPLATS with Windows (recommended: no match lost)", "finish": "LET'S GO"
+  },
+  "home": {
+    "rotationTitle": "{rule}: your rotation", "rotationNow": "Now · {start} → {end} · X Battle", "map": "MAP {n}",
+    "nextAt": "NEXT · {time}", "noRotation": "X rotation unavailable right now.", "remaining": "{t} left",
+    "inProgress": "Current rotation", "notPlayed": "never played here", "xpTitle": "XP & MMR", "sevenDays": "7 days",
+    "peak": "Season peak", "mmr": "MMR", "lastMatches": "Latest matches", "noXp": "No X Battle in this mode yet.",
+    "legendXp": "XP (SplatNet)", "legendMmr": "MMR (Inksight, entered)", "oldest": "oldest", "newest": "now",
+    "winrate": "{rate} win rate"
+  },
+  "xp": {
+    "title": "XP & MMR", "when": "When", "map": "Map", "result": "Result", "xp": "XP", "delta": "Δ XP", "replay": "Replay",
+    "mmr": "MMR", "openInksight": "Inksight ↗", "copied": "Code copied, paste it in Inksight",
+    "noReplay": "Upload the replay from the in-game Terminal: SPLATS picks it up at the next sync.",
+    "mmrHelp": "Enter the MMR shown on Inksight for this match (1000 to 4000).", "save": "OK", "saved": "Saved", "invalid": "Invalid value"
+  },
+  "maps": { "title": "Maps & modes", "legend": "Big number: win rate · small: matches · dashed: fewer than 10 matches", "empty": "No data for these filters yet." },
+  "history": { "title": "History", "date": "Date", "mode": "Mode", "map": "Map", "result": "Result", "score": "Score", "kam": "K / A / D", "specials": "Sp.", "paint": "Paint", "weapon": "Weapon", "xp": "XP", "count": "{n} matches" },
+  "match": {
+    "back": "← Back", "myTeam": "Your team", "enemy": "Opponents", "enemy2": "Opponents 2", "duration": "Duration", "score": "Score",
+    "player": "Player", "weapon": "Weapon", "kam": "K / A / D", "specials": "Sp.", "paint": "Paint", "gear": "Abilities",
+    "replayCode": "Replay code", "noReplayCode": "No replay uploaded for this match", "you": "you", "disconnected": "disconnected"
+  }
+}
