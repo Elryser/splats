@@ -1,0 +1,9 @@
+:root {
+  --bg: #120E18; --bg-deep: #0E0B13; --surface: #1C1726; --surface-2: #262035; --border: #2A2236; --border-strong: #352C45;
+  --text: #F4F1F8; --muted: #B8AFC8; --dim: #9A90AB;
+  --win: #D6F53D; --loss: #FF8A4C; --mmr: #B49CFF; --level: #4DFF5F; --led: #E6F53A; --danger: #FF3B4E;
+  --mode-x: #22E0B0; --mode-anarchy: #FF8A1F; --mode-turf: #4DF05A; --mode-private: #B49CFF;
+  --tile-1: #E5338C; --tile-2: #22C46E; --tile-2-text: #0B2416; --tile-3: #5B3BE8;
+  --radius: 24px; --radius-s: 14px;
+  --font: "Montserrat", system-ui, sans-serif; --font-led: "DotGothic16", ui-monospace, monospace;
+}
