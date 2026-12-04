@@ -266,5 +266,19 @@
     "placeholder": "Filter by weapon…",
     "clear": "Remove the weapon filter",
     "none": "No weapon you played matches"
+  },
+  "rotations": {
+    "title": "Rotations",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "now": "Now · until {end}",
+    "live": "LIVE",
+    "record": "{w} W – {l} L",
+    "hint": "Your win % on each map in this rule, all ranked modes together (private battles left out).",
+    "noneForMode": "No rotation for this mode right now.",
+    "unavailable": "Rotations unavailable for now (splatoon3.ink cannot be reached).",
+    "fest_open": "Open",
+    "fest_pro": "Pro",
+    "fest_tricolor": "Tricolor Turf War"
   }
 }

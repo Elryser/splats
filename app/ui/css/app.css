@@ -221,3 +221,23 @@ span.kit-icon { display: none; }
 .ability { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #0B080F; overflow: hidden; font-size: 8px; font-weight: 900; color: var(--muted); }
 .ability.main { width: 28px; height: 28px; font-size: 9px; }
 .ability img { width: 100%; height: 100%; object-fit: contain; }
+
+/* Map pictures on tiles (home and rotations): a light blur and a dark veil keep the text readable */
+.tile { position: relative; overflow: hidden; }
+.tile > :not(.tile-bg) { position: relative; }
+.tile-bg { position: absolute; inset: 0; }
+.tile-bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(2px); transform: scale(1.06); }
+.tile-bg::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); }
+.tile.has-img { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+
+/* Rotations page */
+.rot-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 20px; }
+@media (max-width: 520px) { .rot-list { grid-template-columns: 1fr; } }
+.rot-slot { gap: 12px; }
+.rot-slot.live { box-shadow: 0 0 0 2px var(--win), 0 18px 40px rgba(0, 0, 0, 0.3); }
+.rot-slot .led { font-family: var(--font-led); font-size: 15px; color: #E8E2F2; }
+.rot-label { font-size: 15px; font-weight: 700; }
+.rot-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 14px; overflow: hidden; }
+.rot-tile { min-height: 150px; }
+.rot-tile .pct { font-size: 40px; }
+.live-badge { background: var(--win); }

@@ -305,7 +305,9 @@ export function demoSchedulesJson(now = new Date()): unknown {
     const e = new Date(s.getTime() + 2 * 3600_000);
     const st = (n: number) => {
       const [id, name] = STAGES[(i * 2 + n + k) % 12];
-      return { vsStageId: id, name, image: { url: "" }, id: btoa(`VsStage-${id}`) };
+      // Same URL shape as splatoon3.ink's mirror; the demo never downloads it (no network), so tiles show their fallback.
+      const image = { url: `https://splatoon3.ink/assets/splatnet/v2/stage_img/icon/low_resolution/demo${id}_0.png` };
+      return { vsStageId: id, name, image, id: btoa(`VsStage-${id}`) };
     };
     const [rule, name] = ruleList[(i + k) % 4];
     return { startTime: s.toISOString(), endTime: e.toISOString(), setting: { vsStages: [st(0), st(1)], vsRule: { rule, name, id: btoa(`VsRule-${rule}`) } } };
@@ -323,7 +325,7 @@ export function demoSchedulesJson(now = new Date()): unknown {
         nodes: [{
           leagueMatchSetting: {
             ...slot(0, 3).setting,
-            leagueMatchEvent: { name: "Demo Challenge", desc: "Only Splat Zones, fixed teams.", id: "TGVhZ3VlTWF0Y2hFdmVudC1kZW1v" },
+            leagueMatchEvent: { name: "Demo Challenge", desc: "Demo event: fixed teams of four, two hours per window.", id: "TGVhZ3VlTWF0Y2hFdmVudC1kZW1v" },
           },
           timePeriods: [0, 2, 4].map((i) => ({ startTime: slot(i, 3).startTime, endTime: slot(i, 3).endTime })),
         }],
