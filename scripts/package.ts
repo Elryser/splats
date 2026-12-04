@@ -49,6 +49,14 @@ Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l
 par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 
+NOUVEAU DANS LA 0.3 : LE COACHING DE SESSION
+- Session en cours sur l'accueil, avec stop-loss (défaites d'affilée, XP perdue) et notification Windows.
+- Page Sessions : chaque session (bilan, XP, matchs), courbe de fatigue et de tilt, durée de session idéale.
+- À revoir : 3 matchs proposés par session (défaite serrée, plus de morts, KO subi), à cocher avec une note.
+- Journal : ressenti (fluide, normal, lourd) et tag sur un match ou une session, croisés avec ton win %.
+- Alertes de rotation : prévenu quand ta règle commence en Match X ou en Anarchie Series.
+- Page Réglages (menu de ton avatar).
+
 NOUVEAU DANS LA 0.2 (0.2.1 : icônes des modes, photo Switch, voyant « en jeu », codes replay)
 - Images des maps, des armes, des bonus et plaques de tous les joueurs (gardées sur ton PC).
 - Noms des maps, armes et bonus dans la langue choisie.
