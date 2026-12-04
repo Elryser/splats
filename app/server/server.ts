@@ -247,6 +247,7 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
         rows: hm.rows.map((r) => ({ ...r, stageName: loc.name("stage", r.stageId, r.stageName), stageImg: loc.img("stage", r.stageId) })),
       });
     }
+    if (req.method === "GET" && p === "/api/alerts") return json(app.repo.recentAlerts(accountId, 10));
     if (req.method === "GET" && p === "/api/weapons") return json(weaponList(app.repo, accountId, loc));
     if (req.method === "GET" && p === "/api/players") return json(searchPlayers(app.repo, accountId, url.searchParams.get("q") ?? ""));
     const player = /^\/api\/players\/(.+)$/.exec(p);

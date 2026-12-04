@@ -3,6 +3,9 @@ import { seedFromLocale } from "./lexicon/localize.ts";
 import { reindex } from "./collect/reindex.ts";
 import { fetchBytesWithUA, ImageCache } from "./images/cache.ts";
 import { wantModeIcons } from "./images/mode_icons.ts";
+import { Notifier } from "./coach/notifier.ts";
+import { stopLossAlerts } from "./coach/stoploss.ts";
+import { buildSessions } from "./analyze/sessions.ts";
 import { join } from "node:path";
 import { APP_VERSION, USER_AGENT, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN } from "./config.ts";
 import { createLogger, type Logger } from "./log.ts";
@@ -199,10 +202,23 @@ export async function createApp(
     }
     const sync = new SyncService({
       repo, archive, source, accountId: id, log, intervalMin: settings().syncIntervalMin, images,
-      onNewMatches: demo ? () => seedDemoMmr(repo, id) : undefined,
+      onNewMatches: () => {
+        if (demo) seedDemoMmr(repo, id);
+        coach(id).catch((e) => log.warn("coach check failed", e));
+      },
     });
     syncs.set(id, sync);
     if (startTimers) sync.start();
+  }
+
+  const notifier = new Notifier(paths.run, repo, log);
+
+  /** After new matches: stop-loss alerts for the account's current session. */
+  async function coach(id: string) {
+    const st = settings();
+    const [cur] = buildSessions(repo.allMatches({ accountId: id }), st.sessionGapMin, new Date());
+    if (!cur) return;
+    for (const a of stopLossAlerts(cur, st.stopLoss, st.lang)) await notifier.send(id, a, st.notify);
   }
 
   function stopAccount(id: string) {

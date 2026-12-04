@@ -423,6 +423,26 @@ export class Repo {
     return new Date(Date.parse(r.played_at as string) + Number(r.duration_sec ?? 0) * 1000).toISOString();
   }
 
+  alertSent(accountId: string, key: string): boolean {
+    return !!this.db.prepare("SELECT 1 FROM alerts_sent WHERE account_id = ? AND alert_key = ?").get(accountId, key);
+  }
+
+  markAlert(accountId: string, key: string, at: string, title: string, body: string) {
+    this.db.prepare("INSERT OR IGNORE INTO alerts_sent (account_id, alert_key, at, title, body) VALUES (?, ?, ?, ?, ?)")
+      .run(accountId, key, at, title, body);
+  }
+
+  recentAlerts(accountId: string, limit: number): { key: string; at: string; title: string; body: string }[] {
+    return (this.db.prepare(
+      "SELECT alert_key, at, title, body FROM alerts_sent WHERE account_id = ? ORDER BY at DESC LIMIT ?",
+    ).all(accountId, limit) as Row[]).map((r) => ({
+      key: r.alert_key as string,
+      at: r.at as string,
+      title: (r.title as string) ?? "",
+      body: (r.body as string) ?? "",
+    }));
+  }
+
   countReplayCodes(accountId: string): number {
     const r = this.db.prepare("SELECT COUNT(*) AS n FROM matches WHERE account_id = ? AND replay_code IS NOT NULL")
       .get(accountId) as { n: number };
