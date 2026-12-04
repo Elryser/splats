@@ -39,10 +39,39 @@ Deno.test("set report and team names", async () => {
   assertEquals((await handle(get("/api/team/sets/nope"), app, PORT)).status, 404);
   const opp = t.sets[0].opponent.id;
   assertEquals((await handle(post("/api/team/opponents", { id: opp, name: "Kraken" }), app, PORT)).status, 200);
-  assertEquals((await handle(post("/api/team/name", { name: "BlackHole" }), app, PORT)).status, 200);
   const t2 = await (await handle(get("/api/team"), app, PORT)).json();
   assertEquals([t2.sets[0].opponent.name, t2.sets[2].opponent.name, t2.sets[1].opponent.name], ["Kraken", "Kraken", null]);
-  assertEquals(t2.name, "BlackHole");
   assertEquals((await handle(post("/api/team/opponents", { id: "nobody", name: "X" }), app, PORT)).status, 404);
+  app.close();
+});
+
+Deno.test("teams are created from the roster and filter the team page", async () => {
+  const app = await demo();
+  const all = await (await handle(get("/api/team"), app, PORT)).json();
+  assertEquals(all.teams, []);
+  const regulars = all.roster.filter((p: { isSelf: boolean; matches: number }) => !p.isSelf && p.matches >= 11).map((p: { id: string }) => p.id);
+  assertEquals((await handle(post("/api/teams", { name: "", members: regulars }), app, PORT)).status, 400);
+  const res = await handle(post("/api/teams", { name: "BlackHole", event: "Splatdiamond", members: regulars }), app, PORT);
+  assertEquals(res.status, 200);
+  const { id } = await res.json();
+  const other = await (await handle(post("/api/teams", { name: "Mix", members: ["nobody-1", "nobody-2"] }), app, PORT)).json();
+  const t = await (await handle(get(`/api/team?team=${id}`), app, PORT)).json();
+  assertEquals([t.team.name, t.team.event, t.team.members.length], ["BlackHole", "Splatdiamond", 3]);
+  assertEquals(t.team.members.map((m: { name: string }) => m.name).sort(), ["Kaito", "Mira", "Nox"]);
+  assertEquals(t.sets.length, 3);
+  assertEquals(t.teams.find((x: { id: number }) => x.id === id).sets, 3);
+  assertEquals((await (await handle(get(`/api/team?team=${other.id}`), app, PORT)).json()).sets.length, 0);
+  // edit, then delete
+  await handle(new Request(`http://127.0.0.1:${PORT}/api/teams/${id}`, {
+    method: "PUT", headers: { host: `127.0.0.1:${PORT}`, origin: `http://127.0.0.1:${PORT}`, "x-splats": "1", "content-type": "application/json" },
+    body: JSON.stringify({ name: "BlackHole", event: "EBTV", members: regulars.slice(0, 2) }),
+  }), app, PORT);
+  assertEquals((await (await handle(get(`/api/team?team=${id}`), app, PORT)).json()).team.event, "EBTV");
+  const del = await handle(new Request(`http://127.0.0.1:${PORT}/api/teams/${other.id}`, {
+    method: "DELETE", headers: { host: `127.0.0.1:${PORT}`, origin: `http://127.0.0.1:${PORT}`, "x-splats": "1" },
+  }), app, PORT);
+  assertEquals(del.status, 200);
+  assertEquals((await (await handle(get("/api/team"), app, PORT)).json()).teams.length, 1);
+  assertEquals((await handle(get("/api/team?team=999"), app, PORT)).status, 404);
   app.close();
 });

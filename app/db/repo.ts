@@ -6,6 +6,14 @@ import type { RawProfile } from "../collect/source.ts";
 import type { TeamRow } from "../analyze/performance.ts";
 import type { LabRow } from "../analyze/lab.ts";
 
+export type UserTeam = {
+  id: number;
+  name: string;
+  event: string | null;
+  createdAt: string;
+  members: { id: string; name: string; nameId: string | null }[];
+};
+
 type Row = Record<string, unknown>;
 /** v0.1 stored gear as ability names (main first); v0.2 stores GearPiece objects. */
 export function parseGear(json: string): NormalizedPlayer["gear"] {
@@ -446,6 +454,44 @@ export class Repo {
       weaponName: r.weapon_name as string,
       outcome: r.outcome as string,
     }));
+  }
+
+  teams(accountId: string): UserTeam[] {
+    const teams = this.db.prepare("SELECT id, name, event, created_at FROM teams WHERE account_id = ? ORDER BY id").all(accountId) as Row[];
+    const members = this.db.prepare("SELECT player_id, name, name_id FROM team_members WHERE team_id = ? ORDER BY name COLLATE NOCASE");
+    return teams.map((t) => ({
+      id: Number(t.id),
+      name: t.name as string,
+      event: (t.event as string) || null,
+      createdAt: t.created_at as string,
+      members: (members.all(Number(t.id)) as Row[]).map((m) => ({ id: m.player_id as string, name: m.name as string, nameId: (m.name_id as string) ?? null })),
+    }));
+  }
+
+  /** Creates the team (id null) or replaces its name, event and members. Returns its id, or null if not found. */
+  saveTeam(accountId: string, id: number | null, team: { name: string; event: string | null; members: UserTeam["members"] }): number | null {
+    let out: number | null = id;
+    this.tx(() => {
+      if (id == null) {
+        const r = this.db.prepare("INSERT INTO teams (account_id, name, event, created_at) VALUES (?, ?, ?, ?)")
+          .run(accountId, team.name, team.event, new Date().toISOString());
+        out = Number(r.lastInsertRowid);
+      } else {
+        const r = this.db.prepare("UPDATE teams SET name = ?, event = ? WHERE id = ? AND account_id = ?").run(team.name, team.event, id, accountId);
+        if (!Number(r.changes)) {
+          out = null;
+          return;
+        }
+        this.db.prepare("DELETE FROM team_members WHERE team_id = ?").run(id);
+      }
+      const ins = this.db.prepare("INSERT OR IGNORE INTO team_members (team_id, player_id, name, name_id) VALUES (?, ?, ?, ?)");
+      for (const m of team.members) ins.run(out, m.id, m.name, m.nameId);
+    });
+    return out;
+  }
+
+  deleteTeam(accountId: string, id: number): boolean {
+    return Number(this.db.prepare("DELETE FROM teams WHERE id = ? AND account_id = ?").run(id, accountId).changes) > 0;
   }
 
   matchRows(accountId: string, keys: string[]): MatchRow[] {
