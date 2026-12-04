@@ -96,10 +96,18 @@ export class S3siSource implements SplatnetSource {
       const hash = await resolveQueryHash("ReplayQuery", async (u) => await (await fetch(u)).text(), this.opts.cacheDir);
       if (!hash) throw new SourceError("upstream", "ReplayQuery id not found in the SplatNet web app");
       const data = await this.splatnet.rawQuery(hash);
-      const nodes: { replayCode?: string; historyDetail?: { id?: string } }[] = data?.replays?.nodes ?? [];
-      return nodes
-        .filter((n) => n.replayCode && n.historyDetail?.id)
-        .map((n) => ({ code: n.replayCode!, battleId: n.historyDetail!.id! }));
+      const nodes = data?.replays?.nodes;
+      if (!Array.isArray(nodes)) {
+        const keys = data && typeof data === "object" ? Object.keys(data).join(",") : typeof data;
+        throw new SourceError("upstream", `ReplayQuery: unexpected response (keys: ${keys})`);
+      }
+      return (nodes as { replayCode?: string; historyDetail?: { id?: string; playedTime?: string } | null }[])
+        .filter((n) => typeof n?.replayCode === "string" && n.replayCode)
+        .map((n) => ({
+          code: n.replayCode!,
+          battleId: n.historyDetail?.id ?? null,
+          playedTime: n.historyDetail?.playedTime ?? null,
+        }));
     });
   }
 }

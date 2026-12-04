@@ -92,8 +92,24 @@ Deno.test("one bad match does not stop the run", async () => {
 Deno.test("replay codes are attached", async () => {
   const { sync, repo, fx } = await setup();
   await sync.runOnce();
-  const m = repo.getMatch("acc", matchKey(fx.replays[0].battleId))!;
+  const m = repo.getMatch("acc", matchKey(fx.replays[0].battleId!))!;
   assertEquals(m.replayCode, fx.replays[0].code);
+});
+
+Deno.test("sync logs the replay report", async () => {
+  const log = memoryLogger();
+  const fx = generateFixtures(42);
+  fx.replays.push({ code: "RLOST", battleId: "not-base64!", playedTime: null });
+  const repo = new Repo(openDb(":memory:"));
+  const sync = new SyncService({
+    repo, archive: new Archive(await Deno.makeTempDir()), source: new FakeSource(fx), accountId: "acc", log, intervalMin: 5,
+  });
+  await sync.runOnce();
+  const report = JSON.parse(repo.getMeta("replays:acc")!);
+  assertEquals([report.listed, report.attached], [3, 2]);
+  assertEquals(report.unmatched[0].reason, "unknown_id");
+  assertEquals(log.lines.some((l) => l.includes("replays: listed 3, attached 2")), true);
+  assertEquals(log.lines.some((l) => l.includes("WARN") && l.includes("unknown_id")), true);
 });
 
 Deno.test("replay failures do not change the state", async () => {

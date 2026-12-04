@@ -1,0 +1,62 @@
+import { assertEquals } from "./_assert.ts";
+import { generateFixtures } from "./fixtures/gen.ts";
+import { normalizeVs } from "../app/collect/normalize.ts";
+import { openDb } from "../app/db/db.ts";
+import { Repo } from "../app/db/repo.ts";
+import { attachReplays } from "../app/collect/replays.ts";
+import { matchKey } from "../app/collect/match_key.ts";
+
+const fx = generateFixtures(42);
+const ids = [...fx.battles.keys()];
+const NOW = new Date("2026-12-04T08:00:00Z");
+
+function repoWith(n: number) {
+  const repo = new Repo(openDb(":memory:"));
+  repo.upsertAccount({ id: "acc", name: "Demo", nameId: "0000", level: 600 });
+  for (const id of ids.slice(0, n)) repo.insertMatch(normalizeVs(fx.battles.get(id)!, "acc"));
+  return repo;
+}
+
+function code(repo: Repo, key: string) {
+  return repo.getMatch("acc", key)?.replayCode ?? null;
+}
+
+Deno.test("replay attaches by battle id", () => {
+  const repo = repoWith(3);
+  const r = attachReplays(repo, "acc", [{ code: "RAAAABBBBCCCCDDDD", battleId: ids[1], playedTime: null }], NOW);
+  assertEquals(r.listed, 1);
+  assertEquals(r.attached, 1);
+  assertEquals(r.unmatched, []);
+  assertEquals(code(repo, matchKey(ids[1])), "RAAAABBBBCCCCDDDD");
+});
+
+Deno.test("replay attaches by played time when the id does not match", () => {
+  const repo = repoWith(3);
+  const m = repo.getMatch("acc", matchKey(ids[2]))!;
+  const other = btoa(atob(ids[2]).replace(/_[0-9a-f-]{36}/, "_00000000-0000-0000-0000-000000000000"));
+  const played = new Date(Date.parse(m.playedAt) + 1000).toISOString();
+  const r = attachReplays(repo, "acc", [{ code: "RTIME", battleId: other, playedTime: played }], NOW);
+  assertEquals(r.attached, 1);
+  assertEquals(code(repo, m.key), "RTIME");
+});
+
+Deno.test("unparsable replay id is reported as unknown_id", () => {
+  const repo = repoWith(1);
+  const r = attachReplays(repo, "acc", [{ code: "RBAD", battleId: "not-base64!", playedTime: "2020-01-01T00:00:00Z" }], NOW);
+  assertEquals(r.attached, 0);
+  assertEquals(r.unmatched, [{ reason: "unknown_id", playedTime: "2020-01-01T00:00:00Z" }]);
+});
+
+Deno.test("replay of a match not stored is reported as not_stored", () => {
+  const repo = repoWith(1);
+  const r = attachReplays(repo, "acc", [{ code: "RMISS", battleId: ids[5], playedTime: null }], NOW);
+  assertEquals(r.attached, 0);
+  assertEquals(r.unmatched.map((u) => u.reason), ["not_stored"]);
+});
+
+Deno.test("replay without id and without time is reported as no_id", () => {
+  const repo = repoWith(1);
+  const r = attachReplays(repo, "acc", [{ code: "RNONE", battleId: null, playedTime: null }], NOW);
+  assertEquals(r.unmatched, [{ reason: "no_id", playedTime: null }]);
+  assertEquals(r.at, NOW.toISOString());
+});

@@ -133,7 +133,10 @@ export async function buildDiagnostics(opts: {
   const enc = new TextEncoder();
   const counts: Record<string, number> = { total: 0 };
   let sample: unknown = null;
+  let replays: { last: unknown; withCode: number } | null = null;
   if (accountId) {
+    const last = repo.getMeta(`replays:${accountId}`);
+    replays = { last: last ? JSON.parse(last) : null, withCode: repo.countReplayCodes(accountId) };
     counts.total = repo.countMatches({ accountId });
     for (const m of ["turf", "anarchy_open", "anarchy_series", "x", "challenge", "private", "fest"] as const) {
       counts[m] = repo.countMatches({ accountId, modes: [m] });
@@ -148,6 +151,7 @@ export async function buildDiagnostics(opts: {
     arch: Deno.build.arch,
     generatedAt: new Date().toISOString(),
     counts,
+    replays,
     status: opts.status,
     syncLog: repo.recentSyncLog(50),
   };
