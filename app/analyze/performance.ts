@@ -15,6 +15,8 @@ export type TeamRow = {
   nameId: string | null;
   weaponId: string;
   weaponName: string;
+  specialId: string | null;
+  specialName: string | null;
   kills: number | null;
   assists: number | null;
   deaths: number | null;

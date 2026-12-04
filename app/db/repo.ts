@@ -242,7 +242,7 @@ export class Repo {
   teamRows(f: Filters): TeamRow[] {
     const w = where(f);
     const rows = this.db.prepare(
-      `SELECT p.match_key, p.team, p.is_self, p.uid, p.name, p.name_id, p.weapon_id, p.weapon_name, p.kills, p.assists,
+      `SELECT p.match_key, p.team, p.is_self, p.uid, p.name, p.name_id, p.weapon_id, p.weapon_name, p.special_id, p.special_name, p.kills, p.assists,
          p.deaths, p.specials, p.paint, m.outcome, m.rule, m.mode, m.duration_sec, m.played_at
        FROM matches m JOIN players p ON p.account_id = m.account_id AND p.match_key = m.key
        WHERE ${w.sql} ORDER BY m.played_at ASC, p.ord ASC`,
@@ -261,6 +261,8 @@ export class Repo {
       nameId: (r.name_id as string) ?? null,
       weaponId: r.weapon_id as string,
       weaponName: r.weapon_name as string,
+      specialId: (r.special_id as string) ?? null,
+      specialName: (r.special_name as string) ?? null,
       kills: r.kills as number | null,
       assists: r.assists as number | null,
       deaths: r.deaths as number | null,

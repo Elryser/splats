@@ -32,3 +32,13 @@ Deno.test("recurring opponents need three meetings", () => {
   assertEquals(rec[0].against.n, 4);
   assertEquals(recurring(rows.slice(0, 16), 3).length, 0);
 });
+
+Deno.test("comps count anchors and enemy specials once per match", () => {
+  const rows = match("loss", {}, { enemyWeapons: [W(2030), W(4020), W(40), W(40)] });
+  for (const r of rows) if (r.team !== "mine") { r.specialId = "U3BlY2lhbC0x"; r.specialName = "Trizooka"; }
+  const comps = buildComps(rows);
+  assertEquals(comps.theirAnchors.find((b) => b.label === "2+")!.wr.losses, 1);
+  assertEquals(comps.myAnchors.find((b) => b.label === "0")!.wr.n, 1);
+  assertEquals(comps.enemySpecials, [{ specialId: "U3BlY2lhbC0x", specialName: "Trizooka", n: 1, wr: comps.enemySpecials[0].wr }]);
+  assertEquals(comps.enemySpecials[0].wr.losses, 1);
+});
