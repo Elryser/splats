@@ -168,8 +168,8 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
         weapon: {
           id: btoa(`Weapon-${w[0]}`),
           name: w[1],
-          subWeapon: { id: btoa(`SubWeapon-${w[0]}`), name: w[2] },
-          specialWeapon: { id: btoa(`SpecialWeapon-${w[0]}`), name: w[3] },
+          subWeapon: { id: btoa(`SubWeapon-${w[2]}`), name: w[2] }, // one id per sub, like SplatNet
+          specialWeapon: { id: btoa(`SpecialWeapon-${w[3]}`), name: w[3] },
         },
         species: rnd() < 0.5 ? "INKLING" : "OCTOLING",
         result: { kill: kills + assists, death: int(1, 10), assist: assists, special: int(0, 5), noroshiTry: null },

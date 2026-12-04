@@ -1,0 +1,243 @@
+// Advanced analysis: performance (per minute, team share, win factors, patches), matchups and comps, build lab.
+import { h, mount } from "../dom.js";
+import { t } from "../i18n.js";
+import { chips, L, num, pct } from "./common.js";
+import { weaponPicker, weaponQuery } from "./weaponpicker.js";
+import { seasonPicker, seasonQuery } from "./seasonpicker.js";
+import { img, initials, weaponIcon } from "../img.js";
+
+const MIN_N = 10;
+let tab = "perf";
+let group = "x";
+let patch = "";
+let pickA = null, pickB = null;
+
+const STATS = ["kills", "assists", "deaths", "specials", "paint"];
+const wrText = (wr) => wr.n ? `${pct(wr.rate)} · ${t("common.n", { n: wr.n })}` : "—";
+const low = (wr) => wr.n < MIN_N;
+
+function wrCell(wr) {
+  const tip = wr.n ? `${t("common.wins", { w: wr.wins, l: wr.losses })} · ${t("common.ci", { lo: pct(wr.ci.lo), hi: pct(wr.ci.hi) })}` : "";
+  return h("span", { class: `wr-cell num${wr.n && low(wr) ? " low" : ""}`, title: tip },
+    h("strong", { class: wr.rate == null ? "" : wr.rate >= 0.5 ? "pos" : "neg" }, wr.n ? pct(wr.rate) : "—"),
+    h("span", { class: "dim" }, wr.n ? (low(wr) ? `${t("common.n", { n: wr.n })} · ${t("common.lowSample")}` : t("common.n", { n: wr.n })) : ""));
+}
+
+const stat = (label, value, sub) =>
+  h("div", { class: "stat" }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"), sub ? h("span", { class: "dim", style: { fontSize: "12px" } }, sub) : null);
+
+function shareBar(label, v) {
+  const w = Math.max(0, Math.min(1, v ?? 0));
+  return h("div", { class: "share-row" },
+    h("span", { class: "share-label" }, label),
+    h("div", { class: "share-track", role: "img", "aria-label": `${label} : ${pct(v)}` },
+      h("div", { class: "share-fill", style: { width: `${w * 100}%` } }),
+      h("div", { class: "share-mark", style: { left: "25%" } })),
+    h("strong", { class: "num" }, pct(v)));
+}
+
+/** Forest plot: one row per stat, the coefficient and its bootstrap interval around zero. */
+function factorsPlot(f) {
+  const W = 640, row = 34, left = 120, right = 90, H = f.factors.length * row + 26;
+  const m = Math.max(0.5, ...f.factors.flatMap((x) => [Math.abs(x.lo), Math.abs(x.hi)]));
+  const x = (v) => left + ((v + m) / (2 * m)) * (W - left - right);
+  const svgNS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(svgNS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "factors", role: "img", "aria-label": t("analysis.factors") });
+  svg.append(el("line", { x1: x(0), x2: x(0), y1: 4, y2: H - 20, stroke: "var(--border-strong)", "stroke-width": 2 }));
+  svg.append(el("text", { x: x(-m), y: H - 4, fill: "var(--dim)", "font-size": 11 }, "−"));
+  svg.append(el("text", { x: x(m) - 8, y: H - 4, fill: "var(--dim)", "font-size": 11 }, "+"));
+  f.factors.forEach((fa, i) => {
+    const y = 18 + i * row;
+    const clear = fa.lo > 0 || fa.hi < 0;
+    const col = !clear ? "var(--dim)" : fa.coef > 0 ? "var(--win)" : "var(--loss)";
+    svg.append(el("text", { x: 0, y: y + 4, fill: "var(--text)", "font-size": 13, "font-weight": 700 }, t(`analysis.${fa.stat}`)));
+    svg.append(el("line", { x1: x(fa.lo), x2: x(fa.hi), y1: y, y2: y, stroke: col, "stroke-width": 6, "stroke-linecap": "round", opacity: 0.55 }));
+    svg.append(el("circle", { cx: x(fa.coef), cy: y, r: 7, fill: col }));
+    svg.append(el("text", { x: W - right + 12, y: y + 4, fill: col, "font-size": 12, "font-weight": 800 }, clear ? t("analysis.clear") : t("analysis.unclear")));
+  });
+  return svg;
+}
+
+function perfTab(a, settings) {
+  const p = a.performance;
+  if (!p.n) return h("section", { class: "card" }, h("p", { class: "muted" }, t("analysis.empty")));
+  const fmtDate = (iso) => new Date(iso).toLocaleDateString(L() === "fr" ? "fr-FR" : "en-US", { day: "numeric", month: "long", year: "numeric" });
+  const first = settings.patches[0]?.version;
+  return [
+    h("div", { class: "grid-2" },
+      h("section", { class: "card" },
+        h("h2", {}, t("analysis.perMin")),
+        h("p", { class: "muted set-help" }, t("analysis.perMinHelp", { n: p.n })),
+        h("div", { class: "stat-grid" }, STATS.map((s) => stat(t(`analysis.${s}`), num(p.perMin[s], s === "paint" ? 0 : 2), t("analysis.perMinUnit"))))),
+      h("section", { class: "card" },
+        h("h2", {}, t("analysis.share")),
+        h("p", { class: "muted set-help" }, t("analysis.shareHelp")),
+        ["kills", "deaths", "paint"].map((s) => shareBar(t(`analysis.${s}`), p.share[s])))),
+    h("section", { class: "card" },
+      h("h2", {}, t("analysis.factors")),
+      h("p", { class: "muted set-help" }, t("analysis.factorsHelp")),
+      a.factors.enough
+        ? [factorsPlot(a.factors), h("p", { class: "dim", style: { fontSize: "12px", margin: 0 } }, t("analysis.factorsN", { n: a.factors.n }))]
+        : h("p", { class: "muted" }, t("analysis.factorsLocked", { n: a.factors.n }))),
+    h("section", { class: "card" },
+      h("h2", {}, t("analysis.byPatch")),
+      h("p", { class: "muted set-help" }, t("analysis.byPatchHelp")),
+      a.patches.length
+        ? h("ul", { class: "rank-list" }, a.patches.map((b) =>
+          h("li", {},
+            h("span", { class: "grow-text" }, b.version ? t("analysis.patchSince", { v: b.version, d: fmtDate(b.from) }) : t("analysis.beforeFirst", { v: first })),
+            wrCell(b.wr))))
+        : h("p", { class: "muted" }, t("analysis.empty"))),
+  ];
+}
+
+function weaponRow(e) {
+  return h("li", {}, weaponIcon(e.weaponImg, e.weaponName, 30), h("span", { class: "grow-text" }, e.weaponName), wrCell(e.wr));
+}
+
+function extremes(list) {
+  const solid = list.filter((e) => e.n >= MIN_N && e.wr.rate != null);
+  const asc = [...solid].sort((x, y) => x.wr.rate - y.wr.rate);
+  return { worst: asc.slice(0, 5), best: asc.slice(-5).reverse() };
+}
+
+function bucketTable(title, mine, theirs) {
+  return h("div", {},
+    h("h3", {}, title),
+    h("table", { class: "data num" },
+      h("thead", {}, h("tr", {}, h("th", {}, t("analysis.count")), h("th", {}, t("analysis.mine")), h("th", {}, t("analysis.theirs")))),
+      h("tbody", {}, mine.map((b, i) => h("tr", {}, h("td", {}, b.label), h("td", {}, wrCell(b.wr)), h("td", {}, wrCell(theirs[i].wr)))))));
+}
+
+function matchupsTab(a) {
+  if (!a.performance.n) return h("section", { class: "card" }, h("p", { class: "muted" }, t("analysis.empty")));
+  const ex = extremes(a.matchups.enemies);
+  const list = (items) => items.length ? h("ul", { class: "weapon-list" }, items.map(weaponRow)) : h("p", { class: "muted" }, t("analysis.noneYet"));
+  return [
+    h("div", { class: "grid-2" },
+      h("section", { class: "card" }, h("h2", {}, t("analysis.worst")), h("p", { class: "muted set-help" }, t("analysis.minN", { n: MIN_N })), list(ex.worst)),
+      h("section", { class: "card" }, h("h2", {}, t("analysis.best")), h("p", { class: "muted set-help" }, t("analysis.minN", { n: MIN_N })), list(ex.best))),
+    h("div", { class: "grid-2" },
+      h("section", { class: "card" }, h("h2", {}, t("analysis.enemies")), h("p", { class: "muted set-help" }, t("analysis.matchupsHelp")),
+        h("div", { class: "scroll-list" }, list(a.matchups.enemies))),
+      h("section", { class: "card" }, h("h2", {}, t("analysis.allies")), h("p", { class: "muted set-help" }, t("analysis.matchupsHelp")),
+        h("div", { class: "scroll-list" }, list(a.matchups.allies)))),
+    h("section", { class: "card" },
+      h("h2", {}, t("analysis.comps")),
+      h("p", { class: "muted set-help" }, t("analysis.compsHelp")),
+      h("div", { class: "grid-3" },
+        bucketTable(t("analysis.backline"), a.comps.myBackline, a.comps.theirBackline),
+        bucketTable(t("analysis.anchors"), a.comps.myAnchors, a.comps.theirAnchors),
+        h("div", {},
+          h("h3", {}, t("analysis.enemySpecials")),
+          a.comps.enemySpecials.length
+            ? h("ul", { class: "weapon-list scroll-list" }, a.comps.enemySpecials.map((s) =>
+              h("li", {}, h("span", { class: "ability main" }, img(s.specialImg, s.specialName, initials(s.specialName))), h("span", { class: "grow-text" }, s.specialName), wrCell(s.wr))))
+            : h("p", { class: "muted" }, t("analysis.noneYet"))))),
+    h("section", { class: "card" },
+      h("h2", {}, t("analysis.recurring")),
+      h("p", { class: "muted set-help" }, t("analysis.recurringHelp")),
+      a.recurring.length
+        ? h("div", { class: "table-wrap" }, h("table", { class: "data" },
+          h("thead", {}, h("tr", {}, [t("analysis.player"), t("analysis.against"), t("analysis.with"), t("analysis.weapon")].map((c) => h("th", {}, c)))),
+          h("tbody", {}, a.recurring.map((r) => h("tr", {},
+            h("td", {}, h("a", { href: `#/player/${encodeURIComponent(r.id)}`, style: { color: "var(--text)", fontWeight: 800 } }, r.name),
+              r.nameId ? h("span", { class: "dim" }, ` #${r.nameId}`) : null),
+            h("td", {}, wrCell(r.against)),
+            h("td", {}, wrCell(r.with)),
+            h("td", {}, h("span", { class: "icon-row" }, r.weapons.map((w) => weaponIcon(w.weaponImg, w.weaponName, 26)))))))))
+        : h("p", { class: "muted" }, t("analysis.noRecurring"))),
+  ];
+}
+
+function verdictText(v) {
+  if (!v || v.diff == null) return "";
+  const d = t("analysis.pts", { v: `${v.diff > 0 ? "+" : ""}${num(v.diff * 100, 1)}` });
+  if (!v.enough) return t("analysis.verdictLow");
+  return v.significant ? t("analysis.verdictYes", { d }) : t("analysis.verdictNone", { d });
+}
+
+/** Same test as the server's compare(): two-proportion z-test, 20 matches on each side. */
+function compareWr(a, b) {
+  const diff = a.rate != null && b.rate != null ? a.rate - b.rate : null;
+  const enough = a.n >= 20 && b.n >= 20;
+  let z = null;
+  if (diff != null) {
+    const p = (a.wins + b.wins) / (a.n + b.n);
+    const se = Math.sqrt(p * (1 - p) * (1 / a.n + 1 / b.n));
+    z = se ? diff / se : 0;
+  }
+  return { diff, enough, significant: enough && z != null && Math.abs(z) >= 1.96 };
+}
+
+function labTab(lab, redraw) {
+  const A = lab.builds.find((b) => b.id === pickA), B = lab.builds.find((b) => b.id === pickB);
+  const pick = (id, which) => {
+    if (which === "A") pickA = pickA === id ? null : id;
+    else pickB = pickB === id ? null : id;
+    redraw();
+  };
+  return [
+    h("section", { class: "card" },
+      h("h2", {}, t("analysis.builds")),
+      h("p", { class: "muted set-help" }, t("analysis.buildsHelp")),
+      h("p", { class: "verdict", "aria-live": "polite" },
+        A && B ? [h("strong", {}, "A "), wrText(A.wr), h("strong", {}, " · B "), wrText(B.wr), " — ", verdictText(compareWr(A.wr, B.wr))] : t("analysis.pickTwo")),
+      lab.builds.length
+        ? h("div", { class: "table-wrap" }, h("table", { class: "data" },
+          h("thead", {}, h("tr", {}, ["A", "B", t("analysis.weapon"), t("analysis.build"), t("analysis.wr")].map((c) => h("th", {}, c)))),
+          h("tbody", {}, lab.builds.map((b) => h("tr", {},
+            h("td", {}, h("input", { type: "checkbox", checked: b.id === pickA, "aria-label": `A : ${b.weaponName}`, onChange: () => pick(b.id, "A") })),
+            h("td", {}, h("input", { type: "checkbox", checked: b.id === pickB, "aria-label": `B : ${b.weaponName}`, onChange: () => pick(b.id, "B") })),
+            h("td", {}, h("span", { class: "icon-row" }, weaponIcon(b.weaponImg, b.weaponName, 28), b.weaponName)),
+            h("td", {}, h("span", { class: "ability-row" }, b.abilities.map((ab) =>
+              h("span", { class: "ab-ap", title: `${ab.name} · ${ab.ap}` },
+                h("span", { class: "ability main" }, img(ab.img, ab.name, initials(ab.name))), h("span", { class: "num" }, ab.ap))))),
+            h("td", {}, wrCell(b.wr)))))))
+        : h("p", { class: "muted" }, t("analysis.empty"))),
+    h("section", { class: "card" },
+      h("h2", {}, t("analysis.tags")),
+      h("p", { class: "muted set-help" }, t("analysis.tagsHelp")),
+      lab.tags.length
+        ? h("div", { class: "table-wrap" }, h("table", { class: "data" },
+          h("thead", {}, h("tr", {}, ["", t("analysis.withTag"), t("analysis.withoutTag"), ""].map((c) => h("th", {}, c)))),
+          h("tbody", {}, lab.tags.map((x) => h("tr", {},
+            h("td", {}, h("strong", {}, x.tag)),
+            h("td", {}, wrCell(x.with)),
+            h("td", {}, wrCell(x.without)),
+            h("td", { class: "muted" }, verdictText(x.verdict)))))))
+        : h("p", { class: "muted" }, t("analysis.noTags"))),
+  ];
+}
+
+export async function render(root, ctx) {
+  const draw = async () => {
+    const [seasons, picker, settings] = await Promise.all([seasonPicker(ctx, draw), weaponPicker(ctx, draw), ctx.api.get("/api/settings")]);
+    if (patch && !settings.patches.some((p) => p.version === patch)) patch = "";
+    const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${weaponQuery(ctx)}${patch ? `&patch=${encodeURIComponent(patch)}` : ""}`;
+    const body = tab === "lab"
+      ? labTab(await ctx.api.get(`/api/lab?${q}`), draw)
+      : tab === "matchups" ? matchupsTab(await ctx.api.get(`/api/analysis?${q}`)) : perfTab(await ctx.api.get(`/api/analysis?${q}`), settings);
+    const patchSel = h("select", { class: "input small", "aria-label": t("analysis.patch") },
+      h("option", { value: "" }, t("analysis.allPatches")),
+      settings.patches.map((p) => h("option", { value: p.version, selected: p.version === patch }, `${t("analysis.patch")} ${p.version}`)));
+    patchSel.addEventListener("change", () => { patch = patchSel.value; draw(); });
+    mount(root,
+      h("div", { class: "between" }, h("h1", { class: "page-title" }, t("analysis.title")),
+        h("div", { class: "filters" },
+          seasons, patchSel, picker,
+          chips([{ id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }, { id: "all", label: t("common.all") }],
+            group, (g) => { group = g; draw(); }, t("common.mode")))),
+      h("div", { style: { marginBottom: "16px" } },
+        chips([{ id: "perf", label: t("analysis.tabPerf") }, { id: "matchups", label: t("analysis.tabMatchups") }, { id: "lab", label: t("analysis.tabLab") }],
+          tab, (x) => { tab = x; draw(); }, t("analysis.tabs"))),
+      body);
+  };
+  await draw();
+}

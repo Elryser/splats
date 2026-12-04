@@ -17,8 +17,9 @@ const VIEWS = {
   settings: () => import("./views/settings.js"),
   profile: () => import("./views/profile.js"),
   player: () => import("./views/player.js"),
+  analysis: () => import("./views/analysis.js"),
 };
-const NAV = ["home", "rotations", "sessions", "xp", "maps", "history"];
+const NAV = ["home", "rotations", "sessions", "xp", "maps", "analysis", "history"];
 
 const root = document.getElementById("app");
 const ctx = {

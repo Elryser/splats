@@ -66,16 +66,23 @@ export function buildComps(rows: TeamRow[]) {
   };
 }
 
-/** Players met at least `min` times as opponents, keyed by account id, else name + tag. */
+/** Players met at least `min` times as opponents, keyed like the player page (account id, else name + tag). */
 export function recurring(rows: TeamRow[], min = 3) {
   const ms = byMatch(rows);
-  type Acc = { id: string; name: string; nameId: string | null; against: { outcome: Outcome }[]; with: { outcome: Outcome }[]; weapons: Map<string, number>; last: string };
+  type Acc = {
+    id: string; name: string; nameId: string | null; against: { outcome: Outcome }[]; with: { outcome: Outcome }[];
+    weapons: Map<string, { weaponId: string; weaponName: string; n: number }>; last: string;
+  };
   const m = new Map<string, Acc>();
   const touch = (r: TeamRow, side: "against" | "with", outcome: Outcome) => {
-    const id = r.uid ?? `${r.name}#${r.nameId ?? ""}`;
+    const id = r.uid ?? `n:${r.name}#${r.nameId ?? ""}`; // same ids as the player page
     const a: Acc = m.get(id) ?? { id, name: r.name, nameId: r.nameId, against: [], with: [], weapons: new Map(), last: r.playedAt };
     a[side].push({ outcome });
-    if (side === "against") a.weapons.set(r.weaponName, (a.weapons.get(r.weaponName) ?? 0) + 1);
+    if (side === "against") {
+      const w = a.weapons.get(r.weaponId) ?? { weaponId: r.weaponId, weaponName: r.weaponName, n: 0 };
+      w.n++;
+      a.weapons.set(r.weaponId, w);
+    }
     if (r.playedAt > a.last) a.last = r.playedAt;
     m.set(id, a);
   };
@@ -88,7 +95,7 @@ export function recurring(rows: TeamRow[], min = 3) {
     .map((a) => ({
       id: a.id, name: a.name, nameId: a.nameId, last: a.last,
       against: winRate(a.against), with: winRate(a.with),
-      weapons: [...a.weapons].sort((x, y) => y[1] - x[1]).map(([w]) => w).slice(0, 3),
+      weapons: [...a.weapons.values()].sort((x, y) => y.n - x.n).slice(0, 3),
     }))
     .sort((x, y) => y.against.n - x.against.n || (y.last > x.last ? 1 : -1));
 }
