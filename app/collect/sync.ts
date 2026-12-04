@@ -1,7 +1,8 @@
 import type { Repo } from "../db/repo.ts";
 import type { Archive } from "./archive.ts";
 import type { Logger } from "../log.ts";
-import { SourceError, type SplatnetSource } from "./source.ts";
+import { type RawProfile, SourceError, type SplatnetSource } from "./source.ts";
+import { imageKey } from "../images/cache.ts";
 import { matchKey } from "./match_key.ts";
 import { attachReplays } from "./replays.ts";
 import { normalizeVs } from "./normalize.ts";
@@ -63,6 +64,23 @@ export class SyncService {
     };
   }
 
+  /** Keeps the profile with image URLs replaced by cache keys, and teaches the lexicon its weapon names. */
+  private storeProfile(p: RawProfile) {
+    const { repo, accountId, images } = this.d;
+    const key = (u: string | null | undefined) => (u ? (images ? images.want(u) : imageKey(u)) : null);
+    const weapons = (p.frequentWeapons ?? []).map((w) => ({ ...w, img: key(w.img) }));
+    repo.upsertNames(this.d.source.lang, weapons.map((w) => ({ kind: "weapon", key: w.id, name: w.name })));
+    repo.upsertImages(weapons.filter((w) => w.img).map((w) => ({ kind: "weapon", key: w.id, img: w.img! })));
+    repo.setProfile(accountId, {
+      ...p,
+      iconUrl: key(p.iconUrl),
+      frequentWeapons: weapons,
+      nameplate: p.nameplate
+        ? { bg: key(p.nameplate.bg), text: p.nameplate.text, badges: p.nameplate.badges.map(key) }
+        : p.nameplate ?? null,
+    });
+  }
+
   setLang(lang: AppLang) {
     this.d.source.setLang(lang);
   }
@@ -95,6 +113,7 @@ export class SyncService {
       try {
         const p = await source.getProfile();
         repo.upsertAccount({ id: accountId, name: p.name, nameId: p.nameId, byname: p.byname ?? null, level: p.level });
+        this.storeProfile(p);
       } catch (e) {
         if (e instanceof SourceError && (e.kind === "auth" || e.kind === "network")) throw e;
         log.warn("profile unavailable", e);

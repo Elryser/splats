@@ -1,3 +1,5 @@
+import { Localizer } from "../lexicon/localize.ts";
+import { buildProfile } from "../analyze/profile.ts";
 import { imageKey, validKey } from "../images/cache.ts";
 import type { RotationSlot } from "../schedules/schedules.ts";
 import { extname, join, normalize, resolve } from "node:path";
@@ -192,6 +194,11 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
 
     const accountId = app.accountId;
     if (!accountId) return json({ code: "not_logged_in" }, 409);
+    const loc = new Localizer(app.repo.lexicon(), app.settings().lang);
+    if (req.method === "GET" && p === "/api/profile") {
+      const v = buildProfile(app.repo, accountId, loc, new Date());
+      return v ? json(v) : json({ code: "not_found" }, 404);
+    }
     if (req.method === "POST" && p === "/api/sync") {
       app.sync?.triggerNow();
       return json({ ok: true });
