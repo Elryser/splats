@@ -327,15 +327,32 @@ export class Repo {
     }));
   }
 
-  /** Key of the match played within toleranceSec of playedAt, if exactly one. */
+  /** Key of the stored match played nearest to playedAt, if it is within toleranceSec. */
   findMatchNear(accountId: string, playedAt: string, toleranceSec: number): string | null {
+    const near = this.nearest(accountId, playedAt);
+    return near && near.sec <= toleranceSec ? near.key : null;
+  }
+
+  /** Seconds between playedAt and the nearest stored match (null when there is none or the time is invalid). */
+  nearestMatchSec(accountId: string, playedAt: string): number | null {
+    return this.nearest(accountId, playedAt)?.sec ?? null;
+  }
+
+  private nearest(accountId: string, playedAt: string): { key: string; sec: number } | null {
     const t = Date.parse(playedAt);
     if (Number.isNaN(t)) return null;
-    const from = new Date(t - toleranceSec * 1000).toISOString();
-    const to = new Date(t + toleranceSec * 1000).toISOString();
-    const rows = this.db.prepare(
-      "SELECT key FROM matches WHERE account_id = ? AND played_at >= ? AND played_at <= ? LIMIT 2",
-    ).all(accountId, from, to) as { key: string }[];
+    const iso = new Date(t).toISOString();
+    const r = this.db.prepare(
+      `SELECT key, ABS(julianday(played_at) - julianday(?)) * 86400 AS sec FROM matches
+       WHERE account_id = ? ORDER BY sec LIMIT 1`,
+    ).get(iso, accountId) as { key: string; sec: number } | undefined;
+    return r ? { key: r.key, sec: Math.round(r.sec) } : null;
+  }
+
+  /** The stored match whose key starts with a "yyyymmddThhmmss" timestamp, if exactly one. */
+  findMatchByTimestamp(accountId: string, ts: string): string | null {
+    const rows = this.db.prepare("SELECT key FROM matches WHERE account_id = ? AND key LIKE ? LIMIT 2")
+      .all(accountId, `${ts}_%`) as { key: string }[];
     return rows.length === 1 ? rows[0].key : null;
   }
 

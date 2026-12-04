@@ -44,7 +44,7 @@ Deno.test("unparsable replay id is reported as unknown_id", () => {
   const repo = repoWith(1);
   const r = attachReplays(repo, "acc", [{ code: "RBAD", battleId: "not-base64!", playedTime: "2020-01-01T00:00:00Z" }], NOW);
   assertEquals(r.attached, 0);
-  assertEquals(r.unmatched, [{ reason: "unknown_id", playedTime: "2020-01-01T00:00:00Z" }]);
+  assertEquals(r.unmatched.map((u) => [u.reason, u.playedTime]), [["unknown_id", "2020-01-01T00:00:00Z"]]);
 });
 
 Deno.test("replay of a match not stored is reported as not_stored", () => {
@@ -57,6 +57,36 @@ Deno.test("replay of a match not stored is reported as not_stored", () => {
 Deno.test("replay without id and without time is reported as no_id", () => {
   const repo = repoWith(1);
   const r = attachReplays(repo, "acc", [{ code: "RNONE", battleId: null, playedTime: null }], NOW);
-  assertEquals(r.unmatched, [{ reason: "no_id", playedTime: null }]);
+  assertEquals(r.unmatched.map((u) => [u.reason, u.playedTime, u.nearestSec]), [["no_id", null, null]]);
   assertEquals(r.at, NOW.toISOString());
+});
+
+Deno.test("replay attaches by the timestamp inside an unusual id", () => {
+  const repo = repoWith(3);
+  const m = repo.getMatch("acc", matchKey(ids[0]))!;
+  const ts = m.key.split("_")[0];
+  const odd = btoa(`ReplayHistoryDetail-u-someone:${ts}`).replace(/=+$/, "");
+  const r = attachReplays(repo, "acc", [{ code: "RODD", battleId: odd, playedTime: null }], NOW);
+  assertEquals(r.attached, 1);
+  assertEquals(code(repo, m.key), "RODD");
+});
+
+Deno.test("replay attaches to the nearest match within a minute", () => {
+  const repo = repoWith(3);
+  const m = repo.getMatch("acc", matchKey(ids[1]))!;
+  const played = new Date(Date.parse(m.playedAt) + 40_000).toISOString();
+  const r = attachReplays(repo, "acc", [{ code: "RNEAR", battleId: "%%%", playedTime: played }], NOW);
+  assertEquals(r.attached, 1);
+  assertEquals(code(repo, m.key), "RNEAR");
+});
+
+Deno.test("a miss reports the id shape and the distance to the nearest match", () => {
+  const repo = repoWith(1);
+  const m = repo.getMatch("acc", matchKey(ids[0]))!;
+  const far = new Date(Date.parse(m.playedAt) - 3 * 3600_000).toISOString();
+  const id = btoa("Something-u-abcdef123456:LIST:x_12345678-1234-1234-1234-123456789abc");
+  const r = attachReplays(repo, "acc", [{ code: "RFAR", battleId: id, playedTime: far }], NOW);
+  assertEquals(r.attached, 0);
+  assertEquals(r.unmatched[0].idShape, "Something-u-*:LIST:x_<uuid>");
+  assertEquals(r.unmatched[0].nearestSec, 3 * 3600);
 });
