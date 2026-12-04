@@ -12,10 +12,13 @@ const VIEWS = {
   history: () => import("./views/history.js"),
   match: () => import("./views/match.js"),
   rotations: () => import("./views/rotations.js"),
+  sessions: () => import("./views/sessions.js"),
+  session: () => import("./views/session.js"),
+  settings: () => import("./views/settings.js"),
   profile: () => import("./views/profile.js"),
   player: () => import("./views/player.js"),
 };
-const NAV = ["home", "rotations", "xp", "maps", "history"];
+const NAV = ["home", "rotations", "sessions", "xp", "maps", "history"];
 
 const root = document.getElementById("app");
 const ctx = {
@@ -40,6 +43,7 @@ const ctx = {
   async refreshStatus() {
     const prevAccount = ctx.status?.accountId;
     ctx.status = await api.get("/api/status");
+    pollAlerts();
     if (prevAccount && prevAccount !== ctx.status.accountId) {
       ctx.weapons = null; // another account plays other weapons
       ctx.setWeapon(null);
@@ -193,6 +197,10 @@ function accountMenu(acc) {
         close();
         ctx.navigate("#/profile");
       }),
+      item(t("account.settings"), () => {
+        close();
+        ctx.navigate("#/settings");
+      }),
       h("div", { class: "menu-sep", role: "separator" }),
       h("p", { class: "menu-label" }, t("account.accounts")),
       accounts.map((a) =>
@@ -219,6 +227,34 @@ function accountMenu(acc) {
     document.addEventListener("click", outside, true);
   });
   return h("div", { class: "account" }, button, menu);
+}
+
+// Alerts the engine sent (stop-loss, rotations) also show in the page while it is open.
+let lastAlertAt = null;
+async function pollAlerts() {
+  if (!ctx.status?.loggedIn) return;
+  let alerts = [];
+  try {
+    alerts = await api.get("/api/alerts");
+  } catch {
+    return;
+  }
+  const fresh = lastAlertAt == null ? [] : alerts.filter((a) => a.at > lastAlertAt);
+  if (alerts[0]) lastAlertAt = alerts[0].at > (lastAlertAt ?? "") ? alerts[0].at : lastAlertAt;
+  else lastAlertAt ??= "";
+  for (const a of fresh.reverse()) toast(a.title, a.body);
+}
+
+function toast(title, body) {
+  let box = document.getElementById("toasts");
+  if (!box) {
+    box = h("div", { id: "toasts", class: "toasts", role: "status", "aria-live": "polite" });
+    document.body.append(box);
+  }
+  const el = h("div", { class: "toast" }, h("strong", {}, title), body ? h("p", {}, body) : null,
+    h("button", { type: "button", class: "toast-close", "aria-label": t("common.close"), onClick: () => el.remove() }, "×"));
+  box.append(el);
+  setTimeout(() => el.remove(), 15000);
 }
 
 let headerKey = null;

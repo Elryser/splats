@@ -12,7 +12,8 @@
     "maps": "Maps & modes",
     "history": "Historique",
     "main": "Navigation principale",
-    "rotations": "Rotations"
+    "rotations": "Rotations",
+    "sessions": "Sessions"
   },
   "header": {
     "searchPlaceholder": "Rechercher un joueur croisé…",
@@ -104,7 +105,10 @@
     "page": "Page {p} / {n}",
     "ci": "Intervalle à 95 % : {lo} – {hi}",
     "wins": "{w} V – {l} D",
-    "allTime": "Tout l'historique"
+    "allTime": "Tout l'historique",
+    "winShort": "V",
+    "lossShort": "D",
+    "close": "Fermer"
   },
   "welcome": {
     "tagline": "Toutes tes stats Splatoon 3 au même endroit. XP, MMR, sessions, maps, matchups.",
@@ -228,7 +232,8 @@
     "loggedOut": "déconnecté",
     "add": "Ajouter un compte",
     "logout": "Se déconnecter",
-    "logoutConfirm": "Déconnecter {name} ? Tes matchs restent enregistrés, seule la connexion Nintendo est retirée."
+    "logoutConfirm": "Déconnecter {name} ? Tes matchs restent enregistrés, seule la connexion Nintendo est retirée.",
+    "settings": "Réglages"
   },
   "profile": {
     "title": "Profil",
@@ -285,5 +290,79 @@
     "playing": "En jeu sur Splatoon (dernière partie il y a {min} min)",
     "idle": "Pas de partie depuis plus de 15 min",
     "never": "Aucune partie enregistrée"
+  },
+  "session": {
+    "now": "Session en cours · {min} min",
+    "winStreak": "{n} victoires d'affilée",
+    "lossStreak": "{n} défaites d'affilée",
+    "open": "Voir la session",
+    "stopLoss": "Stop-loss atteint : une pause de 10 minutes te fera du bien."
+  },
+  "journal": {
+    "feel": "Ressenti",
+    "smooth": "Fluide",
+    "normal": "Normal",
+    "heavy": "Lourd",
+    "tag": "Tag",
+    "tagPlaceholder": "tag (ex. duo, fatigue)",
+    "saved": "Enregistré"
+  },
+  "sessions": {
+    "title": "Sessions",
+    "list": "Tes sessions",
+    "start": "Début",
+    "duration": "Durée",
+    "record": "Bilan",
+    "minutes": "{n} min",
+    "matches": "matchs",
+    "matchesTitle": "Les matchs",
+    "notFound": "Session introuvable",
+    "ideal": "Durée de session idéale",
+    "idealUnit": "matchs, puis ton win % baisse",
+    "noDrop": "Pas de baisse nette sur 10 matchs : continue à jouer, on regarde.",
+    "notEnough": "Il faut au moins 10 matchs à trois rangs de session pour conclure.",
+    "idealHelp": "Calculé sur tes sessions : rang du match dans la session comparé à ton win % global.",
+    "journal": "Journal",
+    "fatigue": "Fatigue et tilt",
+    "fatigueHelp": "Trait vertical : ton win % global ({rate}). * = moins de 10 matchs.",
+    "byIndex": "Selon le rang du match dans la session",
+    "afterLosses": "Selon les défaites juste avant",
+    "byRest": "Selon les jours sans jouer",
+    "byWeekday": "Selon le jour",
+    "byHour": "Selon l'heure",
+    "matchN": "Match {n}",
+    "lossesN": "{n} déf.",
+    "daysOff": "{n} j"
+  },
+  "review": {
+    "title": "À revoir",
+    "close_loss": "Défaite serrée",
+    "most_deaths": "Le plus de morts",
+    "ko_suffered": "KO subi",
+    "done": "Revu",
+    "note": "Note",
+    "notePlaceholder": "ce que tu retiens…",
+    "none": "Rien à revoir sur cette session."
+  },
+  "settings": {
+    "title": "Réglages",
+    "saved": "Enregistré",
+    "general": "Général",
+    "lang": "Langue",
+    "syncInterval": "Synchro toutes les (min)",
+    "syncIntervalHelp": "Entre 3 et 15 minutes.",
+    "autostart": "Lancer avec Windows",
+    "on": "Activé",
+    "sessions": "Sessions et stop-loss",
+    "gap": "Fin de session après (min)",
+    "gapHelp": "Sans match pendant ce temps, la session suivante commence (10 à 60 min).",
+    "lossStreak": "Défaites d'affilée",
+    "lossStreakHelp": "Alerte quand la série atteint ce nombre.",
+    "xpDrop": "Perte d'XP sur une règle",
+    "xpDropHelp": "Alerte quand la session te coûte autant d'XP sur une règle.",
+    "notify": "Notifications Windows",
+    "notifyHelp": "Stop-loss et alertes de rotation, même appli fermée.",
+    "rotationAlerts": "Alertes de rotation",
+    "rotationAlertsHelp": "Coche les règles pour lesquelles tu veux être prévenu au début de la rotation, avec ton win % sur les deux maps."
   }
 }

@@ -323,7 +323,9 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
     const one = /^\/api\/matches\/([\w-]+)$/.exec(p);
     if (req.method === "GET" && one) {
       const m = app.repo.getMatch(accountId, one[1]);
-      return m ? json(localizeMatch(m, loc)) : json({ code: "not_found" }, 404);
+      if (!m) return json({ code: "not_found" }, 404);
+      const journal = app.repo.journal(accountId).find((j) => j.target === `match:${m.key}`) ?? null;
+      return json({ ...localizeMatch(m, loc), journal });
     }
     if (req.method === "GET" && p === "/api/diagnostics") {
       const zip = await buildDiagnostics({

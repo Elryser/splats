@@ -132,9 +132,34 @@ async function xpCard(ctx) {
   return box;
 }
 
+/** The session in progress, with the stop-loss state. Hidden when no session is running. */
+function sessionCard(s, settings) {
+  if (!s) return null;
+  const sl = settings?.stopLoss;
+  const xpRules = Object.entries(s.xp ?? {});
+  const tripped = sl && ((sl.lossStreakOn && s.streak <= -sl.lossStreak) || (sl.xpDropOn && xpRules.some(([, v]) => v <= -sl.xpDrop)));
+  const streak = s.streak >= 2 ? t("session.winStreak", { n: s.streak }) : s.streak <= -2 ? t("session.lossStreak", { n: -s.streak }) : "";
+  return h("section", { class: ["card", "session-now", tripped ? "tripped" : null] },
+    h("div", { class: "between" },
+      h("div", {},
+        h("div", { class: "led num" }, t("session.now", { min: s.minutes })),
+        h("h2", {}, h("span", { class: "pos" }, `${s.wins} ${t("common.winShort")}`), " – ", h("span", { class: "neg" }, `${s.losses} ${t("common.lossShort")}`),
+          streak ? h("span", { class: "muted session-streak" }, ` · ${streak}`) : null)),
+      h("a", { class: "btn-small", href: `#/session/${s.id}` }, t("session.open"))),
+    xpRules.length
+      ? h("div", { class: "chip-group" }, xpRules.map(([rule, v]) =>
+        h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rulesShort.${rule}`)} ${delta(v)}`)))
+      : null,
+    tripped ? h("p", { class: "stoploss-msg", role: "status" }, t("session.stopLoss")) : null);
+}
+
 export async function render(root, ctx) {
   const draw = async () => {
     const q = `group=${ctx.group}`;
+    const [current, settings] = await Promise.all([
+      ctx.api.get("/api/session/current").catch(() => null),
+      ctx.api.get("/api/settings").catch(() => null),
+    ]);
     const [overview, sch, heat, list] = await Promise.all([
       ctx.api.get("/api/overview"),
       ctx.api.get("/api/schedules").catch(() => ({ current: [], nextX: [] })),
@@ -142,6 +167,7 @@ export async function render(root, ctx) {
       ctx.api.get(`/api/matches?${q}&limit=8`),
     ]);
     mount(root,
+      sessionCard(current, settings),
       h("div", { class: "row" }, rotationCard(sch, heat, overview), rulesCard(overview)),
       modeButtons(overview, ctx, draw),
       h("div", { class: "row" }, await xpCard(ctx), lastMatches(list.items)));
