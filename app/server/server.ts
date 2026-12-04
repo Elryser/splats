@@ -93,13 +93,16 @@ async function serveStatic(pathname: string): Promise<Response> {
 
 async function status(app: App) {
   const account = app.accountId ? app.repo.getAccount(app.accountId) : null;
+  const iconKey = app.accountId ? app.repo.getProfile(app.accountId)?.iconUrl : null;
   return {
     version: app.version,
     demo: app.demo,
     consent: app.hasConsent(),
     loggedIn: await app.isLoggedIn(),
     accountId: app.accountId,
-    account: account ? { name: account.name, nameId: account.nameId, byname: account.byname, level: account.level } : null,
+    account: account
+      ? { name: account.name, nameId: account.nameId, byname: account.byname, level: account.level, icon: iconKey ? `/img/${iconKey}` : null }
+      : null,
     sync: app.sync ? app.sync.status() : null,
     settings: app.settings(),
   };

@@ -11,13 +11,15 @@
     "xp": "XP & MMR",
     "maps": "Maps & modes",
     "history": "History",
-    "main": "Main navigation"
+    "main": "Main navigation",
+    "rotations": "Rotations"
   },
   "header": {
     "searchPlaceholder": "Search a player you met…",
     "searchSoon": "Coming soon",
     "alerts": "Sync status",
-    "level": "Level"
+    "level": "Level",
+    "resync": "Sync now"
   },
   "status": {
     "ok": "Sync OK · {ago}",
@@ -213,5 +215,51 @@
     "noReplayCode": "No replay uploaded for this match",
     "you": "you",
     "disconnected": "disconnected"
+  },
+  "search": {
+    "meta": "{n} matches · with {w} · against {a}",
+    "none": "No player you met matches “{q}”"
+  },
+  "account": {
+    "menu": "Account",
+    "profile": "My profile",
+    "accounts": "Accounts",
+    "unnamed": "Unnamed account",
+    "loggedOut": "logged out",
+    "add": "Add an account",
+    "logout": "Log out",
+    "logoutConfirm": "Log out {name}? Your matches stay saved; only the Nintendo connection is removed."
+  },
+  "profile": {
+    "title": "Profile",
+    "level": "Level",
+    "rank": "Current rank",
+    "rankMax": "Highest rank",
+    "trophies": "Trophies (wins)",
+    "tracked": "Tracked matches",
+    "trackedWr": "Tracked win %",
+    "paint": "Turf inked",
+    "since": "Playing since",
+    "xpTitle": "XP per rule",
+    "rule": "Rule",
+    "xpNow": "Current XP",
+    "xpMax": "Max XP",
+    "xpMaxSeason": "Season of the max",
+    "waitingSync": "Level, trophies and max XP arrive with the next sync.",
+    "weaponsTitle": "Your weapons (tracked matches)",
+    "noWeapons": "No tracked match yet.",
+    "frequent": "Most used according to SplatNet"
+  },
+  "player": {
+    "notFound": "Player not found",
+    "record": "{w} W – {l} L",
+    "encounters": "Matches together",
+    "with": "With you",
+    "against": "Against you",
+    "lastSeen": "Last seen",
+    "weapons": "Their weapons",
+    "matches": "Your latest matches",
+    "side": "Side",
+    "theirWeapon": "Their weapon"
   }
 }

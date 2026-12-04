@@ -1,0 +1,49 @@
+import { h, mount } from "../dom.js";
+import { t } from "../i18n.js";
+import { fmtDateTime } from "../format.js";
+import { L, pct, resultPill } from "./common.js";
+import { nameplate } from "./nameplate.js";
+import { weaponIcon } from "../img.js";
+
+export async function render(root, ctx, id) {
+  let p;
+  try {
+    p = await ctx.api.get(`/api/players/${encodeURIComponent(id ?? "")}`);
+  } catch {
+    mount(root, h("h1", { class: "page-title" }, t("player.notFound")), h("a", { href: "#/home" }, t("match.back")));
+    return;
+  }
+  const record = (label, wr) =>
+    h("div", { class: "stat" }, h("span", { class: "stat-label" }, label),
+      h("span", { class: "stat-value num" }, wr.n ? pct(wr.rate) : "—"),
+      h("span", { class: "muted num" }, t("player.record", { w: wr.wins, l: wr.losses })));
+  mount(root,
+    h("a", { href: "javascript:history.back()", class: "muted" }, t("match.back")),
+    h("section", { class: "card profile-head" },
+      nameplate(p, { size: "lg" }),
+      h("div", { class: "stat-grid" },
+        h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("player.encounters")), h("span", { class: "stat-value num" }, p.encounters)),
+        record(t("player.with"), p.with),
+        record(t("player.against"), p.against),
+        h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("player.lastSeen")), h("span", { class: "stat-value small num" }, fmtDateTime(p.lastSeen, L()))))),
+    h("div", { class: "row" },
+      h("section", { class: "card side" },
+        h("h2", {}, t("player.weapons")),
+        h("ul", { class: "weapon-list" }, p.weapons.map((w) =>
+          h("li", {}, weaponIcon(w.img, w.name, 36), h("span", { class: "grow-text" }, w.name), h("span", { class: "num muted" }, t("common.matches", { n: w.n })))))),
+      h("section", { class: "card grow" },
+        h("h2", {}, t("player.matches")),
+        h("div", { class: "table-wrap" },
+          h("table", { class: "data num" },
+            h("thead", {}, h("tr", {}, [t("history.date"), t("history.mode"), t("history.map"), t("player.side"), t("player.theirWeapon"), t("history.result")].map((c) => h("th", {}, c)))),
+            h("tbody", {}, p.matches.map((m) => {
+              const open = () => ctx.navigate(`#/match/${encodeURIComponent(m.key)}`);
+              return h("tr", { class: "clickable", tabindex: "0", onClick: open, onKeydown: (e) => e.key === "Enter" && open() },
+                h("td", {}, fmtDateTime(m.playedAt, L())),
+                h("td", {}, `${t(`modes.${m.mode}`)} · ${t(`rulesShort.${m.rule}`)}`),
+                h("td", {}, m.stageName),
+                h("td", {}, h("span", { class: `side ${m.side}` }, t(`player.${m.side}`))),
+                h("td", {}, m.theirWeapon),
+                h("td", {}, resultPill(m)));
+            })))))));
+}
