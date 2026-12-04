@@ -280,5 +280,10 @@
     "fest_open": "Open",
     "fest_pro": "Pro",
     "fest_tricolor": "Guerre tricolore"
+  },
+  "presence": {
+    "playing": "En jeu sur Splatoon (dernière partie il y a {min} min)",
+    "idle": "Pas de partie depuis plus de 15 min",
+    "never": "Aucune partie enregistrée"
   }
 }

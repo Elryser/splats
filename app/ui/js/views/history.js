@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { chips, delta, L, num, resultPill, xpDelta } from "./common.js";
+import { chips, delta, L, modeBadge, num, resultPill, xpDelta } from "./common.js";
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
 import { img, weaponIcon } from "../img.js";
 
@@ -29,7 +29,7 @@ export async function render(root, ctx) {
               const open = () => ctx.navigate(`#/match/${encodeURIComponent(m.key)}`);
               return h("tr", { class: "clickable", tabindex: "0", onClick: open, onKeydown: (e) => e.key === "Enter" && open() },
                 h("td", {}, fmtDateTime(m.playedAt, L())),
-                h("td", {}, `${t(`modes.${m.mode}`)} · ${t(`rulesShort.${m.rule}`)}`),
+                h("td", {}, h("span", { class: "with-thumb" }, modeBadge(m.mode, 22), `${t(`modes.${m.mode}`)} · ${t(`rulesShort.${m.rule}`)}`)),
                 h("td", {}, h("span", { class: "with-thumb" }, img(m.stageImg, "", "", "stage-thumb"), m.stageName)),
                 h("td", {}, resultPill(m)),
                 h("td", {}, m.myScore != null ? `${m.myScore} – ${m.theirScore ?? "?"}` : "—"),

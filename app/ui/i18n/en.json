@@ -280,5 +280,10 @@
     "fest_open": "Open",
     "fest_pro": "Pro",
     "fest_tricolor": "Tricolor Turf War"
+  },
+  "presence": {
+    "playing": "Playing Splatoon (last match {min} min ago)",
+    "idle": "No match in the last 15 min",
+    "never": "No match recorded"
   }
 }

@@ -1,3 +1,4 @@
+import { img } from "../img.js";
 import { h } from "../dom.js";
 import { t, getLang } from "../i18n.js";
 import { fmtDateTime, fmtDelta, fmtNum, fmtPct, fmtTime } from "../format.js";
@@ -37,8 +38,27 @@ export function chips(options, current, onPick, label) {
     options.map((o) => h("button", { type: "button", class: "btn-small", "aria-pressed": o.id === current ? "true" : "false", onClick: () => onPick(o.id) }, o.label)));
 }
 
-export function modeIcon(g, size = 30) {
+const MODE_FILE = { x: "x", anarchy: "bankara", turf: "regular", private: "private", challenge: "event", fest: "regular" };
+const GROUP_OF = { x: "x", anarchy_open: "anarchy", anarchy_series: "anarchy", turf: "turf", private: "private", challenge: "challenge", fest: "fest" };
+
+function glyph(g, size) {
   return h("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: g.color, "stroke-width": "2.2", "aria-hidden": "true" }, h("path", { d: g.icon }));
+}
+
+/** The in-game mode icon (downloaded once by the engine), or SPLATS' own glyph while it is missing. */
+export function modeIcon(g, size = 30) {
+  const file = MODE_FILE[g.id];
+  const fallback = glyph(g, size);
+  if (!file) return fallback;
+  return h("span", { class: "mode-ico", style: { width: `${size}px`, height: `${size}px` }, "aria-hidden": "true" },
+    img(`/img/mode_icon/${file}.svg`, "", fallback));
+}
+
+/** Mode icon for one match ("anarchy_series", "challenge"…), with the mode name as tooltip. */
+export function modeBadge(mode, size = 22) {
+  const id = GROUP_OF[mode] ?? "turf";
+  const g = GROUPS.find((x) => x.id === id) ?? { id, color: "var(--muted)", icon: "M4 12h16" };
+  return h("span", { class: "mode-badge", title: t(`modes.${mode}`) }, modeIcon(g, size));
 }
 
 export async function copyText(text) {

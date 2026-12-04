@@ -414,6 +414,15 @@ export class Repo {
     ).all(accountId) as Row[]).map((r) => ({ weaponId: r.weapon_id as string, weaponName: r.weapon_name as string, n: Number(r.n) }));
   }
 
+  /** When the latest stored match ended (start + duration), or null. */
+  lastMatchEnd(accountId: string): string | null {
+    const r = this.db.prepare(
+      "SELECT played_at, duration_sec FROM matches WHERE account_id = ? ORDER BY played_at DESC LIMIT 1",
+    ).get(accountId) as Row | undefined;
+    if (!r) return null;
+    return new Date(Date.parse(r.played_at as string) + Number(r.duration_sec ?? 0) * 1000).toISOString();
+  }
+
   countReplayCodes(accountId: string): number {
     const r = this.db.prepare("SELECT COUNT(*) AS n FROM matches WHERE account_id = ? AND replay_code IS NOT NULL")
       .get(accountId) as { n: number };

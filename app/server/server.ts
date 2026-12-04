@@ -101,14 +101,35 @@ async function status(app: App) {
     loggedIn: await app.isLoggedIn(),
     accountId: app.accountId,
     account: account
-      ? { name: account.name, nameId: account.nameId, byname: account.byname, level: account.level, icon: iconKey ? `/img/${iconKey}` : null }
+      ? {
+        name: account.name,
+        nameId: account.nameId,
+        byname: account.byname,
+        level: account.level,
+        icon: iconKey ? `/img/${iconKey}` : null,
+        lastMatchEnd: app.repo.lastMatchEnd(app.accountId!),
+      }
       : null,
     sync: app.sync ? app.sync.status() : null,
     settings: app.settings(),
   };
 }
 
-const IMG_TYPES: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+const IMG_TYPES: Record<string, string> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  svg: "image/svg+xml",
+};
+
+/** The real type of a raster image (the Switch user icon is stored as .png but can be a JPEG). */
+function sniff(bytes: Uint8Array, byExt: string): string {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return "image/jpeg";
+  if (bytes[0] === 0x89 && bytes[1] === 0x50) return "image/png";
+  if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[8] === 0x57) return "image/webp";
+  return byExt;
+}
 
 async function serveImage(app: App, p: string): Promise<Response> {
   let key: string | null = null;
@@ -118,12 +139,15 @@ async function serveImage(app: App, p: string): Promise<Response> {
   if (!key) return new Response(null, { status: 404 });
   try {
     const bytes = await Deno.readFile(app.images.file(key));
-    return new Response(bytes, {
-      headers: {
-        "content-type": IMG_TYPES[key.split(".").pop()!.toLowerCase()] ?? "application/octet-stream",
-        "cache-control": "public, max-age=31536000, immutable",
-      },
-    });
+    const ext = key.split(".").pop()!.toLowerCase();
+    const headers: Record<string, string> = {
+      "content-type": ext === "svg" ? IMG_TYPES.svg : sniff(bytes, IMG_TYPES[ext] ?? "application/octet-stream"),
+      "cache-control": "public, max-age=31536000, immutable",
+      "x-content-type-options": "nosniff",
+    };
+    // An SVG opened on its own must never run anything in the engine's origin.
+    if (ext === "svg") headers["content-security-policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+    return new Response(bytes, { headers });
   } catch {
     return new Response(null, { status: 404 });
   }

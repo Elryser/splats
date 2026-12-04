@@ -49,7 +49,7 @@ Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l
 par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 
-NOUVEAU DANS LA 0.2
+NOUVEAU DANS LA 0.2 (0.2.1 : icônes des modes, photo Switch, voyant « en jeu », codes replay)
 - Images des maps, des armes, des bonus et plaques de tous les joueurs (gardées sur ton PC).
 - Noms des maps, armes et bonus dans la langue choisie.
 - Page Profil (niveau, rang, trophées, XP max), recherche de joueurs croisés, fiche joueur.
