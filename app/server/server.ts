@@ -1,3 +1,4 @@
+import { nameMyTeam, nameOpponent, setPayload, teamPayload } from "../team/team_api.ts";
 import { analysisPayload, goalsPayload, labPayload, saveGoals } from "../analyze/analysis_api.ts";
 import { type Patch, patchRange } from "../analyze/patches.ts";
 import { Localizer } from "../lexicon/localize.ts";
@@ -315,6 +316,26 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
     if (req.method === "POST" && p === "/api/goals") {
       saveGoals(app.repo, accountId, await body(req));
       return json(goalsPayload(app.repo, accountId));
+    }
+    if (req.method === "GET" && p === "/api/team") return json(teamPayload(app.repo, accountId, loc));
+    const teamSet = /^\/api\/team\/sets\/([^/]+)$/.exec(p);
+    if (req.method === "GET" && teamSet) {
+      let id = "";
+      try {
+        id = decodeURIComponent(teamSet[1]);
+      } catch { /* bad escape: not found */ }
+      const d = id ? setPayload(app.repo, accountId, id, loc) : null;
+      return d ? json(d) : json({ code: "not_found" }, 404);
+    }
+    if (req.method === "POST" && p === "/api/team/opponents") {
+      const b = await body(req);
+      return nameOpponent(app.repo, accountId, String(b.id ?? ""), String(b.name ?? ""))
+        ? json({ ok: true })
+        : json({ code: "not_found" }, 404);
+    }
+    if (req.method === "POST" && p === "/api/team/name") {
+      nameMyTeam(app.repo, accountId, String((await body(req)).name ?? ""));
+      return json({ ok: true });
     }
     if (req.method === "GET" && p === "/api/alerts") return json(app.repo.recentAlerts(accountId, 10));
     if (req.method === "GET" && p === "/api/weapons") return json(weaponList(app.repo, accountId, loc));

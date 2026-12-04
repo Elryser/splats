@@ -606,6 +606,10 @@ export class Repo {
     return r ? r.v : null;
   }
 
+  deleteMeta(k: string) {
+    this.db.prepare("DELETE FROM meta WHERE k = ?").run(k);
+  }
+
   setMeta(k: string, v: string) {
     this.db.prepare("INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(k, v);
   }

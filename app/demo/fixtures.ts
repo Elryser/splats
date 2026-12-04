@@ -94,7 +94,7 @@ function stamp(d: Date) {
 }
 
 /** Demo scrims: 15 private battles = BO5 3-2 against team A, BO3 2-1 against team B, BO7 4-3 against team A. */
-const PRIVATE_AT = 200;
+const PRIVATE_AT = 210; // clear of the special cases (exempted and deemed losses, disconnections)
 const SCRIM_RESULTS = "WLWLW" + "LWW" + "WLLWWLW";
 /** Pool index of player k (1-3 your team, 4-7 the other team) in scrim match p. A sub joins for the last 4. */
 function scrimPlayer(p: number, k: number): number {
