@@ -1,3 +1,4 @@
+import { validKey } from "../images/cache.ts";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type App, LoginError } from "../app.ts";
@@ -98,11 +99,33 @@ async function status(app: App) {
   };
 }
 
+const IMG_TYPES: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+
+async function serveImage(app: App, p: string): Promise<Response> {
+  let key: string | null = null;
+  try {
+    key = validKey(decodeURIComponent(p.slice("/img/".length)));
+  } catch { /* bad escape */ }
+  if (!key) return new Response(null, { status: 404 });
+  try {
+    const bytes = await Deno.readFile(app.images.file(key));
+    return new Response(bytes, {
+      headers: {
+        "content-type": IMG_TYPES[key.split(".").pop()!.toLowerCase()] ?? "application/octet-stream",
+        "cache-control": "public, max-age=31536000, immutable",
+      },
+    });
+  } catch {
+    return new Response(null, { status: 404 });
+  }
+}
+
 export async function handle(req: Request, app: App, port: number): Promise<Response> {
   const denied = checkRequest(req, port);
   if (denied) return denied;
   const url = new URL(req.url);
   const p = url.pathname;
+  if (p.startsWith("/img/")) return req.method === "GET" ? await serveImage(app, p) : new Response(null, { status: 405 });
   if (!p.startsWith("/api/")) return req.method === "GET" ? await serveStatic(p) : new Response(null, { status: 405 });
 
   try {

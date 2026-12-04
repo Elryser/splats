@@ -1,0 +1,81 @@
+import { assertEquals } from "./_assert.ts";
+import { ImageCache, imageKey } from "../app/images/cache.ts";
+import { memoryLogger } from "../app/log.ts";
+import { createApp } from "../app/app.ts";
+import { handle } from "../app/server/server.ts";
+
+const H = "7b3cf118bd9f45d141cd6db0ee75b06e697fa83945c7fe1e6f8483de6a591f5f";
+const SIGNED = `https://api.lp1.av5ja.srv.nintendo.net/resources/prod/v3/stage_img/banner/low_resolution/${H}_3.png?Expires=1799539200&Signature=abc~def&Key-Pair-Id=K1`;
+
+Deno.test("imageKey strips the signed query and the version prefix", () => {
+  assertEquals(imageKey(SIGNED), `stage_img/banner/low_resolution/${H}_3.png`);
+  assertEquals(
+    imageKey(`https://splatoon3.ink/assets/splatnet/v2/stage_img/icon/low_resolution/${H}_0.png`),
+    `stage_img/icon/low_resolution/${H}_0.png`,
+  );
+});
+
+Deno.test("imageKey refuses traversal and other extensions", () => {
+  assertEquals(imageKey("https://x/resources/prod/v3/../../secret.png"), null);
+  assertEquals(imageKey("https://x/resources/prod/v3/a/b.exe"), null);
+  assertEquals(imageKey("https://x/no-version/a.png"), null);
+  assertEquals(imageKey("not a url"), null);
+});
+
+function cache(fail: (url: string) => boolean = () => false) {
+  const calls: string[] = [];
+  const dir = Deno.makeTempDirSync();
+  const c = new ImageCache(dir, (url) => {
+    calls.push(url);
+    return fail(url) ? Promise.reject(new Error("403")) : Promise.resolve(new Uint8Array([137, 80, 78, 71]));
+  }, memoryLogger());
+  return { c, calls };
+}
+
+Deno.test("image cache downloads once", async () => {
+  const { c, calls } = cache();
+  const key = c.want(SIGNED)!;
+  assertEquals(await c.drain(), { ok: 1, failed: 0 });
+  assertEquals(c.has(key), true);
+  c.want(SIGNED.replace("abc", "xyz"));
+  assertEquals(await c.drain(), { ok: 0, failed: 0 });
+  assertEquals(calls.length, 1);
+});
+
+Deno.test("image cache skips a key whose url failed until a new url arrives", async () => {
+  const { c, calls } = cache((u) => u.includes("Expires=1799539200"));
+  c.want(SIGNED);
+  assertEquals(await c.drain(), { ok: 0, failed: 1 });
+  c.want(SIGNED);
+  assertEquals(await c.drain(), { ok: 0, failed: 0 });
+  assertEquals(calls.length, 1);
+  const fresh = SIGNED.replace("1799539200", "1800000000");
+  const key = c.want(fresh)!;
+  assertEquals(await c.drain(), { ok: 1, failed: 0 });
+  assertEquals(c.has(key), true);
+});
+
+const PORT = 47321;
+const get = (path: string) => new Request(`http://127.0.0.1:${PORT}${path}`, { headers: { host: `127.0.0.1:${PORT}` } });
+
+Deno.test("img route serves a cached image", async () => {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  const key = `stage_img/icon/low_resolution/${H}_0.png`;
+  await Deno.mkdir(app.images.file(key).replace(/[\\/][^\\/]+$/, ""), { recursive: true });
+  await Deno.writeFile(app.images.file(key), new Uint8Array([137, 80, 78, 71]));
+  const r = await handle(get(`/img/${key}`), app, PORT);
+  assertEquals(r.status, 200);
+  assertEquals(r.headers.get("content-type"), "image/png");
+  assertEquals(r.headers.get("cache-control"), "public, max-age=31536000, immutable");
+  assertEquals((await r.arrayBuffer()).byteLength, 4);
+  assertEquals((await handle(get(`/img/stage_img/missing_0.png`), app, PORT)).status, 404);
+  app.close();
+});
+
+Deno.test("img route refuses traversal", async () => {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  const r = await handle(get(`/img/stage_img/..%5C..%5Csplats.png`), app, PORT);
+  assertEquals(r.status, 404);
+  await r.body?.cancel();
+  app.close();
+});
