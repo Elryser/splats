@@ -32,6 +32,7 @@ const ctx = {
     } catch { /* storage unavailable */ }
   },
   weaponId: sessionStorage.getItem("splats.weapon") || null,
+  season: null,
   setWeapon(id) {
     ctx.weaponId = id;
     try {
@@ -46,6 +47,7 @@ const ctx = {
     pollAlerts();
     if (prevAccount && prevAccount !== ctx.status.accountId) {
       ctx.weapons = null; // another account plays other weapons
+      ctx.seasons = null;
       ctx.setWeapon(null);
     }
     renderChrome();
@@ -154,21 +156,9 @@ function searchBox() {
   return h("div", { class: "search-box" }, input, list);
 }
 
-// Green while the player is in a Splatoon session: a match ended less than 15 minutes ago
-// (SplatNet has no live presence; Switch Online presence would need its encrypted API every minute).
-const PLAYING_MIN = 15;
-function presenceLed(acc) {
-  const end = acc.lastMatchEnd ? Date.parse(acc.lastMatchEnd) : NaN;
-  const ago = Number.isNaN(end) ? null : Math.max(0, Math.round((Date.now() - end) / 60000));
-  const on = ago != null && ago < PLAYING_MIN;
-  const label = on ? t("presence.playing", { min: ago }) : ago == null ? t("presence.never") : t("presence.idle");
-  return h("span", { class: `presence-led${on ? " on" : ""}`, title: label, role: "img", "aria-label": label });
-}
-
 function accountMenu(acc) {
   const menu = h("div", { class: "menu", role: "menu", hidden: true });
   const button = h("button", { type: "button", class: "player", "aria-haspopup": "menu", "aria-expanded": "false", title: t("account.menu") },
-    presenceLed(acc),
     h("span", { class: "avatar", "aria-hidden": "true" }, img(acc.icon, "", initials(acc.name))),
     h("span", { class: "who" }, h("strong", {}, acc.name), h("span", {}, acc.nameId ? `#${acc.nameId}` : "")));
   const close = () => {

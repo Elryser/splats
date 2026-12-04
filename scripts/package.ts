@@ -49,7 +49,7 @@ Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l
 par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 
-NOUVEAU DANS LA 0.3 : LE COACHING DE SESSION
+NOUVEAU DANS LA 0.3 : LE COACHING DE SESSION (0.3.1 : saisons, accueil par mode, rangs Anarchie, sans MMR Inksight)
 - Session en cours sur l'accueil, avec stop-loss (défaites d'affilée, XP perdue) et notification Windows.
 - Page Sessions : chaque session (bilan, XP, matchs), courbe de fatigue et de tilt, durée de session idéale.
 - À revoir : 3 matchs proposés par session (défaite serrée, plus de morts, KO subi), à cocher avec une note.

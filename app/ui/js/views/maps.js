@@ -3,37 +3,24 @@ import { t } from "../i18n.js";
 import { heatColor } from "../charts.js";
 import { chips, pct } from "./common.js";
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
+import { seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img } from "../img.js";
 
 let group = "x";
-let period = "all";
-
-function fromFor(p) {
-  const now = new Date();
-  if (p === "30d") return new Date(now.getTime() - 30 * 86400000).toISOString();
-  if (p === "season") {
-    const m = now.getUTCMonth(), y = now.getUTCFullYear();
-    const start = m === 11 ? new Date(Date.UTC(y, 11, 1)) : m <= 1 ? new Date(Date.UTC(y - 1, 11, 1)) : new Date(Date.UTC(y, [2, 2, 2, 5, 5, 5, 8, 8, 8][m - 2], 1));
-    return start.toISOString();
-  }
-  return null;
-}
-
 export async function render(root, ctx) {
   const draw = async () => {
-    const from = fromFor(period);
-    const q = `${group === "all" ? "" : `group=${group}`}${from ? `&from=${encodeURIComponent(from)}` : ""}${weaponQuery(ctx)}`;
+    const seasons = await seasonPicker(ctx, draw);
+    const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${weaponQuery(ctx)}`;
     const picker = await weaponPicker(ctx, draw);
     const heat = await ctx.api.get(`/api/heatmap?${q}`);
     const cols = `minmax(170px, 1.5fr) repeat(${Math.max(1, heat.rules.length)}, minmax(0, 1fr))`;
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("maps.title")),
         h("div", { class: "filters" },
+          seasons,
           picker,
           chips([{ id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }, { id: "all", label: t("common.all") }],
-            group, (g) => { group = g; draw(); }, t("common.mode")),
-          chips([{ id: "season", label: t("common.season") }, { id: "30d", label: t("common.last30") }, { id: "all", label: t("common.allTime") }],
-            period, (p) => { period = p; draw(); }, t("common.period")))),
+            group, (g) => { group = g; draw(); }, t("common.mode")))),
       h("section", { class: "card" },
         h("p", { class: "muted", style: { margin: 0, fontSize: "12px" } }, t("maps.legend")),
         heat.rows.length

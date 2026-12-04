@@ -298,3 +298,17 @@ a.btn-small { display: inline-flex; align-items: center; }
 .toast { position: relative; background: var(--surface); border: 2px solid var(--loss); border-radius: 14px; padding: 12px 40px 12px 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
 .toast p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 .toast-close { position: absolute; top: 6px; right: 8px; border: 0; background: transparent; font-size: 20px; cursor: pointer; color: var(--muted); }
+
+/* v0.3.1: home per mode */
+.tiles.tiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tile.t4 { background: #2E6BE6; color: #fff; }
+@media (max-width: 900px) { .tiles.tiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rank-big { font-size: 40px; color: var(--loss); }
+.series { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+.series-dots { display: flex; gap: 6px; align-items: center; }
+.series-dots .sdot { width: 16px; height: 16px; border-radius: 50%; background: #2A2236; }
+.series-dots .sdot.win { background: var(--win); }
+.series-dots .sdot.loss { background: var(--loss); }
+.series-dots .sep { width: 10px; }
+.season-select { height: 36px; border-radius: 999px; padding: 0 12px; font-weight: 800; font-size: 12px; }
+.card:not(.profile-head) > .stat-grid { flex: none; }

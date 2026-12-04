@@ -13,7 +13,7 @@ function art() {
       h("circle", { cx: 420, cy: 800, r: 34, fill: "#22C46E" }), h("circle", { cx: 110, cy: 760, r: 12, fill: "#5B3BE8" }),
       h("path", { d: "M470 560c0 40 10 70 10 110", stroke: "#D6F53D", "stroke-width": 18, "stroke-linecap": "round", fill: "none" }),
       h("circle", { cx: 480, cy: 700, r: 14, fill: "#D6F53D" })),
-    h("div", { class: "led" }, "XP · MMR · WIN% · MAPS · MATCHUPS"));
+    h("div", { class: "led" }, "XP · RANGS · WIN% · MAPS · MATCHUPS"));
 }
 
 function stepper(i) {
