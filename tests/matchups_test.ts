@@ -1,0 +1,34 @@
+import { assertEquals } from "./_assert.ts";
+import { buildComps, buildMatchups, recurring } from "../app/analyze/matchups.ts";
+import { isBackline, weaponClass } from "../app/analyze/weapon_class.ts";
+import { match } from "./fixtures/team.ts";
+
+const W = (n: number) => btoa(`Weapon-${n}`);
+
+Deno.test("an enemy weapon counts once per match", () => {
+  const rows = [
+    ...match("win", {}, { enemyWeapons: [W(2010), W(2010), W(40), W(40)] }),
+    ...match("loss", {}, { enemyWeapons: [W(2010), W(40), W(40), W(40)] }),
+  ];
+  const m = buildMatchups(rows);
+  const charger = m.enemies.find((e) => e.weaponId === W(2010))!;
+  assertEquals([charger.n, charger.wr.wins, charger.wr.losses], [2, 1, 1]);
+});
+
+Deno.test("weapon class follows the id range", () => {
+  assertEquals([weaponClass(W(50)), weaponClass(W(210)), weaponClass(W(1010)), weaponClass(W(2030)), weaponClass(W(4050)), weaponClass(W(8010))],
+    ["shooter", "blaster", "roller", "charger", "splatling", "splatana"]);
+  assertEquals([isBackline(W(2030)), isBackline(W(4000)), isBackline(W(4020)), isBackline(W(50))], [true, false, true, false]);
+  assertEquals(weaponClass("not-an-id"), "unknown");
+  const comps = buildComps(match("win", {}, { enemyWeapons: [W(2010), W(4020), W(40), W(40)] }));
+  assertEquals(comps.theirBackline.find((b) => b.label === "2+")!.wr.n, 1);
+});
+
+Deno.test("recurring opponents need three meetings", () => {
+  const rows = [1, 2, 3].flatMap((i) => match(i === 2 ? "loss" : "win")).concat(match("win"));
+  const rec = recurring(rows, 3);
+  // enemy names repeat in every fixture match (Pother10..13): 4 matches each
+  assertEquals(rec.length > 0, true);
+  assertEquals(rec[0].against.n, 4);
+  assertEquals(recurring(rows.slice(0, 16), 3).length, 0);
+});
