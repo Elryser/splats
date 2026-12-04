@@ -167,3 +167,56 @@ export function buildRoster(rows: TeamRow[]) {
     };
   }).sort((a, b) => Number(b.isSelf) - Number(a.isSelf) || b.matches - a.matches || a.name.localeCompare(b.name));
 }
+
+/** Totals of each player of both teams over one set: your team first, you on top, then by kills. */
+export function setReport(set: SetSummary) {
+  const m = new Map<string, TeamRow[]>();
+  for (const r of set.rows) m.set(playerId(r), [...(m.get(playerId(r)) ?? []), r]);
+  const sum = (rs: TeamRow[], s: Stat) => rs.reduce((a, r) => a + (r[s] ?? 0), 0);
+  const players = [...m].map(([id, rs]) => {
+    const timed = rs.filter((r) => r.durationSec >= MIN_DURATION_SEC && r.kills != null);
+    const min = timed.reduce((a, r) => a + r.durationSec / 60, 0);
+    const weapons = [...new Map(rs.map((r) => [r.weaponId, { weaponId: r.weaponId, weaponName: r.weaponName }])).values()];
+    return {
+      id,
+      name: rs[0].name,
+      nameId: rs[0].nameId,
+      team: rs[0].team === "mine" ? "mine" as const : "theirs" as const,
+      isSelf: rs.some((r) => r.isSelf),
+      matches: rs.length,
+      weapons,
+      kills: sum(rs, "kills"),
+      assists: sum(rs, "assists"),
+      deaths: sum(rs, "deaths"),
+      specials: sum(rs, "specials"),
+      paint: sum(rs, "paint"),
+      perMin: Object.fromEntries(STATS.map((s) => [s, min ? sum(timed, s) / min : null])) as Record<Stat, number | null>,
+    };
+  });
+  players.sort((a, b) =>
+    Number(b.team === "mine") - Number(a.team === "mine") || Number(b.isSelf) - Number(a.isSelf) || b.kills - a.kills
+  );
+  return { players };
+}
+
+export type TeamNames = Record<string, string>;
+type Named = { players: { id: string }[] };
+
+/** The name given to an opponent team, found through its players (its line-up can change). */
+export function nameOf(names: TeamNames, team: Named): string | null {
+  const votes = new Map<string, number>();
+  for (const p of team.players) {
+    const n = names[p.id];
+    if (n) votes.set(n, (votes.get(n) ?? 0) + 1);
+  }
+  return [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+
+/** Gives a name to the team's 4 most present players; an empty name removes it. */
+export function nameTeam(names: TeamNames, team: Named, name: string): TeamNames {
+  const next = { ...names };
+  const clean = name.trim().slice(0, 40);
+  for (const p of team.players) if (next[p.id] && (!clean || next[p.id] === nameOf(names, team))) delete next[p.id];
+  if (clean) for (const p of team.players.slice(0, 4)) next[p.id] = clean;
+  return next;
+}
