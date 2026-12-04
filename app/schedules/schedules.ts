@@ -3,22 +3,46 @@ import { join } from "node:path";
 import type { Rule } from "../types.ts";
 import { USER_AGENT } from "../config.ts";
 
-export type RotationMode = "x" | "anarchy_open" | "anarchy_series" | "turf";
-export type RotationSlot = { mode: RotationMode; rule: Rule; start: string; end: string; stages: { id: string; name: string }[] };
+export type RotationMode = "x" | "anarchy_open" | "anarchy_series" | "turf" | "challenge" | "fest";
+export type RotationSlot = {
+  mode: RotationMode;
+  rule: Rule;
+  start: string;
+  end: string;
+  /** img is the source image URL (splatoon3.ink mirror), or null. */
+  stages: { id: string; name: string; img: string | null }[];
+  /** Challenge events have a name and a description. */
+  event: { name: string; desc: string } | null;
+  /** Splatfest: open, pro or tricolor battles. */
+  variant: "open" | "pro" | "tricolor" | null;
+};
 
 const RULE: Record<string, Rule> = { TURF_WAR: "turf", AREA: "zones", LOFT: "tower", GOAL: "rainmaker", CLAM: "clams", TRI_COLOR: "tricolor" };
-type Setting = { vsStages?: { id: string; name: string }[]; vsRule?: { rule: string }; bankaraMode?: string } | null;
+type Stage = { id: string; name: string; image?: { url?: string } };
+type Setting = { vsStages?: Stage[]; vsRule?: { rule: string }; bankaraMode?: string; festMode?: string } | null;
 type Node = { startTime: string; endTime: string } & Record<string, unknown>;
 // deno-lint-ignore no-explicit-any
 type Json = any;
 
 export function parseSchedules(json: Json, locale: Json): RotationSlot[] {
-  const name = (s: { id: string; name: string }) => locale?.stages?.[s.id]?.name ?? s.name;
+  const stageOf = (s: Stage) => ({
+    id: s.id,
+    name: locale?.stages?.[s.id]?.name ?? s.name,
+    img: typeof s.image?.url === "string" && s.image.url ? s.image.url : null,
+  });
   const out: RotationSlot[] = [];
-  const push = (mode: RotationMode, n: Node, st: Setting) => {
+  const push = (
+    mode: RotationMode,
+    n: { startTime: string; endTime: string },
+    st: Setting,
+    extra: Partial<Pick<RotationSlot, "event" | "variant">> = {},
+  ) => {
     const rule = st?.vsRule?.rule ? RULE[st.vsRule.rule] : undefined;
     if (!st || !rule) return;
-    out.push({ mode, rule, start: n.startTime, end: n.endTime, stages: (st.vsStages ?? []).map((s) => ({ id: s.id, name: name(s) })) });
+    out.push({
+      mode, rule, start: n.startTime, end: n.endTime, stages: (st.vsStages ?? []).map(stageOf),
+      event: extra.event ?? null, variant: extra.variant ?? null,
+    });
   };
   const d = json?.data ?? {};
   for (const n of (d.xSchedules?.nodes ?? []) as Node[]) push("x", n, n.xMatchSetting as Setting);
@@ -26,6 +50,26 @@ export function parseSchedules(json: Json, locale: Json): RotationSlot[] {
   for (const n of (d.bankaraSchedules?.nodes ?? []) as Node[]) {
     for (const st of ((n.bankaraMatchSettings ?? []) as Setting[])) {
       push(st?.bankaraMode === "CHALLENGE" ? "anarchy_series" : "anarchy_open", n, st);
+    }
+  }
+  for (const n of (d.eventSchedules?.nodes ?? []) as Json[]) {
+    const st = n.leagueMatchSetting as Setting & { leagueMatchEvent?: { name?: string; desc?: string } };
+    const ev = st?.leagueMatchEvent;
+    for (const tp of (n.timePeriods ?? []) as { startTime: string; endTime: string }[]) {
+      push("challenge", tp, st, { event: ev ? { name: ev.name ?? "", desc: ev.desc ?? "" } : null });
+    }
+  }
+  for (const n of (d.festSchedules?.nodes ?? []) as Node[]) {
+    const list = (n.festMatchSettings ?? (n.festMatchSetting ? [n.festMatchSetting] : [])) as Setting[];
+    for (const st of list) push("fest", n, st, { variant: st?.festMode === "CHALLENGE" ? "pro" : "open" });
+  }
+  const fest = d.currentFest;
+  if (fest && fest.midtermTime && fest.endTime && fest.state !== "CLOSED") {
+    const stages = (fest.tricolorStages ?? (fest.tricolorStage ? [fest.tricolorStage] : [])) as Stage[];
+    if (stages.length) {
+      push("fest", { startTime: fest.midtermTime, endTime: fest.endTime }, { vsStages: stages, vsRule: { rule: "TRI_COLOR" } }, {
+        variant: "tricolor",
+      });
     }
   }
   return out.sort((a, b) => a.start.localeCompare(b.start));
@@ -47,8 +91,13 @@ export class Schedules {
   private lastAttemptAt = Number.NEGATIVE_INFINITY;
   private file: string;
 
-  constructor(cacheDir: string, private fetchJson: (url: string) => Promise<unknown> = fetchJsonWithUA, private lang: "fr" | "en" = "fr") {
-    this.file = join(cacheDir, `schedules-${lang}.json`);
+  constructor(
+    private cacheDir: string,
+    private fetchJson: (url: string) => Promise<unknown> = fetchJsonWithUA,
+    private lang: "fr" | "en" = "fr",
+    private onData?: (lang: "fr" | "en", slots: RotationSlot[], locale: Json) => void,
+  ) {
+    this.file = this.fileFor(lang);
     try {
       const c = JSON.parse(Deno.readTextFileSync(this.file));
       this.slots = c.slots ?? [];
@@ -56,9 +105,14 @@ export class Schedules {
     } catch { /* no cache yet */ }
   }
 
+  private fileFor(lang: string) {
+    return join(this.cacheDir, `schedules-v2-${lang}.json`);
+  }
+
   setLang(lang: "fr" | "en") {
     if (lang === this.lang) return;
     this.lang = lang;
+    this.file = this.fileFor(lang);
     this.fetchedAt = 0;
     this.lastAttemptAt = Number.NEGATIVE_INFINITY;
   }
@@ -78,6 +132,9 @@ export class Schedules {
       ]);
       this.slots = parseSchedules(json, locale);
       this.fetchedAt = now;
+      try {
+        this.onData?.(this.lang, this.slots, locale);
+      } catch { /* a listener failure must not lose the rotations */ }
       await Deno.mkdir(join(this.file, ".."), { recursive: true });
       await Deno.writeTextFile(this.file, JSON.stringify({ at: now, slots: this.slots }));
     } catch {
@@ -88,6 +145,12 @@ export class Schedules {
   current(now = new Date()): RotationSlot[] {
     const t = now.toISOString();
     return this.slots.filter((s) => s.start <= t && t < s.end);
+  }
+
+  /** Every slot not finished yet, all modes, in start order. */
+  all(now = new Date()): RotationSlot[] {
+    const t = now.toISOString();
+    return this.slots.filter((s) => s.end > t);
   }
 
   upcoming(now: Date, mode: RotationMode, count: number): RotationSlot[] {

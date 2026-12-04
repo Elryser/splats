@@ -307,6 +307,15 @@ export function demoSchedulesJson(now = new Date()): unknown {
     data: {
       xSchedules: { nodes: nodes(0, "xMatchSetting") },
       regularSchedules: { nodes: nodes(5, "regularMatchSetting").map((n) => ({ ...n, regularMatchSetting: { ...n.regularMatchSetting as object, vsRule: { rule: "TURF_WAR", name: "Turf War", id: "" } } })) },
+      eventSchedules: {
+        nodes: [{
+          leagueMatchSetting: {
+            ...slot(0, 3).setting,
+            leagueMatchEvent: { name: "Demo Challenge", desc: "Only Splat Zones, fixed teams.", id: "TGVhZ3VlTWF0Y2hFdmVudC1kZW1v" },
+          },
+          timePeriods: [0, 2, 4].map((i) => ({ startTime: slot(i, 3).startTime, endTime: slot(i, 3).endTime })),
+        }],
+      },
       bankaraSchedules: {
         nodes: Array.from({ length: 6 }, (_, i) => {
           const a = slot(i, 1), b = slot(i, 2);

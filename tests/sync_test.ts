@@ -7,6 +7,8 @@ import { Repo } from "../app/db/repo.ts";
 import { Archive } from "../app/collect/archive.ts";
 import { memoryLogger } from "../app/log.ts";
 import { matchKey } from "../app/collect/match_key.ts";
+import { Localizer } from "../app/lexicon/localize.ts";
+import { ImageCache } from "../app/images/cache.ts";
 
 const MIN = 60_000;
 
@@ -125,4 +127,37 @@ Deno.test("paused service does not sync", async () => {
   await sync.runOnce();
   assertEquals(sync.status().state, "paused");
   assertEquals(repo.countMatches({ accountId: "acc" }), 0);
+});
+
+Deno.test("sync stores names in the source language", async () => {
+  const { sync, source, repo, fx } = await setup();
+  source.setLang("fr");
+  await sync.runOnce();
+  const any = fx.battles.values().next().value!;
+  const loc = new Localizer(repo.lexicon(), "fr");
+  assertEquals(loc.name("stage", any.detail.vsStage.id, "?"), any.detail.vsStage.name);
+  assertEquals(repo.getMatch("acc", matchKey(any.detail.id))!.lang, "fr");
+});
+
+Deno.test("sync wants images and drains once", async () => {
+  const real = JSON.parse(await Deno.readTextFile(new URL("./fixtures/real_sample.json", import.meta.url)));
+  const calls: string[] = [];
+  const images = new ImageCache(await Deno.makeTempDir(), (u) => {
+    calls.push(u);
+    return Promise.resolve(new Uint8Array([1]));
+  }, memoryLogger());
+  const fx = generateFixtures(42);
+  fx.battles.set(real.detail.id, real);
+  fx.lists.latest.unshift(real.detail.id);
+  const repo = new Repo(openDb(":memory:"));
+  const sync = new SyncService({
+    repo, archive: new Archive(await Deno.makeTempDir()), source: new FakeSource(fx), accountId: "acc",
+    log: memoryLogger(), intervalMin: 5, images,
+  });
+  await sync.runOnce();
+  const first = calls.length;
+  assertEquals(first > 10, true);
+  assertEquals(new Localizer(repo.lexicon(), "en").img("stage", real.detail.vsStage.id)?.startsWith("/img/stage_img/"), true);
+  await sync.runOnce();
+  assertEquals(calls.length, first);
 });

@@ -1,4 +1,6 @@
 // Wires storage, sync, rotations and login into one object the HTTP layer uses.
+import { seedFromLocale } from "./lexicon/localize.ts";
+import { reindex } from "./collect/reindex.ts";
 import { fetchBytesWithUA, ImageCache } from "./images/cache.ts";
 import { join } from "node:path";
 import { APP_VERSION, USER_AGENT, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN } from "./config.ts";
@@ -66,6 +68,11 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
     paths.cache,
     demo ? (url: string) => Promise.resolve(url.includes("/locale/") ? {} : demoSchedulesJson()) : undefined,
     settings().lang,
+    (lang, slots, locale) => {
+      seedFromLocale(repo, lang, locale);
+      for (const sl of slots) for (const st of sl.stages) images.want(st.img);
+      images.drain().catch(() => {});
+    },
   );
   let verifier: { value: string; until: number } | null = null;
 
@@ -101,6 +108,7 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
       repo.setMeta("lang", next.lang);
       await Deno.writeTextFile(join(paths.run, "autostart"), next.autostart ? "1\n" : "0\n");
       app.sync?.setInterval(next.syncIntervalMin);
+      app.sync?.setLang(next.lang);
       schedules.setLang(next.lang);
       return next;
     },
@@ -148,12 +156,21 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
       app.accountId = DEMO_ACCOUNT;
     } else {
       const { S3siSource } = await loadS3si();
-      source = new S3siSource({ stateFile, log, cacheDir: paths.cache });
+      source = new S3siSource({ stateFile, log, cacheDir: paths.cache, lang: settings().lang });
       app.accountId = REAL_ACCOUNT;
+    }
+    source.setLang(settings().lang);
+    // Matches stored before v0.2 were fetched in English: rebuild their players and names once.
+    try {
+      const n = await reindex(repo, archive, images, app.accountId!, "en");
+      if (n) log.info(`reindexed ${n} archived matches`);
+    } catch (e) {
+      log.error("reindex failed", e);
     }
     app.sync = new SyncService({
       repo, archive, source, accountId: app.accountId!, log, intervalMin: settings().syncIntervalMin,
       onNewMatches: demo ? () => seedDemoMmr(repo, app.accountId!) : undefined,
+      images,
     });
     if (startTimers) app.sync.start();
   }

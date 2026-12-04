@@ -133,3 +133,16 @@ Deno.test("schedules endpoint answers from cache while a refresh hangs", async (
   assertEquals(res.status, 200);
   assertEquals((await res.json()).nextX.length >= 0, true);
 });
+
+Deno.test("api schedules adds win rates per stage and rule", async () => {
+  const app = await demo();
+  const j = await (await handle(get("/api/schedules"), app, PORT)).json();
+  assertEquals(j.slots.length > 0, true);
+  assertEquals(j.slots.some((s: { mode: string }) => s.mode === "challenge"), true);
+  const st = j.current.find((s: { mode: string }) => s.mode === "x").stages[0];
+  assertEquals(typeof st.n, "number");
+  assertEquals(st.n === st.w + st.l, true);
+  const played = j.slots.flatMap((s: { stages: { n: number }[] }) => s.stages).filter((x: { n: number }) => x.n > 0);
+  assertEquals(played.length > 0, true);
+  app.close();
+});
