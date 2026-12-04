@@ -4,6 +4,7 @@ import type { Filters, GearPiece, MatchRow, Nameplate, NormalizedMatch, Normaliz
 import type { AppLang } from "../lang.ts";
 import type { RawProfile } from "../collect/source.ts";
 import type { TeamRow } from "../analyze/performance.ts";
+import type { LabRow } from "../analyze/lab.ts";
 
 type Row = Record<string, unknown>;
 /** v0.1 stored gear as ability names (main first); v0.2 stores GearPiece objects. */
@@ -268,6 +269,23 @@ export class Repo {
       deaths: r.deaths as number | null,
       specials: r.specials as number | null,
       paint: Number(r.paint ?? 0),
+    }));
+  }
+
+  /** Your own gear in every match matching the filters (for the build lab). */
+  selfGearRows(f: Filters): LabRow[] {
+    const w = where(f);
+    const rows = this.db.prepare(
+      `SELECT m.key, m.outcome, p.weapon_id, p.weapon_name, p.gear_json
+       FROM matches m JOIN players p ON p.account_id = m.account_id AND p.match_key = m.key AND p.is_self = 1
+       WHERE ${w.sql} ORDER BY m.played_at ASC`,
+    ).all(...w.args) as Row[];
+    return rows.map((r) => ({
+      key: r.key as string,
+      outcome: r.outcome as LabRow["outcome"],
+      weaponId: r.weapon_id as string,
+      weaponName: r.weapon_name as string,
+      gear: parseGear(r.gear_json as string),
     }));
   }
 

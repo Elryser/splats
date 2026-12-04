@@ -1,3 +1,4 @@
+import { analysisPayload, goalsPayload, labPayload, saveGoals } from "../analyze/analysis_api.ts";
 import { type Patch, patchRange } from "../analyze/patches.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { buildProfile } from "../analyze/profile.ts";
@@ -304,6 +305,16 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       const g = url.searchParams.get("group") ?? "x";
       if (!["x", "anarchy", "turf", "private"].includes(g)) return json({ code: "bad_group" }, 400);
       return json(buildModeSummary(app.repo, accountId, g as ModeGroupId, new Date()));
+    }
+    const patches = app.settings().patches;
+    if (req.method === "GET" && p === "/api/analysis") {
+      return json(analysisPayload(app.repo, parseFilters(url, accountId, patches), loc, patches, parseFilters(url, accountId)));
+    }
+    if (req.method === "GET" && p === "/api/lab") return json(labPayload(app.repo, parseFilters(url, accountId, patches), loc));
+    if (req.method === "GET" && p === "/api/goals") return json(goalsPayload(app.repo, accountId));
+    if (req.method === "POST" && p === "/api/goals") {
+      saveGoals(app.repo, accountId, await body(req));
+      return json(goalsPayload(app.repo, accountId));
     }
     if (req.method === "GET" && p === "/api/alerts") return json(app.repo.recentAlerts(accountId, 10));
     if (req.method === "GET" && p === "/api/weapons") return json(weaponList(app.repo, accountId, loc));
