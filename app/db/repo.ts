@@ -3,6 +3,7 @@ import type { Filters, GearPiece, MatchRow, Nameplate, NormalizedMatch, Normaliz
 
 import type { AppLang } from "../lang.ts";
 import type { RawProfile } from "../collect/source.ts";
+import type { TeamRow } from "../analyze/performance.ts";
 
 type Row = Record<string, unknown>;
 /** v0.1 stored gear as ability names (main first); v0.2 stores GearPiece objects. */
@@ -237,6 +238,37 @@ export class Repo {
   }
 
   /** Every match matching the filters, oldest first (analytics). */
+  /** The 8 players of every match matching the filters, with the match outcome and length. */
+  teamRows(f: Filters): TeamRow[] {
+    const w = where(f);
+    const rows = this.db.prepare(
+      `SELECT p.match_key, p.team, p.is_self, p.uid, p.name, p.name_id, p.weapon_id, p.weapon_name, p.kills, p.assists,
+         p.deaths, p.specials, p.paint, m.outcome, m.rule, m.mode, m.duration_sec, m.played_at
+       FROM matches m JOIN players p ON p.account_id = m.account_id AND p.match_key = m.key
+       WHERE ${w.sql} ORDER BY m.played_at ASC, p.ord ASC`,
+    ).all(...w.args) as Row[];
+    return rows.map((r) => ({
+      key: r.match_key as string,
+      outcome: r.outcome as TeamRow["outcome"],
+      rule: r.rule as TeamRow["rule"],
+      mode: r.mode as TeamRow["mode"],
+      durationSec: Number(r.duration_sec),
+      playedAt: r.played_at as string,
+      team: r.team as TeamRow["team"],
+      isSelf: r.is_self === 1,
+      uid: (r.uid as string) ?? null,
+      name: r.name as string,
+      nameId: (r.name_id as string) ?? null,
+      weaponId: r.weapon_id as string,
+      weaponName: r.weapon_name as string,
+      kills: r.kills as number | null,
+      assists: r.assists as number | null,
+      deaths: r.deaths as number | null,
+      specials: r.specials as number | null,
+      paint: Number(r.paint ?? 0),
+    }));
+  }
+
   allMatches(f: Filters): MatchRow[] {
     const w = where(f);
     const rows = this.db.prepare(
