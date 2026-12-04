@@ -1,4 +1,5 @@
 // Wires storage, sync, rotations and login into one object the HTTP layer uses.
+import { refreshDatamine } from "./lexicon/datamine.ts";
 import { goalAlerts } from "./coach/goal_alerts.ts";
 import { goalsPayload } from "./analyze/analysis_api.ts";
 import { cleanPatches, DEFAULT_PATCHES, type Patch } from "./analyze/patches.ts";
@@ -51,6 +52,14 @@ function readJson<T>(raw: string | null, dflt: T): T {
   } catch {
     return dflt;
   }
+}
+async function fetchJsonWithUA(url: string): Promise<unknown> {
+  const res = await fetch(url, { headers: { "user-agent": USER_AGENT, accept: "application/json" } });
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw new Error(`HTTP ${res.status} for ${url}`);
+  }
+  return await res.json();
 }
 function readPatches(raw: string | null): Patch[] {
   try {
@@ -120,6 +129,8 @@ export type App = {
   setActive(id: string): Promise<void>;
   logout(id: string): Promise<void>;
   close(): void;
+  /** Fetches the item names of the app language if they are older than a week. */
+  refreshNames(): void;
 };
 
 const FIRST_ACCOUNT = "default";
@@ -254,6 +265,7 @@ export async function createApp(
   }
 
   const app: App = {
+    refreshNames: () => {},
     version: APP_VERSION,
     demo,
     paths,
@@ -294,6 +306,7 @@ export async function createApp(
         sync.setLang(next.lang);
       }
       schedules.setLang(next.lang);
+      if (next.lang !== cur.lang) app.refreshNames();
       return next;
     },
     hasConsent: () => repo.getMeta("nxapiConsent") === "1",
@@ -409,6 +422,16 @@ export async function createApp(
   }
   applyActive(await pickActive());
   if (startTimers && !demo) schedules.refresh().catch(() => {});
+  // Names of every weapon, sub, special and ability in the app language (weekly, a few MB from GitHub).
+  const names = () => {
+    if (!startTimers || demo) return;
+    refreshDatamine(repo, settings().lang, fetchJsonWithUA)
+      .then((done) => done && log.info(`names refreshed (${settings().lang})`))
+      .catch((e) => log.warn("names not refreshed", e));
+  };
+  names();
+  const namesTimer = startTimers && !demo ? setInterval(names, 6 * 3600_000) : null;
+  app.refreshNames = names;
   // Rotation alerts: once a minute, for the active account's choices.
   const rotationTimer = startTimers
     ? setInterval(() => {
@@ -427,6 +450,7 @@ export async function createApp(
   const close = app.close;
   app.close = () => {
     if (rotationTimer) clearInterval(rotationTimer);
+    if (namesTimer) clearInterval(namesTimer);
     close();
   };
   return app;

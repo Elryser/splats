@@ -161,3 +161,18 @@ Deno.test("sync wants images and drains once", async () => {
   await sync.runOnce();
   assertEquals(calls.length, first);
 });
+
+Deno.test("an unattached replay is logged once, not at every sync", async () => {
+  const log = memoryLogger();
+  const fx = generateFixtures(42);
+  fx.replays.push({ code: "RLOST", battleId: "not-base64!", playedTime: null });
+  const repo = new Repo(openDb(":memory:"));
+  const sync = new SyncService({
+    repo, archive: new Archive(await Deno.makeTempDir()), source: new FakeSource(fx), accountId: "acc", log, intervalMin: 5,
+  });
+  await sync.runOnce();
+  await sync.runOnce();
+  await sync.runOnce();
+  assertEquals(log.lines.filter((l) => l.includes("WARN") && l.includes("unknown_id")).length, 1);
+  assertEquals(log.lines.filter((l) => l.includes("replays: listed 3, attached 2")).length, 1);
+});

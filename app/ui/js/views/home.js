@@ -47,7 +47,7 @@ function progressFoot(slot) {
 
 const noRotation = () => h("section", { class: "card grow" }, h("h2", {}, t("home.inProgress")), h("p", { class: "muted" }, t("home.noRotation")));
 
-/** The rotation of the selected mode: X or Turf (2 maps + next), Anarchy (Series and Open side by side). */
+/** The rotation of the selected mode, 4 tiles: X or Turf (now and next), Anarchy (Series and Open side by side). */
 function rotationCard(sch, group) {
   const cur = (mode) => sch.current.find((r) => r.mode === mode);
   if (group === "anarchy") {
@@ -69,18 +69,19 @@ function rotationCard(sch, group) {
   const mode = group === "turf" ? "turf" : "x";
   const slot = cur(mode);
   if (!slot) return noRotation();
-  const tiles = slot.stages.slice(0, 2).map((st, i) => tile(i ? "t2" : "t1", t("home.map", { n: i + 1 }), st.name, st, stageSub(st), st.img));
+  // Same size as the Anarchy tiles: the 2 maps now, then the 2 maps of the next rotation.
+  const now = `${t("home.now")} · ${t(`rulesShort.${slot.rule}`)}`;
+  const tiles = slot.stages.slice(0, 2).map((st, i) => tile(i ? "t2" : "t1", now, st.name, st, stageSub(st), st.img));
   const next = nextOf(sch, mode);
   if (next) {
-    const sum = next.stages.reduce((a, st) => ({ n: a.n + st.n, w: a.w + st.w }), { n: 0, w: 0 });
-    tiles.push(tile("t3", t("home.nextAt", { time: fmtTime(next.start, L()) }), t(`rules.${next.rule}`), { n: sum.n, rate: sum.n ? sum.w / sum.n : null },
-      next.stages.map((st) => st.name).join(" · ")));
+    const label = `${t("home.nextShort", { time: fmtTime(next.start, L()) })} · ${t(`rulesShort.${next.rule}`)}`;
+    next.stages.slice(0, 2).forEach((st, i) => tiles.push(tile(i ? "t4" : "t3", label, st.name, st, stageSub(st), st.img)));
   }
   return h("section", { class: "card rotation grow" },
     h("div", { class: "rotation-head" },
       h("div", { class: "led num" }, t(mode === "x" ? "home.rotationNow" : "home.turfNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
       h("h2", {}, mode === "x" ? t("home.rotationTitle", { rule: t(`rules.${slot.rule}`) }) : t("home.turfTitle"))),
-    h("div", { class: "tiles" }, tiles),
+    h("div", { class: "tiles tiles-4" }, tiles),
     progressFoot(slot));
 }
 

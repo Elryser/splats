@@ -1,0 +1,87 @@
+// Names of weapons, subs, specials, abilities, gear and brands in the app language, for every item of the
+// game, from the Splatoon 3 data tables published in the Leanny/splat3 repository. SplatNet only gives
+// names in the language a match was fetched in; these fill the other language.
+// Keys follow SplatNet: base64 "Weapon-<Id>" ids, and sha256 of the internal name for image-keyed items.
+import type { Repo } from "../db/repo.ts";
+import type { AppLang } from "../lang.ts";
+import type { LexName } from "./extract.ts";
+
+const REPO = "https://raw.githubusercontent.com/Leanny/splat3/main/data";
+const API = "https://api.github.com/repos/Leanny/splat3/contents/data/mush";
+/** Game data folder used when the folder list cannot be read (Ver. 12.0.0). */
+export const FALLBACK_VERSION = "1200";
+const FILES: Record<AppLang, string> = { fr: "EUfr", en: "USen" };
+const REFRESH_DAYS = 7;
+
+type Text = Record<string, Record<string, string>>;
+type Row = { Id: number; __RowId: string };
+export type Tables = { main: Row[]; sub: Row[]; special: Row[] };
+
+async function sha256(s: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const usable = (name: unknown): name is string => typeof name === "string" && !!name.trim() && name.trim() !== "-";
+
+export async function datamineNames(text: Text, tables: Tables): Promise<LexName[]> {
+  const out: LexName[] = [];
+  const byId = (rows: Row[], section: string, prefix: string, kind: LexName["kind"]) => {
+    const names = text[section] ?? {};
+    for (const r of rows) {
+      const name = names[r.__RowId];
+      if (Number.isInteger(r.Id) && usable(name)) out.push({ kind, key: btoa(`${prefix}-${r.Id}`), name });
+    }
+  };
+  byId(tables.main, "CommonMsg/Weapon/WeaponName_Main", "Weapon", "weapon");
+  byId(tables.sub, "CommonMsg/Weapon/WeaponName_Sub", "SubWeapon", "sub");
+  byId(tables.special, "CommonMsg/Weapon/WeaponName_Special", "SpecialWeapon", "special");
+  const hashed = async (section: string, prefix: string, kind: LexName["kind"]) => {
+    for (const [k, name] of Object.entries(text[section] ?? {})) {
+      if (usable(name)) out.push({ kind, key: await sha256(prefix + k), name });
+    }
+  };
+  await hashed("CommonMsg/Gear/GearPowerName", "", "power");
+  await hashed("CommonMsg/Gear/GearBrandName", "", "brand");
+  await hashed("CommonMsg/Gear/GearName_Head", "Hed_", "gear");
+  await hashed("CommonMsg/Gear/GearName_Clothes", "Clt_", "gear");
+  await hashed("CommonMsg/Gear/GearName_Shoes", "Shs_", "gear");
+  return out;
+}
+
+/** The newest game-data folder ("1200" for Ver. 12.0.0). */
+async function latestVersion(fetchJson: (url: string) => Promise<unknown>): Promise<string> {
+  try {
+    const list = await fetchJson(API);
+    const dirs = Array.isArray(list)
+      ? list.filter((e) => e?.type === "dir" && /^\d{3,5}$/.test(e?.name)).map((e) => String(e.name))
+      : [];
+    return dirs.sort((a, b) => Number(b) - Number(a))[0] ?? FALLBACK_VERSION;
+  } catch {
+    return FALLBACK_VERSION;
+  }
+}
+
+/** Fills the names of one language at most once a week. Names learned from SplatNet are kept. */
+export async function refreshDatamine(
+  repo: Repo,
+  lang: AppLang,
+  fetchJson: (url: string) => Promise<unknown>,
+  now = new Date(),
+): Promise<boolean> {
+  const metaKey = `datamine:${lang}`;
+  const last = Date.parse(repo.getMeta(metaKey) ?? "");
+  if (Number.isFinite(last) && now.getTime() - last < REFRESH_DAYS * 86400000) return false;
+  const v = await latestVersion(fetchJson);
+  const [text, main, sub, special] = await Promise.all([
+    fetchJson(`${REPO}/language/${FILES[lang]}.json`),
+    fetchJson(`${REPO}/mush/${v}/WeaponInfoMain.json`),
+    fetchJson(`${REPO}/mush/${v}/WeaponInfoSub.json`),
+    fetchJson(`${REPO}/mush/${v}/WeaponInfoSpecial.json`),
+  ]);
+  const rows = (x: unknown) => (Array.isArray(x) ? x as Row[] : []);
+  const names = await datamineNames((text ?? {}) as Text, { main: rows(main), sub: rows(sub), special: rows(special) });
+  repo.insertMissingNames(lang, names);
+  repo.setMeta(metaKey, now.toISOString());
+  return true;
+}

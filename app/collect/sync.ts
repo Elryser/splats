@@ -44,6 +44,8 @@ export class SyncService {
   private nextRunAt: number | null = null;
   private failures = 0;
   private paused = false;
+  private lastReplaySummary = "";
+  private readonly warnedReplays = new Set<string>();
   private running: Promise<SyncResult> | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private progress: SyncStatus["progress"] = null;
@@ -160,8 +162,16 @@ export class SyncService {
       try {
         const report = attachReplays(repo, accountId, await source.listReplays(), new Date(this.now()));
         repo.setMeta(`replays:${accountId}`, JSON.stringify(report));
-        log.info(`replays: listed ${report.listed}, attached ${report.attached}`);
-        for (const u of report.unmatched) log.warn(`replay not attached (${u.reason})`, { playedTime: u.playedTime });
+        // Log only what changed: the same report every 5 minutes buried everything else in the log.
+        const summary = `replays: listed ${report.listed}, attached ${report.attached}`;
+        if (summary !== this.lastReplaySummary) log.info(summary);
+        this.lastReplaySummary = summary;
+        for (const u of report.unmatched) {
+          const id = `${u.reason}|${u.playedTime}|${u.idShape ?? ""}`;
+          if (this.warnedReplays.has(id)) continue;
+          this.warnedReplays.add(id);
+          log.warn(`replay not attached (${u.reason})`, { playedTime: u.playedTime });
+        }
       } catch (e) {
         log.warn("replays unavailable", e);
       }

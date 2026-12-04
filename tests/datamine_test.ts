@@ -1,0 +1,59 @@
+import { assertEquals } from "./_assert.ts";
+import { datamineNames, refreshDatamine } from "../app/lexicon/datamine.ts";
+import { openDb } from "../app/db/db.ts";
+import { Repo } from "../app/db/repo.ts";
+
+// Keys checked against a real SplatNet match: image names are sha256 of the internal names.
+const TEXT = {
+  "CommonMsg/Weapon/WeaponName_Main": { Shooter_Gravity_00: "Calibre 2000" },
+  "CommonMsg/Weapon/WeaponName_Sub": { Wall: "Mur d'encre", Bomb_Curling_Rival: "-" },
+  "CommonMsg/Weapon/WeaponName_Special": { SpMicroLaser: "Haut-perceur 5.1" },
+  "CommonMsg/Gear/GearPowerName": { SquidMove_Up: "Turbo-calamar" },
+  "CommonMsg/Gear/GearBrandName": { B00: "Kalamarus Rex" },
+  "CommonMsg/Gear/GearName_Head": { HAP037: "Boucles d'oreilles maintenant ou jamais" },
+  "CommonMsg/Gear/GearName_Clothes": { COP106: "Plastron octalien" },
+  "CommonMsg/Gear/GearName_Shoes": { AMB022: "Talons hauts de tournée" },
+};
+const TABLES = {
+  main: [{ Id: 50, __RowId: "Shooter_Gravity_00" }],
+  sub: [{ Id: 4, __RowId: "Wall" }, { Id: 9, __RowId: "Bomb_Curling_Rival" }],
+  special: [{ Id: 9, __RowId: "SpMicroLaser" }],
+};
+
+Deno.test("datamine names are keyed like SplatNet", async () => {
+  const names = await datamineNames(TEXT, TABLES);
+  const get = (kind: string, key: string) => names.find((n) => n.kind === kind && n.key === key)?.name;
+  assertEquals(get("weapon", "V2VhcG9uLTUw"), "Calibre 2000");
+  assertEquals(get("sub", "U3ViV2VhcG9uLTQ="), "Mur d'encre");
+  assertEquals(get("special", "U3BlY2lhbFdlYXBvbi05"), "Haut-perceur 5.1");
+  assertEquals(get("power", "087ffffe40c28a40a39dc4a577c235f4cc375540c79dfa8ede1d8b63a063f261"), "Turbo-calamar");
+  assertEquals(get("brand", "9ec8a5b980418ad42b25a23ff7ed0417fa2dbd96d52976d55e33b2738a63aef5"), "Kalamarus Rex");
+  assertEquals(get("gear", "d7aa6d63806dad3322fa7269141a2c96ad2cfd6ce8a5deb3f5316260c57ffe68"), "Boucles d'oreilles maintenant ou jamais");
+  assertEquals(get("gear", "ea3e4c28f34bf804872e495fb2c5dbcf9455ee419e0e00732d1e109f7c14dcff"), "Plastron octalien");
+  assertEquals(get("gear", "dd16afbe2fdbcc65f218fbf60771dc4f0441fe135458a8091c44e41783c6e3bf"), "Talons hauts de tournée");
+  assertEquals(get("sub", "U3ViV2VhcG9uLTk="), undefined); // "-" placeholders are skipped
+});
+
+Deno.test("datamine refresh fills names once a week and keeps SplatNet's own names", async () => {
+  const repo = new Repo(openDb(":memory:"));
+  repo.upsertNames("fr", [{ kind: "weapon", key: "V2VhcG9uLTUw", name: "Calibre 2000 (SplatNet)" }]);
+  const calls: string[] = [];
+  const fetchJson = (url: string) => {
+    calls.push(url);
+    if (url.includes("/contents/")) return Promise.resolve([{ name: "1100", type: "dir" }, { name: "1200", type: "dir" }, { name: "x", type: "file" }]);
+    if (url.endsWith("/EUfr.json")) return Promise.resolve(TEXT);
+    if (url.endsWith("/1200/WeaponInfoMain.json")) return Promise.resolve(TABLES.main);
+    if (url.endsWith("/1200/WeaponInfoSub.json")) return Promise.resolve(TABLES.sub);
+    if (url.endsWith("/1200/WeaponInfoSpecial.json")) return Promise.resolve(TABLES.special);
+    return Promise.reject(new Error(`unexpected ${url}`));
+  };
+  const now = new Date("2026-12-04T18:00:00Z");
+  assertEquals(await refreshDatamine(repo, "fr", fetchJson, now), true);
+  const lex = repo.lexicon();
+  assertEquals(lex.names.get("weapon|V2VhcG9uLTUw|fr"), "Calibre 2000 (SplatNet)");
+  assertEquals(lex.names.get("sub|U3ViV2VhcG9uLTQ=|fr"), "Mur d'encre");
+  const n = calls.length;
+  assertEquals(await refreshDatamine(repo, "fr", fetchJson, new Date("2026-12-08T18:00:00Z")), false);
+  assertEquals(calls.length, n);
+  assertEquals(await refreshDatamine(repo, "fr", fetchJson, new Date("2026-12-12T18:00:00Z")), true);
+});

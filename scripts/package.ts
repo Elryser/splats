@@ -50,6 +50,8 @@ par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 
 NOUVEAU DANS LA 0.4 : L'ANALYSE AVANCÉE (page Analyse, onglets Performance, Matchups, Labo)
+(0.4.1 : noms des armes, secondaires, spéciaux, bonus et équipements en français ; rotation X et
+Territoire en 4 tuiles comme l'Anarchie)
 - Stats à la minute (élim., assists, morts, spéciaux, encrage) et ta part dans l'équipe.
 - Facteurs de victoire : ce qui pèse vraiment sur tes victoires, avec la marge d'erreur (dès 60 matchs).
 - Win % par patch, et filtre par patch. Les versions se règlent dans Réglages > Patchs d'équilibrage.

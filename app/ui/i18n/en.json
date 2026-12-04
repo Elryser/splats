@@ -150,7 +150,6 @@
     "rotationTitle": "{rule}: your rotation",
     "rotationNow": "Now · {start} → {end} · X Battle",
     "map": "MAP {n}",
-    "nextAt": "NEXT · {time}",
     "noRotation": "X rotation unavailable right now.",
     "remaining": "{t} left",
     "inProgress": "Current rotation",
@@ -185,7 +184,9 @@
     "paintTotal": "Turf inked in total",
     "avgPaint": "Average paint per match",
     "seasonWr": "Win % this season",
-    "tracked": "Tracked matches"
+    "tracked": "Tracked matches",
+    "now": "Now",
+    "nextShort": "At {time}"
   },
   "xp": {
     "title": "XP",
