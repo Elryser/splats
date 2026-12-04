@@ -187,7 +187,8 @@
     "seasonWr": "Win % cette saison",
     "tracked": "Matchs suivis",
     "now": "Maintenant",
-    "nextShort": "À {time}"
+    "nextShort": "À {time}",
+    "later": "Ensuite"
   },
   "xp": {
     "title": "XP",
@@ -408,10 +409,10 @@
     "pick": "Saison",
     "current": "en cours",
     "all": "Toutes les saisons",
-    "chill": "Saison d'hiver",
-    "fresh": "Saison de printemps",
-    "sizzle": "Saison d'été",
-    "drizzle": "Saison d'automne"
+    "chill": "Saison du frimas",
+    "fresh": "Saison des bourgeons",
+    "sizzle": "Saison du soleil",
+    "drizzle": "Saison des averses"
   },
   "analysis": {
     "title": "Analyse",

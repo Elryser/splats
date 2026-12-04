@@ -187,7 +187,8 @@
     "seasonWr": "Win % this season",
     "tracked": "Tracked matches",
     "now": "Now",
-    "nextShort": "At {time}"
+    "nextShort": "At {time}",
+    "later": "Coming up"
   },
   "xp": {
     "title": "XP",
