@@ -17,6 +17,7 @@ export type Paths = {
   raw: string;
   accounts: string;
   cache: string;
+  images: string;
   logs: string;
   run: string;
 };
@@ -37,6 +38,7 @@ export function resolvePaths(dataDir?: string): Paths {
     raw: p.join(data, "raw"),
     accounts: p.join(data, "accounts"),
     cache: p.join(data, "cache"),
+    images: p.join(data, "cache", "img"),
     logs: p.join(data, "logs"),
     run: p.join(data, "run"),
   };

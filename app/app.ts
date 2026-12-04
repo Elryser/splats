@@ -1,6 +1,7 @@
 // Wires storage, sync, rotations and login into one object the HTTP layer uses.
+import { fetchBytesWithUA, ImageCache } from "./images/cache.ts";
 import { join } from "node:path";
-import { APP_VERSION, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN } from "./config.ts";
+import { APP_VERSION, USER_AGENT, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN } from "./config.ts";
 import { createLogger, type Logger } from "./log.ts";
 import { openDb } from "./db/db.ts";
 import { Repo } from "./db/repo.ts";
@@ -21,6 +22,7 @@ export type App = {
   repo: Repo;
   archive: Archive;
   schedules: Schedules;
+  images: ImageCache;
   sync: SyncService | null;
   accountId: string | null;
   stateFile: string;
@@ -44,9 +46,14 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
     await Deno.mkdir(d, { recursive: true });
   }
   const log = createLogger(paths.logs);
+  const demo = !!opts.demo;
+  const images = new ImageCache(
+    paths.images,
+    demo ? () => Promise.reject(new Error("demo: no network")) : (url) => fetchBytesWithUA(url, USER_AGENT),
+    log,
+  );
   const repo = new Repo(openDb(paths.db));
   const archive = new Archive(paths.raw);
-  const demo = !!opts.demo;
   const startTimers = opts.startTimers ?? true;
   const stateFile = join(paths.accounts, REAL_ACCOUNT, "s3si-state.json");
 
@@ -77,6 +84,7 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
     repo,
     archive,
     schedules,
+    images,
     sync: null,
     accountId: null,
     stateFile,
