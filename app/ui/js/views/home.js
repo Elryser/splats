@@ -26,59 +26,135 @@ export function stageBg(src) {
   return layer;
 }
 
-function rotationCard(sch, heat, overview) {
-  const x = sch.current.find((r) => r.mode === "x");
-  if (!x) return h("section", { class: "card grow" }, h("h2", {}, t("home.inProgress")), h("p", { class: "muted" }, t("home.noRotation")));
-  const ruleIdx = heat.rules.indexOf(x.rule);
-  const cellFor = (stageId) => {
-    const row = heat.rows.find((r) => r.stageId === stageId);
-    return row && ruleIdx >= 0 ? row.cells[ruleIdx] : null;
-  };
-  const tile = (cls, kicker, name, wr, sub, src) =>
-    h("div", { class: `tile ${cls}${src ? " has-img" : ""}` },
-      src ? stageBg(src) : null,
-      h("span", { class: "kicker" }, kicker),
-      h("span", { class: "name" }, name),
-      h("span", { class: "pct num" }, wr && wr.n ? pct(wr.rate) : "—"),
-      h("span", { class: "sub num" }, sub));
-  const tiles = x.stages.slice(0, 2).map((s, i) => {
-    const c = cellFor(s.id);
-    return tile(i ? "t2" : "t1", t("home.map", { n: i + 1 }), s.name, c?.wr,
-      c && c.wr.n ? `${t("common.matches", { n: c.wr.n })}${c.low ? ` · ${t("common.lowSample")}` : ""}` : t("home.notPlayed"), s.img);
-  });
-  const next = sch.nextX?.[0];
-  if (next) {
-    const wr = overview.rules.find((r) => r.rule === next.rule)?.wr;
-    tiles.push(tile("t3", t("home.nextAt", { time: fmtTime(next.start, L()) }), t(`rules.${next.rule}`), wr, next.stages.map((s) => s.name).join(" · ")));
-  }
-  const span = Date.parse(x.end) - Date.parse(x.start);
-  const done = Math.min(100, Math.max(0, ((Date.now() - Date.parse(x.start)) / span) * 100));
-  return h("section", { class: "card rotation grow" },
-    h("div", { class: "rotation-head" },
-      h("div", { class: "led num" }, t("home.rotationNow", { start: fmtTime(x.start, L()), end: fmtTime(x.end, L()) })),
-      h("h2", {}, t("home.rotationTitle", { rule: t(`rules.${x.rule}`) }))),
-    h("div", { class: "tiles" }, tiles),
-    h("div", { class: "rotation-foot" },
-      h("div", { class: "progress", role: "progressbar", "aria-valuenow": Math.round(done), "aria-valuemin": 0, "aria-valuemax": 100 }, h("div", { style: { width: `${done}%` } })),
-      h("div", { class: "between muted", style: { fontSize: "12px", fontWeight: 600 } }, h("span", {}, t("home.inProgress")), h("span", { class: "num" }, t("home.remaining", { t: remaining(x.end) })))));
+const tile = (cls, kicker, name, st, sub, src) =>
+  h("div", { class: `tile ${cls}${src ? " has-img" : ""}` },
+    src ? stageBg(src) : null,
+    h("span", { class: "kicker" }, kicker),
+    h("span", { class: "name" }, name),
+    h("span", { class: "pct num" }, st && st.n ? pct(st.rate) : "—"),
+    h("span", { class: "sub num" }, sub));
+
+const stageSub = (st) => (st && st.n ? `${t("common.matches", { n: st.n })}${st.n < 10 ? ` · ${t("common.lowSample")}` : ""}` : t("home.notPlayed"));
+const nextOf = (sch, mode) => (sch.slots ?? []).find((sl) => sl.mode === mode && Date.parse(sl.start) > Date.now());
+
+function progressFoot(slot) {
+  const span = Date.parse(slot.end) - Date.parse(slot.start);
+  const done = Math.min(100, Math.max(0, ((Date.now() - Date.parse(slot.start)) / span) * 100));
+  return h("div", { class: "rotation-foot" },
+    h("div", { class: "progress", role: "progressbar", "aria-valuenow": Math.round(done), "aria-valuemin": 0, "aria-valuemax": 100 }, h("div", { style: { width: `${done}%` } })),
+    h("div", { class: "between muted", style: { fontSize: "12px", fontWeight: 600 } }, h("span", {}, t("home.inProgress")), h("span", { class: "num" }, t("home.remaining", { t: remaining(slot.end) }))));
 }
 
+const noRotation = () => h("section", { class: "card grow" }, h("h2", {}, t("home.inProgress")), h("p", { class: "muted" }, t("home.noRotation")));
+
+/** The rotation of the selected mode: X or Turf (2 maps + next), Anarchy (Series and Open side by side). */
+function rotationCard(sch, group) {
+  const cur = (mode) => sch.current.find((r) => r.mode === mode);
+  if (group === "anarchy") {
+    const series = cur("anarchy_series"), open = cur("anarchy_open");
+    const slot = series ?? open;
+    if (!slot) return noRotation();
+    const tiles = [];
+    for (const [sl, label, cls] of [[series, t("modes.anarchy_series"), ["t1", "t2"]], [open, t("modes.anarchy_open"), ["t3", "t4"]]]) {
+      if (!sl) continue;
+      sl.stages.slice(0, 2).forEach((st, i) => tiles.push(tile(cls[i], `${label} · ${t(`rulesShort.${sl.rule}`)}`, st.name, st, stageSub(st), st.img)));
+    }
+    return h("section", { class: "card rotation grow" },
+      h("div", { class: "rotation-head" },
+        h("div", { class: "led num" }, t("home.anarchyNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
+        h("h2", {}, t("home.anarchyTitle"))),
+      h("div", { class: "tiles tiles-4" }, tiles),
+      progressFoot(slot));
+  }
+  const mode = group === "turf" ? "turf" : "x";
+  const slot = cur(mode);
+  if (!slot) return noRotation();
+  const tiles = slot.stages.slice(0, 2).map((st, i) => tile(i ? "t2" : "t1", t("home.map", { n: i + 1 }), st.name, st, stageSub(st), st.img));
+  const next = nextOf(sch, mode);
+  if (next) {
+    const sum = next.stages.reduce((a, st) => ({ n: a.n + st.n, w: a.w + st.w }), { n: 0, w: 0 });
+    tiles.push(tile("t3", t("home.nextAt", { time: fmtTime(next.start, L()) }), t(`rules.${next.rule}`), { n: sum.n, rate: sum.n ? sum.w / sum.n : null },
+      next.stages.map((st) => st.name).join(" · ")));
+  }
+  return h("section", { class: "card rotation grow" },
+    h("div", { class: "rotation-head" },
+      h("div", { class: "led num" }, t(mode === "x" ? "home.rotationNow" : "home.turfNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
+      h("h2", {}, mode === "x" ? t("home.rotationTitle", { rule: t(`rules.${slot.rule}`) }) : t("home.turfTitle"))),
+    h("div", { class: "tiles" }, tiles),
+    progressFoot(slot));
+}
+
+const seasonTitle = (overview) => `${t(`season.${overview.season.name.toLowerCase()}`)} ${overview.season.year}`;
+
+/** X: current-season X Power per rule (SplatNet's own value), with the measurement in progress. */
 function rulesCard(overview) {
   return h("section", { class: "card side" },
-    h("div", { class: "between" }, h("h2", {}, `${t("common.season")} ${overview.season.name} ${overview.season.year}`),
-      h("span", { class: "muted num", style: { fontSize: "12px" } }, t("common.wins", { w: overview.total.wins, l: overview.total.losses }))),
+    h("div", { class: "between" }, h("h2", {}, seasonTitle(overview)),
+      h("span", { class: "muted", style: { fontSize: "12px", fontWeight: 700 } }, t("modes.x"))),
     RANKED.map((rule) => {
       const r = overview.rules.find((x) => x.rule === rule);
+      const sub = r.measuring
+        ? t("home.measuring", { w: r.measuring.wins, l: r.measuring.losses, max: r.measuring.max })
+        : r.wr.n ? `${pct(r.wr.rate)} · ${t("common.n", { n: r.wr.n })}` : t("home.noXMatchSeason");
       return h("div", { class: "between", style: { padding: "10px 0", borderTop: "1px solid var(--border)" } },
         h("span", { style: { display: "flex", flexDirection: "column" } },
           h("strong", {}, t(`rules.${rule}`)),
-          h("span", { class: "muted num", style: { fontSize: "12px" } }, r.wr.n ? `${pct(r.wr.rate)} · ${t("common.n", { n: r.wr.n })}` : t("common.noData"))),
+          h("span", { class: "muted num", style: { fontSize: "12px" } }, sub)),
         h("span", { style: { textAlign: "right", display: "flex", flexDirection: "column" } },
-          h("strong", { class: "num", style: { fontSize: "20px", fontWeight: 900 } }, num(r.xp, 1)),
+          h("strong", { class: "num", style: { fontSize: "20px", fontWeight: 900 } }, r.xp == null ? "—" : num(r.xp, 1)),
           h("span", { class: "num", style: { fontSize: "12px" } },
-            h("span", { class: r.delta7d > 0 ? "pos" : r.delta7d < 0 ? "neg" : "muted" }, delta(r.delta7d)),
-            r.mmr ? h("span", { style: { color: "var(--mmr)", fontWeight: 700 } }, ` · MMR ${num(r.mmr)}`) : null)));
+            r.xp == null
+              ? h("span", { class: "muted" }, r.lastSeasonXp != null ? t("home.lastSeason", { xp: num(r.lastSeasonXp, 1) }) : t("home.notMeasured"))
+              : h("span", { class: r.delta7d > 0 ? "pos" : r.delta7d < 0 ? "neg" : "muted" }, delta(r.delta7d)))));
     }));
+}
+
+/** Anarchy, Turf, Private: this season's record per rule in that mode. */
+function seasonCard(overview, summary) {
+  return h("section", { class: "card side" },
+    h("div", { class: "between" }, h("h2", {}, seasonTitle(overview)),
+      h("span", { class: "muted num", style: { fontSize: "12px" } },
+        summary.season.n ? `${t("common.wins", { w: summary.season.wins, l: summary.season.losses })} · ${pct(summary.season.rate)}` : "")),
+    summary.byRule.length
+      ? summary.byRule.map((r) => h("div", { class: "between", style: { padding: "10px 0", borderTop: "1px solid var(--border)" } },
+        h("strong", {}, t(`rules.${r.rule}`)),
+        h("span", { class: "num", style: { textAlign: "right" } }, h("strong", { style: { fontSize: "18px" } }, pct(r.wr.rate)),
+          h("span", { class: "muted", style: { fontSize: "12px", display: "block" } }, `${r.wr.wins} – ${r.wr.losses}`))))
+      : h("p", { class: "muted" }, t("home.noMatchSeason")));
+}
+
+/** Anarchy: current and best rank, power, the Series in progress, Series vs Open this season. */
+function rankCard(s) {
+  const dots = (n, max, cls) => Array.from({ length: max }, (_, i) => h("span", { class: `sdot ${i < n ? cls : ""}` }));
+  const wrStat = (label, wr) =>
+    h("div", { class: "stat" }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, wr.n ? pct(wr.rate) : "—"),
+      h("span", { class: "muted num" }, `${wr.wins} – ${wr.losses}`));
+  return h("section", { class: "card grow" },
+    h("h2", {}, t("home.rankTitle")),
+    h("div", { class: "stat-grid" },
+      h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.rankNow")), h("span", { class: "stat-value rank-big" }, s.rank ?? "—")),
+      h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.rankMax")), h("span", { class: "stat-value" }, s.rankMax ?? "—")),
+      h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.power")), h("span", { class: "stat-value num" }, s.power == null ? "—" : num(s.power, 1))),
+      wrStat(t("modes.anarchy_series"), s.seriesWr),
+      wrStat(t("modes.anarchy_open"), s.openWr)),
+    s.series
+      ? h("div", { class: "series" },
+        h("strong", {}, s.series.promo ? t("home.seriesPromo") : t("home.seriesNow")),
+        h("div", { class: "series-dots" }, dots(s.series.wins, s.series.maxWins, "win"), h("span", { class: "sep" }), dots(s.series.losses, s.series.maxLosses, "loss")),
+        h("span", { class: "muted num" }, t("home.seriesCount", { w: s.series.wins, mw: s.series.maxWins, l: s.series.losses, ml: s.series.maxLosses })))
+      : h("p", { class: "muted" }, t("home.noSeries")));
+}
+
+/** Turf: turf inked in total, paint per match, this season's record. */
+function turfCard(s) {
+  return h("section", { class: "card grow" },
+    h("h2", {}, t("home.turfStats")),
+    h("div", { class: "stat-grid" },
+      h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.paintTotal")), h("span", { class: "stat-value num" }, s.paintTotal == null ? "—" : num(s.paintTotal))),
+      h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.avgPaint")), h("span", { class: "stat-value num" }, s.avgPaint == null ? "—" : num(s.avgPaint))),
+      h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.seasonWr")), h("span", { class: "stat-value num" }, s.season.n ? pct(s.season.rate) : "—"),
+        h("span", { class: "muted num" }, `${s.season.wins} – ${s.season.losses}`)),
+      h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.tracked")), h("span", { class: "stat-value num" }, num(s.matches)))));
 }
 
 function modeButtons(overview, ctx, rerender) {
@@ -111,21 +187,23 @@ function lastMatches(items) {
 async function xpCard(ctx) {
   const box = h("section", { class: "card grow" });
   const draw = async () => {
-    const [series, overview] = await Promise.all([ctx.api.get(`/api/xp?rule=${homeRule}`), ctx.api.get("/api/overview")]);
+    const [series, overview] = await Promise.all([
+      ctx.api.get(`/api/xp?rule=${homeRule}&season=${encodeURIComponent(ctx.currentSeason ?? "")}`),
+      ctx.api.get("/api/overview"),
+    ]);
     const r = overview.rules.find((x) => x.rule === homeRule);
     mount(box,
       h("div", { class: "between" }, h("h2", {}, t("home.xpTitle")),
         h("div", { class: "chip-group", role: "group", "aria-label": t("common.rule") },
           RANKED.map((rule) => h("button", { type: "button", class: "btn-small", "aria-pressed": rule === homeRule ? "true" : "false", onClick: () => { homeRule = rule; draw(); } }, t(`rulesShort.${rule}`))))),
       h("div", { class: "stats-line num" },
-        h("span", { class: "big" }, num(r.xp, 1)),
+        h("span", { class: "big" }, r.xp == null ? "—" : num(r.xp, 1)),
         h("span", {}, `${t("home.sevenDays")} `, h("strong", { class: r.delta7d > 0 ? "pos" : r.delta7d < 0 ? "neg" : "" }, delta(r.delta7d))),
-        h("span", {}, `${t("home.mmr")} `, h("strong", { style: { color: "var(--mmr)" } }, num(r.mmr))),
         h("span", {}, `${t("home.peak")} `, h("strong", {}, num(r.peakSeason, 1)))),
-      xpChart(series),
+      series.points.length ? xpChart(series) : h("p", { class: "muted" }, t("home.noXp")),
       h("div", { class: "between dim", style: { fontSize: "12px", fontWeight: 600 } },
         h("span", {}, t("home.oldest")),
-        h("span", { style: { display: "flex", gap: "16px" } }, h("span", { style: { color: "var(--win)" } }, `— ${t("home.legendXp")}`), h("span", { style: { color: "var(--mmr)" } }, `● ${t("home.legendMmr")}`)),
+        h("span", { style: { color: "var(--win)" } }, `— ${t("home.legendXp")}`),
         h("span", {}, t("home.newest"))));
   };
   await draw();
@@ -160,17 +238,23 @@ export async function render(root, ctx) {
       ctx.api.get("/api/session/current").catch(() => null),
       ctx.api.get("/api/settings").catch(() => null),
     ]);
-    const [overview, sch, heat, list] = await Promise.all([
+    const [overview, sch, summary, list] = await Promise.all([
       ctx.api.get("/api/overview"),
-      ctx.api.get("/api/schedules").catch(() => ({ current: [], nextX: [] })),
-      ctx.api.get("/api/heatmap?group=x"),
+      ctx.api.get("/api/schedules").catch(() => ({ current: [], nextX: [], slots: [] })),
+      ctx.api.get(`/api/mode-summary?group=${ctx.group}`),
       ctx.api.get(`/api/matches?${q}&limit=8`),
     ]);
+    ctx.currentSeason = `${overview.season.year}-${overview.season.name.toLowerCase()}`;
+    const g = ctx.group;
+    const top = g === "private"
+      ? h("div", { class: "row" }, seasonCard(overview, summary))
+      : h("div", { class: "row" }, rotationCard(sch, g), g === "x" ? rulesCard(overview) : seasonCard(overview, summary));
+    const below = g === "x" ? await xpCard(ctx) : g === "anarchy" ? rankCard(summary) : g === "turf" ? turfCard(summary) : null;
     mount(root,
       sessionCard(current, settings),
-      h("div", { class: "row" }, rotationCard(sch, heat, overview), rulesCard(overview)),
+      top,
       modeButtons(overview, ctx, draw),
-      h("div", { class: "row" }, await xpCard(ctx), lastMatches(list.items)));
+      h("div", { class: "row" }, below, lastMatches(list.items)));
   };
   await draw();
   ctx.onNewData = draw;

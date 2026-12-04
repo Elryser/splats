@@ -3,6 +3,7 @@ import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
 import { chips, delta, L, modeBadge, num, resultPill, xpDelta } from "./common.js";
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
+import { seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img, weaponIcon } from "../img.js";
 
 let group = "all";
@@ -11,13 +12,14 @@ const SIZE = 50;
 
 export async function render(root, ctx) {
   const draw = async () => {
-    const q = `${group === "all" ? "" : `group=${group}&`}limit=${SIZE}&offset=${page * SIZE}${weaponQuery(ctx)}`;
+    const q = `${group === "all" ? "" : `group=${group}&`}limit=${SIZE}&offset=${page * SIZE}${seasonQuery(ctx)}${weaponQuery(ctx)}`;
+    const seasons = await seasonPicker(ctx, () => { page = 0; draw(); });
     const picker = await weaponPicker(ctx, () => { page = 0; draw(); });
     const list = await ctx.api.get(`/api/matches?${q}`);
     const pages = Math.max(1, Math.ceil(list.total / SIZE));
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("history.title")),
-        h("div", { class: "filters" }, picker, chips([{ id: "all", label: t("common.all") }, { id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }],
+        h("div", { class: "filters" }, seasons, picker, chips([{ id: "all", label: t("common.all") }, { id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }],
           group, (g) => { group = g; page = 0; draw(); }, t("common.mode")))),
       h("section", { class: "card" },
         h("div", { class: "muted num" }, t("history.count", { n: list.total })),

@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { L, mmrForm, num, resultPill } from "./common.js";
+import { L, num, resultPill } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
@@ -58,8 +58,7 @@ export async function render(root, ctx, key) {
         m.xpBefore != null ? h("span", {}, "XP ", h("strong", {}, `${num(m.xpBefore, 1)} → ${num(m.xpAfter, 1)}`)) : null,
         m.anarchyRank ? h("span", {}, h("strong", {}, m.anarchyRank)) : null),
       h("div", { class: "between" },
-        h("span", {}, `${t("match.replayCode")} : `, m.replayCode ? h("code", {}, m.replayCode) : h("span", { class: "dim" }, t("match.noReplayCode"))),
-        h("span", {}, `${t("xp.mmr")} `, mmrForm(ctx.api, m.key, m.mmr))),
+        h("span", {}, `${t("match.replayCode")} : `, m.replayCode ? h("code", {}, m.replayCode) : h("span", { class: "dim" }, t("match.noReplayCode")))),
       journalWidget(ctx, `match:${m.key}`, m.journal)),
     teams.map(([id, title]) => {
       const ps = m.players.filter((p) => p.team === id);

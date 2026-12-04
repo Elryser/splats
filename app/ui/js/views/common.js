@@ -10,7 +10,6 @@ export const GROUPS = [
   { id: "turf", color: "var(--mode-turf)", icon: "M4 20l8-16 8 16M7 14h10" },
   { id: "private", color: "var(--mode-private)", icon: "M5 11h14v9H5zM8 11V7a4 4 0 0 1 8 0v4" },
 ];
-export const INKSIGHT_URL = "https://inksight.live/";
 
 export const L = () => getLang();
 export const pct = (r) => fmtPct(r, L());
@@ -70,26 +69,6 @@ export async function copyText(text) {
   }
 }
 
-/** Small MMR form used on the XP page and on the match sheet. */
-export function mmrForm(api, key, current, onSaved) {
-  const input = h("input", { class: "input small num", type: "number", min: "1000", max: "4000", step: "1", value: current ?? "", "aria-label": t("xp.mmrHelp"), title: t("xp.mmrHelp") });
-  const msg = h("span", { class: "dim", style: { fontSize: "12px" } });
-  const form = h("form", { style: { display: "inline-flex", gap: "6px", alignItems: "center" }, onSubmit: async (e) => {
-    e.preventDefault();
-    try {
-      await api.post(`/api/matches/${encodeURIComponent(key)}/mmr`, { value: Number(input.value) });
-      msg.textContent = t("xp.saved");
-      msg.className = "ok";
-      onSaved?.(Number(input.value));
-    } catch {
-      msg.textContent = t("xp.invalid");
-      msg.className = "error";
-    }
-  } }, input, h("button", { type: "submit", class: "btn-small" }, t("xp.save")), msg);
-  return form;
-}
-
-/** Time only for today's matches, day + time otherwise. */
 export function when(iso) {
   const d = new Date(iso), now = new Date();
   return d.toDateString() === now.toDateString() ? fmtTime(iso, L()) : fmtDateTime(iso, L());
