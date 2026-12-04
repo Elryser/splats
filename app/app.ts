@@ -16,7 +16,50 @@ import { Schedules } from "./schedules/schedules.ts";
 import type { SplatnetSource } from "./collect/source.ts";
 import type { AppLang } from "./lang.ts";
 
-export type Settings = { syncIntervalMin: number; autostart: boolean; lang: "fr" | "en" };
+export type StopLoss = { lossStreak: number; lossStreakOn: boolean; xpDrop: number; xpDropOn: boolean };
+export type Settings = {
+  syncIntervalMin: number;
+  autostart: boolean;
+  lang: "fr" | "en";
+  /** Minutes without playing that end a session. */
+  sessionGapMin: number;
+  stopLoss: StopLoss;
+  /** Windows notifications (stop-loss, rotation alerts). */
+  notify: boolean;
+  /** "<mode>:<rule>" rotations to be warned about, e.g. "x:zones". */
+  rotationAlerts: string[];
+};
+
+const DEFAULT_STOP_LOSS: StopLoss = { lossStreak: 3, lossStreakOn: true, xpDrop: 40, xpDropOn: true };
+const ROTATION_ALERT_RE = /^(x|anarchy_series|anarchy_open|challenge):(zones|tower|rainmaker|clams)$/;
+const clamp = (v: unknown, lo: number, hi: number, dflt: number) => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
+};
+function readJson<T>(raw: string | null, dflt: T): T {
+  try {
+    return raw ? { ...dflt, ...JSON.parse(raw) } : dflt;
+  } catch {
+    return dflt;
+  }
+}
+function readList(raw: string | null): string[] {
+  try {
+    const v = raw ? JSON.parse(raw) : [];
+    return Array.isArray(v) ? v.map(String).filter((x) => ROTATION_ALERT_RE.test(x)) : [];
+  } catch {
+    return [];
+  }
+}
+function cleanStopLoss(v: Partial<StopLoss> | undefined, cur: StopLoss): StopLoss {
+  const x = { ...cur, ...(v ?? {}) };
+  return {
+    lossStreak: clamp(x.lossStreak, 2, 10, cur.lossStreak),
+    lossStreakOn: x.lossStreakOn !== false,
+    xpDrop: clamp(x.xpDrop, 10, 300, cur.xpDrop),
+    xpDropOn: x.xpDropOn !== false,
+  };
+}
 
 export type AccountInfo = {
   id: string;
@@ -95,6 +138,10 @@ export async function createApp(
     syncIntervalMin: Math.min(SYNC_MAX, Math.max(SYNC_MIN, Number(repo.getMeta("syncIntervalMin") ?? SYNC_DEFAULT_MIN))),
     autostart: repo.getMeta("autostart") === "1",
     lang: repo.getMeta("lang") === "en" ? "en" : "fr",
+    sessionGapMin: clamp(repo.getMeta("sessionGapMin") ?? 20, 10, 60, 20),
+    stopLoss: cleanStopLoss(readJson(repo.getMeta("stopLoss"), DEFAULT_STOP_LOSS), DEFAULT_STOP_LOSS),
+    notify: repo.getMeta("notify") !== "0",
+    rotationAlerts: readList(repo.getMeta("rotationAlerts")),
   });
   const schedules = new Schedules(
     paths.cache,
@@ -194,10 +241,20 @@ export async function createApp(
         syncIntervalMin: Math.min(SYNC_MAX, Math.max(SYNC_MIN, Math.round(Number(s.syncIntervalMin ?? cur.syncIntervalMin)))),
         autostart: typeof s.autostart === "boolean" ? s.autostart : cur.autostart,
         lang: s.lang === "en" || s.lang === "fr" ? s.lang : cur.lang,
+        sessionGapMin: s.sessionGapMin === undefined ? cur.sessionGapMin : clamp(s.sessionGapMin, 10, 60, cur.sessionGapMin),
+        stopLoss: s.stopLoss === undefined ? cur.stopLoss : cleanStopLoss(s.stopLoss, cur.stopLoss),
+        notify: typeof s.notify === "boolean" ? s.notify : cur.notify,
+        rotationAlerts: Array.isArray(s.rotationAlerts)
+          ? [...new Set(s.rotationAlerts.map(String).filter((x) => ROTATION_ALERT_RE.test(x)))]
+          : cur.rotationAlerts,
       };
       repo.setMeta("syncIntervalMin", String(next.syncIntervalMin));
       repo.setMeta("autostart", next.autostart ? "1" : "0");
       repo.setMeta("lang", next.lang);
+      repo.setMeta("sessionGapMin", String(next.sessionGapMin));
+      repo.setMeta("stopLoss", JSON.stringify(next.stopLoss));
+      repo.setMeta("notify", next.notify ? "1" : "0");
+      repo.setMeta("rotationAlerts", JSON.stringify(next.rotationAlerts));
       await Deno.writeTextFile(join(paths.run, "autostart"), next.autostart ? "1\n" : "0\n");
       for (const sync of syncs.values()) {
         sync.setInterval(next.syncIntervalMin);
