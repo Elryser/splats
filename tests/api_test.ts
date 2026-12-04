@@ -156,3 +156,17 @@ Deno.test("profile endpoint answers for the demo account", async () => {
   assertEquals(p.rules.length, 4);
   app.close();
 });
+
+Deno.test("players, player detail and weapons endpoints", async () => {
+  const app = await demo();
+  const hits = await (await handle(get("/api/players?q=ka"), app, PORT)).json();
+  assertEquals(hits.length > 0, true);
+  const d = await (await handle(get(`/api/players/${encodeURIComponent(hits[0].id)}`), app, PORT)).json();
+  assertEquals(d.name, hits[0].name);
+  assertEquals((await handle(get("/api/players/nobody"), app, PORT)).status, 404);
+  const ws = await (await handle(get("/api/weapons"), app, PORT)).json();
+  assertEquals(ws[0].name, ".52 Gal");
+  const list = await (await handle(get("/api/matches?limit=1"), app, PORT)).json();
+  assertEquals("stageImg" in list.items[0] && "weaponImg" in list.items[0], true);
+  app.close();
+});

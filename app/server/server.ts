@@ -1,5 +1,7 @@
 import { Localizer } from "../lexicon/localize.ts";
 import { buildProfile } from "../analyze/profile.ts";
+import { localizeMatch, localizeRow } from "../analyze/localize_payload.ts";
+import { playerDetail, searchPlayers, weaponList } from "../analyze/players.ts";
 import { imageKey, validKey } from "../images/cache.ts";
 import type { RotationSlot } from "../schedules/schedules.ts";
 import { extname, join, normalize, resolve } from "node:path";
@@ -207,8 +209,28 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       app.sync?.setPaused((await body(req)).paused === true);
       return json(app.sync?.status() ?? null);
     }
-    if (req.method === "GET" && p === "/api/overview") return json(buildOverview(app.repo, parseFilters(url, accountId)));
-    if (req.method === "GET" && p === "/api/heatmap") return json(buildHeatmap(app.repo, parseFilters(url, accountId)));
+    if (req.method === "GET" && p === "/api/overview") {
+      const o = buildOverview(app.repo, parseFilters(url, accountId));
+      return json({ ...o, lastMatches: o.lastMatches.map((m) => localizeRow(m, loc)) });
+    }
+    if (req.method === "GET" && p === "/api/heatmap") {
+      const hm = buildHeatmap(app.repo, parseFilters(url, accountId));
+      return json({
+        ...hm,
+        rows: hm.rows.map((r) => ({ ...r, stageName: loc.name("stage", r.stageId, r.stageName), stageImg: loc.img("stage", r.stageId) })),
+      });
+    }
+    if (req.method === "GET" && p === "/api/weapons") return json(weaponList(app.repo, accountId, loc));
+    if (req.method === "GET" && p === "/api/players") return json(searchPlayers(app.repo, accountId, url.searchParams.get("q") ?? ""));
+    const player = /^\/api\/players\/(.+)$/.exec(p);
+    if (req.method === "GET" && player) {
+      let id = "";
+      try {
+        id = decodeURIComponent(player[1]);
+      } catch { /* bad escape: not found */ }
+      const d = id ? playerDetail(app.repo, accountId, id, loc) : null;
+      return d ? json(d) : json({ code: "not_found" }, 404);
+    }
     if (req.method === "GET" && p === "/api/xp") {
       const rule = url.searchParams.get("rule") as Rule;
       if (!RULES.includes(rule)) return json({ code: "bad_rule" }, 400);
@@ -218,7 +240,7 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       const f = parseFilters(url, accountId);
       const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit") ?? 50) || 50));
       const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0) || 0);
-      return json({ total: app.repo.countMatches(f), items: app.repo.listMatches(f, { limit, offset }) });
+      return json({ total: app.repo.countMatches(f), items: app.repo.listMatches(f, { limit, offset }).map((m) => localizeRow(m, loc)) });
     }
     const mmr = /^\/api\/matches\/([\w-]+)\/mmr$/.exec(p);
     if (req.method === "POST" && mmr) {
@@ -234,7 +256,7 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
     const one = /^\/api\/matches\/([\w-]+)$/.exec(p);
     if (req.method === "GET" && one) {
       const m = app.repo.getMatch(accountId, one[1]);
-      return m ? json(m) : json({ code: "not_found" }, 404);
+      return m ? json(localizeMatch(m, loc)) : json({ code: "not_found" }, 404);
     }
     if (req.method === "GET" && p === "/api/diagnostics") {
       const zip = await buildDiagnostics({
