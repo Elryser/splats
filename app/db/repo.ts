@@ -247,6 +247,24 @@ export class Repo {
     }));
   }
 
+  /** Key of the match played within toleranceSec of playedAt, if exactly one. */
+  findMatchNear(accountId: string, playedAt: string, toleranceSec: number): string | null {
+    const t = Date.parse(playedAt);
+    if (Number.isNaN(t)) return null;
+    const from = new Date(t - toleranceSec * 1000).toISOString();
+    const to = new Date(t + toleranceSec * 1000).toISOString();
+    const rows = this.db.prepare(
+      "SELECT key FROM matches WHERE account_id = ? AND played_at >= ? AND played_at <= ? LIMIT 2",
+    ).all(accountId, from, to) as { key: string }[];
+    return rows.length === 1 ? rows[0].key : null;
+  }
+
+  countReplayCodes(accountId: string): number {
+    const r = this.db.prepare("SELECT COUNT(*) AS n FROM matches WHERE account_id = ? AND replay_code IS NOT NULL")
+      .get(accountId) as { n: number };
+    return r.n;
+  }
+
   setReplay(accountId: string, key: string, code: string) {
     this.db.prepare("UPDATE matches SET replay_code = ? WHERE account_id = ? AND key = ?").run(code, accountId, key);
   }

@@ -276,8 +276,8 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
 
   const xIds = lists.x;
   const replays: RawReplay[] = [
-    { code: "RK3P7Y2MQX9D4F1A", battleId: xIds[0] },
-    { code: "RN8T2KQ4WV7C5H2B", battleId: xIds[3] },
+    { code: "RK3P7Y2MQX9D4F1A", battleId: xIds[0], playedTime: null },
+    { code: "RN8T2KQ4WV7C5H2B", battleId: xIds[3], playedTime: null },
   ];
   return { battles, lists, profile: { name: "Demo", nameId: "0000", byname: "Fresh Squid", level: 600 }, replays };
 }

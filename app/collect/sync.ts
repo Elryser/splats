@@ -3,6 +3,7 @@ import type { Archive } from "./archive.ts";
 import type { Logger } from "../log.ts";
 import { SourceError, type SplatnetSource } from "./source.ts";
 import { matchKey } from "./match_key.ts";
+import { attachReplays } from "./replays.ts";
 import { normalizeVs } from "./normalize.ts";
 import { recomputeXp } from "./xp.ts";
 
@@ -125,15 +126,10 @@ export class SyncService {
       if (result.fetched > 0) await recomputeXp(repo, archive, accountId);
 
       try {
-        for (const r of await source.listReplays()) {
-          let key: string;
-          try {
-            key = matchKey(r.battleId);
-          } catch {
-            continue;
-          }
-          if (repo.hasMatch(accountId, key)) repo.setReplay(accountId, key, r.code);
-        }
+        const report = attachReplays(repo, accountId, await source.listReplays(), new Date(this.now()));
+        repo.setMeta(`replays:${accountId}`, JSON.stringify(report));
+        log.info(`replays: listed ${report.listed}, attached ${report.attached}`);
+        for (const u of report.unmatched) log.warn(`replay not attached (${u.reason})`, { playedTime: u.playedTime });
       } catch (e) {
         log.warn("replays unavailable", e);
       }

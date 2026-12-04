@@ -32,4 +32,6 @@ Deno.test("diagnostics zip is readable, anonymized and token-free", async () => 
   const info = JSON.parse(new TextDecoder().decode(files["info.json"]));
   assertEquals(info.version, "0.1.0");
   assertEquals(info.counts.total, 260);
+  assertEquals(info.replays.withCode, 2);
+  assertEquals(info.replays.last.attached, 2);
 });

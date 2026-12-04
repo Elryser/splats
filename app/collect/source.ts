@@ -127,7 +127,8 @@ export type RawProfile = {
   iconUrl?: string | null;
   udemae?: string | null;
 };
-export type RawReplay = { code: string; battleId: string };
+/** A replay the player published. battleId and playedTime come from the replay's historyDetail and can be missing. */
+export type RawReplay = { code: string; battleId: string | null; playedTime: string | null };
 
 export type SourceErrorKind = "auth" | "network" | "upstream" | "unknown";
 
