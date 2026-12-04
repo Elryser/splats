@@ -49,6 +49,18 @@ Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l
 par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 
+NOUVEAU DANS LA 0.4 : L'ANALYSE AVANCÉE (page Analyse, onglets Performance, Matchups, Labo)
+- Stats à la minute (élim., assists, morts, spéciaux, encrage) et ta part dans l'équipe.
+- Facteurs de victoire : ce qui pèse vraiment sur tes victoires, avec la marge d'erreur (dès 60 matchs).
+- Win % par patch, et filtre par patch. Les versions se règlent dans Réglages > Patchs d'équilibrage.
+- Matchups : ton win % contre et avec chaque arme, tes pires et meilleurs matchups.
+- Compos : lignes arrière et ancres de chaque côté, spéciaux adverses.
+- Adversaires récurrents : ton bilan contre les joueurs recroisés au moins 3 fois.
+- Labo : tes builds détectés depuis ton équipement, comparaison A/B qui dit quand l'échantillon
+  suffit ; tes étiquettes du journal comparées aux autres matchs.
+- Objectifs : une XP cible par règle sur la page XP, la projection au rythme actuel, et une
+  notification quand c'est atteint.
+
 NOUVEAU DANS LA 0.3 : LE COACHING DE SESSION (0.3.1 : saisons, accueil par mode, rangs Anarchie, sans MMR Inksight)
 - Session en cours sur l'accueil, avec stop-loss (défaites d'affilée, XP perdue) et notification Windows.
 - Page Sessions : chaque session (bilan, XP, matchs), courbe de fatigue et de tilt, durée de session idéale.

@@ -1,4 +1,6 @@
 // Wires storage, sync, rotations and login into one object the HTTP layer uses.
+import { goalAlerts } from "./coach/goal_alerts.ts";
+import { goalsPayload } from "./analyze/analysis_api.ts";
 import { cleanPatches, DEFAULT_PATCHES, type Patch } from "./analyze/patches.ts";
 import { seedFromLocale } from "./lexicon/localize.ts";
 import { reindex } from "./collect/reindex.ts";
@@ -225,9 +227,10 @@ export async function createApp(
 
   const notifier = new Notifier(paths.run, repo, log);
 
-  /** After new matches: stop-loss alerts for the account's current session. */
+  /** After new matches: stop-loss alerts for the account's current session, and reached XP goals. */
   async function coach(id: string) {
     const st = settings();
+    for (const a of goalAlerts(goalsPayload(repo, id).rules, st.lang)) await notifier.send(id, a, st.notify);
     const [cur] = buildSessions(repo.allMatches({ accountId: id }), st.sessionGapMin, new Date());
     if (!cur) return;
     for (const a of stopLossAlerts(cur, st.stopLoss, st.lang)) await notifier.send(id, a, st.notify);
