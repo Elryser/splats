@@ -5,6 +5,7 @@ import { fetchBytesWithUA, ImageCache } from "./images/cache.ts";
 import { wantModeIcons } from "./images/mode_icons.ts";
 import { Notifier } from "./coach/notifier.ts";
 import { stopLossAlerts } from "./coach/stoploss.ts";
+import { dueRotationAlerts } from "./coach/rotation_alerts.ts";
 import { buildSessions } from "./analyze/sessions.ts";
 import { join } from "node:path";
 import { APP_VERSION, USER_AGENT, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN } from "./config.ts";
@@ -392,6 +393,26 @@ export async function createApp(
   }
   applyActive(await pickActive());
   if (startTimers && !demo) schedules.refresh().catch(() => {});
+  // Rotation alerts: once a minute, for the active account's choices.
+  const rotationTimer = startTimers
+    ? setInterval(() => {
+      const id = app.accountId;
+      const st = settings();
+      if (!id || !st.rotationAlerts.length) return;
+      const rec = repo.stageRuleRecords(id);
+      const due = dueRotationAlerts(schedules.all(new Date()), st.rotationAlerts, new Date(), (stage, rule) => {
+        const r = rec.get(`${stage}|${rule}`) ?? { w: 0, l: 0 };
+        const n = r.w + r.l;
+        return { n, rate: n ? r.w / n : null };
+      }, st.lang);
+      for (const a of due) notifier.send(id, a, st.notify).catch(() => {});
+    }, 60_000)
+    : null;
+  const close = app.close;
+  app.close = () => {
+    if (rotationTimer) clearInterval(rotationTimer);
+    close();
+  };
   return app;
 }
 
