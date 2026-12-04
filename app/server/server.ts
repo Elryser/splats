@@ -1,3 +1,4 @@
+import { type Patch, patchRange } from "../analyze/patches.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { buildProfile } from "../analyze/profile.ts";
 import { listSeasons, seasonById } from "../analyze/seasons.ts";
@@ -48,7 +49,7 @@ function json(data: unknown, status = 200): Response {
   });
 }
 
-export function parseFilters(url: URL, accountId: string): Filters {
+export function parseFilters(url: URL, accountId: string, patches: Patch[] = []): Filters {
   const list = <T extends string>(k: string, allowed: T[]) =>
     (url.searchParams.get(k) ?? "").split(",").filter((x): x is T => (allowed as string[]).includes(x));
   const f: Filters = { accountId };
@@ -64,6 +65,11 @@ export function parseFilters(url: URL, accountId: string): Filters {
   if (season) {
     f.from = season.start.toISOString();
     f.to = season.end.toISOString();
+  }
+  const patch = patchRange(patches, url.searchParams.get("patch") ?? "");
+  if (patch) {
+    if (!f.from || patch.from > f.from) f.from = patch.from;
+    if (patch.to && (!f.to || patch.to < f.to)) f.to = patch.to;
   }
   const w = url.searchParams.get("weaponId");
   if (w) f.weaponId = w;
