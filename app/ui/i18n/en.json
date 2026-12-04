@@ -261,5 +261,10 @@
     "matches": "Your latest matches",
     "side": "Side",
     "theirWeapon": "Their weapon"
+  },
+  "weapon": {
+    "placeholder": "Filter by weapon…",
+    "clear": "Remove the weapon filter",
+    "none": "No weapon you played matches"
   }
 }

@@ -195,3 +195,29 @@ td.xp { color: var(--win); font-weight: 800; }
 .weapon-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; background: #0B080F; font-weight: 700; font-size: 12px; }
 .side { font-weight: 800; } .side.with { color: var(--win); } .side.against { color: var(--loss); }
 .search-results[hidden], .menu[hidden] { display: none; }
+
+/* Weapon filter, icons in tables, match sheet */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.wpick { display: flex; }
+.wpick .search-box { flex: 0 1 240px; min-width: 200px; }
+.wpick-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 6px; border-radius: 12px; background: var(--surface); border: 2px solid var(--win); font-weight: 800; font-size: 13px; }
+.wpick-clear { width: 28px; height: 28px; border-radius: 8px; border: 0; background: transparent; font-size: 20px; line-height: 1; cursor: pointer; color: var(--muted); }
+.wpick-clear:hover { color: var(--text); background: var(--tile-3); }
+.row-hit { flex-direction: row; align-items: center; gap: 10px; }
+.row-hit strong { flex: 1 1 auto; }
+.with-thumb { display: inline-flex; align-items: center; gap: 8px; }
+.stage-thumb { width: 46px; height: 26px; border-radius: 6px; object-fit: cover; flex: none; background: var(--tile-3); }
+span.stage-thumb { display: none; }
+.heat .stage { display: flex; align-items: center; gap: 10px; }
+.match-banner { width: 100%; max-height: 180px; object-fit: cover; border-radius: 14px; }
+img.match-banner + .between, .match-banner { margin-bottom: 4px; }
+.match-table td { vertical-align: middle; }
+.kit { display: flex; align-items: center; gap: 10px; }
+.kit-sub { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.kit-icon { width: 18px; height: 18px; object-fit: contain; }
+span.kit-icon { display: none; }
+.gear { display: flex; flex-direction: column; gap: 4px; }
+.gear-row { display: flex; align-items: center; gap: 3px; }
+.ability { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #0B080F; overflow: hidden; font-size: 8px; font-weight: 900; color: var(--muted); }
+.ability.main { width: 28px; height: 28px; font-size: 9px; }
+.ability img { width: 100%; height: 100%; object-fit: contain; }

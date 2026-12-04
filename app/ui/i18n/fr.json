@@ -261,5 +261,10 @@
     "matches": "Vos derniers matchs",
     "side": "Côté",
     "theirWeapon": "Son arme"
+  },
+  "weapon": {
+    "placeholder": "Filtrer par arme…",
+    "clear": "Retirer le filtre d'arme",
+    "none": "Aucune arme jouée ne correspond"
   }
 }

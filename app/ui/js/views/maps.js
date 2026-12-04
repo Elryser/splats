@@ -2,6 +2,8 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { heatColor } from "../charts.js";
 import { chips, pct } from "./common.js";
+import { weaponPicker, weaponQuery } from "./weaponpicker.js";
+import { img } from "../img.js";
 
 let group = "x";
 let period = "all";
@@ -20,12 +22,14 @@ function fromFor(p) {
 export async function render(root, ctx) {
   const draw = async () => {
     const from = fromFor(period);
-    const q = `${group === "all" ? "" : `group=${group}`}${from ? `&from=${encodeURIComponent(from)}` : ""}`;
+    const q = `${group === "all" ? "" : `group=${group}`}${from ? `&from=${encodeURIComponent(from)}` : ""}${weaponQuery(ctx)}`;
+    const picker = await weaponPicker(ctx, draw);
     const heat = await ctx.api.get(`/api/heatmap?${q}`);
     const cols = `minmax(170px, 1.5fr) repeat(${Math.max(1, heat.rules.length)}, minmax(0, 1fr))`;
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("maps.title")),
         h("div", { class: "filters" },
+          picker,
           chips([{ id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }, { id: "all", label: t("common.all") }],
             group, (g) => { group = g; draw(); }, t("common.mode")),
           chips([{ id: "season", label: t("common.season") }, { id: "30d", label: t("common.last30") }, { id: "all", label: t("common.allTime") }],
@@ -38,7 +42,7 @@ export async function render(root, ctx) {
               h("div", {}),
               heat.rules.map((r) => h("div", { class: "hd" }, t(`rulesShort.${r}`))),
               heat.rows.map((row) => [
-                h("div", { class: "stage" }, row.stageName),
+                h("div", { class: "stage" }, img(row.stageImg, "", "", "stage-thumb"), row.stageName),
                 row.cells.map((c) => {
                   if (!c.wr.n) return h("div", { class: "cell empty", "aria-label": `${row.stageName} · ${t(`rules.${c.rule}`)} : —` }, "—");
                   const col = heatColor(c.wr.rate);
