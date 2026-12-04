@@ -59,5 +59,38 @@ export async function render(root, ctx) {
             const key = `${m}:${r}`;
             const next = v ? [...new Set([...s.rotationAlerts, key])] : s.rotationAlerts.filter((x) => x !== key);
             save({ rotationAlerts: next });
-          }, t(`rules.${r}`))))))));
+          }, t(`rules.${r}`))))))),
+    patchesCard(s, save, msg));
+}
+
+function patchesCard(s, save, msg) {
+  const list = h("div", {});
+  const drawList = () => {
+    list.replaceChildren(...s.patches.map((p) =>
+      h("div", { class: "patch-row" },
+        h("code", {}, p.version), h("span", { class: "dim" }, p.date),
+        h("button", { type: "button", class: "btn-small", onClick: async () => {
+          await save({ patches: s.patches.filter((x) => x.version !== p.version) });
+          drawList();
+        } }, t("settings.patchRemove")))));
+  };
+  drawList();
+  const version = h("input", { class: "input small", placeholder: "12.1.0", "aria-label": t("settings.patchVersion"), style: { width: "96px" } });
+  const date = h("input", { class: "input small", type: "date", "aria-label": t("settings.patchDate"), style: { width: "150px" } });
+  const add = h("button", { type: "button", class: "btn-small", onClick: async () => {
+    const v = version.value.trim(), d = date.value;
+    if (!/^\d{1,2}\.\d{1,2}\.\d{1,2}$/.test(v) || !/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      msg.textContent = t("settings.patchBad");
+      return;
+    }
+    await save({ patches: [...s.patches.filter((x) => x.version !== v), { version: v, date: d }] });
+    version.value = "";
+    date.value = "";
+    drawList();
+  } }, t("settings.patchAdd"));
+  return h("section", { class: "card" },
+    h("h2", {}, t("settings.patches")),
+    h("p", { class: "muted set-help" }, t("settings.patchesHelp")),
+    list,
+    h("div", { class: "patch-row" }, version, date, add));
 }

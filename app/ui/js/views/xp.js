@@ -7,14 +7,50 @@ import { xpChart } from "./xpchart.js";
 
 let rule = "zones";
 
+/** Target X Power for the rule and the projection at the current pace (spec screen 11). */
+function goalBlock(ctx, goals, redraw) {
+  const g = goals.rules[rule];
+  const input = h("input", { class: "input small num", type: "number", min: 500, max: 5000, step: 10, value: g.goal ?? "", placeholder: "2600", "aria-label": `${t("xp.goal")} · ${t(`rules.${rule}`)}`, style: { width: "96px" } });
+  const msg = h("span", { class: "dim", "aria-live": "polite", style: { fontSize: "12px" } });
+  const save = async (value) => {
+    const v = value == null ? null : Number(value);
+    if (v != null && !(v >= 500 && v <= 5000)) {
+      msg.textContent = t("xp.goalBad");
+      return;
+    }
+    const next = { ...goals.goals };
+    if (v == null) delete next[rule];
+    else next[rule] = v;
+    await ctx.api.post("/api/goals", next);
+    redraw();
+  };
+  input.addEventListener("change", () => save(input.value === "" ? null : input.value));
+  const p = g.projection;
+  let line = null;
+  if (g.goal != null && p) {
+    line = p.reached ? h("span", { class: "ok" }, t("xp.goalReached"))
+      : p.matches != null ? h("span", {}, t("xp.goalEta", { n: p.matches, p: `+${num(p.perMatch, 1)}` }))
+      : p.perMatch == null ? h("span", { class: "muted" }, t("xp.goalNoData"))
+      : h("span", { class: "muted" }, t("xp.goalFalling"));
+  }
+  const ratio = g.goal && g.current ? Math.max(0, Math.min(1, g.current / g.goal)) : 0;
+  return h("div", { class: "goal-row" },
+    h("strong", {}, t("xp.goal")), input,
+    g.goal != null ? h("button", { type: "button", class: "btn-small", onClick: () => save(null) }, t("xp.goalClear")) : h("span", { class: "dim", style: { fontSize: "12px" } }, t("xp.goalHelp")),
+    g.goal != null ? h("div", { class: "goal-track", role: "img", "aria-label": `${num(g.current, 1)} / ${g.goal}` }, h("div", { class: "goal-fill", style: { width: `${ratio * 100}%` } })) : null,
+    g.goal != null ? h("span", { class: "num", style: { fontWeight: 800 } }, `${num(g.current, 1)} / ${num(g.goal)}`) : null,
+    line, msg);
+}
+
 export async function render(root, ctx) {
   const draw = async () => {
     const picker = await seasonPicker(ctx, draw);
     const sq = seasonQuery(ctx);
-    const [series, list, overview] = await Promise.all([
+    const [series, list, overview, goals] = await Promise.all([
       ctx.api.get(`/api/xp?rule=${rule}${sq}`),
       ctx.api.get(`/api/matches?modes=x&rules=${rule}&limit=100${sq}`),
       ctx.api.get("/api/overview"),
+      ctx.api.get("/api/goals"),
     ]);
     const current = ctx.seasons?.find((x) => x.current)?.id === ctx.season;
     const r = overview.rules.find((x) => x.rule === rule);
@@ -32,6 +68,7 @@ export async function render(root, ctx) {
             h("span", {}, `${t("home.peak")} `, h("strong", {}, num(r.peakSeason, 1))),
             r.xp == null && r.lastSeasonXp != null ? h("span", { class: "muted" }, t("xp.lastSeason", { xp: num(r.lastSeasonXp, 1) })) : null)
           : null,
+        current ? goalBlock(ctx, goals, draw) : null,
         series.points.length ? xpChart(series, { w: 1000, hgt: 280 }) : h("p", { class: "muted" }, t("xp.noSeasonData"))),
       h("section", { class: "card" },
         h("div", { class: "between" }, h("h2", {}, t("history.count", { n: list.total })), toast),

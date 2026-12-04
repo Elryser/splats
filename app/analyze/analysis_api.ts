@@ -45,9 +45,7 @@ export function analysisPayload(repo: Repo, f: Filters, loc: Localizer, patches:
         ...s, specialName: loc.name("special", s.specialId, s.specialName), specialImg: loc.img("special", s.specialId),
       })),
     },
-    recurring: recurring(rows, 3).slice(0, 30).map((r) => ({
-      ...r, weapons: r.weapons, // weapon names as stored; the player page shows them localized
-    })),
+    recurring: recurring(rows, 3).slice(0, 30).map((r) => ({ ...r, weapons: r.weapons.map(weapon) })),
     patches: byPatch(repo.allMatches(noPatch), patches),
   };
 }
