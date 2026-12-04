@@ -1,4 +1,5 @@
-import { validKey } from "../images/cache.ts";
+import { imageKey, validKey } from "../images/cache.ts";
+import type { RotationSlot } from "../schedules/schedules.ts";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type App, LoginError } from "../app.ts";
@@ -120,6 +121,30 @@ async function serveImage(app: App, p: string): Promise<Response> {
   }
 }
 
+function imgUrl(url: string | null | undefined): string | null {
+  const k = url ? imageKey(url) : null;
+  return k ? `/img/${k}` : null;
+}
+
+function schedulesPayload(app: App, now: Date) {
+  const rec = app.accountId ? app.repo.stageRuleRecords(app.accountId) : new Map<string, { w: number; l: number }>();
+  const decorate = (sl: RotationSlot) => ({
+    ...sl,
+    event: sl.event ?? null,
+    variant: sl.variant ?? null,
+    stages: sl.stages.map((st) => {
+      const r = rec.get(`${st.id}|${sl.rule}`) ?? { w: 0, l: 0 };
+      const n = r.w + r.l;
+      return { ...st, img: imgUrl(st.img), w: r.w, l: r.l, n, rate: n ? r.w / n : null };
+    }),
+  });
+  return {
+    current: app.schedules.current(now).map(decorate),
+    nextX: app.schedules.upcoming(now, "x", 6).map(decorate),
+    slots: app.schedules.all(now).map(decorate),
+  };
+}
+
 export async function handle(req: Request, app: App, port: number): Promise<Response> {
   const denied = checkRequest(req, port);
   if (denied) return denied;
@@ -151,7 +176,7 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       if (app.schedules.hasData()) app.schedules.refresh().catch(() => {});
       else await app.schedules.refresh();
       const now = new Date();
-      return json({ current: app.schedules.current(now), nextX: app.schedules.upcoming(now, "x", 6) });
+      return json(schedulesPayload(app, now));
     }
 
     const accountId = app.accountId;

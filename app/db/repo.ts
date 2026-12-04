@@ -302,6 +302,15 @@ export class Repo {
     return rows.length === 1 ? rows[0].key : null;
   }
 
+  /** Wins and losses per "stageId|rule" (private battles and excluded results left out). */
+  stageRuleRecords(accountId: string): Map<string, { w: number; l: number }> {
+    const rows = this.db.prepare(
+      `SELECT stage_id, rule, SUM(outcome = 'win') AS w, SUM(outcome = 'loss') AS l FROM matches
+       WHERE account_id = ? AND mode != 'private' GROUP BY stage_id, rule`,
+    ).all(accountId) as Row[];
+    return new Map(rows.map((r) => [`${r.stage_id}|${r.rule}`, { w: Number(r.w), l: Number(r.l) }]));
+  }
+
   countReplayCodes(accountId: string): number {
     const r = this.db.prepare("SELECT COUNT(*) AS n FROM matches WHERE account_id = ? AND replay_code IS NOT NULL")
       .get(accountId) as { n: number };

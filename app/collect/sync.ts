@@ -6,6 +6,9 @@ import { matchKey } from "./match_key.ts";
 import { attachReplays } from "./replays.ts";
 import { normalizeVs } from "./normalize.ts";
 import { recomputeXp } from "./xp.ts";
+import { learn } from "../lexicon/learn.ts";
+import type { ImageCache } from "../images/cache.ts";
+import type { AppLang } from "../lang.ts";
 
 export type SyncState = "idle" | "syncing" | "ok" | "auth_broken" | "network_error" | "paused";
 export type SyncStatus = {
@@ -30,6 +33,7 @@ export type SyncDeps = {
   intervalMin: number;
   now?: () => number;
   onNewMatches?: (keys: string[]) => void;
+  images?: ImageCache | null;
 };
 
 export class SyncService {
@@ -57,6 +61,14 @@ export class SyncService {
       matchesStored: this.d.repo.countMatches({ accountId: this.d.accountId }),
       progress: this.progress,
     };
+  }
+
+  setLang(lang: AppLang) {
+    this.d.source.setLang(lang);
+  }
+
+  get source() {
+    return this.d.source;
   }
 
   setInterval(min: number) {
@@ -111,7 +123,8 @@ export class SyncService {
         try {
           const info = await source.fetchBattle(id);
           await archive.write(accountId, key, info);
-          const m = normalizeVs(info, accountId, (w) => log.warn(w));
+          const m = normalizeVs(info, accountId, (w) => log.warn(w), source.lang);
+          learn(repo, this.d.images ?? null, source.lang, info);
           if (repo.insertMatch(m)) {
             result.fetched++;
             result.newKeys.push(key);
@@ -132,6 +145,11 @@ export class SyncService {
         for (const u of report.unmatched) log.warn(`replay not attached (${u.reason})`, { playedTime: u.playedTime });
       } catch (e) {
         log.warn("replays unavailable", e);
+      }
+
+      if (this.d.images) {
+        const r = await this.d.images.drain();
+        if (r.ok || r.failed) log.info(`images: ${r.ok} downloaded, ${r.failed} failed`);
       }
 
       this.state = "ok";
