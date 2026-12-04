@@ -512,6 +512,23 @@
     "duration": "Length",
     "yourTeam": "Your team",
     "killsPerMin": "Splats/min",
-    "deathsPerMin": "Deaths/min"
+    "deathsPerMin": "Deaths/min",
+    "allPrivate": "All private battles",
+    "pick": "Team",
+    "create": "Create a team",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Confirm delete",
+    "name": "Name",
+    "namePh": "e.g. BlackHole",
+    "event": "Tournament or league",
+    "eventPh": "e.g. a league or a cup",
+    "members": "Players",
+    "membersHelp": "Tick this team's players. Sets where at least 2 of them play with you belong to it.",
+    "withYou": "{n} private battles with you",
+    "searchPh": "Add another player…",
+    "nameNeeded": "Give the team a name.",
+    "cancel": "Cancel",
+    "mapsHelpAll": "Your private-battle win % by map and mode (all private battles)."
   }
 }

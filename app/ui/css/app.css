@@ -367,3 +367,15 @@ select.input.small { width: auto; flex: none; }
 .up-wr { font-weight: 800; flex: none; }
 .up-wr.low { color: var(--muted); }
 .rotation .rotation-foot { margin-top: auto; }
+
+/* 0.5.1 teams you make */
+.team-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.team-form .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.team-form .form-row label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 13px; }
+.pick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 8px; max-height: 320px; overflow-y: auto; }
+.pick { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--radius-s); background: var(--surface-2); cursor: pointer; font-size: 13px; }
+.pick.on { outline: 2px solid var(--win); }
+.pick-name { flex: 1 1 auto; font-weight: 700; }
+.btn-small.danger { color: var(--loss); }
+.page-sub { font-size: 0.5em; font-weight: 700; }
+.btn-small.primary { background: var(--win); color: var(--bg); border-color: var(--win); font-weight: 800; }

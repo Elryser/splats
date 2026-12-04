@@ -512,6 +512,23 @@
     "duration": "Durée",
     "yourTeam": "Ton équipe",
     "killsPerMin": "Élim./min",
-    "deathsPerMin": "Morts/min"
+    "deathsPerMin": "Morts/min",
+    "allPrivate": "Tous les privés",
+    "pick": "Équipe",
+    "create": "Créer une équipe",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "deleteConfirm": "Confirmer la suppression",
+    "name": "Nom",
+    "namePh": "ex. BlackHole",
+    "event": "Tournoi ou ligue",
+    "eventPh": "ex. Splatdiamond, EBTV…",
+    "members": "Joueurs",
+    "membersHelp": "Coche les joueurs de cette équipe. Les sets où au moins 2 d'entre eux jouent avec toi lui sont rattachés.",
+    "withYou": "{n} privés avec toi",
+    "searchPh": "Ajouter un autre joueur…",
+    "nameNeeded": "Donne un nom à l'équipe.",
+    "cancel": "Annuler",
+    "mapsHelpAll": "Ton win % en privé par map et par mode (tous les privés)."
   }
 }
