@@ -2,6 +2,8 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
 import { chips, delta, L, num, resultPill, xpDelta } from "./common.js";
+import { weaponPicker, weaponQuery } from "./weaponpicker.js";
+import { img, weaponIcon } from "../img.js";
 
 let group = "all";
 let page = 0;
@@ -9,13 +11,14 @@ const SIZE = 50;
 
 export async function render(root, ctx) {
   const draw = async () => {
-    const q = `${group === "all" ? "" : `group=${group}&`}limit=${SIZE}&offset=${page * SIZE}`;
+    const q = `${group === "all" ? "" : `group=${group}&`}limit=${SIZE}&offset=${page * SIZE}${weaponQuery(ctx)}`;
+    const picker = await weaponPicker(ctx, () => { page = 0; draw(); });
     const list = await ctx.api.get(`/api/matches?${q}`);
     const pages = Math.max(1, Math.ceil(list.total / SIZE));
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("history.title")),
-        chips([{ id: "all", label: t("common.all") }, { id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }],
-          group, (g) => { group = g; page = 0; draw(); }, t("common.mode"))),
+        h("div", { class: "filters" }, picker, chips([{ id: "all", label: t("common.all") }, { id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }],
+          group, (g) => { group = g; page = 0; draw(); }, t("common.mode")))),
       h("section", { class: "card" },
         h("div", { class: "muted num" }, t("history.count", { n: list.total })),
         h("div", { class: "table-wrap" },
@@ -27,13 +30,13 @@ export async function render(root, ctx) {
               return h("tr", { class: "clickable", tabindex: "0", onClick: open, onKeydown: (e) => e.key === "Enter" && open() },
                 h("td", {}, fmtDateTime(m.playedAt, L())),
                 h("td", {}, `${t(`modes.${m.mode}`)} · ${t(`rulesShort.${m.rule}`)}`),
-                h("td", {}, m.stageName),
+                h("td", {}, h("span", { class: "with-thumb" }, img(m.stageImg, "", "", "stage-thumb"), m.stageName)),
                 h("td", {}, resultPill(m)),
                 h("td", {}, m.myScore != null ? `${m.myScore} – ${m.theirScore ?? "?"}` : "—"),
                 h("td", {}, `${m.kills ?? "–"} / ${m.assists ?? "–"} / ${m.deaths ?? "–"}`),
                 h("td", {}, m.specials ?? "–"),
                 h("td", {}, num(m.paint)),
-                h("td", {}, m.weaponName),
+                h("td", {}, h("span", { class: "with-thumb" }, weaponIcon(m.weaponImg, m.weaponName, 26), m.weaponName)),
                 h("td", {}, d == null ? "" : h("span", { class: d >= 0 ? "pos" : "neg" }, delta(d))));
             })))),
         h("div", { class: "between" },

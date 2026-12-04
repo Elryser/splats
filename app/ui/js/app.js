@@ -28,9 +28,22 @@ const ctx = {
       sessionStorage.setItem("splats.group", g);
     } catch { /* storage unavailable */ }
   },
+  weaponId: sessionStorage.getItem("splats.weapon") || null,
+  setWeapon(id) {
+    ctx.weaponId = id;
+    try {
+      if (id) sessionStorage.setItem("splats.weapon", id);
+      else sessionStorage.removeItem("splats.weapon");
+    } catch { /* storage unavailable */ }
+  },
   navigate: (hash) => (location.hash = hash),
   async refreshStatus() {
+    const prevAccount = ctx.status?.accountId;
     ctx.status = await api.get("/api/status");
+    if (prevAccount && prevAccount !== ctx.status.accountId) {
+      ctx.weapons = null; // another account plays other weapons
+      ctx.setWeapon(null);
+    }
     renderChrome();
     return ctx.status;
   },
