@@ -1,7 +1,7 @@
 // Win % by enemy and ally weapon, by backline count, and recurring opponents.
 import { winRate, type WinRate } from "./stats.ts";
 import { byMatch, type TeamRow } from "./performance.ts";
-import { isBackline } from "./weapon_class.ts";
+import { isAnchor, isBackline } from "./weapon_class.ts";
 import type { Outcome } from "../types.ts";
 
 type Entry = { weaponId: string; weaponName: string; n: number; wr: WinRate };
@@ -45,9 +45,24 @@ export function buildComps(rows: TeamRow[]) {
         return label === "2+" ? c >= 2 : c === Number(label);
       }).map((m) => m.self)),
     }));
+  const mine = (m: typeof ms[number]) => [m.self, ...m.mates];
+  const specials = new Map<string, { name: string; outcomes: { outcome: Outcome }[] }>();
+  for (const m of ms) {
+    for (const id of new Set(m.enemies.map((r) => r.specialId).filter((x): x is string => !!x))) {
+      const e = specials.get(id) ?? { name: m.enemies.find((r) => r.specialId === id)!.specialName ?? "", outcomes: [] };
+      e.outcomes.push({ outcome: m.self.outcome });
+      specials.set(id, e);
+    }
+  }
   return {
-    myBackline: bucket((m) => [m.self, ...m.mates].filter((r) => isBackline(r.weaponId)).length),
+    myBackline: bucket((m) => mine(m).filter((r) => isBackline(r.weaponId)).length),
     theirBackline: bucket((m) => m.enemies.filter((r) => isBackline(r.weaponId)).length),
+    myAnchors: bucket((m) => mine(m).filter((r) => isAnchor(r.weaponId)).length),
+    theirAnchors: bucket((m) => m.enemies.filter((r) => isAnchor(r.weaponId)).length),
+    enemySpecials: [...specials].map(([specialId, e]) => {
+      const wr = winRate(e.outcomes);
+      return { specialId, specialName: e.name, n: wr.n, wr };
+    }).filter((e) => e.n > 0).sort((a, b) => b.n - a.n),
   };
 }
 

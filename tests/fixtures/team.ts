@@ -13,7 +13,7 @@ export function match(
     playedAt: opts.at ?? "2026-12-01T20:00:00Z", uid: null, nameId: "0000",
   };
   const p = (team: "mine" | "other1", isSelf: boolean, i: number, weaponId: string, extra: Partial<TeamRow> = {}): TeamRow => ({
-    ...base, team, isSelf, name: `P${team}${i}`, weaponId, weaponName: weaponId, kills: 5, assists: 2, deaths: 5, specials: 2, paint: 1000,
+    ...base, team, isSelf, name: `P${team}${i}`, weaponId, weaponName: weaponId, specialId: null, specialName: null, kills: 5, assists: 2, deaths: 5, specials: 2, paint: 1000,
     ...extra,
   });
   const allies = opts.allyWeapons ?? ["V2VhcG9uLTQw", "V2VhcG9uLTQw", "V2VhcG9uLTQw"];

@@ -37,3 +37,10 @@ export function isBackline(id: string): boolean {
   if (c === "splatling") return Math.floor(weaponNumber(id)! / 10) !== 400;
   return false;
 }
+
+/** Long-range weapons that usually hold the anchor spot. Variants share the base id's tens. */
+const ANCHORS = new Set([2010, 2020, 2030, 2040, 4010, 4020, 7010]);
+export function isAnchor(id: string): boolean {
+  const n = weaponNumber(id);
+  return n != null && ANCHORS.has(Math.floor(n / 10) * 10);
+}
