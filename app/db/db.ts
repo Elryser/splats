@@ -50,6 +50,14 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (kind, key, lang));
   CREATE TABLE lexicon_images (kind TEXT NOT NULL, key TEXT NOT NULL, img TEXT NOT NULL, PRIMARY KEY (kind, key));
   `,
+  `
+  CREATE TABLE reviews (account_id TEXT NOT NULL, match_key TEXT NOT NULL, session_id TEXT NOT NULL, reason TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0, note TEXT, PRIMARY KEY (account_id, match_key));
+  CREATE TABLE journal (account_id TEXT NOT NULL, target TEXT NOT NULL, feel TEXT, tag TEXT, at TEXT NOT NULL,
+    PRIMARY KEY (account_id, target));
+  CREATE TABLE alerts_sent (account_id TEXT NOT NULL, alert_key TEXT NOT NULL, at TEXT NOT NULL, title TEXT, body TEXT,
+    PRIMARY KEY (account_id, alert_key));
+  `,
 ];
 
 export function openDb(path: string): Db {
