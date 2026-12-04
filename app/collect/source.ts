@@ -1,3 +1,4 @@
+import type { AppLang } from "../lang.ts";
 // Raw SplatNet 3 shapes, as produced by s3si.ts (vendor/s3si/src/types.ts @34cdc5f).
 // Only the fields SPLATS reads are typed; the raw JSON keeps everything else and is archived as-is.
 
@@ -141,6 +142,9 @@ export class SourceError extends Error {
 
 /** Everything SPLATS needs from SplatNet 3. The real implementation lives in s3si_source.ts. */
 export interface SplatnetSource {
+  /** Language SplatNet answers in (names of stages, weapons, abilities…). */
+  readonly lang: AppLang;
+  setLang(lang: AppLang): void;
   getProfile(): Promise<RawProfile>;
   /** All battle lists, newest first. The same match may appear under several ids. */
   listBattleIds(): Promise<string[]>;

@@ -1,7 +1,7 @@
 // Real SplatnetSource over the vendored s3si.ts (GPL-3.0). Loaded with a dynamic import so that tests and --demo
 // never need deno.land / jsr modules.
 import { dirname } from "node:path";
-import { FileStateBackend, Profile } from "../../vendor/s3si/src/state.ts";
+import { FileStateBackend, Profile, type State } from "../../vendor/s3si/src/state.ts";
 import { DEFAULT_ENV, type Env } from "../../vendor/s3si/src/env.ts";
 import { loginSteps } from "../../vendor/s3si/src/iksm.ts";
 import { Splatnet3 } from "../../vendor/s3si/src/splatnet3.ts";
@@ -11,6 +11,7 @@ import type { Logger } from "../log.ts";
 import { type RawProfile, type RawReplay, SourceError, type SplatnetSource, type VsInfo } from "./source.ts";
 import { resolveQueryHash } from "./query_hash.ts";
 import { classify } from "./classify.ts";
+import { type AppLang, splatnetLang } from "../lang.ts";
 export { classify };
 
 function envFor(log: Logger): Env {
@@ -43,17 +44,31 @@ export class S3siSource implements SplatnetSource {
   private splatnet: Splatnet3Plus;
   private fetcher: GameFetcher | null = null;
   private ready: Promise<void>;
+  lang: AppLang;
 
-  constructor(private opts: { stateFile: string; log: Logger; cacheDir: string }) {
+  constructor(private opts: { stateFile: string; log: Logger; cacheDir: string; lang?: AppLang }) {
+    this.lang = opts.lang ?? "en";
     const env = envFor(opts.log);
     this.profile = new Profile({ stateBackend: new FileStateBackend(opts.stateFile), env });
     this.splatnet = new Splatnet3Plus({ profile: this.profile, env });
     this.ready = Deno.mkdir(dirname(opts.stateFile), { recursive: true }).then(() => this.profile.readState());
   }
 
+  setLang(lang: AppLang) {
+    this.lang = lang;
+  }
+
+  /** s3si sends state.userLang as Accept-Language; keep it equal to the app language. */
+  private async applyLang() {
+    const want = splatnetLang(this.lang);
+    if (this.profile.state.userLang === want) return;
+    await this.profile.writeState({ ...(this.profile.state as never as State), userLang: want });
+  }
+
   private async call<T>(fn: () => Promise<T>): Promise<T> {
     try {
       await this.ready;
+      await this.applyLang();
       return await fn();
     } catch (e) {
       throw classify(e);

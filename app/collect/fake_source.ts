@@ -1,16 +1,22 @@
 import type { FixtureSet } from "../demo/fixtures.ts";
 import { type RawProfile, type RawReplay, SourceError, type SourceErrorKind, type SplatnetSource, type VsInfo } from "./source.ts";
 import { matchKey } from "./match_key.ts";
+import type { AppLang } from "../lang.ts";
 
 /** SplatnetSource backed by generated fixtures: used by tests and by --demo. */
 export class FakeSource implements SplatnetSource {
   fetchCount = 0;
+  lang: AppLang = "en";
   failReplays = false;
   private failures: { kind: SourceErrorKind; left: number } | null = null;
   private byKey = new Map<string, VsInfo>();
 
   constructor(private fx: FixtureSet) {
     for (const [id, v] of fx.battles) this.byKey.set(matchKey(id), v);
+  }
+
+  setLang(lang: AppLang) {
+    this.lang = lang;
   }
 
   failNext(kind: SourceErrorKind, times: number) {
