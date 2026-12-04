@@ -28,6 +28,7 @@ static wchar_t g_exe[MAX_PATH], g_dir[MAX_PATH], g_data[MAX_PATH], g_runDir[MAX_
 static HWND g_hwnd;
 static HANDLE g_job, g_proc;
 static NOTIFYICONDATAW g_nid;
+static BOOL g_notifyOn = TRUE; /* the engine only writes notifications when they are enabled */
 static UINT g_taskbarCreated;
 static BOOL g_quitting = FALSE, g_firstStart = TRUE, g_fr = TRUE;
 static DWORD g_crashTimes[MAX_CRASHES];
@@ -82,12 +83,87 @@ static void openUi(void) {
   ShellExecuteW(NULL, L"open", url, NULL, NULL, SW_SHOWNORMAL);
 }
 
-static void balloon(const wchar_t *title, const wchar_t *text) {
+static void balloonFlags(const wchar_t *title, const wchar_t *text, DWORD flags) {
   g_nid.uFlags = NIF_INFO;
   wcsncpy(g_nid.szInfoTitle, title, 63);
+  g_nid.szInfoTitle[63] = 0;
   wcsncpy(g_nid.szInfo, text, 255);
-  g_nid.dwInfoFlags = NIIF_WARNING;
+  g_nid.szInfo[255] = 0;
+  g_nid.dwInfoFlags = flags;
   Shell_NotifyIconW(NIM_MODIFY, &g_nid);
+}
+
+static void balloon(const wchar_t *title, const wchar_t *text) { balloonFlags(title, text, NIIF_WARNING); }
+
+/* ---------- notifications written by the engine ---------- */
+
+/* Copies the JSON string value of "key" from a (wide) JSON object into out; minimal escapes, no nesting. */
+static BOOL jsonString(const wchar_t *json, const wchar_t *key, wchar_t *out, size_t cap) {
+  wchar_t pat[32];
+  swprintf(pat, 32, L"\"%ls\"", key);
+  const wchar_t *p = wcsstr(json, pat);
+  if (!p) return FALSE;
+  p += wcslen(pat);
+  while (*p == L' ' || *p == L'\t' || *p == L'\r' || *p == L'\n') p++;
+  if (*p++ != L':') return FALSE;
+  while (*p == L' ' || *p == L'\t' || *p == L'\r' || *p == L'\n') p++;
+  if (*p++ != L'"') return FALSE;
+  size_t n = 0;
+  while (*p && *p != L'"' && n + 1 < cap) {
+    wchar_t c = *p++;
+    if (c == L'\\') {
+      wchar_t e = *p++;
+      if (!e) break;
+      switch (e) {
+      case L'n': c = L'\n'; break;
+      case L't': c = L'\t'; break;
+      case L'r': c = L'\r'; break;
+      case L'b': case L'f': c = L' '; break;
+      case L'u': {
+        unsigned v = 0;
+        for (int i = 0; i < 4 && *p; i++, p++) {
+          wchar_t h = *p;
+          v = v * 16 + (h >= L'0' && h <= L'9' ? h - L'0' : h >= L'a' && h <= L'f' ? h - L'a' + 10 : h >= L'A' && h <= L'F' ? h - L'A' + 10 : 0);
+        }
+        c = (wchar_t)v;
+        break;
+      }
+      default: c = e; /* \" \\ \/ */
+      }
+    }
+    out[n++] = c;
+  }
+  out[n] = 0;
+  return TRUE;
+}
+
+/* Shows the oldest pending notification from <data>\run\notify (one per timer tick), then deletes the file. */
+static void showEngineNotification(void) {
+  wchar_t dir[MAX_PATH], pattern[MAX_PATH], file[MAX_PATH];
+  joinPath(dir, MAX_PATH, g_runDir, L"notify");
+  joinPath(pattern, MAX_PATH, dir, L"*.json");
+  WIN32_FIND_DATAW fd;
+  HANDLE f = FindFirstFileW(pattern, &fd);
+  if (f == INVALID_HANDLE_VALUE) return;
+  FindClose(f);
+  joinPath(file, MAX_PATH, dir, fd.cFileName);
+  char buf[4097];
+  DWORD got = 0;
+  HANDLE h = CreateFileW(file, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+  if (h != INVALID_HANDLE_VALUE) {
+    if (!ReadFile(h, buf, 4096, &got, NULL)) got = 0;
+    CloseHandle(h);
+  }
+  DeleteFileW(file); /* valid or not, never shown twice */
+  if (!got || !g_notifyOn) return;
+  buf[got] = 0;
+  static wchar_t wide[4097], title[64], body[256];
+  int n = MultiByteToWideChar(CP_UTF8, 0, buf, (int)got, wide, 4096);
+  if (n <= 0) return;
+  wide[n] = 0;
+  if (!jsonString(wide, L"title", title, 64)) return;
+  if (!jsonString(wide, L"body", body, 256)) body[0] = 0;
+  balloonFlags(title, body, NIIF_INFO);
 }
 
 /* ---------- start with Windows ---------- */
@@ -259,6 +335,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
       if (!g_quitting) startEngine();
     } else if (wp == TIMER_AUTOSTART_SYNC) {
       syncAutostartFromFile();
+      showEngineNotification();
     }
     return 0;
   case WM_ENDSESSION:
