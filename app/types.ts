@@ -1,3 +1,4 @@
+import type { AppLang } from "./lang.ts";
 export type Mode = "turf" | "anarchy_open" | "anarchy_series" | "x" | "challenge" | "private" | "fest";
 export type Rule = "turf" | "zones" | "tower" | "rainmaker" | "clams" | "tricolor";
 export type Outcome = "win" | "loss" | "excluded";
@@ -14,27 +15,38 @@ export type Filters = {
   weaponId?: string;
 };
 
+export type Power = { key: string | null; name: string };
+export type GearPiece = { key: string | null; name: string; brandId: string | null; main: Power; subs: Power[] };
+/** bg and badges are image cache keys; text is "#rrggbb". */
+export type Nameplate = { bg: string | null; text: string | null; badges: (string | null)[] };
+
 export type NormalizedPlayer = {
   team: "mine" | "other1" | "other2";
   isSelf: boolean;
   uid: string | null;
   name: string;
   nameId: string | null;
+  byname: string | null;
   weaponId: string;
   weaponName: string;
+  subId: string | null;
   subName: string;
+  specialId: string | null;
   specialName: string | null;
   kills: number | null;
   assists: number | null;
   deaths: number | null;
   specials: number | null;
   paint: number;
-  gear: { head: string[]; clothes: string[]; shoes: string[] };
+  gear: { head: GearPiece; clothes: GearPiece; shoes: GearPiece };
+  nameplate: Nameplate | null;
 };
 
 export type NormalizedMatch = {
   accountId: string;
   key: string;
+  /** Language SplatNet answered in when the match was fetched. */
+  lang: AppLang;
   playedAt: string;
   mode: Mode;
   rule: Rule;

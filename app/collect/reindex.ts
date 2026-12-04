@@ -1,0 +1,36 @@
+// One-time rebuild of stored players and of the lexicon from the raw archive, after a schema change.
+import type { Repo } from "../db/repo.ts";
+import type { Archive } from "./archive.ts";
+import type { ImageCache } from "../images/cache.ts";
+import type { AppLang } from "../lang.ts";
+import type { VsInfo } from "./source.ts";
+import { normalizeVs } from "./normalize.ts";
+import { learn } from "../lexicon/learn.ts";
+
+export const INDEX_VERSION = "2";
+
+/** Returns how many archived matches were reindexed (0 when already done). */
+export async function reindex(
+  repo: Repo,
+  archive: Archive,
+  images: ImageCache | null,
+  accountId: string,
+  lang: AppLang,
+): Promise<number> {
+  if (repo.getMeta(`index:${accountId}`) === INDEX_VERSION) return 0;
+  let n = 0;
+  for await (const key of archive.keys(accountId)) {
+    const raw = (await archive.read(accountId, key)) as VsInfo | null;
+    if (!raw) continue;
+    try {
+      const m = normalizeVs(raw, accountId, undefined, lang);
+      if (repo.hasMatch(accountId, m.key)) repo.replacePlayers(m);
+      learn(repo, images, lang, raw);
+      n++;
+    } catch {
+      // A match the current code cannot read stays as it was.
+    }
+  }
+  repo.setMeta(`index:${accountId}`, INDEX_VERSION);
+  return n;
+}

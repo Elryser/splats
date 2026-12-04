@@ -1,9 +1,28 @@
 import type { Db } from "./db.ts";
-import type { Filters, MatchRow, NormalizedMatch, NormalizedPlayer, Rule } from "../types.ts";
+import type { Filters, GearPiece, MatchRow, NormalizedMatch, NormalizedPlayer, Rule } from "../types.ts";
 
 import type { AppLang } from "../lang.ts";
 
 type Row = Record<string, unknown>;
+/** v0.1 stored gear as ability names (main first); v0.2 stores GearPiece objects. */
+export function parseGear(json: string): NormalizedPlayer["gear"] {
+  const g = JSON.parse(json) as Record<string, unknown>;
+  const piece = (v: unknown): GearPiece => {
+    if (Array.isArray(v)) {
+      const names = v.map(String);
+      return {
+        key: null,
+        name: "",
+        brandId: null,
+        main: { key: null, name: names[0] ?? "" },
+        subs: names.slice(1).map((name) => ({ key: null, name })),
+      };
+    }
+    return (v as GearPiece) ?? { key: null, name: "", brandId: null, main: { key: null, name: "" }, subs: [] };
+  };
+  return { head: piece(g.head), clothes: piece(g.clothes), shoes: piece(g.shoes) };
+}
+
 export type Lexicon = { names: Map<string, string>; images: Map<string, string> };
 
 export type Account = { id: string; name: string; nameId: string | null; byname: string | null; level: number | null };
@@ -118,33 +137,49 @@ export class Repo {
     return !!this.db.prepare("SELECT 1 FROM matches WHERE account_id = ? AND key = ?").get(accountId, key);
   }
 
+  private insertPlayers(m: NormalizedMatch) {
+    const ins = this.db.prepare(
+      `INSERT INTO players (account_id, match_key, ord, team, is_self, uid, name, name_id, weapon_id, weapon_name,
+        sub_name, special_name, kills, assists, deaths, specials, paint, gear_json, sub_id, special_id, byname,
+        nameplate_json)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    );
+    m.players.forEach((p, i) => {
+      if (typeof p.weaponId !== "string") throw new TypeError(`player ${i} has no weapon id`);
+      ins.run(
+        m.accountId, m.key, i, p.team, p.isSelf ? 1 : 0, p.uid, p.name, p.nameId, p.weaponId, p.weaponName,
+        p.subName, p.specialName, p.kills, p.assists, p.deaths, p.specials, p.paint, JSON.stringify(p.gear),
+        p.subId, p.specialId, p.byname, p.nameplate ? JSON.stringify(p.nameplate) : null,
+      );
+    });
+  }
+
+  /** Rewrites a stored match's players (and its language) from a fresh normalization. */
+  replacePlayers(m: NormalizedMatch) {
+    this.tx(() => {
+      this.db.prepare("DELETE FROM players WHERE account_id = ? AND match_key = ?").run(m.accountId, m.key);
+      this.db.prepare("UPDATE matches SET lang = ?, stage_image = ? WHERE account_id = ? AND key = ?")
+        .run(m.lang, m.stageImage, m.accountId, m.key);
+      this.insertPlayers(m);
+    });
+  }
+
   insertMatch(m: NormalizedMatch): boolean {
     return this.tx(() => {
       const res = this.db.prepare(
         `INSERT OR IGNORE INTO matches (account_id, key, played_at, mode, rule, stage_id, stage_name, stage_image,
           judgement, outcome, knockout, duration_sec, my_score, their_score, my_paint_ratio, xp_before, anarchy_rank,
           anarchy_points_delta, anarchy_power, fest_power, replay_code, weapon_id, weapon_name, kills, assists, deaths,
-          specials, paint)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+          specials, paint, lang)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       ).run(
         m.accountId, m.key, m.playedAt, m.mode, m.rule, m.stageId, m.stageName, m.stageImage,
         m.judgement, m.outcome, m.knockout, m.durationSec, m.myScore, m.theirScore, m.myPaintRatio, m.xpBefore,
         m.anarchyRank, m.anarchyPointsDelta, m.anarchyPower, m.festPower, m.replayCode, m.self.weaponId,
-        m.self.weaponName, m.self.kills, m.self.assists, m.self.deaths, m.self.specials, m.self.paint,
+        m.self.weaponName, m.self.kills, m.self.assists, m.self.deaths, m.self.specials, m.self.paint, m.lang,
       );
       if (Number(res.changes) === 0) return false;
-      const ins = this.db.prepare(
-        `INSERT INTO players (account_id, match_key, ord, team, is_self, uid, name, name_id, weapon_id, weapon_name,
-          sub_name, special_name, kills, assists, deaths, specials, paint, gear_json)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-      );
-      m.players.forEach((p, i) => {
-        if (typeof p.weaponId !== "string") throw new TypeError(`player ${i} has no weapon id`);
-        ins.run(
-          m.accountId, m.key, i, p.team, p.isSelf ? 1 : 0, p.uid, p.name, p.nameId, p.weaponId, p.weaponName,
-          p.subName, p.specialName, p.kills, p.assists, p.deaths, p.specials, p.paint, JSON.stringify(p.gear),
-        );
-      });
+      this.insertPlayers(m);
       return true;
     });
   }
@@ -190,20 +225,25 @@ export class Repo {
       uid: (p.uid as string) ?? null,
       name: p.name as string,
       nameId: (p.name_id as string) ?? null,
+      byname: (p.byname as string) ?? null,
       weaponId: p.weapon_id as string,
       weaponName: p.weapon_name as string,
+      subId: (p.sub_id as string) ?? null,
       subName: p.sub_name as string,
+      specialId: (p.special_id as string) ?? null,
       specialName: (p.special_name as string) ?? null,
       kills: (p.kills as number) ?? null,
       assists: (p.assists as number) ?? null,
       deaths: (p.deaths as number) ?? null,
       specials: (p.specials as number) ?? null,
       paint: p.paint as number,
-      gear: JSON.parse(p.gear_json as string),
+      gear: parseGear(p.gear_json as string),
+      nameplate: p.nameplate_json ? JSON.parse(p.nameplate_json as string) : null,
     }));
     return {
       accountId,
       key,
+      lang: r.lang === "fr" ? "fr" : "en",
       playedAt: r.played_at as string,
       mode: r.mode as NormalizedMatch["mode"],
       rule: r.rule as NormalizedMatch["rule"],

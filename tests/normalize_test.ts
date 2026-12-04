@@ -90,8 +90,8 @@ Deno.test("self player, gear and scores", () => {
   const m = normalizeVs(v, "acc");
   assertEquals(m.self.isSelf, true);
   assertEquals(m.self.weaponName, ".52 Gal");
-  assertEquals(m.self.gear.head[0], "Opening Gambit");
-  assertEquals(m.self.gear.head.length, 4);
+  assertEquals(m.self.gear.head.main.name, "Opening Gambit");
+  assertEquals(m.self.gear.head.subs.length, 3);
   assertEquals(typeof m.myScore, "number");
   assertEquals(m.key, parseBattleId(v.detail.id).key);
 });
