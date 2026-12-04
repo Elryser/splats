@@ -77,16 +77,40 @@ export class S3siSource implements SplatnetSource {
 
   getProfile(): Promise<RawProfile> {
     return this.call(async () => {
-      const r = await this.splatnet.historyRecord();
+      // deno-lint-ignore no-explicit-any
+      const r: any = await this.splatnet.historyRecord();
       const p = r.currentPlayer;
-      const icon = p?.userIcon?.url;
+      const h = r.playHistory;
+      const url = (x: unknown) => {
+        const u = (x as { url?: unknown } | null | undefined)?.url;
+        return typeof u === "string" ? u : null;
+      };
+      // deno-lint-ignore no-explicit-any
+      const xr = (x: any) => (x ? { power: x.power ?? null, rank: x.rank ?? null, season: x.rankUpdateSeasonName ?? null } : undefined);
+      const tc = p?.nameplate?.background?.textColor;
+      const hex = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0");
       return {
         name: p?.name ?? "",
         nameId: p?.nameId ?? "",
         byname: p?.byname ?? undefined,
-        level: r.playHistory?.rank ?? null,
-        iconUrl: typeof icon === "string" ? icon : null,
-        udemae: r.playHistory?.udemae ?? null,
+        level: h?.rank ?? null,
+        iconUrl: url(p?.userIcon),
+        udemae: h?.udemae ?? null,
+        udemaeMax: h?.udemaeMax ?? null,
+        winCountTotal: h?.winCountTotal ?? null,
+        paintPointTotal: h?.paintPointTotal ?? null,
+        gameStartTime: h?.gameStartTime ?? null,
+        xMax: { zones: xr(h?.xMatchMaxAr), tower: xr(h?.xMatchMaxLf), rainmaker: xr(h?.xMatchMaxGl), clams: xr(h?.xMatchMaxCl) },
+        // deno-lint-ignore no-explicit-any
+        frequentWeapons: (h?.frequentlyUsedWeapons ?? []).map((w: any) => ({ id: w.id, name: w.name, img: url(w.image) })),
+        nameplate: p?.nameplate
+          ? {
+            bg: url(p.nameplate.background?.image),
+            text: tc ? `#${hex(tc.r)}${hex(tc.g)}${hex(tc.b)}` : null,
+            // deno-lint-ignore no-explicit-any
+            badges: [0, 1, 2].map((i) => url((p.nameplate.badges ?? [])[i]?.image as any)),
+          }
+          : null,
       };
     });
   }

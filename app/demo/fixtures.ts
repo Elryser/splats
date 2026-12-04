@@ -279,7 +279,19 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     { code: "RK3P7Y2MQX9D4F1A", battleId: xIds[0], playedTime: null },
     { code: "RN8T2KQ4WV7C5H2B", battleId: xIds[3], playedTime: null },
   ];
-  return { battles, lists, profile: { name: "Demo", nameId: "0000", byname: "Fresh Squid", level: 600 }, replays };
+  const profile: RawProfile = {
+    name: "Demo", nameId: "0000", byname: "Fresh Squid", level: 600,
+    udemae: "S+12", udemaeMax: "S+25", winCountTotal: 3120, paintPointTotal: 2_480_310, gameStartTime: "2022-09-09T10:00:00Z",
+    xMax: {
+      zones: { power: 2712.3, rank: null, season: "Drizzle Season 2026" },
+      tower: { power: 2655.8, rank: null, season: "Chill Season 2025" },
+      rainmaker: { power: 2590.1, rank: null, season: "Fresh Season 2026" },
+      clams: { power: 2534.6, rank: null, season: "Sizzle Season 2026" },
+    },
+    frequentWeapons: WEAPONS.slice(0, 3).map(([n, name]) => ({ id: btoa(`Weapon-${n}`), name, img: null })),
+    nameplate: null,
+  };
+  return { battles, lists, profile, replays };
 }
 
 /** splatoon3.ink-shaped schedules around `now` (2-hour slots), using the fixture stages, for --demo. */

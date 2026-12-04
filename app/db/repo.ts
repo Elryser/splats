@@ -2,6 +2,7 @@ import type { Db } from "./db.ts";
 import type { Filters, GearPiece, MatchRow, NormalizedMatch, NormalizedPlayer, Rule } from "../types.ts";
 
 import type { AppLang } from "../lang.ts";
+import type { RawProfile } from "../collect/source.ts";
 
 type Row = Record<string, unknown>;
 /** v0.1 stored gear as ability names (main first); v0.2 stores GearPiece objects. */
@@ -112,6 +113,15 @@ export class Repo {
          byname = COALESCE(excluded.byname, accounts.byname), level = COALESCE(excluded.level, accounts.level),
          updated_at = excluded.updated_at`,
     ).run(a.id, a.name, a.nameId, a.byname ?? null, a.level ?? null, new Date().toISOString());
+  }
+
+  setProfile(accountId: string, p: RawProfile) {
+    this.db.prepare("UPDATE accounts SET profile_json = ? WHERE id = ?").run(JSON.stringify(p), accountId);
+  }
+
+  getProfile(accountId: string): RawProfile | null {
+    const r = this.db.prepare("SELECT profile_json FROM accounts WHERE id = ?").get(accountId) as Row | undefined;
+    return r?.profile_json ? JSON.parse(r.profile_json as string) : null;
   }
 
   getAccount(id: string): Account | null {

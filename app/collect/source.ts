@@ -120,6 +120,8 @@ export type VsInfo = {
   detail: VsHistoryDetail;
 };
 
+export type XMax = { power: number | null; rank: number | null; season: string | null };
+/** The player's own record (HistoryRecordQuery). Image fields hold SplatNet URLs. */
 export type RawProfile = {
   name: string;
   nameId: string;
@@ -127,6 +129,14 @@ export type RawProfile = {
   level: number | null;
   iconUrl?: string | null;
   udemae?: string | null;
+  udemaeMax?: string | null;
+  /** Total wins: the trophy count of the in-app profile. */
+  winCountTotal?: number | null;
+  paintPointTotal?: number | null;
+  gameStartTime?: string | null;
+  xMax?: Partial<Record<"zones" | "tower" | "rainmaker" | "clams", XMax>>;
+  frequentWeapons?: { id: string; name: string; img: string | null }[];
+  nameplate?: { bg: string | null; text: string | null; badges: (string | null)[] } | null;
 };
 /** A replay the player published. battleId and playedTime come from the replay's historyDetail and can be missing. */
 export type RawReplay = { code: string; battleId: string | null; playedTime: string | null };
