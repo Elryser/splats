@@ -1,0 +1,62 @@
+import { assertEquals } from "./_assert.ts";
+import { createApp } from "../app/app.ts";
+import { handle } from "../app/server/server.ts";
+
+const PORT = 47321;
+async function demo() {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  return app;
+}
+const get = (path: string) => new Request(`http://127.0.0.1:${PORT}${path}`, { headers: { host: `127.0.0.1:${PORT}` } });
+const post = (path: string, body: unknown) =>
+  new Request(`http://127.0.0.1:${PORT}${path}`, {
+    method: "POST",
+    headers: { host: `127.0.0.1:${PORT}`, origin: `http://127.0.0.1:${PORT}`, "x-splats": "1", "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+Deno.test("analysis endpoint answers with every block", async () => {
+  const app = await demo();
+  const a = await (await handle(get("/api/analysis?group=x"), app, PORT)).json();
+  assertEquals(a.performance.n > 60, true);
+  assertEquals(typeof a.performance.perMin.kills, "number");
+  assertEquals(a.factors.enough, true);
+  assertEquals(a.factors.factors.length, 5);
+  assertEquals(a.matchups.enemies.length > 0 && typeof a.matchups.enemies[0].weaponName === "string", true);
+  assertEquals(a.comps.theirBackline.map((b: { label: string }) => b.label), ["0", "1", "2+"]);
+  assertEquals(Array.isArray(a.recurring) && Array.isArray(a.patches), true);
+  app.close();
+});
+
+Deno.test("lab endpoint lists builds and tags", async () => {
+  const app = await demo();
+  const m = await (await handle(get("/api/matches?limit=1"), app, PORT)).json();
+  await handle(post("/api/journal", { target: `match:${m.items[0].key}`, tag: "drop zone" }), app, PORT);
+  const lab = await (await handle(get("/api/lab"), app, PORT)).json();
+  assertEquals(lab.builds.length > 0, true);
+  assertEquals(typeof lab.builds[0].abilities[0].ap, "number");
+  assertEquals(lab.tags.map((t: { tag: string }) => t.tag), ["drop zone"]);
+  app.close();
+});
+
+Deno.test("goals are saved per account and projected", async () => {
+  const app = await demo();
+  assertEquals((await handle(post("/api/goals", { zones: 2600, tower: 99999 }), app, PORT)).status, 200);
+  const g = await (await handle(get("/api/goals"), app, PORT)).json();
+  assertEquals(g.goals, { zones: 2600 });
+  assertEquals(g.rules.zones.goal, 2600);
+  assertEquals("projection" in g.rules.zones, true);
+  assertEquals(g.rules.tower.goal, null);
+  app.close();
+});
+
+Deno.test("patches are saved in settings and filter the analysis", async () => {
+  const app = await demo();
+  assertEquals(app.settings().patches.map((p) => p.version), ["12.0.0"]);
+  const s = await (await handle(post("/api/settings", { patches: [{ version: "12.1.0", date: "2099-01-01" }, { version: "12.0.0", date: "2026-11-17" }] }), app, PORT)).json();
+  assertEquals(s.patches.map((p: { version: string }) => p.version), ["12.0.0", "12.1.0"]);
+  const future = await (await handle(get("/api/analysis?patch=12.1.0"), app, PORT)).json();
+  assertEquals(future.performance.n, 0);
+  app.close();
+});

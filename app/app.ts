@@ -1,4 +1,5 @@
 // Wires storage, sync, rotations and login into one object the HTTP layer uses.
+import { cleanPatches, DEFAULT_PATCHES, type Patch } from "./analyze/patches.ts";
 import { seedFromLocale } from "./lexicon/localize.ts";
 import { reindex } from "./collect/reindex.ts";
 import { fetchBytesWithUA, ImageCache } from "./images/cache.ts";
@@ -32,6 +33,8 @@ export type Settings = {
   notify: boolean;
   /** "<mode>:<rule>" rotations to be warned about, e.g. "x:zones". */
   rotationAlerts: string[];
+  /** Balance patches, oldest first: the "patch" filter and the before/after split. */
+  patches: Patch[];
 };
 
 const DEFAULT_STOP_LOSS: StopLoss = { lossStreak: 3, lossStreakOn: true, xpDrop: 40, xpDropOn: true };
@@ -45,6 +48,13 @@ function readJson<T>(raw: string | null, dflt: T): T {
     return raw ? { ...dflt, ...JSON.parse(raw) } : dflt;
   } catch {
     return dflt;
+  }
+}
+function readPatches(raw: string | null): Patch[] {
+  try {
+    return raw ? cleanPatches(JSON.parse(raw)) : DEFAULT_PATCHES;
+  } catch {
+    return DEFAULT_PATCHES;
   }
 }
 function readList(raw: string | null): string[] {
@@ -146,6 +156,7 @@ export async function createApp(
     stopLoss: cleanStopLoss(readJson(repo.getMeta("stopLoss"), DEFAULT_STOP_LOSS), DEFAULT_STOP_LOSS),
     notify: repo.getMeta("notify") !== "0",
     rotationAlerts: readList(repo.getMeta("rotationAlerts")),
+    patches: readPatches(repo.getMeta("patches")),
   });
   const schedules = new Schedules(
     paths.cache,
@@ -264,6 +275,7 @@ export async function createApp(
         rotationAlerts: Array.isArray(s.rotationAlerts)
           ? [...new Set(s.rotationAlerts.map(String).filter((x) => ROTATION_ALERT_RE.test(x)))]
           : cur.rotationAlerts,
+        patches: s.patches === undefined ? cur.patches : cleanPatches(s.patches),
       };
       repo.setMeta("syncIntervalMin", String(next.syncIntervalMin));
       repo.setMeta("autostart", next.autostart ? "1" : "0");
@@ -272,6 +284,7 @@ export async function createApp(
       repo.setMeta("stopLoss", JSON.stringify(next.stopLoss));
       repo.setMeta("notify", next.notify ? "1" : "0");
       repo.setMeta("rotationAlerts", JSON.stringify(next.rotationAlerts));
+      repo.setMeta("patches", JSON.stringify(next.patches));
       await Deno.writeTextFile(join(paths.run, "autostart"), next.autostart ? "1\n" : "0\n");
       for (const sync of syncs.values()) {
         sync.setInterval(next.syncIntervalMin);
