@@ -1,0 +1,55 @@
+// Session report, matches to review and journal, for the API.
+import type { App } from "../app.ts";
+import type { Localizer } from "../lexicon/localize.ts";
+import { buildSessions, type Session } from "../analyze/sessions.ts";
+import { winRate } from "../analyze/stats.ts";
+import { localizeRow } from "../analyze/localize_payload.ts";
+import { pickReviews } from "./review.ts";
+import type { MatchRow } from "../types.ts";
+
+export const FEELS = ["smooth", "normal", "heavy"] as const;
+
+export function sessionsOf(app: App, accountId: string, now = new Date()): { sessions: Session[]; rows: MatchRow[] } {
+  const rows = app.repo.allMatches({ accountId });
+  return { sessions: buildSessions(rows, app.settings().sessionGapMin, now), rows };
+}
+
+export function sessionDetail(app: App, accountId: string, id: string, loc: Localizer) {
+  const { sessions, rows } = sessionsOf(app, accountId);
+  const s = sessions.find((x) => x.id === id);
+  if (!s) return null;
+  for (const p of pickReviews(s, rows)) app.repo.upsertReview(accountId, p.key, s.id, p.reason);
+  const keys = new Set(s.keys);
+  const matches = rows.filter((r) => keys.has(r.key)).sort((a, b) => a.playedAt.localeCompare(b.playedAt))
+    .map((r) => localizeRow(r, loc));
+  const byKey = new Map(matches.map((m) => [m.key, m]));
+  const journal = new Map(app.repo.journal(accountId).map((j) => [j.target, j]));
+  return {
+    session: s,
+    matches: matches.map((m) => ({ ...m, journal: journal.get(`match:${m.key}`) ?? null })),
+    reviews: app.repo.reviewsOf(accountId, s.id).map((r) => ({ ...r, match: byKey.get(r.key) ?? null })),
+    journal: journal.get(`session:${s.id}`) ?? null,
+  };
+}
+
+/** Win % per feeling and per tag; a session entry applies to its matches that have no entry of their own. */
+export function journalSummary(app: App, accountId: string) {
+  const { sessions, rows } = sessionsOf(app, accountId);
+  const entries = app.repo.journal(accountId);
+  const per = new Map<string, { feel: string | null; tag: string | null }>();
+  for (const e of entries.filter((e) => e.target.startsWith("session:"))) {
+    const s = sessions.find((x) => `session:${x.id}` === e.target);
+    for (const k of s?.keys ?? []) per.set(k, e);
+  }
+  for (const e of entries.filter((e) => e.target.startsWith("match:"))) per.set(e.target.slice(6), e);
+  const group = (pick: (e: { feel: string | null; tag: string | null }) => string | null) => {
+    const m = new Map<string, MatchRow[]>();
+    for (const r of rows) {
+      const e = per.get(r.key);
+      const label = e ? pick(e) : null;
+      if (label) m.set(label, [...(m.get(label) ?? []), r]);
+    }
+    return [...m.entries()].map(([label, ms]) => ({ label, wr: winRate(ms) })).sort((a, b) => b.wr.n - a.wr.n);
+  };
+  return { feel: group((e) => e.feel), tags: group((e) => e.tag) };
+}

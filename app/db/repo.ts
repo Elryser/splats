@@ -423,6 +423,45 @@ export class Repo {
     return new Date(Date.parse(r.played_at as string) + Number(r.duration_sec ?? 0) * 1000).toISOString();
   }
 
+  upsertReview(accountId: string, key: string, sessionId: string, reason: string) {
+    this.db.prepare("INSERT OR IGNORE INTO reviews (account_id, match_key, session_id, reason) VALUES (?, ?, ?, ?)")
+      .run(accountId, key, sessionId, reason);
+  }
+
+  /** False when the match is not in the review list of this account. */
+  setReview(accountId: string, key: string, done: boolean, note: string | null): boolean {
+    const r = this.db.prepare("UPDATE reviews SET done = ?, note = ? WHERE account_id = ? AND match_key = ?")
+      .run(done ? 1 : 0, note, accountId, key) as { changes: number | bigint };
+    return Number(r.changes) > 0;
+  }
+
+  reviewsOf(accountId: string, sessionId: string): { key: string; reason: string; done: boolean; note: string | null }[] {
+    return (this.db.prepare("SELECT match_key, reason, done, note FROM reviews WHERE account_id = ? AND session_id = ?")
+      .all(accountId, sessionId) as Row[]).map((r) => ({
+        key: r.match_key as string,
+        reason: r.reason as string,
+        done: r.done === 1,
+        note: (r.note as string) ?? null,
+      }));
+  }
+
+  setJournal(accountId: string, target: string, feel: string | null, tag: string | null, at: string) {
+    this.db.prepare(
+      `INSERT INTO journal (account_id, target, feel, tag, at) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT DO UPDATE SET feel = excluded.feel, tag = excluded.tag, at = excluded.at`,
+    ).run(accountId, target, feel, tag, at);
+  }
+
+  journal(accountId: string): { target: string; feel: string | null; tag: string | null; at: string }[] {
+    return (this.db.prepare("SELECT target, feel, tag, at FROM journal WHERE account_id = ?").all(accountId) as Row[])
+      .map((r) => ({
+        target: r.target as string,
+        feel: (r.feel as string) ?? null,
+        tag: (r.tag as string) ?? null,
+        at: r.at as string,
+      }));
+  }
+
   alertSent(accountId: string, key: string): boolean {
     return !!this.db.prepare("SELECT 1 FROM alerts_sent WHERE account_id = ? AND alert_key = ?").get(accountId, key);
   }
