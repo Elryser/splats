@@ -354,3 +354,16 @@ select.input.small { width: auto; flex: none; }
 .nav a { padding: 9px 9px; }
 .search-box { flex: 0 1 200px; min-width: 130px; }
 @media (max-width: 1440px) { .nav a { padding: 8px 7px; font-size: 12px; } }
+
+/* 0.5.1: coming rotations under the tiles */
+.upcoming { display: flex; flex-direction: column; gap: 6px; padding: 16px 24px 0; }
+.up-title { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.up-row { display: grid; grid-template-columns: 110px minmax(150px, 1.2fr) 1fr 1fr; align-items: center; gap: 12px; padding: 6px 10px; border-radius: var(--radius-s); background: var(--surface-2); font-size: 13px; }
+.up-time { color: var(--muted); font-weight: 700; }
+.up-rule { font-weight: 800; }
+.up-stage { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.up-thumb { width: 44px; height: 26px; border-radius: 6px; object-fit: cover; flex: none; }
+.up-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
+.up-wr { font-weight: 800; flex: none; }
+.up-wr.low { color: var(--muted); }
+.rotation .rotation-foot { margin-top: auto; }

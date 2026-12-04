@@ -45,6 +45,23 @@ function progressFoot(slot) {
     h("div", { class: "between muted", style: { fontSize: "12px", fontWeight: 600 } }, h("span", {}, t("home.inProgress")), h("span", { class: "num" }, t("home.remaining", { t: remaining(slot.end) }))));
 }
 
+/** The rotations after those on the tiles: they fill the card and show what comes for every mode. */
+function upcoming(sch, modes, skipFirst) {
+  const now = Date.now();
+  const future = (sch.slots ?? []).filter((sl) => modes.includes(sl.mode) && Date.parse(sl.start) > now)
+    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  const rows = (skipFirst ? future.slice(modes.length) : future).slice(0, modes.length > 1 ? 4 : 3);
+  if (!rows.length) return null;
+  const stage = (st) => h("span", { class: "up-stage" }, img(st.img, "", "", "up-thumb"), h("span", { class: "up-name" }, st.name),
+    h("span", { class: `up-wr num${st.n && st.n < 10 ? " low" : ""}` }, st.n ? pct(st.rate) : "—"));
+  return h("div", { class: "upcoming" },
+    h("div", { class: "up-title" }, t("home.later")),
+    rows.map((sl) => h("div", { class: "up-row" },
+      h("span", { class: "up-time num" }, `${fmtTime(sl.start, L())} – ${fmtTime(sl.end, L())}`),
+      h("span", { class: "up-rule" }, modes.length > 1 ? `${t(`modes.${sl.mode}`)} · ` : "", t(`rules.${sl.rule}`)),
+      sl.stages.slice(0, 2).map(stage))));
+}
+
 const noRotation = () => h("section", { class: "card grow" }, h("h2", {}, t("home.inProgress")), h("p", { class: "muted" }, t("home.noRotation")));
 
 /** The rotation of the selected mode, 4 tiles: X or Turf (now and next), Anarchy (Series and Open side by side). */
@@ -64,6 +81,7 @@ function rotationCard(sch, group) {
         h("div", { class: "led num" }, t("home.anarchyNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
         h("h2", {}, t("home.anarchyTitle"))),
       h("div", { class: "tiles tiles-4" }, tiles),
+      upcoming(sch, ["anarchy_series", "anarchy_open"], false),
       progressFoot(slot));
   }
   const mode = group === "turf" ? "turf" : "x";
@@ -82,6 +100,7 @@ function rotationCard(sch, group) {
       h("div", { class: "led num" }, t(mode === "x" ? "home.rotationNow" : "home.turfNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
       h("h2", {}, mode === "x" ? t("home.rotationTitle", { rule: t(`rules.${slot.rule}`) }) : t("home.turfTitle"))),
     h("div", { class: "tiles tiles-4" }, tiles),
+    upcoming(sch, [mode], true),
     progressFoot(slot));
 }
 
