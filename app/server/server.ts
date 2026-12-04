@@ -1,5 +1,6 @@
 import { Localizer } from "../lexicon/localize.ts";
 import { buildProfile } from "../analyze/profile.ts";
+import { buildFatigue } from "../analyze/fatigue.ts";
 import { FEELS, journalSummary, sessionDetail, sessionsOf } from "../coach/coach_api.ts";
 import { localizeMatch, localizeRow } from "../analyze/localize_payload.ts";
 import { playerDetail, searchPlayers, weaponList } from "../analyze/players.ts";
@@ -280,6 +281,9 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       const tag = typeof b.tag === "string" ? b.tag.trim().slice(0, 30) || null : null;
       app.repo.setJournal(accountId, target, feel, tag, new Date().toISOString());
       return json({ ok: true });
+    }
+    if (req.method === "GET" && p === "/api/fatigue") {
+      return json(buildFatigue(app.repo.allMatches(parseFilters(url, accountId)), app.settings().sessionGapMin));
     }
     if (req.method === "GET" && p === "/api/journal/summary") return json(journalSummary(app, accountId));
     if (req.method === "GET" && p === "/api/alerts") return json(app.repo.recentAlerts(accountId, 10));
