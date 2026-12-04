@@ -7,6 +7,10 @@ import { weaponIcon } from "../img.js";
 import { heatGrid } from "./maps.js";
 
 let tab = "sets";
+/** null: all private battles; else the id of one of your teams. */
+let teamId = null;
+/** The team form: null (closed), "new", or the team being edited. */
+let editing = null;
 
 export const oppName = (o) => o.name ?? t("team.teamOf", { name: o.lead });
 
@@ -38,14 +42,17 @@ export function editableName(text, placeholder, onSave, cls = "") {
 const score = (s) => h("span", { class: `set-score num ${s.result}` }, `${s.wins} – ${s.losses}`);
 
 function setsTab(d) {
+  const showTeam = !d.team && d.teams.length > 0;
   if (!d.sets.length) return h("section", { class: "card" }, h("p", { class: "muted" }, t("team.noSets")));
   return h("section", { class: "card" },
     h("p", { class: "muted set-help" }, t("team.setsHelp")),
     h("div", { class: "table-wrap" }, h("table", { class: "data" },
-      h("thead", {}, h("tr", {}, [t("team.when"), t("team.opponent"), t("team.format"), t("team.score"), t("team.rules")].map((c) => h("th", {}, c)))),
+      h("thead", {}, h("tr", {}, [t("team.when"), showTeam ? t("team.pick") : null, t("team.opponent"), t("team.format"), t("team.score"), t("team.rules")]
+        .filter((c) => c != null).map((c) => h("th", {}, c)))),
       h("tbody", {}, d.sets.map((s) =>
         h("tr", { class: "clickable", onClick: () => (location.hash = `#/set/${encodeURIComponent(s.id)}`) },
           h("td", {}, fmtDateTime(s.start, L())),
+          showTeam ? h("td", { class: "muted" }, d.teams.find((x) => x.id === s.team)?.name ?? "—") : null,
           h("td", {}, h("strong", {}, oppName(s.opponent))),
           h("td", {}, s.format ?? t("team.scrim", { n: s.matches.length })),
           h("td", {}, score(s)),
@@ -88,27 +95,124 @@ function opponentsTab(d, ctx, redraw) {
         h("a", { class: "btn-small", href: `#/set/${encodeURIComponent(s.id)}` }, `${fmtDateTime(s.start, L())} · ${s.wins}-${s.losses}`))))));
 }
 
+/** Create or edit a team: a name, the tournament or league, and its players (from your roster or a search). */
+function teamForm(d, ctx, done) {
+  const cur = editing === "new" ? null : editing;
+  const picked = new Map((cur?.members ?? []).map((m) => [m.id, m]));
+  const name = h("input", { class: "input", value: cur?.name ?? "", placeholder: t("team.namePh"), maxlength: 40, "aria-label": t("team.name") });
+  const event = h("input", { class: "input", value: cur?.event ?? "", placeholder: t("team.eventPh"), maxlength: 60, "aria-label": t("team.event") });
+  const list = h("div", { class: "pick-list" });
+  const msg = h("p", { class: "error", "aria-live": "polite", style: { margin: 0 } });
+  const pool = [...d.pool];
+  for (const m of picked.values()) if (!pool.some((p) => p.id === m.id)) pool.unshift({ ...m, matches: 0 });
+  const drawList = () => {
+    list.replaceChildren(...pool.map((p) =>
+      h("label", { class: `pick${picked.has(p.id) ? " on" : ""}` },
+        h("input", { type: "checkbox", checked: picked.has(p.id), onChange: (e) => {
+          if (e.target.checked) picked.set(p.id, p);
+          else picked.delete(p.id);
+          drawList();
+        } }),
+        h("span", { class: "pick-name" }, p.name, p.nameId ? h("span", { class: "dim" }, ` #${p.nameId}`) : null),
+        p.matches ? h("span", { class: "dim num" }, t("team.withYou", { n: p.matches })) : null)));
+  };
+  drawList();
+  // Players met elsewhere (ranked, other modes): the same search as the header.
+  const search = h("input", { class: "input small", placeholder: t("team.searchPh"), "aria-label": t("team.searchPh"), style: { width: "240px" } });
+  const hits = h("div", { class: "chip-group" });
+  let timer = 0;
+  search.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const q = search.value.trim();
+      if (q.length < 2) return hits.replaceChildren();
+      const found = await ctx.api.get(`/api/players?q=${encodeURIComponent(q)}`).catch(() => []);
+      hits.replaceChildren(...found.slice(0, 8).map((p) =>
+        h("button", { type: "button", class: "btn-small", onClick: () => {
+          if (!pool.some((x) => x.id === p.id)) pool.unshift({ id: p.id, name: p.name, nameId: p.nameId, matches: 0 });
+          picked.set(p.id, p);
+          hits.replaceChildren();
+          search.value = "";
+          drawList();
+        } }, `+ ${p.name}${p.nameId ? ` #${p.nameId}` : ""}`)));
+    }, 250);
+  });
+  const save = async () => {
+    if (!name.value.trim()) {
+      msg.textContent = t("team.nameNeeded");
+      return;
+    }
+    const payload = { name: name.value, event: event.value, members: [...picked.keys()] };
+    const res = cur ? await ctx.api.put(`/api/teams/${cur.id}`, payload) : await ctx.api.post("/api/teams", payload);
+    teamId = cur ? cur.id : res.id;
+    editing = null;
+    done();
+  };
+  return h("section", { class: "card team-form" },
+    h("h2", {}, cur ? t("team.edit") : t("team.create")),
+    h("div", { class: "form-row" }, h("label", {}, t("team.name"), name), h("label", {}, t("team.event"), event)),
+    h("div", {}, h("strong", {}, t("team.members")), h("p", { class: "muted set-help" }, t("team.membersHelp"))),
+    list,
+    h("div", { class: "patch-row" }, search),
+    hits,
+    msg,
+    h("div", { class: "patch-row" },
+      h("button", { type: "button", class: "btn-small primary", onClick: save }, t("team.save")),
+      h("button", { type: "button", class: "btn-small", onClick: () => { editing = null; done(); } }, t("team.cancel"))));
+}
+
+function teamBar(d, ctx, draw) {
+  let armed = false;
+  const del = h("button", { type: "button", class: "btn-small danger", onClick: async () => {
+    if (!armed) {
+      armed = true;
+      del.textContent = t("team.deleteConfirm");
+      return;
+    }
+    await ctx.api.del(`/api/teams/${d.team.id}`);
+    teamId = null;
+    draw();
+  } }, t("team.delete"));
+  return h("div", { class: "team-bar" },
+    chips([{ id: "all", label: t("team.allPrivate") }, ...d.teams.map((x) => ({ id: String(x.id), label: x.event ? `${x.name} · ${x.event}` : x.name }))],
+      teamId == null ? "all" : String(teamId), (x) => { teamId = x === "all" ? null : Number(x); draw(); }, t("team.pick")),
+    h("button", { type: "button", class: "btn-small", onClick: () => { editing = "new"; draw(); } }, `+ ${t("team.create")}`),
+    d.team
+      ? [h("button", { type: "button", class: "btn-small", onClick: () => { editing = d.team; draw(); } }, t("team.edit")), del]
+      : null);
+}
+
 export async function render(root, ctx) {
   const draw = async () => {
-    const d = await ctx.api.get("/api/team");
+    let d;
+    try {
+      d = await ctx.api.get(`/api/team${teamId == null ? "" : `?team=${teamId}`}`);
+    } catch (e) {
+      if (e.status !== 404) throw e;
+      teamId = null; // deleted meanwhile
+      d = await ctx.api.get("/api/team");
+    }
     let body;
     if (tab === "roster") body = rosterTab(d);
     else if (tab === "opponents") body = opponentsTab(d, ctx, draw);
     else if (tab === "maps") {
       body = h("section", { class: "card" },
-        h("p", { class: "muted", style: { margin: 0, fontSize: "12px" } }, t("team.mapsHelp")),
+        h("p", { class: "muted", style: { margin: 0, fontSize: "12px" } }, t(d.team ? "team.mapsHelpAll" : "team.mapsHelp")),
         heatGrid(await ctx.api.get("/api/heatmap?group=private")));
     } else body = setsTab(d);
     const ts = d.totals;
     mount(root,
       h("div", { class: "between" },
-        h("h1", { class: "page-title" }, editableName(d.name ?? t("team.title"), t("team.title"), async (name) => {
-          await ctx.api.post("/api/team/name", { name });
-          draw();
-        })),
+        h("h1", { class: "page-title" }, d.team ? d.team.name : t("team.title"),
+          d.team?.event ? h("span", { class: "muted page-sub" }, ` · ${d.team.event}`) : null),
         h("div", { class: "stats-line num" },
           h("span", {}, `${t("team.sets")} `, h("strong", {}, `${ts.sets.wins} – ${ts.sets.losses}`)),
           h("span", {}, `${t("team.matches")} `, h("strong", {}, `${ts.matches.wins} – ${ts.matches.losses}`)))),
+      teamBar(d, ctx, draw),
+      d.team?.members.length
+        ? h("p", { class: "muted", style: { margin: "0 0 12px" } }, `${t("team.members")} : `, d.team.members.map((m) => m.name).join(" · "))
+        : null,
+      editing ? teamForm(d, ctx, draw) : null,
       h("div", { style: { marginBottom: "16px" } },
         chips([{ id: "sets", label: t("team.tabSets") }, { id: "roster", label: t("team.tabRoster") }, { id: "opponents", label: t("team.tabOpponents") }, { id: "maps", label: t("team.tabMaps") }],
           tab, (x) => { tab = x; draw(); }, t("analysis.tabs"))),

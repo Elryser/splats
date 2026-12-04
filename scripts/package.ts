@@ -50,6 +50,8 @@ par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 
 NOUVEAU DANS LA 0.5 : LE MODE CAPITAINE (page Équipe)
+(0.5.1 : tu crées tes équipes, une par tournoi ou ligue, avec les joueurs de ton roster ; les rotations
+suivantes sous les tuiles de l'accueil pour chaque mode ; les vrais noms de saison)
 - Tes parties privées regroupées en sets (BO3, BO5, BO7) selon les pauses et les joueurs présents.
 - Rapport de set : chaque match, et les stats des 8 joueurs sur tout le set.
 - Roster : tous les joueurs de ton équipe en privé, avec leur win %, leurs stats à la minute et leurs armes.
