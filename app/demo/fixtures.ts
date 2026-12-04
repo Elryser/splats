@@ -93,6 +93,16 @@ function stamp(d: Date) {
   return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}`;
 }
 
+/** Demo scrims: 15 private battles = BO5 3-2 against team A, BO3 2-1 against team B, BO7 4-3 against team A. */
+const PRIVATE_AT = 200;
+const SCRIM_RESULTS = "WLWLW" + "LWW" + "WLLWWLW";
+/** Pool index of player k (1-3 your team, 4-7 the other team) in scrim match p. A sub joins for the last 4. */
+function scrimPlayer(p: number, k: number): number {
+  if (k <= 3) return k === 3 && p >= 11 ? 3 : k - 1; // allies: pool 0, 1, 2 (pool 3 subs in)
+  const teamB = p >= 5 && p < 8;
+  return (teamB ? 8 : 4) + (k - 4); // team A: pool 4-7, team B: pool 8-11
+}
+
 export const DEFAULT_START = Date.UTC(2026, 9, 19, 18, 0, 0); // 2026-10-19 18:00Z
 
 export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet {
@@ -121,6 +131,11 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     const j = Math.floor(rnd() * (i + 1));
     [slots[i], slots[j]] = [slots[j], slots[i]];
   }
+  // Private battles come as one evening of scrims (captain mode): moved into one block.
+  const privates = slots.filter((s) => s.mode === "PRIVATE");
+  const others = slots.filter((s) => s.mode !== "PRIVATE");
+  slots.length = 0;
+  slots.push(...others.slice(0, PRIVATE_AT), ...privates, ...others.slice(PRIVATE_AT));
 
   const start = startAt;
   const xp: Record<string, number> = { AREA: 2010, LOFT: 1960, GOAL: 1935, CLAM: 2040 };
@@ -131,8 +146,9 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
 
   let t = start;
   slots.forEach((slot, i) => {
-    // Sessions: ~6 matches per evening, spaced ~7 minutes, one session per day.
-    if (i > 0 && i % 6 === 0) t += 24 * 3600 * 1000 - 6 * 7 * 60 * 1000 + int(-3600, 3600) * 1000;
+    const p = slot.mode === "PRIVATE" ? i - PRIVATE_AT : -1; // index in the scrim evening
+    // Sessions: ~6 matches per evening, spaced ~7 minutes, one session per day; scrims stay on one evening.
+    if (i > 0 && i % 6 === 0 && p <= 0) t += 24 * 3600 * 1000 - 6 * 7 * 60 * 1000 + int(-3600, 3600) * 1000;
     else if (i > 0) t += int(380, 480) * 1000;
     const when = new Date(t);
     const ts = stamp(when);
@@ -141,6 +157,7 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     const id = btoa(`VsHistoryDetail-u-${SELF_UID}:${listName}:${ts}_${u}`);
 
     let judgement: JudgementRaw = rnd() < 0.55 ? "WIN" : "LOSE";
+    if (p >= 0) judgement = SCRIM_RESULTS[p] === "W" ? "WIN" : "LOSE";
     if (i === 30 || i === 120) judgement = "EXEMPTED_LOSE";
     if (i === 45 || i === 200) judgement = "DEEMED_LOSE";
     if (slot.mode === "REGULAR" && slots.slice(0, i).filter((s) => s.mode === "REGULAR").length === 3) judgement = "DRAW";
@@ -157,7 +174,7 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     });
     const mkPlayer = (isSelf: boolean, k: number): VsPlayer => {
       const w = isSelf ? WEAPONS[0] : pick(WEAPONS.slice(1));
-      const who = isSelf ? { name: "Demo", nameId: "0000", uid: SELF_UID } : pool[(i * 7 + k * 3) % pool.length];
+      const who = isSelf ? { name: "Demo", nameId: "0000", uid: SELF_UID } : p >= 0 ? pool[scrimPlayer(p, k)] : pool[(i * 7 + k * 3) % pool.length];
       const kills = int(0, 12), assists = int(0, 6);
       return {
         id: btoa(`VsPlayer-u-${SELF_UID}:${listName}:${ts}_${u}:u-${who.uid}`),
