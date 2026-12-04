@@ -1,5 +1,6 @@
 import { Localizer } from "../lexicon/localize.ts";
 import { buildProfile } from "../analyze/profile.ts";
+import { FEELS, journalSummary, sessionDetail, sessionsOf } from "../coach/coach_api.ts";
 import { localizeMatch, localizeRow } from "../analyze/localize_payload.ts";
 import { playerDetail, searchPlayers, weaponList } from "../analyze/players.ts";
 import { imageKey, validKey } from "../images/cache.ts";
@@ -247,6 +248,40 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
         rows: hm.rows.map((r) => ({ ...r, stageName: loc.name("stage", r.stageId, r.stageName), stageImg: loc.img("stage", r.stageId) })),
       });
     }
+    if (req.method === "GET" && p === "/api/sessions") {
+      const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit") ?? 30) || 30));
+      return json(sessionsOf(app, accountId).sessions.slice(0, limit));
+    }
+    if (req.method === "GET" && p === "/api/session/current") {
+      const [s] = sessionsOf(app, accountId).sessions;
+      return json(s?.current ? s : null);
+    }
+    const sess = /^\/api\/sessions\/(\d{8}T\d{6})$/.exec(p);
+    if (req.method === "GET" && sess) {
+      const d = sessionDetail(app, accountId, sess[1], loc);
+      return d ? json(d) : json({ code: "not_found" }, 404);
+    }
+    const rev = /^\/api\/reviews\/([^/]+)$/.exec(p);
+    if (req.method === "POST" && rev) {
+      const b = await body(req) as { done?: unknown; note?: unknown };
+      const note = typeof b.note === "string" ? b.note.trim().slice(0, 500) || null : null;
+      return app.repo.setReview(accountId, decodeURIComponent(rev[1]), b.done === true, note)
+        ? json({ ok: true })
+        : json({ code: "not_found" }, 404);
+    }
+    if (req.method === "POST" && p === "/api/journal") {
+      const b = await body(req) as { target?: unknown; feel?: unknown; tag?: unknown };
+      const target = String(b.target ?? "");
+      const ok = target.startsWith("match:")
+        ? app.repo.hasMatch(accountId, target.slice(6))
+        : /^session:\d{8}T\d{6}$/.test(target);
+      if (!ok) return json({ code: "not_found" }, 404);
+      const feel = FEELS.includes(b.feel as never) ? String(b.feel) : null;
+      const tag = typeof b.tag === "string" ? b.tag.trim().slice(0, 30) || null : null;
+      app.repo.setJournal(accountId, target, feel, tag, new Date().toISOString());
+      return json({ ok: true });
+    }
+    if (req.method === "GET" && p === "/api/journal/summary") return json(journalSummary(app, accountId));
     if (req.method === "GET" && p === "/api/alerts") return json(app.repo.recentAlerts(accountId, 10));
     if (req.method === "GET" && p === "/api/weapons") return json(weaponList(app.repo, accountId, loc));
     if (req.method === "GET" && p === "/api/players") return json(searchPlayers(app.repo, accountId, url.searchParams.get("q") ?? ""));
