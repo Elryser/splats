@@ -54,6 +54,57 @@ export class S3siSource implements SplatnetSource {
     this.ready = Deno.mkdir(dirname(opts.stateFile), { recursive: true }).then(() => this.profile.readState());
   }
 
+  /** Current-season X Power, X measurement and Anarchy Series in progress, Anarchy power (best effort). */
+  private async seasonState(): Promise<Partial<RawProfile>> {
+    const out: Partial<RawProfile> = {};
+    const RULES: Record<string, "zones" | "tower" | "rainmaker" | "clams"> = {
+      AREA: "zones", LOFT: "tower", GOAL: "rainmaker", CLAM: "clams",
+    };
+    const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+    try {
+      // deno-lint-ignore no-explicit-any
+      const x: any = await this.splatnet.getXBattleHistories();
+      const sum = x?.xBattleHistories?.summary;
+      if (sum) {
+        out.xCurrent = {
+          zones: num(sum.xPowerAr?.lastXPower),
+          tower: num(sum.xPowerLf?.lastXPower),
+          rainmaker: num(sum.xPowerGl?.lastXPower),
+          clams: num(sum.xPowerCl?.lastXPower),
+        };
+      }
+      // deno-lint-ignore no-explicit-any
+      const m = (x?.xBattleHistories?.historyGroups?.nodes ?? []).map((g: any) => g?.xMatchMeasurement)
+        // deno-lint-ignore no-explicit-any
+        .find((mm: any) => mm?.state === "INPROGRESS");
+      out.xMeasuring = m
+        ? { rule: RULES[m.vsRule?.rule] ?? "zones", wins: m.winCount ?? 0, losses: m.loseCount ?? 0, max: m.maxInitialBattleCount ?? 5 }
+        : null;
+    } catch (e) {
+      this.opts.log.debug("X history summary unavailable", e);
+    }
+    try {
+      // deno-lint-ignore no-explicit-any
+      const b: any = await this.splatnet.getBankaraBattleHistories();
+      // deno-lint-ignore no-explicit-any
+      const groups: any[] = b?.bankaraBattleHistories?.historyGroups?.nodes ?? [];
+      const ch = groups.find((g) => g?.mode === "CHALLENGE" && g?.bankaraMatchChallenge)?.bankaraMatchChallenge;
+      out.series = ch && ch.state === "INPROGRESS"
+        ? {
+          wins: ch.winCount ?? 0,
+          losses: ch.loseCount ?? 0,
+          maxWins: ch.maxWinCount ?? 5,
+          maxLosses: ch.maxLoseCount ?? 3,
+          promo: ch.isPromo === true,
+        }
+        : null;
+      out.anarchyPower = num(groups.find((g) => g?.mode === "OPEN" && g?.bankaraPower)?.bankaraPower?.power);
+    } catch (e) {
+      this.opts.log.debug("Anarchy history unavailable", e);
+    }
+    return out;
+  }
+
   setLang(lang: AppLang) {
     this.lang = lang;
   }
@@ -89,6 +140,7 @@ export class S3siSource implements SplatnetSource {
       const xr = (x: any) => (x ? { power: x.power ?? null, rank: x.rank ?? null, season: x.rankUpdateSeasonName ?? null } : undefined);
       const tc = p?.nameplate?.background?.textColor;
       const hex = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0");
+      const extra = await this.seasonState();
       return {
         name: p?.name ?? "",
         nameId: p?.nameId ?? "",
@@ -103,6 +155,7 @@ export class S3siSource implements SplatnetSource {
         xMax: { zones: xr(h?.xMatchMaxAr), tower: xr(h?.xMatchMaxLf), rainmaker: xr(h?.xMatchMaxGl), clams: xr(h?.xMatchMaxCl) },
         // deno-lint-ignore no-explicit-any
         frequentWeapons: (h?.frequentlyUsedWeapons ?? []).map((w: any) => ({ id: w.id, name: w.name, img: url(w.image) })),
+        ...extra,
         nameplate: p?.nameplate
           ? {
             bg: url(p.nameplate.background?.image),

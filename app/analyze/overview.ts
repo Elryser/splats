@@ -7,7 +7,18 @@ export type ModeGroup = "x" | "anarchy" | "turf" | "private";
 export type Overview = {
   account: Account | null;
   season: Pick<Season, "id" | "name" | "year">;
-  rules: { rule: Rule; xp: number | null; delta7d: number | null; peakSeason: number | null; mmr: number | null; wr: WinRate }[];
+  rules: {
+    rule: Rule;
+    /** Current-season X Power (null = not measured this season yet). */
+    xp: number | null;
+    delta7d: number | null;
+    peakSeason: number | null;
+    /** Last X Power of the previous seasons, for context. */
+    lastSeasonXp: number | null;
+    measuring: { wins: number; losses: number; max: number } | null;
+    /** X win rate this season. */
+    wr: WinRate;
+  }[];
   modes: { mode: ModeGroup; wr: WinRate }[];
   total: WinRate;
   lastMatches: MatchRow[];
@@ -27,24 +38,30 @@ export function groupOf(mode: MatchRow["mode"]): ModeGroup | null {
 export function buildOverview(repo: Repo, f: Filters, now = new Date()): Overview {
   const season = seasonOf(now);
   const all = repo.allMatches(f);
+  const profile = repo.getProfile(f.accountId);
+  const seasonStart = season.start.toISOString(), seasonEnd = season.end.toISOString();
   const rules = RANKED_RULES.map((rule) => {
     const xs = repo.xMatchesByRule(f.accountId, rule).filter((r) => xpOf(r) !== null);
-    const last = xs[xs.length - 1];
-    const xp = last ? xpOf(last) : null;
+    const inSeason = xs.filter((r) => r.playedAt >= seasonStart && r.playedAt < seasonEnd);
+    const before = xs.filter((r) => r.playedAt < seasonStart);
+    const last = inSeason[inSeason.length - 1];
+    // SplatNet's own current-season value wins: it is right even before a match of this season is synced.
+    const fromSplatnet = profile?.xCurrent && rule in profile.xCurrent ? profile.xCurrent[rule as "zones"] ?? null : undefined;
+    const xp = fromSplatnet !== undefined ? fromSplatnet : last ? xpOf(last) : null;
     const cutoff = new Date(now.getTime() - 7 * DAY).toISOString();
-    const before = xs.filter((r) => r.playedAt <= cutoff);
-    const ref = before.length ? before[before.length - 1] : xs.find((r) => r.playedAt > cutoff);
-    const delta7d = xp !== null && ref && ref !== last ? Math.round((xp - xpOf(ref)!) * 10) / 10 : null;
-    const inSeason = xs.filter((r) => r.playedAt >= season.start.toISOString() && r.playedAt < season.end.toISOString());
+    const old = inSeason.filter((r) => r.playedAt <= cutoff);
+    const ref = old.length ? old[old.length - 1] : inSeason.find((r) => r.playedAt > cutoff);
+    const delta7d = xp !== null && last && ref && ref !== last ? Math.round((xpOf(last)! - xpOf(ref)!) * 10) / 10 : null;
     const peaks = inSeason.flatMap((r) => [r.xpBefore, r.xpAfter]).filter((v): v is number => v !== null);
-    const mmrs = repo.mmrPoints(f.accountId, rule);
+    const m = profile?.xMeasuring;
     return {
       rule,
       xp,
       delta7d,
       peakSeason: peaks.length ? Math.max(...peaks) : null,
-      mmr: mmrs.length ? mmrs[mmrs.length - 1].value : null,
-      wr: winRate(all.filter((m) => m.mode === "x" && m.rule === rule)),
+      lastSeasonXp: before.length ? xpOf(before[before.length - 1]) : null,
+      measuring: m && m.rule === rule ? { wins: m.wins, losses: m.losses, max: m.max } : null,
+      wr: winRate(all.filter((m) => m.mode === "x" && m.rule === rule && m.playedAt >= seasonStart && m.playedAt < seasonEnd)),
     };
   });
   const groups: ModeGroup[] = ["x", "anarchy", "turf", "private"];

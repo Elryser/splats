@@ -290,6 +290,8 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     },
     frequentWeapons: WEAPONS.slice(0, 3).map(([n, name]) => ({ id: btoa(`Weapon-${n}`), name, img: null })),
     nameplate: null,
+    series: { wins: 2, losses: 1, maxWins: 5, maxLosses: 3, promo: false },
+    anarchyPower: 1834.2,
   };
   return { battles, lists, profile, replays };
 }
