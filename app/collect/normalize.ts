@@ -1,4 +1,7 @@
-import type { Judgement, Mode, NormalizedMatch, NormalizedPlayer, Outcome, Rule } from "../types.ts";
+import type { GearPiece, Judgement, Mode, Nameplate, NormalizedMatch, NormalizedPlayer, Outcome, Power, Rule } from "../types.ts";
+import type { AppLang } from "../lang.ts";
+import { imageHash } from "../lexicon/extract.ts";
+import { imageKey } from "../images/cache.ts";
 import type { PlayerGear, VsInfo, VsPlayer } from "./source.ts";
 import { parseBattleId, playerUidFromId } from "./match_key.ts";
 
@@ -52,11 +55,47 @@ export function outcomeOf(j: Judgement): Outcome {
   return "excluded";
 }
 
-function gearNames(g: PlayerGear | undefined): string[] {
-  if (!g) return [];
-  return [g.primaryGearPower?.name, ...(g.additionalGearPowers ?? []).map((a) => a?.name)].filter(
-    (x): x is string => typeof x === "string",
-  );
+function powerOf(pw: { name?: string; image?: unknown } | null | undefined): Power {
+  const u = imageUrl(pw?.image);
+  return { key: u ? imageHash(u) : null, name: pw?.name ?? "" };
+}
+
+function gearOf(g: PlayerGear | undefined): GearPiece {
+  // deno-lint-ignore no-explicit-any
+  const a = g as any;
+  const u = imageUrl(a?.originalImage) ?? imageUrl(a?.thumbnailImage) ?? imageUrl(a?.image);
+  const b = imageUrl(a?.brand?.image);
+  return {
+    key: u ? imageHash(u) : null,
+    name: g?.name ?? "",
+    brandId: b ? imageHash(b) : null,
+    main: powerOf(g?.primaryGearPower),
+    subs: (g?.additionalGearPowers ?? []).map(powerOf),
+  };
+}
+
+function hex(c: { r: number; g: number; b: number } | undefined): string | null {
+  if (!c) return null;
+  const h = (x: number) => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, "0");
+  return `#${h(c.r)}${h(c.g)}${h(c.b)}`;
+}
+
+type RawNameplate = {
+  background?: { image?: unknown; textColor?: { r: number; g: number; b: number } };
+  badges?: ({ image?: unknown } | null)[];
+};
+
+function nameplateOf(np: RawNameplate | undefined): Nameplate | null {
+  if (!np) return null;
+  const key = (img: unknown) => {
+    const u = imageUrl(img);
+    return u ? imageKey(u) : null;
+  };
+  return {
+    bg: key(np.background?.image),
+    text: hex(np.background?.textColor),
+    badges: [0, 1, 2].map((i) => (np.badges?.[i] ? key(np.badges[i]!.image) : null)),
+  };
 }
 
 function player(p: VsPlayer, team: NormalizedPlayer["team"]): NormalizedPlayer {
@@ -67,16 +106,20 @@ function player(p: VsPlayer, team: NormalizedPlayer["team"]): NormalizedPlayer {
     uid: p.id ? playerUidFromId(p.id) : null,
     name: p.name ?? "",
     nameId: p.nameId ?? null,
+    byname: p.byname ?? null,
     weaponId: p.weapon?.id ?? "",
     weaponName: p.weapon?.name ?? "",
+    subId: p.weapon?.subWeapon?.id ?? null,
     subName: p.weapon?.subWeapon?.name ?? "",
+    specialId: p.weapon?.specialWeapon?.id ?? null,
     specialName: p.weapon?.specialWeapon?.name ?? null,
     kills: r ? r.kill - r.assist : null,
     assists: r ? r.assist : null,
     deaths: r ? r.death : null,
     specials: r ? r.special : null,
     paint: p.paint ?? 0,
-    gear: { head: gearNames(p.headGear), clothes: gearNames(p.clothingGear), shoes: gearNames(p.shoesGear) },
+    gear: { head: gearOf(p.headGear), clothes: gearOf(p.clothingGear), shoes: gearOf(p.shoesGear) },
+    nameplate: nameplateOf((p as { nameplate?: RawNameplate }).nameplate),
   };
 }
 
@@ -89,7 +132,12 @@ function imageUrl(img: unknown): string | null {
   return null;
 }
 
-export function normalizeVs(info: VsInfo, accountId: string, onWarn?: (m: string) => void): NormalizedMatch {
+export function normalizeVs(
+  info: VsInfo,
+  accountId: string,
+  onWarn?: (m: string) => void,
+  lang: AppLang = "en",
+): NormalizedMatch {
   const d = info.detail;
   const { key } = parseBattleId(d.id);
   const teams: [NormalizedPlayer["team"], VsInfo["detail"]["myTeam"] | undefined][] = [
@@ -104,6 +152,7 @@ export function normalizeVs(info: VsInfo, accountId: string, onWarn?: (m: string
   return {
     accountId,
     key,
+    lang,
     playedAt: new Date(d.playedTime).toISOString(),
     mode: modeOf(info, onWarn),
     rule: ruleOf(info, onWarn),
