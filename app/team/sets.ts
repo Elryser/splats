@@ -220,3 +220,13 @@ export function nameTeam(names: TeamNames, team: Named, name: string): TeamNames
   if (clean) for (const p of team.players.slice(0, 4)) next[p.id] = clean;
   return next;
 }
+
+/** The team you made that played this set: the one with the most of its players on your side (at least 2, or all if smaller). */
+export function teamOfSet(set: { mine: string[] }, teams: { id: number; members: string[] }[]): number | null {
+  let best: { id: number; n: number } | null = null;
+  for (const t of teams) {
+    const n = t.members.filter((m) => set.mine.includes(m)).length;
+    if (n >= Math.min(2, t.members.length) && n > 0 && (!best || n > best.n)) best = { id: t.id, n };
+  }
+  return best?.id ?? null;
+}

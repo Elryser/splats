@@ -1,4 +1,4 @@
-import { nameMyTeam, nameOpponent, setPayload, teamPayload } from "../team/team_api.ts";
+import { nameOpponent, readTeam, setPayload, teamPayload } from "../team/team_api.ts";
 import { analysisPayload, goalsPayload, labPayload, saveGoals } from "../analyze/analysis_api.ts";
 import { type Patch, patchRange } from "../analyze/patches.ts";
 import { Localizer } from "../lexicon/localize.ts";
@@ -317,7 +317,21 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       saveGoals(app.repo, accountId, await body(req));
       return json(goalsPayload(app.repo, accountId));
     }
-    if (req.method === "GET" && p === "/api/team") return json(teamPayload(app.repo, accountId, loc));
+    if (req.method === "GET" && p === "/api/team") {
+      const tid = url.searchParams.get("team");
+      const d = teamPayload(app.repo, accountId, loc, tid ? Number(tid) || -1 : null);
+      return d ? json(d) : json({ code: "not_found" }, 404);
+    }
+    const teamId = /^\/api\/teams(?:\/(\d+))?$/.exec(p);
+    if (teamId && (req.method === "POST" || req.method === "PUT")) {
+      const team = readTeam(app.repo, accountId, await body(req));
+      if (!team) return json({ code: "bad_request", message: "name" }, 400);
+      const id = app.repo.saveTeam(accountId, teamId[1] ? Number(teamId[1]) : null, team);
+      return id == null ? json({ code: "not_found" }, 404) : json({ id });
+    }
+    if (teamId?.[1] && req.method === "DELETE") {
+      return app.repo.deleteTeam(accountId, Number(teamId[1])) ? json({ ok: true }) : json({ code: "not_found" }, 404);
+    }
     const teamSet = /^\/api\/team\/sets\/([^/]+)$/.exec(p);
     if (req.method === "GET" && teamSet) {
       let id = "";
@@ -332,10 +346,6 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       return nameOpponent(app.repo, accountId, String(b.id ?? ""), String(b.name ?? ""))
         ? json({ ok: true })
         : json({ code: "not_found" }, 404);
-    }
-    if (req.method === "POST" && p === "/api/team/name") {
-      nameMyTeam(app.repo, accountId, String((await body(req)).name ?? ""));
-      return json({ ok: true });
     }
     if (req.method === "GET" && p === "/api/alerts") return json(app.repo.recentAlerts(accountId, 10));
     if (req.method === "GET" && p === "/api/weapons") return json(weaponList(app.repo, accountId, loc));

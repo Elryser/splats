@@ -58,6 +58,13 @@ export const MIGRATIONS: string[] = [
   CREATE TABLE alerts_sent (account_id TEXT NOT NULL, alert_key TEXT NOT NULL, at TEXT NOT NULL, title TEXT, body TEXT,
     PRIMARY KEY (account_id, alert_key));
   `,
+  // 4: teams you make yourself (captain mode), for each tournament or league you play in.
+  `
+  CREATE TABLE teams (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id TEXT NOT NULL, name TEXT NOT NULL, event TEXT,
+    created_at TEXT NOT NULL);
+  CREATE TABLE team_members (team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE, player_id TEXT NOT NULL,
+    name TEXT NOT NULL, name_id TEXT, PRIMARY KEY (team_id, player_id));
+  `,
 ];
 
 export function openDb(path: string): Db {
