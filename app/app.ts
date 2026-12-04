@@ -13,8 +13,27 @@ import { FakeSource } from "./collect/fake_source.ts";
 import { DEFAULT_START, demoSchedulesJson, generateFixtures } from "./demo/fixtures.ts";
 import { Schedules } from "./schedules/schedules.ts";
 import type { SplatnetSource } from "./collect/source.ts";
+import type { AppLang } from "./lang.ts";
 
 export type Settings = { syncIntervalMin: number; autostart: boolean; lang: "fr" | "en" };
+
+export type AccountInfo = {
+  id: string;
+  name: string;
+  nameId: string | null;
+  level: number | null;
+  loggedIn: boolean;
+  active: boolean;
+  syncing: boolean;
+};
+
+/** How accounts log in and reach SplatNet. The real one wraps s3si.ts; tests and the demo bring their own. */
+export type AccountBackend = {
+  isLoggedIn(stateFile: string): Promise<boolean>;
+  startLogin(): Promise<{ url: string; verifier: string }>;
+  finishLogin(stateFile: string, verifier: string, callbackUrl: string): Promise<void>;
+  makeSource(stateFile: string, lang: AppLang): SplatnetSource | Promise<SplatnetSource>;
+};
 
 export type App = {
   version: string;
@@ -25,24 +44,31 @@ export type App = {
   archive: Archive;
   schedules: Schedules;
   images: ImageCache;
+  /** The active account's sync service and id; every data endpoint reads this account. */
   sync: SyncService | null;
   accountId: string | null;
-  stateFile: string;
+  /** One sync service per logged-in account: they all sync in the background. */
+  syncs: Map<string, SyncService>;
   settings(): Settings;
   saveSettings(s: Partial<Settings>): Promise<Settings>;
   hasConsent(): boolean;
   giveConsent(): void;
   isLoggedIn(): Promise<boolean>;
-  loginStart(): Promise<{ url: string }>;
+  loginStart(opts?: { add?: boolean }): Promise<{ url: string }>;
   loginFinish(callbackUrl: string): Promise<void>;
+  accounts(): Promise<AccountInfo[]>;
+  setActive(id: string): Promise<void>;
+  logout(id: string): Promise<void>;
   close(): void;
 };
 
-const REAL_ACCOUNT = "default";
+const FIRST_ACCOUNT = "default";
 const DEMO_ACCOUNT = "demo";
 export const CALLBACK_PREFIX = "npf71b963c1b7b6d119://auth";
 
-export async function createApp(opts: { dataDir?: string; demo?: boolean; startTimers?: boolean }): Promise<App> {
+export async function createApp(
+  opts: { dataDir?: string; demo?: boolean; startTimers?: boolean; backend?: AccountBackend },
+): Promise<App> {
   const paths = resolvePaths(opts.dataDir);
   for (const d of [paths.data, paths.raw, paths.accounts, paths.cache, paths.logs, paths.run]) {
     await Deno.mkdir(d, { recursive: true });
@@ -57,7 +83,8 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
   const repo = new Repo(openDb(paths.db));
   const archive = new Archive(paths.raw);
   const startTimers = opts.startTimers ?? true;
-  const stateFile = join(paths.accounts, REAL_ACCOUNT, "s3si-state.json");
+  const firstId = demo ? DEMO_ACCOUNT : FIRST_ACCOUNT;
+  const stateFileOf = (id: string) => join(paths.accounts, id, "s3si-state.json");
 
   const settings = (): Settings => ({
     syncIntervalMin: Math.min(SYNC_MAX, Math.max(SYNC_MIN, Number(repo.getMeta("syncIntervalMin") ?? SYNC_DEFAULT_MIN))),
@@ -74,7 +101,6 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
       images.drain().catch(() => {});
     },
   );
-  let verifier: { value: string; until: number } | null = null;
 
   // deno-lint-ignore no-explicit-any
   let s3si: any = null;
@@ -82,6 +108,67 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
   // which only the packaged app (and CI) has. The packager caches this module explicitly.
   const S3SI_MODULE = "./collect/s3si_source.ts";
   const loadS3si = async () => (s3si ??= await import(S3SI_MODULE));
+  const backend: AccountBackend = opts.backend ?? (demo ? demoBackend() : {
+    isLoggedIn: async (f) => (await loadS3si()).isLoggedIn(f),
+    startLogin: async () => (await loadS3si()).startLogin(),
+    finishLogin: async (f, v, url) => (await loadS3si()).finishLogin(f, v, url),
+    makeSource: async (f, lang) => new (await loadS3si()).S3siSource({ stateFile: f, log, cacheDir: paths.cache, lang }),
+  });
+
+  let pending: { verifier: string; until: number; accountId: string; add: boolean } | null = null;
+  const syncs = new Map<string, SyncService>();
+
+  async function knownIds(): Promise<string[]> {
+    const ids = new Set(repo.listAccounts().map((a) => a.id));
+    try {
+      for await (const e of Deno.readDir(paths.accounts)) if (e.isDirectory) ids.add(e.name);
+    } catch { /* no accounts yet */ }
+    if (demo) ids.delete(FIRST_ACCOUNT);
+    else ids.delete(DEMO_ACCOUNT);
+    return [...ids].sort((a, b) => (a === firstId ? -1 : b === firstId ? 1 : a.localeCompare(b, "en", { numeric: true })));
+  }
+
+  async function newAccountId(): Promise<string> {
+    const ids = new Set(await knownIds());
+    if (!ids.has(firstId)) return firstId;
+    for (let i = 2;; i++) if (!ids.has(`a${i}`)) return `a${i}`;
+  }
+
+  async function startAccount(id: string) {
+    if (syncs.has(id)) return;
+    const source = await backend.makeSource(stateFileOf(id), settings().lang);
+    source.setLang(settings().lang);
+    // Matches stored before v0.2 were fetched in English: rebuild their players and names once.
+    try {
+      const n = await reindex(repo, archive, images, id, "en");
+      if (n) log.info(`reindexed ${n} archived matches of ${id}`);
+    } catch (e) {
+      log.error("reindex failed", e);
+    }
+    const sync = new SyncService({
+      repo, archive, source, accountId: id, log, intervalMin: settings().syncIntervalMin, images,
+      onNewMatches: demo ? () => seedDemoMmr(repo, id) : undefined,
+    });
+    syncs.set(id, sync);
+    if (startTimers) sync.start();
+  }
+
+  function stopAccount(id: string) {
+    syncs.get(id)?.stop();
+    syncs.delete(id);
+  }
+
+  async function pickActive(): Promise<string> {
+    const saved = repo.getMeta("activeAccount");
+    const ids = await knownIds();
+    if (saved && ids.includes(saved)) return saved;
+    return ids.find((id) => syncs.has(id)) ?? ids[0] ?? firstId;
+  }
+
+  function applyActive(id: string) {
+    app.accountId = id;
+    app.sync = syncs.get(id) ?? null;
+  }
 
   const app: App = {
     version: APP_VERSION,
@@ -94,7 +181,7 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
     images,
     sync: null,
     accountId: null,
-    stateFile,
+    syncs,
     settings,
     async saveSettings(s) {
       const cur = settings();
@@ -107,81 +194,125 @@ export async function createApp(opts: { dataDir?: string; demo?: boolean; startT
       repo.setMeta("autostart", next.autostart ? "1" : "0");
       repo.setMeta("lang", next.lang);
       await Deno.writeTextFile(join(paths.run, "autostart"), next.autostart ? "1\n" : "0\n");
-      app.sync?.setInterval(next.syncIntervalMin);
-      app.sync?.setLang(next.lang);
+      for (const sync of syncs.values()) {
+        sync.setInterval(next.syncIntervalMin);
+        sync.setLang(next.lang);
+      }
       schedules.setLang(next.lang);
       return next;
     },
     hasConsent: () => repo.getMeta("nxapiConsent") === "1",
     giveConsent: () => repo.setMeta("nxapiConsent", "1"),
     async isLoggedIn() {
-      if (demo) return repo.getMeta("demoLoggedIn") === "1";
-      return (await loadS3si()).isLoggedIn(stateFile);
+      return app.accountId ? await backend.isLoggedIn(stateFileOf(app.accountId)) : false;
     },
-    async loginStart() {
-      if (demo) return { url: "https://accounts.nintendo.com/" };
-      const r = await (await loadS3si()).startLogin();
-      verifier = { value: r.verifier, until: Date.now() + 15 * 60_000 };
+    async loginStart(o = {}) {
+      const r = await backend.startLogin();
+      const accountId = o.add ? await newAccountId() : (app.accountId ?? firstId);
+      pending = { verifier: r.verifier, until: Date.now() + 15 * 60_000, accountId, add: !!o.add };
       return { url: r.url };
     },
     async loginFinish(callbackUrl) {
       if (!callbackUrl.trim().startsWith(CALLBACK_PREFIX)) throw new LoginError("bad_link");
-      if (demo) {
-        repo.setMeta("demoLoggedIn", "1");
-      } else {
-        if (!verifier || verifier.until < Date.now()) throw new LoginError("expired");
-        await (await loadS3si()).finishLogin(stateFile, verifier.value, callbackUrl);
-        verifier = null;
-      }
+      if (!pending || pending.until < Date.now()) throw new LoginError("expired");
+      const { accountId, add, verifier } = pending;
+      await backend.finishLogin(stateFileOf(accountId), verifier, callbackUrl.trim());
+      pending = null;
       // A new login means new tokens: drop the running source (it caches the old ones) and start a fresh one.
-      app.sync?.stop();
-      app.sync = null;
-      await activate();
-      (app.sync as SyncService | null)?.triggerNow();
+      stopAccount(accountId);
+      let id = accountId;
+      if (add) id = await mergeIfKnown(accountId);
+      await startAccount(id);
+      repo.setMeta("activeAccount", id);
+      applyActive(id);
+      syncs.get(id)?.triggerNow();
+    },
+    async accounts() {
+      const out: AccountInfo[] = [];
+      for (const id of await knownIds()) {
+        const a = repo.getAccount(id);
+        out.push({
+          id,
+          name: a?.name ?? "",
+          nameId: a?.nameId ?? null,
+          level: a?.level ?? null,
+          loggedIn: await backend.isLoggedIn(stateFileOf(id)),
+          active: id === app.accountId,
+          syncing: syncs.get(id)?.status().state === "syncing",
+        });
+      }
+      return out;
+    },
+    async setActive(id) {
+      if (!(await knownIds()).includes(id)) throw new LoginError("unknown_account");
+      repo.setMeta("activeAccount", id);
+      applyActive(id);
+    },
+    async logout(id) {
+      stopAccount(id);
+      await Deno.remove(stateFileOf(id)).catch(() => {});
+      if (id === app.accountId) {
+        const other = (await knownIds()).find((x) => x !== id && syncs.has(x));
+        if (other) {
+          repo.setMeta("activeAccount", other);
+          applyActive(other);
+        } else applyActive(id);
+      }
     },
     close() {
-      app.sync?.stop();
+      for (const id of [...syncs.keys()]) stopAccount(id);
       repo.db.close();
     },
   };
 
-  async function activate() {
-    if (app.sync) return;
-    let source: SplatnetSource;
-    if (demo) {
-      // Demo data ends about now, so every screen (season, 30 days, rotations) has something to show.
-      const probe = [...generateFixtures(42).battles.values()].map((v) => Date.parse(v.detail.playedTime));
-      const shift = Date.now() - 3600_000 - Math.max(...probe); // newest demo match: one hour ago
-      source = new FakeSource(generateFixtures(42, DEFAULT_START + shift));
-      app.accountId = DEMO_ACCOUNT;
-    } else {
-      const { S3siSource } = await loadS3si();
-      source = new S3siSource({ stateFile, log, cacheDir: paths.cache, lang: settings().lang });
-      app.accountId = REAL_ACCOUNT;
-    }
-    source.setLang(settings().lang);
-    // Matches stored before v0.2 were fetched in English: rebuild their players and names once.
+  /** A newly added login that turns out to be an account we already know takes that account's place. */
+  async function mergeIfKnown(newId: string): Promise<string> {
+    let profile: { name: string; nameId: string } | null = null;
     try {
-      const n = await reindex(repo, archive, images, app.accountId!, "en");
-      if (n) log.info(`reindexed ${n} archived matches`);
-    } catch (e) {
-      log.error("reindex failed", e);
+      const src = await backend.makeSource(stateFileOf(newId), settings().lang);
+      profile = await src.getProfile();
+    } catch {
+      return newId; // offline: keep the new account; the first sync fills its name
     }
-    app.sync = new SyncService({
-      repo, archive, source, accountId: app.accountId!, log, intervalMin: settings().syncIntervalMin,
-      onNewMatches: demo ? () => seedDemoMmr(repo, app.accountId!) : undefined,
-      images,
-    });
-    if (startTimers) app.sync.start();
+    const twin = repo.listAccounts().find((a) => a.id !== newId && a.name === profile!.name && a.nameId === profile!.nameId);
+    if (!twin) return newId;
+    stopAccount(twin.id);
+    await Deno.mkdir(join(paths.accounts, twin.id), { recursive: true });
+    await Deno.rename(stateFileOf(newId), stateFileOf(twin.id));
+    await Deno.remove(join(paths.accounts, newId), { recursive: true }).catch(() => {});
+    return twin.id;
   }
 
-  // Demo mode is "logged in" from the start so the UI can be explored right away.
-  if (demo) {
-    repo.setMeta("demoLoggedIn", "1");
-    await activate();
-  } else if (await app.isLoggedIn()) {
-    await activate();
+  /** Demo: one account logged in from the start, so the UI can be explored right away. */
+  function demoBackend(): AccountBackend {
+    const exists = async (f: string) => {
+      try {
+        return (await Deno.stat(f)).isFile;
+      } catch {
+        return false;
+      }
+    };
+    // Demo data ends about now, so every screen (season, 30 days, rotations) has something to show.
+    const probe = [...generateFixtures(42).battles.values()].map((v) => Date.parse(v.detail.playedTime));
+    const shift = Date.now() - 3600_000 - Math.max(...probe); // newest demo match: one hour ago
+    return {
+      isLoggedIn: exists,
+      startLogin: () => Promise.resolve({ url: "https://accounts.nintendo.com/", verifier: "demo" }),
+      async finishLogin(f) {
+        await Deno.mkdir(join(f, ".."), { recursive: true });
+        await Deno.writeTextFile(f, "{}");
+      },
+      makeSource: () => new FakeSource(generateFixtures(42, DEFAULT_START + shift)),
+    };
   }
+
+  if (demo && !(await backend.isLoggedIn(stateFileOf(DEMO_ACCOUNT)))) {
+    await backend.finishLogin(stateFileOf(DEMO_ACCOUNT), "demo", CALLBACK_PREFIX);
+  }
+  for (const id of await knownIds()) {
+    if (await backend.isLoggedIn(stateFileOf(id))) await startAccount(id);
+  }
+  applyActive(await pickActive());
   if (startTimers && !demo) schedules.refresh().catch(() => {});
   return app;
 }
@@ -197,7 +328,7 @@ function seedDemoMmr(repo: Repo, accountId: string) {
 }
 
 export class LoginError extends Error {
-  constructor(readonly code: "bad_link" | "expired") {
+  constructor(readonly code: "bad_link" | "expired" | "unknown_account") {
     super(code);
   }
 }

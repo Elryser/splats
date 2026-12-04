@@ -94,6 +94,7 @@ async function status(app: App) {
     demo: app.demo,
     consent: app.hasConsent(),
     loggedIn: await app.isLoggedIn(),
+    accountId: app.accountId,
     account: account ? { name: account.name, nameId: account.nameId, byname: account.byname, level: account.level } : null,
     sync: app.sync ? app.sync.status() : null,
     settings: app.settings(),
@@ -163,12 +164,22 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
     }
     if (req.method === "POST" && p === "/api/setup/login/start") {
       if (!app.hasConsent()) return json({ code: "consent_required" }, 409);
-      return json(await app.loginStart());
+      const b = await body(req).catch(() => ({}));
+      return json(await app.loginStart({ add: (b as { add?: unknown }).add === true }));
     }
     if (req.method === "POST" && p === "/api/setup/login/finish") {
       if (!app.hasConsent()) return json({ code: "consent_required" }, 409);
       const b = await body(req);
       await app.loginFinish(String(b.callbackUrl ?? ""));
+      return json({ ok: true });
+    }
+    if (req.method === "GET" && p === "/api/accounts") return json(await app.accounts());
+    if (req.method === "POST" && p === "/api/accounts/active") {
+      await app.setActive(String((await body(req)).id ?? ""));
+      return json({ ok: true });
+    }
+    if (req.method === "POST" && p === "/api/accounts/logout") {
+      await app.logout(String((await body(req)).id ?? ""));
       return json({ ok: true });
     }
     if (req.method === "GET" && p === "/api/schedules") {
@@ -228,7 +239,7 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
     }
     return json({ code: "not_found" }, 404);
   } catch (e) {
-    if (e instanceof LoginError) return json({ code: e.code }, 400);
+    if (e instanceof LoginError) return json({ code: e.code }, e.code === "unknown_account" ? 404 : 400);
     if (e instanceof SourceError) {
       app.log.error("source error in API", e);
       return json({ code: `source_${e.kind}`, message: e.message }, 502);
