@@ -2,7 +2,7 @@ import { img } from "../img.js";
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtTime } from "../format.js";
-import { delta, GROUPS, L, modeIcon, num, pct, RANKED, resBox, when, xpDelta } from "./common.js";
+import { delta, GROUPS, L, modeBadge, modeIcon, num, pct, RANKED, resBox, when, xpDelta } from "./common.js";
 import { xpChart } from "./xpchart.js";
 
 let homeRule = "zones";
@@ -100,6 +100,7 @@ function lastMatches(items) {
         const d = xpDelta(m);
         return h("a", { class: "match-item num", href: `#/match/${encodeURIComponent(m.key)}` },
           resBox(m),
+          modeBadge(m.mode, 24),
           h("span", { class: "grow-text" }, h("strong", {}, m.stageName),
             h("span", { class: "muted", style: { fontSize: "12px" } }, `${when(m.playedAt)} · ${t(`rulesShort.${m.rule}`)} · ${m.kills ?? "–"}/${m.assists ?? "–"}/${m.deaths ?? "–"}`)),
           d != null ? h("span", { class: d >= 0 ? "pos" : "neg" }, delta(d)) : null);

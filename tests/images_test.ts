@@ -79,3 +79,45 @@ Deno.test("img route refuses traversal", async () => {
   await r.body?.cancel();
   app.close();
 });
+
+Deno.test("imageKey keeps the Switch user icon from the Nintendo account CDN", () => {
+  assertEquals(
+    imageKey("https://cdn-image-e0d67c509fb203858ebcb2fe3f88c2aa.baas.nintendo.com/1/a1b2c3d4e5f60718"),
+    "user_icon/1_a1b2c3d4e5f60718.png",
+  );
+  assertEquals(imageKey("https://cdn-image-x.baas.nintendo.com/1/a.b%2Fc"), null);
+});
+
+Deno.test("image cache accepts an explicit key", async () => {
+  const { c, calls } = cache();
+  assertEquals(c.want("https://example.org/any/path/x.svg", "mode_icon/x.svg"), "mode_icon/x.svg");
+  await c.drain();
+  assertEquals(c.has("mode_icon/x.svg"), true);
+  assertEquals(calls.length, 1);
+});
+
+Deno.test("img route sniffs jpeg and locks svg down", async () => {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  const put = async (key: string, bytes: Uint8Array) => {
+    await Deno.mkdir(app.images.file(key).replace(/[\\/][^\\/]+$/, ""), { recursive: true });
+    await Deno.writeFile(app.images.file(key), bytes);
+  };
+  await put("user_icon/1_abc.png", new Uint8Array([0xff, 0xd8, 0xff, 0xe0]));
+  await put("mode_icon/x.svg", new TextEncoder().encode("<svg xmlns='http://www.w3.org/2000/svg'/>"));
+  const jpg = await handle(get("/img/user_icon/1_abc.png"), app, PORT);
+  assertEquals(jpg.headers.get("content-type"), "image/jpeg");
+  await jpg.body?.cancel();
+  const svg = await handle(get("/img/mode_icon/x.svg"), app, PORT);
+  assertEquals(svg.headers.get("content-type"), "image/svg+xml");
+  assertEquals(svg.headers.get("content-security-policy"), "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+  await svg.body?.cancel();
+  app.close();
+});
+
+Deno.test("mode icons are wanted under stable keys", async () => {
+  const { wantModeIcons } = await import("../app/images/mode_icons.ts");
+  const { c, calls } = cache();
+  assertEquals(wantModeIcons(c), ["mode_icon/x.svg", "mode_icon/bankara.svg", "mode_icon/regular.svg", "mode_icon/private.svg", "mode_icon/event.svg"]);
+  await c.drain();
+  assertEquals(calls.every((u) => u.startsWith("https://raw.githubusercontent.com/misenhower/splatoon3.ink/")), true);
+});

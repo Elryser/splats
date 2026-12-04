@@ -2,6 +2,7 @@
 import { seedFromLocale } from "./lexicon/localize.ts";
 import { reindex } from "./collect/reindex.ts";
 import { fetchBytesWithUA, ImageCache } from "./images/cache.ts";
+import { wantModeIcons } from "./images/mode_icons.ts";
 import { join } from "node:path";
 import { APP_VERSION, USER_AGENT, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN } from "./config.ts";
 import { createLogger, type Logger } from "./log.ts";
@@ -80,6 +81,10 @@ export async function createApp(
     demo ? () => Promise.reject(new Error("demo: no network")) : (url) => fetchBytesWithUA(url, USER_AGENT),
     log,
   );
+  if (!demo) {
+    wantModeIcons(images);
+    images.drain().catch(() => {});
+  }
   const repo = new Repo(openDb(paths.db));
   const archive = new Archive(paths.raw);
   const startTimers = opts.startTimers ?? true;

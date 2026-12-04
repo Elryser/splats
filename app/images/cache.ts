@@ -3,17 +3,22 @@
 import { dirname, join } from "node:path";
 import type { Logger } from "../log.ts";
 
-const KEY_RE = /^[a-z0-9_]+(?:\/[a-z0-9_.-]+)*\.(?:png|jpe?g|webp)$/i;
+const KEY_RE = /^[a-z0-9_]+(?:\/[a-z0-9_.-]+)*\.(?:png|jpe?g|webp|svg)$/i;
 
 /** The path after the first "/v<digits>/" segment, e.g. "stage_img/icon/low_resolution/<hash>_0.png". */
 export function imageKey(url: string): string | null {
-  let path: string;
+  let u: URL;
   try {
-    path = new URL(url).pathname;
+    u = new URL(url);
   } catch {
     return null;
   }
-  const m = /\/v\d+\/(.+)$/.exec(path);
+  // The Switch user icon (SplatNet's userIcon) lives on the Nintendo account CDN: ".../1/<id>", no extension.
+  if (u.hostname.endsWith(".baas.nintendo.com")) {
+    const id = u.pathname.split("/").filter(Boolean).join("_");
+    return /^[a-z0-9_-]+$/i.test(id) ? validKey(`user_icon/${id}.png`) : null;
+  }
+  const m = /\/v\d+\/(.+)$/.exec(u.pathname);
   return m ? validKey(m[1]) : null;
 }
 
@@ -45,9 +50,9 @@ export class ImageCache {
   }
 
   /** Remembers an image to download; returns its key, or null when the URL is not an image we keep. */
-  want(url: string | null | undefined): string | null {
+  want(url: string | null | undefined, explicitKey?: string): string | null {
     if (!url) return null;
-    const key = imageKey(url);
+    const key = explicitKey ? validKey(explicitKey) : imageKey(url);
     if (!key || this.has(key) || this.failed.get(key) === url) return key;
     this.queue.set(key, url);
     return key;
