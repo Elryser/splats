@@ -266,5 +266,19 @@
     "placeholder": "Filtrer par arme…",
     "clear": "Retirer le filtre d'arme",
     "none": "Aucune arme jouée ne correspond"
+  },
+  "rotations": {
+    "title": "Rotations",
+    "today": "Aujourd'hui",
+    "tomorrow": "Demain",
+    "now": "En cours · jusqu'à {end}",
+    "live": "EN COURS",
+    "record": "{w} V – {l} D",
+    "hint": "Ton win % sur chaque map dans cette règle, tous modes classés confondus (hors parties privées).",
+    "noneForMode": "Pas de rotation pour ce mode en ce moment.",
+    "unavailable": "Rotations indisponibles pour l'instant (pas de connexion à splatoon3.ink).",
+    "fest_open": "Open",
+    "fest_pro": "Pro",
+    "fest_tricolor": "Guerre tricolore"
   }
 }

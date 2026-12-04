@@ -1,3 +1,4 @@
+import { img } from "../img.js";
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtTime } from "../format.js";
@@ -11,6 +12,20 @@ function remaining(endIso) {
   return min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}` : `${min} min`;
 }
 
+/** Map picture behind a tile: slightly blurred under a dark veil, so the text stays readable. */
+export function stageBg(src) {
+  const layer = h("div", { class: "tile-bg", "aria-hidden": "true" });
+  const pic = img(src, "", null);
+  // No picture (not downloaded yet, offline): drop the layer and keep the tile's own colour.
+  if (pic.tagName !== "IMG") return null;
+  pic.addEventListener("error", () => {
+    layer.parentElement?.classList.remove("has-img");
+    layer.remove();
+  }, { once: true });
+  layer.append(pic);
+  return layer;
+}
+
 function rotationCard(sch, heat, overview) {
   const x = sch.current.find((r) => r.mode === "x");
   if (!x) return h("section", { class: "card grow" }, h("h2", {}, t("home.inProgress")), h("p", { class: "muted" }, t("home.noRotation")));
@@ -19,8 +34,9 @@ function rotationCard(sch, heat, overview) {
     const row = heat.rows.find((r) => r.stageId === stageId);
     return row && ruleIdx >= 0 ? row.cells[ruleIdx] : null;
   };
-  const tile = (cls, kicker, name, wr, sub) =>
-    h("div", { class: `tile ${cls}` },
+  const tile = (cls, kicker, name, wr, sub, src) =>
+    h("div", { class: `tile ${cls}${src ? " has-img" : ""}` },
+      src ? stageBg(src) : null,
       h("span", { class: "kicker" }, kicker),
       h("span", { class: "name" }, name),
       h("span", { class: "pct num" }, wr && wr.n ? pct(wr.rate) : "—"),
@@ -28,7 +44,7 @@ function rotationCard(sch, heat, overview) {
   const tiles = x.stages.slice(0, 2).map((s, i) => {
     const c = cellFor(s.id);
     return tile(i ? "t2" : "t1", t("home.map", { n: i + 1 }), s.name, c?.wr,
-      c && c.wr.n ? `${t("common.matches", { n: c.wr.n })}${c.low ? ` · ${t("common.lowSample")}` : ""}` : t("home.notPlayed"));
+      c && c.wr.n ? `${t("common.matches", { n: c.wr.n })}${c.low ? ` · ${t("common.lowSample")}` : ""}` : t("home.notPlayed"), s.img);
   });
   const next = sch.nextX?.[0];
   if (next) {
