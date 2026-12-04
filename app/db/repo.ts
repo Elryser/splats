@@ -1,5 +1,5 @@
 import type { Db } from "./db.ts";
-import type { Filters, GearPiece, MatchRow, NormalizedMatch, NormalizedPlayer, Rule } from "../types.ts";
+import type { Filters, GearPiece, MatchRow, Nameplate, NormalizedMatch, NormalizedPlayer, Rule } from "../types.ts";
 
 import type { AppLang } from "../lang.ts";
 import type { RawProfile } from "../collect/source.ts";
@@ -22,6 +22,33 @@ export function parseGear(json: string): NormalizedPlayer["gear"] {
     return (v as GearPiece) ?? { key: null, name: "", brandId: null, main: { key: null, name: "" }, subs: [] };
   };
   return { head: piece(g.head), clothes: piece(g.clothes), shoes: piece(g.shoes) };
+}
+
+export type PlayerHit = {
+  uid: string | null;
+  name: string;
+  nameId: string | null;
+  byname: string | null;
+  team: string;
+  nameplate: Nameplate | null;
+  playedAt: string;
+};
+
+function toHit(r: Row): PlayerHit {
+  return {
+    uid: (r.uid as string) ?? null,
+    name: r.name as string,
+    nameId: (r.name_id as string) ?? null,
+    byname: (r.byname as string) ?? null,
+    team: r.team as string,
+    nameplate: r.nameplate_json ? JSON.parse(r.nameplate_json as string) : null,
+    playedAt: r.played_at as string,
+  };
+}
+
+function splitTag(s: string): [string, string] {
+  const i = s.lastIndexOf("#");
+  return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + 1)];
 }
 
 export type Lexicon = { names: Map<string, string>; images: Map<string, string> };
@@ -319,6 +346,55 @@ export class Repo {
        WHERE account_id = ? AND mode != 'private' GROUP BY stage_id, rule`,
     ).all(accountId) as Row[];
     return new Map(rows.map((r) => [`${r.stage_id}|${r.rule}`, { w: Number(r.w), l: Number(r.l) }]));
+  }
+
+  /** Other players' appearances, newest first. pattern is a LIKE pattern with "\\" as escape character. */
+  searchPlayerRows(accountId: string, pattern: string, limit = 2000): PlayerHit[] {
+    return (this.db.prepare(
+      `SELECT p.uid, p.name, p.name_id, p.byname, p.team, p.nameplate_json, m.played_at FROM players p
+       JOIN matches m ON m.account_id = p.account_id AND m.key = p.match_key
+       WHERE p.account_id = ?1 AND p.is_self = 0 AND (p.name LIKE ?2 ESCAPE '\\' OR p.byname LIKE ?2 ESCAPE '\\'
+         OR (p.name || '#' || COALESCE(p.name_id, '')) LIKE ?2 ESCAPE '\\')
+       ORDER BY m.played_at DESC LIMIT ?3`,
+    ).all(accountId, pattern, limit) as Row[]).map(toHit);
+  }
+
+  /** Every appearance of one player: id is their uid, or "n:<name>#<tag>" when SplatNet gave no uid. */
+  playerRows(accountId: string, id: string): (PlayerHit & { matchKey: string; weaponId: string; weaponName: string; outcome: string })[] {
+    const byName = id.startsWith("n:");
+    const [name, nameId] = byName ? splitTag(id.slice(2)) : ["", ""];
+    const rows = this.db.prepare(
+      `SELECT p.uid, p.name, p.name_id, p.byname, p.team, p.nameplate_json, p.match_key, p.weapon_id, p.weapon_name,
+         m.played_at, m.outcome FROM players p
+       JOIN matches m ON m.account_id = p.account_id AND m.key = p.match_key
+       WHERE p.account_id = ? AND p.is_self = 0 AND ${byName ? "p.name = ? AND COALESCE(p.name_id, '') = ?" : "p.uid = ?"}
+       ORDER BY m.played_at DESC`,
+    ).all(accountId, ...(byName ? [name, nameId] : [id])) as Row[];
+    return rows.map((r) => ({
+      ...toHit(r),
+      matchKey: r.match_key as string,
+      weaponId: r.weapon_id as string,
+      weaponName: r.weapon_name as string,
+      outcome: r.outcome as string,
+    }));
+  }
+
+  matchRows(accountId: string, keys: string[]): MatchRow[] {
+    if (!keys.length) return [];
+    const rows = this.db.prepare(
+      `SELECT m.*, e.value AS mmr FROM matches m
+       LEFT JOIN mmr_entries e ON e.account_id = m.account_id AND e.match_key = m.key
+       WHERE m.account_id = ? AND m.key IN (${keys.map(() => "?").join(",")}) ORDER BY m.played_at DESC`,
+    ).all(accountId, ...keys) as Row[];
+    return rows.map(toRow);
+  }
+
+  /** The weapons the player used, most played first. */
+  weaponCounts(accountId: string): { weaponId: string; weaponName: string; n: number }[] {
+    return (this.db.prepare(
+      `SELECT weapon_id, MAX(weapon_name) AS weapon_name, COUNT(*) AS n FROM matches WHERE account_id = ?
+       GROUP BY weapon_id ORDER BY n DESC`,
+    ).all(accountId) as Row[]).map((r) => ({ weaponId: r.weapon_id as string, weaponName: r.weapon_name as string, n: Number(r.n) }));
   }
 
   countReplayCodes(accountId: string): number {
