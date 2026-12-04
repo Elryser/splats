@@ -340,3 +340,17 @@ svg.factors { width: 100%; max-width: 720px; height: auto; display: block; margi
 .goal-fill { height: 100%; background: var(--win); border-radius: 999px; }
 .patch-row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
 select.input.small { width: auto; flex: none; }
+
+/* v0.5 team */
+.rename { display: inline-flex; align-items: center; gap: 8px; }
+.rename-btn { font-size: 0.6em; opacity: 0.6; }
+.rename-btn:hover { opacity: 1; }
+.set-score { font-weight: 900; }
+.set-score.win { color: var(--win); } .set-score.loss { color: var(--loss); } .set-score.draw { color: var(--muted); }
+.set-score.big { font-size: 28px; }
+.opp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
+.opp-grid > .card { margin-bottom: 0; }
+/* 8 nav entries since 0.5: keep the header on one line */
+.nav a { padding: 9px 9px; }
+.search-box { flex: 0 1 200px; min-width: 130px; }
+@media (max-width: 1440px) { .nav a { padding: 8px 7px; font-size: 12px; } }

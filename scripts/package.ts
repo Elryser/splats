@@ -49,6 +49,14 @@ Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l
 par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 
+NOUVEAU DANS LA 0.5 : LE MODE CAPITAINE (page Équipe)
+- Tes parties privées regroupées en sets (BO3, BO5, BO7) selon les pauses et les joueurs présents.
+- Rapport de set : chaque match, et les stats des 8 joueurs sur tout le set.
+- Roster : tous les joueurs de ton équipe en privé, avec leur win %, leurs stats à la minute et leurs armes.
+- Adversaires : les équipes reconnues d'un set à l'autre par leurs joueurs, ton bilan contre chacune ;
+  tu peux les renommer (et ton équipe aussi, crayon à côté du titre).
+- Maps & modes en privé. Tes coéquipiers n'ont rien à installer.
+
 NOUVEAU DANS LA 0.4 : L'ANALYSE AVANCÉE (page Analyse, onglets Performance, Matchups, Labo)
 (0.4.1 : noms des armes, secondaires, spéciaux, bonus et équipements en français ; rotation X et
 Territoire en 4 tuiles comme l'Anarchie)

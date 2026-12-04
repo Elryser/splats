@@ -13,7 +13,6 @@ export async function render(root, ctx) {
     const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${weaponQuery(ctx)}`;
     const picker = await weaponPicker(ctx, draw);
     const heat = await ctx.api.get(`/api/heatmap?${q}`);
-    const cols = `minmax(170px, 1.5fr) repeat(${Math.max(1, heat.rules.length)}, minmax(0, 1fr))`;
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("maps.title")),
         h("div", { class: "filters" },
@@ -23,22 +22,28 @@ export async function render(root, ctx) {
             group, (g) => { group = g; draw(); }, t("common.mode")))),
       h("section", { class: "card" },
         h("p", { class: "muted", style: { margin: 0, fontSize: "12px" } }, t("maps.legend")),
-        heat.rows.length
-          ? h("div", { class: "table-wrap" },
-            h("div", { class: "heat", style: { gridTemplateColumns: cols } },
-              h("div", {}),
-              heat.rules.map((r) => h("div", { class: "hd" }, t(`rulesShort.${r}`))),
-              heat.rows.map((row) => [
-                h("div", { class: "stage" }, img(row.stageImg, "", "", "stage-thumb"), row.stageName),
-                row.cells.map((c) => {
-                  if (!c.wr.n) return h("div", { class: "cell empty", "aria-label": `${row.stageName} · ${t(`rules.${c.rule}`)} : —` }, "—");
-                  const col = heatColor(c.wr.rate);
-                  const tip = `${row.stageName} · ${t(`rules.${c.rule}`)} · ${t("common.wins", { w: c.wr.wins, l: c.wr.losses })} · ${t("common.ci", { lo: pct(c.wr.ci.lo), hi: pct(c.wr.ci.hi) })}`;
-                  return h("div", { class: `cell num${c.low ? " low" : ""}`, title: tip, "aria-label": tip, style: { background: col.bg, color: col.fg } },
-                    h("span", { class: "p" }, pct(c.wr.rate)), h("span", { class: "n" }, c.low ? `${t("common.n", { n: c.wr.n })} · ${t("common.lowSample")}` : t("common.n", { n: c.wr.n })));
-                }),
-              ])))
-          : h("p", { class: "muted" }, t("maps.empty"))));
+        heatGrid(heat)));
   };
   await draw();
+}
+
+/** Win % per map (rows) and rule (columns), small samples dashed. Also used by the Team page. */
+export function heatGrid(heat) {
+  const cols = `minmax(170px, 1.5fr) repeat(${Math.max(1, heat.rules.length)}, minmax(0, 1fr))`;
+  return heat.rows.length
+    ? h("div", { class: "table-wrap" },
+      h("div", { class: "heat", style: { gridTemplateColumns: cols } },
+        h("div", {}),
+        heat.rules.map((r) => h("div", { class: "hd" }, t(`rulesShort.${r}`))),
+        heat.rows.map((row) => [
+          h("div", { class: "stage" }, img(row.stageImg, "", "", "stage-thumb"), row.stageName),
+          row.cells.map((c) => {
+            if (!c.wr.n) return h("div", { class: "cell empty", "aria-label": `${row.stageName} · ${t(`rules.${c.rule}`)} : —` }, "—");
+            const col = heatColor(c.wr.rate);
+            const tip = `${row.stageName} · ${t(`rules.${c.rule}`)} · ${t("common.wins", { w: c.wr.wins, l: c.wr.losses })} · ${t("common.ci", { lo: pct(c.wr.ci.lo), hi: pct(c.wr.ci.hi) })}`;
+            return h("div", { class: `cell num${c.low ? " low" : ""}`, title: tip, "aria-label": tip, style: { background: col.bg, color: col.fg } },
+              h("span", { class: "p" }, pct(c.wr.rate)), h("span", { class: "n" }, c.low ? `${t("common.n", { n: c.wr.n })} · ${t("common.lowSample")}` : t("common.n", { n: c.wr.n })));
+          }),
+        ])))
+    : h("p", { class: "muted" }, t("maps.empty"));
 }

@@ -14,7 +14,8 @@
     "main": "Navigation principale",
     "rotations": "Rotations",
     "sessions": "Sessions",
-    "analysis": "Analyse"
+    "analysis": "Analyse",
+    "team": "Équipe"
   },
   "header": {
     "searchPlaceholder": "Rechercher un joueur croisé…",
@@ -479,5 +480,37 @@
     "wr": "Win %",
     "matches": "Matchs",
     "player": "Joueur"
+  },
+  "team": {
+    "title": "Mon équipe",
+    "tabSets": "Sets",
+    "tabRoster": "Roster",
+    "tabOpponents": "Adversaires",
+    "tabMaps": "Maps & modes",
+    "sets": "Sets",
+    "matches": "Matchs",
+    "when": "Date",
+    "opponent": "Adversaire",
+    "format": "Format",
+    "score": "Score",
+    "rules": "Modes",
+    "scrim": "Scrim · {n} matchs",
+    "teamOf": "Équipe de {name}",
+    "rename": "Renommer",
+    "save": "Enregistrer",
+    "noSets": "Aucune partie privée pour l'instant. Les sets apparaissent dès que tu joues en privé.",
+    "setsHelp": "Tes parties privées regroupées en sets : un set s'arrête après une pause de plus de 20 minutes ou quand l'équipe adverse change. Le format (BO3, BO5, BO7) se déduit du score.",
+    "rosterHelp": "Tous les joueurs qui ont joué avec toi en privé. Rien à installer pour eux : leurs stats viennent de tes matchs.",
+    "perMinNote": "Élim., assists, morts, spéciaux et encrage sont ramenés à la minute.",
+    "player": "Joueur",
+    "weapons": "Armes",
+    "lastMet": "dernier set {d}",
+    "mapsHelp": "Ton win % en privé par map et par mode.",
+    "setTitle": "Set contre {opp}",
+    "matchesTitle": "Matchs du set",
+    "duration": "Durée",
+    "yourTeam": "Ton équipe",
+    "killsPerMin": "Élim./min",
+    "deathsPerMin": "Morts/min"
   }
 }

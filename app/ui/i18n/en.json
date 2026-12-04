@@ -14,7 +14,8 @@
     "main": "Main navigation",
     "rotations": "Rotations",
     "sessions": "Sessions",
-    "analysis": "Analysis"
+    "analysis": "Analysis",
+    "team": "Team"
   },
   "header": {
     "searchPlaceholder": "Search a player you met…",
@@ -479,5 +480,37 @@
     "wr": "Win %",
     "matches": "Matches",
     "player": "Player"
+  },
+  "team": {
+    "title": "My team",
+    "tabSets": "Sets",
+    "tabRoster": "Roster",
+    "tabOpponents": "Opponents",
+    "tabMaps": "Maps & modes",
+    "sets": "Sets",
+    "matches": "Matches",
+    "when": "Date",
+    "opponent": "Opponent",
+    "format": "Format",
+    "score": "Score",
+    "rules": "Modes",
+    "scrim": "Scrim · {n} matches",
+    "teamOf": "{name}'s team",
+    "rename": "Rename",
+    "save": "Save",
+    "noSets": "No private battles yet. Sets show up as soon as you play private battles.",
+    "setsHelp": "Your private battles grouped into sets: a set ends after a pause of more than 20 minutes or when the other team changes. The format (BO3, BO5, BO7) comes from the score.",
+    "rosterHelp": "Everyone who played with you in private battles. Nothing to install for them: their stats come from your matches.",
+    "perMinNote": "Splats, assists, deaths, specials and paint are per minute.",
+    "player": "Player",
+    "weapons": "Weapons",
+    "lastMet": "last set {d}",
+    "mapsHelp": "Your private-battle win % by map and mode.",
+    "setTitle": "Set against {opp}",
+    "matchesTitle": "Matches of the set",
+    "duration": "Length",
+    "yourTeam": "Your team",
+    "killsPerMin": "Splats/min",
+    "deathsPerMin": "Deaths/min"
   }
 }
