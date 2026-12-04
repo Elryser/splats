@@ -571,6 +571,14 @@ export class Repo {
     });
   }
 
+  /** Adds names without replacing those already known (SplatNet's own names win). */
+  insertMissingNames(lang: AppLang, names: { kind: string; key: string; name: string }[]) {
+    const st = this.db.prepare("INSERT OR IGNORE INTO lexicon_names (kind, key, lang, name) VALUES (?, ?, ?, ?)");
+    this.tx(() => {
+      for (const n of names) if (n.key && n.name) st.run(n.kind, n.key, lang, n.name);
+    });
+  }
+
   upsertImages(images: { kind: string; key: string; img: string }[]) {
     const st = this.db.prepare(
       "INSERT INTO lexicon_images (kind, key, img) VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET img = excluded.img",

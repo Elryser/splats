@@ -150,7 +150,6 @@
     "rotationTitle": "{rule} : ta rotation",
     "rotationNow": "Maintenant · {start} → {end} · Match X",
     "map": "MAP {n}",
-    "nextAt": "PROCHAINE · {time}",
     "noRotation": "Rotation X indisponible pour l'instant.",
     "remaining": "{t} restantes",
     "inProgress": "Rotation en cours",
@@ -185,7 +184,9 @@
     "paintTotal": "Points d'encrage au total",
     "avgPaint": "Encrage moyen par match",
     "seasonWr": "Win % cette saison",
-    "tracked": "Matchs suivis"
+    "tracked": "Matchs suivis",
+    "now": "Maintenant",
+    "nextShort": "À {time}"
   },
   "xp": {
     "title": "XP",
