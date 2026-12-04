@@ -1,7 +1,10 @@
 import type { Db } from "./db.ts";
 import type { Filters, MatchRow, NormalizedMatch, NormalizedPlayer, Rule } from "../types.ts";
 
+import type { AppLang } from "../lang.ts";
+
 type Row = Record<string, unknown>;
+export type Lexicon = { names: Map<string, string>; images: Map<string, string> };
 
 export type Account = { id: string; name: string; nameId: string | null; byname: string | null; level: number | null };
 export type SyncLogEntry = {
@@ -285,6 +288,37 @@ export class Repo {
        WHERE e.account_id = ? ${rule ? "AND m.rule = ?" : ""} ORDER BY m.played_at ASC`,
     ).all(...(rule ? [accountId, rule] : [accountId])) as Row[];
     return rows.map((r) => ({ key: r.key as string, playedAt: r.played_at as string, rule: r.rule as Rule, value: r.value as number }));
+  }
+
+  upsertNames(lang: AppLang, names: { kind: string; key: string; name: string }[]) {
+    const st = this.db.prepare(
+      "INSERT INTO lexicon_names (kind, key, lang, name) VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET name = excluded.name",
+    );
+    this.tx(() => {
+      for (const n of names) if (n.key && n.name) st.run(n.kind, n.key, lang, n.name);
+    });
+  }
+
+  upsertImages(images: { kind: string; key: string; img: string }[]) {
+    const st = this.db.prepare(
+      "INSERT INTO lexicon_images (kind, key, img) VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET img = excluded.img",
+    );
+    this.tx(() => {
+      for (const i of images) if (i.key && i.img) st.run(i.kind, i.key, i.img);
+    });
+  }
+
+  /** Every learned name ("kind|key|lang") and image ("kind|key"). Small (a few thousand rows at most). */
+  lexicon(): Lexicon {
+    const names = new Map<string, string>();
+    for (const r of this.db.prepare("SELECT kind, key, lang, name FROM lexicon_names").all() as Row[]) {
+      names.set(`${r.kind}|${r.key}|${r.lang}`, r.name as string);
+    }
+    const images = new Map<string, string>();
+    for (const r of this.db.prepare("SELECT kind, key, img FROM lexicon_images").all() as Row[]) {
+      images.set(`${r.kind}|${r.key}`, r.img as string);
+    }
+    return { names, images };
   }
 
   getMeta(k: string): string | null {

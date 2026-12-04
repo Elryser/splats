@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 
 export type Db = DatabaseSync;
 
-const MIGRATIONS: string[] = [
+export const MIGRATIONS: string[] = [
   `
   CREATE TABLE accounts (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, name_id TEXT, byname TEXT, level INTEGER, updated_at TEXT NOT NULL
@@ -37,6 +37,18 @@ const MIGRATIONS: string[] = [
     id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, account_id TEXT, kind TEXT NOT NULL,
     fetched INTEGER, skipped INTEGER, failed INTEGER, error TEXT
   );
+  `,
+  `
+  ALTER TABLE matches ADD COLUMN lang TEXT;
+  ALTER TABLE players ADD COLUMN sub_id TEXT;
+  ALTER TABLE players ADD COLUMN special_id TEXT;
+  ALTER TABLE players ADD COLUMN byname TEXT;
+  ALTER TABLE players ADD COLUMN nameplate_json TEXT;
+  ALTER TABLE accounts ADD COLUMN profile_json TEXT;
+  CREATE INDEX players_name ON players(account_id, name);
+  CREATE TABLE lexicon_names (kind TEXT NOT NULL, key TEXT NOT NULL, lang TEXT NOT NULL, name TEXT NOT NULL,
+    PRIMARY KEY (kind, key, lang));
+  CREATE TABLE lexicon_images (kind TEXT NOT NULL, key TEXT NOT NULL, img TEXT NOT NULL, PRIMARY KEY (kind, key));
   `,
 ];
 

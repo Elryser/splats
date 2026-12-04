@@ -83,3 +83,18 @@ Deno.test("account and meta", () => {
   assertEquals(repo.getMeta("syncIntervalMin"), "7");
   assertEquals(repo.getMeta("missing"), null);
 });
+
+Deno.test("migration 2 keeps existing rows and adds lexicon tables", async () => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { MIGRATIONS } = await import("../app/db/db.ts");
+  const file = `${await Deno.makeTempDir()}/v1.db`;
+  const old = new DatabaseSync(file);
+  old.exec(MIGRATIONS[0]);
+  old.exec("PRAGMA user_version = 1");
+  old.exec("INSERT INTO meta (k, v) VALUES ('kept', 'yes')");
+  old.close();
+  const repo = new Repo(openDb(file));
+  assertEquals(repo.getMeta("kept"), "yes");
+  repo.upsertNames("fr", [{ kind: "stage", key: "VnNTdGFnZS0xNw==", name: "Piste Méroule" }]);
+  assertEquals(repo.lexicon().names.get("stage|VnNTdGFnZS0xNw==|fr"), "Piste Méroule");
+});
