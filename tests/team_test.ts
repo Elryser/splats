@@ -69,3 +69,25 @@ Deno.test("roster lists your team's players with their stats", () => {
   assertEquals(roster[0].isSelf, true); // you first, then by matches played
   assertEquals(roster.map((r) => r.name).slice(1, 3), ["Ally1", "Ally2"]);
 });
+
+Deno.test("set report totals each player over the set", async () => {
+  const { setReport } = await import("../app/team/sets.ts");
+  const rows = [...pm("win", MY, A, 0, { kills: 10 }), ...pm("loss", MY, A, 2, { kills: 2 })];
+  const [set] = buildSets(rows);
+  const r = setReport(set);
+  assertEquals(r.players.length, 8);
+  const me = r.players.find((p) => p.isSelf)!;
+  assertEquals([me.matches, me.kills, me.deaths, me.team], [2, 12, 8, "mine"]);
+  assertEquals(me.perMin.kills, 12 / 10);
+  assertEquals(r.players.slice(0, 4).every((p) => p.team === "mine"), true); // your team first
+  assertEquals(r.players[0].isSelf, true);
+});
+
+Deno.test("team names are voted by the players they were given to", async () => {
+  const { nameOf, nameTeam } = await import("../app/team/sets.ts");
+  const rows = [...pm("win", MY, A, 0), ...pm("win", MY, ["A1", "A2", "Z1", "Z2"], 60)];
+  const [team] = groupOpponents(buildSets(rows));
+  const names = nameTeam({}, team, "Kraken");
+  assertEquals(nameOf(names, team), "Kraken");
+  assertEquals(nameOf(nameTeam(names, team, ""), team), null); // empty name removes it
+});
