@@ -44,6 +44,22 @@ await Deno.writeTextFile(
   join(out, "LISEZMOI.txt"),
   `SPLATS ${APP_VERSION} — tracker de stats Splatoon 3 (application non affiliée à Nintendo)
 
+MISE À JOUR DEPUIS UNE VERSION PRÉCÉDENTE
+Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l'ancien dossier SPLATS
+par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
+%LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
+
+NOUVEAU DANS LA 0.2
+- Images des maps, des armes, des bonus et plaques de tous les joueurs (gardées sur ton PC).
+- Noms des maps, armes et bonus dans la langue choisie.
+- Page Profil (niveau, rang, trophées, XP max), recherche de joueurs croisés, fiche joueur.
+- Filtre d'arme (tape le nom) dans Maps & modes et Historique.
+- Plusieurs comptes : changer de compte, en ajouter, se déconnecter (les matchs restent).
+- Page Rotations : tous les modes, en cours et à venir, avec ton win % par map.
+- Bouton Resynchroniser dans l'en-tête.
+- Codes replay : détection par identifiant ou par heure du match ; le fichier de diagnostic
+  dit combien de replays ont été vus et pourquoi un code n'a pas pu être rattaché.
+
 INSTALLATION
 1. Décompresse tout le dossier SPLATS où tu veux (par exemple dans Documents).
 2. Double-clique sur SPLATS.exe.
