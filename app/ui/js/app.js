@@ -2,6 +2,7 @@ import { api } from "./api.js";
 import { defaultLang, getLang, setLang, t } from "./i18n.js";
 import { h, mount } from "./dom.js";
 import { fmtTime } from "./format.js";
+import { img, initials } from "./img.js";
 
 const VIEWS = {
   welcome: () => import("./views/welcome.js"),
@@ -10,8 +11,11 @@ const VIEWS = {
   maps: () => import("./views/maps.js"),
   history: () => import("./views/history.js"),
   match: () => import("./views/match.js"),
+  rotations: () => import("./views/rotations.js"),
+  profile: () => import("./views/profile.js"),
+  player: () => import("./views/player.js"),
 };
-const NAV = ["home", "xp", "maps", "history"];
+const NAV = ["home", "rotations", "xp", "maps", "history"];
 
 const root = document.getElementById("app");
 const ctx = {
@@ -32,6 +36,7 @@ const ctx = {
   },
   setLang: async (l) => {
     await setLang(l);
+    search = null; // rebuilt with the new placeholder
     route();
   },
 };
@@ -50,6 +55,11 @@ const icon = {
   bell: () =>
     h("svg", { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.2", "aria-hidden": "true" },
       h("path", { d: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" }), h("path", { d: "M10 21h4" })),
+  sync: () =>
+    h("svg", { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" },
+      h("path", { d: "M20 11a8 8 0 0 0-14.3-4.9L4 8" }), h("path", { d: "M4 3v5h5" }), h("path", { d: "M4 13a8 8 0 0 0 14.3 4.9L20 16" }), h("path", { d: "M20 21v-5h-5" })),
+  check: () =>
+    h("svg", { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": "true" }, h("path", { d: "M3 8.5l3 3 7-7", fill: "none", stroke: "currentColor", "stroke-width": "2.4", "stroke-linecap": "round" })),
   chevron: () =>
     h("svg", { width: 14, height: 22, viewBox: "0 0 14 22", "aria-hidden": "true" },
       h("path", { d: "M3 2l9 9-9 9", fill: "none", stroke: "#D6F53D", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" })),
@@ -82,9 +92,141 @@ function syncLabel(s) {
   return t("status.ok", { ago: ago(sync.lastSyncAt) });
 }
 
+// Player search: players met in stored matches.
+function searchBox() {
+  const input = h("input", { class: "search", type: "search", placeholder: t("header.searchPlaceholder"), "aria-label": t("header.searchPlaceholder"), autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": "search-results" });
+  const list = h("div", { class: "search-results", id: "search-results", role: "listbox", hidden: true });
+  let timer = null, seq = 0, hits = [];
+  const close = () => {
+    list.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+  };
+  const open = (id) => {
+    close();
+    input.value = "";
+    ctx.navigate(`#/player/${encodeURIComponent(id)}`);
+  };
+  const show = (q) => {
+    const items = hits.map((p) =>
+      h("button", { type: "button", class: "search-hit", role: "option", onClick: () => open(p.id) },
+        h("span", { class: "hit-name" }, h("strong", {}, p.name), h("span", { class: "dim" }, p.nameId ? ` #${p.nameId}` : "")),
+        h("span", { class: "hit-meta num" }, t("search.meta", { n: p.encounters, w: p.with, a: p.against }))));
+    mount(list, items.length ? items : h("p", { class: "muted search-empty" }, t("search.none", { q })));
+    list.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  };
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (!q) return close();
+    timer = setTimeout(async () => {
+      const mine = ++seq;
+      try {
+        const r = await api.get(`/api/players?q=${encodeURIComponent(q)}`);
+        if (mine !== seq) return;
+        hits = r;
+        show(q);
+      } catch { /* engine busy: next keystroke retries */ }
+    }, 200);
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+    if (e.key === "Enter" && hits[0] && !list.hidden) open(hits[0].id);
+  });
+  input.addEventListener("blur", () => setTimeout(close, 150));
+  return h("div", { class: "search-box" }, input, list);
+}
+
+function accountMenu(acc) {
+  const menu = h("div", { class: "menu", role: "menu", hidden: true });
+  const button = h("button", { type: "button", class: "player", "aria-haspopup": "menu", "aria-expanded": "false", title: t("account.menu") },
+    acc.level != null ? h("span", { class: "level num", title: t("header.level") }, acc.level) : null,
+    h("span", { class: "avatar", "aria-hidden": "true" }, img(acc.icon, "", initials(acc.name))),
+    h("span", { class: "who" }, h("strong", {}, acc.name), h("span", {}, acc.nameId ? `#${acc.nameId}` : "")));
+  const close = () => {
+    menu.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    document.removeEventListener("click", outside, true);
+  };
+  const outside = (e) => {
+    if (!menu.contains(e.target) && !button.contains(e.target)) close();
+  };
+  const item = (label, onClick, extra = {}) => h("button", { type: "button", role: "menuitem", class: "menu-item", onClick, ...extra }, label);
+  button.addEventListener("click", async () => {
+    if (!menu.hidden) return close();
+    let accounts = [];
+    try {
+      accounts = await api.get("/api/accounts");
+    } catch { /* show the menu anyway */ }
+    const switchTo = async (id) => {
+      close();
+      await api.post("/api/accounts/active", { id });
+      await ctx.refreshStatus();
+      route();
+    };
+    mount(menu,
+      item(t("account.profile"), () => {
+        close();
+        ctx.navigate("#/profile");
+      }),
+      h("div", { class: "menu-sep", role: "separator" }),
+      h("p", { class: "menu-label" }, t("account.accounts")),
+      accounts.map((a) =>
+        item(
+          [h("span", { class: "menu-check" }, a.active ? icon.check() : null), `${a.name || t("account.unnamed")}${a.nameId ? ` #${a.nameId}` : ""}`,
+            a.loggedIn ? null : h("span", { class: "dim" }, ` · ${t("account.loggedOut")}`)],
+          () => (a.active ? close() : switchTo(a.id)),
+          { "aria-checked": a.active ? "true" : "false", role: "menuitemradio" },
+        )),
+      item(t("account.add"), () => {
+        close();
+        ctx.navigate("#/welcome/add");
+      }),
+      h("div", { class: "menu-sep", role: "separator" }),
+      item(t("account.logout"), async () => {
+        close();
+        if (!window.confirm(t("account.logoutConfirm", { name: acc.name }))) return;
+        await api.post("/api/accounts/logout", { id: ctx.status.accountId });
+        await ctx.refreshStatus();
+        route();
+      }, { class: "menu-item danger" }));
+    menu.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    document.addEventListener("click", outside, true);
+  });
+  return h("div", { class: "account" }, button, menu);
+}
+
+let headerKey = null;
+let search = null;
+let resyncBtn = null;
+
+function resyncButton() {
+  const s = ctx.status;
+  const syncing = s?.sync?.state === "syncing";
+  const btn = h("button", {
+    class: ["iconbtn", "resync", syncing ? "spin" : null], type: "button", title: `${t("header.resync")} · ${syncLabel(s)}`,
+    "aria-label": `${t("header.resync")} : ${syncLabel(s)}`, disabled: syncing,
+    onClick: () => api.post("/api/sync").then(() => setTimeout(() => ctx.refreshStatus(), 400)),
+  }, icon.sync(), h("span", { class: "dot", style: { background: syncDot(s) } }));
+  return btn;
+}
+
+// The header is rebuilt only when the page or the account changes, so a status refresh (every 10 s)
+// never wipes what the player is typing in the search box or an open menu; it only updates the sync button.
 function renderHeader(current) {
   const s = ctx.status;
   const acc = s?.account;
+  const key = JSON.stringify([current, acc, s?.accountId, s?.demo, getLang()]);
+  if (key === headerKey && resyncBtn?.isConnected) {
+    const next = resyncButton();
+    resyncBtn.replaceWith(next);
+    resyncBtn = next;
+    return;
+  }
+  headerKey = key;
+  search ??= searchBox();
+  resyncBtn = resyncButton();
   mount(shell.header,
     h("header", { class: "topbar" },
       h("div", { class: "wrap" },
@@ -92,15 +234,9 @@ function renderHeader(current) {
         s?.demo ? h("span", { class: "badge" }, t("app.demoBadge")) : null,
         h("nav", { class: "nav", "aria-label": t("nav.main") },
           NAV.map((v) => h("a", { href: `#/${v}`, "aria-current": v === current ? "page" : null }, t(`nav.${v}`)))),
-        h("input", { class: "search", type: "search", disabled: true, placeholder: t("header.searchPlaceholder"), "aria-label": t("header.searchPlaceholder"), title: t("header.searchSoon") }),
-        h("button", { class: "iconbtn", type: "button", title: syncLabel(s), "aria-label": `${t("header.alerts")} : ${syncLabel(s)}`, onClick: () => api.post("/api/sync").then(() => ctx.refreshStatus()) },
-          icon.bell(), h("span", { class: "dot", style: { background: syncDot(s) } })),
-        acc
-          ? h("div", { class: "player" },
-            acc.level != null ? h("span", { class: "level num", title: t("header.level") }, acc.level) : null,
-            h("span", { class: "avatar", "aria-hidden": "true" }, (acc.name || "?").slice(0, 1).toUpperCase()),
-            h("span", { class: "who" }, h("strong", {}, acc.byname ? `${acc.name}` : acc.name), h("span", {}, acc.nameId ? `#${acc.nameId}` : "")))
-          : null)));
+        search,
+        resyncBtn,
+        acc ? accountMenu(acc) : null)));
 }
 
 let tickerTimer = null;

@@ -21,7 +21,8 @@ function stepper(i) {
     STEPS.map((s, k) => h("li", { class: k < i ? "done" : k === i ? "current" : null, "aria-current": k === i ? "step" : null }, h("span", {}), `${k + 1} · ${t(`welcome.${s}`)}`)));
 }
 
-export async function render(root, ctx) {
+export async function render(root, ctx, arg) {
+  const adding = arg === "add"; // "#/welcome/add": log in one more Nintendo account
   let step = -1; // -1 = landing
   let pollTimer = null;
   const panel = h("div", { class: "welcome-panel" });
@@ -90,7 +91,7 @@ export async function render(root, ctx) {
         h("button", { type: "button", class: "btn-glow", onClick: async () => {
           errorBox.textContent = "";
           try {
-            const { url } = await ctx.api.post("/api/setup/login/start");
+            const { url } = await ctx.api.post("/api/setup/login/start", { add: adding });
             window.open(url, "_blank", "noopener");
           } catch (e) {
             errorBox.textContent = t("welcome.loginError", { msg: e.code ?? e.message });
@@ -165,6 +166,6 @@ export async function render(root, ctx) {
     const { setLang } = await import("../i18n.js");
     await setLang(l);
   };
-  go(-1);
+  go(adding ? (ctx.status?.consent ? 2 : 1) : -1);
   return () => clearTimeout(pollTimer);
 }

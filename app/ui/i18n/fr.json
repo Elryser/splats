@@ -11,13 +11,15 @@
     "xp": "XP & MMR",
     "maps": "Maps & modes",
     "history": "Historique",
-    "main": "Navigation principale"
+    "main": "Navigation principale",
+    "rotations": "Rotations"
   },
   "header": {
     "searchPlaceholder": "Rechercher un joueur croisé…",
     "searchSoon": "Bientôt disponible",
     "alerts": "État de la synchro",
-    "level": "Niveau"
+    "level": "Niveau",
+    "resync": "Resynchroniser"
   },
   "status": {
     "ok": "Synchro OK · {ago}",
@@ -213,5 +215,51 @@
     "noReplayCode": "Aucun replay publié pour ce match",
     "you": "toi",
     "disconnected": "déconnecté"
+  },
+  "search": {
+    "meta": "{n} matchs · avec {w} · contre {a}",
+    "none": "Aucun joueur croisé ne correspond à « {q} »"
+  },
+  "account": {
+    "menu": "Compte",
+    "profile": "Mon profil",
+    "accounts": "Comptes",
+    "unnamed": "Compte sans nom",
+    "loggedOut": "déconnecté",
+    "add": "Ajouter un compte",
+    "logout": "Se déconnecter",
+    "logoutConfirm": "Déconnecter {name} ? Tes matchs restent enregistrés, seule la connexion Nintendo est retirée."
+  },
+  "profile": {
+    "title": "Profil",
+    "level": "Niveau",
+    "rank": "Rang actuel",
+    "rankMax": "Rang max",
+    "trophies": "Trophées (victoires)",
+    "tracked": "Matchs suivis",
+    "trackedWr": "Win % suivi",
+    "paint": "Points d'encrage",
+    "since": "Joue depuis",
+    "xpTitle": "XP par règle",
+    "rule": "Règle",
+    "xpNow": "XP actuelle",
+    "xpMax": "XP max",
+    "xpMaxSeason": "Saison du max",
+    "waitingSync": "Le niveau, les trophées et l'XP max arrivent à la prochaine synchro.",
+    "weaponsTitle": "Tes armes (matchs suivis)",
+    "noWeapons": "Aucun match suivi pour l'instant.",
+    "frequent": "Les plus jouées selon SplatNet"
+  },
+  "player": {
+    "notFound": "Joueur introuvable",
+    "record": "{w} V – {l} D",
+    "encounters": "Matchs croisés",
+    "with": "Avec toi",
+    "against": "Contre toi",
+    "lastSeen": "Dernière fois",
+    "weapons": "Ses armes",
+    "matches": "Vos derniers matchs",
+    "side": "Côté",
+    "theirWeapon": "Son arme"
   }
 }
