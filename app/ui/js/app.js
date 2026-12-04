@@ -18,8 +18,12 @@ const VIEWS = {
   profile: () => import("./views/profile.js"),
   player: () => import("./views/player.js"),
   analysis: () => import("./views/analysis.js"),
+  team: () => import("./views/team.js"),
+  set: () => import("./views/set.js"),
 };
-const NAV = ["home", "rotations", "sessions", "xp", "maps", "analysis", "history"];
+const NAV = ["home", "rotations", "sessions", "xp", "maps", "analysis", "team", "history"];
+/** Pages reached from a nav entry keep that entry lit. */
+const NAV_OF = { set: "team", match: "history", session: "sessions" };
 
 const root = document.getElementById("app");
 const ctx = {
@@ -284,7 +288,7 @@ function renderHeader(current) {
         h("a", { class: "logo", href: "#/home", "aria-label": "SPLATS" }, "SPLATS", icon.drop(20)),
         s?.demo ? h("span", { class: "badge" }, t("app.demoBadge")) : null,
         h("nav", { class: "nav", "aria-label": t("nav.main") },
-          NAV.map((v) => h("a", { href: `#/${v}`, "aria-current": v === current ? "page" : null }, t(`nav.${v}`)))),
+          NAV.map((v) => h("a", { href: `#/${v}`, "aria-current": v === (NAV_OF[current] ?? current) ? "page" : null }, t(`nav.${v}`)))),
         search,
         resyncBtn,
         acc ? accountMenu(acc) : null)));
