@@ -51,6 +51,7 @@ Deno.test("heatmap, xp and mmr entry", async () => {
 Deno.test("bad login link gives bad_link", async () => {
   const app = await demo();
   await handle(post("/api/setup/consent", {}), app, PORT);
+  await (await handle(post("/api/setup/login/start", {}), app, PORT)).body?.cancel();
   const r = await handle(post("/api/setup/login/finish", { callbackUrl: "https://x" }), app, PORT);
   assertEquals(r.status, 400);
   assertEquals((await r.json()).code, "bad_link");
@@ -114,6 +115,7 @@ Deno.test("re-login replaces the running sync service", async () => {
   const app = await demo();
   const before = app.sync;
   await handle(post("/api/setup/consent", {}), app, PORT);
+  await (await handle(post("/api/setup/login/start", {}), app, PORT)).body?.cancel();
   const r = await handle(post("/api/setup/login/finish", { callbackUrl: "npf71b963c1b7b6d119://auth#session_token_code=x" }), app, PORT);
   assertEquals(r.status, 200);
   assertEquals(app.sync !== null && app.sync !== before, true);
