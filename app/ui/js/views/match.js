@@ -4,6 +4,7 @@ import { fmtDateTime, fmtDuration } from "../format.js";
 import { L, mmrForm, num, resultPill } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
+import { journalWidget } from "./journal.js";
 
 function power(pw, main) {
   if (!pw?.name) return null;
@@ -58,7 +59,8 @@ export async function render(root, ctx, key) {
         m.anarchyRank ? h("span", {}, h("strong", {}, m.anarchyRank)) : null),
       h("div", { class: "between" },
         h("span", {}, `${t("match.replayCode")} : `, m.replayCode ? h("code", {}, m.replayCode) : h("span", { class: "dim" }, t("match.noReplayCode"))),
-        h("span", {}, `${t("xp.mmr")} `, mmrForm(ctx.api, m.key, m.mmr)))),
+        h("span", {}, `${t("xp.mmr")} `, mmrForm(ctx.api, m.key, m.mmr))),
+      journalWidget(ctx, `match:${m.key}`, m.journal)),
     teams.map(([id, title]) => {
       const ps = m.players.filter((p) => p.team === id);
       return ps.length ? teamTable(title, ps, ctx) : null;

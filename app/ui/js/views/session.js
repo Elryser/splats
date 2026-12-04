@@ -1,0 +1,65 @@
+// One session: summary, every match, the matches to review and the journal.
+import { h, mount } from "../dom.js";
+import { t } from "../i18n.js";
+import { fmtDateTime, fmtTime } from "../format.js";
+import { delta, L, modeBadge, resultPill, xpDelta } from "./common.js";
+import { journalWidget } from "./journal.js";
+import { img, weaponIcon } from "../img.js";
+
+export async function render(root, ctx, id) {
+  let d;
+  try {
+    d = await ctx.api.get(`/api/sessions/${encodeURIComponent(id ?? "")}`);
+  } catch {
+    mount(root, h("h1", { class: "page-title" }, t("sessions.notFound")), h("a", { href: "#/sessions" }, t("match.back")));
+    return;
+  }
+  const s = d.session;
+  const review = (r) => {
+    const note = h("input", { class: "input small", value: r.note ?? "", maxlength: "500", placeholder: t("review.notePlaceholder"), "aria-label": t("review.note") });
+    const done = h("input", { type: "checkbox", checked: r.done, "aria-label": t("review.done") });
+    const save = () => ctx.api.post(`/api/reviews/${encodeURIComponent(r.key)}`, { done: done.checked, note: note.value }).catch(() => {});
+    done.addEventListener("change", save);
+    note.addEventListener("change", save);
+    const m = r.match;
+    return h("div", { class: ["review", r.done ? "done" : null] },
+      h("div", { class: "between" },
+        h("strong", {}, t(`review.${r.reason}`)),
+        h("label", { class: "review-done" }, done, t("review.done"))),
+      m ? h("a", { class: "muted", href: `#/match/${encodeURIComponent(m.key)}` }, `${fmtTime(m.playedAt, L())} · ${m.stageName} · ${t(`rulesShort.${m.rule}`)}`) : null,
+      h("div", {}, `${t("match.replayCode")} : `, m?.replayCode ? h("code", {}, m.replayCode) : h("span", { class: "dim" }, t("match.noReplayCode"))),
+      note);
+  };
+  mount(root,
+    h("a", { href: "#/sessions", style: { fontWeight: 800 } }, t("match.back")),
+    h("section", { class: "card" },
+      h("div", { class: "between" },
+        h("div", {},
+          h("h1", { class: "page-title" }, fmtDateTime(s.start, L())),
+          h("div", { class: "muted" }, `${t("sessions.minutes", { n: s.minutes })} · ${d.matches.length} ${t("sessions.matches")}`)),
+        h("div", { class: "session-score" }, h("span", { class: "pos" }, s.wins), " – ", h("span", { class: "neg" }, s.losses))),
+      Object.keys(s.xp).length
+        ? h("div", { class: "chip-group" }, Object.entries(s.xp).map(([rule, v]) => h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rules.${rule}`)} ${delta(v)}`)))
+        : null,
+      journalWidget(ctx, `session:${s.id}`, d.journal)),
+    h("div", { class: "row" },
+      h("section", { class: "card grow" },
+        h("h2", {}, t("sessions.matchesTitle")),
+        h("div", { class: "table-wrap" }, h("table", { class: "data num" },
+          h("thead", {}, h("tr", {}, [t("history.date"), t("history.mode"), t("history.map"), t("history.weapon"), "K/A/D", t("history.result"), "XP"].map((c) => h("th", {}, c)))),
+          h("tbody", {}, d.matches.map((m) => {
+            const open = () => ctx.navigate(`#/match/${encodeURIComponent(m.key)}`);
+            const dx = xpDelta(m);
+            return h("tr", { class: "clickable", tabindex: "0", onClick: open, onKeydown: (e) => e.key === "Enter" && open() },
+              h("td", {}, fmtTime(m.playedAt, L())),
+              h("td", {}, h("span", { class: "with-thumb" }, modeBadge(m.mode, 22), t(`rulesShort.${m.rule}`))),
+              h("td", {}, h("span", { class: "with-thumb" }, img(m.stageImg, "", "", "stage-thumb"), m.stageName)),
+              h("td", {}, h("span", { class: "with-thumb" }, weaponIcon(m.weaponImg, m.weaponName, 26), m.weaponName)),
+              h("td", {}, `${m.kills ?? "–"}/${m.assists ?? "–"}/${m.deaths ?? "–"}`),
+              h("td", {}, resultPill(m)),
+              h("td", { class: dx == null ? "dim" : dx >= 0 ? "pos" : "neg" }, dx == null ? "—" : delta(dx)));
+          }))))),
+      h("section", { class: "card side" },
+        h("h2", {}, t("review.title")),
+        d.reviews.length ? d.reviews.map(review) : h("p", { class: "muted" }, t("review.none")))));
+}

@@ -12,7 +12,8 @@
     "maps": "Maps & modes",
     "history": "History",
     "main": "Main navigation",
-    "rotations": "Rotations"
+    "rotations": "Rotations",
+    "sessions": "Sessions"
   },
   "header": {
     "searchPlaceholder": "Search a player you met…",
@@ -104,7 +105,10 @@
     "page": "Page {p} / {n}",
     "ci": "95% interval: {lo} – {hi}",
     "wins": "{w} W – {l} L",
-    "allTime": "All time"
+    "allTime": "All time",
+    "winShort": "W",
+    "lossShort": "L",
+    "close": "Close"
   },
   "welcome": {
     "tagline": "All your Splatoon 3 stats in one place. XP, MMR, sessions, maps, matchups.",
@@ -228,7 +232,8 @@
     "loggedOut": "logged out",
     "add": "Add an account",
     "logout": "Log out",
-    "logoutConfirm": "Log out {name}? Your matches stay saved; only the Nintendo connection is removed."
+    "logoutConfirm": "Log out {name}? Your matches stay saved; only the Nintendo connection is removed.",
+    "settings": "Settings"
   },
   "profile": {
     "title": "Profile",
@@ -285,5 +290,79 @@
     "playing": "Playing Splatoon (last match {min} min ago)",
     "idle": "No match in the last 15 min",
     "never": "No match recorded"
+  },
+  "session": {
+    "now": "Session in progress · {min} min",
+    "winStreak": "{n} wins in a row",
+    "lossStreak": "{n} losses in a row",
+    "open": "Open the session",
+    "stopLoss": "Stop-loss reached: a 10-minute break will do you good."
+  },
+  "journal": {
+    "feel": "Feel",
+    "smooth": "Smooth",
+    "normal": "Normal",
+    "heavy": "Heavy",
+    "tag": "Tag",
+    "tagPlaceholder": "tag (e.g. duo, tired)",
+    "saved": "Saved"
+  },
+  "sessions": {
+    "title": "Sessions",
+    "list": "Your sessions",
+    "start": "Start",
+    "duration": "Length",
+    "record": "Record",
+    "minutes": "{n} min",
+    "matches": "matches",
+    "matchesTitle": "The matches",
+    "notFound": "Session not found",
+    "ideal": "Ideal session length",
+    "idealUnit": "matches, then your win % drops",
+    "noDrop": "No clear drop over 10 matches: keep playing, we are watching.",
+    "notEnough": "At least 10 matches at three session positions are needed to conclude.",
+    "idealHelp": "From your sessions: match position in the session compared with your overall win %.",
+    "journal": "Journal",
+    "fatigue": "Fatigue and tilt",
+    "fatigueHelp": "Vertical line: your overall win % ({rate}). * = fewer than 10 matches.",
+    "byIndex": "By match position in the session",
+    "afterLosses": "By losses just before",
+    "byRest": "By days off",
+    "byWeekday": "By day",
+    "byHour": "By hour",
+    "matchN": "Match {n}",
+    "lossesN": "{n} loss.",
+    "daysOff": "{n} d"
+  },
+  "review": {
+    "title": "To review",
+    "close_loss": "Close loss",
+    "most_deaths": "Most deaths",
+    "ko_suffered": "Knocked out",
+    "done": "Reviewed",
+    "note": "Note",
+    "notePlaceholder": "what you take from it…",
+    "none": "Nothing to review in this session."
+  },
+  "settings": {
+    "title": "Settings",
+    "saved": "Saved",
+    "general": "General",
+    "lang": "Language",
+    "syncInterval": "Sync every (min)",
+    "syncIntervalHelp": "Between 3 and 15 minutes.",
+    "autostart": "Start with Windows",
+    "on": "On",
+    "sessions": "Sessions and stop-loss",
+    "gap": "Session ends after (min)",
+    "gapHelp": "With no match for this long, the next session starts (10 to 60 min).",
+    "lossStreak": "Losses in a row",
+    "lossStreakHelp": "Alert when the streak reaches this number.",
+    "xpDrop": "XP lost on a rule",
+    "xpDropHelp": "Alert when the session costs you this much XP on a rule.",
+    "notify": "Windows notifications",
+    "notifyHelp": "Stop-loss and rotation alerts, even with the app closed.",
+    "rotationAlerts": "Rotation alerts",
+    "rotationAlertsHelp": "Tick the rules you want to be told about when their rotation starts, with your win % on both maps."
   }
 }
