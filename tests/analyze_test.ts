@@ -6,6 +6,7 @@ import { Repo } from "../app/db/repo.ts";
 import { buildOverview } from "../app/analyze/overview.ts";
 import { buildHeatmap } from "../app/analyze/heatmap.ts";
 import { buildXpSeries } from "../app/analyze/xpseries.ts";
+import { seasonOf } from "../app/analyze/seasons.ts";
 
 const fx = generateFixtures(42);
 const repo = new Repo(openDb(":memory:"));
@@ -30,22 +31,40 @@ Deno.test("overview xp is newest xpAfter else xpBefore", () => {
   const zones = ms.filter((m) => m.mode === "x" && m.rule === "zones").sort((a, b) => a.playedAt.localeCompare(b.playedAt));
   const last = zones[zones.length - 1];
   repo.setXpAfter("acc", last.key, null);
-  let o = buildOverview(repo, { accountId: "acc" }, NOW);
+  const at = new Date(Date.parse(last.playedAt) + 3600_000); // same season as that match
+  let o = buildOverview(repo, { accountId: "acc" }, at);
   assertEquals(o.rules.find((r) => r.rule === "zones")!.xp, last.xpBefore);
   repo.setXpAfter("acc", last.key, 2222.2);
-  o = buildOverview(repo, { accountId: "acc" }, NOW);
+  o = buildOverview(repo, { accountId: "acc" }, at);
   assertEquals(o.rules.find((r) => r.rule === "zones")!.xp, 2222.2);
   assertEquals(o.rules.map((r) => r.rule), ["zones", "tower", "rainmaker", "clams"]);
   assertEquals(o.lastMatches.length, 8);
   assertEquals(o.account?.level, 600);
-  assertEquals(o.season.name, "Chill");
+  assertEquals(o.season.name, seasonOf(at).name);
 });
 
-Deno.test("overview mmr and mode win rates", () => {
-  const z = ms.find((m) => m.mode === "x" && m.rule === "zones")!;
-  repo.setMmr("acc", z.key, 2118);
+Deno.test("overview ignores x matches of a past season", () => {
+  const later = new Date("2027-03-15T12:00:00Z");
+  const o = buildOverview(repo, { accountId: "acc" }, later);
+  assertEquals(o.season.name, "Fresh");
+  assertEquals(o.rules.map((r) => r.xp), [null, null, null, null]);
+  assertEquals(o.rules.find((r) => r.rule === "zones")!.lastSeasonXp !== null, true);
+  assertEquals(o.rules.every((r) => r.delta7d === null && r.peakSeason === null), true);
+});
+
+Deno.test("overview takes the current x power from SplatNet when known", () => {
+  repo.setProfile("acc", {
+    name: "Demo", nameId: "0000", level: 600, xCurrent: { zones: 2345.6, tower: null },
+    xMeasuring: { rule: "tower", wins: 2, losses: 1, max: 5 },
+  });
+  const o = buildOverview(repo, { accountId: "acc" }, new Date("2027-03-15T12:00:00Z"));
+  assertEquals(o.rules.find((r) => r.rule === "zones")!.xp, 2345.6);
+  assertEquals(o.rules.find((r) => r.rule === "tower")!.measuring, { wins: 2, losses: 1, max: 5 });
+  repo.setProfile("acc", { name: "Demo", nameId: "0000", level: 600 });
+});
+
+Deno.test("overview mode win rates", () => {
   const o = buildOverview(repo, { accountId: "acc" }, NOW);
-  assertEquals(o.rules.find((r) => r.rule === "zones")!.mmr, 2118);
   const anarchy = o.modes.find((m) => m.mode === "anarchy")!;
   assertEquals(anarchy.wr.n, ms.filter((m) => m.mode.startsWith("anarchy") && m.outcome !== "excluded").length);
 });

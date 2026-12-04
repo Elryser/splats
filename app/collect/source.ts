@@ -137,6 +137,14 @@ export type RawProfile = {
   xMax?: Partial<Record<"zones" | "tower" | "rainmaker" | "clams", XMax>>;
   frequentWeapons?: { id: string; name: string; img: string | null }[];
   nameplate?: { bg: string | null; text: string | null; badges: (string | null)[] } | null;
+  /** Current-season X Power per rule (XBattleHistories summary); null = not measured this season. */
+  xCurrent?: Partial<Record<"zones" | "tower" | "rainmaker" | "clams", number | null>>;
+  /** X measurement (placement) in progress. */
+  xMeasuring?: { rule: string; wins: number; losses: number; max: number } | null;
+  /** Anarchy Series in progress. */
+  series?: { wins: number; losses: number; maxWins: number; maxLosses: number; promo: boolean } | null;
+  /** Latest Anarchy (Open) power. */
+  anarchyPower?: number | null;
 };
 /** A replay the player published. battleId and playedTime come from the replay's historyDetail and can be missing. */
 export type RawReplay = { code: string; battleId: string | null; playedTime: string | null };

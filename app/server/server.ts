@@ -1,5 +1,7 @@
 import { Localizer } from "../lexicon/localize.ts";
 import { buildProfile } from "../analyze/profile.ts";
+import { listSeasons, seasonById } from "../analyze/seasons.ts";
+import { buildModeSummary, type ModeGroupId } from "../analyze/mode_summary.ts";
 import { buildFatigue } from "../analyze/fatigue.ts";
 import { FEELS, journalSummary, sessionDetail, sessionsOf } from "../coach/coach_api.ts";
 import { localizeMatch, localizeRow } from "../analyze/localize_payload.ts";
@@ -58,6 +60,11 @@ export function parseFilters(url: URL, accountId: string): Filters {
   const from = url.searchParams.get("from"), to = url.searchParams.get("to");
   if (from && !isNaN(Date.parse(from))) f.from = new Date(from).toISOString();
   if (to && !isNaN(Date.parse(to))) f.to = new Date(to).toISOString();
+  const season = seasonById(url.searchParams.get("season") ?? "");
+  if (season) {
+    f.from = season.start.toISOString();
+    f.to = season.end.toISOString();
+  }
   const w = url.searchParams.get("weaponId");
   if (w) f.weaponId = w;
   return f;
@@ -286,6 +293,12 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       return json(buildFatigue(app.repo.allMatches(parseFilters(url, accountId)), app.settings().sessionGapMin));
     }
     if (req.method === "GET" && p === "/api/journal/summary") return json(journalSummary(app, accountId));
+    if (req.method === "GET" && p === "/api/seasons") return json(listSeasons(app.repo, accountId));
+    if (req.method === "GET" && p === "/api/mode-summary") {
+      const g = url.searchParams.get("group") ?? "x";
+      if (!["x", "anarchy", "turf", "private"].includes(g)) return json({ code: "bad_group" }, 400);
+      return json(buildModeSummary(app.repo, accountId, g as ModeGroupId, new Date()));
+    }
     if (req.method === "GET" && p === "/api/alerts") return json(app.repo.recentAlerts(accountId, 10));
     if (req.method === "GET" && p === "/api/weapons") return json(weaponList(app.repo, accountId, loc));
     if (req.method === "GET" && p === "/api/players") return json(searchPlayers(app.repo, accountId, url.searchParams.get("q") ?? ""));
@@ -301,7 +314,8 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
     if (req.method === "GET" && p === "/api/xp") {
       const rule = url.searchParams.get("rule") as Rule;
       if (!RULES.includes(rule)) return json({ code: "bad_rule" }, 400);
-      return json(buildXpSeries(app.repo, accountId, rule));
+      const f = parseFilters(url, accountId);
+      return json(buildXpSeries(app.repo, accountId, rule, { from: f.from, to: f.to }));
     }
     if (req.method === "GET" && p === "/api/matches") {
       const f = parseFilters(url, accountId);

@@ -7,10 +7,11 @@ export type XpSeries = {
   mmr: { key: string; playedAt: string; value: number }[];
 };
 
-export function buildXpSeries(repo: Repo, accountId: string, rule: Rule): XpSeries {
+export function buildXpSeries(repo: Repo, accountId: string, rule: Rule, range?: { from?: string; to?: string }): XpSeries {
+  const inRange = (at: string) => (!range?.from || at >= range.from) && (!range?.to || at < range.to);
   return {
     rule,
-    points: repo.xMatchesByRule(accountId, rule),
+    points: repo.xMatchesByRule(accountId, rule).filter((p) => inRange(p.playedAt)),
     mmr: repo.mmrPoints(accountId, rule).map(({ key, playedAt, value }) => ({ key, playedAt, value })),
   };
 }
