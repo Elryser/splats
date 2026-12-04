@@ -10,6 +10,8 @@ const TEXT = {
     body: "Session : {w} V – {l} D. Une pause de 10 minutes ?",
     rotationTitle: "Rotation : {mode} · {rule}",
     rotationBody: "{stages}",
+    goalTitle: "Objectif atteint : {xp} en {rule}",
+    goalBody: "Ton XP actuelle : {xp}. Fixe le suivant dans la page XP.",
   },
   en: {
     streakTitle: "Stop-loss: {n} losses in a row",
@@ -17,6 +19,8 @@ const TEXT = {
     body: "Session: {w} W – {l} L. Take a 10-minute break?",
     rotationTitle: "Rotation: {mode} · {rule}",
     rotationBody: "{stages}",
+    goalTitle: "Goal reached: {xp} in {rule}",
+    goalBody: "Your X Power now: {xp}. Set the next one on the XP page.",
   },
 };
 
