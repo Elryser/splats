@@ -724,7 +724,9 @@
       "goalTitle": "Ziel erreicht: {xp} in {rule}",
       "goalBody": "Deine X-Power jetzt: {xp}. Lege das nächste Ziel auf der XP-Seite fest.",
       "patchTitle": "Neuer Patch: {v}",
-      "patchBody": "Zu den Balance-Patches hinzugefügt: Teile deine Werte in der Analyse in vorher und nachher."
+      "patchBody": "Zu den Balance-Patches hinzugefügt: Teile deine Werte in der Analyse in vorher und nachher.",
+      "updateTitle": "SPLATS {v} ist verfügbar",
+      "updateBody": "Öffne SPLATS (Einstellungen > Updates), um sie mit einem Klick zu installieren."
     },
     "csv": {
       "date": "Datum",
@@ -755,6 +757,38 @@
       "sessionEnd": "Session-Ende",
       "winsInRow": "{n} Siege in Folge",
       "lossesInRow": "{n} Niederlagen in Folge"
+    }
+  },
+  "update": {
+    "title": "Updates",
+    "current": "Installierte Version: {v}",
+    "auto": "Automatisch suchen",
+    "autoHelp": "Beim Start und alle 6 Stunden, auf der öffentlichen Versionsseite von SPLATS. Ohne deinen Klick wird nichts installiert.",
+    "check": "Jetzt suchen",
+    "checking": "Suche…",
+    "uptodate": "SPLATS ist auf dem neuesten Stand.",
+    "available": "SPLATS {v} ist verfügbar.",
+    "install": "{v} installieren",
+    "downloading": "Download… {p}",
+    "ready": "{v} ist bereit: SPLATS startet neu, um sie zu installieren.",
+    "restart": "Jetzt neu starten",
+    "restarting": "SPLATS startet neu… die Seite lädt sich von selbst neu.",
+    "restartSlow": "SPLATS braucht lange für den Neustart. Wenn das Symbol neben der Uhr verschwunden ist, starte SPLATS.exe erneut.",
+    "notes": "Neuerungen",
+    "page": "Versionsseite",
+    "lastCheck": "Zuletzt geprüft: {t}",
+    "unsupported": "Automatische Updates funktionieren in der über SPLATS.exe gestarteten App (nicht in der Demo oder Entwicklung).",
+    "later": "Später",
+    "updated": "SPLATS wurde von {from} auf {v} aktualisiert.",
+    "err": {
+      "network": "GitHub antwortet nicht. Versuch es später noch einmal.",
+      "rate_limited": "GitHub begrenzt die Abfragen von deiner Verbindung: Versuch es in einer Stunde erneut.",
+      "no_release": "Noch keine Version veröffentlicht.",
+      "download": "Der Download ist fehlgeschlagen. Versuch es noch einmal.",
+      "bad_hash": "Die heruntergeladene Datei passt nicht zum veröffentlichten Fingerabdruck: Es wurde nichts installiert.",
+      "bad_package": "Die veröffentlichte Datei ist keine gültige SPLATS-Version: Es wurde nichts installiert.",
+      "not_writable": "SPLATS kann nicht in seinen Ordner schreiben. Verschiebe den SPLATS-Ordner nach Dokumente und versuch es erneut.",
+      "apply_failed": "Während des Updates war eine Datei gesperrt: SPLATS bleibt auf der aktuellen Version. Versuch es noch einmal."
     }
   }
 }

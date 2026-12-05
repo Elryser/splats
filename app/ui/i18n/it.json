@@ -724,7 +724,9 @@
       "goalTitle": "Obiettivo raggiunto: {xp} in {rule}",
       "goalBody": "La tua Energia X ora: {xp}. Imposta la prossima nella pagina XP.",
       "patchTitle": "Nuova patch: {v}",
-      "patchBody": "Aggiunta alle patch di bilanciamento: puoi dividere le statistiche prima e dopo in Analisi."
+      "patchBody": "Aggiunta alle patch di bilanciamento: puoi dividere le statistiche prima e dopo in Analisi.",
+      "updateTitle": "SPLATS {v} è disponibile",
+      "updateBody": "Apri SPLATS (Impostazioni > Aggiornamenti) per installarla con un clic."
     },
     "csv": {
       "date": "Data",
@@ -755,6 +757,38 @@
       "sessionEnd": "Fine sessione",
       "winsInRow": "{n} vittorie di fila",
       "lossesInRow": "{n} sconfitte di fila"
+    }
+  },
+  "update": {
+    "title": "Aggiornamenti",
+    "current": "Versione installata: {v}",
+    "auto": "Controlla automaticamente",
+    "autoHelp": "All'avvio e ogni 6 ore, sulla pagina pubblica delle versioni di SPLATS. Non viene installato nulla senza il tuo clic.",
+    "check": "Controlla ora",
+    "checking": "Controllo…",
+    "uptodate": "SPLATS è aggiornato.",
+    "available": "SPLATS {v} è disponibile.",
+    "install": "Installa la {v}",
+    "downloading": "Download… {p}",
+    "ready": "La {v} è pronta: SPLATS si riavvia per installarla.",
+    "restart": "Riavvia ora",
+    "restarting": "Riavvio di SPLATS… la pagina si ricarica da sola.",
+    "restartSlow": "SPLATS ci mette un po' a riavviarsi. Se l'icona vicino all'orologio è sparita, riapri SPLATS.exe.",
+    "notes": "Novità",
+    "page": "Pagina della versione",
+    "lastCheck": "Ultimo controllo: {t}",
+    "unsupported": "Gli aggiornamenti automatici funzionano con l'app avviata da SPLATS.exe (non in demo né in sviluppo).",
+    "later": "Più tardi",
+    "updated": "SPLATS è passato dalla {from} alla {v}.",
+    "err": {
+      "network": "GitHub non risponde. Riprova più tardi.",
+      "rate_limited": "GitHub limita i controlli dalla tua connessione: riprova tra un'ora.",
+      "no_release": "Nessuna versione pubblicata per ora.",
+      "download": "Il download non è riuscito. Riprova.",
+      "bad_hash": "Il file scaricato non corrisponde all'impronta pubblicata: non è stato installato nulla.",
+      "bad_package": "Il file pubblicato non è una versione valida di SPLATS: non è stato installato nulla.",
+      "not_writable": "SPLATS non può scrivere nella sua cartella. Sposta la cartella SPLATS in Documenti e riprova.",
+      "apply_failed": "Un file era bloccato durante l'aggiornamento: SPLATS è rimasto alla versione attuale. Riprova."
     }
   }
 }

@@ -724,7 +724,9 @@
       "goalTitle": "Objectif atteint : {xp} en {rule}",
       "goalBody": "Ton XP actuelle : {xp}. Fixe le suivant dans la page XP.",
       "patchTitle": "Nouveau patch : {v}",
-      "patchBody": "Ajouté aux patchs d'équilibrage : tes stats peuvent être coupées avant et après dans Analyse."
+      "patchBody": "Ajouté aux patchs d'équilibrage : tes stats peuvent être coupées avant et après dans Analyse.",
+      "updateTitle": "SPLATS {v} est disponible",
+      "updateBody": "Ouvre SPLATS (Réglages > Mises à jour) pour l'installer en un clic."
     },
     "csv": {
       "date": "Date",
@@ -755,6 +757,38 @@
       "sessionEnd": "Fin de session",
       "winsInRow": "{n} victoires de suite",
       "lossesInRow": "{n} défaites de suite"
+    }
+  },
+  "update": {
+    "title": "Mises à jour",
+    "current": "Version installée : {v}",
+    "auto": "Vérifier automatiquement",
+    "autoHelp": "Au lancement puis toutes les 6 heures, sur la page publique des versions de SPLATS. Rien n'est installé sans ton clic.",
+    "check": "Vérifier maintenant",
+    "checking": "Vérification…",
+    "uptodate": "SPLATS est à jour.",
+    "available": "SPLATS {v} est disponible.",
+    "install": "Installer la {v}",
+    "downloading": "Téléchargement… {p}",
+    "ready": "La {v} est prête : SPLATS redémarre pour l'installer.",
+    "restart": "Redémarrer maintenant",
+    "restarting": "Redémarrage de SPLATS… la page se recharge toute seule.",
+    "restartSlow": "SPLATS met du temps à redémarrer. Si son icône a disparu près de l'horloge, relance SPLATS.exe.",
+    "notes": "Nouveautés",
+    "page": "Page de la version",
+    "lastCheck": "Dernière vérification : {t}",
+    "unsupported": "Les mises à jour automatiques marchent avec l'appli lancée par SPLATS.exe (pas en démo ni en développement).",
+    "later": "Plus tard",
+    "updated": "SPLATS est passé de la {from} à la {v}.",
+    "err": {
+      "network": "GitHub ne répond pas. Réessaie plus tard.",
+      "rate_limited": "GitHub limite les vérifications depuis ta connexion : réessaie dans une heure.",
+      "no_release": "Aucune version publiée pour l'instant.",
+      "download": "Le téléchargement a échoué. Réessaie.",
+      "bad_hash": "Le fichier téléchargé ne correspond pas à l'empreinte publiée : rien n'a été installé.",
+      "bad_package": "Le fichier publié n'est pas une version valide de SPLATS : rien n'a été installé.",
+      "not_writable": "SPLATS ne peut pas écrire dans son dossier. Déplace le dossier SPLATS dans Documents, puis réessaie.",
+      "apply_failed": "Un fichier était bloqué pendant la mise à jour : SPLATS est resté dans sa version actuelle. Réessaie."
     }
   }
 }

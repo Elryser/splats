@@ -118,6 +118,16 @@ async function serveStatic(pathname: string): Promise<Response> {
   }
 }
 
+function updatePayload(app: App) {
+  return { ...app.updater.status(), auto: app.settings().updateCheck, updatedFrom: app.updatedFrom() };
+}
+
+/** What the shell needs every 10 s for the "new version" banner and the "updated" notice. */
+function updateSummary(app: App) {
+  const u = app.updater.status();
+  return { state: u.state, error: u.error, version: u.latest?.version ?? null, installable: u.installable, updatedFrom: app.updatedFrom() };
+}
+
 async function status(app: App) {
   const account = app.accountId ? app.repo.getAccount(app.accountId) : null;
   const iconKey = app.accountId ? app.repo.getProfile(app.accountId)?.iconUrl : null;
@@ -138,6 +148,7 @@ async function status(app: App) {
       }
       : null,
     sync: app.sync ? app.sync.status() : null,
+    update: updateSummary(app),
     settings: app.settings(),
   };
 }
@@ -226,8 +237,29 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
   if (p.startsWith("/img/")) return req.method === "GET" ? await serveImage(app, p) : new Response(null, { status: 405 });
   if (!p.startsWith("/api/")) return req.method === "GET" ? await serveStatic(p) : new Response(null, { status: 405 });
 
+  // The phone gateway already refuses changes; this keeps any other read-only caller from making them.
+  if (opts.readOnly && req.method !== "GET" && req.method !== "HEAD") return json({ code: "read_only" }, 403);
   try {
     if (req.method === "GET" && p === "/api/status") return json({ ...(await status(app)), readOnly: !!opts.readOnly });
+    if (req.method === "GET" && p === "/api/update") return json(updatePayload(app));
+    if (req.method === "POST" && p === "/api/update/check") {
+      await app.updater.check();
+      return json(updatePayload(app));
+    }
+    if (req.method === "POST" && p === "/api/update/install") {
+      app.updater.install().catch(() => {}); // runs in the background; the page polls GET /api/update
+      return json(updatePayload(app));
+    }
+    if (req.method === "POST" && p === "/api/update/restart") {
+      if (!app.updater.canRestart() || !app.exitForUpdate) return json({ code: "not_ready" }, 409);
+      const exit = app.exitForUpdate;
+      setTimeout(exit, 300); // after this answer has left
+      return json({ restarting: true, version: app.updater.status().latest?.version ?? null });
+    }
+    if (req.method === "POST" && p === "/api/update/seen") {
+      app.markUpdateSeen();
+      return json(updatePayload(app));
+    }
     if (req.method === "GET" && p === "/api/settings") return json(app.settings());
     if (req.method === "POST" && p === "/api/settings") return json(await app.saveSettings(await body(req)));
     if (req.method === "POST" && p === "/api/setup/consent") {

@@ -17,7 +17,10 @@ import { stopLossAlerts } from "./coach/stoploss.ts";
 import { dueRotationAlerts } from "./coach/rotation_alerts.ts";
 import { buildSessions } from "./analyze/sessions.ts";
 import { join } from "node:path";
-import { APP_VERSION, USER_AGENT, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN } from "./config.ts";
+import { APP_VERSION, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN, UPDATE_REPO, USER_AGENT } from "./config.ts";
+import { Updater } from "./update/updater.ts";
+import { compareVersions } from "./update/version.ts";
+import { dict, fill } from "./i18n_server.ts";
 import { createLogger, type Logger } from "./log.ts";
 import { openDb } from "./db/db.ts";
 import { Repo } from "./db/repo.ts";
@@ -46,6 +49,8 @@ export type Settings = {
   patches: Patch[];
   /** X Ranking division: Tentatek (ATLANTIC) or Takoroka (PACIFIC). */
   xRegion: XRegion;
+  /** Look for a new SPLATS on the public releases page (at start and every 6 hours). */
+  updateCheck: boolean;
 };
 
 const DEFAULT_STOP_LOSS: StopLoss = { lossStreak: 3, lossStreakOn: true, xpDrop: 40, xpDropOn: true };
@@ -151,6 +156,13 @@ export type App = {
   divisionLogos(): Record<XRegion, string | null>;
   /** Cache keys of Deep Cut's icons (Shiver, Frye, Big Man), from the game data. */
   deepCutIcons(): Record<Speaker, string | null>;
+  /** Self-update (packaged app only). */
+  updater: Updater;
+  /** Set by main.ts: stops the engine with EXIT_UPDATE so the launcher swaps in the staged update. */
+  exitForUpdate: (() => void) | null;
+  /** The version SPLATS ran before an update, until the "updated" notice is dismissed. */
+  updatedFrom(): string | null;
+  markUpdateSeen(): void;
 };
 
 const FIRST_ACCOUNT = "default";
@@ -162,7 +174,15 @@ const DEMO_ACCOUNT = "demo";
 export const CALLBACK_PREFIX = "npf71b963c1b7b6d119://auth";
 
 export async function createApp(
-  opts: { dataDir?: string; demo?: boolean; startTimers?: boolean; backend?: AccountBackend },
+  opts: {
+    dataDir?: string;
+    demo?: boolean;
+    startTimers?: boolean;
+    backend?: AccountBackend;
+    /** The packaged app folder, when the engine runs from it (enables self-update). */
+    installDir?: string | null;
+    updater?: Updater;
+  },
 ): Promise<App> {
   const paths = resolvePaths(opts.dataDir);
   for (const d of [paths.data, paths.raw, paths.accounts, paths.cache, paths.logs, paths.run]) {
@@ -195,7 +215,20 @@ export async function createApp(
     rotationAlerts: readList(repo.getMeta("rotationAlerts")),
     patches: readPatches(repo.getMeta("patches")),
     xRegion: repo.getMeta("xRegion") === "PACIFIC" ? "PACIFIC" : "ATLANTIC",
+    updateCheck: repo.getMeta("updateCheck") !== "0",
   });
+  // After a self-update (or any newer version), remember where we came from until the user saw the notice.
+  const lastRun = repo.getMeta("lastRunVersion");
+  if (lastRun && compareVersions(lastRun, APP_VERSION) < 0) repo.setMeta("updatedFrom", lastRun);
+  repo.setMeta("lastRunVersion", APP_VERSION);
+  const updater = opts.updater ?? new Updater({
+    installDir: demo ? null : opts.installDir ?? null,
+    current: APP_VERSION,
+    repo: UPDATE_REPO,
+    log,
+    userAgent: USER_AGENT,
+  });
+  await updater.init();
   const schedules = new Schedules(
     paths.cache,
     demo
@@ -306,6 +339,10 @@ export async function createApp(
     sync: null,
     accountId: null,
     syncs,
+    updater,
+    exitForUpdate: null,
+    updatedFrom: () => repo.getMeta("updatedFrom"),
+    markUpdateSeen: () => repo.deleteMeta("updatedFrom"),
     settings,
     async saveSettings(s) {
       const cur = settings();
@@ -321,6 +358,7 @@ export async function createApp(
           : cur.rotationAlerts,
         patches: s.patches === undefined ? cur.patches : cleanPatches(s.patches),
         xRegion: s.xRegion === "PACIFIC" || s.xRegion === "ATLANTIC" ? s.xRegion : cur.xRegion,
+        updateCheck: typeof s.updateCheck === "boolean" ? s.updateCheck : cur.updateCheck,
       };
       repo.setMeta("syncIntervalMin", String(next.syncIntervalMin));
       repo.setMeta("autostart", next.autostart ? "1" : "0");
@@ -331,6 +369,7 @@ export async function createApp(
       repo.setMeta("rotationAlerts", JSON.stringify(next.rotationAlerts));
       repo.setMeta("patches", JSON.stringify(next.patches));
       repo.setMeta("xRegion", next.xRegion);
+      repo.setMeta("updateCheck", next.updateCheck ? "1" : "0");
       await Deno.writeTextFile(join(paths.run, "autostart"), next.autostart ? "1\n" : "0\n");
       for (const sync of syncs.values()) {
         sync.setInterval(next.syncIntervalMin);
@@ -555,6 +594,23 @@ export async function createApp(
       .catch((e) => log.warn("patch check failed", e));
   };
   patchWatch();
+  // Self-update: look for a new build 30 s after start and every 6 hours; announce each version once.
+  const updateWatch = () => {
+    if (!startTimers || demo || !updater.supported() || !settings().updateCheck) return;
+    updater.check().then((s) => {
+      if (s.state !== "available" || !s.latest || !app.accountId) return;
+      const st = settings();
+      const d = dict(st.lang);
+      notifier.send(app.accountId, {
+        key: `update:${s.latest.version}`,
+        title: fill(d.server.notify.updateTitle, { v: s.latest.version }),
+        body: d.server.notify.updateBody,
+      }, st.notify).catch(() => {});
+    }).catch(() => {});
+  };
+  const updateTimers = startTimers && !demo && updater.supported()
+    ? [setTimeout(updateWatch, 30_000), setTimeout(() => updater.cleanOld(), 120_000), setInterval(updateWatch, 6 * 3600_000)]
+    : [];
   const namesTimer = startTimers && !demo ? setInterval(() => (names(), weekly(), patchWatch()), 6 * 3600_000) : null;
   app.refreshNames = names;
   let discordPauseUntil = 0;
@@ -585,6 +641,7 @@ export async function createApp(
   app.close = () => {
     if (rotationTimer) clearInterval(rotationTimer);
     if (namesTimer) clearInterval(namesTimer);
+    for (const t of updateTimers) clearTimeout(t);
     close();
   };
   return app;

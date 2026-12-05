@@ -461,3 +461,12 @@ select.input.small { width: auto; flex: none; }
 .ticker-track.live { animation: none; will-change: transform; }
 .ticker-track.live > span { padding-right: 0; flex: none; }
 .tk-talk { display: inline-flex; align-items: center; }
+
+/* Self-update */
+.banner.info { background: #0E2A24; border-color: var(--mode-x); }
+.update-banner-progress .progress { margin-top: 8px; width: min(360px, 60vw); }
+.update-progress { margin: 8px 0; max-width: 420px; }
+.update-progress > div { background: var(--win); transition: width 0.4s; }
+.update-notes { margin: 8px 0 12px; }
+.update-notes summary { cursor: pointer; font-weight: 800; }
+.update-notes pre { white-space: pre-wrap; font-family: inherit; font-size: 13px; color: var(--muted); margin: 8px 0 0; max-height: 260px; overflow: auto; }

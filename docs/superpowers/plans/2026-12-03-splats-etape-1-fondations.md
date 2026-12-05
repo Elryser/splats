@@ -316,7 +316,7 @@ Deno.test("overview xp is newest xpAfter else xpBefore", ...)
 - Test: `tests/schedules_test.ts`
 
 **Interfaces:**
-- Produces: `parseSchedules(json, locale): RotationSlot[]` with `RotationSlot = {mode: "x"|"anarchy_open"|"anarchy_series"|"turf", rule: Rule, start: string, end: string, stages: {id: string; name: string}[]}`; `class Schedules(cacheDir, fetchJson, lang: "fr"|"en")` with `current(now): RotationSlot[]` and `upcoming(now, mode, count): RotationSlot[]`, refresh every 30 min, last good copy kept on disk. Sources: `https://splatoon3.ink/data/schedules.json` and `https://splatoon3.ink/data/locale/fr-FR.json` / `en-US.json`; header `User-Agent: SPLATS/<APP_VERSION> (github.com/diraisondamien29-ux/splats)`.
+- Produces: `parseSchedules(json, locale): RotationSlot[]` with `RotationSlot = {mode: "x"|"anarchy_open"|"anarchy_series"|"turf", rule: Rule, start: string, end: string, stages: {id: string; name: string}[]}`; `class Schedules(cacheDir, fetchJson, lang: "fr"|"en")` with `current(now): RotationSlot[]` and `upcoming(now, mode, count): RotationSlot[]`, refresh every 30 min, last good copy kept on disk. Sources: `https://splatoon3.ink/data/schedules.json` and `https://splatoon3.ink/data/locale/fr-FR.json` / `en-US.json`; header `User-Agent: SPLATS/<APP_VERSION> (github.com/Elryser/splats)`.
 
 - [ ] **Step 1: Write failing tests** — sample with 2 X slots → `current()` at a time inside slot 1 returns the X slot with 2 stages and French names from the locale sample; network failure keeps the cached copy.
 - [ ] **Step 2: Run** — Expected: FAIL

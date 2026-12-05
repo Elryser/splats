@@ -724,7 +724,9 @@
       "goalTitle": "Doel bereikt: {xp} in {rule}",
       "goalBody": "Je X-kracht nu: {xp}. Stel het volgende doel in op de XP-pagina.",
       "patchTitle": "Nieuwe patch: {v}",
-      "patchBody": "Toegevoegd aan de balanspatches: splits je cijfers in Analyse in ervoor en erna."
+      "patchBody": "Toegevoegd aan de balanspatches: splits je cijfers in Analyse in ervoor en erna.",
+      "updateTitle": "SPLATS {v} is beschikbaar",
+      "updateBody": "Open SPLATS (Instellingen > Updates) om hem met één klik te installeren."
     },
     "csv": {
       "date": "Datum",
@@ -755,6 +757,38 @@
       "sessionEnd": "Einde sessie",
       "winsInRow": "{n} keer op rij gewonnen",
       "lossesInRow": "{n} keer op rij verloren"
+    }
+  },
+  "update": {
+    "title": "Updates",
+    "current": "Geïnstalleerde versie: {v}",
+    "auto": "Automatisch controleren",
+    "autoHelp": "Bij het starten en elke 6 uur, op de openbare versiepagina van SPLATS. Er wordt niets geïnstalleerd zonder jouw klik.",
+    "check": "Nu controleren",
+    "checking": "Controleren…",
+    "uptodate": "SPLATS is up-to-date.",
+    "available": "SPLATS {v} is beschikbaar.",
+    "install": "{v} installeren",
+    "downloading": "Downloaden… {p}",
+    "ready": "{v} is klaar: SPLATS start opnieuw op om hem te installeren.",
+    "restart": "Nu opnieuw starten",
+    "restarting": "SPLATS start opnieuw op… de pagina laadt vanzelf opnieuw.",
+    "restartSlow": "SPLATS doet er lang over om opnieuw te starten. Is het pictogram bij de klok verdwenen, start SPLATS.exe dan opnieuw.",
+    "notes": "Nieuw",
+    "page": "Versiepagina",
+    "lastCheck": "Laatst gecontroleerd: {t}",
+    "unsupported": "Automatische updates werken in de app die via SPLATS.exe is gestart (niet in de demo of tijdens ontwikkeling).",
+    "later": "Later",
+    "updated": "SPLATS is bijgewerkt van {from} naar {v}.",
+    "err": {
+      "network": "GitHub reageert niet. Probeer het later opnieuw.",
+      "rate_limited": "GitHub beperkt de controles vanaf je verbinding: probeer het over een uur opnieuw.",
+      "no_release": "Nog geen versie gepubliceerd.",
+      "download": "Het downloaden is mislukt. Probeer het opnieuw.",
+      "bad_hash": "Het gedownloade bestand komt niet overeen met de gepubliceerde vingerafdruk: er is niets geïnstalleerd.",
+      "bad_package": "Het gepubliceerde bestand is geen geldige SPLATS-versie: er is niets geïnstalleerd.",
+      "not_writable": "SPLATS kan niet in zijn map schrijven. Verplaats de map SPLATS naar Documenten en probeer het opnieuw.",
+      "apply_failed": "Tijdens de update was een bestand vergrendeld: SPLATS is op de huidige versie gebleven. Probeer het opnieuw."
     }
   }
 }

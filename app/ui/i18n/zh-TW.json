@@ -724,7 +724,9 @@
       "goalTitle": "已達成目標：{rule} {xp}",
       "goalBody": "你現在的 X 實力：{xp}。在 XP 頁面設定下一個目標。",
       "patchTitle": "新更新檔：{v}",
-      "patchBody": "已加入平衡更新檔：可在「分析」中比較更新前後的數據。"
+      "patchBody": "已加入平衡更新檔：可在「分析」中比較更新前後的數據。",
+      "updateTitle": "SPLATS {v} 已發布",
+      "updateBody": "開啟 SPLATS（設定 > 更新），一鍵安裝。"
     },
     "csv": {
       "date": "日期",
@@ -755,6 +757,38 @@
       "sessionEnd": "時段結束",
       "winsInRow": "{n} 連勝",
       "lossesInRow": "{n} 連敗"
+    }
+  },
+  "update": {
+    "title": "更新",
+    "current": "已安裝版本：{v}",
+    "auto": "自動檢查",
+    "autoHelp": "啟動時及每 6 小時檢查一次 SPLATS 的公開發布頁面。不點擊就不會安裝任何東西。",
+    "check": "立即檢查",
+    "checking": "正在檢查…",
+    "uptodate": "SPLATS 已是最新版本。",
+    "available": "SPLATS {v} 已發布。",
+    "install": "安裝 {v}",
+    "downloading": "正在下載… {p}",
+    "ready": "{v} 已準備好：SPLATS 將重新啟動以完成安裝。",
+    "restart": "立即重新啟動",
+    "restarting": "正在重新啟動 SPLATS… 頁面會自動重新整理。",
+    "restartSlow": "SPLATS 重新啟動較慢。如果時鐘旁的圖示已消失，請重新執行 SPLATS.exe。",
+    "notes": "更新內容",
+    "page": "版本頁面",
+    "lastCheck": "上次檢查：{t}",
+    "unsupported": "自動更新僅適用於透過 SPLATS.exe 啟動的應用程式（展示和開發環境除外）。",
+    "later": "稍後",
+    "updated": "SPLATS 已從 {from} 更新到 {v}。",
+    "err": {
+      "network": "GitHub 沒有回應，請稍後再試。",
+      "rate_limited": "GitHub 限制了來自你網路的檢查次數，請一小時後再試。",
+      "no_release": "目前還沒有發布任何版本。",
+      "download": "下載失敗，請重試。",
+      "bad_hash": "下載的檔案與公布的指紋不符：未安裝任何內容。",
+      "bad_package": "發布的檔案不是有效的 SPLATS 版本：未安裝任何內容。",
+      "not_writable": "SPLATS 無法寫入其資料夾。請將 SPLATS 資料夾移到「文件」中，然後重試。",
+      "apply_failed": "更新時有檔案被鎖定：SPLATS 仍為目前版本。請重試。"
     }
   }
 }

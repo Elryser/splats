@@ -1,7 +1,8 @@
-// Settings: language, sync, sessions and stop-loss, notifications, rotation alerts.
+// Settings: language, sync, updates, sessions and stop-loss, notifications, rotation alerts.
 import { h, mount } from "../dom.js";
 import { restoreButton } from "./backupui.js";
 import { getLang, t, langSelect } from "../i18n.js";
+import { updateCard } from "../update.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams"];
 const MODES = ["x", "anarchy_series"];
@@ -40,6 +41,7 @@ export async function render(root, ctx) {
       }), t("settings.langHelp")),
       row(t("settings.syncInterval"), num(s.syncIntervalMin, 3, 15, (v) => save({ syncIntervalMin: v }), t("settings.syncInterval")), t("settings.syncIntervalHelp")),
       row(t("settings.autostart"), check(s.autostart, (v) => save({ autostart: v }), t("settings.on")))),
+    await updateCard(ctx),
     h("section", { class: "card" },
       h("h2", {}, t("settings.sessions")),
       row(t("settings.gap"), num(s.sessionGapMin, 10, 60, (v) => save({ sessionGapMin: v }), t("settings.gap")), t("settings.gapHelp")),

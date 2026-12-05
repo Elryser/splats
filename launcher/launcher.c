@@ -1,5 +1,6 @@
 // SPLATS.exe — tray launcher for the SPLATS engine (Deno).
-// Starts the engine hidden, keeps it alive, shows a tray icon, manages "start with Windows".
+// Starts the engine hidden, keeps it alive, shows a tray icon, manages "start with Windows", and applies the
+// self-updates the engine stages in .update\SPLATS (swap with rollback, then start the new SPLATS.exe).
 // Build: see build.sh (zig cc, x86_64-windows-gnu, -municode -mwindows).
 #define WIN32_LEAN_AND_MEAN
 #ifndef UNICODE
@@ -22,11 +23,13 @@
 #define TIMER_AUTOSTART_SYNC 2
 #define MAX_CRASHES 5
 #define CRASH_WINDOW_MS (10 * 60 * 1000)
+#define EXIT_UPDATE 75 /* the engine staged an update and wants it applied (app/update/updater.ts) */
+#define MAX_ITEMS 64
 
 static const wchar_t *RUN_KEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-static wchar_t g_exe[MAX_PATH], g_dir[MAX_PATH], g_data[MAX_PATH], g_runDir[MAX_PATH];
+static wchar_t g_exe[MAX_PATH], g_dir[MAX_PATH], g_data[MAX_PATH], g_runDir[MAX_PATH], g_upd[MAX_PATH];
 static HWND g_hwnd;
-static HANDLE g_job, g_proc;
+static HANDLE g_job, g_proc, g_mutex;
 static NOTIFYICONDATAW g_nid;
 static BOOL g_notifyOn = TRUE; /* the engine only writes notifications when they are enabled */
 static UINT g_taskbarCreated;
@@ -94,6 +97,128 @@ static void balloonFlags(const wchar_t *title, const wchar_t *text, DWORD flags)
 }
 
 static void balloon(const wchar_t *title, const wchar_t *text) { balloonFlags(title, text, NIIF_WARNING); }
+
+/* ---------- self-update ---------- */
+
+static BOOL pathExists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES; }
+
+/* Antivirus scans of freshly written files can hold them for a moment: retry for about 5 seconds. */
+static BOOL moveRetry(const wchar_t *from, const wchar_t *to) {
+  for (int i = 0; i < 20; i++) {
+    if (MoveFileExW(from, to, MOVEFILE_WRITE_THROUGH)) return TRUE;
+    Sleep(250);
+  }
+  return FALSE;
+}
+
+static BOOL updateStaged(void) {
+  wchar_t p[MAX_PATH];
+  joinPath(p, MAX_PATH, g_upd, L"ready");
+  return fileExists(p);
+}
+
+/* "ready" becomes "failed": the engine reports it once and drops the staged files; never retried in a loop. */
+static void markUpdateFailed(void) {
+  wchar_t ready[MAX_PATH], failed[MAX_PATH];
+  joinPath(ready, MAX_PATH, g_upd, L"ready");
+  joinPath(failed, MAX_PATH, g_upd, L"failed");
+  if (!MoveFileExW(ready, failed, MOVEFILE_REPLACE_EXISTING)) writeSmallFile(failed, "?");
+}
+
+/*
+ * Moves every item of .update\SPLATS into the app folder; what it replaces goes to .update\old (deleted by the
+ * engine later). All or nothing: on any failure the items already swapped are put back.
+ */
+static BOOL applyUpdate(void) {
+  static wchar_t names[MAX_ITEMS][MAX_PATH];
+  static BOOL hadOld[MAX_ITEMS];
+  wchar_t staged[MAX_PATH], old[MAX_PATH], probe[MAX_PATH], live[MAX_PATH], aside[MAX_PATH], next[MAX_PATH];
+  joinPath(staged, MAX_PATH, g_upd, L"SPLATS");
+  joinPath(old, MAX_PATH, g_upd, L"old");
+  static const wchar_t *NEED[] = {L"SPLATS.exe", L"app\\main.ts", L"runtime\\deno.exe"};
+  for (int i = 0; i < 3; i++) {
+    joinPath(probe, MAX_PATH, staged, NEED[i]);
+    if (!fileExists(probe)) return FALSE;
+  }
+  if (pathExists(old)) { /* left by an earlier update: set aside, the engine deletes old-* folders */
+    wchar_t prev[MAX_PATH];
+    swprintf(prev, MAX_PATH, L"%ls\\old-%lu", g_upd, (unsigned long)GetTickCount());
+    if (!MoveFileExW(old, prev, 0)) return FALSE;
+  }
+  if (!CreateDirectoryW(old, NULL)) return FALSE;
+
+  int count = 0;
+  WIN32_FIND_DATAW fd;
+  joinPath(probe, MAX_PATH, staged, L"*");
+  HANDLE f = FindFirstFileW(probe, &fd);
+  if (f == INVALID_HANDLE_VALUE) return FALSE;
+  do {
+    if (!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L"..") || !_wcsicmp(fd.cFileName, L".update")) continue;
+    if (count == MAX_ITEMS) {
+      FindClose(f);
+      return FALSE;
+    }
+    wcsncpy(names[count], fd.cFileName, MAX_PATH - 1);
+    names[count++][MAX_PATH - 1] = 0;
+  } while (FindNextFileW(f, &fd));
+  FindClose(f);
+
+  int done = 0;
+  for (; done < count; done++) {
+    joinPath(live, MAX_PATH, g_dir, names[done]);
+    joinPath(aside, MAX_PATH, old, names[done]);
+    joinPath(next, MAX_PATH, staged, names[done]);
+    hadOld[done] = pathExists(live);
+    if (hadOld[done] && !moveRetry(live, aside)) break;
+    if (!moveRetry(next, live)) {
+      if (hadOld[done]) moveRetry(aside, live);
+      break;
+    }
+  }
+  if (done < count) {
+    for (int i = done - 1; i >= 0; i--) {
+      joinPath(live, MAX_PATH, g_dir, names[i]);
+      joinPath(aside, MAX_PATH, old, names[i]);
+      joinPath(next, MAX_PATH, staged, names[i]);
+      moveRetry(live, next);
+      if (hadOld[i]) moveRetry(aside, live);
+    }
+    return FALSE;
+  }
+  joinPath(probe, MAX_PATH, g_upd, L"ready");
+  DeleteFileW(probe);
+  RemoveDirectoryW(staged);
+  return TRUE;
+}
+
+/* Starts the (new) SPLATS.exe and lets it take over: tray icon and single-instance mutex released first. */
+static BOOL startNewLauncher(const wchar_t *args) {
+  static wchar_t cmd[MAX_PATH + 64];
+  swprintf(cmd, MAX_PATH + 64, L"\"%ls\"%ls", g_exe, args);
+  Shell_NotifyIconW(NIM_DELETE, &g_nid);
+  if (g_mutex) {
+    ReleaseMutex(g_mutex);
+    CloseHandle(g_mutex); /* closed, not just released: the new process must not see ERROR_ALREADY_EXISTS */
+    g_mutex = NULL;
+  }
+  STARTUPINFOW si;
+  ZeroMemory(&si, sizeof si);
+  si.cb = sizeof si;
+  PROCESS_INFORMATION pi;
+  if (!CreateProcessW(g_exe, cmd, NULL, NULL, FALSE, 0, NULL, g_dir, &si, &pi)) {
+    g_mutex = CreateMutexW(NULL, TRUE, L"Local\\SPLATS");
+    Shell_NotifyIconW(NIM_ADD, &g_nid);
+    return FALSE;
+  }
+  CloseHandle(pi.hThread);
+  CloseHandle(pi.hProcess);
+  return TRUE;
+}
+
+static void updateFailedBalloon(void) {
+  balloon(L"SPLATS", T(L"La mise à jour n'a pas pu remplacer les fichiers (l'un d'eux était bloqué). SPLATS reste dans sa version actuelle.",
+                       L"The update could not replace the files (one of them was locked). SPLATS stays on its current version."));
+}
 
 /* ---------- notifications written by the engine ---------- */
 
@@ -246,8 +371,33 @@ static BOOL startEngine(void) {
   return TRUE;
 }
 
+static BOOL startEngine(void);
+
+/* The engine exited with EXIT_UPDATE: swap the files, then hand over to the new SPLATS.exe. */
+static void onUpdateExit(void) {
+  if (updateStaged() && applyUpdate()) {
+    if (startNewLauncher(L" --no-open --updated")) {
+      g_quitting = TRUE;
+      if (g_job) CloseHandle(g_job);
+      g_job = NULL;
+      PostQuitMessage(0);
+      return;
+    }
+    startEngine(); /* could not start the new launcher: this one runs the new engine */
+    return;
+  }
+  markUpdateFailed();
+  updateFailedBalloon();
+  startEngine();
+}
+
 static void onEngineExit(void) {
   if (g_quitting) return;
+  DWORD code = 0;
+  if (g_proc && GetExitCodeProcess(g_proc, &code) && code == EXIT_UPDATE) {
+    onUpdateExit();
+    return;
+  }
   DWORD now = GetTickCount();
   if (now - g_startTick > CRASH_WINDOW_MS) g_restartIndex = 0; /* it ran fine for a while: restart fast again */
   int recent = 0;
@@ -346,13 +496,16 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 }
 
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show) {
-  (void)prev; (void)cmdLine; (void)show;
+  (void)prev; (void)show;
+  BOOL updated = cmdLine && wcsstr(cmdLine, L"--updated") != NULL;
+  if (cmdLine && wcsstr(cmdLine, L"--no-open")) g_firstStart = FALSE; /* restarted for an update: the page reloads itself */
   g_fr = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_FRENCH;
 
   GetModuleFileNameW(NULL, g_exe, MAX_PATH);
   wcscpy(g_dir, g_exe);
   wchar_t *slash = wcsrchr(g_dir, L'\\');
   if (slash) *slash = 0;
+  joinPath(g_upd, MAX_PATH, g_dir, L".update");
 
   wchar_t local[MAX_PATH];
   if (!GetEnvironmentVariableW(L"LOCALAPPDATA", local, MAX_PATH)) wcscpy(local, g_dir);
@@ -361,7 +514,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show) {
   CreateDirectoryW(g_data, NULL);
   CreateDirectoryW(g_runDir, NULL);
 
-  HANDLE mutex = CreateMutexW(NULL, TRUE, L"Local\\SPLATS");
+  g_mutex = CreateMutexW(NULL, TRUE, L"Local\\SPLATS");
   if (GetLastError() == ERROR_ALREADY_EXISTS) {
     openUi(); /* already running: just bring the interface up */
     return 0;
@@ -382,6 +535,21 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show) {
   g_taskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
   addTrayIcon();
 
+  /* An update staged by a session that quit before restarting: apply it before anything runs. */
+  if (updateStaged()) {
+    if (applyUpdate()) {
+      if (startNewLauncher(g_firstStart ? L" --updated" : L" --no-open --updated")) {
+        if (g_job) CloseHandle(g_job);
+        return 0;
+      }
+    } else {
+      markUpdateFailed();
+      updateFailedBalloon();
+    }
+  } else if (updated) {
+    balloonFlags(L"SPLATS", T(L"SPLATS a été mis à jour.", L"SPLATS has been updated."), NIIF_INFO);
+  }
+
   if (!startEngine()) {
     quit();
   }
@@ -392,9 +560,9 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show) {
     TranslateMessage(&msg);
     DispatchMessageW(&msg);
   }
-  if (mutex) {
-    ReleaseMutex(mutex);
-    CloseHandle(mutex);
+  if (g_mutex) {
+    ReleaseMutex(g_mutex);
+    CloseHandle(g_mutex);
   }
   return 0;
 }
