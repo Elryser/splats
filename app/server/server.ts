@@ -267,10 +267,10 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const v = buildProfile(app.repo, accountId, loc, new Date());
       return v ? json(v) : json({ code: "not_found" }, 404);
     }
-    if (req.method === "GET" && p === "/api/weapons") {
+    if (req.method === "GET" && p === "/api/weapon-records") {
       return json(weaponRows(app.repo, accountId, loc));
     }
-    const weapon = /^\/api\/weapons\/([^/]+)$/.exec(p);
+    const weapon = /^\/api\/weapon-records\/([^/]+)$/.exec(p);
     if (req.method === "GET" && weapon) {
       let id = "";
       try {

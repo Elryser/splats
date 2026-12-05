@@ -152,7 +152,7 @@ Deno.test("api schedules adds win rates per stage and rule", async () => {
 Deno.test("profile endpoint answers for the demo account", async () => {
   const app = await demo();
   const p = await (await handle(get("/api/profile"), app, PORT)).json();
-  assertEquals([p.name, p.trophies, p.udemae], ["Demo", 3120, "S+12"]);
+  assertEquals([p.name, p.wins, p.trophies.open.gold, p.udemae], ["Demo", 3120, 18, "S+12"]);
   assertEquals(p.rules.length, 4);
   app.close();
 });

@@ -73,3 +73,22 @@ export function when(iso) {
   const d = new Date(iso), now = new Date();
   return d.toDateString() === now.toDateString() ? fmtTime(iso, L()) : fmtDateTime(iso, L());
 }
+
+/** A dialog over the page; closes on Escape, on the backdrop and on its button. */
+export function modal(content) {
+  const close = () => {
+    back.remove();
+    document.removeEventListener("keydown", onKey);
+  };
+  const onKey = (e) => {
+    if (e.key === "Escape") close();
+  };
+  const box = h("div", { class: "modal", role: "dialog", "aria-modal": "true" },
+    h("button", { type: "button", class: "modal-close btn-small", onClick: close, "aria-label": t("common.close") }, "×"),
+    content);
+  const back = h("div", { class: "modal-back", onClick: (e) => { if (e.target === back) close(); } }, box);
+  document.addEventListener("keydown", onKey);
+  document.body.append(back);
+  box.querySelector("button")?.focus();
+  return close;
+}
