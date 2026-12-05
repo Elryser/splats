@@ -543,5 +543,23 @@
     "restoredLogin": "Sauvegarde restaurée. Connecte maintenant ton compte Nintendo pour reprendre la synchro.",
     "bad": "Ce fichier n'est pas une sauvegarde SPLATS.",
     "tooBig": "Fichier trop gros (512 Mo maximum)."
+  },
+  "discord": {
+    "title": "Discord",
+    "help": "Le récap de chaque session posté dans un salon de ton serveur. Dans Discord : paramètres du salon → Intégrations → Webhooks → Nouveau webhook → Copier l'URL du webhook, puis colle-la ici. Le récap part 20 minutes après ton dernier match (le délai de fin de session).",
+    "url": "Adresse du webhook",
+    "keep": "Webhook enregistré ({hint}) : laisse vide pour le garder",
+    "recap": "Poster le récap à la fin de chaque session",
+    "hide": "Ne pas afficher mon pseudo",
+    "saved": "Enregistré.",
+    "removed": "Webhook retiré.",
+    "bad": "Ce n'est pas une adresse de webhook Discord.",
+    "test": "Envoyer un test",
+    "sending": "Envoi…",
+    "sent": "Envoyé : regarde ton salon Discord.",
+    "none": "Enregistre d'abord une adresse de webhook.",
+    "noSession": "Pas encore de session à envoyer.",
+    "failed": "Discord a refusé l'envoi : vérifie l'adresse du webhook.",
+    "remove": "Retirer le webhook"
   }
 }

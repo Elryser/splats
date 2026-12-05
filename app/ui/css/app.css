@@ -379,3 +379,4 @@ select.input.small { width: auto; flex: none; }
 .btn-small.danger { color: var(--loss); }
 .page-sub { font-size: 0.5em; font-weight: 700; }
 .btn-small.primary { background: var(--win); color: var(--bg); border-color: var(--win); font-weight: 800; }
+.check { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 14px; font-weight: 600; }
