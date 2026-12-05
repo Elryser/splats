@@ -295,7 +295,30 @@ function renderHeader(current) {
 }
 
 let tickerTimer = null;
+let talking = false;
+/** The rotation Deep Cut last announced: they speak at launch and when a new rotation starts, once. */
+let talkedFor = null;
+const TICKER_ORDER = ["x", "anarchy_series", "anarchy_open", "turf", "challenge", "fest"];
+const GAP = "\u2003—\u2003";
+
+function slotLabel(sl) {
+  if (sl.mode === "challenge") return sl.event?.name ?? t("modes.challenge");
+  if (sl.mode === "fest") return sl.variant ? `${t("modes.fest")} ${t(`rotations.fest_${sl.variant}`)}` : t("modes.fest");
+  return t(`modes.${sl.mode}`);
+}
+const stagesOf = (sl) => sl.stages.map((st) => st.name).join(" / ");
+/** "Scorch Gorge et Eeltail Alley": the stages as a spoken list, in the app language. */
+const stagesSaid = (sl) => {
+  const names = sl.stages.map((st) => st.name);
+  try {
+    return new Intl.ListFormat(getLang(), { type: "conjunction" }).format(names);
+  } catch {
+    return names.join(" / ");
+  }
+};
+
 async function renderTicker() {
+  if (talking) return;
   const s = ctx.status;
   const parts = [];
   try {
@@ -305,23 +328,78 @@ async function renderTicker() {
     const w = today.items.filter((m) => m.outcome === "win").length, l = today.items.filter((m) => m.outcome === "loss").length;
     if (w + l > 0) parts.push(t("ticker.session", { w, l }));
   } catch { /* not logged in yet */ }
+  let cur = [];
   try {
     const sch = await api.get("/api/schedules");
-    const x = sch.current.find((r) => r.mode === "x");
-    if (x) parts.push(t("ticker.rotationX", { rule: t(`rules.${x.rule}`).toUpperCase(), stages: x.stages.map((st) => st.name.toUpperCase()).join(" / ") }));
-    const n = sch.nextX?.[0];
-    if (n) parts.push(t("ticker.next", { time: fmtTime(n.start, getLang()), rule: t(`rules.${n.rule}`).toUpperCase() }));
-    if (!x && !n) parts.push(t("ticker.noRotation"));
+    cur = [...sch.current].sort((a, b) => TICKER_ORDER.indexOf(a.mode) - TICKER_ORDER.indexOf(b.mode));
+    for (const sl of cur) {
+      // Turf War is its own rule: "TERRITOIRE : GUERRE DE TERRITOIRE" would say it twice.
+      const label = sl.rule === "turf" && sl.mode === "turf" ? t("rules.turf") : slotLabel(sl);
+      const rule = sl.rule === "turf" && sl.mode === "turf" ? "" : t(`rules.${sl.rule}`);
+      parts.push(rule
+        ? t("ticker.rotation", { mode: label.toUpperCase(), rule: rule.toUpperCase(), stages: stagesOf(sl).toUpperCase() })
+        : `${label.toUpperCase()} · ${stagesOf(sl).toUpperCase()}`);
+    }
+    const ends = cur.filter((sl) => sl.mode !== "challenge").map((sl) => sl.end).sort();
+    if (ends[0]) parts.push(t("ticker.nextAll", { time: fmtTime(ends[0], getLang()) }));
+    if (!cur.length) parts.push(t("ticker.noRotation"));
   } catch {
     parts.push(t("ticker.noRotation"));
   }
   const broken = s?.sync?.state === "auth_broken";
   parts.push(broken ? t("ticker.connBroken") : t("ticker.connOk"));
   parts.push(t("ticker.lastSync", { ago: ago(s?.sync?.lastSyncAt).toUpperCase() }));
-  const text = parts.join(" — ") + " —";
+
+  const key = cur.filter((sl) => sl.mode !== "challenge").map((sl) => sl.start).sort()[0] ?? null;
+  if (key && key !== talkedFor) {
+    talkedFor = key;
+    await deepCutTalk(cur);
+    return;
+  }
+  const text = parts.join(GAP) + GAP;
   mount(shell.ticker,
     h("div", { class: "ticker", role: "status", "aria-label": text },
       h("div", { class: "ticker-track", "aria-hidden": "true" }, h("span", {}, text), h("span", {}, text))));
+}
+
+/** Deep Cut's segment: their announcements of the rotations, then their own lines on events; one pass. */
+async function deepCutTalk(cur) {
+  const dc = await api.get("/api/deepcut").catch(() => null);
+  const by = (mode) => cur.filter((sl) => sl.mode === mode);
+  const lines = [];
+  const say = (who, text) => lines.push({ who, text });
+  for (const sl of by("x")) say("shiver", t("ticker.dc.x", { rule: t(`rules.${sl.rule}`), stages: stagesSaid(sl) }));
+  for (const sl of by("anarchy_series")) say("frye", t("ticker.dc.series", { rule: t(`rules.${sl.rule}`), stages: stagesSaid(sl) }));
+  for (const sl of by("anarchy_open")) say("frye", t("ticker.dc.open", { rule: t(`rules.${sl.rule}`), stages: stagesSaid(sl) }));
+  for (const sl of by("turf")) say("bigman", t("ticker.dc.turf", { stages: stagesSaid(sl) }));
+  for (const sl of by("challenge")) say("shiver", t("ticker.dc.challenge", { name: slotLabel(sl), rule: t(`rules.${sl.rule}`), stages: stagesSaid(sl) }));
+  for (const sl of by("fest")) say("frye", t("ticker.dc.fest", { rule: t(`rules.${sl.rule}`), stages: stagesSaid(sl) }));
+  for (const talk of dc?.talks ?? []) for (const l of talk.lines) say(l.who, l.text);
+  if (!lines.length) return;
+  talking = true;
+  const icon = (who) => img(dc?.icons?.[who] ?? null, "", h("span", { class: `tk-dot tk-${who}` }), "tk-icon");
+  const track = h("div", { class: "ticker-track talk", "aria-hidden": "true" },
+    lines.map((l) => h("span", { class: "tk-line" }, icon(l.who), l.text)));
+  const box = h("div", { class: "ticker talk", role: "status", "aria-label": lines.map((l) => l.text).join(" ") }, track);
+  mount(shell.ticker, box);
+  const done = () => {
+    talking = false;
+    renderTicker();
+  };
+  const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || !track.animate) {
+    setTimeout(done, Math.min(30_000, 4000 + lines.length * 3000));
+    return;
+  }
+  // From the right edge until the last line has left: the same speed as the regular ticker.
+  const from = box.clientWidth, to = -track.scrollWidth;
+  const anim = track.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], {
+    duration: ((from - to) / 110) * 1000,
+    easing: "linear",
+    iterations: 1,
+  });
+  anim.onfinish = done;
+  anim.oncancel = done;
 }
 
 function renderBanner() {

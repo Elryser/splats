@@ -38,12 +38,20 @@
   },
   "ticker": {
     "session": "TODAY · {w} W – {l} L",
-    "rotationX": "X ROTATION: {rule} · {stages}",
-    "next": "NEXT AT {time}: {rule}",
     "connOk": "NINTENDO CONNECTION OK",
     "connBroken": "NINTENDO CONNECTION LOST",
     "lastSync": "LAST SYNC {ago}",
-    "noRotation": "ROTATION UNAVAILABLE"
+    "noRotation": "ROTATION UNAVAILABLE",
+    "rotation": "{mode}: {rule} · {stages}",
+    "nextAll": "NEXT ROTATIONS AT {time}",
+    "dc": {
+      "x": "X Battle this slot: {rule} on {stages}. No mercy.",
+      "series": "Anarchy Series: {rule} on {stages}! Let's go!",
+      "open": "And in Open: {rule} on {stages}. Bring your friends!",
+      "turf": "Ay! Ay! (Turf War on {stages}, everybody!)",
+      "challenge": "The \"{name}\" Challenge is on: {rule} on {stages}. Your move.",
+      "fest": "It's Splatfest! {rule} on {stages}, fight for your team!"
+    }
   },
   "time": {
     "justNow": "just now",

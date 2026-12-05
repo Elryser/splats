@@ -38,12 +38,20 @@
   },
   "ticker": {
     "session": "OGGI · {w} V – {l} S",
-    "rotationX": "ROTAZIONE X: {rule} · {stages}",
-    "next": "PROSSIMA ALLE {time}: {rule}",
     "connOk": "CONNESSIONE NINTENDO OK",
     "connBroken": "CONNESSIONE NINTENDO PERSA",
     "lastSync": "ULTIMA SINCRONIZZAZIONE {ago}",
-    "noRotation": "ROTAZIONE NON DISPONIBILE"
+    "noRotation": "ROTAZIONE NON DISPONIBILE",
+    "rotation": "{mode}: {rule} · {stages}",
+    "nextAll": "PROSSIME ROTAZIONI ALLE {time}",
+    "dc": {
+      "x": "Partita X in questa fascia: {rule} su {stages}. Niente pietà.",
+      "series": "Anarchica (Serie): {rule} su {stages}! Si parte!",
+      "open": "E in Aperta: {rule} su {stages}. Portate gli amici!",
+      "turf": "Man! Man! (Mischia mollusca su {stages}, tutti quanti!)",
+      "challenge": "Partita evento «{name}» in corso: {rule} su {stages}. Tocca a voi.",
+      "fest": "È Festival! {rule} su {stages}, difendete la vostra squadra!"
+    }
   },
   "time": {
     "justNow": "proprio ora",

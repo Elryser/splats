@@ -38,12 +38,20 @@
   },
   "ticker": {
     "session": "СЕГОДНЯ · {w} П – {l} Пр",
-    "rotationX": "РОТАЦИЯ X: {rule} · {stages}",
-    "next": "ДАЛЕЕ В {time}: {rule}",
     "connOk": "СВЯЗЬ С NINTENDO В ПОРЯДКЕ",
     "connBroken": "СВЯЗЬ С NINTENDO ПОТЕРЯНА",
     "lastSync": "ПОСЛЕДНЯЯ СИНХРОНИЗАЦИЯ {ago}",
-    "noRotation": "РОТАЦИЯ НЕДОСТУПНА"
+    "noRotation": "РОТАЦИЯ НЕДОСТУПНА",
+    "rotation": "{mode}: {rule} · {stages}",
+    "nextAll": "СЛЕДУЮЩИЕ РОТАЦИИ В {time}",
+    "dc": {
+      "x": "Бой X в этом слоте: {rule}, карты {stages}. Без пощады.",
+      "series": "Стихийный (серия): {rule}, карты {stages}! Вперед!",
+      "open": "А в открытом: {rule}, карты {stages}. Зовите друзей!",
+      "turf": "Ик! Ик! (Бой за район на картах {stages}, все сюда!)",
+      "challenge": "Идет бой-событие «{name}»: {rule}, карты {stages}. Ваш ход.",
+      "fest": "Сплатфест! {rule}, карты {stages}, сражайтесь за свою команду!"
+    }
   },
   "time": {
     "justNow": "только что",

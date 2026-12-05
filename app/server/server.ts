@@ -9,6 +9,7 @@ import { type Patch, patchRange } from "../analyze/patches.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { buildProfile } from "../analyze/profile.ts";
 import { appLangOf } from "../lang.ts";
+import { deepCutTalks } from "../news/deepcut.ts";
 import { weaponDetail, weaponRows } from "../analyze/weapon_records.ts";
 import { stageRecordsPayload } from "../analyze/stage_records.ts";
 import type { RankedRule } from "../collect/records.ts";
@@ -252,6 +253,19 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "POST" && p === "/api/accounts/logout") {
       await app.logout(String((await body(req)).id ?? ""));
       return json({ ok: true });
+    }
+    if (req.method === "GET" && p === "/api/deepcut") {
+      const lang = app.settings().lang;
+      let news = null;
+      try {
+        news = JSON.parse(app.repo.getMeta(`news:${lang}`) ?? "null")?.news ?? null;
+      } catch { /* no newscast text yet */ }
+      const now = new Date();
+      const icons = app.deepCutIcons();
+      return json({
+        icons: Object.fromEntries(Object.entries(icons).map(([k, v]) => [k, v ? `/img/${v}` : null])),
+        talks: deepCutTalks(news, now, { challengeOn: app.schedules.current(now).some((s) => s.mode === "challenge") }),
+      });
     }
     if (req.method === "GET" && p === "/api/schedules") {
       // Answer from the cached rotations right away; only the very first load waits for the network.

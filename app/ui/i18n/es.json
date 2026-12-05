@@ -38,12 +38,20 @@
   },
   "ticker": {
     "session": "HOY · {w} V – {l} D",
-    "rotationX": "ROTACIÓN X: {rule} · {stages}",
-    "next": "SIGUIENTE A LAS {time}: {rule}",
     "connOk": "CONEXIÓN CON NINTENDO OK",
     "connBroken": "CONEXIÓN CON NINTENDO PERDIDA",
     "lastSync": "ÚLTIMA SINCRONIZACIÓN {ago}",
-    "noRotation": "ROTACIÓN NO DISPONIBLE"
+    "noRotation": "ROTACIÓN NO DISPONIBLE",
+    "rotation": "{mode}: {rule} · {stages}",
+    "nextAll": "PRÓXIMAS ROTACIONES A LAS {time}",
+    "dc": {
+      "x": "Combate X en este turno: {rule} en {stages}. Sin piedad.",
+      "series": "Caótico formal: {rule} en {stages}. ¡A por ellos!",
+      "open": "Y en informal: {rule} en {stages}. ¡Trae a tus amigos!",
+      "turf": "¡Zasss! ¡Zasss! (¡Combate territorial en {stages}, todo el mundo!)",
+      "challenge": "Combate evento «{name}» en curso: {rule} en {stages}. Te toca.",
+      "fest": "¡Es Festival! {rule} en {stages}, ¡defiende a tu equipo!"
+    }
   },
   "time": {
     "justNow": "ahora mismo",

@@ -38,12 +38,20 @@
   },
   "ticker": {
     "session": "AUJOURD'HUI · {w} V – {l} D",
-    "rotationX": "ROTATION X : {rule} · {stages}",
-    "next": "PROCHAINE À {time} : {rule}",
     "connOk": "CONNEXION NINTENDO OK",
     "connBroken": "CONNEXION NINTENDO COUPÉE",
     "lastSync": "DERNIÈRE SYNCHRO {ago}",
-    "noRotation": "ROTATION INDISPONIBLE"
+    "noRotation": "ROTATION INDISPONIBLE",
+    "rotation": "{mode} : {rule} · {stages}",
+    "nextAll": "PROCHAINES ROTATIONS À {time}",
+    "dc": {
+      "x": "Ce créneau en Match X, c'est {rule} à {stages}. Pas de quartier.",
+      "series": "Anarchie Série : {rule} à {stages} ! On fonce !",
+      "open": "Et en Ouvert : {rule} à {stages}. Ramenez vos potes !",
+      "turf": "Ay ! Ay ! (Guerre de territoire à {stages}, tout le monde !)",
+      "challenge": "Challenge « {name} » en cours : {rule} à {stages}. À vous de jouer.",
+      "fest": "C'est le Festival ! {rule} à {stages}, défendez votre équipe !"
+    }
   },
   "time": {
     "justNow": "à l'instant",

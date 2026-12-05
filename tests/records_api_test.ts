@@ -72,3 +72,16 @@ Deno.test("X Ranking follows the chosen division and pages by 100", async () => 
   assertEquals((await handle(get("/api/xranking?rule=zones&page=9"), app, PORT)).status, 400);
   app.close();
 });
+
+Deno.test("Deep Cut route: icons always, lines only from the stored game text", async () => {
+  const app = await demo();
+  const empty = await (await handle(get("/api/deepcut"), app, PORT)).json();
+  assertEquals(Object.keys(empty.icons).sort(), ["bigman", "frye", "shiver"]);
+  assertEquals(empty.talks, []);
+  app.repo.setMeta(`news:${app.settings().lang}`, JSON.stringify({ at: "x", news: { challenge: { "000": "Hello", "001": "Bye" } } }));
+  const sch = await (await handle(get("/api/schedules"), app, PORT)).json();
+  const challengeOn = sch.current.some((s: { mode: string }) => s.mode === "challenge");
+  const d = await (await handle(get("/api/deepcut"), app, PORT)).json();
+  assertEquals(d.talks.some((t: { kind: string }) => t.kind === "challenge"), challengeOn);
+  app.close();
+});

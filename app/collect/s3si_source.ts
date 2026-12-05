@@ -9,7 +9,7 @@ import { GameFetcher } from "../../vendor/s3si/src/GameFetcher.ts";
 import { Queries } from "../../vendor/s3si/src/constant.ts";
 import type { Logger } from "../log.ts";
 import { type RawProfile, type RawReplay, SourceError, type SplatnetSource, type VsInfo } from "./source.ts";
-import { candidateIds, resolveQueryHash } from "./query_hash.ts";
+import { cachedWebViewVersion, candidateIds, queryAttempts, resolveQueryHash } from "./query_hash.ts";
 import {
   parseProfileExtras,
   parseStageRecords,
@@ -45,9 +45,8 @@ function envFor(log: Logger): Env {
 
 class Splatnet3Plus extends Splatnet3 {
   // deno-lint-ignore no-explicit-any
-  rawQuery(hash: string, variables?: Record<string, unknown>): Promise<any> {
-    // deno-lint-ignore no-explicit-any
-    return variables ? (this.request as any)(hash, variables) : (this.request as any)(hash);
+  rawQuery(hash: string, variables?: Record<string, unknown>, webViewVersion: string | null = null): Promise<any> {
+    return this.requestWith(hash, variables ?? {}, webViewVersion);
   }
   historyRecord() {
     return this.request(Queries.HistoryRecordQuery);
@@ -210,17 +209,19 @@ export class S3siSource implements SplatnetSource {
     }
     const ids = candidateIds(name, resolved);
     if (!ids.length) throw new SourceError("upstream", `${name} id not found in the SplatNet web app`);
+    const webVer = await cachedWebViewVersion(this.opts.cacheDir);
     let last: unknown = null;
-    for (const id of ids) {
+    for (const [id, ver] of queryAttempts(ids, resolved, webVer)) {
       try {
-        return await this.splatnet.rawQuery(id, variables);
+        return await this.splatnet.rawQuery(id, variables, ver);
       } catch (e) {
         const c = classify(e);
         if (c.kind === "auth" || c.kind === "network") throw c;
         last = e;
       }
     }
-    throw classify(last);
+    const err = classify(last);
+    throw new SourceError(err.kind, `${name}: ${err.message}`);
   }
 
   getWeaponRecords(): Promise<RawWeaponRecord[]> {

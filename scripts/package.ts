@@ -49,6 +49,13 @@ Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l
 par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 
+NOUVEAU DANS LA 0.8.1
+- Bandeau : toutes les rotations en cours (X, Série, Ouvert, Territoire, Challenge, Festival) et l'heure des suivantes.
+- Les Tridenfers dans le bandeau, avec leurs icônes du jeu : au lancement et à chaque nouvelle rotation, une seule
+  fois. Ils annoncent les maps, et disent leurs vraies répliques du jeu pendant un Challenge, en début et en fin de saison.
+- Corrigé : la sauvegarde (bouton et sauvegarde auto de la semaine) échouait depuis la 0.7.
+- Corrigé : « Tes armes » (SplatNet refusait la requête) ; le message exact de Nintendo est noté au journal si ça recoince.
+
 NOUVEAU DANS LA 0.8
 - Profil : les vrais trophées (Anarchie ouvert et Challenge : or, argent, bronze, participations), le total
   de victoires à part, tes badges, l'Arsenal Power (série) et le classement X par division (Tentatek ou

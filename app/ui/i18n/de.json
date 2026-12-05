@@ -38,12 +38,20 @@
   },
   "ticker": {
     "session": "HEUTE · {w} S – {l} N",
-    "rotationX": "X-ROTATION: {rule} · {stages}",
-    "next": "NÄCHSTE UM {time}: {rule}",
     "connOk": "NINTENDO-VERBINDUNG OK",
     "connBroken": "NINTENDO-VERBINDUNG VERLOREN",
     "lastSync": "LETZTE SYNCHRONISIERUNG {ago}",
-    "noRotation": "ROTATION NICHT VERFÜGBAR"
+    "noRotation": "ROTATION NICHT VERFÜGBAR",
+    "rotation": "{mode}: {rule} · {stages}",
+    "nextAll": "NÄCHSTE ROTATIONEN UM {time}",
+    "dc": {
+      "x": "X-Kampf in diesem Slot: {rule} auf {stages}. Keine Gnade.",
+      "series": "Anarchie (Serie): {rule} auf {stages}! Los geht's!",
+      "open": "Und im Offen-Modus: {rule} auf {stages}. Bringt eure Freunde mit!",
+      "turf": "Ay! Ay! (Revierkampf auf {stages}, alle zusammen!)",
+      "challenge": "Event-Kampf „{name}“ läuft: {rule} auf {stages}. Ihr seid dran.",
+      "fest": "Splatfest! {rule} auf {stages}, kämpft für euer Team!"
+    }
   },
   "time": {
     "justNow": "gerade eben",

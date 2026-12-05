@@ -93,3 +93,28 @@ Deno.test("matches export as CSV that French Excel opens", async () => {
   assertEquals(en.slice(1).split("\r\n")[0].split(",").slice(0, 2), ["Date", "Mode"]);
   a.close();
 });
+
+// The packaged app runs with --allow-read --allow-write --allow-net --allow-env --allow-sys --allow-run=explorer.exe,
+// not -A: then Deno forbids SQLite ATTACH (so VACUUM INTO and VACUUM too). Backups must work there.
+Deno.test({
+  name: "backup and restore work with the packaged app's permissions (no ATTACH, no secrets left)",
+  permissions: { read: true, write: true, env: true, sys: true, net: true, run: ["explorer.exe"] },
+  async fn() {
+    const dirA = await Deno.makeTempDir();
+    const a = await createApp({ dataDir: dirA, demo: true, startTimers: false });
+    await a.sync!.runOnce();
+    a.repo.setMeta("discord", JSON.stringify({ webhook: "https://discord.com/api/webhooks/1/TOPSECRETHOOK" }));
+    const matches = a.repo.allMatches({ accountId: a.accountId! }).length;
+    const bytes = await a.backup();
+    a.close();
+    const files = tarUnpack(new Uint8Array(await new Response(new Blob([bytes as Uint8Array<ArrayBuffer>]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()));
+    const db = files.find((f) => f.name === "splats.db")!;
+    assertEquals(new TextDecoder("latin1").decode(db.data).includes("TOPSECRETHOOK"), false);
+    const dirB = await Deno.makeTempDir();
+    const b = await createApp({ dataDir: dirB, demo: true, startTimers: false });
+    const r = await b.restore(bytes);
+    assertEquals(r.matches, matches);
+    assertEquals(b.repo.getMeta("discord"), null);
+    b.close();
+  },
+});

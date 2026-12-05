@@ -42,6 +42,32 @@ export function candidateIds(name: string, resolved: string | null): string[] {
   return [...new Set([resolved, ...(FALLBACK_QUERY_IDS[name] ?? [])].filter((x): x is string => !!x))];
 }
 
+/**
+ * (id, web app version) pairs to try, null meaning the built-in version: the id read from the web app goes
+ * with that app's version first; the known ids with the built-in version first. Each pair once.
+ */
+export function queryAttempts(ids: string[], resolved: string | null, webVer: string | null): [string, string | null][] {
+  const out: [string, string | null][] = [];
+  for (const id of ids) {
+    const vers = id === resolved ? [webVer, null] : [null, webVer];
+    for (const v of vers) {
+      if (v === undefined || out.some(([i, w]) => i === id && w === v)) continue;
+      out.push([id, v]);
+    }
+  }
+  return out;
+}
+
+/** The web app version read with the query ids, or null when the web app has not been read yet. */
+export async function cachedWebViewVersion(cacheDir: string): Promise<string | null> {
+  try {
+    const c = JSON.parse(await Deno.readTextFile(join(cacheDir, "query-hashes.json")));
+    return typeof c?.webViewVersion === "string" && c.webViewVersion ? c.webViewVersion : null;
+  } catch {
+    return null;
+  }
+}
+
 export function extractWebViewVersion(js: string): string | null {
   const revision = /"([0-9a-f]{40})"/.exec(js)?.[1];
   const version = /revision_info_not_set.*?=("|`)(\d+\.\d+\.\d+)-/.exec(js)?.[2];
