@@ -1,4 +1,5 @@
 import { h, mount } from "../dom.js";
+import { restoreButton } from "./backupui.js";
 import { getLang, t } from "../i18n.js";
 
 const STEPS = ["stepLang", "stepConsent", "stepLogin", "stepSync"];
@@ -33,6 +34,7 @@ export async function render(root, ctx, arg) {
 
   const show = (...content) => mount(panel, ...content);
 
+  const restoredNote = h("p", { class: "ok", role: "status", style: { margin: 0 } });
   function landing() {
     show(
       h("div", { style: { marginTop: "auto", display: "flex", flexDirection: "column", gap: "18px" } },
@@ -41,7 +43,8 @@ export async function render(root, ctx, arg) {
         h("p", { class: "muted", style: { margin: 0, fontWeight: 600, maxWidth: "520px" } }, t("welcome.local"))),
       h("div", { style: { display: "flex", flexDirection: "column", gap: "14px", maxWidth: "520px", marginTop: "18px" } },
         h("button", { type: "button", class: "btn-glow", onClick: () => go(0) }, t("welcome.connect")),
-        h("button", { type: "button", class: "btn-glow", disabled: true, title: t("welcome.restoreSoon") }, t("welcome.restore"))),
+        restoreButton(ctx, () => restoredNote.replaceChildren(t("backup.restoredLogin")), "btn-glow"),
+        restoredNote),
       h("div", { style: { marginTop: "auto" } }, stepper(-1)),
       h("div", { class: "between dim", style: { fontSize: "12px", fontWeight: 600 } }, h("span", {}, t("app.notAffiliated")), ctx.status?.demo ? h("span", { class: "badge" }, t("app.demoBadge")) : null));
   }

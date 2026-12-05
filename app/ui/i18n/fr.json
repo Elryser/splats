@@ -117,7 +117,6 @@
     "local": "Tes matchs sont récupérés automatiquement depuis SplatNet 3 et restent sur ton PC.",
     "connect": "CONNECTER MON COMPTE NINTENDO",
     "restore": "RESTAURER UNE SAUVEGARDE",
-    "restoreSoon": "Disponible dans une prochaine version",
     "stepLang": "Langue",
     "stepConsent": "Accord nxapi",
     "stepLogin": "Connexion",
@@ -530,5 +529,19 @@
     "nameNeeded": "Donne un nom à l'équipe.",
     "cancel": "Annuler",
     "mapsHelpAll": "Ton win % en privé par map et par mode (tous les privés)."
+  },
+  "backup": {
+    "title": "Sauvegarde et export",
+    "help": "Une sauvegarde contient tous tes matchs, tes réglages, tes équipes et ton journal, mais jamais tes identifiants Nintendo : tu peux la garder où tu veux. SPLATS en fait aussi une automatiquement chaque semaine dans son dossier de données (les 4 dernières sont gardées).",
+    "download": "Télécharger une sauvegarde",
+    "csv": "Exporter mes matchs (CSV)",
+    "restore": "Restaurer une sauvegarde",
+    "confirmText": "Remplacer toutes tes données actuelles par « {file} » ?",
+    "confirm": "Oui, restaurer",
+    "restoring": "Restauration…",
+    "restored": "Sauvegarde restaurée : {n} matchs.",
+    "restoredLogin": "Sauvegarde restaurée. Connecte maintenant ton compte Nintendo pour reprendre la synchro.",
+    "bad": "Ce fichier n'est pas une sauvegarde SPLATS.",
+    "tooBig": "Fichier trop gros (512 Mo maximum)."
   }
 }
