@@ -1,4 +1,5 @@
 // Wires storage, sync, rotations and login into one object the HTTP layer uses.
+import { checkNewPatch } from "./coach/patch_watch.ts";
 import { Localizer } from "./lexicon/localize.ts";
 import { postDueRecaps } from "./share/discord_service.ts";
 import { autoBackup, makeBackup, restoreBackup } from "./backup/backup.ts";
@@ -464,7 +465,22 @@ export async function createApp(
       .catch((e) => log.warn("weekly backup failed", e));
   };
   weekly();
-  const namesTimer = startTimers && !demo ? setInterval(() => (names(), weekly()), 6 * 3600_000) : null;
+  // A new game version: added to the balance patches and announced (checked at most once a day).
+  const patchWatch = () => {
+    if (!startTimers || demo) return;
+    const st = settings();
+    checkNewPatch(repo, fetchJsonWithUA, (p) => {
+      if (!settings().patches.some((x) => x.version === p.version)) app.saveSettings({ patches: [...settings().patches, p] }).catch(() => {});
+    }, st.lang)
+      .then((a) => {
+        if (!a) return;
+        log.info(`new patch noticed: ${a.key}`);
+        if (app.accountId) notifier.send(app.accountId, a, st.notify).catch(() => {});
+      })
+      .catch((e) => log.warn("patch check failed", e));
+  };
+  patchWatch();
+  const namesTimer = startTimers && !demo ? setInterval(() => (names(), weekly(), patchWatch()), 6 * 3600_000) : null;
   app.refreshNames = names;
   let discordPauseUntil = 0;
   // Rotation alerts and Discord recaps: once a minute, for the active account.
