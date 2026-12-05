@@ -1,5 +1,6 @@
 import { assertEquals } from "./_assert.ts";
-import { candidateIds, extractAllQueryHashes, extractQueryHash, extractWebViewVersion, FALLBACK_QUERY_IDS } from "../app/collect/query_hash.ts";
+import { classify } from "../app/collect/classify.ts";
+import { candidateIds, extractAllQueryHashes, extractQueryHash, extractWebViewVersion, FALLBACK_QUERY_IDS, queryAttempts } from "../app/collect/query_hash.ts";
 
 const H1 = "a".repeat(64), H2 = "0123456789abcdef".repeat(4);
 const JS = [
@@ -28,4 +29,15 @@ Deno.test("candidateIds puts the web app id first, then the fallbacks, without r
   assertEquals(candidateIds("WeaponRecordQuery", H1), [H1, ...fb]);
   assertEquals(candidateIds("WeaponRecordQuery", fb[1]), [fb[1], fb[0]]);
   assertEquals(candidateIds("UnknownQuery", null), []);
+});
+
+Deno.test("queryAttempts: the web app's id with its own version first, known ids with the built-in one first", () => {
+  const A = "a".repeat(64), B = "b".repeat(64);
+  assertEquals(queryAttempts([A, B], A, "12.1.0-abcdef12"), [[A, "12.1.0-abcdef12"], [A, null], [B, null], [B, "12.1.0-abcdef12"]]);
+  assertEquals(queryAttempts([A, B], A, null), [[A, null], [B, null]]);
+});
+
+Deno.test("classify keeps Nintendo's error text for the log", () => {
+  const e = Object.assign(new Error("Splatnet3 request failed: {\"errors\":[{\"message\":\"Unknown query\"}]}"), { response: { status: 400 } });
+  assertEquals(classify(e).message, 'SplatNet HTTP 400 ({"errors":[{"message":"Unknown query"}]})');
 });

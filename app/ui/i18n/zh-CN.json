@@ -38,12 +38,20 @@
   },
   "ticker": {
     "session": "今天 · {w} 胜 – {l} 负",
-    "rotationX": "X比赛：{rule} · {stages}",
-    "next": "{time} 之后：{rule}",
     "connOk": "任天堂连接正常",
     "connBroken": "任天堂连接已断开",
     "lastSync": "上次同步 {ago}",
-    "noRotation": "无法获取日程"
+    "noRotation": "无法获取日程",
+    "rotation": "{mode}：{rule} · {stages}",
+    "nextAll": "下一轮日程 {time} 开始",
+    "dc": {
+      "x": "这个时段的X比赛是{rule}，场地是{stages}。别手下留情。",
+      "series": "蛮颓（挑战）：{rule}，{stages}！冲啊！",
+      "open": "开放模式：{rule}，{stages}。叫上朋友一起来！",
+      "turf": "鲼～！（占地对战在{stages}，大家快来！）",
+      "challenge": "活动比赛「{name}」进行中：{rule}，{stages}。看你们的了。",
+      "fest": "祭典开始了！{rule}，{stages}，为你的队伍而战！"
+    }
   },
   "time": {
     "justNow": "刚刚",

@@ -2,7 +2,7 @@ import * as posix from "node:path/posix";
 import * as win32 from "node:path/win32";
 
 export const APP_NAME = "SPLATS";
-export const APP_VERSION = "0.8.0";
+export const APP_VERSION = "0.8.1";
 export const DEFAULT_PORT = 47321;
 export const PORT_RANGE = 10; // 47321..47330
 export const SYNC_MIN = 3;

@@ -28,6 +28,7 @@ import { DEFAULT_START, demoFestivalsJson, demoSchedulesJson, generateFixtures }
 import { Schedules } from "./schedules/schedules.ts";
 import { SourceError, type SplatnetSource } from "./collect/source.ts";
 import type { RankedRule, RawXRanking, XRegion } from "./collect/records.ts";
+import type { Speaker } from "./news/deepcut.ts";
 
 export type StopLoss = { lossStreak: number; lossStreakOn: boolean; xpDrop: number; xpDropOn: boolean };
 export type Settings = {
@@ -148,11 +149,15 @@ export type App = {
   xRanking(rule: RankedRule, page: number): Promise<RawXRanking & { at: string }>;
   /** Cache keys of the two division logos (official brand icons). */
   divisionLogos(): Record<XRegion, string | null>;
+  /** Cache keys of Deep Cut's icons (Shiver, Frye, Big Man), from the game data. */
+  deepCutIcons(): Record<Speaker, string | null>;
 };
 
 const FIRST_ACCOUNT = "default";
 /** Official brand icons (Tentatek B10, Takoroka B11): the X Ranking division logos. */
 const BRAND_IMG = "https://raw.githubusercontent.com/Leanny/splat3/main/images/brand";
+/** Character icons of the game data (Deep Cut: IdolA Shiver, IdolB Frye, IdolC Big Man). */
+const NPC_IMG = "https://raw.githubusercontent.com/Leanny/splat3/main/images/npc";
 const DEMO_ACCOUNT = "demo";
 export const CALLBACK_PREFIX = "npf71b963c1b7b6d119://auth";
 
@@ -421,6 +426,16 @@ export async function createApp(
       };
       repo.setMeta(k, JSON.stringify(out));
       images.drain().catch(() => {});
+      return out;
+    },
+    deepCutIcons() {
+      const files = { shiver: "IconNPCIdolA.png", frye: "IconNPCIdolB.png", bigman: "IconNPCIdolC.png" } as const;
+      const out = {} as Record<Speaker, string | null>;
+      for (const [who, file] of Object.entries(files) as [Speaker, string][]) {
+        const key = `npc/${file}`;
+        out[who] = images.has(key) ? key : images.want(`${NPC_IMG}/${file}`, key);
+      }
+      if (!demo) images.drain().catch(() => {});
       return out;
     },
     divisionLogos() {

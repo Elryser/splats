@@ -32,10 +32,19 @@ export class Splatnet3 {
     this.env = env;
   }
 
-  protected async request<Q extends Queries>(
+  protected request<Q extends Queries>(
     query: Q,
     ...rest: VarsMap[Q]
   ): Promise<RespMap[Q]> {
+    return this.requestWith(query, rest?.[0] ?? {}, null) as Promise<RespMap[Q]>;
+  }
+
+  /**
+   * SPLATS: any persisted query by id, with its variables and, when given, the web app version to announce
+   * (X-Web-View-Ver) — a query id read from a newer web app wants that app's version.
+   */
+  // deno-lint-ignore no-explicit-any
+  async requestWith(query: string, variables: unknown, webViewVersion: string | null): Promise<any> {
     if (
       !this.profile.state.loginState?.gToken ||
       !this.profile.state.loginState?.bulletToken
@@ -44,7 +53,6 @@ export class Splatnet3 {
     }
     const doRequest = async () => {
       const state = this.profile.state;
-      const variables = rest?.[0] ?? {};
       const body = {
         extensions: {
           persistedQuery: {
@@ -61,7 +69,7 @@ export class Splatnet3 {
           "Authorization": `Bearer ${state.loginState?.bulletToken}`,
           "Accept-Language": state.userLang ?? "en-US",
           "User-Agent": state.appUserAgent ?? DEFAULT_APP_USER_AGENT,
-          "X-Web-View-Ver": WEB_VIEW_VERSION,
+          "X-Web-View-Ver": webViewVersion ?? WEB_VIEW_VERSION,
           "Content-Type": "application/json",
           "Accept": "*/*",
           "Origin": "https://api.lp1.av5ja.srv.nintendo.net",
@@ -74,13 +82,16 @@ export class Splatnet3 {
         body: JSON.stringify(body),
       });
       if (resp.status !== 200) {
+        // SPLATS: keep what Nintendo says (a GraphQL error) for the diagnostic log.
+        const detail = (await resp.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 200);
         throw new APIError({
           response: resp,
-          message: "Splatnet3 request failed",
+          message: `Splatnet3 request failed${detail ? `: ${detail}` : ""}`,
         });
       }
 
-      const json: GraphQLResponse<RespMap[Q]> = await resp.json();
+      // deno-lint-ignore no-explicit-any
+      const json: GraphQLResponse<any> = await resp.json();
       if ("errors" in json) {
         throw new APIError({
           response: resp,

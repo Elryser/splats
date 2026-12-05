@@ -31,7 +31,7 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
 /* LED ticker */
 .ticker { background: #050407; border-bottom: 1px solid var(--border); overflow: hidden; padding: 9px 0; }
 .ticker-track { display: flex; width: max-content; animation: ticker 45s linear infinite; font-family: var(--font-led); font-size: 20px; color: var(--led); text-shadow: 0 0 8px rgba(230, 245, 58, 0.55); white-space: nowrap; }
-.ticker-track span { padding-right: 64px; }
+.ticker-track > span { padding-right: 64px; }
 @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
 
@@ -452,3 +452,9 @@ select.input.small { width: auto; flex: none; }
 .xrank thead th { position: sticky; top: 0; background: var(--surface); }
 .weapon-detail .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .card.side .small-note { font-weight: 500; }
+/* 0.8.1: Deep Cut in the ticker */
+.ticker-track.talk { animation: none; }
+.tk-line { display: inline-flex; align-items: center; gap: 12px; padding-right: 72px; }
+.tk-icon, .tk-dot { width: 30px; height: 30px; border-radius: 50%; flex: none; object-fit: cover; }
+.tk-dot { display: inline-block; }
+.tk-shiver { background: #5b7bff; } .tk-frye { background: #f5b52e; } .tk-bigman { background: #c9d6e8; }

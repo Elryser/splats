@@ -1,7 +1,7 @@
 // Backups (spec §4 bis): one .splats file with the database and the raw SplatNet archive.
 // The Nintendo tokens (accounts/) are never included: a backup can be shared or lost without risk.
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { openDb } from "../db/db.ts";
 import type { Repo } from "../db/repo.ts";
 import type { Paths } from "../config.ts";
@@ -34,16 +34,11 @@ async function* walk(dir: string, rel: string): AsyncGenerator<{ path: string; r
 
 export async function makeBackup(repo: Repo, paths: Paths, version: string): Promise<Uint8Array> {
   const tmp = await Deno.makeTempFile({ suffix: ".db" });
-  await Deno.remove(tmp); // VACUUM INTO wants a new file
+  await Deno.remove(tmp);
   try {
-    repo.db.exec(`VACUUM INTO '${tmp.replaceAll("'", "''")}'`);
-    const copy = new DatabaseSync(tmp);
-    try {
-      copy.prepare(`DELETE FROM meta WHERE k IN (${LOCAL_META.map(() => "?").join(", ")})`).run(...LOCAL_META);
-      copy.exec("VACUUM"); // the deleted values must not stay in free pages
-    } finally {
-      copy.close();
-    }
+    // A fresh file filled row by row: no VACUUM INTO (the packaged app runs without -A, and Deno then forbids
+    // ATTACH, which VACUUM uses), and no stale bytes of deleted secrets copied along with the pages.
+    copyDatabase(repo.db, tmp, (table, row) => !(table === "meta" && LOCAL_META.includes(String(row.k))));
     const files = [
       {
         name: "manifest.json",
@@ -60,7 +55,43 @@ export async function makeBackup(repo: Repo, paths: Paths, version: string): Pro
     for await (const f of walk(paths.raw, "raw")) files.push({ name: f.rel, data: await Deno.readFile(f.path) });
     return await pipe(tarPack(files), new CompressionStream("gzip"));
   } finally {
-    await Deno.remove(tmp).catch(() => {});
+    for (const f of [tmp, `${tmp}-wal`, `${tmp}-shm`, `${tmp}-journal`]) await Deno.remove(f).catch(() => {});
+  }
+}
+
+type Row = Record<string, SQLInputValue>;
+
+/** Copies the schema and the rows of `src` into a new database file, without ATTACH. */
+function copyDatabase(src: DatabaseSync, file: string, keep: (table: string, row: Row) => boolean) {
+  const out = new DatabaseSync(file);
+  try {
+    const objects = src.prepare(
+      "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type = 'table' DESC, rowid",
+    ).all() as { type: string; name: string; sql: string }[];
+    const tables = objects.filter((o) => o.type === "table");
+    out.exec("BEGIN");
+    for (const t of tables) out.exec(t.sql);
+    for (const t of tables) {
+      const cols = (src.prepare(`PRAGMA table_info("${t.name}")`).all() as { name: string }[]).map((c) => c.name);
+      if (!cols.length) continue;
+      const list = cols.map((c) => `"${c}"`).join(", ");
+      const ins = out.prepare(`INSERT INTO "${t.name}" (${list}) VALUES (${cols.map(() => "?").join(", ")})`);
+      for (const row of src.prepare(`SELECT ${list} FROM "${t.name}"`).iterate() as Iterable<Row>) {
+        if (keep(t.name, row)) ins.run(...cols.map((c) => row[c]));
+      }
+    }
+    for (const o of objects) if (o.type !== "table") out.exec(o.sql);
+    const hasSeq = src.prepare("SELECT 1 FROM sqlite_master WHERE name = 'sqlite_sequence'").get();
+    if (hasSeq) {
+      out.exec("DELETE FROM sqlite_sequence");
+      const ins = out.prepare("INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)");
+      for (const r of src.prepare("SELECT name, seq FROM sqlite_sequence").all() as { name: string; seq: number }[]) ins.run(r.name, r.seq);
+    }
+    out.exec("COMMIT");
+    const v = (src.prepare("PRAGMA user_version").get() as { user_version: number }).user_version;
+    out.exec(`PRAGMA user_version = ${Number(v) | 0}`);
+  } finally {
+    out.close();
   }
 }
 
@@ -90,28 +121,38 @@ export async function restoreBackup(repo: Repo, paths: Paths, bytes: Uint8Array)
     }
     const live = repo.db;
     const keep = LOCAL_META.map((k) => [k, repo.getMeta(k)] as const);
-    live.exec(`ATTACH DATABASE '${tmp.replaceAll("'", "''")}' AS r`);
+    // Read the backup through its own connection: ATTACH is forbidden in the packaged app (see makeBackup).
+    const src = new DatabaseSync(tmp);
     try {
-      const tables = (live.prepare("SELECT name FROM main.sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all() as { name: string }[])
+      const tables = (live.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all() as { name: string }[])
         .map((t) => t.name);
+      const theirTables = new Set(
+        (src.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((t) => t.name),
+      );
       live.exec("PRAGMA foreign_keys = OFF");
       live.exec("BEGIN");
       try {
         for (const t of tables) {
-          const cols = (live.prepare(`PRAGMA main.table_info("${t}")`).all() as { name: string }[]).map((c) => c.name);
-          const theirs = new Set((live.prepare(`PRAGMA r.table_info("${t}")`).all() as { name: string }[]).map((c) => c.name));
-          const both = cols.filter((c) => theirs.has(c)).map((c) => `"${c}"`).join(", ");
-          live.exec(`DELETE FROM main."${t}"`);
-          if (both) live.exec(`INSERT INTO main."${t}" (${both}) SELECT ${both} FROM r."${t}"`);
+          live.exec(`DELETE FROM "${t}"`);
+          if (!theirTables.has(t)) continue;
+          const cols = (live.prepare(`PRAGMA table_info("${t}")`).all() as { name: string }[]).map((c) => c.name);
+          const theirs = new Set((src.prepare(`PRAGMA table_info("${t}")`).all() as { name: string }[]).map((c) => c.name));
+          const both = cols.filter((c) => theirs.has(c));
+          if (!both.length) continue;
+          const list = both.map((c) => `"${c}"`).join(", ");
+          const ins = live.prepare(`INSERT INTO "${t}" (${list}) VALUES (${both.map(() => "?").join(", ")})`);
+          for (const row of src.prepare(`SELECT ${list} FROM "${t}"`).iterate() as Iterable<Row>) {
+            ins.run(...both.map((c) => row[c]));
+          }
         }
         for (const [k, v] of keep) {
-          live.prepare("DELETE FROM main.meta WHERE k = ?").run(k);
-          if (v != null) live.prepare("INSERT INTO main.meta (k, v) VALUES (?, ?)").run(k, v);
+          live.prepare("DELETE FROM meta WHERE k = ?").run(k);
+          if (v != null) live.prepare("INSERT INTO meta (k, v) VALUES (?, ?)").run(k, v);
         }
-        const seq = live.prepare("SELECT 1 FROM r.sqlite_master WHERE name = 'sqlite_sequence'").get();
-        if (seq) {
-          live.exec("DELETE FROM main.sqlite_sequence");
-          live.exec("INSERT INTO main.sqlite_sequence SELECT * FROM r.sqlite_sequence");
+        if (theirTables.has("sqlite_sequence")) {
+          live.exec("DELETE FROM sqlite_sequence");
+          const ins = live.prepare("INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)");
+          for (const r of src.prepare("SELECT name, seq FROM sqlite_sequence").all() as { name: string; seq: number }[]) ins.run(r.name, r.seq);
         }
         live.exec("COMMIT");
       } catch (e) {
@@ -121,10 +162,10 @@ export async function restoreBackup(repo: Repo, paths: Paths, bytes: Uint8Array)
         live.exec("PRAGMA foreign_keys = ON");
       }
     } finally {
-      live.exec("DETACH DATABASE r");
+      src.close();
     }
   } finally {
-    await Deno.remove(tmp).catch(() => {});
+    for (const f of [tmp, `${tmp}-wal`, `${tmp}-shm`, `${tmp}-journal`]) await Deno.remove(f).catch(() => {});
   }
   for (const f of files) {
     if (!f.name.startsWith("raw/")) continue;

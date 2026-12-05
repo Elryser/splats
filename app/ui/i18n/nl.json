@@ -38,12 +38,20 @@
   },
   "ticker": {
     "session": "VANDAAG · {w} W – {l} V",
-    "rotationX": "X-ROTATIE: {rule} · {stages}",
-    "next": "VOLGENDE OM {time}: {rule}",
     "connOk": "VERBINDING MET NINTENDO OK",
     "connBroken": "VERBINDING MET NINTENDO VERBROKEN",
     "lastSync": "LAATSTE SYNCHRONISATIE {ago}",
-    "noRotation": "ROTATIE NIET BESCHIKBAAR"
+    "noRotation": "ROTATIE NIET BESCHIKBAAR",
+    "rotation": "{mode}: {rule} · {stages}",
+    "nextAll": "VOLGENDE ROTATIES OM {time}",
+    "dc": {
+      "x": "X-gevecht in dit blok: {rule} op {stages}. Geen genade.",
+      "series": "Chaos (sessie): {rule} op {stages}! Gaan!",
+      "open": "En in open: {rule} op {stages}. Neem je vrienden mee!",
+      "turf": "Ay! Ay! (Grondoorlog op {stages}, iedereen!)",
+      "challenge": "Eventgevecht \"{name}\" is bezig: {rule} op {stages}. Jullie zijn aan de beurt.",
+      "fest": "Het is Splatfest! {rule} op {stages}, vecht voor je team!"
+    }
   },
   "time": {
     "justNow": "zojuist",

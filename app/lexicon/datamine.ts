@@ -5,6 +5,7 @@
 import type { Repo } from "../db/repo.ts";
 import { type AppLang, DATAMINE_FILES } from "../lang.ts";
 import { titleTable } from "./titles.ts";
+import { newsText } from "../news/deepcut.ts";
 import type { LexName } from "./extract.ts";
 
 const REPO = "https://raw.githubusercontent.com/Leanny/splat3/main/data";
@@ -83,6 +84,8 @@ export async function refreshDatamine(
   const names = await datamineNames((text ?? {}) as Text, { main: rows(main), sub: rows(sub), special: rows(special) });
   repo.insertMissingNames(lang, names);
   storeTitles(repo, lang, text as Text, now);
+  const news = newsText((text ?? {}) as Text);
+  if (Object.keys(news).length) repo.setMeta(`news:${lang}`, JSON.stringify({ at: now.toISOString(), news }));
   repo.setMeta(metaKey, now.toISOString());
   return true;
 }

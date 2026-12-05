@@ -10,7 +10,9 @@ export function classify(e: unknown): SourceError {
   const status = (e as { response?: { status?: unknown } } | null)?.response?.status;
   if (typeof status === "number") {
     if (status === 401 || status === 403 || status === 406) return new SourceError("auth", `SplatNet HTTP ${status}`);
-    return new SourceError("upstream", `SplatNet HTTP ${status}`);
+    // Nintendo's own words, when the adapter kept them ("Splatnet3 request failed: {...}").
+    const detail = /request failed: (.+)$/.exec(msg)?.[1];
+    return new SourceError("upstream", `SplatNet HTTP ${status}${detail ? ` (${detail})` : ""}`);
   }
   if (e instanceof TypeError || /error sending request|timed? ?out|network|dns|connection (refused|reset|closed)|ECONN|ENOTFOUND|EAI_AGAIN/i.test(msg)) {
     return new SourceError("network", msg);

@@ -38,12 +38,20 @@
   },
   "ticker": {
     "session": "今日 · {w}勝 {l}敗",
-    "rotationX": "Xマッチ：{rule} · {stages}",
-    "next": "次は{time}から：{rule}",
     "connOk": "任天堂との接続OK",
     "connBroken": "任天堂との接続が切れました",
     "lastSync": "最終同期 {ago}",
-    "noRotation": "スケジュールを取得できません"
+    "noRotation": "スケジュールを取得できません",
+    "rotation": "{mode}：{rule} · {stages}",
+    "nextAll": "次のスケジュールは{time}から",
+    "dc": {
+      "x": "今の時間のXマッチは{rule}、ステージは{stages}。手加減なしでいこう。",
+      "series": "バンカラ（チャレンジ）は{rule}、{stages}だ！突っ込め！",
+      "open": "オープンは{rule}、{stages}。仲間を連れておいで！",
+      "turf": "エ～イ！（ナワバリバトルは{stages}だよ、みんな！）",
+      "challenge": "イベントマッチ「{name}」開催中：{rule}、{stages}。腕の見せどころ。",
+      "fest": "フェスだ！{rule}、{stages}。チームのために戦え！"
+    }
   },
   "time": {
     "justNow": "たった今",
