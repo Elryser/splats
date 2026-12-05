@@ -1,3 +1,4 @@
+import { matchesCsv } from "../backup/csv.ts";
 import { BackupError, backupName, MAX_BACKUP_BYTES } from "../backup/backup.ts";
 import { nameOpponent, readTeam, setPayload, teamPayload } from "../team/team_api.ts";
 import { analysisPayload, goalsPayload, labPayload, saveGoals } from "../analyze/analysis_api.ts";
@@ -347,6 +348,17 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       return nameOpponent(app.repo, accountId, String(b.id ?? ""), String(b.name ?? ""))
         ? json({ ok: true })
         : json({ code: "not_found" }, 404);
+    }
+    if (req.method === "GET" && p === "/api/export.csv") {
+      const lang = url.searchParams.get("lang") === "en" ? "en" : url.searchParams.get("lang") === "fr" ? "fr" : app.settings().lang;
+      const rows = app.repo.allMatches(parseFilters(url, accountId, app.settings().patches)).map((m) => localizeRow(m, loc));
+      return new Response(matchesCsv(rows, lang), {
+        headers: {
+          "content-type": "text/csv; charset=utf-8",
+          "content-disposition": `attachment; filename="SPLATS-matchs-${new Date().toISOString().slice(0, 10)}.csv"`,
+          "cache-control": "no-store",
+        },
+      });
     }
     if (req.method === "GET" && p === "/api/backup") {
       return new Response(await app.backup() as Uint8Array<ArrayBuffer>, {
