@@ -1,3 +1,4 @@
+import { BackupError, backupName, MAX_BACKUP_BYTES } from "../backup/backup.ts";
 import { nameOpponent, readTeam, setPayload, teamPayload } from "../team/team_api.ts";
 import { analysisPayload, goalsPayload, labPayload, saveGoals } from "../analyze/analysis_api.ts";
 import { type Patch, patchRange } from "../analyze/patches.ts";
@@ -346,6 +347,27 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       return nameOpponent(app.repo, accountId, String(b.id ?? ""), String(b.name ?? ""))
         ? json({ ok: true })
         : json({ code: "not_found" }, 404);
+    }
+    if (req.method === "GET" && p === "/api/backup") {
+      return new Response(await app.backup() as Uint8Array<ArrayBuffer>, {
+        headers: {
+          "content-type": "application/octet-stream",
+          "content-disposition": `attachment; filename="${backupName()}"`,
+          "cache-control": "no-store",
+        },
+      });
+    }
+    if (req.method === "POST" && p === "/api/restore") {
+      const len = Number(req.headers.get("content-length") ?? 0);
+      if (len > MAX_BACKUP_BYTES) return json({ code: "too_big" }, 413);
+      const bytes = new Uint8Array(await req.arrayBuffer());
+      if (bytes.length > MAX_BACKUP_BYTES) return json({ code: "too_big" }, 413);
+      try {
+        return json(await app.restore(bytes));
+      } catch (e) {
+        if (e instanceof BackupError) return json({ code: "bad_backup", message: e.message }, 400);
+        throw e;
+      }
     }
     if (req.method === "GET" && p === "/api/alerts") return json(app.repo.recentAlerts(accountId, 10));
     if (req.method === "GET" && p === "/api/weapons") return json(weaponList(app.repo, accountId, loc));
