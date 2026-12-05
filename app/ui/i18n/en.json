@@ -452,6 +452,7 @@
     "saved": "Saved",
     "general": "General",
     "lang": "Language",
+    "langHelp": "Interface and game names (weapons, maps, abilities, titles…). Names come from the game; the app's own texts are translated by SPLATS.",
     "syncInterval": "Sync every (min)",
     "syncIntervalHelp": "Between 3 and 15 minutes.",
     "autostart": "Start with Windows",
@@ -677,5 +678,47 @@
     "record": "Your Splatfest matches",
     "tricolorNow": "Tricolor battle on: {stage}",
     "tricolorAt": "Tricolor battle from {time}: {stage}"
+  },
+  "server": {
+    "notify": {
+      "streakTitle": "Stop-loss: {n} losses in a row",
+      "xpTitle": "Stop-loss: −{n} XP in {rule}",
+      "body": "Session: {w} W – {l} L. Take a 10-minute break?",
+      "rotationTitle": "Rotation: {mode} · {rule}",
+      "goalTitle": "Goal reached: {xp} in {rule}",
+      "goalBody": "Your X Power now: {xp}. Set the next one on the XP page.",
+      "patchTitle": "New patch: {v}",
+      "patchBody": "Added to the balance patches: split your stats before and after it in Analysis."
+    },
+    "csv": {
+      "date": "Date",
+      "mode": "Mode",
+      "rule": "Rule",
+      "map": "Map",
+      "result": "Result",
+      "ko": "KO",
+      "myScore": "My score",
+      "theirScore": "Their score",
+      "length": "Length (s)",
+      "weapon": "Weapon",
+      "splats": "Splats",
+      "assists": "Assists",
+      "deaths": "Deaths",
+      "specials": "Specials",
+      "paint": "Paint",
+      "xpBefore": "XP before",
+      "xpAfter": "XP after",
+      "anarchyRank": "Anarchy rank",
+      "replay": "Replay code"
+    },
+    "discord": {
+      "sessionOf": "Session of {day} · {from} – {to}",
+      "summary": "{n} matches · {w} W – {l} L · {rate}",
+      "mostPlayed": "Most played map",
+      "weapon": "Weapon",
+      "sessionEnd": "Session end",
+      "winsInRow": "{n} wins in a row",
+      "lossesInRow": "{n} losses in a row"
+    }
   }
 }

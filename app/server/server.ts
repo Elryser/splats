@@ -8,6 +8,7 @@ import { analysisPayload, goalsPayload, labPayload, saveGoals } from "../analyze
 import { type Patch, patchRange } from "../analyze/patches.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { buildProfile } from "../analyze/profile.ts";
+import { appLangOf } from "../lang.ts";
 import { weaponDetail, weaponRows } from "../analyze/weapon_records.ts";
 import { stageRecordsPayload } from "../analyze/stage_records.ts";
 import type { RankedRule } from "../collect/records.ts";
@@ -129,7 +130,7 @@ async function status(app: App) {
       ? {
         name: account.name,
         nameId: account.nameId,
-        byname: account.byname,
+        byname: new Localizer(app.repo.lexicon(), app.settings().lang).title(account.byname),
         level: account.level,
         icon: iconKey ? `/img/${iconKey}` : null,
         lastMatchEnd: app.repo.lastMatchEnd(app.accountId!),
@@ -311,6 +312,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
             entries: r.entries.map((e) => ({
               ...e,
               weaponName: e.weaponId ? loc.name("weapon", e.weaponId, e.weaponName ?? "") : e.weaponName,
+              byname: loc.title(e.byname),
               weaponImg: (e.weaponId ? loc.img("weapon", e.weaponId) : null) ?? im(e.weaponImg),
               nameplate: e.nameplate ? { bg: im(e.nameplate.bg), text: e.nameplate.text, badges: e.nameplate.badges.map(im) } : null,
             })),
@@ -456,7 +458,8 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       }
     }
     if (req.method === "GET" && p === "/api/export.csv") {
-      const lang = url.searchParams.get("lang") === "en" ? "en" : url.searchParams.get("lang") === "fr" ? "fr" : app.settings().lang;
+      const ql = url.searchParams.get("lang");
+      const lang = ql ? appLangOf(ql) : app.settings().lang;
       const rows = app.repo.allMatches(parseFilters(url, accountId, app.settings().patches)).map((m) => localizeRow(m, loc));
       return new Response(matchesCsv(rows, lang), {
         headers: {

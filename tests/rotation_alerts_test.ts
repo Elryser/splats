@@ -9,7 +9,7 @@ const slot = (mode: RotationSlot["mode"], rule: RotationSlot["rule"], start: str
 const wr = (id: string) => (id === "S1" ? { n: 12, rate: 0.75 } : { n: 0, rate: null });
 
 Deno.test("a wanted rotation is due in its first ten minutes", () => {
-  const a = dueRotationAlerts([slot("x", "zones", "2026-12-04T18:00:00.000Z")], ["x:zones"], new Date("2026-12-04T18:04:00Z"), wr, "fr");
+  const a = dueRotationAlerts([slot("x", "zones", "2026-12-04T18:00:00.000Z")], ["x:zones"], new Date("2026-12-04T18:04:00Z"), wr, "fr-FR");
   assertEquals(a.length, 1);
   assertEquals(a[0].key, "rotation:x:zones:2026-12-04T18:00:00.000Z");
   assertEquals(a[0].body.includes("Scorch Gorge 75 %"), true);
@@ -18,5 +18,5 @@ Deno.test("a wanted rotation is due in its first ten minutes", () => {
 
 Deno.test("an unwanted or old rotation is not due", () => {
   const slots = [slot("x", "tower", "2026-12-04T18:00:00.000Z"), slot("x", "zones", "2026-12-04T16:00:00.000Z")];
-  assertEquals(dueRotationAlerts(slots, ["x:zones"], new Date("2026-12-04T18:04:00Z"), wr, "fr"), []);
+  assertEquals(dueRotationAlerts(slots, ["x:zones"], new Date("2026-12-04T18:04:00Z"), wr, "fr-FR"), []);
 });

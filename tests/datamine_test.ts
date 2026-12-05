@@ -36,7 +36,7 @@ Deno.test("datamine names are keyed like SplatNet", async () => {
 
 Deno.test("datamine refresh fills names once a week and keeps SplatNet's own names", async () => {
   const repo = new Repo(openDb(":memory:"));
-  repo.upsertNames("fr", [{ kind: "weapon", key: "V2VhcG9uLTUw", name: "Calibre 2000 (SplatNet)" }]);
+  repo.upsertNames("fr-FR", [{ kind: "weapon", key: "V2VhcG9uLTUw", name: "Calibre 2000 (SplatNet)" }]);
   const calls: string[] = [];
   const fetchJson = (url: string) => {
     calls.push(url);
@@ -48,12 +48,12 @@ Deno.test("datamine refresh fills names once a week and keeps SplatNet's own nam
     return Promise.reject(new Error(`unexpected ${url}`));
   };
   const now = new Date("2026-12-04T18:00:00Z");
-  assertEquals(await refreshDatamine(repo, "fr", fetchJson, now), true);
+  assertEquals(await refreshDatamine(repo, "fr-FR", fetchJson, now), true);
   const lex = repo.lexicon();
-  assertEquals(lex.names.get("weapon|V2VhcG9uLTUw|fr"), "Calibre 2000 (SplatNet)");
-  assertEquals(lex.names.get("sub|U3ViV2VhcG9uLTQ=|fr"), "Mur d'encre");
+  assertEquals(lex.names.get("weapon|V2VhcG9uLTUw|fr-FR"), "Calibre 2000 (SplatNet)");
+  assertEquals(lex.names.get("sub|U3ViV2VhcG9uLTQ=|fr-FR"), "Mur d'encre");
   const n = calls.length;
-  assertEquals(await refreshDatamine(repo, "fr", fetchJson, new Date("2026-12-08T18:00:00Z")), false);
+  assertEquals(await refreshDatamine(repo, "fr-FR", fetchJson, new Date("2026-12-08T18:00:00Z")), false);
   assertEquals(calls.length, n);
-  assertEquals(await refreshDatamine(repo, "fr", fetchJson, new Date("2026-12-12T18:00:00Z")), true);
+  assertEquals(await refreshDatamine(repo, "fr-FR", fetchJson, new Date("2026-12-12T18:00:00Z")), true);
 });

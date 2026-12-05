@@ -62,7 +62,7 @@ export class S3siSource implements SplatnetSource {
   lang: AppLang;
 
   constructor(private opts: { stateFile: string; log: Logger; cacheDir: string; lang?: AppLang }) {
-    this.lang = opts.lang ?? "en";
+    this.lang = opts.lang ?? "en-US";
     const env = envFor(opts.log);
     this.profile = new Profile({ stateBackend: new FileStateBackend(opts.stateFile), env });
     this.splatnet = new Splatnet3Plus({ profile: this.profile, env });

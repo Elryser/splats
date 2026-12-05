@@ -4,7 +4,8 @@ import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
 import { delta, L, pct } from "./common.js";
 
-const WEEKDAY = { fr: ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] };
+/** Short weekday name, 0 = Sunday, in the app's locale (2024-01-07 was a Sunday). */
+const weekday = (i, lang) => new Date(Date.UTC(2024, 0, 7 + i, 12)).toLocaleDateString(lang, { weekday: "short", timeZone: "UTC" });
 
 function bars(title, buckets, label, overall) {
   if (!buckets.length) return null;
@@ -28,7 +29,7 @@ export async function render(root, ctx) {
     ctx.api.get("/api/fatigue"),
     ctx.api.get("/api/journal/summary").catch(() => ({ feel: [], tags: [] })),
   ]);
-  const lang = L() === "fr" ? "fr" : "en";
+  const lang = L();
   const overall = fat.overall.rate;
   mount(root,
     h("h1", { class: "page-title" }, t("sessions.title")),
@@ -67,6 +68,6 @@ export async function render(root, ctx) {
         bars(t("sessions.byIndex"), fat.byIndex, (l) => t("sessions.matchN", { n: l }), overall),
         bars(t("sessions.afterLosses"), fat.afterLosses, (l) => t("sessions.lossesN", { n: l }), overall),
         bars(t("sessions.byRest"), fat.byRest, (l) => t("sessions.daysOff", { n: l }), overall),
-        bars(t("sessions.byWeekday"), fat.byWeekday, (l) => WEEKDAY[lang][Number(l)], overall),
+        bars(t("sessions.byWeekday"), fat.byWeekday, (l) => weekday(Number(l), lang), overall),
         bars(t("sessions.byHour"), fat.byHour, (l) => `${l} h`, overall))));
 }

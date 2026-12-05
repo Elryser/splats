@@ -65,6 +65,15 @@ export const MIGRATIONS: string[] = [
   CREATE TABLE team_members (team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE, player_id TEXT NOT NULL,
     name TEXT NOT NULL, name_id TEXT, PRIMARY KEY (team_id, player_id));
   `,
+  // 5: every game language (0.8): "fr"/"en" become the locales they always were.
+  `
+  UPDATE OR REPLACE lexicon_names SET lang = 'fr-FR' WHERE lang = 'fr';
+  UPDATE OR REPLACE lexicon_names SET lang = 'en-US' WHERE lang = 'en';
+  UPDATE matches SET lang = 'fr-FR' WHERE lang = 'fr';
+  UPDATE matches SET lang = 'en-US' WHERE lang = 'en';
+  UPDATE meta SET v = 'fr-FR' WHERE k = 'lang' AND v = 'fr';
+  UPDATE meta SET v = 'en-US' WHERE k = 'lang' AND v = 'en';
+  `,
 ];
 
 export function openDb(path: string): Db {

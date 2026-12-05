@@ -66,7 +66,7 @@ function factorsPlot(f) {
 function perfTab(a, settings) {
   const p = a.performance;
   if (!p.n) return h("section", { class: "card" }, h("p", { class: "muted" }, t("analysis.empty")));
-  const fmtDate = (iso) => new Date(iso).toLocaleDateString(L() === "fr" ? "fr-FR" : "en-US", { day: "numeric", month: "long", year: "numeric" });
+  const fmtDate = (iso) => new Date(iso).toLocaleDateString(L(), { day: "numeric", month: "long", year: "numeric" });
   const first = settings.patches[0]?.version;
   return [
     h("div", { class: "grid-2" },

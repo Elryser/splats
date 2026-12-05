@@ -131,12 +131,12 @@ Deno.test("paused service does not sync", async () => {
 
 Deno.test("sync stores names in the source language", async () => {
   const { sync, source, repo, fx } = await setup();
-  source.setLang("fr");
+  source.setLang("fr-FR");
   await sync.runOnce();
   const any = fx.battles.values().next().value!;
-  const loc = new Localizer(repo.lexicon(), "fr");
+  const loc = new Localizer(repo.lexicon(), "fr-FR");
   assertEquals(loc.name("stage", any.detail.vsStage.id, "?"), any.detail.vsStage.name);
-  assertEquals(repo.getMatch("acc", matchKey(any.detail.id))!.lang, "fr");
+  assertEquals(repo.getMatch("acc", matchKey(any.detail.id))!.lang, "fr-FR");
 });
 
 Deno.test("sync wants images and drains once", async () => {
@@ -157,7 +157,7 @@ Deno.test("sync wants images and drains once", async () => {
   await sync.runOnce();
   const first = calls.length;
   assertEquals(first > 10, true);
-  assertEquals(new Localizer(repo.lexicon(), "en").img("stage", real.detail.vsStage.id)?.startsWith("/img/stage_img/"), true);
+  assertEquals(new Localizer(repo.lexicon(), "en-US").img("stage", real.detail.vsStage.id)?.startsWith("/img/stage_img/"), true);
   await sync.runOnce();
   assertEquals(calls.length, first);
 });

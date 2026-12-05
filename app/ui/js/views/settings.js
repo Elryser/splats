@@ -1,7 +1,7 @@
 // Settings: language, sync, sessions and stop-loss, notifications, rotation alerts.
 import { h, mount } from "../dom.js";
 import { restoreButton } from "./backupui.js";
-import { getLang, t } from "../i18n.js";
+import { getLang, t, langSelect } from "../i18n.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams"];
 const MODES = ["x", "anarchy_series"];
@@ -34,11 +34,10 @@ export async function render(root, ctx) {
     h("div", { class: "between" }, h("h1", { class: "page-title" }, t("settings.title")), msg),
     h("section", { class: "card" },
       h("h2", {}, t("settings.general")),
-      row(t("settings.lang"), h("div", { class: "chip-group" }, ["fr", "en"].map((l) =>
-        h("button", { type: "button", class: "btn-small", "aria-pressed": getLang() === l ? "true" : "false", onClick: async () => {
-          await ctx.api.post("/api/settings", { lang: l }).catch(() => {});
-          ctx.setLang(l);
-        } }, l === "fr" ? "Français" : "English")))),
+      row(t("settings.lang"), langSelect(h, getLang(), async (l) => {
+        await ctx.api.post("/api/settings", { lang: l }).catch(() => {});
+        ctx.setLang(l);
+      }), t("settings.langHelp")),
       row(t("settings.syncInterval"), num(s.syncIntervalMin, 3, 15, (v) => save({ syncIntervalMin: v }), t("settings.syncInterval")), t("settings.syncIntervalHelp")),
       row(t("settings.autostart"), check(s.autostart, (v) => save({ autostart: v }), t("settings.on")))),
     h("section", { class: "card" },

@@ -8,7 +8,7 @@ const root = document.getElementById("ov");
 if (params.get("theme") === "light") root.classList.add("light");
 const scale = Number(params.get("scale"));
 if (scale > 0 && scale <= 4) root.style.transform = `scale(${scale})`;
-const fmt = (v, d = 1) => (v == null ? "—" : Number(v).toLocaleString(getLang() === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: d }));
+const fmt = (v, d = 1) => (v == null ? "—" : Number(v).toLocaleString(getLang(), { maximumFractionDigits: d }));
 const signed = (v) => (v > 0 ? `+${fmt(v)}` : v < 0 ? `−${fmt(-v)}` : "±0");
 
 function draw(o) {
@@ -48,7 +48,7 @@ async function tick() {
 
 // The app's language, unless the address asks for another (?lang=en).
 let lang = params.get("lang");
-if (!lang) lang = (await fetch("/api/settings").then((r) => r.json()).catch(() => null))?.lang ?? "fr";
+if (!lang) lang = (await fetch("/api/settings").then((r) => r.json()).catch(() => null))?.lang ?? "fr-FR";
 await setLang(lang);
 await tick();
 setInterval(tick, 15_000);
