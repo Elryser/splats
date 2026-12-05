@@ -32,18 +32,18 @@ Deno.test("profile: total wins apart from the trophies, badges and X ranks", asy
 
 Deno.test("weapons: SplatNet records with SPLATS win %, and one weapon's detail", async () => {
   const app = await demo();
-  const w = await (await handle(get("/api/weapons"), app, PORT)).json();
+  const w = await (await handle(get("/api/weapon-records"), app, PORT)).json();
   assertEquals(w.records[0].level, 10);
   assertEquals(w.records[0].win, 2840);
   assertEquals(w.records[0].tracked.matches > 0, true);
   assertEquals(w.categories.length > 1, true);
   const id = w.records[0].id;
-  const d = await (await handle(get(`/api/weapons/${encodeURIComponent(id)}`), app, PORT)).json();
+  const d = await (await handle(get(`/api/weapon-records/${encodeURIComponent(id)}`), app, PORT)).json();
   assertEquals(d.record.powerMax, 2241.7);
   assertEquals(d.tracked.matches, w.records[0].tracked.matches);
   assertEquals(typeof d.tracked.perf.perMin.kills, "number");
   assertEquals(d.tracked.byRule.length > 0, true);
-  assertEquals((await handle(get("/api/weapons/nope"), app, PORT)).status, 404);
+  assertEquals((await handle(get("/api/weapon-records/nope"), app, PORT)).status, 404);
   app.close();
 });
 
