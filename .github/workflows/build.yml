@@ -14,8 +14,17 @@ jobs:
     timeout-minutes: 30
     env:
       NO_COLOR: "1"
+      # Fine-grained token with "Contents: read and write" on Elryser/splats-releases only (repository secret).
+      HAS_RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check that the tag matches the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path app\config.ts -Pattern 'APP_VERSION = "(.+)"').Matches[0].Groups[1].Value
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "tag ${{ github.ref_name }} does not match APP_VERSION $v" }
 
       - uses: denoland/setup-deno@v2
         with:
@@ -40,7 +49,7 @@ jobs:
 
       - name: Package
         shell: pwsh
-        run: deno run -A scripts/package.ts --out dist/SPLATS --deno (Get-Command deno).Source --launcher dist-launcher/SPLATS.exe
+        run: deno run -A scripts/package.ts --out dist/SPLATS --deno (Get-Command deno).Source --launcher dist-launcher/SPLATS.exe --notes dist/RELEASE_NOTES.md
 
       - name: Copy to a folder with spaces and accents
         shell: pwsh
@@ -98,12 +107,61 @@ jobs:
           if (Get-Process -Name deno -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$env:SPLATS_DEST*" }) { throw "engine survived the launcher" }
           Write-Host "launcher smoke test passed"
 
+      - name: Smoke test a self-update (staged before start, then through the engine's exit code)
+        shell: pwsh
+        run: |
+          $dest = $env:SPLATS_DEST
+          $upd = Join-Path $dest ".update"
+          $portFile = Join-Path $env:LOCALAPPDATA "SPLATS\run\port"
+          function Stage([string]$v) {
+            Remove-Item -Recurse -Force (Join-Path $upd "SPLATS") -ErrorAction SilentlyContinue
+            New-Item -ItemType Directory -Force $upd | Out-Null
+            Copy-Item -Recurse dist\SPLATS (Join-Path $upd "SPLATS")
+            $cfg = Join-Path $upd "SPLATS\app\config.ts"
+            (Get-Content $cfg -Raw) -replace 'APP_VERSION = "[^"]+"', "APP_VERSION = `"$v`"" | Set-Content $cfg -NoNewline -Encoding utf8
+            Set-Content (Join-Path $upd "ready") $v -NoNewline -Encoding ascii
+          }
+          function Api([string]$path) {
+            $port = (Get-Content $portFile -ErrorAction Stop).Trim()
+            Invoke-RestMethod "http://127.0.0.1:$port$path"
+          }
+          function WaitFor([scriptblock]$ok, [string]$what) {
+            for ($i = 0; $i -lt 90; $i++) {
+              try { if (& $ok) { return } } catch {}
+              Start-Sleep -Seconds 1
+            }
+            Get-Content (Join-Path $env:LOCALAPPDATA "SPLATS\logs\engine.log") -ErrorAction SilentlyContinue | Select-Object -Last 30
+            Get-ChildItem $upd -ErrorAction SilentlyContinue
+            throw "timed out: $what"
+          }
+          # 1. Staged before start: SPLATS.exe swaps the files, then hands over to the new SPLATS.exe.
+          Stage "9.9.9"
+          Start-Process -FilePath "$dest\SPLATS.exe"
+          WaitFor { (Api "/api/status").version -eq "9.9.9" } "version 9.9.9 after a swap at start"
+          if (Test-Path (Join-Path $upd "ready")) { throw "ready marker left behind" }
+          if (Test-Path (Join-Path $upd "failed")) { throw "the launcher reported a failed swap" }
+          # 2. Staged while running: the engine (restarted after a kill) sees it ready, exits with 75 on request,
+          #    the launcher swaps the files and starts the new version.
+          Stage "9.9.10"
+          Get-Process -Name deno -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dest*" } | Stop-Process -Force
+          WaitFor { (Api "/api/update").state -eq "ready" } "the restarted engine to see the staged update"
+          $port = (Get-Content $portFile).Trim()
+          $r = Invoke-RestMethod "http://127.0.0.1:$port/api/update/restart" -Method Post -Headers @{ "X-SPLATS" = "1" } -ContentType "application/json" -Body "{}"
+          if (-not $r.restarting) { throw "restart refused" }
+          WaitFor { (Api "/api/status").version -eq "9.9.10" } "version 9.9.10 after the engine's exit code"
+          if (Test-Path (Join-Path $upd "failed")) { throw "the launcher reported a failed swap" }
+          if ((Get-Process -Name SPLATS -ErrorAction SilentlyContinue | Measure-Object).Count -ne 1) { throw "expected exactly one SPLATS.exe" }
+          Stop-Process -Name SPLATS -Force -ErrorAction SilentlyContinue
+          Write-Host "self-update smoke test passed"
+
       - name: Zip
         shell: pwsh
         run: |
           $v = (Select-String -Path app\config.ts -Pattern 'APP_VERSION = "(.+)"').Matches[0].Groups[1].Value
           "SPLATS_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Compress-Archive -Path dist\SPLATS -DestinationPath "dist\SPLATS-$v-win64.zip"
+          $h = (Get-FileHash "dist\SPLATS-$v-win64.zip" -Algorithm SHA256).Hash.ToLower()
+          "$h  SPLATS-$v-win64.zip" | Out-File -FilePath "dist\SPLATS-$v-win64.zip.sha256" -Encoding ascii -NoNewline
 
       # The artifact is the app folder itself: downloading it from the Actions page gives one zip to extract.
       - uses: actions/upload-artifact@v4
@@ -112,9 +170,26 @@ jobs:
           path: dist/SPLATS
           retention-days: 30
 
-      - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
+      # Builds are published to the public repository the app updates from; the code stays in this one.
+      - name: Publish the release (public builds repository)
+        if: startsWith(github.ref, 'refs/tags/v') && env.HAS_RELEASES_TOKEN == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: Elryser/splats-releases
+          token: ${{ secrets.RELEASES_TOKEN }}
+          tag_name: ${{ github.ref_name }}
+          name: SPLATS ${{ env.SPLATS_VERSION }}
+          body_path: dist/RELEASE_NOTES.md
+          files: |
+            dist/SPLATS-*-win64.zip
+            dist/SPLATS-*-win64.zip.sha256
+          prerelease: false
+          make_latest: true
+
+      - name: Release (this repository, until RELEASES_TOKEN is set)
+        if: startsWith(github.ref, 'refs/tags/v') && env.HAS_RELEASES_TOKEN != 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/SPLATS-*-win64.zip
+          body_path: dist/RELEASE_NOTES.md
           prerelease: true

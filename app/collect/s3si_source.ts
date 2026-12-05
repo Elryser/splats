@@ -27,7 +27,15 @@ import {
 } from "./records.ts";
 import { classify } from "./classify.ts";
 import { type AppLang, splatnetLang } from "../lang.ts";
+import { NXAPI_CLIENT_ID } from "../config.ts";
+import { nxapiClientFor } from "./nxapi_client.ts";
 export { classify };
+
+/** Puts SPLATS's own nxapi-auth client id in the stored state once config.ts sets one. */
+async function useOwnNxapiClient(profile: Profile): Promise<void> {
+  const want = nxapiClientFor(profile.state.nxapiClientId, NXAPI_CLIENT_ID);
+  if (want !== profile.state.nxapiClientId) await profile.writeState({ ...profile.state, nxapiClientId: want });
+}
 
 function envFor(log: Logger): Env {
   const needLogin = () => Promise.reject(new SourceError("auth", "Nintendo login required"));
@@ -65,7 +73,8 @@ export class S3siSource implements SplatnetSource {
     const env = envFor(opts.log);
     this.profile = new Profile({ stateBackend: new FileStateBackend(opts.stateFile), env });
     this.splatnet = new Splatnet3Plus({ profile: this.profile, env });
-    this.ready = Deno.mkdir(dirname(opts.stateFile), { recursive: true }).then(() => this.profile.readState());
+    this.ready = Deno.mkdir(dirname(opts.stateFile), { recursive: true }).then(() => this.profile.readState())
+      .then(() => useOwnNxapiClient(this.profile));
   }
 
   /** Current-season X Power, X measurement and Anarchy Series in progress, Anarchy power (best effort). */
@@ -300,7 +309,12 @@ export async function finishLogin(stateFile: string, verifier: string, callbackU
     await Deno.mkdir(dirname(stateFile), { recursive: true });
     const profile = new Profile({ stateBackend: new FileStateBackend(stateFile) });
     await profile.readState();
-    await profile.writeState({ ...profile.state, nxapiConsent: true, loginState: { sessionToken } } as never);
+    await profile.writeState({
+      ...profile.state,
+      nxapiClientId: nxapiClientFor(profile.state.nxapiClientId, NXAPI_CLIENT_ID),
+      nxapiConsent: true,
+      loginState: { sessionToken },
+    } as never);
   } catch (e) {
     throw classify(e);
   }

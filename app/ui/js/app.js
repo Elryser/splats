@@ -4,6 +4,7 @@ import { h, mount } from "./dom.js";
 import { fmtTime } from "./format.js";
 import { img, initials } from "./img.js";
 import { createTicker } from "./ticker.js";
+import { updateBanner } from "./update.js";
 
 const VIEWS = {
   welcome: () => import("./views/welcome.js"),
@@ -398,6 +399,7 @@ async function deepCutSegment(cur, key) {
 
 function renderBanner() {
   const st = ctx.status?.sync?.state;
+  if (ctx.status?.readOnly || st === "auth_broken" || st === "network_error") updateBannerKey = null;
   if (ctx.status?.readOnly) {
     mount(shell.banner, h("div", { class: "banner warn", role: "status" }, h("div", { class: "wrap" }, h("span", {}, t("phone.banner")))));
   } else if (st === "auth_broken") {
@@ -406,7 +408,26 @@ function renderBanner() {
         h("a", { class: "btn-small", href: "#/welcome", style: { display: "inline-flex", alignItems: "center", color: "#fff" } }, t("status.reconnect")))));
   } else if (st === "network_error") {
     mount(shell.banner, h("div", { class: "banner warn", role: "status" }, h("div", { class: "wrap" }, h("span", {}, t("status.networkBanner")))));
-  } else mount(shell.banner);
+  } else if (!ctx.updating) {
+    // Rebuilt only when the version on offer changes, so the 10 s status refresh does not reset a click.
+    const key = `${ctx.status?.update?.state}:${ctx.status?.update?.version}`;
+    if (key !== updateBannerKey || !shell.banner.firstChild) {
+      updateBannerKey = key;
+      mount(shell.banner, updateBanner(ctx));
+    }
+  }
+  updatedNotice();
+}
+
+let updateBannerKey = null;
+let updatedShown = false;
+/** Once after an update: "SPLATS went from 0.9.0 to 0.9.1". */
+function updatedNotice() {
+  const from = ctx.status?.update?.updatedFrom;
+  if (!from || updatedShown || ctx.status?.readOnly) return;
+  updatedShown = true;
+  toast(t("update.updated", { from, v: ctx.status.version }), "");
+  api.post("/api/update/seen").catch(() => {});
 }
 
 function renderFooter() {

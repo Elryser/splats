@@ -724,7 +724,9 @@
       "goalTitle": "Goal reached: {xp} in {rule}",
       "goalBody": "Your X Power now: {xp}. Set the next one on the XP page.",
       "patchTitle": "New patch: {v}",
-      "patchBody": "Added to the balance patches: split your stats before and after it in Analysis."
+      "patchBody": "Added to the balance patches: split your stats before and after it in Analysis.",
+      "updateTitle": "SPLATS {v} is available",
+      "updateBody": "Open SPLATS (Settings > Updates) to install it in one click."
     },
     "csv": {
       "date": "Date",
@@ -755,6 +757,38 @@
       "sessionEnd": "Session end",
       "winsInRow": "{n} wins in a row",
       "lossesInRow": "{n} losses in a row"
+    }
+  },
+  "update": {
+    "title": "Updates",
+    "current": "Installed version: {v}",
+    "auto": "Check automatically",
+    "autoHelp": "At start and every 6 hours, on SPLATS's public releases page. Nothing is installed until you click.",
+    "check": "Check now",
+    "checking": "Checking…",
+    "uptodate": "SPLATS is up to date.",
+    "available": "SPLATS {v} is available.",
+    "install": "Install {v}",
+    "downloading": "Downloading… {p}",
+    "ready": "{v} is ready: SPLATS restarts to install it.",
+    "restart": "Restart now",
+    "restarting": "Restarting SPLATS… the page reloads by itself.",
+    "restartSlow": "SPLATS is taking a while to restart. If its icon is gone from next to the clock, start SPLATS.exe again.",
+    "notes": "What's new",
+    "page": "Release page",
+    "lastCheck": "Last checked: {t}",
+    "unsupported": "Automatic updates work in the app started by SPLATS.exe (not in demo or development).",
+    "later": "Later",
+    "updated": "SPLATS went from {from} to {v}.",
+    "err": {
+      "network": "GitHub is not answering. Try again later.",
+      "rate_limited": "GitHub is limiting checks from your connection: try again in an hour.",
+      "no_release": "No release published yet.",
+      "download": "The download failed. Try again.",
+      "bad_hash": "The downloaded file does not match the published fingerprint: nothing was installed.",
+      "bad_package": "The published file is not a valid SPLATS version: nothing was installed.",
+      "not_writable": "SPLATS cannot write to its folder. Move the SPLATS folder to Documents, then try again.",
+      "apply_failed": "A file was locked during the update: SPLATS stayed on its current version. Try again."
     }
   }
 }

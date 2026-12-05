@@ -1,5 +1,6 @@
 // Assembles the Windows app folder:
-//   deno run -A scripts/package.ts --out dist/SPLATS --deno <deno.exe> --launcher <SPLATS.exe>
+//   deno run -A scripts/package.ts --out dist/SPLATS --deno <deno.exe> --launcher <SPLATS.exe> [--notes <file>]
+// --notes writes this version's "what's new" (the release text the updater shows).
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { APP_VERSION } from "../app/config.ts";
@@ -9,6 +10,7 @@ function arg(name: string): string {
   if (i < 0 || !Deno.args[i + 1]) throw new Error(`missing --${name}`);
   return Deno.args[i + 1];
 }
+const optArg = (name: string) => (Deno.args.includes(`--${name}`) ? arg(name) : null);
 
 async function copyDir(from: string, to: string) {
   await Deno.mkdir(to, { recursive: true });
@@ -29,6 +31,13 @@ await copyDir(join(root, "vendor"), join(out, "vendor"));
 for (const f of ["deno.json", "LICENSE", "README.md"]) await Deno.copyFile(join(root, f), join(out, f));
 await Deno.copyFile(resolve(arg("deno")), join(out, "runtime", "deno.exe"));
 await Deno.copyFile(resolve(arg("launcher")), join(out, "SPLATS.exe"));
+// GPL-3.0: the app's TypeScript is already its source; the launcher's C source and the build scripts go with it.
+await Deno.mkdir(join(out, "source", "launcher"), { recursive: true });
+await Deno.mkdir(join(out, "source", "scripts"), { recursive: true });
+for (const f of ["launcher.c", "launcher.rc", "build.sh", "make_icon.py"]) {
+  await Deno.copyFile(join(root, "launcher", f), join(out, "source", "launcher", f));
+}
+await Deno.copyFile(join(root, "scripts", "package.ts"), join(out, "source", "scripts", "package.ts"));
 
 // Pre-fill the module cache so the app starts offline with --cached-only.
 const cache = await new Deno.Command(Deno.execPath(), {
@@ -40,14 +49,21 @@ const cache = await new Deno.Command(Deno.execPath(), {
 }).output();
 if (!cache.success) throw new Error("deno cache failed");
 
-await Deno.writeTextFile(
-  join(out, "LISEZMOI.txt"),
-  `SPLATS ${APP_VERSION} — tracker de stats Splatoon 3 (application non affiliée à Nintendo)
+const readme = `SPLATS ${APP_VERSION} — tracker de stats Splatoon 3 (application non affiliée à Nintendo)
 
 MISE À JOUR DEPUIS UNE VERSION PRÉCÉDENTE
 Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l'ancien dossier SPLATS
 par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
+À partir de la 0.9, c'est la dernière fois : SPLATS se met ensuite à jour tout seul.
+
+NOUVEAU DANS LA 0.9.0
+- Mises à jour automatiques : SPLATS regarde s'il existe une nouvelle version (au lancement, puis toutes les
+  6 heures) et te la propose dans un bandeau. Un clic : téléchargement, vérification de l'empreinte du fichier,
+  redémarrage sur la nouvelle version, et la page se recharge toute seule. Rien ne s'installe sans ton clic.
+- Réglages > Mises à jour : vérifier à la main, voir les nouveautés, couper la vérification automatique.
+- Si un fichier est bloqué pendant le remplacement, SPLATS remet tout en place et reste dans sa version.
+- Les versions sont publiées sur github.com/Elryser/splats-releases.
 
 NOUVEAU DANS LA 0.8.2
 - Bandeau sans coupure : il défile en continu, les nouvelles infos arrivent à la suite au lieu de le relancer,
@@ -149,6 +165,23 @@ UN PROBLÈME ?
 En bas de chaque page : « Fichier de diagnostic ». Il ne contient ni jeton ni pseudo d'autres joueurs.
 
 Licence GPL-3.0. Embarque s3si.ts (GPL-3.0), Deno (MIT), Montserrat et DotGothic16 (SIL OFL 1.1).
-`,
-);
+Le code source est dans ce dossier (app, vendor, et source pour le lanceur SPLATS.exe).
+`;
+await Deno.writeTextFile(join(out, "LISEZMOI.txt"), readme);
+
+const notesFile = optArg("notes");
+if (notesFile) {
+  // This version's block: from its "NOUVEAU DANS LA <version>" line to the next blank line ("0.9.0" may be written "0.9").
+  const heads = [APP_VERSION, APP_VERSION.replace(/\.0$/, "")].map((v) => `NOUVEAU DANS LA ${v}`);
+  const lines = readme.split("\n");
+  const start = lines.findIndex((l) => heads.some((hd) => l === hd || l.startsWith(`${hd} `)));
+  if (start < 0) throw new Error(`no "NOUVEAU DANS LA ${APP_VERSION}" section in LISEZMOI.txt`);
+  const end = lines.findIndex((l, i) => i > start && l.trim() === "");
+  const block = lines.slice(start, end < 0 ? undefined : end).join("\n");
+  await Deno.writeTextFile(
+    resolve(notesFile),
+    `${block}\n\nMise à jour : depuis la 0.9, SPLATS propose la nouvelle version tout seul (bandeau, ou Réglages > Mises à jour).\n` +
+      `Sinon : quitte SPLATS, télécharge le zip ci-dessous et remplace l'ancien dossier SPLATS (tes données restent dans %LOCALAPPDATA%\\SPLATS).\n`,
+  );
+}
 console.log(`packaged SPLATS ${APP_VERSION} in ${out}`);
