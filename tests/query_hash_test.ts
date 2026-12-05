@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { extractQueryHash, extractWebViewVersion } from "../app/collect/query_hash.ts";
+import { candidateIds, extractAllQueryHashes, extractQueryHash, extractWebViewVersion, FALLBACK_QUERY_IDS } from "../app/collect/query_hash.ts";
 
 const H1 = "a".repeat(64), H2 = "0123456789abcdef".repeat(4);
 const JS = [
@@ -17,4 +17,15 @@ Deno.test("extractQueryHash finds persisted query ids by name", () => {
 Deno.test("extractWebViewVersion builds version-revision", () => {
   assertEquals(extractWebViewVersion(JS), "12.0.1-0f1e2d3c");
   assertEquals(extractWebViewVersion("nothing"), null);
+});
+
+Deno.test("extractAllQueryHashes lists every query of the bundle", () => {
+  assertEquals(extractAllQueryHashes(JS), { HistoryRecordQuery: H1, ReplayQuery: H2 });
+});
+
+Deno.test("candidateIds puts the web app id first, then the fallbacks, without repeats", () => {
+  const fb = FALLBACK_QUERY_IDS.WeaponRecordQuery;
+  assertEquals(candidateIds("WeaponRecordQuery", H1), [H1, ...fb]);
+  assertEquals(candidateIds("WeaponRecordQuery", fb[1]), [fb[1], fb[0]]);
+  assertEquals(candidateIds("UnknownQuery", null), []);
 });

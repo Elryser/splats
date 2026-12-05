@@ -1,5 +1,6 @@
 // Deterministic, realistic SplatNet 3 data for tests and --demo mode.
 // Shapes follow app/collect/source.ts (copied from s3si.ts types).
+import type { RawStageRecord, RawWeaponRecord, RawXRanking, RankedRule, XRegion } from "../collect/records.ts";
 import type {
   JudgementRaw,
   PlayerGear,
@@ -20,6 +21,8 @@ export type FixtureSet = {
   lists: Record<ListName, string[]>;
   profile: RawProfile;
   replays: RawReplay[];
+  weaponRecords: RawWeaponRecord[];
+  stageRecords: RawStageRecord[];
 };
 
 function mulberry32(seed: number) {
@@ -309,8 +312,85 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     nameplate: null,
     series: { wins: 2, losses: 1, maxWins: 5, maxLosses: 3, promo: false },
     anarchyPower: 1834.2,
+    extras: {
+      trophies: { open: { attend: 412, gold: 18, silver: 77, bronze: 160 }, challenge: { attend: 22, gold: 1, silver: 4, bronze: 9 } },
+      badges: Array.from({ length: 24 }, (_, i) => ({ id: btoa(`Badge-${5000 + i}`), img: null, desc: null })),
+      weaponPower: { measured: 2, max: 2241.7 },
+      xRankNow: { zones: 4821, tower: null, rainmaker: null, clams: 6390 },
+      xMaxDates: {
+        zones: "2026-07-19T21:04:00Z", tower: "2025-12-28T20:11:00Z", rainmaker: "2026-04-02T19:40:00Z", clams: "2026-08-14T22:30:00Z",
+      },
+      xSeasons: [
+        { season: "Drizzle Season 2026", rules: { zones: { power: 2712.3, rank: 3120 }, clams: { power: 2488.0, rank: 9211 } } },
+        { season: "Fresh Season 2026", rules: { zones: { power: 2602.4, rank: 7004 }, rainmaker: { power: 2590.1, rank: 5513 } } },
+      ],
+    },
   };
-  return { battles, lists, profile, replays };
+  // Records SplatNet keeps since the start of the game: far more wins than the tracked matches.
+  const weaponRecords: RawWeaponRecord[] = WEAPONS.map(([n, name, sub, special], i) => ({
+    id: btoa(`Weapon-${n}`),
+    name,
+    img: null,
+    category: n < 200 ? "Shooters" : n < 1000 ? "Blasters" : n < 2000 ? "Rollers" : n < 3000 ? "Chargers" : "Sloshers",
+    categoryId: n < 200 ? 0 : n < 1000 ? 2 : n < 2000 ? 3 : n < 3000 ? 4 : 5,
+    subName: sub,
+    subImg: null,
+    specialName: special,
+    specialImg: null,
+    level: i === 0 ? 10 : Math.max(0, 5 - (i % 6)),
+    expToLevelUp: i === 0 ? 0 : 400 + i * 37,
+    win: i === 0 ? 2840 : Math.round(900 / (i + 1)),
+    paint: i === 0 ? 3_912_550 : Math.round(410_000 / (i + 1)),
+    vibes: i === 0 ? 5.5 : Math.round((4 - i * 0.3) * 10) / 10,
+    lastUsed: new Date(Date.parse("2026-12-04T20:00:00Z") - i * 86400_000 * 9).toISOString(),
+    powerNow: i === 0 ? 2187.4 : null,
+    powerMax: i === 0 ? 2241.7 : i === 3 ? 1902.3 : null,
+  }));
+  const stageRecords: RawStageRecord[] = STAGES.map(([id, name], i) => {
+    const r = (k: number) => Math.round((0.44 + ((i * 7 + k * 5) % 17) / 100) * 1000) / 1000;
+    return {
+      id: btoa(`VsStage-${id}`),
+      name,
+      img: null,
+      lastPlayed: new Date(Date.parse("2026-12-04T20:00:00Z") - i * 86400_000 * 3).toISOString(),
+      rates: { turf: r(0), zones: r(1), tower: r(2), rainmaker: i % 5 === 4 ? null : r(3), clams: r(4) },
+    };
+  });
+  return { battles, lists, profile, replays, weaponRecords, stageRecords };
+}
+
+const DEMO_PLAYERS = ["Kumo", "Ren", "Aoi", "Mika", "Sora", "Yuki", "Hana", "Taro", "Nori", "Kai", "Mei", "Ryo"];
+
+/** A deterministic X Ranking page for --demo and tests. */
+export function demoXRanking(region: XRegion, rule: RankedRule, page: number): RawXRanking {
+  const base = region === "PACIFIC" ? 3650 : 3420;
+  const shift = { zones: 0, tower: 37, rainmaker: 71, clams: 113 }[rule];
+  const entries = Array.from({ length: 100 }, (_, i) => {
+    const rank = (page - 1) * 100 + i + 1;
+    const w = WEAPONS[(rank * 7 + shift) % WEAPONS.length];
+    return {
+      rank,
+      power: Math.round((base - Math.sqrt(rank) * 38 - shift / 3) * 10) / 10,
+      name: `${DEMO_PLAYERS[(rank + shift) % DEMO_PLAYERS.length]}${rank % 3 === 0 ? "★" : ""}`,
+      nameId: String(1000 + ((rank * 37 + shift) % 9000)),
+      byname: null,
+      weaponId: btoa(`Weapon-${w[0]}`),
+      weaponName: w[1],
+      weaponImg: null,
+      nameplate: null,
+    };
+  });
+  return {
+    id: btoa(`XRankingSeason-${region === "PACIFIC" ? "p" : "a"}:12`),
+    name: "Chill Season 2026",
+    start: "2026-12-01T00:00:00Z",
+    end: "2027-03-01T00:00:00Z",
+    updated: "2026-12-05T10:00:00Z",
+    region,
+    rule,
+    page,
+    entries,
+  };
 }
 
 /** splatoon3.ink-shaped schedules around `now` (2-hour slots), using the fixture stages, for --demo. */

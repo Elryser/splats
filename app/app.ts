@@ -25,7 +25,8 @@ import { SyncService } from "./collect/sync.ts";
 import { FakeSource } from "./collect/fake_source.ts";
 import { DEFAULT_START, demoFestivalsJson, demoSchedulesJson, generateFixtures } from "./demo/fixtures.ts";
 import { Schedules } from "./schedules/schedules.ts";
-import type { SplatnetSource } from "./collect/source.ts";
+import { SourceError, type SplatnetSource } from "./collect/source.ts";
+import type { RankedRule, RawXRanking, XRegion } from "./collect/records.ts";
 import type { AppLang } from "./lang.ts";
 
 export type StopLoss = { lossStreak: number; lossStreakOn: boolean; xpDrop: number; xpDropOn: boolean };
@@ -42,6 +43,8 @@ export type Settings = {
   rotationAlerts: string[];
   /** Balance patches, oldest first: the "patch" filter and the before/after split. */
   patches: Patch[];
+  /** X Ranking division: Tentatek (ATLANTIC) or Takoroka (PACIFIC). */
+  xRegion: XRegion;
 };
 
 const DEFAULT_STOP_LOSS: StopLoss = { lossStreak: 3, lossStreakOn: true, xpDrop: 40, xpDropOn: true };
@@ -141,9 +144,15 @@ export type App = {
   backup(): Promise<Uint8Array>;
   /** Replaces all data with a backup's; syncing stops during the restore and starts again after. */
   restore(bytes: Uint8Array): Promise<{ matches: number }>;
+  /** One page (100 players) of the current X Ranking of the chosen division; cached for an hour. */
+  xRanking(rule: RankedRule, page: number): Promise<RawXRanking & { at: string }>;
+  /** Cache keys of the two division logos (official brand icons). */
+  divisionLogos(): Record<XRegion, string | null>;
 };
 
 const FIRST_ACCOUNT = "default";
+/** Official brand icons (Tentatek B10, Takoroka B11): the X Ranking division logos. */
+const BRAND_IMG = "https://raw.githubusercontent.com/Leanny/splat3/main/images/brand";
 const DEMO_ACCOUNT = "demo";
 export const CALLBACK_PREFIX = "npf71b963c1b7b6d119://auth";
 
@@ -180,6 +189,7 @@ export async function createApp(
     notify: repo.getMeta("notify") !== "0",
     rotationAlerts: readList(repo.getMeta("rotationAlerts")),
     patches: readPatches(repo.getMeta("patches")),
+    xRegion: repo.getMeta("xRegion") === "PACIFIC" ? "PACIFIC" : "ATLANTIC",
   });
   const schedules = new Schedules(
     paths.cache,
@@ -305,6 +315,7 @@ export async function createApp(
           ? [...new Set(s.rotationAlerts.map(String).filter((x) => ROTATION_ALERT_RE.test(x)))]
           : cur.rotationAlerts,
         patches: s.patches === undefined ? cur.patches : cleanPatches(s.patches),
+        xRegion: s.xRegion === "PACIFIC" || s.xRegion === "ATLANTIC" ? s.xRegion : cur.xRegion,
       };
       repo.setMeta("syncIntervalMin", String(next.syncIntervalMin));
       repo.setMeta("autostart", next.autostart ? "1" : "0");
@@ -314,6 +325,7 @@ export async function createApp(
       repo.setMeta("notify", next.notify ? "1" : "0");
       repo.setMeta("rotationAlerts", JSON.stringify(next.rotationAlerts));
       repo.setMeta("patches", JSON.stringify(next.patches));
+      repo.setMeta("xRegion", next.xRegion);
       await Deno.writeTextFile(join(paths.run, "autostart"), next.autostart ? "1\n" : "0\n");
       for (const sync of syncs.values()) {
         sync.setInterval(next.syncIntervalMin);
@@ -382,6 +394,40 @@ export async function createApp(
       }
     },
     backup: () => makeBackup(repo, paths, APP_VERSION),
+    async xRanking(rule, page) {
+      const region = settings().xRegion;
+      const k = `xranking:${region}:${rule}:${page}`;
+      try {
+        const c = JSON.parse(repo.getMeta(k) ?? "null");
+        if (c && Date.now() - Date.parse(c.at) < 3600_000) return c;
+      } catch { /* refetch */ }
+      const src = app.sync?.source;
+      if (!src?.getXRanking) throw new SourceError("upstream", "X Ranking unavailable");
+      const r = await src.getXRanking(region, rule, page);
+      const out = {
+        ...r,
+        at: new Date().toISOString(),
+        entries: r.entries.map((e) => ({
+          ...e,
+          weaponImg: images.want(e.weaponImg),
+          nameplate: e.nameplate
+            ? { bg: images.want(e.nameplate.bg), text: e.nameplate.text, badges: e.nameplate.badges.map((b) => images.want(b)) }
+            : null,
+        })),
+      };
+      repo.setMeta(k, JSON.stringify(out));
+      images.drain().catch(() => {});
+      return out;
+    },
+    divisionLogos() {
+      const keys = { ATLANTIC: "brand_logo/B10.png", PACIFIC: "brand_logo/B11.png" } as const;
+      const out = {} as Record<XRegion, string | null>;
+      for (const [region, key] of Object.entries(keys) as [XRegion, string][]) {
+        out[region] = images.has(key) ? key : images.want(`${BRAND_IMG}/${key.slice("brand_logo/".length)}`, key);
+      }
+      if (!demo) images.drain().catch(() => {});
+      return out;
+    },
     async restore(bytes) {
       const running = [...syncs.keys()];
       for (const id of running) stopAccount(id);

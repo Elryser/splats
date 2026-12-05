@@ -8,6 +8,9 @@ import { analysisPayload, goalsPayload, labPayload, saveGoals } from "../analyze
 import { type Patch, patchRange } from "../analyze/patches.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { buildProfile } from "../analyze/profile.ts";
+import { weaponDetail, weaponRows } from "../analyze/weapon_records.ts";
+import { stageRecordsPayload } from "../analyze/stage_records.ts";
+import type { RankedRule } from "../collect/records.ts";
 import { listSeasons, seasonById } from "../analyze/seasons.ts";
 import { buildModeSummary, type ModeGroupId } from "../analyze/mode_summary.ts";
 import { buildFatigue } from "../analyze/fatigue.ts";
@@ -263,6 +266,60 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/profile") {
       const v = buildProfile(app.repo, accountId, loc, new Date());
       return v ? json(v) : json({ code: "not_found" }, 404);
+    }
+    if (req.method === "GET" && p === "/api/weapons") {
+      return json(weaponRows(app.repo, accountId, loc));
+    }
+    const weapon = /^\/api\/weapons\/([^/]+)$/.exec(p);
+    if (req.method === "GET" && weapon) {
+      let id = "";
+      try {
+        id = decodeURIComponent(weapon[1]);
+      } catch { /* bad escape: not found */ }
+      const d = id ? weaponDetail(app.repo, accountId, loc, id) : null;
+      return d ? json(d) : json({ code: "not_found" }, 404);
+    }
+    if (req.method === "GET" && p === "/api/stage-records") {
+      return json(stageRecordsPayload(app.repo, accountId, loc));
+    }
+    if (req.method === "GET" && p === "/api/xranking") {
+      const rule = url.searchParams.get("rule");
+      const page = Math.round(Number(url.searchParams.get("page") ?? 1));
+      if (!rule || !["zones", "tower", "rainmaker", "clams"].includes(rule) || !(page >= 1 && page <= 5)) {
+        return json({ code: "bad_request" }, 400);
+      }
+      const logos = app.divisionLogos();
+      const prof = app.repo.getProfile(accountId);
+      const me = {
+        rankNow: prof?.extras?.xRankNow?.[rule as RankedRule] ?? null,
+        rankMax: prof?.xMax?.[rule as RankedRule]?.rank ?? null,
+        rankMaxSeason: prof?.xMax?.[rule as RankedRule]?.season ?? null,
+        powerNow: prof?.xCurrent?.[rule as RankedRule] ?? null,
+      };
+      const base = {
+        division: app.settings().xRegion,
+        logos: { ATLANTIC: logos.ATLANTIC ? `/img/${logos.ATLANTIC}` : null, PACIFIC: logos.PACIFIC ? `/img/${logos.PACIFIC}` : null },
+        me,
+      };
+      try {
+        const r = await app.xRanking(rule as RankedRule, page);
+        const im = (k: string | null | undefined) => (k ? `/img/${k}` : null);
+        return json({
+          ...base,
+          ranking: {
+            ...r,
+            entries: r.entries.map((e) => ({
+              ...e,
+              weaponName: e.weaponId ? loc.name("weapon", e.weaponId, e.weaponName ?? "") : e.weaponName,
+              weaponImg: (e.weaponId ? loc.img("weapon", e.weaponId) : null) ?? im(e.weaponImg),
+              nameplate: e.nameplate ? { bg: im(e.nameplate.bg), text: e.nameplate.text, badges: e.nameplate.badges.map(im) } : null,
+            })),
+          },
+        });
+      } catch (e) {
+        app.log.warn("X Ranking unavailable", e);
+        return json({ ...base, ranking: null, error: e instanceof Error ? e.message : String(e) });
+      }
     }
     if (req.method === "POST" && p === "/api/sync") {
       app.sync?.triggerNow();

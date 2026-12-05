@@ -9,6 +9,39 @@ export function extractQueryHash(js: string, name: string): string | null {
   return re.exec(js)?.[1] ?? null;
 }
 
+/** Every persisted query id in the web app bundle, by query name. */
+export function extractAllQueryHashes(js: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const m of js.matchAll(/params:\{id:"([0-9a-f]{64})",metadata:\{\},name:"([A-Za-z0-9_]+)"/g)) out[m[2]] = m[1];
+  return out;
+}
+
+/**
+ * Ids known to have worked, newest first, tried when the web app bundle cannot be read or does not name the query.
+ * Sources: s3si.ts / imink / nxapi lists (web app 6.0.0 → 10.0.0).
+ */
+export const FALLBACK_QUERY_IDS: Record<string, string[]> = {
+  WeaponRecordQuery: [
+    "6b8db227bbe479401875e509a95c3183931e708ec222a824f8d4157cebea4584",
+    "974fad8a1275b415c3386aa212b07eddc3f6582686e4fef286ec4043cdf17135",
+  ],
+  StageRecordQuery: ["c8b31c491355b4d889306a22bd9003ac68f8ce31b2d5345017cdd30a2c8056f3"],
+  XRankingQuery: [
+    "b5b2b330269dc29181fc55e297cd759a36fc02270c879fab6362c3084fff78b2",
+    "a5331ed228dbf2e904168efe166964e2be2b00460c578eee49fc0bc58b4b899c",
+  ],
+  XRankingDetailQuery: ["90932ee3357eadab30eb11e9d6b4fe52d6b35fde91b5c6fd92ba4d6159ea1cb7"],
+  DetailTabViewXRankingArRefetchQuery: ["0dc7b908c6d7ad925157a7fa60915523dab4613e6902f8b3359ae96be1ba175f"],
+  DetailTabViewXRankingClRefetchQuery: ["485e5decc718feeccf6dffddfe572455198fdd373c639d68744ee81507df1a48"],
+  DetailTabViewXRankingGlRefetchQuery: ["6ab0299d827378d2cae1e608d349168cd4db21dd11164c542d405ed689c9f622"],
+  DetailTabViewXRankingLfRefetchQuery: ["ca55206629f2c9fab38d74e49dda3c5452a83dd02a5a7612a2520a1fc77ae228"],
+};
+
+/** Ids to try for a query: the one read from the web app first, then the known fallbacks, without repeats. */
+export function candidateIds(name: string, resolved: string | null): string[] {
+  return [...new Set([resolved, ...(FALLBACK_QUERY_IDS[name] ?? [])].filter((x): x is string => !!x))];
+}
+
 export function extractWebViewVersion(js: string): string | null {
   const revision = /"([0-9a-f]{40})"/.exec(js)?.[1];
   const version = /revision_info_not_set.*?=("|`)(\d+\.\d+\.\d+)-/.exec(js)?.[2];
@@ -36,10 +69,11 @@ export async function resolveQueryHash(
   const mainJs = /src="(\/[^"]*?main\.[^"]*?\.js)"/.exec(home)?.[1] ?? /src="(\/.*?\.js)"/.exec(home)?.[1];
   if (!mainJs) return cached?.hashes[name] ?? null;
   const js = await fetchText(SPLATNET3_WEB + mainJs);
-  const hash = extractQueryHash(js, name);
+  const all = extractAllQueryHashes(js);
+  const hash = all[name] ?? extractQueryHash(js, name);
   const next: Cached = {
     at: now,
-    hashes: { ...(cached?.hashes ?? {}), ...(hash ? { [name]: hash } : {}) },
+    hashes: { ...(cached?.hashes ?? {}), ...all, ...(hash ? { [name]: hash } : {}) },
     webViewVersion: extractWebViewVersion(js),
   };
   await Deno.mkdir(cacheDir, { recursive: true });

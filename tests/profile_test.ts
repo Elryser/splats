@@ -23,7 +23,7 @@ async function synced(profile?: Record<string, unknown>) {
   return repo;
 }
 
-Deno.test("profile shows trophies, ranks and x max per rule", async () => {
+Deno.test("profile shows total wins, ranks and x max per rule", async () => {
   const repo = await synced({
     udemae: "S+12", udemaeMax: "S+20", winCountTotal: 4321, paintPointTotal: 9_876_543,
     gameStartTime: "2022-09-09T00:00:00Z",
@@ -32,7 +32,7 @@ Deno.test("profile shows trophies, ranks and x max per rule", async () => {
     nameplate: { bg: "https://x/resources/prod/v3/npl_img/" + "c".repeat(64) + "_0.png?Expires=1", text: "#ffffff", badges: [null, null, null] },
   });
   const p = buildProfile(repo, "acc", new Localizer(repo.lexicon(), "fr"), NOW)!;
-  assertEquals([p.name, p.level, p.udemae, p.udemaeMax, p.trophies, p.paint], ["Demo", 600, "S+12", "S+20", 4321, 9_876_543]);
+  assertEquals([p.name, p.level, p.udemae, p.udemaeMax, p.wins, p.paint], ["Demo", 600, "S+12", "S+20", 4321, 9_876_543]);
   assertEquals(p.since, "2022-09-09T00:00:00Z");
   const zones = p.rules.find((r) => r.rule === "zones")!;
   assertEquals([zones.xpMax, zones.xpMaxSeason], [2650.4, "Drizzle Season 2026"]);
@@ -48,7 +48,7 @@ Deno.test("profile works before the first profile fetch", () => {
   const repo = new Repo(openDb(":memory:"));
   repo.upsertAccount({ id: "acc", name: "Me", nameId: "1111" });
   const p = buildProfile(repo, "acc", new Localizer(repo.lexicon(), "en"), NOW)!;
-  assertEquals([p.name, p.trophies, p.udemae, p.tracked.matches, p.rules.length], ["Me", null, null, 0, 4]);
+  assertEquals([p.name, p.wins, p.trophies, p.udemae, p.tracked.matches, p.rules.length], ["Me", null, null, null, 0, 4]);
   assertEquals(p.rules[0].xpNow, null);
   assertEquals(buildProfile(repo, "nobody", new Localizer(repo.lexicon(), "en"), NOW), null);
 });
