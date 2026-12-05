@@ -1,4 +1,5 @@
 // Wires storage, sync, rotations and login into one object the HTTP layer uses.
+import { autoBackup, makeBackup, restoreBackup } from "./backup/backup.ts";
 import { refreshDatamine } from "./lexicon/datamine.ts";
 import { goalAlerts } from "./coach/goal_alerts.ts";
 import { goalsPayload } from "./analyze/analysis_api.ts";
@@ -131,6 +132,10 @@ export type App = {
   close(): void;
   /** Fetches the item names of the app language if they are older than a week. */
   refreshNames(): void;
+  /** A .splats file with the database and the raw archive (no Nintendo tokens). */
+  backup(): Promise<Uint8Array>;
+  /** Replaces all data with a backup's; syncing stops during the restore and starts again after. */
+  restore(bytes: Uint8Array): Promise<{ matches: number }>;
 };
 
 const FIRST_ACCOUNT = "default";
@@ -367,6 +372,19 @@ export async function createApp(
         } else applyActive(id);
       }
     },
+    backup: () => makeBackup(repo, paths, APP_VERSION),
+    async restore(bytes) {
+      const running = [...syncs.keys()];
+      for (const id of running) stopAccount(id);
+      try {
+        return await restoreBackup(repo, paths, bytes);
+      } finally {
+        for (const id of await knownIds()) {
+          if (await backend.isLoggedIn(stateFileOf(id))) await startAccount(id).catch((e) => log.warn("account not started", e));
+        }
+        applyActive(await pickActive());
+      }
+    },
     close() {
       for (const id of [...syncs.keys()]) stopAccount(id);
       repo.db.close();
@@ -430,7 +448,15 @@ export async function createApp(
       .catch((e) => log.warn("names not refreshed", e));
   };
   names();
-  const namesTimer = startTimers && !demo ? setInterval(names, 6 * 3600_000) : null;
+  // Weekly copy of the data in <data>/backups (4 kept).
+  const weekly = () => {
+    if (!startTimers || demo) return;
+    autoBackup(repo, paths, APP_VERSION)
+      .then((f) => f && log.info(`backup written: ${f}`))
+      .catch((e) => log.warn("weekly backup failed", e));
+  };
+  weekly();
+  const namesTimer = startTimers && !demo ? setInterval(() => (names(), weekly()), 6 * 3600_000) : null;
   app.refreshNames = names;
   // Rotation alerts: once a minute, for the active account's choices.
   const rotationTimer = startTimers
