@@ -49,6 +49,12 @@ Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l
 par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 
+NOUVEAU DANS LA 0.7
+- Festival : une carte sur l'accueil quand un Festival est en cours ou commence dans la semaine (équipes,
+  temps restant, ton bilan, la bataille tricolore).
+- Filtre par patch aussi sur Maps & modes et Historique.
+- Nouveau patch : SPLATS le repère (une fois par jour), l'ajoute aux patchs d'équilibrage et te prévient.
+
 NOUVEAU DANS LA 0.6 : PARTAGE ET SAUVEGARDE (Réglages, en bas)
 - Discord : le récap de chaque session posté dans ton salon par un webhook (bouton « Envoyer un test »).
 - Image récap : bouton « Image récap » sur une session et sur la page XP (saison), à télécharger ou copier.

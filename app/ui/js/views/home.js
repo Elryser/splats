@@ -269,7 +269,8 @@ function festCard(f) {
         ? h("div", { class: "stats-line num" }, h("span", {}, `${t("fest.record")} `, h("strong", {}, `${f.record.wins} ${t("common.winShort")} – ${f.record.losses} ${t("common.lossShort")}`)))
         : null),
     h("div", { class: "fest-teams" }, f.teams.map((tm) =>
-      h("span", { class: "fest-team", style: { "--team": tm.color } }, tm.img ? img(tm.img, "", "", "fest-team-img") : h("span", { class: "fest-dot" }), tm.name))),
+      h("span", { class: "fest-team", style: { borderColor: tm.color, background: `${tm.color}38` } },
+        tm.img ? img(tm.img, "", "", "fest-team-img") : h("span", { class: "fest-dot", style: { background: tm.color } }), tm.name))),
     tri
       ? h("p", { class: "muted", style: { margin: 0 } },
         Date.parse(tri.start) <= Date.now() ? t("fest.tricolorNow", { stage: tri.stages.map((s) => s.name).join(" · ") })
