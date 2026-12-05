@@ -44,13 +44,41 @@
     "noRotation": "ROTACIÓN NO DISPONIBLE",
     "rotation": "{mode}: {rule} · {stages}",
     "nextAll": "PRÓXIMAS ROTACIONES A LAS {time}",
-    "dc": {
-      "x": "Combate X en este turno: {rule} en {stages}. Sin piedad.",
-      "series": "Caótico formal: {rule} en {stages}. ¡A por ellos!",
-      "open": "Y en informal: {rule} en {stages}. ¡Trae a tus amigos!",
-      "turf": "¡Zasss! ¡Zasss! (¡Combate territorial en {stages}, todo el mundo!)",
-      "challenge": "Combate evento «{name}» en curso: {rule} en {stages}. Te toca.",
-      "fest": "¡Es Festival! {rule} en {stages}, ¡defiende a tu equipo!"
+    "talk": {
+      "a": {
+        "1": "¡Hola a todos, hora de las noticias! En Combate X toca {xRule} en {xStages}.",
+        "2": "¿{xRule}? ¡Perfecto, les voy a enseñar quién manda! ¡Y en Caótico formal hay {sRule} en {sStages}!",
+        "3": "Respira, Angie. En informal hay {oRule} en {oStages}, ideal para jugar con amigos.",
+        "4": "¿Respirar? ¡Respiraré cuando haya ganado! Rayan, ¡cuéntales lo del Territorial!",
+        "5": "¡Zasss! (Combate territorial en {tStages}. ¡Entintad todo lo que se mueva!)",
+        "6": "Bien dicho, Rayan. Venga, ¡a los mandos!"
+      },
+      "b": {
+        "1": "¡Rotación recién salida! ¿Quién está a tope? ¡Yo estoy que ardo!",
+        "2": "Ya nos habíamos dado cuenta… Combate X: {xRule} en {xStages}.",
+        "3": "Y en formal: {sRule} en {sStages}. ¡Los débiles, abstenerse!",
+        "4": "¡Zasss, zasss!… (Y en informal: {oRule} en {oStages}. ¡Id juntos!)",
+        "5": "Y para terminar con calma, Combate territorial en {tStages}.",
+        "6": "¿Con calma? ¡Nada es tranquilo cuando yo piso el terreno!"
+      },
+      "c": {
+        "1": "¡Zasss! ¡Zasss! (¡Llega la nueva rotación!)",
+        "2": "Gracias, Rayan. Combate X: {xRule} en {xStages}. Demostrad lo que valéis.",
+        "3": "¡En formal toca {sRule} en {sStages}! ¡Quien pierda friega los platos!",
+        "4": "Nunca hemos fregado un plato en nuestra vida, Angie.",
+        "5": "¡Razón de más para ganar! En informal: {oRule} en {oStages}.",
+        "6": "¡Zasss! (Y Combate territorial en {tStages}. ¡A divertirse!)"
+      },
+      "challenge": {
+        "1": "Ah, y hay un Combate evento abierto: «{name}», {rule} en {stages}.",
+        "2": "¿Un evento? ¡Me apunto ya mismo!",
+        "3": "¡Zasss! (¡Suerte a todos!)"
+      },
+      "fest": {
+        "1": "¡Y no olvidéis que hay Festival! ¡{rule} en {stages}!",
+        "2": "Que gane el mejor equipo… o sea, el mío.",
+        "3": "¡Zasss, zasss! (¡Juego limpio, vosotras dos!)"
+      }
     }
   },
   "time": {

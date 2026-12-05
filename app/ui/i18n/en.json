@@ -44,13 +44,41 @@
     "noRotation": "ROTATION UNAVAILABLE",
     "rotation": "{mode}: {rule} · {stages}",
     "nextAll": "NEXT ROTATIONS AT {time}",
-    "dc": {
-      "x": "X Battle this slot: {rule} on {stages}. No mercy.",
-      "series": "Anarchy Series: {rule} on {stages}! Let's go!",
-      "open": "And in Open: {rule} on {stages}. Bring your friends!",
-      "turf": "Ay! Ay! (Turf War on {stages}, everybody!)",
-      "challenge": "The \"{name}\" Challenge is on: {rule} on {stages}. Your move.",
-      "fest": "It's Splatfest! {rule} on {stages}, fight for your team!"
+    "talk": {
+      "a": {
+        "1": "Hey everyone, news time! In X Battle, it's {xRule} on {xStages}.",
+        "2": "{xRule}? Perfect, I'll show them who's boss! And Anarchy Series has {sRule} on {sStages}!",
+        "3": "Breathe, Frye. Open has {oRule} on {oStages}, perfect for playing with friends.",
+        "4": "Breathe? I'll breathe when I've won! Big Man, tell 'em about Turf!",
+        "5": "Ay! (Turf War on {tStages}. Ink everything that moves!)",
+        "6": "Well said, Big Man. Controllers up, everyone."
+      },
+      "b": {
+        "1": "Fresh rotation! Who's fired up? Because I'm on fire!",
+        "2": "We noticed… X Battle: {xRule} on {xStages}.",
+        "3": "And Series: {sRule} on {sStages}. The weak can sit this one out!",
+        "4": "Ay, ay… (And in Open: {oRule} on {oStages}. Stick together!)",
+        "5": "And to finish gently, Turf War on {tStages}.",
+        "6": "Gently? Nothing's gentle when I'm on the field!"
+      },
+      "c": {
+        "1": "Ay! Ay! (It's time for the new rotation!)",
+        "2": "Thanks, Big Man. X Battle: {xRule} on {xStages}. Show us what you've got.",
+        "3": "Series is {sRule} on {sStages}! Losers do the dishes!",
+        "4": "We've never done the dishes in our lives, Frye.",
+        "5": "All the more reason to win! Open: {oRule} on {oStages}.",
+        "6": "Ay! (And Turf War on {tStages}. Have fun!)"
+      },
+      "challenge": {
+        "1": "Oh, and a Challenge is open: \"{name}\", {rule} on {stages}.",
+        "2": "A Challenge? Sign me up right now!",
+        "3": "Ay! (Good luck, everyone!)"
+      },
+      "fest": {
+        "1": "And don't forget, it's Splatfest! {rule} on {stages}!",
+        "2": "May the best team win… meaning mine.",
+        "3": "Ay, ay! (Play nice, you two!)"
+      }
     }
   },
   "time": {

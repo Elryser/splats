@@ -44,13 +44,41 @@
     "noRotation": "ROTATION INDISPONIBLE",
     "rotation": "{mode} : {rule} · {stages}",
     "nextAll": "PROCHAINES ROTATIONS À {time}",
-    "dc": {
-      "x": "Ce créneau en Match X, c'est {rule} à {stages}. Pas de quartier.",
-      "series": "Anarchie Série : {rule} à {stages} ! On fonce !",
-      "open": "Et en Ouvert : {rule} à {stages}. Ramenez vos potes !",
-      "turf": "Ay ! Ay ! (Guerre de territoire à {stages}, tout le monde !)",
-      "challenge": "Challenge « {name} » en cours : {rule} à {stages}. À vous de jouer.",
-      "fest": "C'est le Festival ! {rule} à {stages}, défendez votre équipe !"
+    "talk": {
+      "a": {
+        "1": "Salut tout le monde, c'est l'heure des nouvelles ! En Match X, c'est {xRule} à {xStages}.",
+        "2": "{xRule} ? Parfait, je vais leur montrer qui commande ! Et en Anarchie Série, on a {sRule} à {sStages} !",
+        "3": "Respire, Angie. En Ouvert, c'est {oRule} à {oStages}, idéal pour jouer entre amis.",
+        "4": "Respirer ? Je respirerai quand j'aurai gagné ! Raimi, dis-leur pour le Territoire !",
+        "5": "Ay ! (Guerre de territoire à {tStages}. Encrez tout ce qui bouge !)",
+        "6": "Bien dit, Raimi. Allez, à vos manettes."
+      },
+      "b": {
+        "1": "Rotation toute fraîche ! Qui est chaud ? Moi, je suis bouillante !",
+        "2": "On avait remarqué… En Match X : {xRule} à {xStages}.",
+        "3": "Et en Série : {sRule} à {sStages}. Les faibles, passez votre chemin !",
+        "4": "Ay, ay… (Et en Ouvert : {oRule} à {oStages}. Restez soudés !)",
+        "5": "Pour finir en douceur, Guerre de territoire à {tStages}.",
+        "6": "En douceur ? Rien n'est doux quand je suis sur le terrain !"
+      },
+      "c": {
+        "1": "Ay ! Ay ! (C'est l'heure de la nouvelle rotation !)",
+        "2": "Merci, Raimi. Match X : {xRule} à {xStages}. Montrez-nous votre vrai niveau.",
+        "3": "En Série, c'est {sRule} à {sStages} ! Ceux qui perdent font la vaisselle !",
+        "4": "On n'a jamais fait la vaisselle de notre vie, Angie.",
+        "5": "Raison de plus pour gagner ! En Ouvert : {oRule} à {oStages}.",
+        "6": "Ay ! (Et Guerre de territoire à {tStages}. Amusez-vous bien !)"
+      },
+      "challenge": {
+        "1": "Ah, et un Challenge est ouvert : « {name} », en {rule} à {stages}.",
+        "2": "Un Challenge ? Je m'inscris tout de suite !",
+        "3": "Ay ! (Bonne chance à tous !)"
+      },
+      "fest": {
+        "1": "Et n'oubliez pas, c'est le Festival ! {rule} à {stages} !",
+        "2": "Que la meilleure équipe gagne… c'est-à-dire la mienne.",
+        "3": "Ay, ay ! (Restez fair-play, vous deux !)"
+      }
     }
   },
   "time": {

@@ -3,6 +3,7 @@ import { defaultLang, getLang, setLang, t } from "./i18n.js";
 import { h, mount } from "./dom.js";
 import { fmtTime } from "./format.js";
 import { img, initials } from "./img.js";
+import { createTicker } from "./ticker.js";
 
 const VIEWS = {
   welcome: () => import("./views/welcome.js"),
@@ -295,11 +296,19 @@ function renderHeader(current) {
 }
 
 let tickerTimer = null;
-let talking = false;
-/** The rotation Deep Cut last announced: they speak at launch and when a new rotation starts, once. */
+let ticker = null;
+/** The rotation Deep Cut last talked about: they speak at launch and when a new rotation starts, once. */
 let talkedFor = null;
 const TICKER_ORDER = ["x", "anarchy_series", "anarchy_open", "turf", "challenge", "fest"];
 const GAP = "\u2003—\u2003";
+/** Who says each line of a dialogue (see ticker.talk.* in the dictionaries). */
+const TALKS = {
+  a: ["shiver", "frye", "shiver", "frye", "bigman", "shiver"],
+  b: ["frye", "shiver", "frye", "bigman", "shiver", "frye"],
+  c: ["bigman", "shiver", "frye", "shiver", "frye", "bigman"],
+  challenge: ["shiver", "frye", "bigman"],
+  fest: ["frye", "shiver", "bigman"],
+};
 
 function slotLabel(sl) {
   if (sl.mode === "challenge") return sl.event?.name ?? t("modes.challenge");
@@ -318,7 +327,7 @@ const stagesSaid = (sl) => {
 };
 
 async function renderTicker() {
-  if (talking) return;
+  ticker ??= createTicker(shell.ticker);
   const s = ctx.status;
   const parts = [];
   try {
@@ -349,57 +358,42 @@ async function renderTicker() {
   const broken = s?.sync?.state === "auth_broken";
   parts.push(broken ? t("ticker.connBroken") : t("ticker.connOk"));
   parts.push(t("ticker.lastSync", { ago: ago(s?.sync?.lastSyncAt).toUpperCase() }));
+  const text = parts.join(GAP) + GAP;
 
   const key = cur.filter((sl) => sl.mode !== "challenge").map((sl) => sl.start).sort()[0] ?? null;
   if (key && key !== talkedFor) {
     talkedFor = key;
-    await deepCutTalk(cur);
-    return;
+    const seg = await deepCutSegment(cur, key);
+    if (seg) ticker.say(seg);
   }
-  const text = parts.join(GAP) + GAP;
-  mount(shell.ticker,
-    h("div", { class: "ticker", role: "status", "aria-label": text },
-      h("div", { class: "ticker-track", "aria-hidden": "true" }, h("span", {}, text), h("span", {}, text))));
+  ticker.setNormal(() => h("span", { class: "tk-seg" }, text), text);
 }
 
-/** Deep Cut's segment: their announcements of the rotations, then their own lines on events; one pass. */
-async function deepCutTalk(cur) {
+/**
+ * Deep Cut's segment: a dialogue on the new rotations (one of three, changing with each rotation), the
+ * Challenge and the Splatfest when there is one, then their own lines from the game on events.
+ */
+async function deepCutSegment(cur, key) {
   const dc = await api.get("/api/deepcut").catch(() => null);
-  const by = (mode) => cur.filter((sl) => sl.mode === mode);
-  const lines = [];
-  const say = (who, text) => lines.push({ who, text });
-  for (const sl of by("x")) say("shiver", t("ticker.dc.x", { rule: t(`rules.${sl.rule}`), stages: stagesSaid(sl) }));
-  for (const sl of by("anarchy_series")) say("frye", t("ticker.dc.series", { rule: t(`rules.${sl.rule}`), stages: stagesSaid(sl) }));
-  for (const sl of by("anarchy_open")) say("frye", t("ticker.dc.open", { rule: t(`rules.${sl.rule}`), stages: stagesSaid(sl) }));
-  for (const sl of by("turf")) say("bigman", t("ticker.dc.turf", { stages: stagesSaid(sl) }));
-  for (const sl of by("challenge")) say("shiver", t("ticker.dc.challenge", { name: slotLabel(sl), rule: t(`rules.${sl.rule}`), stages: stagesSaid(sl) }));
-  for (const sl of by("fest")) say("frye", t("ticker.dc.fest", { rule: t(`rules.${sl.rule}`), stages: stagesSaid(sl) }));
-  for (const talk of dc?.talks ?? []) for (const l of talk.lines) say(l.who, l.text);
-  if (!lines.length) return;
-  talking = true;
-  const icon = (who) => img(dc?.icons?.[who] ?? null, "", h("span", { class: `tk-dot tk-${who}` }), "tk-icon");
-  const track = h("div", { class: "ticker-track talk", "aria-hidden": "true" },
-    lines.map((l) => h("span", { class: "tk-line" }, icon(l.who), l.text)));
-  const box = h("div", { class: "ticker talk", role: "status", "aria-label": lines.map((l) => l.text).join(" ") }, track);
-  mount(shell.ticker, box);
-  const done = () => {
-    talking = false;
-    renderTicker();
+  const one = (mode) => cur.find((sl) => sl.mode === mode);
+  const x = one("x"), series = one("anarchy_series"), open = one("anarchy_open"), turf = one("turf");
+  const rule = (sl) => (sl ? t(`rules.${sl.rule}`) : "");
+  const vars = {
+    xRule: rule(x), xStages: x ? stagesSaid(x) : "",
+    sRule: rule(series), sStages: series ? stagesSaid(series) : "",
+    oRule: rule(open), oStages: open ? stagesSaid(open) : "",
+    tStages: turf ? stagesSaid(turf) : "",
   };
-  const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  if (reduced || !track.animate) {
-    setTimeout(done, Math.min(30_000, 4000 + lines.length * 3000));
-    return;
-  }
-  // From the right edge until the last line has left: the same speed as the regular ticker.
-  const from = box.clientWidth, to = -track.scrollWidth;
-  const anim = track.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], {
-    duration: ((from - to) / 110) * 1000,
-    easing: "linear",
-    iterations: 1,
-  });
-  anim.onfinish = done;
-  anim.oncancel = done;
+  const lines = [];
+  const play = (name, v) => TALKS[name].forEach((who, i) => lines.push({ who, text: t(`ticker.talk.${name}.${i + 1}`, v) }));
+  if (x && series && open && turf) play(["a", "b", "c"][Math.floor(Date.parse(key) / 7_200_000) % 3], vars);
+  for (const sl of cur.filter((s) => s.mode === "challenge")) play("challenge", { name: slotLabel(sl), rule: rule(sl), stages: stagesSaid(sl) });
+  const fest = one("fest");
+  if (fest) play("fest", { rule: rule(fest), stages: stagesSaid(fest) });
+  for (const talk of dc?.talks ?? []) for (const l of talk.lines) lines.push(l);
+  if (!lines.length) return null;
+  const icon = (who) => img(dc?.icons?.[who] ?? null, "", h("span", { class: `tk-dot tk-${who}` }), "tk-icon");
+  return h("span", { class: "tk-seg tk-talk" }, lines.map((l) => h("span", { class: "tk-line" }, icon(l.who), l.text)));
 }
 
 function renderBanner() {

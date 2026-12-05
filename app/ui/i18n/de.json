@@ -44,13 +44,41 @@
     "noRotation": "ROTATION NICHT VERFÜGBAR",
     "rotation": "{mode}: {rule} · {stages}",
     "nextAll": "NÄCHSTE ROTATIONEN UM {time}",
-    "dc": {
-      "x": "X-Kampf in diesem Slot: {rule} auf {stages}. Keine Gnade.",
-      "series": "Anarchie (Serie): {rule} auf {stages}! Los geht's!",
-      "open": "Und im Offen-Modus: {rule} auf {stages}. Bringt eure Freunde mit!",
-      "turf": "Ay! Ay! (Revierkampf auf {stages}, alle zusammen!)",
-      "challenge": "Event-Kampf „{name}“ läuft: {rule} auf {stages}. Ihr seid dran.",
-      "fest": "Splatfest! {rule} auf {stages}, kämpft für euer Team!"
+    "talk": {
+      "a": {
+        "1": "Hallo zusammen, Zeit für Neuigkeiten! Im X-Kampf gibt's {xRule} auf {xStages}.",
+        "2": "{xRule}? Perfekt, ich zeig denen, wer hier das Sagen hat! Und in Anarchie (Serie) gibt's {sRule} auf {sStages}!",
+        "3": "Atme mal durch, Muri. Im Offen-Modus gibt's {oRule} auf {oStages}, ideal mit Freunden.",
+        "4": "Durchatmen? Wenn ich gewonnen habe! Mantaro, erzähl ihnen vom Revierkampf!",
+        "5": "Ay! (Revierkampf auf {tStages}. Färbt alles ein, was sich bewegt!)",
+        "6": "Gut gesagt, Mantaro. Also los, Controller in die Hand."
+      },
+      "b": {
+        "1": "Ganz frische Rotation! Wer ist heiß? Ich brenne!",
+        "2": "Haben wir gemerkt … X-Kampf: {xRule} auf {xStages}.",
+        "3": "Und in der Serie: {sRule} auf {sStages}. Schwächlinge bleiben draußen!",
+        "4": "Ay, ay … (Und im Offen-Modus: {oRule} auf {oStages}. Bleibt zusammen!)",
+        "5": "Und zum sanften Ausklang: Revierkampf auf {tStages}.",
+        "6": "Sanft? Nichts ist sanft, wenn ich auf dem Feld stehe!"
+      },
+      "c": {
+        "1": "Ay! Ay! (Zeit für die neue Rotation!)",
+        "2": "Danke, Mantaro. X-Kampf: {xRule} auf {xStages}. Zeigt, was ihr könnt.",
+        "3": "In der Serie gibt's {sRule} auf {sStages}! Wer verliert, macht den Abwasch!",
+        "4": "Wir haben noch nie im Leben abgewaschen, Muri.",
+        "5": "Umso mehr Grund zu gewinnen! Offen: {oRule} auf {oStages}.",
+        "6": "Ay! (Und Revierkampf auf {tStages}. Viel Spaß!)"
+      },
+      "challenge": {
+        "1": "Ach, und ein Event-Kampf läuft: „{name}“, {rule} auf {stages}.",
+        "2": "Ein Event? Ich bin sofort dabei!",
+        "3": "Ay! (Viel Glück, alle zusammen!)"
+      },
+      "fest": {
+        "1": "Und nicht vergessen: Es ist Splatfest! {rule} auf {stages}!",
+        "2": "Möge das beste Team gewinnen … also meins.",
+        "3": "Ay, ay! (Bleibt fair, ihr zwei!)"
+      }
     }
   },
   "time": {

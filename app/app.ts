@@ -529,6 +529,9 @@ export async function createApp(
       });
   };
   names();
+  // Deep Cut's icons, ready before their first segment in the ticker (an icon missing at that moment
+  // would stay a coloured dot for the whole segment).
+  if (startTimers && !demo) app.deepCutIcons();
   // Weekly copy of the data in <data>/backups (4 kept).
   const weekly = () => {
     if (!startTimers || demo) return;
