@@ -49,6 +49,18 @@ Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l
 par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 
+NOUVEAU DANS LA 0.8
+- Profil : les vrais trophées (Anarchie ouvert et Challenge : or, argent, bronze, participations), le total
+  de victoires à part, tes badges, l'Arsenal Power (série) et le classement X par division (Tentatek ou
+  Takoroka, au choix) avec le top 500 de chaque mode et tes rangs des saisons passées.
+- Profil : « Tes armes », le tableau de toutes tes armes (étoiles, victoires, surface encrée, Arsenal Power)
+  à trier et filtrer ; clic sur une arme = sa fiche avec ce que SPLATS mesure (win %, stats par minute,
+  meilleures et pires maps).
+- Maps & modes : bouton « Historique Nintendo » pour ton win % par map depuis le début du jeu, séparé
+  de ce que SPLATS a mesuré.
+- Toutes les langues du jeu (Réglages > Langue) : noms des armes, bonus, maps, secondaires, spéciaux et
+  titres des bannières dans la langue choisie ; interface traduite.
+
 NOUVEAU DANS LA 0.7
 - Festival : une carte sur l'accueil quand un Festival est en cours ou commence dans la semaine (équipes,
   temps restant, ton bilan, la bataille tricolore).
