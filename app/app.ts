@@ -22,7 +22,7 @@ import { Repo } from "./db/repo.ts";
 import { Archive } from "./collect/archive.ts";
 import { SyncService } from "./collect/sync.ts";
 import { FakeSource } from "./collect/fake_source.ts";
-import { DEFAULT_START, demoSchedulesJson, generateFixtures } from "./demo/fixtures.ts";
+import { DEFAULT_START, demoFestivalsJson, demoSchedulesJson, generateFixtures } from "./demo/fixtures.ts";
 import { Schedules } from "./schedules/schedules.ts";
 import type { SplatnetSource } from "./collect/source.ts";
 import type { AppLang } from "./lang.ts";
@@ -182,11 +182,15 @@ export async function createApp(
   });
   const schedules = new Schedules(
     paths.cache,
-    demo ? (url: string) => Promise.resolve(url.includes("/locale/") ? {} : demoSchedulesJson()) : undefined,
+    demo
+      ? (url: string) => Promise.resolve(url.includes("/locale/") ? {} : url.includes("festivals.json") ? demoFestivalsJson() : demoSchedulesJson())
+      : undefined,
     settings().lang,
     (lang, slots, locale) => {
       seedFromLocale(repo, lang, locale);
       for (const sl of slots) for (const st of sl.stages) images.want(st.img);
+      const fest = schedules.fest();
+      if (fest) for (const u of [fest.img, ...fest.teams.map((tm) => tm.img)]) images.want(u);
       images.drain().catch(() => {});
     },
   );

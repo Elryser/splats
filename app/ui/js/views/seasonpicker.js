@@ -20,3 +20,22 @@ export async function seasonPicker(ctx, onChange) {
 export function seasonQuery(ctx) {
   return ctx.season && ctx.season !== "all" ? `&season=${encodeURIComponent(ctx.season)}` : "";
 }
+
+/** Balance patch picker (Settings > Balance patches), shared by every page that filters matches. */
+export async function patchPicker(ctx, onChange) {
+  const s = await ctx.api.get("/api/settings").catch(() => ({ patches: [] }));
+  const patches = s.patches ?? [];
+  if (ctx.patch && !patches.some((p) => p.version === ctx.patch)) ctx.patch = "";
+  const sel = h("select", { class: "input small", "aria-label": t("analysis.patch") },
+    h("option", { value: "" }, t("analysis.allPatches")),
+    patches.map((p) => h("option", { value: p.version, selected: p.version === ctx.patch ? true : null }, `${t("analysis.patch")} ${p.version}`)));
+  sel.addEventListener("change", () => {
+    ctx.patch = sel.value;
+    onChange();
+  });
+  return sel;
+}
+
+export function patchQuery(ctx) {
+  return ctx.patch ? `&patch=${encodeURIComponent(ctx.patch)}` : "";
+}

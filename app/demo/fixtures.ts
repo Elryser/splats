@@ -358,3 +358,24 @@ export function demoSchedulesJson(now = new Date()): unknown {
     },
   };
 }
+
+/** Demo: a Splatfest that started yesterday and ends tomorrow, so the home page shows its card. */
+export function demoFestivalsJson(now = new Date()): unknown {
+  const day = 86400_000;
+  const start = new Date(Math.floor(now.getTime() / day) * day - day).toISOString();
+  const end = new Date(Math.floor(now.getTime() / day) * day + 2 * day).toISOString();
+  const team = (teamName: string, r: number, g: number, b: number) => ({ teamName, color: { r, g, b, a: 1 }, image: null });
+  return {
+    EU: {
+      data: {
+        festRecords: {
+          nodes: [{
+            __splatoon3ink_id: "DEMO-1", id: "demo-fest", title: "Pizza, burger ou tacos ?", startTime: start, endTime: end,
+            state: "FIRST_HALF", image: null,
+            teams: [team("Pizza", 0.93, 0.27, 0.27), team("Burger", 0.98, 0.75, 0.1), team("Tacos", 0.2, 0.75, 0.45)],
+          }],
+        },
+      },
+    },
+  };
+}

@@ -192,10 +192,24 @@ function schedulesPayload(app: App, now: Date) {
       return { ...st, img: imgUrl(st.img), w: r.w, l: r.l, n, rate: n ? r.w / n : null };
     }),
   });
+  const f = app.schedules.fest(now);
+  let fest = null;
+  if (f) {
+    const ms = app.accountId && f.status === "active" ? app.repo.allMatches({ accountId: app.accountId, modes: ["fest"], from: f.start, to: f.end }) : [];
+    const tri = app.schedules.all(now).find((sl) => sl.mode === "fest" && sl.variant === "tricolor");
+    fest = {
+      ...f,
+      img: imgUrl(f.img),
+      teams: f.teams.map((tm) => ({ ...tm, img: imgUrl(tm.img) })),
+      record: { wins: ms.filter((m) => m.outcome === "win").length, losses: ms.filter((m) => m.outcome === "loss").length },
+      tricolor: tri ? decorate(tri) : null,
+    };
+  }
   return {
     current: app.schedules.current(now).map(decorate),
     nextX: app.schedules.upcoming(now, "x", 6).map(decorate),
     slots: app.schedules.all(now).map(decorate),
+    fest,
   };
 }
 
@@ -259,11 +273,11 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       return json(app.sync?.status() ?? null);
     }
     if (req.method === "GET" && p === "/api/overview") {
-      const o = buildOverview(app.repo, parseFilters(url, accountId));
+      const o = buildOverview(app.repo, parseFilters(url, accountId, app.settings().patches));
       return json({ ...o, lastMatches: o.lastMatches.map((m) => localizeRow(m, loc)) });
     }
     if (req.method === "GET" && p === "/api/heatmap") {
-      const hm = buildHeatmap(app.repo, parseFilters(url, accountId));
+      const hm = buildHeatmap(app.repo, parseFilters(url, accountId, app.settings().patches));
       return json({
         ...hm,
         rows: hm.rows.map((r) => ({ ...r, stageName: loc.name("stage", r.stageId, r.stageName), stageImg: loc.img("stage", r.stageId) })),
@@ -303,7 +317,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       return json({ ok: true });
     }
     if (req.method === "GET" && p === "/api/fatigue") {
-      return json(buildFatigue(app.repo.allMatches(parseFilters(url, accountId)), app.settings().sessionGapMin));
+      return json(buildFatigue(app.repo.allMatches(parseFilters(url, accountId, app.settings().patches)), app.settings().sessionGapMin));
     }
     if (req.method === "GET" && p === "/api/journal/summary") return json(journalSummary(app, accountId));
     if (req.method === "GET" && p === "/api/seasons") return json(listSeasons(app.repo, accountId));
@@ -431,11 +445,11 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/xp") {
       const rule = url.searchParams.get("rule") as Rule;
       if (!RULES.includes(rule)) return json({ code: "bad_rule" }, 400);
-      const f = parseFilters(url, accountId);
+      const f = parseFilters(url, accountId, app.settings().patches);
       return json(buildXpSeries(app.repo, accountId, rule, { from: f.from, to: f.to }));
     }
     if (req.method === "GET" && p === "/api/matches") {
-      const f = parseFilters(url, accountId);
+      const f = parseFilters(url, accountId, app.settings().patches);
       const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit") ?? 50) || 50));
       const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0) || 0);
       return json({ total: app.repo.countMatches(f), items: app.repo.listMatches(f, { limit, offset }).map((m) => localizeRow(m, loc)) });

@@ -251,6 +251,32 @@ function sessionCard(s, settings) {
     tripped ? h("p", { class: "stoploss-msg", role: "status" }, t("session.stopLoss")) : null);
 }
 
+/** Splatfest in progress or within a week: teams in their colours, time left, your record, the tricolor map. */
+function festCard(f) {
+  if (!f) return null;
+  const left = (iso) => {
+    const min = Math.max(0, Math.round((Date.parse(iso) - Date.now()) / 60000));
+    const d = Math.floor(min / 1440), hh = Math.floor((min % 1440) / 60);
+    return d ? t("fest.days", { d, h: hh }) : hh ? t("fest.hours", { h: hh, m: min % 60 }) : t("fest.minutes", { m: min });
+  };
+  const tri = f.tricolor;
+  return h("section", { class: "card fest-card" },
+    h("div", { class: "between" },
+      h("div", {},
+        h("div", { class: "led num" }, f.status === "active" ? t("fest.endsIn", { t: left(f.end) }) : t("fest.startsIn", { t: left(f.start) })),
+        h("h2", { style: { margin: "6px 0 0" } }, f.title)),
+      f.status === "active" && (f.record.wins + f.record.losses)
+        ? h("div", { class: "stats-line num" }, h("span", {}, `${t("fest.record")} `, h("strong", {}, `${f.record.wins} ${t("common.winShort")} – ${f.record.losses} ${t("common.lossShort")}`)))
+        : null),
+    h("div", { class: "fest-teams" }, f.teams.map((tm) =>
+      h("span", { class: "fest-team", style: { "--team": tm.color } }, tm.img ? img(tm.img, "", "", "fest-team-img") : h("span", { class: "fest-dot" }), tm.name))),
+    tri
+      ? h("p", { class: "muted", style: { margin: 0 } },
+        Date.parse(tri.start) <= Date.now() ? t("fest.tricolorNow", { stage: tri.stages.map((s) => s.name).join(" · ") })
+          : t("fest.tricolorAt", { time: fmtTime(tri.start, L()), stage: tri.stages.map((s) => s.name).join(" · ") }))
+      : null);
+}
+
 export async function render(root, ctx) {
   const draw = async () => {
     const q = `group=${ctx.group}`;
@@ -272,6 +298,7 @@ export async function render(root, ctx) {
     const below = g === "x" ? await xpCard(ctx) : g === "anarchy" ? rankCard(summary) : g === "turf" ? turfCard(summary) : null;
     mount(root,
       sessionCard(current, settings),
+      festCard(sch.fest),
       top,
       modeButtons(overview, ctx, draw),
       h("div", { class: "row" }, below, lastMatches(list.items)));

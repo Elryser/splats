@@ -595,5 +595,15 @@
     "newKey": "Change the key (the old link stops working)",
     "portInUse": "Port 47322 is already used by another program.",
     "banner": "From the phone: read-only."
+  },
+  "fest": {
+    "endsIn": "Splatfest on · ends in {t}",
+    "startsIn": "Splatfest · starts in {t}",
+    "days": "{d} d {h} h",
+    "hours": "{h} h {m}",
+    "minutes": "{m} min",
+    "record": "Your Splatfest matches",
+    "tricolorNow": "Tricolor battle on: {stage}",
+    "tricolorAt": "Tricolor battle from {time}: {stage}"
   }
 }
