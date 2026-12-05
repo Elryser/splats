@@ -1,3 +1,4 @@
+import { overlayPayload } from "../share/overlay.ts";
 import { postTest, publicDiscord, readDiscord, saveDiscord } from "../share/discord_service.ts";
 import { matchesCsv } from "../backup/csv.ts";
 import { BackupError, backupName, MAX_BACKUP_BYTES } from "../backup/backup.ts";
@@ -349,6 +350,10 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       return nameOpponent(app.repo, accountId, String(b.id ?? ""), String(b.name ?? ""))
         ? json({ ok: true })
         : json({ code: "not_found" }, 404);
+    }
+    if (req.method === "GET" && p === "/api/overlay") {
+      const x = app.schedules.current(new Date()).find((sl) => sl.mode === "x");
+      return json(overlayPayload(app, accountId, loc, (x?.rule as Rule | undefined) ?? null));
     }
     if (req.method === "GET" && p === "/api/discord") return json(publicDiscord(readDiscord(app.repo)));
     if (req.method === "POST" && p === "/api/discord") {

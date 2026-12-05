@@ -561,5 +561,29 @@
     "noSession": "Pas encore de session à envoyer.",
     "failed": "Discord a refusé l'envoi : vérifie l'adresse du webhook.",
     "remove": "Retirer le webhook"
+  },
+  "overlay": {
+    "session": "Session",
+    "winStreak": "{n} victoires de suite",
+    "lossStreak": "{n} défaites de suite",
+    "thisSession": "cette session",
+    "last": "Dernier match",
+    "title": "Overlay OBS",
+    "help": "Dans OBS : Sources → + → Navigateur, colle cette adresse, largeur 900 et hauteur 140. Le fond est transparent et se met à jour toutes les 15 secondes. Tu peux choisir les blocs : ?parts=session,xp,last, et ?theme=light pour un fond clair, ?scale=1.5 pour agrandir.",
+    "copy": "Copier l'adresse",
+    "copied": "Adresse copiée.",
+    "preview": "Aperçu"
+  },
+  "share": {
+    "image": "Image récap",
+    "hideName": "Masquer mon pseudo",
+    "download": "Télécharger",
+    "copy": "Copier l'image",
+    "copied": "Copiée : colle-la dans Discord.",
+    "copyFailed": "Copie impossible : télécharge-la.",
+    "sessionKicker": "Récap de session",
+    "seasonKicker": "Récap de saison · Match X",
+    "duration": "Durée",
+    "end": "Série en fin de session"
   }
 }

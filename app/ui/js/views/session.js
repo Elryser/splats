@@ -5,6 +5,7 @@ import { fmtDateTime, fmtTime } from "../format.js";
 import { delta, L, modeBadge, resultPill, xpDelta } from "./common.js";
 import { journalWidget } from "./journal.js";
 import { img, weaponIcon } from "../img.js";
+import { recapButton } from "../recapimg.js";
 
 export async function render(root, ctx, id) {
   let d;
@@ -30,8 +31,25 @@ export async function render(root, ctx, id) {
       h("div", {}, `${t("match.replayCode")} : `, m?.replayCode ? h("code", {}, m.replayCode) : h("span", { class: "dim" }, t("match.noReplayCode"))),
       note);
   };
+  const share = recapButton(() => {
+    const n = s.wins + s.losses;
+    const weapons = [...new Map(d.matches.map((m) => [m.weaponId, { img: m.weaponImg, name: m.weaponName }])).values()];
+    return {
+      kicker: t("share.sessionKicker"),
+      title: fmtDateTime(s.start, L()),
+      name: ctx.status?.account?.name ?? "",
+      big: { left: s.wins, right: s.losses, caption: `${n} ${t("sessions.matches")} · ${n ? Math.round((s.wins / n) * 100) : 0} %` },
+      lines: [
+        ...Object.entries(s.xp).map(([rule, v]) => ({ label: `XP ${t(`rulesShort.${rule}`)}`, value: delta(v), tone: v > 0 ? "win" : v < 0 ? "loss" : null })),
+        { label: t("share.duration"), value: t("sessions.minutes", { n: s.minutes }), tone: null },
+        s.streak ? { label: t("share.end"), value: s.streak > 0 ? `+${s.streak}` : `${s.streak}`, tone: s.streak > 0 ? "win" : "loss" } : null,
+      ].filter(Boolean),
+      weapons,
+    };
+  }, `SPLATS-session-${s.id}.png`);
   mount(root,
-    h("a", { href: "#/sessions", style: { fontWeight: 800 } }, t("match.back")),
+    h("div", { class: "between" }, h("a", { href: "#/sessions", style: { fontWeight: 800 } }, t("match.back")), share.button),
+    share.box,
     h("section", { class: "card" },
       h("div", { class: "between" },
         h("div", {},

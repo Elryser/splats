@@ -1,7 +1,8 @@
 import { h, mount } from "../dom.js";
+import { recapButton } from "../recapimg.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { copyText, delta, L, num, RANKED, resultPill, xpDelta } from "./common.js";
+import { copyText, delta, L, num, pct, RANKED, resultPill, xpDelta } from "./common.js";
 import { seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { xpChart } from "./xpchart.js";
 
@@ -55,10 +56,24 @@ export async function render(root, ctx) {
     const current = ctx.seasons?.find((x) => x.current)?.id === ctx.season;
     const r = overview.rules.find((x) => x.rule === rule);
     const toast = h("span", { class: "ok", role: "status", style: { fontSize: "12px" } });
+    // Season recap image: X Power per rule now and the season's X record.
+    const share = recapButton(async () => {
+      const [sum, weapons] = await Promise.all([ctx.api.get("/api/mode-summary?group=x"), ctx.api.get("/api/weapons").catch(() => [])]);
+      const ss = sum.season;
+      return {
+        kicker: t("share.seasonKicker"),
+        title: `${t(`season.${overview.season.name.toLowerCase()}`)} ${overview.season.year}`,
+        name: ctx.status?.account?.name ?? "",
+        big: { left: ss.wins, right: ss.losses, caption: `${t("modes.x")} · ${ss.n ? pct(ss.rate) : "—"}` },
+        lines: overview.rules.map((x) => ({ label: t(`rules.${x.rule}`), value: x.xp == null ? "—" : num(x.xp, 1), tone: null })),
+        weapons: weapons.slice(0, 4).map((w) => ({ img: w.img, name: w.name })),
+      };
+    }, `SPLATS-saison-${overview.season.year}-${overview.season.name.toLowerCase()}.png`);
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("xp.title")),
-        h("div", { class: "filters" }, picker, h("div", { class: "chip-group", role: "group", "aria-label": t("common.rule") },
+        h("div", { class: "filters" }, share.button, picker, h("div", { class: "chip-group", role: "group", "aria-label": t("common.rule") },
           RANKED.map((x) => h("button", { type: "button", class: "btn-small", "aria-pressed": x === rule ? "true" : "false", onClick: () => { rule = x; draw(); } }, t(`rules.${x}`)))))),
+      share.box,
       h("section", { class: "card" },
         current
           ? h("div", { class: "stats-line num" },

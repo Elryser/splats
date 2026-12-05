@@ -380,3 +380,8 @@ select.input.small { width: auto; flex: none; }
 .page-sub { font-size: 0.5em; font-weight: 700; }
 .btn-small.primary { background: var(--win); color: var(--bg); border-color: var(--win); font-weight: 800; }
 .check { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 14px; font-weight: 600; }
+.url-box { padding: 8px 12px; border-radius: var(--radius-s); background: var(--surface-2); font-size: 13px; user-select: all; }
+
+/* 0.6 share */
+.recap-box { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+.recap-canvas { width: 100%; max-width: 900px; height: auto; border-radius: 16px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }

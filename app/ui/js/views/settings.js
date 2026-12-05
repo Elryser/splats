@@ -63,7 +63,26 @@ export async function render(root, ctx) {
           }, t(`rules.${r}`))))))),
     patchesCard(s, save, msg),
     await discordCard(ctx),
+    overlayCard(),
     backupCard(ctx));
+}
+
+function overlayCard() {
+  const url = `${location.origin}/overlay.html`;
+  const msg = h("span", { class: "dim", "aria-live": "polite" });
+  return h("section", { class: "card" },
+    h("h2", {}, t("overlay.title")),
+    h("p", { class: "muted set-help" }, t("overlay.help")),
+    h("div", { class: "patch-row" },
+      h("code", { class: "url-box" }, url),
+      h("button", { type: "button", class: "btn-small", onClick: async () => {
+        try {
+          await navigator.clipboard.writeText(url);
+          msg.textContent = t("overlay.copied");
+        } catch { /* no clipboard: the address is on screen */ }
+      } }, t("overlay.copy")),
+      h("a", { class: "btn-small", href: url, target: "_blank", rel: "noopener" }, t("overlay.preview")),
+      msg));
 }
 
 async function discordCard(ctx) {

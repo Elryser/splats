@@ -1,0 +1,12 @@
+/* OBS browser source: transparent page, one bar. Options in the address: ?parts=session,xp,last&theme=light&scale=1.2 */
+html, body { margin: 0; background: transparent; overflow: hidden; }
+.ov { display: inline-flex; align-items: stretch; gap: 10px; padding: 10px; font-family: var(--font, sans-serif); color: #fff; transform-origin: top left; }
+.ov-box { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 10px 18px; border-radius: 16px; background: rgba(16, 14, 24, 0.86); border: 2px solid rgba(255, 255, 255, 0.08); min-width: 120px; }
+.ov.light .ov-box { background: rgba(255, 255, 255, 0.92); color: #15121f; border-color: rgba(0, 0, 0, 0.08); }
+.ov-label { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+.ov-big { font-size: 30px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.ov-sub { font-size: 14px; font-weight: 700; opacity: 0.85; }
+.win { color: #c6f432; } .loss { color: #ff8a5b; }
+.ov.light .win { color: #2f7d16; } .ov.light .loss { color: #c4421a; }
+.ov-last { flex-direction: row; align-items: center; gap: 12px; }
+.ov-last img { width: 44px; height: 44px; object-fit: contain; }

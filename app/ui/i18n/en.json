@@ -561,5 +561,29 @@
     "noSession": "No session to send yet.",
     "failed": "Discord refused it: check the webhook address.",
     "remove": "Remove the webhook"
+  },
+  "overlay": {
+    "session": "Session",
+    "winStreak": "{n} wins in a row",
+    "lossStreak": "{n} losses in a row",
+    "thisSession": "this session",
+    "last": "Last match",
+    "title": "OBS overlay",
+    "help": "In OBS: Sources → + → Browser, paste this address, width 900 and height 140. The background is transparent and refreshes every 15 seconds. Choose the blocks with ?parts=session,xp,last, ?theme=light for a light background, ?scale=1.5 to enlarge.",
+    "copy": "Copy the address",
+    "copied": "Address copied.",
+    "preview": "Preview"
+  },
+  "share": {
+    "image": "Recap image",
+    "hideName": "Hide my name",
+    "download": "Download",
+    "copy": "Copy the image",
+    "copied": "Copied: paste it in Discord.",
+    "copyFailed": "Can't copy: download it.",
+    "sessionKicker": "Session recap",
+    "seasonKicker": "Season recap · X Battle",
+    "duration": "Length",
+    "end": "Streak at the end"
   }
 }
