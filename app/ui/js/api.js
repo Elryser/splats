@@ -22,4 +22,15 @@ export const api = {
   post: (path, body = {}) => call("POST", path, body),
   put: (path, body = {}) => call("PUT", path, body),
   del: (path) => call("DELETE", path, {}),
+  /** Sends a file as is (backups). */
+  async upload(path, file) {
+    const res = await fetch(path, { method: "POST", headers: { "content-type": "application/octet-stream", "x-splats": "1" }, body: file });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const err = new Error(data?.code ?? `HTTP ${res.status}`);
+      err.code = data?.code ?? `http_${res.status}`;
+      throw err;
+    }
+    return data;
+  },
 };

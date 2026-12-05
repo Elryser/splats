@@ -1,5 +1,6 @@
 // Settings: language, sync, sessions and stop-loss, notifications, rotation alerts.
 import { h, mount } from "../dom.js";
+import { restoreButton } from "./backupui.js";
 import { getLang, t } from "../i18n.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams"];
@@ -60,7 +61,18 @@ export async function render(root, ctx) {
             const next = v ? [...new Set([...s.rotationAlerts, key])] : s.rotationAlerts.filter((x) => x !== key);
             save({ rotationAlerts: next });
           }, t(`rules.${r}`))))))),
-    patchesCard(s, save, msg));
+    patchesCard(s, save, msg),
+    backupCard(ctx));
+}
+
+function backupCard(ctx) {
+  return h("section", { class: "card" },
+    h("h2", {}, t("backup.title")),
+    h("p", { class: "muted set-help" }, t("backup.help")),
+    h("div", { class: "patch-row" },
+      h("a", { class: "btn-small primary", href: "/api/backup", download: "" }, t("backup.download")),
+      h("a", { class: "btn-small", href: "/api/export.csv", download: "" }, t("backup.csv"))),
+    restoreButton(ctx, () => ctx.refreshStatus?.()));
 }
 
 function patchesCard(s, save, msg) {

@@ -117,7 +117,6 @@
     "local": "Your matches are fetched automatically from SplatNet 3 and stay on your PC.",
     "connect": "CONNECT MY NINTENDO ACCOUNT",
     "restore": "RESTORE A BACKUP",
-    "restoreSoon": "Available in a future version",
     "stepLang": "Language",
     "stepConsent": "nxapi consent",
     "stepLogin": "Login",
@@ -530,5 +529,19 @@
     "nameNeeded": "Give the team a name.",
     "cancel": "Cancel",
     "mapsHelpAll": "Your private-battle win % by map and mode (all private battles)."
+  },
+  "backup": {
+    "title": "Backup and export",
+    "help": "A backup holds all your matches, settings, teams and journal, but never your Nintendo credentials: keep it anywhere. SPLATS also makes one every week in its data folder (the last 4 are kept).",
+    "download": "Download a backup",
+    "csv": "Export my matches (CSV)",
+    "restore": "Restore a backup",
+    "confirmText": "Replace all your current data with “{file}”?",
+    "confirm": "Yes, restore",
+    "restoring": "Restoring…",
+    "restored": "Backup restored: {n} matches.",
+    "restoredLogin": "Backup restored. Now connect your Nintendo account to resume syncing.",
+    "bad": "This file is not a SPLATS backup.",
+    "tooBig": "File too big (512 MB maximum)."
   }
 }
