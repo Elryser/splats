@@ -1,0 +1,139 @@
+// Recap image (spec §4 bis "Partage"): a 1200 × 675 PNG drawn in the browser, for a session or a season.
+// Pictures come from the engine itself (/img/), so the canvas can be exported.
+import { h } from "./dom.js";
+import { t } from "./i18n.js";
+
+const W = 1200, H = 675;
+
+function loadImg(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = () => resolve(null);
+    i.src = src;
+  });
+}
+
+/**
+ * card = { kicker, title, name, big: { left, right } (wins / losses), lines: [{ label, value, tone }], weapons: [{ img, name }] }
+ * tone: "win" | "loss" | null
+ */
+export async function drawRecap(card, hideName) {
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d");
+  await document.fonts?.ready;
+  const css = getComputedStyle(document.documentElement);
+  const font = css.getPropertyValue("--font").trim() || "sans-serif";
+  const body = font;
+  const lime = "#c6f432", orange = "#ff8a5b";
+  // Background: dark with two ink splashes.
+  g.fillStyle = "#121019";
+  g.fillRect(0, 0, W, H);
+  const blob = (x, y, r, col) => {
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, col);
+    gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, W, H);
+  };
+  blob(1050, 80, 420, "rgba(124, 58, 237, 0.35)");
+  blob(120, 640, 380, "rgba(198, 244, 50, 0.16)");
+  g.fillStyle = "#fff";
+  g.textBaseline = "alphabetic";
+  g.font = `900 34px ${font}`;
+  g.fillText("SPLATS", 60, 86);
+  g.fillStyle = "rgba(255,255,255,0.6)";
+  g.font = `800 20px ${body}`;
+  g.fillText(card.kicker.toUpperCase(), 60, 140);
+  g.fillStyle = "#fff";
+  g.font = `900 52px ${font}`;
+  g.fillText(card.title, 60, 200);
+  if (!hideName && card.name) {
+    g.font = `700 24px ${body}`;
+    g.fillStyle = "rgba(255,255,255,0.75)";
+    g.textAlign = "right";
+    g.fillText(card.name, W - 60, 86);
+    g.textAlign = "left";
+  }
+  // Wins – losses.
+  g.font = `900 150px ${font}`;
+  g.fillStyle = lime;
+  const left = String(card.big.left);
+  g.fillText(left, 60, 390);
+  const lw = g.measureText(left).width;
+  g.fillStyle = "rgba(255,255,255,0.5)";
+  g.fillText("–", 60 + lw + 24, 390);
+  const dw = g.measureText("–").width;
+  g.fillStyle = orange;
+  g.fillText(String(card.big.right), 60 + lw + dw + 48, 390);
+  g.font = `800 22px ${body}`;
+  g.fillStyle = "rgba(255,255,255,0.7)";
+  g.fillText(card.big.caption ?? "", 64, 430);
+  // Lines on the right.
+  let y = 270;
+  for (const l of card.lines.slice(0, 5)) {
+    g.font = `700 22px ${body}`;
+    g.fillStyle = "rgba(255,255,255,0.7)";
+    g.fillText(l.label, 700, y);
+    g.font = `900 30px ${font}`;
+    g.fillStyle = l.tone === "win" ? lime : l.tone === "loss" ? orange : "#fff";
+    g.textAlign = "right";
+    g.fillText(l.value, W - 60, y);
+    g.textAlign = "left";
+    y += 62;
+  }
+  // Weapons along the bottom.
+  let x = 60;
+  for (const w of card.weapons.slice(0, 4)) {
+    const im = await loadImg(w.img);
+    if (im) g.drawImage(im, x, 520, 96, 96);
+    else {
+      g.fillStyle = "rgba(255,255,255,0.12)";
+      g.beginPath();
+      g.arc(x + 48, 568, 44, 0, Math.PI * 2);
+      g.fill();
+    }
+    x += 116;
+  }
+  g.font = `600 16px ${body}`;
+  g.fillStyle = "rgba(255,255,255,0.45)";
+  g.textAlign = "right";
+  g.fillText(t("app.notAffiliated"), W - 60, H - 40);
+  g.textAlign = "left";
+  return c;
+}
+
+/** "Image" button: preview, hide-name option, download and copy. */
+export function recapButton(build, fileName) {
+  const box = h("div", { class: "recap-box", hidden: true });
+  const open = async () => {
+    const hide = h("input", { type: "checkbox" });
+    const show = async () => {
+      const canvas = await drawRecap(await build(), hide.checked);
+      canvas.className = "recap-canvas";
+      const url = canvas.toDataURL("image/png");
+      box.replaceChildren(
+        canvas,
+        h("div", { class: "patch-row" },
+          h("label", { class: "check" }, hide, t("share.hideName")),
+          h("a", { class: "btn-small primary", href: url, download: fileName }, t("share.download")),
+          h("button", { type: "button", class: "btn-small", onClick: async (e) => {
+            try {
+              const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+              await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+              e.target.textContent = t("share.copied");
+            } catch {
+              e.target.textContent = t("share.copyFailed");
+            }
+          } }, t("share.copy")),
+          h("button", { type: "button", class: "btn-small", onClick: () => (box.hidden = true) }, t("team.cancel"))));
+      hide.addEventListener("change", show, { once: true });
+    };
+    box.hidden = false;
+    await show();
+  };
+  return { button: h("button", { type: "button", class: "btn-small", onClick: open }, t("share.image")), box };
+}
