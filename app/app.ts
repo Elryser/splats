@@ -1,4 +1,6 @@
 // Wires storage, sync, rotations and login into one object the HTTP layer uses.
+import { Localizer } from "./lexicon/localize.ts";
+import { postDueRecaps } from "./share/discord_service.ts";
 import { autoBackup, makeBackup, restoreBackup } from "./backup/backup.ts";
 import { refreshDatamine } from "./lexicon/datamine.ts";
 import { goalAlerts } from "./coach/goal_alerts.ts";
@@ -458,11 +460,20 @@ export async function createApp(
   weekly();
   const namesTimer = startTimers && !demo ? setInterval(() => (names(), weekly()), 6 * 3600_000) : null;
   app.refreshNames = names;
-  // Rotation alerts: once a minute, for the active account's choices.
+  let discordPauseUntil = 0;
+  // Rotation alerts and Discord recaps: once a minute, for the active account.
   const rotationTimer = startTimers
     ? setInterval(() => {
       const id = app.accountId;
       const st = settings();
+      if (id && !demo && Date.now() > discordPauseUntil) {
+        postDueRecaps(repo, id, st.sessionGapMin, st.lang, new Localizer(repo.lexicon(), st.lang))
+          .then((n) => n && log.info(`discord: ${n} session recap(s) posted`))
+          .catch((e) => {
+            discordPauseUntil = Date.now() + 30 * 60_000; // webhook deleted or Discord down: retry in 30 min
+            log.warn("discord recap not posted", e);
+          });
+      }
       if (!id || !st.rotationAlerts.length) return;
       const rec = repo.stageRuleRecords(id);
       const due = dueRotationAlerts(schedules.all(new Date()), st.rotationAlerts, new Date(), (stage, rule) => {

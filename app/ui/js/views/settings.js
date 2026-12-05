@@ -62,7 +62,47 @@ export async function render(root, ctx) {
             save({ rotationAlerts: next });
           }, t(`rules.${r}`))))))),
     patchesCard(s, save, msg),
+    await discordCard(ctx),
     backupCard(ctx));
+}
+
+async function discordCard(ctx) {
+  const d = await ctx.api.get("/api/discord");
+  const msg = h("p", { class: "muted", role: "status", style: { margin: 0 } });
+  const url = h("input", { class: "input", type: "password", autocomplete: "off", placeholder: d.configured ? t("discord.keep", { hint: d.hint }) : "https://discord.com/api/webhooks/…", "aria-label": t("discord.url") });
+  const recap = h("input", { type: "checkbox", checked: d.recap });
+  const hide = h("input", { type: "checkbox", checked: d.hideName });
+  const save = async (extra = {}) => {
+    try {
+      const body = { recap: recap.checked, hideName: hide.checked, ...extra };
+      if (url.value.trim()) body.webhook = url.value;
+      const r = await ctx.api.post("/api/discord", body);
+      url.value = "";
+      url.placeholder = r.configured ? t("discord.keep", { hint: r.hint }) : "https://discord.com/api/webhooks/…";
+      msg.textContent = r.configured ? t("discord.saved") : t("discord.removed");
+    } catch (e) {
+      msg.textContent = e.code === "bad_webhook" ? t("discord.bad") : t("common.error", { msg: e.message });
+    }
+  };
+  return h("section", { class: "card" },
+    h("h2", {}, t("discord.title")),
+    h("p", { class: "muted set-help" }, t("discord.help")),
+    url,
+    h("label", { class: "check" }, recap, t("discord.recap")),
+    h("label", { class: "check" }, hide, t("discord.hide")),
+    h("div", { class: "patch-row" },
+      h("button", { type: "button", class: "btn-small primary", onClick: () => save() }, t("team.save")),
+      h("button", { type: "button", class: "btn-small", onClick: async () => {
+        msg.textContent = t("discord.sending");
+        try {
+          await ctx.api.post("/api/discord/test", {});
+          msg.textContent = t("discord.sent");
+        } catch (e) {
+          msg.textContent = e.code === "no_webhook" ? t("discord.none") : e.code === "no_session" ? t("discord.noSession") : t("discord.failed");
+        }
+      } }, t("discord.test")),
+      d.configured ? h("button", { type: "button", class: "btn-small danger", onClick: () => save({ webhook: "" }) }, t("discord.remove")) : null),
+    msg);
 }
 
 function backupCard(ctx) {

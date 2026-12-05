@@ -1,3 +1,4 @@
+import { postTest, publicDiscord, readDiscord, saveDiscord } from "../share/discord_service.ts";
 import { matchesCsv } from "../backup/csv.ts";
 import { BackupError, backupName, MAX_BACKUP_BYTES } from "../backup/backup.ts";
 import { nameOpponent, readTeam, setPayload, teamPayload } from "../team/team_api.ts";
@@ -348,6 +349,19 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
       return nameOpponent(app.repo, accountId, String(b.id ?? ""), String(b.name ?? ""))
         ? json({ ok: true })
         : json({ code: "not_found" }, 404);
+    }
+    if (req.method === "GET" && p === "/api/discord") return json(publicDiscord(readDiscord(app.repo)));
+    if (req.method === "POST" && p === "/api/discord") {
+      const d = saveDiscord(app.repo, await body(req));
+      return d ? json(publicDiscord(d)) : json({ code: "bad_webhook" }, 400);
+    }
+    if (req.method === "POST" && p === "/api/discord/test") {
+      try {
+        const r = await postTest(app.repo, accountId, app.settings().sessionGapMin, app.settings().lang, loc);
+        return r === "ok" ? json({ ok: true }) : json({ code: r }, 400);
+      } catch (e) {
+        return json({ code: "discord_error", message: (e as Error).message }, 502);
+      }
     }
     if (req.method === "GET" && p === "/api/export.csv") {
       const lang = url.searchParams.get("lang") === "en" ? "en" : url.searchParams.get("lang") === "fr" ? "fr" : app.settings().lang;

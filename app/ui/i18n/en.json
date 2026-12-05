@@ -543,5 +543,23 @@
     "restoredLogin": "Backup restored. Now connect your Nintendo account to resume syncing.",
     "bad": "This file is not a SPLATS backup.",
     "tooBig": "File too big (512 MB maximum)."
+  },
+  "discord": {
+    "title": "Discord",
+    "help": "Each session's recap posted in a channel of your server. In Discord: channel settings → Integrations → Webhooks → New webhook → Copy webhook URL, then paste it here. The recap goes 20 minutes after your last match (the session gap).",
+    "url": "Webhook address",
+    "keep": "Webhook saved ({hint}): leave empty to keep it",
+    "recap": "Post the recap at the end of each session",
+    "hide": "Don't show my name",
+    "saved": "Saved.",
+    "removed": "Webhook removed.",
+    "bad": "This is not a Discord webhook address.",
+    "test": "Send a test",
+    "sending": "Sending…",
+    "sent": "Sent: check your Discord channel.",
+    "none": "Save a webhook address first.",
+    "noSession": "No session to send yet.",
+    "failed": "Discord refused it: check the webhook address.",
+    "remove": "Remove the webhook"
   }
 }
