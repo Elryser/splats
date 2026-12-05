@@ -3,20 +3,22 @@ import { t } from "../i18n.js";
 import { heatColor } from "../charts.js";
 import { chips, pct } from "./common.js";
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
-import { seasonPicker, seasonQuery } from "./seasonpicker.js";
+import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img } from "../img.js";
 
 let group = "x";
 export async function render(root, ctx) {
   const draw = async () => {
     const seasons = await seasonPicker(ctx, draw);
-    const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${weaponQuery(ctx)}`;
+    const patches = await patchPicker(ctx, draw);
+    const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${patchQuery(ctx)}${weaponQuery(ctx)}`;
     const picker = await weaponPicker(ctx, draw);
     const heat = await ctx.api.get(`/api/heatmap?${q}`);
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("maps.title")),
         h("div", { class: "filters" },
           seasons,
+          patches,
           picker,
           chips([{ id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }, { id: "all", label: t("common.all") }],
             group, (g) => { group = g; draw(); }, t("common.mode")))),

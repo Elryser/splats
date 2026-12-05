@@ -595,5 +595,15 @@
     "newKey": "Changer la clé (l'ancien lien ne marchera plus)",
     "portInUse": "Le port 47322 est déjà utilisé par un autre programme.",
     "banner": "Depuis le téléphone : lecture seule."
+  },
+  "fest": {
+    "endsIn": "Festival en cours · se termine dans {t}",
+    "startsIn": "Festival · commence dans {t}",
+    "days": "{d} j {h} h",
+    "hours": "{h} h {m}",
+    "minutes": "{m} min",
+    "record": "Tes matchs Festival",
+    "tricolorNow": "Bataille tricolore en cours : {stage}",
+    "tricolorAt": "Bataille tricolore à partir de {time} : {stage}"
   }
 }

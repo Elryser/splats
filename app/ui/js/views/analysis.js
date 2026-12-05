@@ -3,13 +3,12 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { chips, L, num, pct } from "./common.js";
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
-import { seasonPicker, seasonQuery } from "./seasonpicker.js";
+import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img, initials, weaponIcon } from "../img.js";
 
 const MIN_N = 10;
 let tab = "perf";
 let group = "x";
-let patch = "";
 let pickA = null, pickB = null;
 
 const STATS = ["kills", "assists", "deaths", "specials", "paint"];
@@ -218,16 +217,13 @@ function labTab(lab, redraw) {
 
 export async function render(root, ctx) {
   const draw = async () => {
-    const [seasons, picker, settings] = await Promise.all([seasonPicker(ctx, draw), weaponPicker(ctx, draw), ctx.api.get("/api/settings")]);
-    if (patch && !settings.patches.some((p) => p.version === patch)) patch = "";
-    const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${weaponQuery(ctx)}${patch ? `&patch=${encodeURIComponent(patch)}` : ""}`;
+    const [seasons, picker, settings, patchSel] = await Promise.all([
+      seasonPicker(ctx, draw), weaponPicker(ctx, draw), ctx.api.get("/api/settings"), patchPicker(ctx, draw),
+    ]);
+    const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${weaponQuery(ctx)}${patchQuery(ctx)}`;
     const body = tab === "lab"
       ? labTab(await ctx.api.get(`/api/lab?${q}`), draw)
       : tab === "matchups" ? matchupsTab(await ctx.api.get(`/api/analysis?${q}`)) : perfTab(await ctx.api.get(`/api/analysis?${q}`), settings);
-    const patchSel = h("select", { class: "input small", "aria-label": t("analysis.patch") },
-      h("option", { value: "" }, t("analysis.allPatches")),
-      settings.patches.map((p) => h("option", { value: p.version, selected: p.version === patch }, `${t("analysis.patch")} ${p.version}`)));
-    patchSel.addEventListener("change", () => { patch = patchSel.value; draw(); });
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("analysis.title")),
         h("div", { class: "filters" },

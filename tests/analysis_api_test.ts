@@ -60,3 +60,14 @@ Deno.test("patches are saved in settings and filter the analysis", async () => {
   assertEquals(future.performance.n, 0);
   app.close();
 });
+
+Deno.test("the patch filter also cuts the map heat grid and the match list", async () => {
+  const app = await demo();
+  await handle(post("/api/settings", { patches: [{ version: "12.0.0", date: "2026-11-17" }, { version: "99.0.0", date: "2099-01-01" }] }), app, PORT);
+  const all = await (await handle(get("/api/matches?limit=500"), app, PORT)).json();
+  const future = await (await handle(get("/api/matches?limit=500&patch=99.0.0"), app, PORT)).json();
+  assertEquals(all.items.length > 0 && future.items.length === 0, true);
+  const heat = await (await handle(get("/api/heatmap?patch=99.0.0"), app, PORT)).json();
+  assertEquals(heat.rows.length, 0);
+  app.close();
+});
