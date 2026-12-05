@@ -1,3 +1,4 @@
+import type { AppLang } from "../lang.ts";
 // Rotations from splatoon3.ink (public mirror of SplatNet schedules), with localized stage names.
 import { join } from "node:path";
 import type { Rule } from "../types.ts";
@@ -139,8 +140,8 @@ export class Schedules {
   constructor(
     private cacheDir: string,
     private fetchJson: (url: string) => Promise<unknown> = fetchJsonWithUA,
-    private lang: "fr" | "en" = "fr",
-    private onData?: (lang: "fr" | "en", slots: RotationSlot[], locale: Json) => void,
+    private lang: AppLang = "fr-FR",
+    private onData?: (lang: AppLang, slots: RotationSlot[], locale: Json) => void,
   ) {
     this.file = this.fileFor(lang);
     try {
@@ -157,7 +158,7 @@ export class Schedules {
     return join(this.cacheDir, `schedules-v2-${lang}.json`);
   }
 
-  setLang(lang: "fr" | "en") {
+  setLang(lang: AppLang) {
     if (lang === this.lang) return;
     this.lang = lang;
     this.file = this.fileFor(lang);
@@ -184,7 +185,7 @@ export class Schedules {
     try {
       const [json, locale] = await Promise.all([
         this.fetchJson(`${BASE}/schedules.json`),
-        this.fetchJson(`${BASE}/locale/${this.lang === "fr" ? "fr-FR" : "en-US"}.json`),
+        this.fetchJson(`${BASE}/locale/${this.lang}.json`),
       ]);
       this.slots = parseSchedules(json, locale);
       this.fetchedAt = now;

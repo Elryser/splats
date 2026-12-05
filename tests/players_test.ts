@@ -11,7 +11,7 @@ const fx = generateFixtures(42);
 const repo = new Repo(openDb(":memory:"));
 repo.upsertAccount({ id: "acc", name: "Demo", nameId: "0000" });
 for (const v of fx.battles.values()) repo.insertMatch(normalizeVs(v, "acc"));
-const en = new Localizer(repo.lexicon(), "en");
+const en = new Localizer(repo.lexicon(), "en-US");
 const someone = [...fx.battles.values()][0].detail.myTeam.players.find((p) => !p.isMyself)!;
 
 Deno.test("player search finds by name, tag and title", () => {
@@ -51,9 +51,9 @@ Deno.test("weapon list counts my matches per weapon", () => {
 
 Deno.test("match payload is localized", () => {
   const m = repo.getMatch("acc", normalizeVs([...fx.battles.values()][0], "acc").key)!;
-  repo.upsertNames("fr", [{ kind: "weapon", key: m.self.weaponId, name: "Calibre 2000" }, { kind: "stage", key: m.stageId, name: "Map FR" }]);
+  repo.upsertNames("fr-FR", [{ kind: "weapon", key: m.self.weaponId, name: "Calibre 2000" }, { kind: "stage", key: m.stageId, name: "Map FR" }]);
   repo.upsertImages([{ kind: "weapon", key: m.self.weaponId, img: "weapon_illust/x_0.png" }]);
-  const out = localizeMatch(m, new Localizer(repo.lexicon(), "fr"));
+  const out = localizeMatch(m, new Localizer(repo.lexicon(), "fr-FR"));
   assertEquals(out.stageName, "Map FR");
   const self = out.players.find((p) => p.isSelf)!;
   assertEquals([self.weaponName, self.weaponImg], ["Calibre 2000", "/img/weapon_illust/x_0.png"]);

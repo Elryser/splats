@@ -1,5 +1,7 @@
 // Pure formatting helpers (no DOM). French uses U+202F before % and a real minus sign U+2212.
-const locale = (lang) => (lang === "en" ? "en-US" : "fr-FR");
+// lang is a locale ("fr-FR", "ja-JP"…); the bare "fr" and "en" of SPLATS before 0.8 still work.
+const LEGACY = { fr: "fr-FR", en: "en-US" };
+const locale = (lang) => LEGACY[lang] ?? lang ?? "fr-FR";
 
 export function fmtNum(v, digits = 0, lang = "fr") {
   if (v === null || v === undefined || !Number.isFinite(v)) return "—";
@@ -11,7 +13,10 @@ export function fmtNum(v, digits = 0, lang = "fr") {
 export function fmtPct(rate, lang = "fr") {
   if (rate === null || rate === undefined || !Number.isFinite(rate)) return "—";
   const n = Math.round(rate * 100);
-  return lang === "en" ? `${n}%` : `${n} %`;
+  const loc = locale(lang);
+  if (loc.startsWith("fr")) return `${n} %`;
+  if (loc.startsWith("en")) return `${n}%`;
+  return new Intl.NumberFormat(loc, { style: "percent", maximumFractionDigits: 0 }).format(n / 100).replace(/\u00a0/g, "\u202f");
 }
 
 export function fmtDelta(v, digits = 1, lang = "fr") {

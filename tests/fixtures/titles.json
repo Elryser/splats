@@ -1,0 +1,58 @@
+{
+ "fr-FR": {
+  "adj": {
+   "3000": "de la Contrée Clabousse",
+   "0103": "pataud[group=00c9 type=0005 params=00 00 02 00 65 00 00 00 00 00]",
+   "0389": "gigantesque",
+   "0000": "du canyon aux colonnes"
+  },
+  "subj": {
+   "3000_0": "[group=00c9 type=0000 params=01 ff ff 00]Jeune",
+   "3000_1": "[group=00c9 type=0000 params=02 ff ff 00]Jeune",
+   "0000_0": "[group=00c9 type=0000 params=01 ff ff 00]Adepte du Marqueur lourd",
+   "0000_1": "[group=00c9 type=0000 params=02 ff ff 00]Adepte du Marqueur lourd"
+  }
+ },
+ "en-US": {
+  "adj": {
+   "3000": "Splatlandian",
+   "0103": "Southpaw",
+   "0389": "Jumbo",
+   "0000": "Scorch Gorge"
+  },
+  "subj": {
+   "3000_0": "Youth",
+   "3000_1": "[group=0001 type=0002 params=]",
+   "0000_0": "Sploosh-o-matic User",
+   "0000_1": "[group=0001 type=0002 params=]"
+  }
+ },
+ "de-DE": {
+  "adj": {
+   "3000": "Splatsville-[group=00c9 type=0009 params=]",
+   "0103": "Linkshändig[group=00c9 type=0005 params=04 00 65 00 72 00 02 00 65 00 04 00 65 00 73 00 00 00]",
+   "0389": "Jumbo-[group=00c9 type=0009 params=]",
+   "0000": "Sengkluft-[group=00c9 type=0009 params=]"
+  },
+  "subj": {
+   "3000_0": "[group=00c9 type=0000 params=01 ff ff 00]Jungspund",
+   "3000_1": "[group=0001 type=0002 params=]",
+   "0000_0": "[group=00c9 type=0000 params=01 ff ff 00]Disperser",
+   "0000_1": "[group=00c9 type=0000 params=02 ff ff 00]Disperserin"
+  }
+ },
+ "ja-JP": {
+  "adj": {
+   "3000": "バンカラな",
+   "0103": "[ruby=\"ひだりき\"]左利[/ruby]きの",
+   "0389": "[ruby=\"たいりょう\"]大漁[/ruby]の",
+   "0000": "ユノハナ[ruby=\"だいけいこく\"]大渓谷[/ruby]の"
+  },
+  "subj": {
+   "3000_0": "[ruby=\"わかもの\"]若者[/ruby]",
+   "3000_1": "[group=0001 type=0002 params=]",
+   "0000_0": "ボールドマーカー[ruby=\"つか\"]使[/ruby]い",
+   "0000_1": "[group=0001 type=0002 params=]"
+  }
+ }
+}

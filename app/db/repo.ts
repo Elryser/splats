@@ -1,7 +1,8 @@
 import type { Db } from "./db.ts";
 import type { Filters, GearPiece, MatchRow, Nameplate, NormalizedMatch, NormalizedPlayer, Rule } from "../types.ts";
 
-import type { AppLang } from "../lang.ts";
+import { type AppLang, appLangOf, isAppLang } from "../lang.ts";
+import type { TitleTable } from "../lexicon/titles.ts";
 import type { RawProfile } from "../collect/source.ts";
 import type { TeamRow } from "../analyze/performance.ts";
 import type { LabRow } from "../analyze/lab.ts";
@@ -61,7 +62,7 @@ function splitTag(s: string): [string, string] {
   return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + 1)];
 }
 
-export type Lexicon = { names: Map<string, string>; images: Map<string, string> };
+export type Lexicon = { names: Map<string, string>; images: Map<string, string>; titles?: Map<AppLang, TitleTable> };
 
 export type Account = { id: string; name: string; nameId: string | null; byname: string | null; level: number | null };
 export type SyncLogEntry = {
@@ -340,7 +341,7 @@ export class Repo {
     return {
       accountId,
       key,
-      lang: r.lang === "fr" ? "fr" : "en",
+      lang: appLangOf(r.lang as string),
       playedAt: r.played_at as string,
       mode: r.mode as NormalizedMatch["mode"],
       rule: r.rule as NormalizedMatch["rule"],
@@ -644,7 +645,25 @@ export class Repo {
     for (const r of this.db.prepare("SELECT kind, key, img FROM lexicon_images").all() as Row[]) {
       images.set(`${r.kind}|${r.key}`, r.img as string);
     }
-    return { names, images };
+    return { names, images, titles: titleTables(this.metaByPrefix("titles:")) };
+  }
+
+  /** Languages the stored matches were fetched in. */
+  matchLangs(): AppLang[] {
+    const out = new Set<AppLang>();
+    for (const r of this.db.prepare("SELECT DISTINCT lang FROM matches WHERE lang IS NOT NULL").all() as Row[]) {
+      out.add(appLangOf(r.lang as string));
+    }
+    return [...out];
+  }
+
+  /** Meta values whose key starts with the prefix, keyed by the rest of the key. */
+  metaByPrefix(prefix: string): Map<string, string> {
+    const out = new Map<string, string>();
+    for (const r of this.db.prepare("SELECT k, v FROM meta WHERE k >= ? AND k < ?").all(prefix, prefix + "\uffff") as Row[]) {
+      out.set(String(r.k).slice(prefix.length), r.v as string);
+    }
+    return out;
   }
 
   getMeta(k: string): string | null {
@@ -669,4 +688,26 @@ export class Repo {
   recentSyncLog(limit = 50): Row[] {
     return this.db.prepare("SELECT * FROM sync_log ORDER BY id DESC LIMIT ?").all(limit) as Row[];
   }
+}
+
+const parsedTitles = new Map<string, { raw: string; table: TitleTable }>();
+/** Title tables stored by the datamine refresh, parsed once per stored version. */
+function titleTables(raw: Map<string, string>): Map<AppLang, TitleTable> {
+  const out = new Map<AppLang, TitleTable>();
+  for (const [lang, v] of raw) {
+    if (!isAppLang(lang)) continue;
+    const hit = parsedTitles.get(lang);
+    if (hit && hit.raw === v) {
+      out.set(lang, hit.table);
+      continue;
+    }
+    try {
+      const table = JSON.parse(v)?.table as TitleTable;
+      if (table?.adj && table?.subj) {
+        parsedTitles.set(lang, { raw: v, table });
+        out.set(lang, table);
+      }
+    } catch { /* corrupt: skip that language */ }
+  }
+  return out;
 }

@@ -76,7 +76,7 @@ Deno.test("a file that is not a backup is refused and changes nothing", async ()
 Deno.test("matches export as CSV that French Excel opens", async () => {
   const a = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
   await a.sync!.runOnce();
-  await a.saveSettings({ lang: "fr" });
+  await a.saveSettings({ lang: "fr-FR" });
   const res = await handle(get("/api/export.csv"), a, PORT);
   assertEquals(res.headers.get("content-type"), "text/csv; charset=utf-8");
   const text = await res.text();
@@ -86,7 +86,7 @@ Deno.test("matches export as CSV that French Excel opens", async () => {
   assertEquals(lines[0].split(";").slice(0, 4), ["Date", "Mode", "Règle", "Map"]);
   const { matchesCsv } = await import("../app/backup/csv.ts");
   const row = { ...a.repo.allMatches({ accountId: a.accountId! })[0], xpBefore: 2051.6, stageName: "A; B" };
-  const one = matchesCsv([row], "fr");
+  const one = matchesCsv([row], "fr-FR");
   assertEquals(one.includes(";2051,6;"), true); // decimal comma
   assertEquals(one.includes(';"A; B";'), true); // separator inside a value: quoted
   const en = await (await handle(get("/api/export.csv?lang=en&group=x"), a, PORT)).text();

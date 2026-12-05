@@ -10,8 +10,8 @@ import type { VsInfo } from "../app/collect/source.ts";
 const sample = JSON.parse(await Deno.readTextFile(new URL("./fixtures/real_sample.json", import.meta.url))) as VsInfo;
 
 Deno.test("normalize keeps gear keys, abilities and nameplates", () => {
-  const m = normalizeVs(sample, "acc", undefined, "fr");
-  assertEquals(m.lang, "fr");
+  const m = normalizeVs(sample, "acc", undefined, "fr-FR");
+  assertEquals(m.lang, "fr-FR");
   const p = m.players[0];
   assertEquals(p.gear.head.name, "Now or Never Horns");
   assertEquals(p.gear.head.key?.length, 64);
@@ -51,13 +51,13 @@ Deno.test("old gear_json rows still read", async () => {
 
 Deno.test("reindex rebuilds players and lexicon from the archive and runs once", async () => {
   const { repo, archive, key } = await seeded();
-  assertEquals(await reindex(repo, archive, null, "acc", "en"), 1);
+  assertEquals(await reindex(repo, archive, null, "acc", "en-US"), 1);
   const p = repo.getMatch("acc", key)!.players[0];
   assertEquals(p.gear.head.key?.length, 64);
   assertEquals(p.nameplate?.bg?.startsWith("npl_img/"), true);
-  const loc = new Localizer(repo.lexicon(), "fr");
+  const loc = new Localizer(repo.lexicon(), "fr-FR");
   assertEquals(loc.name("stage", "VnNTdGFnZS0xNw==", "?"), "Humpback Pump Track");
   assertEquals(loc.img("stage", "VnNTdGFnZS0xNw==")?.startsWith("/img/stage_img/"), true);
   assertEquals(repo.getMeta("index:acc"), "2");
-  assertEquals(await reindex(repo, archive, null, "acc", "en"), 0);
+  assertEquals(await reindex(repo, archive, null, "acc", "en-US"), 0);
 });

@@ -1,18 +1,42 @@
+// Interface texts. The language is a game locale ("fr-FR", "ja-JP"…); locales of one language share a dictionary.
 let dict = {};
-let lang = "fr";
+let lang = "fr-FR";
+
+export const LOCALES = [
+  ["fr-FR", "Français (France)"], ["fr-CA", "Français (Canada)"], ["en-US", "English (US)"], ["en-GB", "English (UK)"],
+  ["es-ES", "Español (España)"], ["es-MX", "Español (México)"], ["de-DE", "Deutsch"], ["it-IT", "Italiano"],
+  ["nl-NL", "Nederlands"], ["ru-RU", "Русский"], ["ja-JP", "日本語"], ["ko-KR", "한국어"], ["zh-CN", "简体中文"], ["zh-TW", "繁體中文"],
+];
+const CODES = LOCALES.map(([c]) => c);
+
+/** Same rules as the engine (app/lang.ts): old "fr"/"en", browser languages, Chinese by script. */
+export function normLang(s) {
+  if (typeof s !== "string" || !s) return "en-US";
+  const exact = CODES.find((c) => c.toLowerCase() === s.toLowerCase());
+  if (exact) return exact;
+  const low = s.toLowerCase();
+  if (low.startsWith("zh")) return /hant|tw|hk|mo/.test(low) ? "zh-TW" : "zh-CN";
+  if (low.startsWith("fr")) return low.includes("ca") ? "fr-CA" : "fr-FR";
+  if (low.startsWith("es")) return /-(es|ea|ic)$/.test(low) || low === "es" ? "es-ES" : "es-MX";
+  if (low.startsWith("en")) return /-(us|ca|ph)$/.test(low) || low === "en" ? "en-US" : "en-GB";
+  const byBase = { de: "de-DE", it: "it-IT", nl: "nl-NL", ru: "ru-RU", ja: "ja-JP", ko: "ko-KR" };
+  return byBase[low.slice(0, 2)] ?? "en-US";
+}
+
+export const dictOf = (l) => (l === "zh-CN" || l === "zh-TW" ? l : l.slice(0, 2));
 
 export function getLang() {
   return lang;
 }
 
 export async function setLang(l) {
-  lang = l === "en" ? "en" : "fr";
-  dict = await (await fetch(`i18n/${lang}.json`)).json();
+  lang = normLang(l);
+  dict = await (await fetch(`i18n/${dictOf(lang)}.json`)).json();
   document.documentElement.lang = lang;
 }
 
 export function defaultLang() {
-  return (navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en";
+  return normLang(navigator.language || "fr-FR");
 }
 
 /** t(key, vars) → string; falls back to the key so a missing string is visible, not blank. */
@@ -21,4 +45,12 @@ export function t(key, vars) {
   if (typeof s !== "string") return key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
   return s;
+}
+
+/** The language picker used by Settings and the welcome screen. */
+export function langSelect(h, current, onPick) {
+  const sel = h("select", { class: "input small", "aria-label": "Language" },
+    LOCALES.map(([code, name]) => h("option", { value: code, selected: code === current }, name)));
+  sel.addEventListener("change", () => onPick(sel.value));
+  return sel;
 }

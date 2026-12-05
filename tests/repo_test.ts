@@ -1,7 +1,7 @@
 import { assertEquals, assertThrows } from "./_assert.ts";
 import { generateFixtures } from "./fixtures/gen.ts";
 import { normalizeVs } from "../app/collect/normalize.ts";
-import { openDb } from "../app/db/db.ts";
+import { MIGRATIONS, openDb } from "../app/db/db.ts";
 import { Repo } from "../app/db/repo.ts";
 
 const fx = generateFixtures(42);
@@ -95,6 +95,17 @@ Deno.test("migration 2 keeps existing rows and adds lexicon tables", async () =>
   old.close();
   const repo = new Repo(openDb(file));
   assertEquals(repo.getMeta("kept"), "yes");
-  repo.upsertNames("fr", [{ kind: "stage", key: "VnNTdGFnZS0xNw==", name: "Piste Méroule" }]);
-  assertEquals(repo.lexicon().names.get("stage|VnNTdGFnZS0xNw==|fr"), "Piste Méroule");
+  repo.upsertNames("fr-FR", [{ kind: "stage", key: "VnNTdGFnZS0xNw==", name: "Piste Méroule" }]);
+  assertEquals(repo.lexicon().names.get("stage|VnNTdGFnZS0xNw==|fr-FR"), "Piste Méroule");
+});
+
+Deno.test("migration 5 turns the old fr/en codes into locales", () => {
+  const db = openDb(":memory:");
+  db.exec("PRAGMA user_version = 4");
+  db.exec("INSERT INTO lexicon_names (kind, key, lang, name) VALUES ('weapon', 'w', 'fr', 'Calibre'), ('weapon', 'w', 'en', '.52 Gal')");
+  db.exec("INSERT INTO meta (k, v) VALUES ('lang', 'fr')");
+  db.exec(MIGRATIONS[4]);
+  const repo = new Repo(db);
+  const names = repo.lexicon().names;
+  assertEquals([names.get("weapon|w|fr-FR"), names.get("weapon|w|en-US"), repo.getMeta("lang")], ["Calibre", ".52 Gal", "fr-FR"]);
 });

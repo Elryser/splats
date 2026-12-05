@@ -19,7 +19,7 @@ Deno.test("parse slots for every mode with localized stage names", () => {
 
 Deno.test("current and upcoming", async () => {
   const dir = await Deno.makeTempDir();
-  const s = new Schedules(dir, (url) => Promise.resolve(url.includes("locale") ? fr : sample), "fr");
+  const s = new Schedules(dir, (url) => Promise.resolve(url.includes("locale") ? fr : sample), "fr-FR");
   await s.refresh(AT.getTime());
   assertEquals(s.current(AT).map((x) => x.mode).sort(), ["anarchy_open", "anarchy_series", "turf", "x"]);
   const up = s.upcoming(AT, "x", 3);
@@ -28,9 +28,9 @@ Deno.test("current and upcoming", async () => {
 
 Deno.test("network failure keeps the cached copy", async () => {
   const dir = await Deno.makeTempDir();
-  const ok = new Schedules(dir, (url) => Promise.resolve(url.includes("locale") ? fr : sample), "fr");
+  const ok = new Schedules(dir, (url) => Promise.resolve(url.includes("locale") ? fr : sample), "fr-FR");
   await ok.refresh(AT.getTime());
-  const broken = new Schedules(dir, () => Promise.reject(new TypeError("network down")), "fr");
+  const broken = new Schedules(dir, () => Promise.reject(new TypeError("network down")), "fr-FR");
   await broken.refresh(AT.getTime() + 3600_000);
   assertEquals(broken.current(AT).length, 4);
 });
@@ -50,7 +50,7 @@ Deno.test("a failed refresh is not retried for 5 minutes", async () => {
   const s = new Schedules(await Deno.makeTempDir(), () => {
     calls++;
     return Promise.reject(new TypeError("offline"));
-  }, "fr");
+  }, "fr-FR");
   const t0 = Date.UTC(2026, 11, 3, 18);
   await s.refresh(t0);
   await s.refresh(t0 + 60_000);

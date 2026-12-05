@@ -13,7 +13,7 @@ function day(iso) {
   const same = (a, b) => a.toDateString() === b.toDateString();
   if (same(d, now)) return t("rotations.today");
   if (same(d, new Date(now.getTime() + 86400000))) return t("rotations.tomorrow");
-  return d.toLocaleDateString(L() === "fr" ? "fr-FR" : "en-US", { weekday: "long", day: "numeric", month: "short" });
+  return d.toLocaleDateString(L(), { weekday: "long", day: "numeric", month: "short" });
 }
 
 function stageTile(st, i) {

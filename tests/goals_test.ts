@@ -36,7 +36,7 @@ Deno.test("patch filter cuts at the next patch", () => {
 Deno.test("a reached goal gives one alert per rule and target", async () => {
   const { goalAlerts } = await import("../app/coach/goal_alerts.ts");
   const rules = { zones: { goal: 2400, current: 2410.5 }, tower: { goal: 2400, current: 2300 }, clams: { goal: null, current: 2500 } };
-  const a = goalAlerts(rules, "fr");
+  const a = goalAlerts(rules, "fr-FR");
   assertEquals(a.map((x) => x.key), ["goal:zones:2400"]);
   assertEquals(a[0].title, "Objectif atteint : 2400 en Défense de zone");
 });

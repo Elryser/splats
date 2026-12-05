@@ -1,5 +1,6 @@
 // Puts names in the app language and local image URLs into what the API sends.
 import type { Localizer } from "../lexicon/localize.ts";
+import type { AppLang } from "../lang.ts";
 import type { GearPiece, MatchRow, Nameplate, NormalizedMatch, NormalizedPlayer } from "../types.ts";
 
 const img = (key: string | null | undefined) => (key ? `/img/${key}` : null);
@@ -30,9 +31,10 @@ function gear(g: GearPiece, loc: Localizer) {
   };
 }
 
-export function localizePlayer(p: NormalizedPlayer, loc: Localizer) {
+export function localizePlayer(p: NormalizedPlayer, loc: Localizer, from?: AppLang | null) {
   return {
     ...p,
+    byname: loc.title(p.byname, from),
     weaponName: loc.name("weapon", p.weaponId, p.weaponName),
     weaponImg: loc.img("weapon", p.weaponId),
     subName: loc.name("sub", p.subId, p.subName),
@@ -50,7 +52,7 @@ export function localizeMatch<T extends NormalizedMatch>(
   m: T,
   loc: Localizer,
 ): Omit<T, "players" | "self"> & { players: LocalizedPlayer[]; self: LocalizedPlayer; stageImg: string | null } {
-  const players = m.players.map((p) => localizePlayer(p, loc));
+  const players = m.players.map((p) => localizePlayer(p, loc, m.lang));
   return {
     ...m,
     stageName: loc.name("stage", m.stageId, m.stageName),

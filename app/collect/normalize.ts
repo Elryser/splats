@@ -136,7 +136,7 @@ export function normalizeVs(
   info: VsInfo,
   accountId: string,
   onWarn?: (m: string) => void,
-  lang: AppLang = "en",
+  lang: AppLang = "en-US",
 ): NormalizedMatch {
   const d = info.detail;
   const { key } = parseBattleId(d.id);

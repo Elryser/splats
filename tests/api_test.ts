@@ -76,7 +76,7 @@ Deno.test("settings persist and write the autostart flag", async () => {
   const r = await handle(post("/api/settings", { syncIntervalMin: 99, autostart: true, lang: "en" }), app, PORT);
   assertEquals(r.status, 200);
   const s = await (await handle(get("/api/settings"), app, PORT)).json();
-  assertEquals([s.syncIntervalMin, s.autostart, s.lang], [15, true, "en"]);
+  assertEquals([s.syncIntervalMin, s.autostart, s.lang], [15, true, "en-US"]);
   assertEquals((await Deno.readTextFile(`${app.paths.run}/autostart`)).trim(), "1");
 });
 
@@ -125,9 +125,9 @@ Deno.test("re-login replaces the running sync service", async () => {
 Deno.test("schedules endpoint answers from cache while a refresh hangs", async () => {
   const { Schedules } = await import("../app/schedules/schedules.ts");
   const app = await demo();
-  const good = new Schedules(app.paths.cache, app.schedules["fetchJson" as keyof typeof app.schedules] as never, "fr");
+  const good = new Schedules(app.paths.cache, app.schedules["fetchJson" as keyof typeof app.schedules] as never, "fr-FR");
   await good.refresh(0);
-  app.schedules = new Schedules(app.paths.cache, () => new Promise(() => {}), "fr");
+  app.schedules = new Schedules(app.paths.cache, () => new Promise(() => {}), "fr-FR");
   const res = await Promise.race([
     handle(get("/api/schedules"), app, PORT),
     new Promise<Response>((_, rej) => setTimeout(() => rej(new Error("blocked")), 1500)),

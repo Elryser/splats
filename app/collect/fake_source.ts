@@ -7,7 +7,7 @@ import type { AppLang } from "../lang.ts";
 /** SplatnetSource backed by generated fixtures: used by tests and by --demo. */
 export class FakeSource implements SplatnetSource {
   fetchCount = 0;
-  lang: AppLang = "en";
+  lang: AppLang = "en-US";
   failReplays = false;
   private failures: { kind: SourceErrorKind; left: number } | null = null;
   private byKey = new Map<string, VsInfo>();

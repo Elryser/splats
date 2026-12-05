@@ -30,10 +30,10 @@ Deno.test("power key is the image sha256", () => {
 
 Deno.test("localizer falls back to the other language then the raw name", () => {
   const repo = new Repo(openDb(":memory:"));
-  repo.upsertNames("en", [{ kind: "weapon", key: "W1", name: ".52 Gal" }, { kind: "weapon", key: "W2", name: "Splattershot" }]);
-  repo.upsertNames("fr", [{ kind: "weapon", key: "W1", name: "Calibre 2000" }]);
+  repo.upsertNames("en-US", [{ kind: "weapon", key: "W1", name: ".52 Gal" }, { kind: "weapon", key: "W2", name: "Splattershot" }]);
+  repo.upsertNames("fr-FR", [{ kind: "weapon", key: "W1", name: "Calibre 2000" }]);
   repo.upsertImages([{ kind: "weapon", key: "W1", img: "weapon_illust/abc_0.png" }]);
-  const fr = new Localizer(repo.lexicon(), "fr");
+  const fr = new Localizer(repo.lexicon(), "fr-FR");
   assertEquals(fr.name("weapon", "W1", "?"), "Calibre 2000");
   assertEquals(fr.name("weapon", "W2", "?"), "Splattershot");
   assertEquals(fr.name("weapon", "W3", "Raw"), "Raw");
@@ -44,6 +44,6 @@ Deno.test("localizer falls back to the other language then the raw name", () => 
 
 Deno.test("seedFromLocale stores stage names by id", () => {
   const repo = new Repo(openDb(":memory:"));
-  seedFromLocale(repo, "fr", { stages: { "VnNTdGFnZS0xNw==": { name: "Piste Méroule" } }, weapons: {} });
-  assertEquals(new Localizer(repo.lexicon(), "fr").name("stage", "VnNTdGFnZS0xNw==", "x"), "Piste Méroule");
+  seedFromLocale(repo, "fr-FR", { stages: { "VnNTdGFnZS0xNw==": { name: "Piste Méroule" } }, weapons: {} });
+  assertEquals(new Localizer(repo.lexicon(), "fr-FR").name("stage", "VnNTdGFnZS0xNw==", "x"), "Piste Méroule");
 });

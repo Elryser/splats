@@ -1,37 +1,18 @@
-// Notification texts, in the app language. Rule names come from the UI dictionaries.
-import fr from "../ui/i18n/fr.json" with { type: "json" };
-import en from "../ui/i18n/en.json" with { type: "json" };
+// Notification texts, in the app language, from the interface dictionaries.
 import type { AppLang } from "../lang.ts";
+import { dict, fill } from "../i18n_server.ts";
 
-const TEXT = {
-  fr: {
-    streakTitle: "Stop-loss : {n} défaites d'affilée",
-    xpTitle: "Stop-loss : −{n} XP en {rule}",
-    body: "Session : {w} V – {l} D. Une pause de 10 minutes ?",
-    rotationTitle: "Rotation : {mode} · {rule}",
-    rotationBody: "{stages}",
-    goalTitle: "Objectif atteint : {xp} en {rule}",
-    goalBody: "Ton XP actuelle : {xp}. Fixe le suivant dans la page XP.",
-  },
-  en: {
-    streakTitle: "Stop-loss: {n} losses in a row",
-    xpTitle: "Stop-loss: −{n} XP in {rule}",
-    body: "Session: {w} W – {l} L. Take a 10-minute break?",
-    rotationTitle: "Rotation: {mode} · {rule}",
-    rotationBody: "{stages}",
-    goalTitle: "Goal reached: {xp} in {rule}",
-    goalBody: "Your X Power now: {xp}. Set the next one on the XP page.",
-  },
-};
+type Key = keyof ReturnType<typeof dict>["server"]["notify"] | "rotationBody";
 
-export function msg(lang: AppLang, key: keyof typeof TEXT.fr, vars: Record<string, string | number> = {}): string {
-  return TEXT[lang][key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
+export function msg(lang: AppLang, key: Key, vars: Record<string, string | number> = {}): string {
+  if (key === "rotationBody") return String(vars.stages ?? "");
+  return fill(dict(lang).server.notify[key], vars);
 }
 
 export function ruleName(lang: AppLang, rule: string): string {
-  return ((lang === "fr" ? fr : en).rules as Record<string, string>)[rule] ?? rule;
+  return (dict(lang).rules as Record<string, string>)[rule] ?? rule;
 }
 
 export function modeName(lang: AppLang, mode: string): string {
-  return ((lang === "fr" ? fr : en).modes as Record<string, string>)[mode] ?? mode;
+  return (dict(lang).modes as Record<string, string>)[mode] ?? mode;
 }

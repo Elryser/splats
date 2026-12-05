@@ -313,8 +313,8 @@
     "xRankTitle": "Classement X",
     "divisionLabel": "Division",
     "division": {
-      "ATLANTIC": "Division Tentatek",
-      "PACIFIC": "Division Takoroka"
+      "ATLANTIC": "Division OculR (Tentatek)",
+      "PACIFIC": "Division Cubic (Takoroka)"
     },
     "rankHelp": "Nintendo donne ta place en cours de saison seulement si tu es classé ; sinon ton rang final arrive à la fin de la saison. La liste montre le top 500 de la division choisie.",
     "topTitle": "Top {from}–{to} · {season}",
@@ -327,7 +327,7 @@
     "allWeaponsTitle": "Tes armes",
     "category": "Catégorie",
     "stars": "Étoiles",
-    "starsTitle": "Niveau de fraîcheur {n}",
+    "starsTitle": "Score de classe {n}",
     "powerNow": "Arsenal actuel",
     "powerMax": "Arsenal max",
     "winsCol": "Victoires",
@@ -452,6 +452,7 @@
     "saved": "Enregistré",
     "general": "Général",
     "lang": "Langue",
+    "langHelp": "Interface et noms du jeu (armes, maps, bonus, titres…). Les noms viennent du jeu ; les textes de l'appli sont traduits par SPLATS.",
     "syncInterval": "Synchro toutes les (min)",
     "syncIntervalHelp": "Entre 3 et 15 minutes.",
     "autostart": "Lancer avec Windows",
@@ -677,5 +678,47 @@
     "record": "Tes matchs Festival",
     "tricolorNow": "Bataille tricolore en cours : {stage}",
     "tricolorAt": "Bataille tricolore à partir de {time} : {stage}"
+  },
+  "server": {
+    "notify": {
+      "streakTitle": "Stop-loss : {n} défaites d'affilée",
+      "xpTitle": "Stop-loss : −{n} XP en {rule}",
+      "body": "Session : {w} V – {l} D. Une pause de 10 minutes ?",
+      "rotationTitle": "Rotation : {mode} · {rule}",
+      "goalTitle": "Objectif atteint : {xp} en {rule}",
+      "goalBody": "Ton XP actuelle : {xp}. Fixe le suivant dans la page XP.",
+      "patchTitle": "Nouveau patch : {v}",
+      "patchBody": "Ajouté aux patchs d'équilibrage : tes stats peuvent être coupées avant et après dans Analyse."
+    },
+    "csv": {
+      "date": "Date",
+      "mode": "Mode",
+      "rule": "Règle",
+      "map": "Map",
+      "result": "Résultat",
+      "ko": "KO",
+      "myScore": "Mon score",
+      "theirScore": "Score adverse",
+      "length": "Durée (s)",
+      "weapon": "Arme",
+      "splats": "Élim.",
+      "assists": "Assists",
+      "deaths": "Morts",
+      "specials": "Spéciaux",
+      "paint": "Encrage",
+      "xpBefore": "XP avant",
+      "xpAfter": "XP après",
+      "anarchyRank": "Rang Anarchie",
+      "replay": "Code replay"
+    },
+    "discord": {
+      "sessionOf": "Session du {day} · {from} – {to}",
+      "summary": "{n} matchs · {w} V – {l} D · {rate}",
+      "mostPlayed": "Map la plus jouée",
+      "weapon": "Arme",
+      "sessionEnd": "Fin de session",
+      "winsInRow": "{n} victoires de suite",
+      "lossesInRow": "{n} défaites de suite"
+    }
   }
 }

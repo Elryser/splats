@@ -1,6 +1,7 @@
 // New balance patch: noticed when the published game data gets a new version folder (checked once a day).
 // The patch is added to Settings > Balance patches with the day it was seen, and an alert says so.
 import type { Repo } from "../db/repo.ts";
+import { msg } from "./messages.ts";
 import type { AppLang } from "../lang.ts";
 import type { Alert } from "./stoploss.ts";
 
@@ -35,7 +36,5 @@ export async function checkNewPatch(
   repo.setMeta("gameVersion", latest);
   if (!known || num(latest) <= num(known)) return null; // first look: only remember
   addPatch({ version: latest, date: now.toISOString().slice(0, 10) });
-  return lang === "fr"
-    ? { key: `patch:${latest}`, title: `Nouveau patch : ${latest}`, body: "Ajouté aux patchs d'équilibrage : tes stats peuvent être coupées avant et après dans Analyse." }
-    : { key: `patch:${latest}`, title: `New patch: ${latest}`, body: "Added to the balance patches: split your stats before and after it in Analysis." };
+  return { key: `patch:${latest}`, title: msg(lang, "patchTitle", { v: latest }), body: msg(lang, "patchBody") };
 }

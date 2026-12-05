@@ -1,6 +1,6 @@
 import { h, mount } from "../dom.js";
 import { restoreButton } from "./backupui.js";
-import { getLang, t } from "../i18n.js";
+import { getLang, t, langSelect } from "../i18n.js";
 
 const STEPS = ["stepLang", "stepConsent", "stepLogin", "stepSync"];
 
@@ -51,15 +51,15 @@ export async function render(root, ctx, arg) {
 
   function langStep() {
     let lang = getLang();
-    const btn = (l, label) => h("button", { type: "button", class: "btn-small", "aria-pressed": lang === l ? "true" : "false", onClick: async () => {
+    const pick = langSelect(h, lang, async (l) => {
       lang = l;
       await ctx.setLangOnly(l);
       langStep();
-    } }, label);
+    });
     show(logo(), stepper(0),
       h("div", { class: "welcome-body" },
         h("h1", { class: "page-title" }, t("welcome.langTitle")),
-        h("div", { class: "chip-group" }, btn("fr", "Français"), btn("en", "English")),
+        h("div", { class: "chip-group" }, pick),
         h("button", { type: "button", class: "btn-glow", onClick: async () => {
           await ctx.api.post("/api/settings", { lang });
           try {

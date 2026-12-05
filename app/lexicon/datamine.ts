@@ -3,14 +3,14 @@
 // names in the language a match was fetched in; these fill the other language.
 // Keys follow SplatNet: base64 "Weapon-<Id>" ids, and sha256 of the internal name for image-keyed items.
 import type { Repo } from "../db/repo.ts";
-import type { AppLang } from "../lang.ts";
+import { type AppLang, DATAMINE_FILES } from "../lang.ts";
+import { titleTable } from "./titles.ts";
 import type { LexName } from "./extract.ts";
 
 const REPO = "https://raw.githubusercontent.com/Leanny/splat3/main/data";
 const API = "https://api.github.com/repos/Leanny/splat3/contents/data/mush";
 /** Game data folder used when the folder list cannot be read (Ver. 12.0.0). */
 export const FALLBACK_VERSION = "1200";
-const FILES: Record<AppLang, string> = { fr: "EUfr", en: "USen" };
 const REFRESH_DAYS = 7;
 
 type Text = Record<string, Record<string, string>>;
@@ -74,7 +74,7 @@ export async function refreshDatamine(
   if (Number.isFinite(last) && now.getTime() - last < REFRESH_DAYS * 86400000) return false;
   const v = await latestVersion(fetchJson);
   const [text, main, sub, special] = await Promise.all([
-    fetchJson(`${REPO}/language/${FILES[lang]}.json`),
+    fetchJson(`${REPO}/language/${DATAMINE_FILES[lang]}.json`),
     fetchJson(`${REPO}/mush/${v}/WeaponInfoMain.json`),
     fetchJson(`${REPO}/mush/${v}/WeaponInfoSub.json`),
     fetchJson(`${REPO}/mush/${v}/WeaponInfoSpecial.json`),
@@ -82,6 +82,30 @@ export async function refreshDatamine(
   const rows = (x: unknown) => (Array.isArray(x) ? x as Row[] : []);
   const names = await datamineNames((text ?? {}) as Text, { main: rows(main), sub: rows(sub), special: rows(special) });
   repo.insertMissingNames(lang, names);
+  storeTitles(repo, lang, text as Text, now);
   repo.setMeta(metaKey, now.toISOString());
+  return true;
+}
+
+function storeTitles(repo: Repo, lang: AppLang, text: Text, now: Date) {
+  const table = titleTable(text ?? {});
+  if (Object.keys(table.adj).length && Object.keys(table.subj).length) {
+    repo.setMeta(`titles:${lang}`, JSON.stringify({ at: now.toISOString(), table }));
+  }
+}
+
+/** Title tables of other languages (the ones matches were fetched in), at most once a week each. */
+export async function refreshTitles(
+  repo: Repo,
+  lang: AppLang,
+  fetchJson: (url: string) => Promise<unknown>,
+  now = new Date(),
+): Promise<boolean> {
+  try {
+    const at = Date.parse(JSON.parse(repo.getMeta(`titles:${lang}`) ?? "null")?.at ?? "");
+    if (Number.isFinite(at) && now.getTime() - at < REFRESH_DAYS * 86400000) return false;
+  } catch { /* refetch */ }
+  const text = await fetchJson(`${REPO}/language/${DATAMINE_FILES[lang]}.json`);
+  storeTitles(repo, lang, (text ?? {}) as Text, now);
   return true;
 }

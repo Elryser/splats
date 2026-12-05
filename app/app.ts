@@ -3,7 +3,8 @@ import { checkNewPatch } from "./coach/patch_watch.ts";
 import { Localizer } from "./lexicon/localize.ts";
 import { postDueRecaps } from "./share/discord_service.ts";
 import { autoBackup, makeBackup, restoreBackup } from "./backup/backup.ts";
-import { refreshDatamine } from "./lexicon/datamine.ts";
+import { refreshDatamine, refreshTitles } from "./lexicon/datamine.ts";
+import { type AppLang, appLangOf, isAppLang } from "./lang.ts";
 import { goalAlerts } from "./coach/goal_alerts.ts";
 import { goalsPayload } from "./analyze/analysis_api.ts";
 import { cleanPatches, DEFAULT_PATCHES, type Patch } from "./analyze/patches.ts";
@@ -27,13 +28,12 @@ import { DEFAULT_START, demoFestivalsJson, demoSchedulesJson, generateFixtures }
 import { Schedules } from "./schedules/schedules.ts";
 import { SourceError, type SplatnetSource } from "./collect/source.ts";
 import type { RankedRule, RawXRanking, XRegion } from "./collect/records.ts";
-import type { AppLang } from "./lang.ts";
 
 export type StopLoss = { lossStreak: number; lossStreakOn: boolean; xpDrop: number; xpDropOn: boolean };
 export type Settings = {
   syncIntervalMin: number;
   autostart: boolean;
-  lang: "fr" | "en";
+  lang: AppLang;
   /** Minutes without playing that end a session. */
   sessionGapMin: number;
   stopLoss: StopLoss;
@@ -183,7 +183,7 @@ export async function createApp(
   const settings = (): Settings => ({
     syncIntervalMin: Math.min(SYNC_MAX, Math.max(SYNC_MIN, Number(repo.getMeta("syncIntervalMin") ?? SYNC_DEFAULT_MIN))),
     autostart: repo.getMeta("autostart") === "1",
-    lang: repo.getMeta("lang") === "en" ? "en" : "fr",
+    lang: appLangOf(repo.getMeta("lang") ?? "fr-FR"),
     sessionGapMin: clamp(repo.getMeta("sessionGapMin") ?? 20, 10, 60, 20),
     stopLoss: cleanStopLoss(readJson(repo.getMeta("stopLoss"), DEFAULT_STOP_LOSS), DEFAULT_STOP_LOSS),
     notify: repo.getMeta("notify") !== "0",
@@ -244,7 +244,7 @@ export async function createApp(
     source.setLang(settings().lang);
     // Matches stored before v0.2 were fetched in English: rebuild their players and names once.
     try {
-      const n = await reindex(repo, archive, images, id, "en");
+      const n = await reindex(repo, archive, images, id, "en-US");
       if (n) log.info(`reindexed ${n} archived matches of ${id}`);
     } catch (e) {
       log.error("reindex failed", e);
@@ -307,7 +307,7 @@ export async function createApp(
       const next: Settings = {
         syncIntervalMin: Math.min(SYNC_MAX, Math.max(SYNC_MIN, Math.round(Number(s.syncIntervalMin ?? cur.syncIntervalMin)))),
         autostart: typeof s.autostart === "boolean" ? s.autostart : cur.autostart,
-        lang: s.lang === "en" || s.lang === "fr" ? s.lang : cur.lang,
+        lang: isAppLang(s.lang) ? s.lang : s.lang === "fr" || s.lang === "en" ? appLangOf(s.lang) : cur.lang,
         sessionGapMin: s.sessionGapMin === undefined ? cur.sessionGapMin : clamp(s.sessionGapMin, 10, 60, cur.sessionGapMin),
         stopLoss: s.stopLoss === undefined ? cur.stopLoss : cleanStopLoss(s.stopLoss, cur.stopLoss),
         notify: typeof s.notify === "boolean" ? s.notify : cur.notify,
@@ -332,7 +332,11 @@ export async function createApp(
         sync.setLang(next.lang);
       }
       schedules.setLang(next.lang);
-      if (next.lang !== cur.lang) app.refreshNames();
+      if (next.lang !== cur.lang) {
+        // Weapon and stage records hold names: fetch them again in the new language at the next sync.
+        for (const id of syncs.keys()) repo.deleteMeta(`recordsAt:${id}`);
+        app.refreshNames();
+      }
       return next;
     },
     hasConsent: () => repo.getMeta("nxapiConsent") === "1",
@@ -498,9 +502,16 @@ export async function createApp(
   // Names of every weapon, sub, special and ability in the app language (weekly, a few MB from GitHub).
   const names = () => {
     if (!startTimers || demo) return;
-    refreshDatamine(repo, settings().lang, fetchJsonWithUA)
-      .then((done) => done && log.info(`names refreshed (${settings().lang})`))
-      .catch((e) => log.warn("names not refreshed", e));
+    const lang = settings().lang;
+    refreshDatamine(repo, lang, fetchJsonWithUA)
+      .then((done) => done && log.info(`names refreshed (${lang})`))
+      .catch((e) => log.warn("names not refreshed", e))
+      .then(async () => {
+        // Titles are rebuilt from the language each match was fetched in: keep those tables too.
+        for (const l of repo.matchLangs()) {
+          if (l !== lang) await refreshTitles(repo, l, fetchJsonWithUA).catch((e) => log.warn(`titles not refreshed (${l})`, e));
+        }
+      });
   };
   names();
   // Weekly copy of the data in <data>/backups (4 kept).

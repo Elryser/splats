@@ -74,7 +74,7 @@ export function buildProfile(repo: Repo, accountId: string, loc: Localizer, _now
   return {
     name: a.name,
     nameId: a.nameId,
-    byname: a.byname,
+    byname: loc.title(a.byname),
     level: a.level,
     udemae: p?.udemae ?? null,
     udemaeMax: p?.udemaeMax ?? null,

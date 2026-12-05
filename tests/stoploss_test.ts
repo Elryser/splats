@@ -17,14 +17,14 @@ const losing = [
 
 Deno.test("three losses in a row raise the streak alert", () => {
   const [s] = buildSessions(losing, 20, NOW);
-  const a = stopLossAlerts(s, { ...RULES, xpDropOn: false }, "fr");
+  const a = stopLossAlerts(s, { ...RULES, xpDropOn: false }, "fr-FR");
   assertEquals(a.map((x) => x.key), [`stoploss:${s.id}:streak`]);
   assertEquals(a[0].title.includes("3"), true);
 });
 
 Deno.test("losing 40 xp on a rule raises the xp alert", () => {
   const [s] = buildSessions(losing, 20, NOW);
-  const a = stopLossAlerts(s, { ...RULES, lossStreakOn: false }, "en");
+  const a = stopLossAlerts(s, { ...RULES, lossStreakOn: false }, "en-US");
   assertEquals(a.map((x) => x.key), [`stoploss:${s.id}:xp:zones`]);
   assertEquals(a[0].title.includes("45"), true);
   assertEquals(a[0].title.includes("Splat Zones"), true);
@@ -32,7 +32,7 @@ Deno.test("losing 40 xp on a rule raises the xp alert", () => {
 
 Deno.test("no stop-loss for a finished session", () => {
   const [s] = buildSessions(losing, 20, new Date("2026-12-03T23:00:00Z"));
-  assertEquals(stopLossAlerts(s, RULES, "fr"), []);
+  assertEquals(stopLossAlerts(s, RULES, "fr-FR"), []);
 });
 
 Deno.test("stop-loss is sent once per session and rule", async () => {

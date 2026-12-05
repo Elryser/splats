@@ -68,7 +68,7 @@ export function playerDetail(repo: Repo, accountId: string, id: string, loc: Loc
     id,
     name: latest.name,
     nameId: latest.nameId,
-    byname: latest.byname,
+    byname: loc.title(latest.byname),
     encounters: rows.length,
     lastSeen: latest.playedAt,
     nameplate: nameplateUrls(latest.nameplate),

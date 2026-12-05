@@ -4,10 +4,18 @@ const load = (l: string) => JSON.parse(Deno.readTextFileSync(new URL(`../app/ui/
 const keys = (o: Record<string, unknown>, p = ""): string[] =>
   Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? keys(v as Record<string, unknown>, `${p}${k}.`) : [`${p}${k}`]));
 
-Deno.test("fr and en have the same keys", () => {
-  const fr = keys(load("fr")).sort(), en = keys(load("en")).sort();
-  assertEquals(fr.filter((k) => !en.includes(k)), []);
-  assertEquals(en.filter((k) => !fr.includes(k)), []);
+Deno.test("every dictionary has exactly the French keys, with the same {placeholders}", () => {
+  const fr = load("fr");
+  const frKeys = keys(fr).sort();
+  const get = (o: Record<string, unknown>, k: string) => k.split(".").reduce((x: any, p) => x?.[p], o) as string;
+  const vars = (s: string) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
+  for (const l of ["en", "es", "de", "it", "nl", "ru", "ja", "ko", "zh-CN", "zh-TW"]) {
+    const d = load(l);
+    const ks = keys(d).sort();
+    assertEquals([l, frKeys.filter((k) => !ks.includes(k))], [l, []]);
+    assertEquals([l, ks.filter((k) => !frKeys.includes(k))], [l, []]);
+    assertEquals([l, frKeys.filter((k) => vars(get(fr, k)) !== vars(get(d, k)))], [l, []]);
+  }
 });
 
 Deno.test("broken-connection banner text is present", () => {
