@@ -120,6 +120,9 @@ export type VsInfo = {
   detail: VsHistoryDetail;
 };
 
+import type { ProfileExtras, RankedRule, RawStageRecord, RawWeaponRecord, RawXRanking, XRegion } from "./records.ts";
+export type { ProfileExtras, RankedRule, RawStageRecord, RawWeaponRecord, RawXRanking, XRegion };
+
 export type XMax = { power: number | null; rank: number | null; season: string | null };
 /** The player's own record (HistoryRecordQuery). Image fields hold SplatNet URLs. */
 export type RawProfile = {
@@ -130,8 +133,10 @@ export type RawProfile = {
   iconUrl?: string | null;
   udemae?: string | null;
   udemaeMax?: string | null;
-  /** Total wins: the trophy count of the in-app profile. */
+  /** Total wins, all modes (not the trophies: those are in extras). */
   winCountTotal?: number | null;
+  /** Trophies, badges, Series Weapon Power, X ranks by season. */
+  extras?: ProfileExtras;
   paintPointTotal?: number | null;
   gameStartTime?: string | null;
   xMax?: Partial<Record<"zones" | "tower" | "rainmaker" | "clams", XMax>>;
@@ -169,4 +174,10 @@ export interface SplatnetSource {
   fetchBattle(id: string): Promise<VsInfo>;
   /** Replays the player published from the in-game Terminal. */
   listReplays(): Promise<RawReplay[]>;
+  /** Per-weapon records (stars, wins, paint, Series Weapon Power). */
+  getWeaponRecords?(): Promise<RawWeaponRecord[]>;
+  /** Nintendo's lifetime win rate per stage and rule. */
+  getStageRecords?(): Promise<RawStageRecord[]>;
+  /** One page (up to 100 players) of the current X Ranking of a division, for one rule. */
+  getXRanking?(region: XRegion, rule: RankedRule, page: number): Promise<RawXRanking>;
 }

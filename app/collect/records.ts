@@ -1,0 +1,239 @@
+// Records SplatNet keeps since the start of the game: trophies, badges and X ranks of the profile
+// (HistoryRecordQuery), per-weapon records (WeaponRecordQuery), per-stage win rates (StageRecordQuery)
+// and the X Rankings (XRankingQuery and its detail pages). Parsers are defensive: Nintendo adds fields
+// with each web app version, and a missing field must leave a blank, not break the sync.
+import type { Rule } from "../types.ts";
+
+// deno-lint-ignore no-explicit-any
+type Any = any;
+
+export type RankedRule = "zones" | "tower" | "rainmaker" | "clams";
+export type Trophies = { attend: number; gold: number; silver: number; bronze: number };
+export type RawBadge = { id: string; img: string | null; desc: string | null };
+export type XSeasonRank = { season: string; rules: Partial<Record<RankedRule, { power: number | null; rank: number | null }>> };
+
+/** What the profile adds to RawProfile beyond the basics. */
+export type ProfileExtras = {
+  trophies: { open: Trophies | null; challenge: Trophies | null };
+  badges: RawBadge[];
+  weaponPower: { measured: number | null; max: number | null };
+  xRankNow: Partial<Record<RankedRule, number | null>>;
+  xMaxDates: Partial<Record<RankedRule, string | null>>;
+  xSeasons: XSeasonRank[];
+};
+
+export type RawWeaponRecord = {
+  id: string;
+  name: string;
+  img: string | null;
+  category: string | null;
+  categoryId: number | null;
+  subName: string | null;
+  subImg: string | null;
+  specialName: string | null;
+  specialImg: string | null;
+  /** Freshness stars, 0 to 10. */
+  level: number;
+  expToLevelUp: number | null;
+  win: number;
+  paint: number;
+  /** "Jauge d'appréciation" / vibes. */
+  vibes: number | null;
+  lastUsed: string | null;
+  /** Series Weapon Power: current (null when not measured) and highest. */
+  powerNow: number | null;
+  powerMax: number | null;
+};
+
+export type StageRates = Partial<Record<Exclude<Rule, "tricolor">, number | null>>;
+export type RawStageRecord = { id: string; name: string; img: string | null; lastPlayed: string | null; rates: StageRates };
+
+export type XRegion = "ATLANTIC" | "PACIFIC";
+export type XRankingEntry = {
+  rank: number;
+  power: number | null;
+  name: string;
+  nameId: string | null;
+  byname: string | null;
+  weaponId: string | null;
+  weaponName: string | null;
+  weaponImg: string | null;
+  nameplate: { bg: string | null; text: string | null; badges: (string | null)[] } | null;
+};
+export type XRankingSeasonInfo = { id: string; name: string; start: string | null; end: string | null; updated: string | null };
+export type RawXRanking = XRankingSeasonInfo & { region: XRegion; rule: RankedRule; page: number; entries: XRankingEntry[] };
+
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const str = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
+const url = (x: unknown): string | null => str((x as Any)?.url) ?? (typeof x === "string" ? x : null);
+
+export const RULE_SUFFIX: Record<RankedRule, "Ar" | "Lf" | "Gl" | "Cl"> = {
+  zones: "Ar",
+  tower: "Lf",
+  rainmaker: "Gl",
+  clams: "Cl",
+};
+const RANKED: RankedRule[] = ["zones", "tower", "rainmaker", "clams"];
+
+function trophies(t: Any): Trophies | null {
+  if (!t || typeof t !== "object") return null;
+  const n = (v: unknown) => num(v) ?? 0;
+  return { attend: n(t.attend), gold: n(t.gold), silver: n(t.silver), bronze: n(t.bronze) };
+}
+
+/** HistoryRecordQuery's playHistory → trophies, badges, Series Weapon Power and X ranks. */
+export function parseProfileExtras(playHistory: Any): ProfileExtras {
+  const h = playHistory ?? {};
+  const xRankNow: ProfileExtras["xRankNow"] = {};
+  const xMaxDates: ProfileExtras["xMaxDates"] = {};
+  for (const r of RANKED) {
+    xRankNow[r] = num(h[`xMatchRank${RULE_SUFFIX[r]}`]);
+    xMaxDates[r] = str(h[`xMatchMax${RULE_SUFFIX[r]}`]?.powerUpdateTime);
+  }
+  const seasons = new Map<string, XSeasonRank>();
+  const addSeason = (name: unknown, x: Any) => {
+    const season = str(name);
+    if (!season || !x) return;
+    const rules: XSeasonRank["rules"] = {};
+    for (const r of RANKED) {
+      const power = num(x[`power${RULE_SUFFIX[r]}`]);
+      const rank = num(x[`rank${RULE_SUFFIX[r]}`]);
+      if (power !== null || rank !== null) rules[r] = { power, rank };
+    }
+    if (Object.keys(rules).length) seasons.set(season, { season, rules: { ...seasons.get(season)?.rules, ...rules } });
+  };
+  for (const e of h.xMatchSeasonHistory?.edges ?? h.xMatchSeasonHistory?.nodes ?? []) {
+    const n = e?.node ?? e;
+    addSeason(n?.xRankingSeason?.name, n);
+  }
+  for (const e of h.seasonHistories?.edges ?? h.seasonHistories?.nodes ?? []) {
+    const n = e?.node ?? e;
+    addSeason(n?.seasonName, n?.xMatchHistory);
+  }
+  const badges: RawBadge[] = [];
+  const seen = new Set<string>();
+  for (const b of Array.isArray(h.allBadges) ? h.allBadges : []) {
+    const id = str(b?.id);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    badges.push({ id, img: url(b.image), desc: str(b.description) });
+  }
+  return {
+    trophies: { open: trophies(h.bankaraMatchOpenPlayHistory), challenge: trophies(h.leagueMatchPlayHistory) },
+    badges,
+    weaponPower: { measured: num(h.weaponPowerMeasureNum), max: num(h.maxWeaponPowerTotal) },
+    xRankNow,
+    xMaxDates,
+    xSeasons: [...seasons.values()],
+  };
+}
+
+/** WeaponRecordQuery → one record per weapon the player owns. */
+export function parseWeaponRecords(data: Any): RawWeaponRecord[] {
+  const nodes: Any[] = data?.weaponRecords?.nodes ?? data?.weaponRecords?.edges?.map((e: Any) => e?.node) ?? [];
+  const out: RawWeaponRecord[] = [];
+  for (const n of nodes) {
+    if (!n) continue;
+    const wid = num(n.weaponId);
+    const id = str(n.id) ?? (wid !== null ? btoa(`Weapon-${wid}`) : null);
+    if (!id) continue;
+    const s = n.stats ?? {};
+    out.push({
+      id: wid !== null ? btoa(`Weapon-${wid}`) : id,
+      name: str(n.name) ?? "",
+      img: url(n.image2d) ?? url(n.image2dThumbnail) ?? url(n.image3dThumbnail) ?? url(n.image),
+      category: str(n.weaponCategory?.name),
+      categoryId: num(n.weaponCategory?.weaponCategoryId),
+      subName: str(n.subWeapon?.name),
+      subImg: url(n.subWeapon?.image),
+      specialName: str(n.specialWeapon?.name),
+      specialImg: url(n.specialWeapon?.image),
+      level: num(s.level) ?? 0,
+      expToLevelUp: num(s.expToLevelUp),
+      win: num(s.win) ?? 0,
+      paint: num(s.paint) ?? 0,
+      vibes: num(s.vibes),
+      lastUsed: str(s.lastUsedTime),
+      powerNow: num(s.currentWeaponPowerOrder?.weaponPower) ?? num(s.currentWeaponPower),
+      powerMax: num(s.maxWeaponPower),
+    });
+  }
+  return out;
+}
+
+/** StageRecordQuery → lifetime win rate (0..1) per stage and rule, as Nintendo computes it. */
+export function parseStageRecords(data: Any): RawStageRecord[] {
+  const nodes: Any[] = data?.stageRecords?.nodes ?? data?.stageRecords?.edges?.map((e: Any) => e?.node) ?? [];
+  const out: RawStageRecord[] = [];
+  for (const n of nodes) {
+    if (!n) continue;
+    const sid = num(n.vsStageId);
+    const id = sid !== null ? btoa(`VsStage-${sid}`) : str(n.id);
+    if (!id) continue;
+    const s = n.stats ?? {};
+    out.push({
+      id,
+      name: str(n.name) ?? "",
+      img: url(n.originalImage) ?? url(n.image),
+      lastPlayed: str(s.lastPlayedTime),
+      rates: {
+        turf: num(s.winRateTw),
+        zones: num(s.winRateAr),
+        tower: num(s.winRateLf),
+        rainmaker: num(s.winRateGl),
+        clams: num(s.winRateCl),
+      },
+    });
+  }
+  return out;
+}
+
+/** XRankingQuery → the current season of the division (the previous one between seasons). */
+export function parseXRankingSeason(data: Any): XRankingSeasonInfo | null {
+  const x = data?.xRanking ?? data;
+  const pick = (s: Any): XRankingSeasonInfo | null =>
+    s && str(s.id)
+      ? { id: s.id, name: str(s.name) ?? "", start: str(s.startTime), end: str(s.endTime), updated: str(s.lastUpdateTime) }
+      : null;
+  return pick(x?.currentSeason) ??
+    pick((x?.pastSeasons?.nodes ?? x?.pastSeasons?.edges?.map((e: Any) => e?.node) ?? [])[0]);
+}
+
+export type XRankingChunk = { entries: XRankingEntry[]; endCursor: string | null; hasNext: boolean };
+
+function rgb(c: Any): string | null {
+  if (!c || typeof c.r !== "number") return null;
+  const hex = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0");
+  return `#${hex(c.r)}${hex(c.g)}${hex(c.b)}`;
+}
+
+/** One block of an X Ranking: the season node (XRankingDetailQuery or a DetailTabView refetch), one rule. */
+export function parseXRankingChunk(data: Any, rule: RankedRule): XRankingChunk {
+  const season = data?.xRanking ?? data?.node ?? data;
+  const conn = season?.[`xRanking${RULE_SUFFIX[rule]}`];
+  const holders: Any[] = conn?.edges?.map((e: Any) => e?.node) ?? conn?.nodes ?? [];
+  const entries: XRankingEntry[] = [];
+  for (const p of holders) {
+    const rank = num(p?.rank);
+    if (rank === null) continue;
+    const np = p.nameplate;
+    entries.push({
+      rank,
+      power: num(p.xPower),
+      name: str(p.name) ?? "",
+      nameId: str(p.nameId),
+      byname: str(p.byname),
+      weaponId: str(p.weapon?.id),
+      weaponName: str(p.weapon?.name),
+      weaponImg: url(p.weapon?.image2dThumbnail) ?? url(p.weapon?.image2d) ?? url(p.weapon?.image),
+      nameplate: np
+        ? {
+          bg: url(np.background?.image),
+          text: rgb(np.background?.textColor),
+          badges: [0, 1, 2].map((i) => url((np.badges ?? [])[i]?.image)),
+        }
+        : null,
+    });
+  }
+  return { entries, endCursor: str(conn?.pageInfo?.endCursor), hasNext: conn?.pageInfo?.hasNextPage === true };
+}

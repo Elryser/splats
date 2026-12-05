@@ -9,7 +9,22 @@ import { GameFetcher } from "../../vendor/s3si/src/GameFetcher.ts";
 import { Queries } from "../../vendor/s3si/src/constant.ts";
 import type { Logger } from "../log.ts";
 import { type RawProfile, type RawReplay, SourceError, type SplatnetSource, type VsInfo } from "./source.ts";
-import { resolveQueryHash } from "./query_hash.ts";
+import { candidateIds, resolveQueryHash } from "./query_hash.ts";
+import {
+  parseProfileExtras,
+  parseStageRecords,
+  parseWeaponRecords,
+  parseXRankingChunk,
+  parseXRankingSeason,
+  type RankedRule,
+  type RawStageRecord,
+  type RawWeaponRecord,
+  type RawXRanking,
+  RULE_SUFFIX,
+  type XRankingEntry,
+  type XRankingSeasonInfo,
+  type XRegion,
+} from "./records.ts";
 import { classify } from "./classify.ts";
 import { type AppLang, splatnetLang } from "../lang.ts";
 export { classify };
@@ -30,9 +45,9 @@ function envFor(log: Logger): Env {
 
 class Splatnet3Plus extends Splatnet3 {
   // deno-lint-ignore no-explicit-any
-  rawQuery(hash: string): Promise<any> {
+  rawQuery(hash: string, variables?: Record<string, unknown>): Promise<any> {
     // deno-lint-ignore no-explicit-any
-    return (this.request as any)(hash);
+    return variables ? (this.request as any)(hash, variables) : (this.request as any)(hash);
   }
   historyRecord() {
     return this.request(Queries.HistoryRecordQuery);
@@ -152,6 +167,7 @@ export class S3siSource implements SplatnetSource {
         winCountTotal: h?.winCountTotal ?? null,
         paintPointTotal: h?.paintPointTotal ?? null,
         gameStartTime: h?.gameStartTime ?? null,
+        extras: parseProfileExtras(h),
         xMax: { zones: xr(h?.xMatchMaxAr), tower: xr(h?.xMatchMaxLf), rainmaker: xr(h?.xMatchMaxGl), clams: xr(h?.xMatchMaxCl) },
         // deno-lint-ignore no-explicit-any
         frequentWeapons: (h?.frequentlyUsedWeapons ?? []).map((w: any) => ({ id: w.id, name: w.name, img: url(w.image) })),
@@ -180,6 +196,68 @@ export class S3siSource implements SplatnetSource {
     return this.call(async () => {
       this.fetcher ??= new GameFetcher({ splatnet: this.splatnet, state: this.profile.state as never });
       return (await this.fetcher.fetch("VsInfo", id)) as unknown as VsInfo;
+    });
+  }
+
+  /** Runs a query by name: the id read from the web app first, then the known fallbacks. */
+  // deno-lint-ignore no-explicit-any
+  private async named(name: string, variables?: Record<string, unknown>): Promise<any> {
+    let resolved: string | null = null;
+    try {
+      resolved = await resolveQueryHash(name, async (u) => await (await fetch(u)).text(), this.opts.cacheDir);
+    } catch (e) {
+      this.opts.log.debug(`web app unreadable, ${name} uses known ids`, e);
+    }
+    const ids = candidateIds(name, resolved);
+    if (!ids.length) throw new SourceError("upstream", `${name} id not found in the SplatNet web app`);
+    let last: unknown = null;
+    for (const id of ids) {
+      try {
+        return await this.splatnet.rawQuery(id, variables);
+      } catch (e) {
+        const c = classify(e);
+        if (c.kind === "auth" || c.kind === "network") throw c;
+        last = e;
+      }
+    }
+    throw classify(last);
+  }
+
+  getWeaponRecords(): Promise<RawWeaponRecord[]> {
+    return this.call(async () => parseWeaponRecords(await this.named("WeaponRecordQuery")));
+  }
+
+  getStageRecords(): Promise<RawStageRecord[]> {
+    return this.call(async () => parseStageRecords(await this.named("StageRecordQuery")));
+  }
+
+  private xSeasons = new Map<XRegion, { at: number; season: XRankingSeasonInfo }>();
+
+  getXRanking(region: XRegion, rule: RankedRule, page: number): Promise<RawXRanking> {
+    return this.call(async () => {
+      const cached = this.xSeasons.get(region);
+      let season = cached && Date.now() - cached.at < 3600_000 ? cached.season : null;
+      if (!season) {
+        season = parseXRankingSeason(await this.named("XRankingQuery", { region }));
+        if (!season) throw new SourceError("upstream", "XRankingQuery: no season in the response");
+        this.xSeasons.set(region, { at: Date.now(), season });
+      }
+      const id = season.id;
+      const refetch = `DetailTabViewXRanking${RULE_SUFFIX[rule]}RefetchQuery`;
+      let chunk = parseXRankingChunk(
+        page === 1
+          ? await this.named("XRankingDetailQuery", { id })
+          : await this.named(refetch, { cursor: null, first: 25, id, page }),
+        rule,
+      );
+      const byRank = new Map<number, XRankingEntry>();
+      for (const e of chunk.entries) byRank.set(e.rank, e);
+      // 100 players per page, 25 per request.
+      for (let i = 0; i < 6 && chunk.hasNext && chunk.endCursor && byRank.size < 100; i++) {
+        chunk = parseXRankingChunk(await this.named(refetch, { cursor: chunk.endCursor, first: 25, id, page }), rule);
+        for (const e of chunk.entries) byRank.set(e.rank, e);
+      }
+      return { ...season, region, rule, page, entries: [...byRank.values()].sort((a, b) => a.rank - b.rank) };
     });
   }
 

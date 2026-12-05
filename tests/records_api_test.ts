@@ -1,0 +1,74 @@
+import { assertEquals } from "./_assert.ts";
+import { createApp } from "../app/app.ts";
+import { handle } from "../app/server/server.ts";
+
+const PORT = 47321;
+async function demo() {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  return app;
+}
+const get = (path: string) => new Request(`http://127.0.0.1:${PORT}${path}`, { headers: { host: `127.0.0.1:${PORT}` } });
+const post = (path: string, body: unknown) =>
+  new Request(`http://127.0.0.1:${PORT}${path}`, {
+    method: "POST",
+    headers: { host: `127.0.0.1:${PORT}`, origin: `http://127.0.0.1:${PORT}`, "x-splats": "1", "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+Deno.test("profile: total wins apart from the trophies, badges and X ranks", async () => {
+  const app = await demo();
+  const p = await (await handle(get("/api/profile"), app, PORT)).json();
+  assertEquals(p.wins, 3120);
+  assertEquals(p.trophies.open, { attend: 412, gold: 18, silver: 77, bronze: 160 });
+  assertEquals(p.trophies.challenge.gold, 1);
+  assertEquals(p.badges.count, 24);
+  assertEquals(p.weaponPower, { measured: 2, max: 2241.7 });
+  const zones = p.rules.find((r: { rule: string }) => r.rule === "zones");
+  assertEquals([zones.rankNow, zones.xpMaxDate], [4821, "2026-07-19T21:04:00Z"]);
+  assertEquals(p.xSeasons.length, 2);
+  app.close();
+});
+
+Deno.test("weapons: SplatNet records with SPLATS win %, and one weapon's detail", async () => {
+  const app = await demo();
+  const w = await (await handle(get("/api/weapons"), app, PORT)).json();
+  assertEquals(w.records[0].level, 10);
+  assertEquals(w.records[0].win, 2840);
+  assertEquals(w.records[0].tracked.matches > 0, true);
+  assertEquals(w.categories.length > 1, true);
+  const id = w.records[0].id;
+  const d = await (await handle(get(`/api/weapons/${encodeURIComponent(id)}`), app, PORT)).json();
+  assertEquals(d.record.powerMax, 2241.7);
+  assertEquals(d.tracked.matches, w.records[0].tracked.matches);
+  assertEquals(typeof d.tracked.perf.perMin.kills, "number");
+  assertEquals(d.tracked.byRule.length > 0, true);
+  assertEquals((await handle(get("/api/weapons/nope"), app, PORT)).status, 404);
+  app.close();
+});
+
+Deno.test("stage records: Nintendo's rates per rule, kept apart", async () => {
+  const app = await demo();
+  const s = await (await handle(get("/api/stage-records"), app, PORT)).json();
+  assertEquals(s.rules, ["turf", "zones", "tower", "rainmaker", "clams"]);
+  assertEquals(s.rows.length, 24);
+  assertEquals(typeof s.rows[0].rates.zones, "number");
+  assertEquals(typeof s.at, "string");
+  app.close();
+});
+
+Deno.test("X Ranking follows the chosen division and pages by 100", async () => {
+  const app = await demo();
+  const a = await (await handle(get("/api/xranking?rule=zones&page=1"), app, PORT)).json();
+  assertEquals(a.division, "ATLANTIC");
+  assertEquals(a.ranking.entries.length, 100);
+  assertEquals(a.ranking.entries[0].rank, 1);
+  assertEquals(a.me.rankNow, 4821);
+  await handle(post("/api/settings", { xRegion: "PACIFIC" }), app, PORT);
+  const p = await (await handle(get("/api/xranking?rule=zones&page=2"), app, PORT)).json();
+  assertEquals(p.division, "PACIFIC");
+  assertEquals(p.ranking.entries[0].rank, 101);
+  assertEquals((await handle(get("/api/xranking?rule=turf"), app, PORT)).status, 400);
+  assertEquals((await handle(get("/api/xranking?rule=zones&page=9"), app, PORT)).status, 400);
+  app.close();
+});

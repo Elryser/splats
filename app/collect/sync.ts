@@ -23,6 +23,7 @@ export type SyncStatus = {
 export type SyncResult = { fetched: number; skipped: number; failed: number; newKeys: string[] };
 
 const BACKOFF_MIN = [5, 10, 20, 40, 60];
+const RECORDS_EVERY_MS = 6 * 3600_000;
 const MINUTE = 60_000;
 
 export type SyncDeps = {
@@ -80,7 +81,48 @@ export class SyncService {
       nameplate: p.nameplate
         ? { bg: key(p.nameplate.bg), text: p.nameplate.text, badges: p.nameplate.badges.map(key) }
         : p.nameplate ?? null,
+      extras: p.extras ? { ...p.extras, badges: p.extras.badges.map((b) => ({ ...b, img: key(b.img) })) } : p.extras,
     });
+  }
+
+  /** Weapon and stage records: after new matches, and at least every 6 hours. */
+  private async refreshRecords(force: boolean) {
+    const { repo, accountId, source, log, images } = this.d;
+    if (!source.getWeaponRecords && !source.getStageRecords) return;
+    const at = Number(repo.getMeta(`recordsAt:${accountId}`) ?? 0);
+    if (!force && this.now() - at < RECORDS_EVERY_MS) return;
+    const key = (u: string | null | undefined) => (u ? (images ? images.want(u) : imageKey(u)) : null);
+    const stamp = new Date(this.now()).toISOString();
+    const soft = (what: string, e: unknown) => {
+      if (e instanceof SourceError && (e.kind === "auth" || e.kind === "network")) throw e;
+      log.warn(`${what} unavailable`, e);
+    };
+    if (source.getWeaponRecords) {
+      try {
+        const records = (await source.getWeaponRecords()).map((w) => ({
+          ...w,
+          img: key(w.img),
+          subImg: key(w.subImg),
+          specialImg: key(w.specialImg),
+        }));
+        repo.upsertNames(source.lang, records.filter((w) => w.name).map((w) => ({ kind: "weapon", key: w.id, name: w.name })));
+        repo.upsertImages(records.filter((w) => w.img).map((w) => ({ kind: "weapon", key: w.id, img: w.img! })));
+        repo.setMeta(`weaponRecords:${accountId}`, JSON.stringify({ at: stamp, records }));
+      } catch (e) {
+        soft("weapon records", e);
+      }
+    }
+    if (source.getStageRecords) {
+      try {
+        const records = (await source.getStageRecords()).map((st) => ({ ...st, img: key(st.img) }));
+        repo.upsertNames(source.lang, records.filter((st) => st.name).map((st) => ({ kind: "stage", key: st.id, name: st.name })));
+        repo.upsertImages(records.filter((st) => st.img).map((st) => ({ kind: "stage", key: st.id, img: st.img! })));
+        repo.setMeta(`stageRecords:${accountId}`, JSON.stringify({ at: stamp, records }));
+      } catch (e) {
+        soft("stage records", e);
+      }
+    }
+    repo.setMeta(`recordsAt:${accountId}`, String(this.now()));
   }
 
   setLang(lang: AppLang) {
@@ -175,6 +217,8 @@ export class SyncService {
       } catch (e) {
         log.warn("replays unavailable", e);
       }
+
+      await this.refreshRecords(result.fetched > 0);
 
       if (this.d.images) {
         const r = await this.d.images.drain();

@@ -176,3 +176,32 @@ Deno.test("an unattached replay is logged once, not at every sync", async () => 
   assertEquals(log.lines.filter((l) => l.includes("WARN") && l.includes("unknown_id")).length, 1);
   assertEquals(log.lines.filter((l) => l.includes("replays: listed 3, attached 2")).length, 1);
 });
+
+Deno.test("weapon and stage records are stored, then refreshed only after new matches or 6 hours", async () => {
+  const { repo, sync, source, advance, fx } = await setup();
+  let calls = 0;
+  const orig = source.getWeaponRecords.bind(source);
+  source.getWeaponRecords = () => (calls++, orig());
+  await sync.runOnce();
+  const w = JSON.parse(repo.getMeta("weaponRecords:acc")!);
+  assertEquals(w.records.length, fx.weaponRecords.length);
+  assertEquals(w.records[0].win, fx.weaponRecords[0].win);
+  assertEquals(JSON.parse(repo.getMeta("stageRecords:acc")!).records.length, fx.stageRecords.length);
+  assertEquals(repo.getProfile("acc")?.extras?.trophies.open?.gold, fx.profile.extras!.trophies.open!.gold);
+  assertEquals(calls, 1);
+  advance(10 * MIN);
+  await sync.runOnce();
+  assertEquals(calls, 1);
+  advance(6 * 60 * MIN);
+  await sync.runOnce();
+  assertEquals(calls, 2);
+});
+
+Deno.test("records failing does not fail the sync", async () => {
+  const { sync, source, repo } = await setup();
+  source.getStageRecords = () => Promise.reject(new Error("unknown persisted query"));
+  await sync.runOnce();
+  assertEquals(sync.status().state, "ok");
+  assertEquals(repo.getMeta("stageRecords:acc"), null);
+  assertEquals(repo.getMeta("weaponRecords:acc") !== null, true);
+});

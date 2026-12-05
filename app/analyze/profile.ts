@@ -4,6 +4,7 @@ import type { Localizer } from "../lexicon/localize.ts";
 import type { MatchRow, Rule } from "../types.ts";
 import { RANKED_RULES } from "../types.ts";
 import { type WinRate, winRate } from "./stats.ts";
+import type { RankedRule, Trophies, XSeasonRank } from "../collect/records.ts";
 
 const img = (key: string | null | undefined) => (key ? `/img/${key}` : null);
 
@@ -14,12 +15,25 @@ export type ProfileView = {
   level: number | null;
   udemae: string | null;
   udemaeMax: string | null;
-  trophies: number | null;
+  /** Total wins in every mode (SplatNet's "Total de victoires"). */
+  wins: number | null;
+  trophies: { open: Trophies | null; challenge: Trophies | null } | null;
+  badges: { count: number; items: { id: string; img: string | null; desc: string | null }[] };
+  weaponPower: { measured: number | null; max: number | null } | null;
+  xSeasons: XSeasonRank[];
   paint: number | null;
   since: string | null;
   icon: string | null;
   nameplate: { bg: string | null; text: string | null; badges: (string | null)[] } | null;
-  rules: { rule: Rule; xpNow: number | null; xpMax: number | null; xpMaxSeason: string | null }[];
+  rules: {
+    rule: Rule;
+    xpNow: number | null;
+    xpMax: number | null;
+    xpMaxSeason: string | null;
+    xpMaxDate: string | null;
+    rankNow: number | null;
+    rankMax: number | null;
+  }[];
   tracked: { matches: number; wins: number; losses: number; wr: WinRate };
   weapons: { id: string; name: string; img: string | null; matches: number; wr: WinRate }[];
   frequentWeapons: { id: string; name: string; img: string | null }[];
@@ -34,12 +48,15 @@ export function buildProfile(repo: Repo, accountId: string, loc: Localizer, _now
   const rules = RANKED_RULES.map((rule) => {
     const xs = repo.xMatchesByRule(accountId, rule);
     const last = xs.at(-1);
-    const max = p?.xMax?.[rule as "zones"];
+    const max = p?.xMax?.[rule as RankedRule];
     return {
       rule,
       xpNow: last ? (last.xpAfter ?? last.xpBefore) : null,
       xpMax: max?.power ?? null,
       xpMaxSeason: max?.season ?? null,
+      xpMaxDate: p?.extras?.xMaxDates?.[rule as RankedRule] ?? null,
+      rankNow: p?.extras?.xRankNow?.[rule as RankedRule] ?? null,
+      rankMax: max?.rank ?? null,
     };
   });
   const byWeapon = new Map<string, MatchRow[]>();
@@ -61,7 +78,14 @@ export function buildProfile(repo: Repo, accountId: string, loc: Localizer, _now
     level: a.level,
     udemae: p?.udemae ?? null,
     udemaeMax: p?.udemaeMax ?? null,
-    trophies: p?.winCountTotal ?? null,
+    wins: p?.winCountTotal ?? null,
+    trophies: p?.extras ? p.extras.trophies : null,
+    badges: {
+      count: p?.extras?.badges.length ?? 0,
+      items: (p?.extras?.badges ?? []).map((b) => ({ id: b.id, img: img(b.img), desc: b.desc })),
+    },
+    weaponPower: p?.extras?.weaponPower ?? null,
+    xSeasons: p?.extras?.xSeasons ?? [],
     paint: p?.paintPointTotal ?? null,
     since: p?.gameStartTime ?? null,
     icon: img(p?.iconUrl),
