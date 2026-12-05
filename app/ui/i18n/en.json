@@ -585,5 +585,15 @@
     "seasonKicker": "Season recap · X Battle",
     "duration": "Length",
     "end": "Streak at the end"
+  },
+  "phone": {
+    "title": "Phone",
+    "help": "Look at SPLATS on your phone when it is on the same wifi as your PC. It is read-only: nothing can be changed from the phone. The first time, Windows may ask to allow SPLATS on the private network: accept.",
+    "enable": "Allow access from my phone",
+    "open": "Open this link on your phone (send it to yourself, on Discord for example). It contains a key: don't share it.",
+    "noNetwork": "No local network found: is your PC connected to the wifi or the router?",
+    "newKey": "Change the key (the old link stops working)",
+    "portInUse": "Port 47322 is already used by another program.",
+    "banner": "From the phone: read-only."
   }
 }

@@ -134,6 +134,8 @@ export type App = {
   close(): void;
   /** Fetches the item names of the app language if they are older than a week. */
   refreshNames(): void;
+  /** The phone server (set by startServer). */
+  phone?: { apply(): Promise<void>; stop(): Promise<void>; readonly running: boolean };
   /** A .splats file with the database and the raw archive (no Nintendo tokens). */
   backup(): Promise<Uint8Array>;
   /** Replaces all data with a backup's; syncing stops during the restore and starts again after. */

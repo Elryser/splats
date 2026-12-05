@@ -585,5 +585,15 @@
     "seasonKicker": "Récap de saison · Match X",
     "duration": "Durée",
     "end": "Série en fin de session"
+  },
+  "phone": {
+    "title": "Téléphone",
+    "help": "Consulte SPLATS sur ton téléphone quand il est sur le même wifi que ton PC. C'est en lecture seule : rien ne peut être modifié depuis le téléphone. La première fois, Windows peut demander d'autoriser SPLATS sur le réseau privé : accepte.",
+    "enable": "Autoriser l'accès depuis mon téléphone",
+    "open": "Ouvre ce lien sur ton téléphone (envoie-le-toi, par exemple sur Discord). Il contient une clé : ne le partage pas.",
+    "noNetwork": "Aucun réseau local trouvé : ton PC est-il connecté au wifi ou à la box ?",
+    "newKey": "Changer la clé (l'ancien lien ne marchera plus)",
+    "portInUse": "Le port 47322 est déjà utilisé par un autre programme.",
+    "banner": "Depuis le téléphone : lecture seule."
   }
 }
