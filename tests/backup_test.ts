@@ -25,6 +25,8 @@ Deno.test("a backup restores matches, teams, settings and the raw archive, never
   const a = await createApp({ dataDir: dirA, demo: true, startTimers: false });
   await a.sync!.runOnce();
   a.repo.saveTeam(a.accountId!, null, { name: "BlackHole", event: "Splatdiamond", members: [] });
+  a.repo.setMeta("discord", JSON.stringify({ webhook: "https://discord.com/api/webhooks/1/SECRET", recap: true }));
+  a.repo.setMeta("phone", JSON.stringify({ enabled: true, key: "PHONEKEY12" }));
   await a.saveSettings({ sessionGapMin: 35 });
   const matches = a.repo.allMatches({ accountId: a.accountId! }).length;
   const res = await handle(get("/api/backup"), a, PORT);
@@ -37,16 +39,23 @@ Deno.test("a backup restores matches, teams, settings and the raw archive, never
   assertEquals(names.includes("splats.db") && names.includes("manifest.json"), true);
   assertEquals(names.some((n) => n.startsWith("raw/")), true);
   assertEquals(names.some((n) => n.startsWith("accounts/") || n.includes("state")), false);
+  // Secrets stay on the PC: the Discord webhook and the phone key are not in the file.
+  const dbBytes = tarUnpack(new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()))
+    .find((f) => f.name === "splats.db")!.data;
+  const dbText = new TextDecoder("latin1").decode(dbBytes);
+  assertEquals(dbText.includes("SECRET") || dbText.includes("PHONEKEY12"), false);
 
   const dirB = await Deno.makeTempDir();
   const b = await createApp({ dataDir: dirB, demo: true, startTimers: false });
   assertEquals(b.repo.allMatches({ accountId: b.accountId! }).length, 0);
+  b.repo.setMeta("phone", JSON.stringify({ enabled: false, key: "KEEPMINE00" }));
   const r = await handle(new Request(`http://127.0.0.1:${PORT}/api/restore`, { method: "POST", headers: { ...H, "content-type": "application/octet-stream" }, body: bytes }), b, PORT);
   assertEquals(r.status, 200);
   assertEquals((await r.json()).matches, matches);
   assertEquals(b.repo.allMatches({ accountId: b.accountId! }).length, matches);
   assertEquals(b.repo.teams(b.accountId!).map((t) => t.name), ["BlackHole"]);
   assertEquals(b.settings().sessionGapMin, 35);
+  assertEquals(JSON.parse(b.repo.getMeta("phone")!).key, "KEEPMINE00"); // this PC's own secrets are kept
   let raw = 0;
   for await (const _ of Deno.readDir(`${dirB}/raw/${b.accountId}/vs`)) raw++;
   assertEquals(raw > 0, true);

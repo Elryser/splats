@@ -385,3 +385,19 @@ select.input.small { width: auto; flex: none; }
 /* 0.6 share */
 .recap-box { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
 .recap-canvas { width: 100%; max-width: 900px; height: auto; border-radius: 16px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+
+/* 0.6 phone: one column on a narrow screen */
+@media (max-width: 720px) {
+  .wrap { padding-left: 14px; padding-right: 14px; }
+  .nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .nav a { white-space: nowrap; }
+  .search-box, .search { display: none; }
+  .row { flex-direction: column; }
+  .grid-2, .grid-3, .opp-grid { grid-template-columns: minmax(0, 1fr); }
+  .tiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .up-row { grid-template-columns: 1fr 1fr; }
+  .page-title { font-size: 28px; }
+  .between { flex-wrap: wrap; gap: 10px; }
+  .tile .pct { font-size: 38px; }
+  .tile { padding: 14px; }
+}

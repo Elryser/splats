@@ -49,6 +49,15 @@ Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l
 par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 
+NOUVEAU DANS LA 0.6 : PARTAGE ET SAUVEGARDE (Réglages, en bas)
+- Discord : le récap de chaque session posté dans ton salon par un webhook (bouton « Envoyer un test »).
+- Image récap : bouton « Image récap » sur une session et sur la page XP (saison), à télécharger ou copier.
+- Overlay OBS : une adresse à mettre en source navigateur, fond transparent.
+- Sauvegarde : un fichier .splats (matchs, réglages, équipes, journal ; jamais tes identifiants Nintendo),
+  restauration depuis les Réglages ou l'écran de bienvenue, et une copie automatique chaque semaine.
+- Export CSV de tes matchs, lisible directement dans Excel.
+- Téléphone : SPLATS sur ton téléphone, sur le même wifi, en lecture seule (lien avec une clé).
+
 NOUVEAU DANS LA 0.5 : LE MODE CAPITAINE (page Équipe)
 (0.5.1 : tu crées tes équipes, une par tournoi ou ligue, avec les joueurs de ton roster ; les rotations
 suivantes sous les tuiles de l'accueil pour chaque mode ; les vrais noms de saison)

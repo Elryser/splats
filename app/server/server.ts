@@ -1,3 +1,4 @@
+import { lanAddresses, PHONE_PORT, PhoneServer, readPhone, savePhone } from "./phone.ts";
 import { overlayPayload } from "../share/overlay.ts";
 import { postTest, publicDiscord, readDiscord, saveDiscord } from "../share/discord_service.ts";
 import { matchesCsv } from "../backup/csv.ts";
@@ -198,7 +199,7 @@ function schedulesPayload(app: App, now: Date) {
   };
 }
 
-export async function handle(req: Request, app: App, port: number): Promise<Response> {
+export async function handle(req: Request, app: App, port: number, opts: { readOnly?: boolean } = {}): Promise<Response> {
   const denied = checkRequest(req, port);
   if (denied) return denied;
   const url = new URL(req.url);
@@ -207,7 +208,7 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
   if (!p.startsWith("/api/")) return req.method === "GET" ? await serveStatic(p) : new Response(null, { status: 405 });
 
   try {
-    if (req.method === "GET" && p === "/api/status") return json(await status(app));
+    if (req.method === "GET" && p === "/api/status") return json({ ...(await status(app)), readOnly: !!opts.readOnly });
     if (req.method === "GET" && p === "/api/settings") return json(app.settings());
     if (req.method === "POST" && p === "/api/settings") return json(await app.saveSettings(await body(req)));
     if (req.method === "POST" && p === "/api/setup/consent") {
@@ -351,6 +352,21 @@ export async function handle(req: Request, app: App, port: number): Promise<Resp
         ? json({ ok: true })
         : json({ code: "not_found" }, 404);
     }
+    if (p === "/api/phone" && (req.method === "GET" || req.method === "POST")) {
+      if (req.method === "POST") {
+        const b = await body(req);
+        savePhone(app.repo, { enabled: b.enabled === undefined ? undefined : !!b.enabled, newKey: !!b.newKey });
+      }
+      let error: string | null = null;
+      await app.phone?.apply().catch((e) => (error = e instanceof Deno.errors.AddrInUse ? "port_in_use" : String(e)));
+      const ph = readPhone(app.repo);
+      return json({
+        enabled: ph.enabled,
+        running: !!app.phone?.running,
+        error,
+        links: ph.enabled ? lanAddresses().map((ip) => `http://${ip}:${PHONE_PORT}/?k=${ph.key}`) : [],
+      });
+    }
     if (req.method === "GET" && p === "/api/overlay") {
       const x = app.schedules.current(new Date()).find((sl) => sl.mode === "x");
       return json(overlayPayload(app, accountId, loc, (x?.rule as Rule | undefined) ?? null));
@@ -468,7 +484,16 @@ export async function startServer(opts: { app: App; basePort?: number }): Promis
     try {
       const server = Deno.serve({ hostname: "127.0.0.1", port, onListen: () => {} }, (req) => handle(req, opts.app, port));
       await Deno.writeTextFile(join(opts.app.paths.run, "port"), `${port}\n`);
-      return { port, close: () => server.shutdown() };
+      const phone = new PhoneServer(opts.app, port);
+      opts.app.phone = phone;
+      await phone.apply().catch((e) => console.error("phone access not started:", e));
+      return {
+        port,
+        close: async () => {
+          await server.shutdown();
+          await phone.stop();
+        },
+      };
     } catch (e) {
       if (e instanceof Deno.errors.AddrInUse) continue;
       throw e;

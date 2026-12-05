@@ -1,12 +1,15 @@
 // Backups (spec §4 bis): one .splats file with the database and the raw SplatNet archive.
 // The Nintendo tokens (accounts/) are never included: a backup can be shared or lost without risk.
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { openDb } from "../db/db.ts";
 import type { Repo } from "../db/repo.ts";
 import type { Paths } from "../config.ts";
 import { tarPack, tarUnpack } from "./tar.ts";
 
 export const BACKUP_FORMAT = "splats-backup";
+/** Settings that are secrets of this PC (Discord webhook, phone key): never written to a backup, kept on restore. */
+const LOCAL_META = ["discord", "phone"];
 export const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
 const AUTO_DAYS = 7, AUTO_KEEP = 4;
 
@@ -34,6 +37,13 @@ export async function makeBackup(repo: Repo, paths: Paths, version: string): Pro
   await Deno.remove(tmp); // VACUUM INTO wants a new file
   try {
     repo.db.exec(`VACUUM INTO '${tmp.replaceAll("'", "''")}'`);
+    const copy = new DatabaseSync(tmp);
+    try {
+      copy.prepare(`DELETE FROM meta WHERE k IN (${LOCAL_META.map(() => "?").join(", ")})`).run(...LOCAL_META);
+      copy.exec("VACUUM"); // the deleted values must not stay in free pages
+    } finally {
+      copy.close();
+    }
     const files = [
       {
         name: "manifest.json",
@@ -79,6 +89,7 @@ export async function restoreBackup(repo: Repo, paths: Paths, bytes: Uint8Array)
       throw new BackupError("damaged backup");
     }
     const live = repo.db;
+    const keep = LOCAL_META.map((k) => [k, repo.getMeta(k)] as const);
     live.exec(`ATTACH DATABASE '${tmp.replaceAll("'", "''")}' AS r`);
     try {
       const tables = (live.prepare("SELECT name FROM main.sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all() as { name: string }[])
@@ -92,6 +103,10 @@ export async function restoreBackup(repo: Repo, paths: Paths, bytes: Uint8Array)
           const both = cols.filter((c) => theirs.has(c)).map((c) => `"${c}"`).join(", ");
           live.exec(`DELETE FROM main."${t}"`);
           if (both) live.exec(`INSERT INTO main."${t}" (${both}) SELECT ${both} FROM r."${t}"`);
+        }
+        for (const [k, v] of keep) {
+          live.prepare("DELETE FROM main.meta WHERE k = ?").run(k);
+          if (v != null) live.prepare("INSERT INTO main.meta (k, v) VALUES (?, ?)").run(k, v);
         }
         const seq = live.prepare("SELECT 1 FROM r.sqlite_master WHERE name = 'sqlite_sequence'").get();
         if (seq) {

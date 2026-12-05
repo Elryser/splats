@@ -64,7 +64,28 @@ export async function render(root, ctx) {
     patchesCard(s, save, msg),
     await discordCard(ctx),
     overlayCard(),
+    await phoneCard(ctx),
     backupCard(ctx));
+}
+
+async function phoneCard(ctx) {
+  const box = h("div", {});
+  const draw = (p) => {
+    const toggle = h("input", { type: "checkbox", checked: p.enabled, onChange: async () => draw(await ctx.api.post("/api/phone", { enabled: toggle.checked })) });
+    box.replaceChildren(
+      h("label", { class: "check" }, toggle, t("phone.enable")),
+      p.error ? h("p", { class: "error", style: { margin: 0 } }, p.error === "port_in_use" ? t("phone.portInUse") : t("common.error", { msg: p.error })) : null,
+      p.enabled && p.running
+        ? [
+          h("p", { class: "muted set-help" }, p.links.length ? t("phone.open") : t("phone.noNetwork")),
+          p.links.map((l) => h("div", { class: "patch-row" }, h("code", { class: "url-box" }, l),
+            h("button", { type: "button", class: "btn-small", onClick: (e) => navigator.clipboard?.writeText(l).then(() => (e.target.textContent = t("overlay.copied"))) }, t("overlay.copy")))),
+          h("button", { type: "button", class: "btn-small", onClick: async () => draw(await ctx.api.post("/api/phone", { newKey: true })) }, t("phone.newKey")),
+        ]
+        : null);
+  };
+  draw(await ctx.api.get("/api/phone"));
+  return h("section", { class: "card" }, h("h2", {}, t("phone.title")), h("p", { class: "muted set-help" }, t("phone.help")), box);
 }
 
 function overlayCard() {

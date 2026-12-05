@@ -326,7 +326,9 @@ async function renderTicker() {
 
 function renderBanner() {
   const st = ctx.status?.sync?.state;
-  if (st === "auth_broken") {
+  if (ctx.status?.readOnly) {
+    mount(shell.banner, h("div", { class: "banner warn", role: "status" }, h("div", { class: "wrap" }, h("span", {}, t("phone.banner")))));
+  } else if (st === "auth_broken") {
     mount(shell.banner, h("div", { class: "banner", role: "alert" },
       h("div", { class: "wrap" }, h("span", {}, t("status.brokenBanner")),
         h("a", { class: "btn-small", href: "#/welcome", style: { display: "inline-flex", alignItems: "center", color: "#fff" } }, t("status.reconnect")))));
