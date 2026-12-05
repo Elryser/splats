@@ -49,6 +49,12 @@ Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l
 par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 
+NOUVEAU DANS LA 0.8.2
+- Bandeau sans coupure : il défile en continu, les nouvelles infos arrivent à la suite au lieu de le relancer,
+  même quand tu changes de page.
+- Les Tridenfers se répondent : trois dialogues qui tournent à chaque rotation (plus le Challenge et le Festival),
+  avec leurs noms dans chaque langue. Leurs icônes sont téléchargées dès le lancement.
+
 NOUVEAU DANS LA 0.8.1
 - Bandeau : toutes les rotations en cours (X, Série, Ouvert, Territoire, Challenge, Festival) et l'heure des suivantes.
 - Les Tridenfers dans le bandeau, avec leurs icônes du jeu : au lancement et à chaque nouvelle rotation, une seule

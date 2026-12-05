@@ -44,13 +44,41 @@
     "noRotation": "ROTAZIONE NON DISPONIBILE",
     "rotation": "{mode}: {rule} · {stages}",
     "nextAll": "PROSSIME ROTAZIONI ALLE {time}",
-    "dc": {
-      "x": "Partita X in questa fascia: {rule} su {stages}. Niente pietà.",
-      "series": "Anarchica (Serie): {rule} su {stages}! Si parte!",
-      "open": "E in Aperta: {rule} su {stages}. Portate gli amici!",
-      "turf": "Man! Man! (Mischia mollusca su {stages}, tutti quanti!)",
-      "challenge": "Partita evento «{name}» in corso: {rule} su {stages}. Tocca a voi.",
-      "fest": "È Festival! {rule} su {stages}, difendete la vostra squadra!"
+    "talk": {
+      "a": {
+        "1": "Ciao a tutti, è l'ora delle notizie! In Partita X c'è {xRule} su {xStages}.",
+        "2": "{xRule}? Perfetto, gli faccio vedere io chi comanda! E in Anarchica (Serie) c'è {sRule} su {sStages}!",
+        "3": "Respira, Morena. In Aperta c'è {oRule} su {oStages}, ideale da giocare con gli amici.",
+        "4": "Respirare? Respirerò quando avrò vinto! Mantaleo, parlagli della Mischia!",
+        "5": "Man! (Mischia mollusca su {tStages}. Inchiostrate tutto quello che si muove!)",
+        "6": "Ben detto, Mantaleo. Forza, tutti ai controller."
+      },
+      "b": {
+        "1": "Rotazione nuova di zecca! Chi è carico? Io sono in fiamme!",
+        "2": "Ce n'eravamo accorti… Partita X: {xRule} su {xStages}.",
+        "3": "E in Serie: {sRule} su {sStages}. I deboli stiano a guardare!",
+        "4": "Man, man… (E in Aperta: {oRule} su {oStages}. Restate uniti!)",
+        "5": "E per chiudere con calma, Mischia mollusca su {tStages}.",
+        "6": "Con calma? Niente è calmo quando scendo in campo io!"
+      },
+      "c": {
+        "1": "Man! Man! (È l'ora della nuova rotazione!)",
+        "2": "Grazie, Mantaleo. Partita X: {xRule} su {xStages}. Fateci vedere di che pasta siete fatti.",
+        "3": "In Serie c'è {sRule} su {sStages}! Chi perde lava i piatti!",
+        "4": "Non abbiamo mai lavato un piatto in vita nostra, Morena.",
+        "5": "Motivo in più per vincere! In Aperta: {oRule} su {oStages}.",
+        "6": "Man! (E Mischia mollusca su {tStages}. Divertitevi!)"
+      },
+      "challenge": {
+        "1": "Ah, ed è aperta una Partita evento: «{name}», {rule} su {stages}.",
+        "2": "Un evento? Mi iscrivo subito!",
+        "3": "Man! (In bocca al calamaro a tutti!)"
+      },
+      "fest": {
+        "1": "E non dimenticate che c'è il Festival! {rule} su {stages}!",
+        "2": "Che vinca la squadra migliore… cioè la mia.",
+        "3": "Man, man! (Fate le brave, voi due!)"
+      }
     }
   },
   "time": {

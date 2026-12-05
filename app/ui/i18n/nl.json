@@ -44,13 +44,41 @@
     "noRotation": "ROTATIE NIET BESCHIKBAAR",
     "rotation": "{mode}: {rule} · {stages}",
     "nextAll": "VOLGENDE ROTATIES OM {time}",
-    "dc": {
-      "x": "X-gevecht in dit blok: {rule} op {stages}. Geen genade.",
-      "series": "Chaos (sessie): {rule} op {stages}! Gaan!",
-      "open": "En in open: {rule} op {stages}. Neem je vrienden mee!",
-      "turf": "Ay! Ay! (Grondoorlog op {stages}, iedereen!)",
-      "challenge": "Eventgevecht \"{name}\" is bezig: {rule} op {stages}. Jullie zijn aan de beurt.",
-      "fest": "Het is Splatfest! {rule} op {stages}, vecht voor je team!"
+    "talk": {
+      "a": {
+        "1": "Hallo allemaal, tijd voor het nieuws! In X-gevecht is het {xRule} op {xStages}.",
+        "2": "{xRule}? Perfect, ik laat ze zien wie de baas is! En in Chaos (sessie) is het {sRule} op {sStages}!",
+        "3": "Adem even, Muriël. In open is het {oRule} op {oStages}, ideaal met vrienden.",
+        "4": "Ademen? Als ik gewonnen heb! Ray, vertel ze over Grondoorlog!",
+        "5": "Ay! (Grondoorlog op {tStages}. Kleur alles wat beweegt!)",
+        "6": "Goed gezegd, Ray. Kom op, controllers erbij."
+      },
+      "b": {
+        "1": "Gloednieuwe rotatie! Wie heeft er zin in? Ik sta in vuur en vlam!",
+        "2": "Dat hadden we al door… X-gevecht: {xRule} op {xStages}.",
+        "3": "En in sessie: {sRule} op {sStages}. Zwakkelingen blijven thuis!",
+        "4": "Ay, ay… (En in open: {oRule} op {oStages}. Blijf samen!)",
+        "5": "En om rustig af te sluiten: Grondoorlog op {tStages}.",
+        "6": "Rustig? Niets is rustig als ik op het veld sta!"
+      },
+      "c": {
+        "1": "Ay! Ay! (Tijd voor de nieuwe rotatie!)",
+        "2": "Dank je, Ray. X-gevecht: {xRule} op {xStages}. Laat zien wat je kunt.",
+        "3": "In sessie is het {sRule} op {sStages}! Wie verliest, doet de afwas!",
+        "4": "We hebben nog nooit afgewassen, Muriël.",
+        "5": "Reden te meer om te winnen! Open: {oRule} op {oStages}.",
+        "6": "Ay! (En Grondoorlog op {tStages}. Veel plezier!)"
+      },
+      "challenge": {
+        "1": "O, en er is een eventgevecht: \"{name}\", {rule} op {stages}.",
+        "2": "Een event? Schrijf me meteen in!",
+        "3": "Ay! (Succes allemaal!)"
+      },
+      "fest": {
+        "1": "En vergeet het niet, het is Splatfest! {rule} op {stages}!",
+        "2": "Moge het beste team winnen… dus het mijne.",
+        "3": "Ay, ay! (Netjes spelen, jullie twee!)"
+      }
     }
   },
   "time": {
