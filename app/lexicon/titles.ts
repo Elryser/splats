@@ -141,11 +141,13 @@ export function translateTitle(
 ): string | null {
   if (!title) return title ?? null;
   const target = tables.get(to);
-  if (!target) return title;
-  const order = [...(from && tables.has(from) ? [from] : []), ...[...tables.keys()].filter((l) => l !== from)];
+  if (!target || from === to) return title;
+  // Source language first when known; otherwise the target first, so a title already in it stays as sent.
+  const first = from && tables.has(from) ? from : to;
+  const order = [first, ...[...tables.keys()].filter((l) => l !== first)];
   for (const l of order) {
     const parts = decompose(title, l, tables.get(l)!);
-    if (parts) return compose(parts, to, target) ?? title;
+    if (parts) return l === to ? title : compose(parts, to, target) ?? title;
   }
   return title;
 }

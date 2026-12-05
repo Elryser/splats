@@ -32,3 +32,9 @@ Deno.test("unknown language or title: unchanged; source language found without a
   assertEquals(translateTitle("Fresh Squid", "ko-KR", tables), "Fresh Squid");
   assertEquals(translateTitle(null, "fr-FR", tables), null);
 });
+
+Deno.test("a title already in the target language is kept exactly as SplatNet sent it", () => {
+  assertEquals(translateTitle("Jeune de la Contrée Clabousse", "fr-FR", tables, "fr-FR"), "Jeune de la Contrée Clabousse");
+  assertEquals(translateTitle("Splatlandian Youth", "en-US", tables), "Splatlandian Youth");
+  assertEquals(translateTitle("Splatlandian Youth", "fr-FR", tables), "Jeune de la Contrée Clabousse");
+});
