@@ -227,7 +227,12 @@
     "tracked": "기록한 배틀",
     "now": "지금",
     "nextShort": "{time}부터",
-    "later": "다음"
+    "later": "다음",
+    "decisive": "결정적인 경기",
+    "lives": "목숨: {n}",
+    "xSet": "X 매치 도전 중",
+    "seriesPower": "시리즈 웨폰 파워",
+    "seriesPowerBest": "{w} · 최고 {v}"
   },
   "xp": {
     "title": "XP",
@@ -602,7 +607,10 @@
     "build": "기어 구성",
     "wr": "승률",
     "matches": "판수",
-    "player": "플레이어"
+    "player": "플레이어",
+    "teammates": "같이 한 팀원(오픈·리그)",
+    "teammatesHelp": "오픈 또는 리그에서 5번 이상 같이 한 플레이어와 각각의 승률.",
+    "noTeammates": "아직 자주 같이 하는 팀원이 없습니다."
   },
   "team": {
     "title": "나의 팀",
@@ -818,5 +826,16 @@
     "goodLosses": "패배 {t}경기 중 {n}경기는 평소 실력",
     "carried": "팀 덕분에 이긴 경기 {n}",
     "low": "{n}경기 연속 평소 실력 이하"
+  },
+  "decisive": {
+    "title": "결정적인 경기",
+    "help": "경기 전 시리즈 전적 기준: 1승만 더 하면 통과, 1패만 더 하면 종료(마지막 목숨), 또는 둘 다(최종전).",
+    "matchPoint": "1승 남음",
+    "elimination": "마지막 목숨",
+    "final": "최종전",
+    "other": "그 외 경기",
+    "sets": "끝난 시리즈",
+    "record": "{w}번 통과 · {l}번 탈락",
+    "none": "아직 기록된 시리즈가 없습니다."
   }
 }

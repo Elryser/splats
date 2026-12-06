@@ -227,7 +227,12 @@
     "tracked": "Tracked matches",
     "now": "Now",
     "nextShort": "At {time}",
-    "later": "Coming up"
+    "later": "Coming up",
+    "decisive": "Decisive match",
+    "lives": "Lives: {n}",
+    "xSet": "X set in progress",
+    "seriesPower": "Series weapon power",
+    "seriesPowerBest": "{w} · best {v}"
   },
   "xp": {
     "title": "XP",
@@ -602,7 +607,10 @@
     "build": "Build",
     "wr": "Win %",
     "matches": "Matches",
-    "player": "Player"
+    "player": "Player",
+    "teammates": "Your teammates (Open and League)",
+    "teammatesHelp": "Players you played with at least 5 times in Anarchy Open or League, and your win rate with each.",
+    "noTeammates": "No regular teammate yet."
   },
   "team": {
     "title": "My team",
@@ -818,5 +826,16 @@
     "goodLosses": "{n} of {t} losses played at your level",
     "carried": "{n} wins carried by the team",
     "low": "Under your level for {n} matches"
+  },
+  "decisive": {
+    "title": "Decisive matches",
+    "help": "From the set score before the match: one win from taking it, one loss from losing it (last life), or both (final match).",
+    "matchPoint": "One win away",
+    "elimination": "Last life",
+    "final": "Final match",
+    "other": "Other matches",
+    "sets": "Finished sets",
+    "record": "{w} won · {l} lost",
+    "none": "No set recorded yet."
   }
 }

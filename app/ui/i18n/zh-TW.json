@@ -227,7 +227,12 @@
     "tracked": "已記錄對戰",
     "now": "現在",
     "nextShort": "{time} 起",
-    "later": "接下來"
+    "later": "接下來",
+    "decisive": "關鍵一戰",
+    "lives": "剩餘次數：{n}",
+    "xSet": "X 系列賽進行中",
+    "seriesPower": "系列賽武器實力",
+    "seriesPowerBest": "{w} · 最高 {v}"
   },
   "xp": {
     "title": "XP",
@@ -602,7 +607,10 @@
     "build": "配裝",
     "wr": "勝率",
     "matches": "場數",
-    "player": "玩家"
+    "player": "玩家",
+    "teammates": "你的隊友（開放和聯賽）",
+    "teammatesHelp": "在開放或聯賽中一起玩過至少 5 次的玩家，以及與每人的勝率。",
+    "noTeammates": "還沒有固定隊友。"
   },
   "team": {
     "title": "我的隊伍",
@@ -818,5 +826,16 @@
     "goodLosses": "{t} 場失敗中有 {n} 場發揮正常",
     "carried": "{n} 場勝利靠隊友帶",
     "low": "連續 {n} 場低於你的水準"
+  },
+  "decisive": {
+    "title": "關鍵比賽",
+    "help": "按比賽前的系列賽比分：再贏一場即拿下、再輸一場即結束（最後一條命），或兩者同時（決勝局）。",
+    "matchPoint": "差一勝",
+    "elimination": "最後一條命",
+    "final": "決勝局",
+    "other": "其他比賽",
+    "sets": "已結束的系列賽",
+    "record": "贏 {w} · 輸 {l}",
+    "none": "還沒有記錄的系列賽。"
   }
 }

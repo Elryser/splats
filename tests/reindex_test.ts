@@ -1,6 +1,6 @@
 import { assertEquals } from "./_assert.ts";
 import { normalizeVs } from "../app/collect/normalize.ts";
-import { reindex } from "../app/collect/reindex.ts";
+import { INDEX_VERSION, reindex } from "../app/collect/reindex.ts";
 import { Archive } from "../app/collect/archive.ts";
 import { openDb } from "../app/db/db.ts";
 import { Repo } from "../app/db/repo.ts";
@@ -58,6 +58,22 @@ Deno.test("reindex rebuilds players and lexicon from the archive and runs once",
   const loc = new Localizer(repo.lexicon(), "fr-FR");
   assertEquals(loc.name("stage", "VnNTdGFnZS0xNw==", "?"), "Humpback Pump Track");
   assertEquals(loc.img("stage", "VnNTdGFnZS0xNw==")?.startsWith("/img/stage_img/"), true);
-  assertEquals(repo.getMeta("index:acc"), "2");
+  assertEquals(repo.getMeta("index:acc"), INDEX_VERSION);
   assertEquals(await reindex(repo, archive, null, "acc", "en-US"), 0);
+});
+
+Deno.test("reindex fills the Series power and set position of matches stored before 1.1", async () => {
+  const { repo, archive, key } = await seeded();
+  const raw = (await archive.read("acc", key)) as Record<string, unknown> & { detail: Record<string, unknown> };
+  raw.detail.bankaraMatch = { mode: "CHALLENGE", earnedUdemaePoint: null, weaponPower: 1987.6 };
+  raw.challengeProgress = { index: 0, winCount: 2, loseCount: 1 };
+  raw.bankaraMatchChallenge = {
+    winCount: 2, loseCount: 1, maxWinCount: 5, maxLoseCount: 3, state: "INPROGRESS", isPromo: false, isUdemaeUp: null,
+    udemaeAfter: null, earnedUdemaePoint: null,
+  };
+  await archive.write("acc", key, raw);
+  await reindex(repo, archive, null, "acc", "en-US");
+  const m = repo.getMatch("acc", key)!;
+  assertEquals(m.seriesPower, 1987.6);
+  assertEquals(m.set, { wins: 2, losses: 1, maxWins: 5, maxLosses: 3, placement: false });
 });

@@ -227,7 +227,12 @@
     "tracked": "Partite registrate",
     "now": "Ora",
     "nextShort": "Alle {time}",
-    "later": "In arrivo"
+    "later": "In arrivo",
+    "decisive": "Partita decisiva",
+    "lives": "Vite: {n}",
+    "xSet": "Serie X in corso",
+    "seriesPower": "Potenza arma (Serie)",
+    "seriesPowerBest": "{w} · max {v}"
   },
   "xp": {
     "title": "XP",
@@ -602,7 +607,10 @@
     "build": "Build",
     "wr": "% vitt.",
     "matches": "Partite",
-    "player": "Giocatore"
+    "player": "Giocatore",
+    "teammates": "I tuoi compagni (Aperta e Lega)",
+    "teammatesHelp": "I giocatori con cui hai giocato almeno 5 volte in Aperta o in Lega, e la tua % di vittorie con ciascuno.",
+    "noTeammates": "Nessun compagno abituale per ora."
   },
   "team": {
     "title": "La mia squadra",
@@ -818,5 +826,16 @@
     "goodLosses": "{n} sconfitte su {t} giocate al tuo livello",
     "carried": "{n} vittorie portate dalla squadra",
     "low": "Sotto il tuo livello da {n} partite"
+  },
+  "decisive": {
+    "title": "Partite decisive",
+    "help": "In base al punteggio della serie prima della partita: a una vittoria dal vincerla, a una sconfitta dal perderla (ultima vita) o entrambe (partita finale).",
+    "matchPoint": "A una vittoria",
+    "elimination": "Ultima vita",
+    "final": "Partita finale",
+    "other": "Altre partite",
+    "sets": "Serie concluse",
+    "record": "{w} vinte · {l} perse",
+    "none": "Nessuna serie registrata."
   }
 }

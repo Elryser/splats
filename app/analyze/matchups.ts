@@ -99,3 +99,33 @@ export function recurring(rows: TeamRow[], min = 3) {
     }))
     .sort((x, y) => y.against.n - x.against.n || (y.last > x.last ? 1 : -1));
 }
+
+/** Modes where you choose your teammates (Open with friends, League / Challenge). */
+const PARTY_MODES = new Set(["anarchy_open", "challenge"]);
+
+/** Players you played with at least `min` times in Open and League: your win % with each, and their weapons. */
+export function teammates(rows: TeamRow[], min = 5) {
+  type Acc = { id: string; name: string; nameId: string | null; all: { outcome: Outcome }[]; open: { outcome: Outcome }[];
+    league: { outcome: Outcome }[]; weapons: Map<string, { weaponId: string; weaponName: string; n: number }>; last: string };
+  const m = new Map<string, Acc>();
+  for (const x of byMatch(rows)) {
+    if (!PARTY_MODES.has(x.self.mode)) continue;
+    for (const r of x.mates) {
+      const id = r.uid ?? `n:${r.name}#${r.nameId ?? ""}`;
+      const a: Acc = m.get(id) ?? { id, name: r.name, nameId: r.nameId, all: [], open: [], league: [], weapons: new Map(), last: r.playedAt };
+      const o = { outcome: x.self.outcome };
+      a.all.push(o);
+      (x.self.mode === "anarchy_open" ? a.open : a.league).push(o);
+      const w = a.weapons.get(r.weaponId) ?? { weaponId: r.weaponId, weaponName: r.weaponName, n: 0 };
+      w.n++;
+      a.weapons.set(r.weaponId, w);
+      if (r.playedAt > a.last) a.last = r.playedAt;
+      m.set(id, a);
+    }
+  }
+  return [...m.values()].filter((a) => a.all.length >= min).map((a) => ({
+    id: a.id, name: a.name, nameId: a.nameId, last: a.last,
+    with: winRate(a.all), open: winRate(a.open), league: winRate(a.league),
+    weapons: [...a.weapons.values()].sort((x, y) => y.n - x.n).slice(0, 3),
+  })).sort((x, y) => y.with.n - x.with.n || (y.last > x.last ? 1 : -1));
+}

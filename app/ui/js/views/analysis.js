@@ -84,6 +84,7 @@ function perfTab(a, settings) {
       a.factors.enough
         ? [factorsPlot(a.factors), h("p", { class: "dim", style: { fontSize: "12px", margin: 0 } }, t("analysis.factorsN", { n: a.factors.n }))]
         : h("p", { class: "muted" }, t("analysis.factorsLocked", { n: a.factors.n }))),
+    decisiveCard(a.decisive),
     h("section", { class: "card" },
       h("h2", {}, t("analysis.byPatch")),
       h("p", { class: "muted set-help" }, t("analysis.byPatchHelp")),
@@ -152,8 +153,41 @@ function matchupsTab(a) {
             h("td", {}, wrCell(r.with)),
             h("td", {}, h("span", { class: "icon-row" }, r.weapons.map((w) => weaponIcon(w.weaponImg, w.weaponName, 26)))))))))
         : h("p", { class: "muted" }, t("analysis.noRecurring"))),
+    h("section", { class: "card" },
+      h("h2", {}, t("analysis.teammates")),
+      h("p", { class: "muted set-help" }, t("analysis.teammatesHelp")),
+      a.teammates?.length
+        ? h("div", { class: "table-wrap" }, h("table", { class: "data" },
+          h("thead", {}, h("tr", {}, [t("analysis.player"), t("analysis.with"), t("modes.anarchy_open"), t("modes.challenge"), t("analysis.weapon")].map((c) => h("th", {}, c)))),
+          h("tbody", {}, a.teammates.map((r) => h("tr", {},
+            h("td", {}, h("a", { href: `#/player/${encodeURIComponent(r.id)}`, style: { color: "var(--text)", fontWeight: 800 } }, r.name),
+              r.nameId ? h("span", { class: "dim" }, ` #${r.nameId}`) : null),
+            h("td", {}, wrCell(r.with)),
+            h("td", {}, r.open.n ? wrCell(r.open) : h("span", { class: "dim" }, "—")),
+            h("td", {}, r.league.n ? wrCell(r.league) : h("span", { class: "dim" }, "—")),
+            h("td", {}, h("span", { class: "icon-row" }, r.weapons.map((w) => weaponIcon(w.weaponImg, w.weaponName, 26)))))))))
+        : h("p", { class: "muted" }, t("analysis.noTeammates"))),
   ];
 }
+
+/** X and Series: win % when the next result decides the set, and how the sets ended. */
+function decisiveCard(list) {
+  const blocks = (list ?? []).filter((d) => SET_KINDS.some((k) => d.kinds[k].n));
+  return h("section", { class: "card" },
+    h("h2", {}, t("decisive.title")),
+    h("p", { class: "muted set-help" }, t("decisive.help")),
+    blocks.length
+      ? h("div", { class: "grid-2" }, blocks.map((d) => h("div", {},
+        h("h3", {}, t(`modes.${d.mode}`)),
+        h("ul", { class: "rank-list" }, SET_KINDS.filter((k) => d.kinds[k].n).map((k) =>
+          h("li", {}, h("span", { class: "grow-text" }, t(`decisive.${k}`)), wrCell(d.kinds[k])))),
+        d.setsWon + d.setsLost
+          ? h("p", { class: "muted num", style: { fontSize: "12px" } },
+            `${t("decisive.sets")} · ${t("decisive.record", { w: d.setsWon, l: d.setsLost })} · ${d.sets.slice(0, 6).map((s) => `${s.result} ×${s.n}`).join(" · ")}`)
+          : null)))
+      : h("p", { class: "muted" }, t("decisive.none")));
+}
+const SET_KINDS = ["matchPoint", "elimination", "final", "other"];
 
 function verdictText(v) {
   if (!v || v.diff == null) return "";

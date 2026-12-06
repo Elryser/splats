@@ -227,7 +227,12 @@
     "tracked": "Gevolgde gevechten",
     "now": "Nu",
     "nextShort": "Om {time}",
-    "later": "Straks"
+    "later": "Straks",
+    "decisive": "Beslissende match",
+    "lives": "Levens: {n}",
+    "xSet": "Lopende X-reeks",
+    "seriesPower": "Wapenkracht (Serie)",
+    "seriesPowerBest": "{w} · max {v}"
   },
   "xp": {
     "title": "XP",
@@ -602,7 +607,10 @@
     "build": "Build",
     "wr": "Winst %",
     "matches": "Gevechten",
-    "player": "Speler"
+    "player": "Speler",
+    "teammates": "Je teamgenoten (Open en Liga)",
+    "teammatesHelp": "Spelers met wie je minstens 5 keer in Open of Liga speelde, en je winstpercentage met elk.",
+    "noTeammates": "Nog geen vaste teamgenoten."
   },
   "team": {
     "title": "Mijn team",
@@ -818,5 +826,16 @@
     "goodLosses": "{n} van {t} nederlagen op je niveau gespeeld",
     "carried": "{n} overwinningen door het team gedragen",
     "low": "Al {n} matches onder je niveau"
+  },
+  "decisive": {
+    "title": "Beslissende matches",
+    "help": "Volgens de stand van de reeks vóór de match: één zege van winst, één nederlaag van verlies (laatste leven) of beide (finalematch).",
+    "matchPoint": "Eén zege te gaan",
+    "elimination": "Laatste leven",
+    "final": "Finalematch",
+    "other": "Andere matches",
+    "sets": "Afgeronde reeksen",
+    "record": "{w} gewonnen · {l} verloren",
+    "none": "Nog geen reeks vastgelegd."
   }
 }

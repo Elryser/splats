@@ -64,11 +64,17 @@ export type NormalizedMatch = {
   anarchyRank: string | null;
   anarchyPointsDelta: number | null;
   anarchyPower: number | null;
+  /** Series Weapon Power of the weapon after this Anarchy Series match (SplatNet bankaraMatch.weaponPower). */
+  seriesPower: number | null;
+  /** Position in its X or Series set after this match; placement: an X placement match. */
+  set: SetPosition | null;
   festPower: number | null;
   replayCode: string | null;
   self: NormalizedPlayer;
   players: NormalizedPlayer[];
 };
+
+export type SetPosition = { wins: number; losses: number; maxWins: number; maxLosses: number; placement: boolean };
 
 export type MatchRow = {
   key: string;
@@ -95,4 +101,6 @@ export type MatchRow = {
   anarchyRank: string | null;
   replayCode: string | null;
   mmr: number | null;
+  seriesPower: number | null;
+  set: SetPosition | null;
 };
