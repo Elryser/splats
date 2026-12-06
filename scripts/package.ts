@@ -78,6 +78,11 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.2.2
+- Amis : un bouton dans la barre du haut, à gauche de ton profil, avec le nombre d'amis en ligne en vert.
+  Un clic ouvre la liste (en ligne, en match ou en recherche, le mode, ton bilan avec chacun). La carte Amis
+  de l'accueil disparaît.
+
 NOUVEAU DANS LA 1.2.1
 - Best Nine (Profil) : tes 9 meilleures puissances d'arme Série de la saison, leur total, l'arme qui est la
   prochaine à rentrer et l'écart, et le total jour après jour.

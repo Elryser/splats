@@ -1,8 +1,8 @@
 // 1.2 additions players asked for: Best Nine (Profile), solo vs duo in X (X page),
-// "punishment matchmaking" checked (session detail) and friends online (Home).
+// "punishment matchmaking" checked (session detail). Friends online: friends_menu.js (top bar).
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
-import { modeBadge, num, pct, when } from "./common.js";
+import { num, pct } from "./common.js";
 import { weaponIcon } from "../img.js";
 
 function nineSpark(history) {
@@ -72,38 +72,4 @@ export function lobbyLine(lobby) {
   const n = num(Math.abs(lobby.verdict === "enemies" ? lobby.enemies : lobby.allies), 2);
   return h("p", { class: ["lobby-line", lobby.verdict === "usual" ? "muted" : null], title: t("lobby.help") },
     h("strong", {}, t("lobby.title")), " ", t(`lobby.${lobby.verdict}`, { n, losses: lobby.losses }));
-}
-
-const STATE_CLASS = { playing: "pos", matching: "pos", coop: "", tableturf: "", online: "", offline: "dim" };
-
-export function friendsCard(ctx, { focus = false } = {}) {
-  const card = h("section", { class: "card grow friends-card" }, h("h2", {}, t("friends.title")), h("p", { class: "muted" }, t("common.loading")));
-  ctx.api.get("/api/friends").then((d) => {
-    const on = d.friends.filter((f) => f.state !== "offline"), off = d.friends.length - on.length;
-    const record = (f) => {
-      if (focus) return null;
-      const r = f.record;
-      if (!r) return h("span", { class: "muted small-note" }, t("friends.never"));
-      return h("span", { class: "num small-note" },
-        r.with ? t("friends.with", { w: r.wins, l: r.losses }) : null,
-        r.with && r.against ? " · " : null,
-        r.against ? t("friends.against", { n: r.against }) : null,
-        h("span", { class: "muted" }, ` · ${when(r.last)}`));
-    };
-    mount(card,
-      h("div", { class: "between" }, h("h2", {}, t("friends.title")), h("span", { class: "muted small-note" }, t("friends.count", { on: on.length, all: d.friends.length }))),
-      d.friends.length
-        ? h("ul", { class: "friend-list" }, on.map((f) =>
-          h("li", {},
-            h("span", { class: ["friend-dot", STATE_CLASS[f.state]] }, "●"),
-            h("span", { class: "friend-name" }, f.name),
-            f.mode ? modeBadge(f.mode, 18) : null,
-            h("span", { class: ["small-note", STATE_CLASS[f.state]] }, t(`friends.${f.state}`), f.mode ? ` · ${t(`modes.${f.mode}`)}` : ""),
-            h("span", { class: "grow-text" }),
-            record(f))))
-        : h("p", { class: "muted" }, t("friends.empty")),
-      d.friends.length && !on.length ? h("p", { class: "muted" }, t("friends.nobody")) : null,
-      off ? h("p", { class: "muted small-note" }, t("friends.offlineMore", { n: off })) : null);
-  }).catch(() => mount(card, h("h2", {}, t("friends.title")), h("p", { class: "muted" }, t("friends.unavailable"))));
-  return card;
 }
