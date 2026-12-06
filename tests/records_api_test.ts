@@ -85,3 +85,24 @@ Deno.test("Deep Cut route: icons always, lines only from the stored game text", 
   assertEquals(d.talks.some((t: { kind: string }) => t.kind === "challenge"), challengeOn);
   app.close();
 });
+
+Deno.test("top 500: the 500th player's power, your gap, a daily history, and the weapons of the top 500", async () => {
+  const { createApp } = await import("../app/app.ts");
+  const { handle } = await import("../app/server/server.ts");
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  const get = (p: string) => new Request(`http://127.0.0.1:47321${p}`, { headers: { host: "127.0.0.1:47321" } });
+  try {
+    const g = await (await handle(get("/api/top500?rule=zones"), app, 47321)).json();
+    assertEquals(typeof g.power500, "number");
+    assertEquals(g.history.length, 1);
+    assertEquals(g.gap, g.mine == null ? null : Math.round((g.power500 - g.mine) * 10) / 10);
+    const m = await (await handle(get("/api/top500/meta?rule=zones"), app, 47321)).json();
+    assertEquals(m.total, 500);
+    assertEquals(m.weapons[0].n >= m.weapons[1].n, true);
+    assertEquals(m.previous, null);
+    assertEquals((await handle(get("/api/top500?rule=bogus"), app, 47321)).status, 400);
+  } finally {
+    app.close();
+  }
+});

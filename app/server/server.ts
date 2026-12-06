@@ -13,6 +13,7 @@ import { deepCutTalks } from "../news/deepcut.ts";
 import { weaponDetail, weaponRows } from "../analyze/weapon_records.ts";
 import { stageRecordsPayload } from "../analyze/stage_records.ts";
 import type { RankedRule } from "../collect/records.ts";
+import { sharesFromCounts } from "../analyze/top500.ts";
 import { listSeasons, seasonById } from "../analyze/seasons.ts";
 import { buildModeSummary, type ModeGroupId } from "../analyze/mode_summary.ts";
 import { buildFatigue } from "../analyze/fatigue.ts";
@@ -329,6 +330,39 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "GET" && p === "/api/stage-records") {
       return json(stageRecordsPayload(app.repo, accountId, loc));
+    }
+    if (req.method === "GET" && (p === "/api/top500" || p === "/api/top500/meta")) {
+      const rule = url.searchParams.get("rule") as RankedRule | null;
+      if (!rule || !["zones", "tower", "rainmaker", "clams"].includes(rule)) return json({ code: "bad_request" }, 400);
+      try {
+        if (p === "/api/top500/meta") {
+          const st = await app.top500Meta(rule);
+          return json({
+            region: st.region,
+            season: { id: st.current.seasonId, name: st.current.seasonName },
+            at: st.current.at,
+            total: st.current.total,
+            previous: st.previous ? { at: st.previous.at, seasonName: st.previous.seasonName, sameSeason: st.previous.seasonId === st.current.seasonId } : null,
+            weapons: sharesFromCounts(st.current, st.previous).slice(0, 30).map((w) => ({
+              ...w, weaponName: loc.name("weapon", w.weaponId, w.weaponName), weaponImg: loc.img("weapon", w.weaponId),
+            })),
+          });
+        }
+        const r = await app.top500(rule);
+        const prof = app.repo.getProfile(accountId);
+        const since = r.history[0]?.date ?? new Date().toISOString().slice(0, 10);
+        // Your X Power at the end of each day since the first snapshot, from your X matches of this rule.
+        const days = new Map<string, number>();
+        for (const m of app.repo.allMatches({ accountId, modes: ["x"], rules: [rule] })) {
+          const v = m.xpAfter ?? m.xpBefore;
+          if (v != null && m.playedAt.slice(0, 10) >= since) days.set(m.playedAt.slice(0, 10), v);
+        }
+        const mine = prof?.xCurrent?.[rule] ?? [...days.values()].at(-1) ?? null;
+        return json({ ...r, mine, gap: mine != null && r.power500 != null ? Math.round((r.power500 - mine) * 10) / 10 : null,
+          mineHistory: [...days].map(([date, power]) => ({ date, power })) });
+      } catch (e) {
+        return json({ code: e instanceof SourceError ? e.kind : "upstream" }, 502);
+      }
     }
     if (req.method === "GET" && p === "/api/xranking") {
       const rule = url.searchParams.get("rule");

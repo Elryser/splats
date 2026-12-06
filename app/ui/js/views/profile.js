@@ -1,4 +1,5 @@
 import { h, mount } from "../dom.js";
+import { drawTop500 } from "./top500.js";
 import { t } from "../i18n.js";
 import { chips, L, modal, num, pct, RANKED } from "./common.js";
 import { nameplate } from "./nameplate.js";
@@ -36,6 +37,7 @@ export async function render(root, ctx) {
   const p = await ctx.api.get("/api/profile");
   const stat = (label, value, cls) => h("div", { class: `stat ${cls ?? ""}` }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"));
   const xCard = h("section", { class: "card" });
+  top500El = h("section", { class: "card" });
   const weaponsCard = h("section", { class: "card" });
   mount(root,
     h("h1", { class: "page-title" }, t("profile.title")),
@@ -96,6 +98,7 @@ export async function render(root, ctx) {
           stat(t("profile.weaponPowerMax"), p.weaponPower?.max == null ? null : num(p.weaponPower.max, 1))),
         h("p", { class: "muted small-note" }, t("profile.weaponPowerHelp")))),
     xCard,
+    top500El,
     weaponsCard,
     badgesCard(p));
   drawXCard(xCard, ctx, p);
@@ -106,8 +109,10 @@ export async function render(root, ctx) {
 
 let xRule = "zones";
 let xPage = 1;
+let top500El = null;
 
 async function drawXCard(card, ctx, p) {
+  if (top500El) drawTop500(top500El, ctx, xRule);
   const loading = h("p", { class: "muted" }, t("common.loading"));
   mount(card, h("h2", {}, t("profile.xRankTitle")), loading);
   let d;

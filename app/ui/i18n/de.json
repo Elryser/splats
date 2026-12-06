@@ -850,5 +850,23 @@
     "playersHelp": "Jeder Spieler deiner Seite: Siegquote gegen sie, Erledigungen + Assists, Tode und Spezialwaffen pro Minute.",
     "wr": "Siegquote",
     "sets": "Sets gegen sie"
+  },
+  "top500": {
+    "title": "Top 500",
+    "help": "In deiner Division, für den Modus oben: die Stärke des 500., dein Abstand und die Waffen der Top 500.",
+    "cut": "Platz 500",
+    "you": "Du",
+    "gap": "Abstand",
+    "in": "In den Top 500",
+    "chart": "Stärke des 500. und deine im Lauf der Saison",
+    "legend500": "Platz 500",
+    "legendMe": "Du",
+    "daily": "einmal täglich erfasst",
+    "metaTitle": "Meta der Top 500",
+    "vsDate": "Anteil jeder Waffe und die Veränderung seit dem {d}.",
+    "vsSeason": "Anteil jeder Waffe und die Veränderung seit der Saison {s}.",
+    "noCompare": "Anteil jeder Waffe. Die Veränderung erscheint nach einer Woche.",
+    "pts": "Pkt.",
+    "unavailable": "Die X-Rangliste ist gerade nicht verfügbar."
   }
 }

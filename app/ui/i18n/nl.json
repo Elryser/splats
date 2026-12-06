@@ -850,5 +850,23 @@
     "playersHelp": "Elke speler aan jouw kant: winstpercentage tegen hen, splats + assists, doden en specials per minuut.",
     "wr": "Winst %",
     "sets": "Sets tegen hen"
+  },
+  "top500": {
+    "title": "Top 500",
+    "help": "In je divisie, voor de modus hierboven: de kracht van nummer 500, je achterstand en de wapens van de top 500.",
+    "cut": "Nr. 500",
+    "you": "Jij",
+    "gap": "Verschil",
+    "in": "In de top 500",
+    "chart": "Kracht van nummer 500 en de jouwe door het seizoen",
+    "legend500": "Nr. 500",
+    "legendMe": "Jij",
+    "daily": "één keer per dag vastgelegd",
+    "metaTitle": "Meta van de top 500",
+    "vsDate": "Aandeel van elk wapen en de verandering sinds {d}.",
+    "vsSeason": "Aandeel van elk wapen en de verandering sinds seizoen {s}.",
+    "noCompare": "Aandeel van elk wapen. De verandering verschijnt na een week.",
+    "pts": "ptn",
+    "unavailable": "De X-ranglijst is nu niet beschikbaar."
   }
 }

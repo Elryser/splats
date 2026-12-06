@@ -850,5 +850,23 @@
     "playersHelp": "Ogni giocatore della tua squadra: % di vittorie contro di loro, splat + assist, morti e speciali al minuto.",
     "wr": "% vittorie",
     "sets": "Set giocati contro di loro"
+  },
+  "top500": {
+    "title": "Top 500",
+    "help": "Nella tua divisione, per la modalità scelta sopra: la potenza del 500°, il tuo distacco e le armi della top 500.",
+    "cut": "500°",
+    "you": "Tu",
+    "gap": "Distacco",
+    "in": "Nella top 500",
+    "chart": "Potenza del 500° e la tua durante la stagione",
+    "legend500": "500°",
+    "legendMe": "Tu",
+    "daily": "rilevato una volta al giorno",
+    "metaTitle": "Meta della top 500",
+    "vsDate": "Quota di ogni arma e la variazione dal {d}.",
+    "vsSeason": "Quota di ogni arma e la variazione dalla stagione {s}.",
+    "noCompare": "Quota di ogni arma. La variazione comparirà dopo una settimana di rilevamenti.",
+    "pts": "pt",
+    "unavailable": "La classifica X non è disponibile al momento."
   }
 }
