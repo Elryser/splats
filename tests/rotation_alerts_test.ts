@@ -20,3 +20,18 @@ Deno.test("an unwanted or old rotation is not due", () => {
   const slots = [slot("x", "tower", "2026-12-04T18:00:00.000Z"), slot("x", "zones", "2026-12-04T16:00:00.000Z")];
   assertEquals(dueRotationAlerts(slots, ["x:zones"], new Date("2026-12-04T18:04:00Z"), wr, "fr-FR"), []);
 });
+
+Deno.test("best maps: a ranked rotation starting with one of your best maps for its rule is announced, once", async () => {
+  const { bestMapAlerts, bestStages } = await import("../app/coach/rotation_alerts.ts");
+  // Zones: 50 % overall; S1 75 % on 12 matches (best), S2 40 %.
+  const rec = new Map([["S1|zones", { w: 9, l: 3 }], ["S2|zones", { w: 4, l: 6 }], ["S3|zones", { w: 7, l: 11 }]]);
+  const best = bestStages(rec);
+  assertEquals(best.get("zones")?.map((s) => s.stageId), ["S1"]);
+  const now = new Date("2026-12-04T18:04:00Z");
+  const a = bestMapAlerts([slot("anarchy_series", "zones", "2026-12-04T18:00:00.000Z"), slot("x", "tower", "2026-12-04T18:00:00.000Z")], best, now, "fr-FR", []);
+  assertEquals(a.map((x) => x.key), ["bestmaps:anarchy_series:zones:2026-12-04T18:00:00.000Z"]);
+  assertEquals(a[0].body.includes("Scorch Gorge 75 %"), true);
+  // Already announced by a wanted-rotation alert: not twice; Turf War and old rotations: never.
+  assertEquals(bestMapAlerts([slot("anarchy_series", "zones", "2026-12-04T18:00:00.000Z")], best, now, "fr-FR", ["anarchy_series:zones"]), []);
+  assertEquals(bestMapAlerts([slot("anarchy_series", "zones", "2026-12-04T16:00:00.000Z")], best, now, "fr-FR", []), []);
+});

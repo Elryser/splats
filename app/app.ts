@@ -14,7 +14,7 @@ import { fetchBytesWithUA, ImageCache } from "./images/cache.ts";
 import { wantModeIcons } from "./images/mode_icons.ts";
 import { Notifier } from "./coach/notifier.ts";
 import { stopLossAlerts } from "./coach/stoploss.ts";
-import { dueRotationAlerts } from "./coach/rotation_alerts.ts";
+import { bestMapAlerts, bestStages, dueRotationAlerts } from "./coach/rotation_alerts.ts";
 import { buildSessions } from "./analyze/sessions.ts";
 import { formScores, formStreak } from "./analyze/form.ts";
 import { buildFatigue } from "./analyze/fatigue.ts";
@@ -65,6 +65,10 @@ export type Settings = {
   xRegion: XRegion;
   /** Look for a new SPLATS on the public releases page (at start and every 6 hours). */
   updateCheck: boolean;
+  /** Announce a ranked rotation that starts with one of your best maps for its rule. */
+  bestMapAlerts: boolean;
+  /** Focus mode: no live win % or power on screen while playing; the alerts stay. */
+  focus: boolean;
 };
 
 const DEFAULT_STOP_LOSS: StopLoss = {
@@ -239,6 +243,8 @@ export async function createApp(
     patches: readPatches(repo.getMeta("patches")),
     xRegion: repo.getMeta("xRegion") === "PACIFIC" ? "PACIFIC" : "ATLANTIC",
     updateCheck: repo.getMeta("updateCheck") !== "0",
+    bestMapAlerts: repo.getMeta("bestMapAlerts") !== "0",
+    focus: repo.getMeta("focus") === "1",
   });
   // After a self-update (or any newer version), remember where we came from until the user saw the notice.
   const lastRun = repo.getMeta("lastRunVersion");
@@ -388,6 +394,8 @@ export async function createApp(
         patches: s.patches === undefined ? cur.patches : cleanPatches(s.patches),
         xRegion: s.xRegion === "PACIFIC" || s.xRegion === "ATLANTIC" ? s.xRegion : cur.xRegion,
         updateCheck: typeof s.updateCheck === "boolean" ? s.updateCheck : cur.updateCheck,
+        bestMapAlerts: typeof s.bestMapAlerts === "boolean" ? s.bestMapAlerts : cur.bestMapAlerts,
+        focus: typeof s.focus === "boolean" ? s.focus : cur.focus,
       };
       repo.setMeta("syncIntervalMin", String(next.syncIntervalMin));
       repo.setMeta("autostart", next.autostart ? "1" : "0");
@@ -399,6 +407,8 @@ export async function createApp(
       repo.setMeta("patches", JSON.stringify(next.patches));
       repo.setMeta("xRegion", next.xRegion);
       repo.setMeta("updateCheck", next.updateCheck ? "1" : "0");
+      repo.setMeta("bestMapAlerts", next.bestMapAlerts ? "1" : "0");
+      repo.setMeta("focus", next.focus ? "1" : "0");
       await Deno.writeTextFile(join(paths.run, "autostart"), next.autostart ? "1\n" : "0\n");
       for (const sync of syncs.values()) {
         sync.setInterval(next.syncIntervalMin);
@@ -699,13 +709,15 @@ export async function createApp(
             log.warn("discord recap not posted", e);
           });
       }
-      if (!id || !st.rotationAlerts.length) return;
+      if (!id || (!st.rotationAlerts.length && !st.bestMapAlerts)) return;
       const rec = repo.stageRuleRecords(id);
-      const due = dueRotationAlerts(schedules.all(new Date()), st.rotationAlerts, new Date(), (stage, rule) => {
+      const slots = schedules.all(new Date());
+      const due = dueRotationAlerts(slots, st.rotationAlerts, new Date(), (stage, rule) => {
         const r = rec.get(`${stage}|${rule}`) ?? { w: 0, l: 0 };
         const n = r.w + r.l;
         return { n, rate: n ? r.w / n : null };
       }, st.lang);
+      if (st.bestMapAlerts) due.push(...bestMapAlerts(slots, bestStages(rec), new Date(), st.lang, st.rotationAlerts));
       for (const a of due) notifier.send(id, a, st.notify).catch(() => {});
     }, 60_000)
     : null;

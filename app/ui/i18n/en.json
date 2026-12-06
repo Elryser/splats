@@ -529,7 +529,11 @@
     "formStreak": "Under your level",
     "formStreakHelp": "Matches in a row played below your usual with your weapon (splats, deaths, specials, turf), even won ones. Needs 15 matches with the weapon.",
     "ideal": "Past your ideal length",
-    "idealHelp": "An alert when your session goes past the number of matches after which your win rate usually drops."
+    "idealHelp": "An alert when your session goes past the number of matches after which your win rate usually drops.",
+    "bestMapAlerts": "Your best maps in rotation",
+    "bestMapAlertsHelp": "Told when an X, Series or Open rotation starts on one of your best maps for its mode (10 matches and 8 points above your average).",
+    "focus": "Focus mode",
+    "focusHelp": "During a session, the home page hides the score, win rate and power. The alerts stay."
   },
   "season": {
     "pick": "Season",
@@ -752,7 +756,8 @@
       "formTitle": "Under your level for {n} matches",
       "formBody": "Even when winning: your stats are below your usual with this weapon. Time for a break?",
       "idealTitle": "Past your ideal session length ({n} matches)",
-      "idealBody": "Your win rate usually drops after that. Time for a break?"
+      "idealBody": "Your win rate usually drops after that. Time for a break?",
+      "bestMapsTitle": "{mode} {rule} on your best maps"
     },
     "csv": {
       "date": "Date",
@@ -868,5 +873,11 @@
     "noCompare": "Share of each weapon. The change shows after a week of counts.",
     "pts": "pts",
     "unavailable": "The X Ranking isn't available right now."
+  },
+  "focus": {
+    "on": "Focus",
+    "off": "Show the numbers",
+    "title": "Focus mode",
+    "hidden": "The numbers come back after your session. Play the next match, not the power."
   }
 }

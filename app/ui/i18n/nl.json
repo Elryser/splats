@@ -529,7 +529,11 @@
     "formStreak": "Onder je niveau",
     "formStreakHelp": "Matches op rij onder je gemiddelde met je wapen (splats, doden, specials, inkt), ook gewonnen. Vereist 15 matches met het wapen.",
     "ideal": "Ideale duur voorbij",
-    "idealHelp": "Een melding als je sessie het aantal matches passeert waarna je winstpercentage meestal daalt."
+    "idealHelp": "Een melding als je sessie het aantal matches passeert waarna je winstpercentage meestal daalt.",
+    "bestMapAlerts": "Je beste arena's in de rotatie",
+    "bestMapAlertsHelp": "Melding als een X-, Serie- of Open-rotatie begint op een van je beste arena's voor die modus (10 matches en 8 punten boven je gemiddelde).",
+    "focus": "Focusmodus",
+    "focusHelp": "Tijdens een sessie verbergt het startscherm de stand, het winstpercentage en de kracht. De meldingen blijven."
   },
   "season": {
     "pick": "Seizoen",
@@ -752,7 +756,8 @@
       "formTitle": "Al {n} matches onder je niveau",
       "formBody": "Zelfs als je wint: je statistieken liggen onder je gemiddelde met dit wapen. Even pauze?",
       "idealTitle": "Je ideale sessieduur is voorbij ({n} matches)",
-      "idealBody": "Daarna daalt je winstpercentage meestal. Even pauze?"
+      "idealBody": "Daarna daalt je winstpercentage meestal. Even pauze?",
+      "bestMapsTitle": "{mode} {rule} op je beste arena's"
     },
     "csv": {
       "date": "Datum",
@@ -868,5 +873,11 @@
     "noCompare": "Aandeel van elk wapen. De verandering verschijnt na een week.",
     "pts": "ptn",
     "unavailable": "De X-ranglijst is nu niet beschikbaar."
+  },
+  "focus": {
+    "on": "Focus",
+    "off": "Cijfers tonen",
+    "title": "Focusmodus",
+    "hidden": "De cijfers komen terug na je sessie. Speel de volgende match, niet de kracht."
   }
 }

@@ -529,7 +529,11 @@
     "formStreak": "Unter deinem Niveau",
     "formStreakHelp": "Matches in Folge unter deinem Schnitt mit deiner Waffe (Erledigungen, Tode, Spezialwaffen, Farbe), auch gewonnene. Braucht 15 Matches mit der Waffe.",
     "ideal": "Ideale Länge überschritten",
-    "idealHelp": "Ein Hinweis, wenn deine Session die Anzahl Matches überschreitet, nach der deine Siegquote meist sinkt."
+    "idealHelp": "Ein Hinweis, wenn deine Session die Anzahl Matches überschreitet, nach der deine Siegquote meist sinkt.",
+    "bestMapAlerts": "Deine besten Arenen in der Rotation",
+    "bestMapAlertsHelp": "Hinweis, wenn eine X-, Serien- oder Offen-Rotation auf einer deiner besten Arenen für den Modus beginnt (10 Matches und 8 Punkte über deinem Schnitt).",
+    "focus": "Fokusmodus",
+    "focusHelp": "Während einer Session blendet die Startseite Stand, Siegquote und Stärke aus. Die Hinweise bleiben."
   },
   "season": {
     "pick": "Saison",
@@ -752,7 +756,8 @@
       "formTitle": "Seit {n} Matches unter deinem Niveau",
       "formBody": "Selbst bei Siegen: Deine Werte liegen unter deinem Schnitt mit dieser Waffe. Eine Pause?",
       "idealTitle": "Über deiner idealen Session-Länge ({n} Matches)",
-      "idealBody": "Danach sinkt deine Siegquote normalerweise. Eine Pause?"
+      "idealBody": "Danach sinkt deine Siegquote normalerweise. Eine Pause?",
+      "bestMapsTitle": "{mode} {rule} auf deinen besten Arenen"
     },
     "csv": {
       "date": "Datum",
@@ -868,5 +873,11 @@
     "noCompare": "Anteil jeder Waffe. Die Veränderung erscheint nach einer Woche.",
     "pts": "Pkt.",
     "unavailable": "Die X-Rangliste ist gerade nicht verfügbar."
+  },
+  "focus": {
+    "on": "Fokus",
+    "off": "Zahlen zeigen",
+    "title": "Fokusmodus",
+    "hidden": "Die Zahlen kommen nach der Session zurück. Spiel das nächste Match, nicht die Stärke."
   }
 }
