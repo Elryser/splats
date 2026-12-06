@@ -111,3 +111,39 @@ export function luckOrLevel(rows: MatchRow[], scores: Map<string, number>): Luck
   }
   return { avg, losses: lost.length, goodLosses, carriedWins, verdict };
 }
+
+export type FormStat = keyof Rates;
+const STATS: FormStat[] = ["ka", "deaths", "specials", "paint"];
+/** "At your usual level" leaves this much room under the usual average. */
+const HELD_TOLERANCE = 0.97;
+
+/**
+ * During a dip (`recent`), the stat that stayed at least at the usual level with the same weapon (usual = the
+ * other matches with it), the furthest above it; null when none held or the weapons have too few matches.
+ */
+export function heldStat(all: MatchRow[], recent: MatchRow[]): FormStat | null {
+  const recentKeys = new Set(recent.map((r) => r.key));
+  const base = new Map<string, Rates[]>();
+  for (const r of all) {
+    if (recentKeys.has(r.key)) continue;
+    const x = rates(r);
+    if (x) base.set(r.weaponId, [...(base.get(r.weaponId) ?? []), x]);
+  }
+  const ratios: Record<FormStat, number[]> = { ka: [], deaths: [], specials: [], paint: [] };
+  for (const r of recent) {
+    const x = rates(r), b = base.get(r.weaponId);
+    if (!x || !b || b.length < FORM_MIN_BASE) continue;
+    for (const k of STATS) {
+      const m = mean(b.map((v) => v[k]));
+      if (m <= 0) continue;
+      ratios[k].push(k === "deaths" ? m / Math.max(x[k], m * 0.1) : x[k] / m);
+    }
+  }
+  let best: FormStat | null = null, bestV = HELD_TOLERANCE;
+  for (const k of STATS) {
+    if (!ratios[k].length) continue;
+    const v = mean(ratios[k]);
+    if (v >= bestV) [best, bestV] = [k, v];
+  }
+  return best;
+}

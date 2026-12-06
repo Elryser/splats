@@ -437,7 +437,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const s = sessions[0];
       if (!s?.current) return json(null);
       const f = sessionForm(rows, s);
-      return json({ ...s, luck: f.luck, formLow: f.formLow });
+      return json({ ...s, luck: f.luck, formLow: f.formLow, held: f.held });
     }
     const sess = /^\/api\/sessions\/(\d{8}T\d{6})$/.exec(p);
     if (req.method === "GET" && sess) {

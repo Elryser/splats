@@ -16,7 +16,7 @@ import { Notifier } from "./coach/notifier.ts";
 import { stopLossAlerts } from "./coach/stoploss.ts";
 import { bestMapAlerts, bestStages, dueRotationAlerts } from "./coach/rotation_alerts.ts";
 import { buildSessions } from "./analyze/sessions.ts";
-import { formScores, formStreak } from "./analyze/form.ts";
+import { sessionForm } from "./coach/coach_api.ts";
 import { buildFatigue } from "./analyze/fatigue.ts";
 import { buildRecords, newRecords } from "./analyze/personal_records.ts";
 import { join } from "node:path";
@@ -337,11 +337,8 @@ export async function createApp(
     const rows = repo.allMatches({ accountId: id });
     const [cur] = buildSessions(rows, st.sessionGapMin, new Date());
     if (!cur) return;
-    const keys = new Set(cur.keys);
-    const extra = {
-      formLow: formStreak(rows.filter((r) => keys.has(r.key)).sort((a, b) => a.playedAt.localeCompare(b.playedAt)), formScores(rows)),
-      ideal: buildFatigue(rows, st.sessionGapMin).idealLength,
-    };
+    const form = sessionForm(rows, cur);
+    const extra = { formLow: form.formLow, held: form.held, ideal: buildFatigue(rows, st.sessionGapMin).idealLength };
     for (const a of stopLossAlerts(cur, st.stopLoss, st.lang, extra)) await notifier.send(id, a, st.notify);
     await recordAlerts(id, rows);
   }
