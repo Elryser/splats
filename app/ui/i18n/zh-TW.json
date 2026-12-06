@@ -85,7 +85,9 @@
     "justNow": "剛剛",
     "minutesAgo": "{n} 分鐘前",
     "hoursAgo": "{n} 小時前",
-    "never": "從未"
+    "never": "從未",
+    "hm": "{h}小時{m}分",
+    "h": "{h}小時"
   },
   "modes": {
     "x": "X比賽",
@@ -432,7 +434,7 @@
     "never": "沒有記錄的對戰"
   },
   "session": {
-    "now": "時段進行中 · {min} 分鐘",
+    "now": "時段進行中 · {t}",
     "winStreak": "{n} 連勝",
     "lossStreak": "{n} 連敗",
     "open": "開啟時段",

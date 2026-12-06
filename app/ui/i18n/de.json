@@ -85,7 +85,9 @@
     "justNow": "gerade eben",
     "minutesAgo": "vor {n} Min.",
     "hoursAgo": "vor {n} Std.",
-    "never": "nie"
+    "never": "nie",
+    "hm": "{h} Std. {m} Min.",
+    "h": "{h} Std."
   },
   "modes": {
     "x": "X-Kampf",
@@ -432,7 +434,7 @@
     "never": "Kein Kampf erfasst"
   },
   "session": {
-    "now": "Laufende Session · {min} Min.",
+    "now": "Laufende Session · {t}",
     "winStreak": "{n} Siege in Folge",
     "lossStreak": "{n} Niederlagen in Folge",
     "open": "Session öffnen",

@@ -1,6 +1,6 @@
 import { img } from "../img.js";
 import { h, mount } from "../dom.js";
-import { t } from "../i18n.js";
+import { t, fmtMinutes } from "../i18n.js";
 import { fmtTime } from "../format.js";
 import { delta, GROUPS, L, modeBadge, modeIcon, num, pct, RANKED, resBox, when, xpDelta } from "./common.js";
 import { xpChart } from "./xpchart.js";
@@ -240,7 +240,7 @@ function sessionCard(s, settings) {
   return h("section", { class: ["card", "session-now", tripped ? "tripped" : null] },
     h("div", { class: "between" },
       h("div", {},
-        h("div", { class: "led num" }, t("session.now", { min: s.minutes })),
+        h("div", { class: "led num" }, t("session.now", { t: fmtMinutes(s.minutes) })),
         h("h2", {}, h("span", { class: "pos" }, `${s.wins} ${t("common.winShort")}`), " – ", h("span", { class: "neg" }, `${s.losses} ${t("common.lossShort")}`),
           streak ? h("span", { class: "muted session-streak" }, ` · ${streak}`) : null)),
       h("a", { class: "btn-small", href: `#/session/${s.id}` }, t("session.open"))),

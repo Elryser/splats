@@ -85,7 +85,9 @@
     "justNow": "just now",
     "minutesAgo": "{n} min ago",
     "hoursAgo": "{n} h ago",
-    "never": "never"
+    "never": "never",
+    "hm": "{h}h {m}m",
+    "h": "{h}h"
   },
   "modes": {
     "x": "X Battle",
@@ -432,7 +434,7 @@
     "never": "No match recorded"
   },
   "session": {
-    "now": "Session in progress · {min} min",
+    "now": "Session in progress · {t}",
     "winStreak": "{n} wins in a row",
     "lossStreak": "{n} losses in a row",
     "open": "Open the session",
