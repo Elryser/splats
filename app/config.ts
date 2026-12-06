@@ -2,7 +2,7 @@ import * as posix from "node:path/posix";
 import * as win32 from "node:path/win32";
 
 export const APP_NAME = "SPLATS";
-export const APP_VERSION = "0.9.0";
+export const APP_VERSION = "0.9.1";
 export const DEFAULT_PORT = 47321;
 export const PORT_RANGE = 10; // 47321..47330
 export const SYNC_MIN = 3;
@@ -16,7 +16,7 @@ export const USER_AGENT = `SPLATS/${APP_VERSION} (github.com/${UPDATE_REPO})`;
  * SPLATS's own nxapi-auth client id (https://nxapi-auth.fancy.org.uk/oauth/clients). Public, not a secret.
  * null: the one of s3si.ts, the login client SPLATS is built on.
  */
-export const NXAPI_CLIENT_ID: string | null = null;
+export const NXAPI_CLIENT_ID: string | null = "oBOatY3U3O3t-JQG5x3D7Q";
 
 export type Paths = {
   data: string;

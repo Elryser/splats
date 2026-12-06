@@ -57,6 +57,11 @@ par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (
 %LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
 À partir de la 0.9, c'est la dernière fois : SPLATS se met ensuite à jour tout seul.
 
+NOUVEAU DANS LA 0.9.1
+- SPLATS a maintenant son propre identifiant auprès de nxapi, le service qui sert à se connecter à SplatNet
+  (il empruntait celui de s3si.ts). Rien à refaire : ta connexion Nintendo est gardée.
+- Première version installée depuis l'appli, avec la mise à jour automatique de la 0.9.0.
+
 NOUVEAU DANS LA 0.9.0
 - Mises à jour automatiques : SPLATS regarde s'il existe une nouvelle version (au lancement, puis toutes les
   6 heures) et te la propose dans un bandeau. Un clic : téléchargement, vérification de l'empreinte du fichier,
