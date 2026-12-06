@@ -74,6 +74,7 @@ CE QUE FAIT SPLATS
 - Bilan de la semaine, records personnels, fiche adversaire en mode Équipe, mode concentration.
 - Toi contre les joueurs de ton niveau qui jouent la même arme, tes meilleures armes pour chaque rotation,
   objectif de séance.
+- Best Nine et son historique, X en solo ou en duo, « matchs punitifs ? » sur tes défaites, amis en ligne.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
@@ -88,6 +89,13 @@ NOUVEAU DANS LA 1.2.0
 - Objectif de séance (page Sessions) : un seul point à travailler, suivi en direct et jugé dans le bilan.
 - Messages plus doux quand le niveau baisse, avec ce qui tient encore (« Ce qui tient : ton encrage »).
 - Les Tridenfers ont 100 nouvelles conversations selon l'heure, le jour et la période de l'année.
+- Best Nine (Profil) : tes 9 meilleures puissances d'arme Série de la saison, leur total, l'arme qui est la
+  prochaine à rentrer et l'écart, et le total jour après jour.
+- Match X solo ou duo (page XP) : win % et XP par match en solo et en duo depuis l'essai du duo, et tes
+  partenaires. SplatNet ne le dit pas : un duo, c'est le même coéquipier sur des matchs X qui s'enchaînent.
+- Matchs punitifs ? (détail d'une session) : sur tes défaites, tes coéquipiers et tes adversaires comparés à
+  tes défaites habituelles, pour voir si c'était le lobby ou toi.
+- Amis (Accueil) : qui est en ligne, en match ou en recherche, sur quel mode, et ton bilan avec chacun.
 - Correctif : une synchro arrêtée (déconnexion, changement de compte) ne redémarre plus toute seule.
 
 NOUVEAU DANS LA 1.1.0

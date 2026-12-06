@@ -35,7 +35,8 @@ import { FakeSource } from "./collect/fake_source.ts";
 import { DEFAULT_START, demoFestivalsJson, demoSchedulesJson, generateFixtures } from "./demo/fixtures.ts";
 import { Schedules } from "./schedules/schedules.ts";
 import { SourceError, type SplatnetSource } from "./collect/source.ts";
-import type { RankedRule, RawXRanking, XRegion } from "./collect/records.ts";
+import type { RankedRule, RawFriend, RawXRanking, XRegion } from "./collect/records.ts";
+import { bestNineOf, friendNamesKey } from "./analyze/research_api.ts";
 import type { Speaker } from "./news/deepcut.ts";
 
 export type StopLoss = {
@@ -180,6 +181,8 @@ export type App = {
   top500(rule: RankedRule): Promise<{ region: XRegion; season: { id: string; name: string }; power500: number | null; at: string; history: Snapshot[] }>;
   /** Weapons of the whole top 500 (5 pages, counted at most once a day), with the count of a week before. */
   top500Meta(rule: RankedRule): Promise<MetaState & { region: XRegion }>;
+  /** The Nintendo account's friends and what they play now; cached a minute, names kept for duo detection. */
+  friends(): Promise<{ at: string; friends: RawFriend[] }>;
   /** Cache keys of the two division logos (official brand icons). */
   divisionLogos(): Record<XRegion, string | null>;
   /** Cache keys of Deep Cut's icons (Shiver, Frye, Big Man), from the game data. */
@@ -381,6 +384,7 @@ export async function createApp(
     app.sync = syncs.get(id) ?? null;
   }
 
+  let friendCache: { accountId: string; at: string; friends: RawFriend[] } | null = null;
   const app: App = {
     refreshNames: () => {},
     version: APP_VERSION,
@@ -511,6 +515,16 @@ export async function createApp(
       if (p != null) st.snaps = addSnapshot(st.snaps, new Date().toISOString().slice(0, 10), p);
       repo.setMeta(k, JSON.stringify(st));
       return { region, season: { id: r.id, name: r.name }, power500: p, at: r.at, history: st.snaps };
+    },
+    async friends() {
+      const id = app.accountId;
+      if (friendCache && friendCache.accountId === id && Date.now() - Date.parse(friendCache.at) < 60_000) return friendCache;
+      const src = app.sync?.source;
+      if (!id || !src?.getFriends) throw new SourceError("upstream", "friend list unavailable");
+      const friends = await src.getFriends();
+      friendCache = { accountId: id, at: new Date().toISOString(), friends };
+      repo.setMeta(friendNamesKey(id), JSON.stringify(friends.map((f) => f.name)));
+      return friendCache;
     },
     async top500Meta(rule) {
       const region = settings().xRegion;
@@ -711,8 +725,18 @@ export async function createApp(
       await app.top500(rule).catch((e) => log.debug("top500 snapshot failed", e));
     }
   };
+  /** Best Nine total of the day, so its history fills even on days the window stays closed. */
+  const nineDaily = () => {
+    const id = app.accountId;
+    if (!id) return;
+    try {
+      bestNineOf(repo, id, new Localizer(repo.lexicon(), settings().lang));
+    } catch (e) {
+      log.debug("best nine snapshot failed", e);
+    }
+  };
   const namesTimer = startTimers && !demo
-    ? setInterval(() => (names(), weekly(), patchWatch(), top500Daily()), 6 * 3600_000)
+    ? setInterval(() => (names(), weekly(), patchWatch(), top500Daily(), nineDaily()), 6 * 3600_000)
     : null;
   app.refreshNames = names;
   let discordPauseUntil = 0;

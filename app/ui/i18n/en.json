@@ -1462,5 +1462,49 @@
       "2": "Every bell tuned. It took me all night.",
       "3": "And I put tinsel everywhere! Even on Big Man!"
     }
+  },
+  "nine": {
+    "title": "Best Nine",
+    "chart": "Best Nine total per day",
+    "empty": "No Series Weapon Power yet this season.",
+    "open": "{n} open slot(s): every new weapon measured in Series adds straight to the total.",
+    "next": "Next in line: {name}, {gap} below the 9th.",
+    "help": "Your 9 weapons with the best Series Weapon Power of the season (it resets each season). To raise the total, push the 9th or bring a new weapon in. The day's total is kept each day."
+  },
+  "duo": {
+    "title": "X Battle: solo or duo",
+    "solo": "Solo",
+    "duo": "Duo",
+    "matches": "Matches",
+    "winRate": "Win %",
+    "xpPerMatch": "X Power per match",
+    "partners": "Duo partners",
+    "empty": "No X Battle since the duo trial began.",
+    "help": "Since the X duo trial (Chill Season 2026). SplatNet doesn't say whether you queued as a duo: SPLATS recognises it when the same teammate is beside you in back-to-back X Battles. A friend on your team once is chance."
+  },
+  "lobby": {
+    "title": "Rigged lobbies?",
+    "allies": "In these losses your teammates did {n}/min less than in your usual losses: not all on you.",
+    "enemies": "In these losses your opponents did {n}/min more than in your usual losses: tougher lobbies than usual.",
+    "usual": "Nothing unusual: teammates and opponents at their usual level in your losses.",
+    "wait": "Rigged lobbies? At least 3 losses in the session are needed to compare.",
+    "help": "(Splats + assists − deaths) per minute, compared with your other losses of the same kind (ranked or Turf). A loss always drags stats down, so the yardstick is your losses, not your wins."
+  },
+  "friends": {
+    "title": "Friends",
+    "count": "{on} online of {all}",
+    "playing": "In a match",
+    "matching": "Looking for a match",
+    "coop": "Salmon Run",
+    "tableturf": "Card game",
+    "online": "Online",
+    "offline": "Offline",
+    "never": "Never met in a match",
+    "with": "{w}-{l} together",
+    "against": "{n} against",
+    "empty": "No friends on this Nintendo account.",
+    "nobody": "Nobody online right now.",
+    "offlineMore": "+{n} offline",
+    "unavailable": "Friend list unavailable right now."
   }
 }

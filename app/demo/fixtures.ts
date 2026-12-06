@@ -1,6 +1,6 @@
 // Deterministic, realistic SplatNet 3 data for tests and --demo mode.
 // Shapes follow app/collect/source.ts (copied from s3si.ts types).
-import type { RawStageRecord, RawWeaponRecord, RawXRanking, RankedRule, XRegion } from "../collect/records.ts";
+import type { RawFriend, RawStageRecord, RawWeaponRecord, RawXRanking, RankedRule, XRegion } from "../collect/records.ts";
 import type {
   JudgementRaw,
   PlayerGear,
@@ -24,6 +24,8 @@ export type FixtureSet = {
   replays: RawReplay[];
   weaponRecords: RawWeaponRecord[];
   stageRecords: RawStageRecord[];
+  /** The account's friend list (FriendListQuery), optional in hand-made fixtures. */
+  friends?: RawFriend[];
 };
 
 function mulberry32(seed: number) {
@@ -108,6 +110,7 @@ function scrimPlayer(p: number, k: number): number {
 }
 
 export const DEFAULT_START = Date.UTC(2026, 9, 19, 18, 0, 0); // 2026-10-19 18:00Z
+const DUO_DEMO_FROM = Date.UTC(2026, 11, 1);
 
 export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet {
   const rnd = mulberry32(seed);
@@ -181,7 +184,15 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     });
     const mkPlayer = (isSelf: boolean, k: number): VsPlayer => {
       const w = isSelf ? WEAPONS[0] : pick(WEAPONS.slice(1));
-      const who = isSelf ? { name: "Demo", nameId: "0000", uid: SELF_UID } : p >= 0 ? pool[scrimPlayer(p, k)] : pool[(i * 7 + k * 3) % pool.length];
+      // Since the X duo trial, on even days the demo account queues X with Kaito (a friend in the demo).
+      const duo = slot.mode === "X_MATCH" && k === 1 && t >= DUO_DEMO_FROM && new Date(t).getUTCDate() % 2 === 0;
+      const who = isSelf
+        ? { name: "Demo", nameId: "0000", uid: SELF_UID }
+        : p >= 0
+        ? pool[scrimPlayer(p, k)]
+        : duo
+        ? pool[0]
+        : pool[(i * 7 + k * 3) % pool.length];
       const kills = int(0, 12), assists = int(0, 6);
       return {
         id: btoa(`VsPlayer-u-${SELF_UID}:${listName}:${ts}_${u}:u-${who.uid}`),
@@ -380,8 +391,8 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     paint: i === 0 ? 3_912_550 : Math.round(410_000 / (i + 1)),
     vibes: i === 0 ? 5.5 : Math.round((4 - i * 0.3) * 10) / 10,
     lastUsed: new Date(Date.parse("2026-12-04T20:00:00Z") - i * 86400_000 * 9).toISOString(),
-    powerNow: i === 0 ? 2187.4 : null,
-    powerMax: i === 0 ? 2241.7 : i === 3 ? 1902.3 : null,
+    powerNow: i === 0 ? 2187.4 : i > 0 && i <= 11 && i !== 3 ? Math.round((2120 - i * 23.1) * 10) / 10 : null,
+    powerMax: i === 0 ? 2241.7 : i === 3 ? 1902.3 : i <= 11 ? Math.round((2150 - i * 21.3) * 10) / 10 : null,
   }));
   const stageRecords: RawStageRecord[] = STAGES.map(([id, name], i) => {
     const r = (k: number) => Math.round((0.44 + ((i * 7 + k * 5) % 17) / 100) * 1000) / 1000;
@@ -393,7 +404,13 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
       rates: { turf: r(0), zones: r(1), tower: r(2), rainmaker: i % 5 === 4 ? null : r(3), clams: r(4) },
     };
   });
-  return { battles, lists, profile, replays, weaponRecords, stageRecords };
+  const friends: RawFriend[] = [
+    { id: "f1", name: "Kaito", nickname: "kaito", state: "playing", mode: "x", img: null },
+    { id: "f2", name: "Mira", nickname: "mira", state: "matching", mode: "anarchy_series", img: null },
+    { id: "f3", name: "Yuzu", nickname: "yuzu", state: "online", mode: null, img: null },
+    { id: "f4", name: "Nox", nickname: "nox", state: "offline", mode: null, img: null },
+  ];
+  return { battles, lists, profile, replays, weaponRecords, stageRecords, friends };
 }
 
 const DEMO_PLAYERS = ["Kumo", "Ren", "Aoi", "Mika", "Sora", "Yuki", "Hana", "Taro", "Nori", "Kai", "Mei", "Ryo"];

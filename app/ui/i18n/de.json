@@ -1462,5 +1462,49 @@
       "2": "Jedes Glöckchen gestimmt. Hat mich die ganze Nacht gekostet.",
       "3": "Und ich hab überall Lametta hingehängt! Sogar an Mantaro!"
     }
+  },
+  "nine": {
+    "title": "Best Nine",
+    "chart": "Best-Nine-Summe pro Tag",
+    "empty": "Diese Saison noch keine Waffenstärke (Series).",
+    "open": "{n} freie(r) Platz/Plätze: jede neue in Series gemessene Waffe zählt direkt zur Summe.",
+    "next": "Als Nächstes dran: {name}, {gap} hinter Platz 9.",
+    "help": "Deine 9 Waffen mit der besten Series-Waffenstärke der Saison (jede Saison zurückgesetzt). Für eine höhere Summe: Platz 9 hochspielen oder eine neue Waffe reinbringen. Die Tagessumme wird jeden Tag gespeichert."
+  },
+  "duo": {
+    "title": "X-Kampf: solo oder Duo",
+    "solo": "Solo",
+    "duo": "Duo",
+    "matches": "Kämpfe",
+    "winRate": "Sieg-%",
+    "xpPerMatch": "X-Stärke pro Kampf",
+    "partners": "Duo-Partner",
+    "empty": "Seit Beginn des Duo-Tests noch kein X-Kampf.",
+    "help": "Seit dem Duo-Test im X-Kampf (Fröstelsaison 2026). SplatNet sagt nicht, ob du im Duo warst: SPLATS erkennt es, wenn derselbe Teamkamerad in aufeinanderfolgenden X-Kämpfen an deiner Seite ist. Ein Freund einmal im Team ist Zufall."
+  },
+  "lobby": {
+    "title": "Straf-Lobbys?",
+    "allies": "In diesen Niederlagen lagen deine Teamkameraden {n}/min unter deinen üblichen Niederlagen: nicht alles deine Schuld.",
+    "enemies": "In diesen Niederlagen lagen deine Gegner {n}/min über deinen üblichen Niederlagen: härtere Lobbys als sonst.",
+    "usual": "Nichts Ungewöhnliches: Teamkameraden und Gegner auf ihrem üblichen Niveau in deinen Niederlagen.",
+    "wait": "Straf-Lobbys? Zum Vergleichen braucht es mindestens 3 Niederlagen in der Session.",
+    "help": "(Erledigungen + Assists − Tode) pro Minute, verglichen mit deinen anderen Niederlagen derselben Art (gewertet oder Revierkampf). Eine Niederlage drückt die Werte immer, daher sind deine Niederlagen der Maßstab, nicht deine Siege."
+  },
+  "friends": {
+    "title": "Freunde",
+    "count": "{on} von {all} online",
+    "playing": "Im Kampf",
+    "matching": "Sucht einen Kampf",
+    "coop": "Salmon Run",
+    "tableturf": "Kartenspiel",
+    "online": "Online",
+    "offline": "Offline",
+    "never": "Nie im Kampf getroffen",
+    "with": "{w}-{l} zusammen",
+    "against": "{n} gegeneinander",
+    "empty": "Keine Freunde auf diesem Nintendo-Account.",
+    "nobody": "Gerade ist niemand online.",
+    "offlineMore": "+{n} offline",
+    "unavailable": "Freundesliste gerade nicht verfügbar."
   }
 }

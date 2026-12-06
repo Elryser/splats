@@ -7,6 +7,7 @@ import { journalWidget } from "./journal.js";
 import { img, weaponIcon } from "../img.js";
 import { recapButton } from "../recapimg.js";
 import { goalLine } from "./goal.js";
+import { lobbyLine } from "./research.js";
 
 const HELD = { ka: "form.heldKa", deaths: "form.heldDeaths", specials: "form.heldSpecials", paint: "form.heldPaint" };
 
@@ -81,6 +82,7 @@ export async function render(root, ctx, id) {
         : null,
       goalLine(d.goal),
       luckLine(d.luck, d.held),
+      lobbyLine(d.lobby),
       journalWidget(ctx, `session:${s.id}`, d.journal)),
     h("div", { class: "row" },
       h("section", { class: "card grow" },

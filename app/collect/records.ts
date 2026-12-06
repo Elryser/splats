@@ -313,3 +313,50 @@ export function parseXRankingChunk(data: Any, rule: RankedRule): XRankingChunk {
   }
   return { entries, endCursor: str(conn?.pageInfo?.endCursor), hasNext: conn?.pageInfo?.hasNextPage === true };
 }
+
+/** A friend of the Nintendo account as SplatNet's friend list gives it. */
+export type RawFriend = {
+  id: string;
+  /** Splatoon name when known, else the Nintendo nickname. */
+  name: string;
+  nickname: string | null;
+  state: "offline" | "online" | "matching" | "playing" | "coop" | "tableturf";
+  mode: "turf" | "anarchy_open" | "anarchy_series" | "x" | "challenge" | "private" | "fest" | null;
+  img: string | null;
+};
+
+const FRIEND_STATE: Record<string, RawFriend["state"]> = {
+  OFFLINE: "offline", ONLINE: "online", VS_MODE_MATCHING: "matching", VS_MODE_FIGHTING: "playing",
+  COOP_MODE_MATCHING: "coop", COOP_MODE_FIGHTING: "coop", MINI_GAME_PLAYING: "tableturf",
+};
+
+function friendMode(v: Any): RawFriend["mode"] {
+  switch (v?.mode) {
+    case "REGULAR": return "turf";
+    case "X_MATCH": return "x";
+    case "LEAGUE": return "challenge";
+    case "PRIVATE": return "private";
+    case "FEST": return "fest";
+    case "BANKARA": {
+      let id = "";
+      try {
+        id = atob(String(v.id ?? ""));
+      } catch { /* unknown id */ }
+      return id === "VsMode-2" ? "anarchy_series" : "anarchy_open";
+    }
+    default: return null;
+  }
+}
+
+/** FriendListQuery → friends with their online state and the mode they play. */
+export function parseFriends(data: Any): RawFriend[] {
+  const nodes: Any[] = data?.friends?.nodes ?? data?.friends?.edges?.map((e: Any) => e?.node) ?? [];
+  return nodes.filter((n) => n && str(n.id)).map((n) => ({
+    id: str(n.id)!,
+    name: str(n.playerName) ?? str(n.nickname) ?? "?",
+    nickname: str(n.nickname),
+    state: FRIEND_STATE[String(n.onlineState)] ?? "offline",
+    mode: n.onlineState === "VS_MODE_FIGHTING" || n.onlineState === "VS_MODE_MATCHING" ? friendMode(n.vsMode) : null,
+    img: url(n.userIcon),
+  }));
+}

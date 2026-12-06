@@ -1,5 +1,5 @@
 import { demoXRanking, type FixtureSet } from "../demo/fixtures.ts";
-import type { RankedRule, RawStageRecord, RawWeaponRecord, RawXRanking, XRegion } from "./records.ts";
+import type { RankedRule, RawFriend, RawStageRecord, RawWeaponRecord, RawXRanking, XRegion } from "./records.ts";
 import { type RawProfile, type RawReplay, SourceError, type SourceErrorKind, type SplatnetSource, type VsInfo } from "./source.ts";
 import { matchKey } from "./match_key.ts";
 import type { AppLang } from "../lang.ts";
@@ -59,6 +59,11 @@ export class FakeSource implements SplatnetSource {
   getWeaponRecords(): Promise<RawWeaponRecord[]> {
     this.maybeFail();
     return Promise.resolve(structuredClone(this.fx.weaponRecords));
+  }
+
+  getFriends(): Promise<RawFriend[]> {
+    this.maybeFail();
+    return Promise.resolve(structuredClone(this.fx.friends ?? []));
   }
 
   getStageRecords(): Promise<RawStageRecord[]> {

@@ -168,3 +168,21 @@ Deno.test("session goal: set, read back with suggestions, cleared; not applied t
   assertEquals((await (await handle(get("/api/goal"), app, PORT)).json()).goal, null);
   app.close();
 });
+
+Deno.test("1.2 additions: friends with your record, Best Nine with its history, solo vs duo, lobby check", async () => {
+  const app = await demo();
+  const f = await (await handle(get("/api/friends"), app, PORT)).json();
+  assertEquals(f.friends.map((x: { name: string; state: string }) => [x.name, x.state]), [["Kaito", "playing"], ["Mira", "matching"], ["Yuzu", "online"], ["Nox", "offline"]]);
+  assertEquals(f.friends[0].mode, "x");
+  const b = await (await handle(get("/api/best-nine"), app, PORT)).json();
+  assertEquals(b.nine.length > 0, true);
+  assertEquals(b.history.length, b.total == null ? 0 : 1);
+  assertEquals(b.nine[0].power >= (b.nine.at(-1)?.power ?? 0), true);
+  const d = await (await handle(get("/api/duo"), app, PORT)).json();
+  assertEquals(d.since, "2026-12-01T00:00:00Z");
+  assertEquals(typeof d.solo.matches, "number");
+  const sessions = await (await handle(get("/api/sessions"), app, PORT)).json();
+  const s = await (await handle(get(`/api/sessions/${sessions[0].id}`), app, PORT)).json();
+  assertEquals("verdict" in s.lobby, true);
+  app.close();
+});
