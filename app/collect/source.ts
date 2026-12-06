@@ -171,6 +171,8 @@ export interface SplatnetSource {
   getProfile(): Promise<RawProfile>;
   /** All battle lists, newest first. The same match may appear under several ids. */
   listBattleIds(): Promise<string[]>;
+  /** The latest battles only (one light request), for the checks every minute while playing. */
+  latestBattleIds?(): Promise<string[]>;
   fetchBattle(id: string): Promise<VsInfo>;
   /** Replays the player published from the in-game Terminal. */
   listReplays(): Promise<RawReplay[]>;

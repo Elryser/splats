@@ -19,12 +19,18 @@ export type SyncStatus = {
   nextRunAt: string | null;
   matchesStored: number;
   progress: { done: number; total: number } | null;
+  /** A match ended less than ACTIVE_MS ago: SPLATS looks for the next one every minute. */
+  fastCheck: boolean;
 };
 export type SyncResult = { fetched: number; skipped: number; failed: number; newKeys: string[] };
 
 const BACKOFF_MIN = [5, 10, 20, 40, 60];
 const RECORDS_EVERY_MS = 6 * 3600_000;
 const MINUTE = 60_000;
+/** While playing, a light check (the latest battles list only) this often, so stop-loss alerts come quickly. */
+export const FAST_CHECK_MS = MINUTE;
+/** "Playing": the last match ended less than this long ago (a match plus the lobby fits well inside). */
+const ACTIVE_MS = 12 * MINUTE;
 
 export type SyncDeps = {
   repo: Repo;
@@ -50,6 +56,7 @@ export class SyncService {
   private running: Promise<SyncResult> | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private progress: SyncStatus["progress"] = null;
+  private fast = false;
   private now: () => number;
 
   constructor(private d: SyncDeps) {
@@ -64,6 +71,7 @@ export class SyncService {
       nextRunAt: this.nextRunAt === null ? null : new Date(this.nextRunAt).toISOString(),
       matchesStored: this.d.repo.countMatches({ accountId: this.d.accountId }),
       progress: this.progress,
+      fastCheck: this.fast,
     };
   }
 
@@ -229,7 +237,7 @@ export class SyncService {
       this.failures = 0;
       this.lastError = null;
       this.lastSyncAt = new Date(this.now()).toISOString();
-      this.nextRunAt = this.now() + this.d.intervalMin * MINUTE;
+      this.planNext();
       repo.logSync({ accountId, kind: "sync", fetched: result.fetched, skipped: result.skipped, failed: result.failed });
       if (result.newKeys.length) this.d.onNewMatches?.(result.newKeys);
     } catch (e) {
@@ -238,6 +246,7 @@ export class SyncService {
       this.lastError = e instanceof Error ? e.message : String(e);
       const wait = BACKOFF_MIN[Math.min(this.failures, BACKOFF_MIN.length - 1)];
       this.failures++;
+      this.fast = false;
       this.nextRunAt = this.now() + wait * MINUTE;
       log.error(`sync failed (${kind}), retry in ${wait} min`, e);
       repo.logSync({ accountId, kind: `error:${kind}`, fetched: result.fetched, failed: result.failed, error: this.lastError });
@@ -247,11 +256,45 @@ export class SyncService {
     return result;
   }
 
+  /** Every minute right after a match, else the chosen interval. */
+  private planNext() {
+    const end = this.d.repo.lastMatchEnd(this.d.accountId);
+    this.fast = !!this.d.source.latestBattleIds && end !== null && this.now() - Date.parse(end) < ACTIVE_MS;
+    this.nextRunAt = this.now() + (this.fast ? FAST_CHECK_MS : this.d.intervalMin * MINUTE);
+  }
+
+  /**
+   * What the timer runs: a full sync, or during play a light check of the latest battles that only turns
+   * into a full sync when a new match is listed.
+   */
+  async tick(): Promise<void> {
+    if (!this.fast || this.running || this.paused || !this.d.source.latestBattleIds) {
+      await this.runOnce();
+      return;
+    }
+    let ids: string[];
+    try {
+      ids = await this.d.source.latestBattleIds();
+    } catch {
+      await this.runOnce(); // reports the error and backs off
+      return;
+    }
+    const known = (id: string) => {
+      try {
+        return this.d.repo.hasMatch(this.d.accountId, matchKey(id));
+      } catch {
+        return true;
+      }
+    };
+    if (ids.some((id) => !known(id))) await this.runOnce();
+    else this.planNext();
+  }
+
   private schedule(delayMs: number) {
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = setTimeout(async () => {
       this.timer = null;
-      await this.runOnce();
+      await this.tick();
       if (this.nextRunAt !== null && !this.paused) this.schedule(Math.max(0, this.nextRunAt - this.now()));
     }, delayMs);
   }
