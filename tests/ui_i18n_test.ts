@@ -7,7 +7,8 @@ const keys = (o: Record<string, unknown>, p = ""): string[] =>
 Deno.test("every dictionary has exactly the French keys, with the same {placeholders}", () => {
   const fr = load("fr");
   const frKeys = keys(fr).sort();
-  const get = (o: Record<string, unknown>, k: string) => k.split(".").reduce((x: any, p) => x?.[p], o) as string;
+  const get = (o: Record<string, unknown>, k: string) =>
+    k.split(".").reduce<unknown>((x, p) => (x as Record<string, unknown> | undefined)?.[p], o) as string;
   const vars = (s: string) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
   for (const l of ["en", "es", "de", "it", "nl", "ru", "ja", "ko", "zh-CN", "zh-TW"]) {
     const d = load(l);
