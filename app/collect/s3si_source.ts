@@ -5,6 +5,7 @@ import { FileStateBackend, Profile, type State } from "../../vendor/s3si/src/sta
 import { DEFAULT_ENV, type Env } from "../../vendor/s3si/src/env.ts";
 import { loginSteps } from "../../vendor/s3si/src/iksm.ts";
 import { Splatnet3 } from "../../vendor/s3si/src/splatnet3.ts";
+import { BattleListType } from "../../vendor/s3si/src/types.ts";
 import { GameFetcher } from "../../vendor/s3si/src/GameFetcher.ts";
 import { Queries } from "../../vendor/s3si/src/constant.ts";
 import type { Logger } from "../log.ts";
@@ -198,6 +199,10 @@ export class S3siSource implements SplatnetSource {
       this.fetcher = new GameFetcher({ splatnet: this.splatnet, state: this.profile.state as never });
       return await this.splatnet.getAllBattleList();
     });
+  }
+
+  latestBattleIds(): Promise<string[]> {
+    return this.call(async () => await this.splatnet.getBattleList(BattleListType.Latest));
   }
 
   fetchBattle(id: string): Promise<VsInfo> {

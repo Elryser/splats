@@ -42,6 +42,13 @@ export class FakeSource implements SplatnetSource {
     return Promise.resolve([...l.latest, ...l.regular, ...l.bankara, ...l.x, ...l.event, ...l.private]);
   }
 
+  latestCalls = 0;
+  latestBattleIds(): Promise<string[]> {
+    this.maybeFail();
+    this.latestCalls++;
+    return Promise.resolve([...this.fx.lists.latest]);
+  }
+
   fetchBattle(id: string): Promise<VsInfo> {
     this.fetchCount++;
     const v = this.byKey.get(matchKey(id));
