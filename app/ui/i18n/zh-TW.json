@@ -164,6 +164,7 @@
     "consentBody1": "為了與 SplatNet 3 通訊，SPLATS 需經過 nxapi，這是同類工具（s3s、Splatelo…）都在使用的第三方服務。",
     "consentBody2": "每次登入時，nxapi 會收到你的任天堂帳號 ID、ID 權杖和 Nintendo Switch Online 應用程式的通訊內容，用於簽署。",
     "consentBody3": "你的任天堂密碼絕不會經過 SPLATS 或 nxapi。你的對戰保存在你的電腦上。",
+    "consentRisk": "Nintendo 不允許在其線上服務使用非官方工具，因此沒有任何保證：Nintendo 可能隨時變更 SplatNet，導致 SPLATS 無法使用，或對使用這類工具的帳號採取措施。繼續即表示你接受這項風險。",
     "accept": "我同意",
     "decline": "取消",
     "loginTitle": "連結你的任天堂帳號",

@@ -74,6 +74,7 @@ export async function render(root, ctx, arg) {
       h("div", { class: "welcome-body" },
         h("h1", { class: "page-title" }, t("welcome.consentTitle")),
         h("p", {}, t("welcome.consentBody1")), h("p", {}, t("welcome.consentBody2")), h("p", { class: "muted" }, t("welcome.consentBody3")),
+        h("p", { class: "consent-risk", role: "note" }, t("welcome.consentRisk")),
         h("div", { style: { display: "flex", gap: "12px", flexWrap: "wrap" } },
           h("button", { type: "button", class: "btn-glow", onClick: async () => {
             await ctx.api.post("/api/setup/consent");

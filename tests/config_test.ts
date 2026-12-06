@@ -2,7 +2,7 @@ import { assert_, assertEquals, assertStringIncludes } from "./_assert.ts";
 import { APP_VERSION, DEFAULT_PORT, NXAPI_CLIENT_ID, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN } from "../app/config.ts";
 
 Deno.test("constants match the spec", () => {
-  assertEquals(APP_VERSION, "1.0.0");
+  assertEquals(APP_VERSION, "1.0.1");
   assertEquals(DEFAULT_PORT, 47321);
   assertEquals([SYNC_MIN, SYNC_DEFAULT_MIN, SYNC_MAX], [3, 5, 15]);
 });
