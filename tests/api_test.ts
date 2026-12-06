@@ -170,3 +170,14 @@ Deno.test("players, player detail and weapons endpoints", async () => {
   assertEquals("stageImg" in list.items[0] && "weaponImg" in list.items[0], true);
   app.close();
 });
+
+Deno.test("api schedules suggests your weapons for the current rotations", async () => {
+  const app = await demo();
+  const j = await (await handle(get("/api/schedules"), app, PORT)).json();
+  for (const s of j.current) assertEquals(Array.isArray(s.weapons), true);
+  const x = j.current.find((s: { mode: string }) => s.mode === "x");
+  assertEquals(x.weapons.length > 0, true);
+  assertEquals(typeof x.weapons[0].weaponName, "string");
+  assertEquals("weaponImg" in x.weapons[0], true);
+  app.close();
+});

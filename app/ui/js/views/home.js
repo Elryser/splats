@@ -1,4 +1,4 @@
-import { img } from "../img.js";
+import { img, weaponIcon } from "../img.js";
 import { h, mount } from "../dom.js";
 import { heldLine, luckLine } from "./session.js";
 import { t, fmtMinutes } from "../i18n.js";
@@ -63,6 +63,15 @@ function upcoming(sch, modes, skipFirst) {
       sl.stages.slice(0, 2).map(stage))));
 }
 
+/** Your best weapons for a rotation (its rule and maps), estimated from your matches. */
+function rotWeapons(sl, label) {
+  if (!sl?.weapons?.length) return null;
+  return h("div", { class: "rot-weapons", title: t("rot.help") },
+    h("span", { class: "rot-label" }, label ? `${label} · ${t("rot.weapons")}` : t("rot.weapons")),
+    sl.weapons.map((w) => h("span", { class: "rot-weapon" }, weaponIcon(w.weaponImg, w.weaponName, 26), h("span", { class: "rot-name" }, w.weaponName),
+      h("span", { class: "num muted" }, `${pct(w.score)}${w.n ? ` · ${w.n}` : ""}`))));
+}
+
 const noRotation = () => h("section", { class: "card grow" }, h("h2", {}, t("home.inProgress")), h("p", { class: "muted" }, t("home.noRotation")));
 
 /** The rotation of the selected mode, 4 tiles: X or Turf (now and next), Anarchy (Series and Open side by side). */
@@ -82,6 +91,8 @@ function rotationCard(sch, group) {
         h("div", { class: "led num" }, t("home.anarchyNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
         h("h2", {}, t("home.anarchyTitle"))),
       h("div", { class: "tiles tiles-4" }, tiles),
+      rotWeapons(series, series && open ? t("modes.anarchy_series") : null),
+      rotWeapons(open, series && open ? t("modes.anarchy_open") : null),
       upcoming(sch, ["anarchy_series", "anarchy_open"], false),
       progressFoot(slot));
   }
@@ -101,6 +112,7 @@ function rotationCard(sch, group) {
       h("div", { class: "led num" }, t(mode === "x" ? "home.rotationNow" : "home.turfNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
       h("h2", {}, mode === "x" ? t("home.rotationTitle", { rule: t(`rules.${slot.rule}`) }) : t("home.turfTitle"))),
     h("div", { class: "tiles tiles-4" }, tiles),
+    rotWeapons(slot, null),
     upcoming(sch, [mode], true),
     progressFoot(slot));
 }

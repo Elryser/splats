@@ -309,6 +309,7 @@ async function weaponModal(ctx, id) {
         h("section", {},
           h("h3", {}, t("profile.fromSplats")),
           line(t("profile.trackedCol"), num(tr.matches)),
+          d.seen ? [line(`${t("profile.powerNow")} *`, xp(d.seen.now)), line(`${t("profile.powerMax")} *`, xp(d.seen.max))] : null,
           line(t("profile.trackedWrCol"), wrTxt(tr.wr)),
           tr.perf.perMin
             ? [
@@ -328,8 +329,30 @@ async function weaponModal(ctx, id) {
       h("div", { class: "grid-2" },
         stageList(t("profile.bestStages"), tr.best),
         stageList(t("profile.worstStages"), tr.worst)),
-      tr.best.length ? h("p", { class: "muted small-note" }, t("profile.stagesHelp", { n: tr.minStageMatches })) : null),
+      tr.best.length ? h("p", { class: "muted small-note" }, t("profile.stagesHelp", { n: tr.minStageMatches })) : null,
+      benchTable(d)),
   );
+}
+
+/** You against the other players of your lobbies with the same weapon (or its class), per minute. */
+function benchTable(d) {
+  const b = d.benchmark;
+  if (!b || !b.others.n) return null;
+  const stats = [["ka", 2, true], ["deaths", 2, false], ["specials", 2, true], ["paint", 0, true]];
+  const gap = (me, them, higherIsBetter) => {
+    if (me == null || them == null || !them) return h("td", {}, "—");
+    const r = me / them - 1;
+    const good = higherIsBetter ? r >= 0 : r <= 0;
+    return h("td", { class: Math.abs(r) < 0.03 ? "" : good ? "pos" : "neg" }, `${r >= 0 ? "+" : "−"}${Math.round(Math.abs(r) * 100)} %`);
+  };
+  return h("section", { class: "bench" },
+    h("h3", {}, b.basis === "weapon" ? t("bench.title", { weapon: d.name }) : t("bench.titleClass", { weapon: d.name })),
+    h("table", { class: "data num" },
+      h("thead", {}, h("tr", {}, h("th", {}, t("bench.perMin")), h("th", {}, t("bench.me")), h("th", {}, t("bench.them")), h("th", {}, t("bench.gap")))),
+      h("tbody", {}, stats.map(([k, digits, up]) =>
+        h("tr", {}, h("td", {}, t(`bench.${k}`)), h("td", {}, b.me[k] == null ? "—" : num(b.me[k], digits)),
+          h("td", {}, b.others[k] == null ? "—" : num(b.others[k], digits)), gap(b.me[k], b.others[k], up))))),
+    h("p", { class: "muted small-note" }, t("bench.note", { me: b.me.n, them: b.others.n })));
 }
 
 // ---------- Badges ----------

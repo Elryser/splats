@@ -25,6 +25,7 @@ import { localizeMatch, localizeRow } from "../analyze/localize_payload.ts";
 import { playerDetail, searchPlayers, weaponList } from "../analyze/players.ts";
 import { imageKey, validKey } from "../images/cache.ts";
 import type { RotationSlot } from "../schedules/schedules.ts";
+import { weaponsForRotation } from "../analyze/rotation_weapons.ts";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type App, LoginError } from "../app.ts";
@@ -202,10 +203,18 @@ function imgUrl(url: string | null | undefined): string | null {
 
 function schedulesPayload(app: App, now: Date) {
   const rec = app.accountId ? app.repo.stageRuleRecords(app.accountId) : new Map<string, { w: number; l: number }>();
+  const rows = app.accountId ? app.repo.allMatches({ accountId: app.accountId }) : [];
+  const loc = new Localizer(app.repo.lexicon(), app.settings().lang);
+  /** Your weapons for this rotation's rule and maps (idea 2, 1.2); none for Splatfest rotations. */
+  const weapons = (sl: RotationSlot) =>
+    sl.mode === "fest" ? [] : weaponsForRotation(rows, sl.rule, sl.stages.map((st) => st.id)).map((w) => ({
+      ...w, weaponName: loc.name("weapon", w.weaponId, w.weaponName), weaponImg: loc.img("weapon", w.weaponId),
+    }));
   const decorate = (sl: RotationSlot) => ({
     ...sl,
     event: sl.event ?? null,
     variant: sl.variant ?? null,
+    weapons: weapons(sl),
     stages: sl.stages.map((st) => {
       const r = rec.get(`${st.id}|${sl.rule}`) ?? { w: 0, l: 0 };
       const n = r.w + r.l;

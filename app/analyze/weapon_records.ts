@@ -7,6 +7,7 @@ import type { MatchRow, Mode, Rule } from "../types.ts";
 import { type WinRate, winRate } from "./stats.ts";
 import { buildPerformance } from "./performance.ts";
 import { seasonOf } from "./seasons.ts";
+import { sameWeaponBenchmark } from "./benchmark.ts";
 
 const img = (key: string | null | undefined) => (key ? `/img/${key}` : null);
 const MIN_STAGE_MATCHES = 3;
@@ -118,6 +119,10 @@ export function weaponDetail(repo: Repo, accountId: string, loc: Localizer, weap
     .sort((a, b) => (b.wr.rate ?? 0) - (a.wr.rate ?? 0) || b.wr.n - a.wr.n);
   return {
     id: weaponId,
+    /** You against the other players of your lobbies with this weapon (idea 1, 1.2). */
+    benchmark: sameWeaponBenchmark(repo.teamRows({ accountId }), weaponId),
+    /** Series Weapon Power from this season's Series matches, when SplatNet's weapon page gives none. */
+    seen: rec?.powerNow != null || rec?.powerMax != null ? null : seriesPowerSeen(ms, new Date()).get(weaponId) ?? null,
     name: loc.name("weapon", weaponId, rec?.name ?? ms[0]?.weaponName ?? ""),
     img: img(rec?.img) ?? loc.img("weapon", weaponId),
     record: rec ? { ...rec, img: img(rec.img), subImg: img(rec.subImg), specialImg: img(rec.specialImg) } : null,
