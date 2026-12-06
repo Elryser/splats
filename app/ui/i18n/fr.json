@@ -227,7 +227,12 @@
     "tracked": "Matchs suivis",
     "now": "Maintenant",
     "nextShort": "À {time}",
-    "later": "Ensuite"
+    "later": "Ensuite",
+    "decisive": "Match décisif",
+    "lives": "Vies : {n}",
+    "xSet": "Série X en cours",
+    "seriesPower": "Puissance d'arme Série",
+    "seriesPowerBest": "{w} · max {v}"
   },
   "xp": {
     "title": "XP",
@@ -602,7 +607,10 @@
     "build": "Build",
     "wr": "Win %",
     "matches": "Matchs",
-    "player": "Joueur"
+    "player": "Joueur",
+    "teammates": "Tes coéquipiers (Ouvert et Ligue)",
+    "teammatesHelp": "Les joueurs avec qui tu as joué au moins 5 fois en Anarchie Ouvert ou en Ligue, et ton win % avec chacun.",
+    "noTeammates": "Pas encore de coéquipier régulier."
   },
   "team": {
     "title": "Mon équipe",
@@ -818,5 +826,16 @@
     "goodLosses": "{n} défaites sur {t} jouées à ton niveau",
     "carried": "{n} victoires portées par l'équipe",
     "low": "Sous ton niveau depuis {n} matchs"
+  },
+  "decisive": {
+    "title": "Matchs décisifs",
+    "help": "Selon le score de la série avant le match : à une victoire de la gagner, à une défaite de la perdre (dernière vie), ou les deux (match final).",
+    "matchPoint": "À une victoire",
+    "elimination": "Dernière vie",
+    "final": "Match final",
+    "other": "Autres matchs",
+    "sets": "Séries terminées",
+    "record": "{w} gagnées · {l} perdues",
+    "none": "Pas encore de série enregistrée."
   }
 }

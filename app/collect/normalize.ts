@@ -1,4 +1,4 @@
-import type { GearPiece, Judgement, Mode, Nameplate, NormalizedMatch, NormalizedPlayer, Outcome, Power, Rule } from "../types.ts";
+import type { GearPiece, Judgement, Mode, Nameplate, NormalizedMatch, NormalizedPlayer, Outcome, Power, Rule, SetPosition } from "../types.ts";
 import type { AppLang } from "../lang.ts";
 import { imageHash } from "../lexicon/extract.ts";
 import { imageKey } from "../images/cache.ts";
@@ -132,6 +132,24 @@ function imageUrl(img: unknown): string | null {
   return null;
 }
 
+/**
+ * Wins and losses of the X or Series set after this match: s3si's challengeProgress (the group's counts minus the
+ * newer matches), with the set's limits from the history group (X 3/3, Series 5/3).
+ */
+function setPosition(info: VsInfo): SetPosition | null {
+  const p = info.challengeProgress;
+  const g = info.groupInfo?.bankaraMatchChallenge ?? info.groupInfo?.xMatchMeasurement ?? info.bankaraMatchChallenge ?? null;
+  if (!p || !g || !Number.isFinite(p.winCount) || !Number.isFinite(p.loseCount)) return null;
+  const x = info.groupInfo?.xMatchMeasurement ?? null;
+  return {
+    wins: p.winCount,
+    losses: p.loseCount,
+    maxWins: g.maxWinCount ?? (x ? 3 : 5),
+    maxLosses: g.maxLoseCount ?? 3,
+    placement: x?.isInitial === true,
+  };
+}
+
 export function normalizeVs(
   info: VsInfo,
   accountId: string,
@@ -170,6 +188,8 @@ export function normalizeVs(
     anarchyRank: info.listNode?.udemae ?? null,
     anarchyPointsDelta: d.bankaraMatch?.earnedUdemaePoint ?? null,
     anarchyPower: d.bankaraMatch?.bankaraPower?.power ?? null,
+    seriesPower: typeof d.bankaraMatch?.weaponPower === "number" ? d.bankaraMatch.weaponPower : null,
+    set: setPosition(info),
     festPower: d.festMatch?.myFestPower ?? null,
     replayCode: null,
     self,

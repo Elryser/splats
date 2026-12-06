@@ -61,6 +61,7 @@ export function buildOverview(repo: Repo, f: Filters, now = new Date()): Overvie
       peakSeason: peaks.length ? Math.max(...peaks) : null,
       lastSeasonXp: before.length ? xpOf(before[before.length - 1]) : null,
       measuring: m && m.rule === rule ? { wins: m.wins, losses: m.losses, max: m.max } : null,
+      set: profile?.xSet && profile.xSet.rule === rule ? profile.xSet : null,
       wr: winRate(all.filter((m) => m.mode === "x" && m.rule === rule && m.playedAt >= seasonStart && m.playedAt < seasonEnd)),
     };
   });

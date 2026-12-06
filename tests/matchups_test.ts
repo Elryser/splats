@@ -42,3 +42,18 @@ Deno.test("comps count anchors and enemy specials once per match", () => {
   assertEquals(comps.enemySpecials, [{ specialId: "U3BlY2lhbC0x", specialName: "Trizooka", n: 1, wr: comps.enemySpecials[0].wr }]);
   assertEquals(comps.enemySpecials[0].wr.losses, 1);
 });
+
+Deno.test("teammates: your win % with the players you queue with in Open and League, 5 matches or more", async () => {
+  const { teammates } = await import("../app/analyze/matchups.ts");
+  const withMode = (rows: ReturnType<typeof match>, mode: "anarchy_open" | "challenge" | "x") => rows.map((r) => ({ ...r, mode }));
+  const rows = [
+    ...[1, 2, 3, 4].flatMap((i) => withMode(match(i === 4 ? "loss" : "win"), "anarchy_open")),
+    ...withMode(match("win"), "challenge"),
+    ...[1, 2, 3, 4, 5, 6].flatMap(() => withMode(match("loss"), "x")), // solo queue: not counted
+  ];
+  const mates = teammates(rows, 5);
+  assertEquals(mates.length, 3, "the 3 allies of every fixture match");
+  assertEquals([mates[0].with.n, mates[0].with.wins], [5, 4]);
+  assertEquals([mates[0].open.n, mates[0].league.n], [4, 1]);
+  assertEquals(teammates(rows.slice(0, 32), 5).length, 0, "4 matches together: not yet");
+});

@@ -7,7 +7,7 @@ import type { VsInfo } from "./source.ts";
 import { normalizeVs } from "./normalize.ts";
 import { learn } from "../lexicon/learn.ts";
 
-export const INDEX_VERSION = "2";
+export const INDEX_VERSION = "3"; // 3: Series power and set position (1.1)
 
 /** Returns how many archived matches were reindexed (0 when already done). */
 export async function reindex(
@@ -24,7 +24,10 @@ export async function reindex(
     if (!raw) continue;
     try {
       const m = normalizeVs(raw, accountId, undefined, lang);
-      if (repo.hasMatch(accountId, m.key)) repo.replacePlayers(m);
+      if (repo.hasMatch(accountId, m.key)) {
+        repo.replacePlayers(m);
+        repo.updateDerived(m);
+      }
       learn(repo, images, lang, raw);
       n++;
     } catch {

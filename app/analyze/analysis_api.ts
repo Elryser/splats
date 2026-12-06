@@ -4,7 +4,8 @@ import type { Localizer } from "../lexicon/localize.ts";
 import type { Filters, Rule } from "../types.ts";
 import { buildPerformance } from "./performance.ts";
 import { winFactors } from "./factors.ts";
-import { buildComps, buildMatchups, recurring } from "./matchups.ts";
+import { buildComps, buildMatchups, recurring, teammates } from "./matchups.ts";
+import { buildDecisive } from "./decisive.ts";
 import { buildLab, tagLab } from "./lab.ts";
 import { byPatch, type Patch } from "./patches.ts";
 import { cleanGoals, type Goals, projectGoal } from "./goals.ts";
@@ -46,6 +47,8 @@ export function analysisPayload(repo: Repo, f: Filters, loc: Localizer, patches:
       })),
     },
     recurring: recurring(rows, 3).slice(0, 30).map((r) => ({ ...r, weapons: r.weapons.map(weapon) })),
+    teammates: teammates(rows, 5).slice(0, 30).map((r) => ({ ...r, weapons: r.weapons.map(weapon) })),
+    decisive: buildDecisive(repo.allMatches(f)),
     patches: byPatch(repo.allMatches(noPatch), patches),
   };
 }

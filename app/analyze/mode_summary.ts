@@ -17,6 +17,8 @@ export type ModeSummary = {
   power?: number | null;
   series?: { wins: number; losses: number; maxWins: number; maxLosses: number; promo: boolean } | null;
   seriesWr?: WinRate;
+  /** Series Weapon Power of the weapon of the last Series match: now, and its best this season. */
+  seriesPower?: { weaponId: string; weaponName: string; power: number; best: number } | null;
   openWr?: WinRate;
   paintTotal?: number | null;
   avgPaint?: number | null;
@@ -43,6 +45,16 @@ export function buildModeSummary(repo: Repo, accountId: string, group: ModeGroup
     out.series = p?.series ?? null;
     out.seriesWr = winRate(season.filter((m) => m.mode === "anarchy_series"));
     out.openWr = winRate(season.filter((m) => m.mode === "anarchy_open"));
+    const sp = season.filter((m) => m.mode === "anarchy_series" && m.seriesPower != null);
+    const last = sp[sp.length - 1];
+    out.seriesPower = last
+      ? {
+        weaponId: last.weaponId,
+        weaponName: last.weaponName,
+        power: last.seriesPower!,
+        best: Math.max(...sp.filter((m) => m.weaponId === last.weaponId).map((m) => m.seriesPower!)),
+      }
+      : null;
   } else if (group === "turf") {
     out.paintTotal = p?.paintPointTotal ?? null;
     out.avgPaint = all.length ? Math.round(all.reduce((a, m) => a + m.paint, 0) / all.length) : null;

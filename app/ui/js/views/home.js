@@ -107,6 +107,18 @@ function rotationCard(sch, group) {
 
 const seasonTitle = (overview) => `${t(`season.${overview.season.name.toLowerCase()}`)} ${overview.season.year}`;
 
+/** A set in progress as in the game: wins out of the target, lives left, and the decisive-match tag. */
+export function setDots(set) {
+  const dots = (n, max, cls) => Array.from({ length: max }, (_, i) => h("span", { class: `sdot ${i < n ? cls : ""}` }));
+  const lives = set.maxLosses - set.losses;
+  const decisive = set.wins === set.maxWins - 1 || lives === 1;
+  return h("div", { class: "set-progress" },
+    h("div", { class: "series-dots" }, dots(set.wins, set.maxWins, "win"), h("span", { class: "sep" }),
+      Array.from({ length: set.maxLosses }, (_, i) => h("span", { class: `sdot life ${i < lives ? "on" : "lost"}`, "aria-hidden": "true" }))),
+    h("span", { class: "muted num" }, `${set.wins} ${t("common.winShort")} – ${set.losses} ${t("common.lossShort")} · ${t("home.lives", { n: lives })}`),
+    decisive ? h("span", { class: "decisive-tag" }, t("home.decisive")) : null);
+}
+
 /** X: current-season X Power per rule (SplatNet's own value), with the measurement in progress. */
 function rulesCard(overview) {
   return h("section", { class: "card side" },
@@ -117,7 +129,7 @@ function rulesCard(overview) {
       const sub = r.measuring
         ? t("home.measuring", { w: r.measuring.wins, l: r.measuring.losses, max: r.measuring.max })
         : r.wr.n ? `${pct(r.wr.rate)} · ${t("common.n", { n: r.wr.n })}` : t("home.noXMatchSeason");
-      return h("div", { class: "between", style: { padding: "10px 0", borderTop: "1px solid var(--border)" } },
+      return h("div", { style: { padding: "10px 0", borderTop: "1px solid var(--border)" } }, h("div", { class: "between" },
         h("span", { style: { display: "flex", flexDirection: "column" } },
           h("strong", {}, t(`rules.${rule}`)),
           h("span", { class: "muted num", style: { fontSize: "12px" } }, sub)),
@@ -126,7 +138,8 @@ function rulesCard(overview) {
           h("span", { class: "num", style: { fontSize: "12px" } },
             r.xp == null
               ? h("span", { class: "muted" }, r.lastSeasonXp != null ? t("home.lastSeason", { xp: num(r.lastSeasonXp, 1) }) : t("home.notMeasured"))
-              : h("span", { class: r.delta7d > 0 ? "pos" : r.delta7d < 0 ? "neg" : "muted" }, delta(r.delta7d)))));
+              : h("span", { class: r.delta7d > 0 ? "pos" : r.delta7d < 0 ? "neg" : "muted" }, delta(r.delta7d))))),
+        r.set ? h("div", { title: t("home.xSet") }, setDots(r.set)) : null);
     }));
 }
 
@@ -146,7 +159,6 @@ function seasonCard(overview, summary) {
 
 /** Anarchy: current and best rank, power, the Series in progress, Series vs Open this season. */
 function rankCard(s) {
-  const dots = (n, max, cls) => Array.from({ length: max }, (_, i) => h("span", { class: `sdot ${i < n ? cls : ""}` }));
   const wrStat = (label, wr) =>
     h("div", { class: "stat" }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, wr.n ? pct(wr.rate) : "—"),
       h("span", { class: "muted num" }, `${wr.wins} – ${wr.losses}`));
@@ -157,12 +169,16 @@ function rankCard(s) {
       h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.rankMax")), h("span", { class: "stat-value" }, s.rankMax ?? "—")),
       h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.power")), h("span", { class: "stat-value num" }, s.power == null ? "—" : num(s.power, 1))),
       wrStat(t("modes.anarchy_series"), s.seriesWr),
-      wrStat(t("modes.anarchy_open"), s.openWr)),
+      wrStat(t("modes.anarchy_open"), s.openWr),
+      s.seriesPower
+        ? h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.seriesPower")),
+          h("span", { class: "stat-value num" }, num(s.seriesPower.power, 1)),
+          h("span", { class: "muted num" }, t("home.seriesPowerBest", { w: s.seriesPower.weaponName, v: num(s.seriesPower.best, 1) })))
+        : null),
     s.series
       ? h("div", { class: "series" },
         h("strong", {}, s.series.promo ? t("home.seriesPromo") : t("home.seriesNow")),
-        h("div", { class: "series-dots" }, dots(s.series.wins, s.series.maxWins, "win"), h("span", { class: "sep" }), dots(s.series.losses, s.series.maxLosses, "loss")),
-        h("span", { class: "muted num" }, t("home.seriesCount", { w: s.series.wins, mw: s.series.maxWins, l: s.series.losses, ml: s.series.maxLosses })))
+        setDots(s.series))
       : h("p", { class: "muted" }, t("home.noSeries")));
 }
 

@@ -434,7 +434,9 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/mode-summary") {
       const g = url.searchParams.get("group") ?? "x";
       if (!["x", "anarchy", "turf", "private"].includes(g)) return json({ code: "bad_group" }, 400);
-      return json(buildModeSummary(app.repo, accountId, g as ModeGroupId, new Date()));
+      const sum = buildModeSummary(app.repo, accountId, g as ModeGroupId, new Date());
+      if (sum.seriesPower) sum.seriesPower.weaponName = loc.name("weapon", sum.seriesPower.weaponId, sum.seriesPower.weaponName);
+      return json(sum);
     }
     const patches = app.settings().patches;
     if (req.method === "GET" && p === "/api/analysis") {

@@ -63,6 +63,8 @@ export type VsHistoryDetail = {
     earnedUdemaePoint: null | number;
     mode: "OPEN" | "CHALLENGE";
     bankaraPower?: null | { power?: null | number };
+    /** Series Weapon Power after the match (s3s: series_weapon_power_after). */
+    weaponPower?: null | number;
   } | null;
   festMatch: {
     dragonMatchType: "NORMAL" | "DECUPLE" | "DRAGON" | "DOUBLE_DRAGON";
@@ -146,6 +148,8 @@ export type RawProfile = {
   xCurrent?: Partial<Record<"zones" | "tower" | "rainmaker" | "clams", number | null>>;
   /** X measurement (placement) in progress. */
   xMeasuring?: { rule: string; wins: number; losses: number; max: number } | null;
+  /** X set in progress after placement (first to 3 wins or 3 losses). */
+  xSet?: { rule: string; wins: number; losses: number; maxWins: number; maxLosses: number } | null;
   /** Anarchy Series in progress. */
   series?: { wins: number; losses: number; maxWins: number; maxLosses: number; promo: boolean } | null;
   /** Latest Anarchy (Open) power. */

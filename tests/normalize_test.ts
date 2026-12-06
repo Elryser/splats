@@ -95,3 +95,37 @@ Deno.test("self player, gear and scores", () => {
   assertEquals(typeof m.myScore, "number");
   assertEquals(m.key, parseBattleId(v.detail.id).key);
 });
+
+Deno.test("Series: the weapon's Series power after the match and the set position after it", () => {
+  const v = find((x) => x.detail.bankaraMatch?.mode === "CHALLENGE");
+  v.detail.bankaraMatch = { ...v.detail.bankaraMatch!, weaponPower: 2034.5 } as never;
+  v.challengeProgress = { index: 1, winCount: 3, loseCount: 1 };
+  v.groupInfo = {
+    bankaraMatchChallenge: {
+      winCount: 4, loseCount: 1, maxWinCount: 5, maxLoseCount: 3, state: "INPROGRESS", isPromo: false, isUdemaeUp: null,
+      udemaeAfter: null, earnedUdemaePoint: null,
+    },
+    xMatchMeasurement: null,
+  };
+  const m = normalizeVs(v, "acc");
+  assertEquals(m.seriesPower, 2034.5);
+  assertEquals(m.set, { wins: 3, losses: 1, maxWins: 5, maxLosses: 3, placement: false });
+});
+
+Deno.test("X: the set position after the match, placement matches flagged", () => {
+  const v = find((x) => x.detail.vsMode?.mode === "X_MATCH");
+  v.challengeProgress = { index: 0, winCount: 2, loseCount: 2 };
+  v.groupInfo = {
+    bankaraMatchChallenge: null,
+    xMatchMeasurement: {
+      state: "COMPLETED", xPowerAfter: 2100, isInitial: false, winCount: 2, loseCount: 3, maxInitialBattleCount: 5,
+      maxWinCount: 3, maxLoseCount: 3, vsRule: { name: "Zones", rule: "AREA", id: "r" },
+    },
+  };
+  assertEquals(normalizeVs(v, "acc").set, { wins: 2, losses: 2, maxWins: 3, maxLosses: 3, placement: false });
+  v.groupInfo.xMatchMeasurement!.isInitial = true;
+  assertEquals(normalizeVs(v, "acc").set?.placement, true);
+  v.challengeProgress = null;
+  assertEquals(normalizeVs(v, "acc").set, null);
+  assertEquals(normalizeVs(v, "acc").seriesPower, null);
+});

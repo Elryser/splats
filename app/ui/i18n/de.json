@@ -227,7 +227,12 @@
     "tracked": "Erfasste Kämpfe",
     "now": "Jetzt",
     "nextShort": "Um {time}",
-    "later": "Demnächst"
+    "later": "Demnächst",
+    "decisive": "Entscheidendes Match",
+    "lives": "Leben: {n}",
+    "xSet": "Laufende X-Serie",
+    "seriesPower": "Serien-Waffenstärke",
+    "seriesPowerBest": "{w} · max. {v}"
   },
   "xp": {
     "title": "XP",
@@ -602,7 +607,10 @@
     "build": "Build",
     "wr": "Siegquote",
     "matches": "Kämpfe",
-    "player": "Spieler"
+    "player": "Spieler",
+    "teammates": "Deine Mitspieler (Offen und Liga)",
+    "teammatesHelp": "Spieler, mit denen du mindestens 5-mal in Offen oder Liga gespielt hast, und deine Siegquote mit jedem.",
+    "noTeammates": "Noch keine festen Mitspieler."
   },
   "team": {
     "title": "Mein Team",
@@ -818,5 +826,16 @@
     "goodLosses": "{n} von {t} Niederlagen auf deinem Niveau",
     "carried": "{n} Siege vom Team getragen",
     "low": "Seit {n} Matches unter deinem Niveau"
+  },
+  "decisive": {
+    "title": "Entscheidende Matches",
+    "help": "Nach dem Serienstand vor dem Match: ein Sieg zum Gewinn, eine Niederlage zum Verlust (letztes Leben) oder beides (Finalmatch).",
+    "matchPoint": "Ein Sieg fehlt",
+    "elimination": "Letztes Leben",
+    "final": "Finalmatch",
+    "other": "Andere Matches",
+    "sets": "Beendete Serien",
+    "record": "{w} gewonnen · {l} verloren",
+    "none": "Noch keine Serie erfasst."
   }
 }

@@ -101,8 +101,13 @@ export class S3siSource implements SplatnetSource {
       const m = (x?.xBattleHistories?.historyGroups?.nodes ?? []).map((g: any) => g?.xMatchMeasurement)
         // deno-lint-ignore no-explicit-any
         .find((mm: any) => mm?.state === "INPROGRESS");
-      out.xMeasuring = m
-        ? { rule: RULES[m.vsRule?.rule] ?? "zones", wins: m.winCount ?? 0, losses: m.loseCount ?? 0, max: m.maxInitialBattleCount ?? 5 }
+      // Placement (isInitial) counts up to maxInitialBattleCount; after it, sets end at maxWinCount / maxLoseCount.
+      const rule = m ? RULES[m.vsRule?.rule] ?? "zones" : "zones";
+      out.xMeasuring = m && m.isInitial !== false
+        ? { rule, wins: m.winCount ?? 0, losses: m.loseCount ?? 0, max: m.maxInitialBattleCount ?? 5 }
+        : null;
+      out.xSet = m && m.isInitial === false
+        ? { rule, wins: m.winCount ?? 0, losses: m.loseCount ?? 0, maxWins: m.maxWinCount ?? 3, maxLosses: m.maxLoseCount ?? 3 }
         : null;
     } catch (e) {
       this.opts.log.debug("X history summary unavailable", e);

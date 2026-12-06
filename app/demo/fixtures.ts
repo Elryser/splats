@@ -13,6 +13,7 @@ import type {
   VsRuleRaw,
   VsTeam,
   XMatchMeasurement,
+  BankaraMatchChallenge,
 } from "../collect/source.ts";
 
 export type ListName = "latest" | "regular" | "bankara" | "x" | "event" | "private";
@@ -145,7 +146,10 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
   let anarchyPts = 120;
   const battles = new Map<string, VsInfo>();
   const lists: Record<ListName, string[]> = { latest: [], regular: [], bankara: [], x: [], event: [], private: [] };
-  const xGroups: { rule: VsRuleRaw; ids: string[] }[] = [];
+  /** X sets (placement: the first zones group, 5 matches; then first to 3 wins or 3 losses) and Series sets (5/3). */
+  const xGroups: { rule: VsRuleRaw; ids: string[]; w: number; l: number }[] = [];
+  const seriesSets: { ids: string[]; w: number; l: number }[] = [];
+  let seriesPower = 1850;
 
   let t = start;
   slots.forEach((slot, i) => {
@@ -236,7 +240,12 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
       xMatch: slot.mode === "X_MATCH" ? (i === 99 ? null : { lastXPower: xBefore }) : null,
       playedTime: when.toISOString().replace(/\.\d{3}Z$/, "Z"),
       bankaraMatch: slot.mode === "BANKARA"
-        ? { earnedUdemaePoint: won ? 8 : -4, mode: slot.sub!, bankaraPower: slot.sub === "OPEN" ? { power: 1900 + int(-30, 30) + 0.4 } : null }
+        ? {
+          earnedUdemaePoint: won ? 8 : -4,
+          mode: slot.sub!,
+          bankaraPower: slot.sub === "OPEN" ? { power: 1900 + int(-30, 30) + 0.4 } : null,
+          weaponPower: slot.sub === "CHALLENGE" ? (seriesPower = Math.round((seriesPower + (won ? 6.3 : -5.1)) * 10) / 10) : null,
+        }
         : null,
       festMatch: slot.mode === "FEST" ? { dragonMatchType: "NORMAL", contribution: int(10, 40), myFestPower: null } : null,
       leagueMatch: null,
@@ -263,10 +272,25 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     battles.set(id, info);
     if (slot.mode === "X_MATCH") {
       lists.x.push(id);
-      const g = xGroups.find((g) => g.rule === slot.rule[0] && g.ids.length < 5);
-      if (g) g.ids.push(id);
-      else xGroups.push({ rule: slot.rule[0], ids: [id] });
-    } else if (slot.mode === "BANKARA") lists.bankara.push(id);
+      const open = (g: typeof xGroups[number]) =>
+        g.rule === slot.rule[0] && (xGroups.indexOf(g) === 0 ? g.ids.length < 5 : g.w < 3 && g.l < 3);
+      let g = xGroups.find(open);
+      if (!g) xGroups.push(g = { rule: slot.rule[0], ids: [], w: 0, l: 0 });
+      g.ids.push(id);
+      if (won) g.w++;
+      else g.l++;
+      info.challengeProgress = { index: 0, winCount: g.w, loseCount: g.l };
+    } else if (slot.mode === "BANKARA") {
+      lists.bankara.push(id);
+      if (slot.sub === "CHALLENGE") {
+        let s = seriesSets.at(-1);
+        if (!s || s.w === 5 || s.l === 3) seriesSets.push(s = { ids: [], w: 0, l: 0 });
+        s.ids.push(id);
+        if (won) s.w++;
+        else s.l++;
+        info.challengeProgress = { index: 0, winCount: s.w, loseCount: s.l };
+      }
+    }
     else if (slot.mode === "PRIVATE") lists.private.push(id);
     else lists.regular.push(id);
   });
@@ -279,14 +303,26 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
       state: initial ? "INPROGRESS" : "COMPLETED",
       xPowerAfter: initial ? null : Math.round(((last.detail.xMatch?.lastXPower ?? 2000) + (last.detail.judgement === "WIN" ? 9.6 : -9.6)) * 10) / 10,
       isInitial: initial,
-      winCount: 3,
-      loseCount: 2,
+      winCount: g.w,
+      loseCount: g.l,
       maxInitialBattleCount: 5,
-      maxWinCount: 5,
-      maxLoseCount: 5,
+      maxWinCount: 3,
+      maxLoseCount: 3,
       vsRule: { name: last.detail.vsRule.name, rule: last.detail.vsRule.rule, id: last.detail.vsRule.id },
     };
     for (const id of g.ids) battles.get(id)!.groupInfo = { bankaraMatchChallenge: null, xMatchMeasurement: m };
+  });
+  seriesSets.forEach((s, si) => {
+    const c: BankaraMatchChallenge = {
+      winCount: s.w, loseCount: s.l, maxWinCount: 5, maxLoseCount: 3,
+      state: si === seriesSets.length - 1 && s.w < 5 && s.l < 3 ? "INPROGRESS" : s.w === 5 ? "SUCCEEDED" : "FAILED",
+      isPromo: false, isUdemaeUp: null, udemaeAfter: null, earnedUdemaePoint: null,
+    };
+    for (const id of s.ids) {
+      const b = battles.get(id)!;
+      b.groupInfo = { bankaraMatchChallenge: c, xMatchMeasurement: null };
+      b.bankaraMatchChallenge = c;
+    }
   });
 
   // Newest first, like SplatNet. "latest" re-lists the 50 newest matches under RECENT ids.
@@ -310,7 +346,8 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     },
     frequentWeapons: WEAPONS.slice(0, 3).map(([n, name]) => ({ id: btoa(`Weapon-${n}`), name, img: null })),
     nameplate: null,
-    series: { wins: 2, losses: 1, maxWins: 5, maxLosses: 3, promo: false },
+    series: { wins: 4, losses: 1, maxWins: 5, maxLosses: 3, promo: false },
+    xSet: { rule: "zones", wins: 2, losses: 2, maxWins: 3, maxLosses: 3 },
     anarchyPower: 1834.2,
     extras: {
       trophies: { open: { attend: 412, gold: 18, silver: 77, bronze: 160 }, challenge: { attend: 22, gold: 1, silver: 4, bronze: 9 } },

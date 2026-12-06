@@ -74,6 +74,11 @@ export const MIGRATIONS: string[] = [
   UPDATE meta SET v = 'fr-FR' WHERE k = 'lang' AND v = 'fr';
   UPDATE meta SET v = 'en-US' WHERE k = 'lang' AND v = 'en';
   `,
+  // 6: Series Weapon Power per match and the position in X / Series sets (1.1), filled from the archive by reindex.
+  `
+  ALTER TABLE matches ADD COLUMN series_power REAL;
+  ALTER TABLE matches ADD COLUMN set_json TEXT;
+  `,
 ];
 
 export function openDb(path: string): Db {
