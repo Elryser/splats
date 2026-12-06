@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publier cette version sur Elryser/splats-releases (les mises à jour de l'appli)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -171,13 +176,24 @@ jobs:
           retention-days: 30
 
       # Builds are published to the public repository the app updates from; the code stays in this one.
+      # Two ways: push a tag vX.Y.Z, or "Run workflow" on a branch with "Publier" ticked.
+      - name: Refuse to publish a version twice
+        if: (startsWith(github.ref, 'refs/tags/v') || inputs.publish) && env.HAS_RELEASES_TOKEN == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          gh release view "v$env:SPLATS_VERSION" --repo Elryser/splats-releases *> $null
+          if ($LASTEXITCODE -eq 0) { throw "SPLATS $env:SPLATS_VERSION is already published: raise APP_VERSION first" }
+          $global:LASTEXITCODE = 0
+
       - name: Publish the release (public builds repository)
-        if: startsWith(github.ref, 'refs/tags/v') && env.HAS_RELEASES_TOKEN == 'true'
+        if: (startsWith(github.ref, 'refs/tags/v') || inputs.publish) && env.HAS_RELEASES_TOKEN == 'true'
         uses: softprops/action-gh-release@v2
         with:
           repository: Elryser/splats-releases
           token: ${{ secrets.RELEASES_TOKEN }}
-          tag_name: ${{ github.ref_name }}
+          tag_name: v${{ env.SPLATS_VERSION }}
           name: SPLATS ${{ env.SPLATS_VERSION }}
           body_path: dist/RELEASE_NOTES.md
           files: |
@@ -187,9 +203,10 @@ jobs:
           make_latest: true
 
       - name: Release (this repository, until RELEASES_TOKEN is set)
-        if: startsWith(github.ref, 'refs/tags/v') && env.HAS_RELEASES_TOKEN != 'true'
+        if: (startsWith(github.ref, 'refs/tags/v') || inputs.publish) && env.HAS_RELEASES_TOKEN != 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.SPLATS_VERSION }}
           files: dist/SPLATS-*-win64.zip
           body_path: dist/RELEASE_NOTES.md
           prerelease: true
