@@ -894,5 +894,26 @@
     "xp": "最高 X 實力 · {rule}",
     "seriesPower": "最高系列賽武器實力",
     "none": "還沒有紀錄。"
+  },
+  "week": {
+    "title": "本週總結",
+    "range": "{from} 至 {to}",
+    "prevWeek": "← 上一週",
+    "nextWeek": "下一週 →",
+    "record": "戰績",
+    "vsPrev": "與上一週相比",
+    "time": "遊戲時間",
+    "sessionsDays": "{s} 個時段 · {d} 天",
+    "prevForm": "上一週：{v}",
+    "tilts": "上頭的時段",
+    "tiltsHelp": "連輸 3 場及以上",
+    "power": "實力",
+    "weapons": "你的武器",
+    "bestMaps": "你最好的場地",
+    "worstMaps": "需要加強",
+    "records": "打破的紀錄",
+    "empty": "本週沒有比賽。",
+    "ready": "你的本週總結已生成",
+    "readyBody": "哪些有效、哪些卡住，以及你的進步。"
   }
 }

@@ -894,5 +894,26 @@
     "xp": "최고 X 파워 · {rule}",
     "seriesPower": "최고 시리즈 웨폰 파워",
     "none": "아직 기록이 없습니다."
+  },
+  "week": {
+    "title": "주간 리포트",
+    "range": "{from} ~ {to}",
+    "prevWeek": "← 이전 주",
+    "nextWeek": "다음 주 →",
+    "record": "전적",
+    "vsPrev": "이전 주 대비",
+    "time": "플레이 시간",
+    "sessionsDays": "세션 {s} · {d}일",
+    "prevForm": "이전 주: {v}",
+    "tilts": "멘탈이 흔들린 세션",
+    "tiltsHelp": "3연패 이상",
+    "power": "파워",
+    "weapons": "사용한 무기",
+    "bestMaps": "잘한 스테이지",
+    "worstMaps": "보완할 곳",
+    "records": "경신한 기록",
+    "empty": "이번 주에는 경기가 없습니다.",
+    "ready": "주간 리포트가 준비됐습니다",
+    "readyBody": "잘된 점, 막힌 점, 그리고 성장."
   }
 }

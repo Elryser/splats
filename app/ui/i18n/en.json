@@ -894,5 +894,26 @@
     "xp": "Peak X Power · {rule}",
     "seriesPower": "Peak Series weapon power",
     "none": "No record yet."
+  },
+  "week": {
+    "title": "Weekly review",
+    "range": "From {from} to {to}",
+    "prevWeek": "← Week before",
+    "nextWeek": "Week after →",
+    "record": "Record",
+    "vsPrev": "Against the week before",
+    "time": "Time played",
+    "sessionsDays": "{s} sessions · {d} days",
+    "prevForm": "week before: {v}",
+    "tilts": "Tilted sessions",
+    "tiltsHelp": "3 losses in a row or more",
+    "power": "Powers",
+    "weapons": "Your weapons",
+    "bestMaps": "Your best maps",
+    "worstMaps": "To work on",
+    "records": "Records broken",
+    "empty": "No match this week.",
+    "ready": "Your weekly review is ready",
+    "readyBody": "What worked, what didn't, and how you progressed."
   }
 }

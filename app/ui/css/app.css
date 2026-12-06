@@ -499,3 +499,4 @@ select.input.small { width: auto; flex: none; }
 .meta-bar { flex: 0 0 90px; height: 6px; border-radius: 3px; background: #2A2236; overflow: hidden; }
 .meta-bar > span { display: block; height: 100%; background: var(--mode-x); }
 .records .record-val { font-size: 20px; font-weight: 900; color: var(--win); text-decoration: none; }
+.week-ready { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-decoration: none; color: var(--text); border-left: 4px solid var(--win); }

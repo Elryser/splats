@@ -894,5 +894,26 @@
     "xp": "Potenza X max · {rule}",
     "seriesPower": "Potenza arma (Serie) max",
     "none": "Nessun record per ora."
+  },
+  "week": {
+    "title": "Bilancio della settimana",
+    "range": "Da {from} a {to}",
+    "prevWeek": "← Settimana prima",
+    "nextWeek": "Settimana dopo →",
+    "record": "Bilancio",
+    "vsPrev": "Rispetto alla settimana prima",
+    "time": "Tempo di gioco",
+    "sessionsDays": "{s} sessioni · {d} giorni",
+    "prevForm": "settimana prima: {v}",
+    "tilts": "Sessioni in tilt",
+    "tiltsHelp": "3 o più sconfitte di fila",
+    "power": "Potenze",
+    "weapons": "Le tue armi",
+    "bestMaps": "I tuoi scenari migliori",
+    "worstMaps": "Da migliorare",
+    "records": "Record battuti",
+    "empty": "Nessuna partita questa settimana.",
+    "ready": "Il tuo bilancio settimanale è pronto",
+    "readyBody": "Cosa ha funzionato, cosa no, e i tuoi progressi."
   }
 }

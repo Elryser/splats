@@ -894,5 +894,26 @@
     "xp": "最高Xパワー・{rule}",
     "seriesPower": "最高シリーズウェポンパワー",
     "none": "まだ記録はありません。"
+  },
+  "week": {
+    "title": "週間まとめ",
+    "range": "{from}〜{to}",
+    "prevWeek": "← 前の週",
+    "nextWeek": "次の週 →",
+    "record": "戦績",
+    "vsPrev": "前の週との比較",
+    "time": "プレイ時間",
+    "sessionsDays": "{s}セッション・{d}日",
+    "prevForm": "前の週：{v}",
+    "tilts": "崩れたセッション",
+    "tiltsHelp": "3連敗以上",
+    "power": "パワー",
+    "weapons": "使ったブキ",
+    "bestMaps": "得意だったステージ",
+    "worstMaps": "課題のステージ",
+    "records": "更新した自己ベスト",
+    "empty": "この週の試合はありません。",
+    "ready": "週間まとめができました",
+    "readyBody": "うまくいったこと、課題、そして成長。"
   }
 }

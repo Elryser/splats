@@ -52,7 +52,8 @@ export async function render(root, ctx) {
   const lang = L();
   const overall = fat.overall.rate;
   mount(root,
-    h("h1", { class: "page-title" }, t("sessions.title")),
+    h("div", { class: "between" }, h("h1", { class: "page-title" }, t("sessions.title")),
+      h("a", { class: "btn-small primary", href: "#/week/0" }, t("week.title"))),
     h("div", { class: "row" },
       h("section", { class: "card grow" },
         h("h2", {}, t("sessions.list")),
