@@ -70,6 +70,10 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.0.1
+- L'écran d'accord de la première connexion prévient aussi du risque : Nintendo n'autorise pas les outils
+  non officiels, donc rien n'est garanti (SplatNet peut changer, des comptes peuvent être sanctionnés).
+
 NOUVEAU DANS LA 1.0.0
 - SPLATS sort de sa phase de test : tout ce qui a été construit depuis la 0.1 est réuni dans cette version.
 - Les nouvelles versions arrivent toutes seules (bandeau, ou Réglages > Mises à jour), et SPLATS a son
@@ -99,7 +103,7 @@ UN PROBLÈME ?
 En bas de chaque page : « Fichier de diagnostic ». Il ne contient ni jeton ni pseudo d'autres joueurs.
 
 VERSIONS
-1.0    fin de la phase de test.
+1.0    fin de la phase de test ; avertissement de risque à la première connexion (1.0.1).
 0.9    mises à jour automatiques ; identifiant nxapi propre à SPLATS (0.9.1).
 0.8    trophées, badges, tes armes, classement X, historique Nintendo, toutes les langues du jeu ;
        bandeau avec toutes les rotations et les Tridenfers (0.8.1, 0.8.2).

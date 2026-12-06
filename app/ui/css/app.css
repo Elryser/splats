@@ -470,3 +470,6 @@ select.input.small { width: auto; flex: none; }
 .update-notes { margin: 8px 0 12px; }
 .update-notes summary { cursor: pointer; font-weight: 800; }
 .update-notes pre { white-space: pre-wrap; font-family: inherit; font-size: 13px; color: var(--muted); margin: 8px 0 0; max-height: 260px; overflow: auto; }
+
+/* Welcome: the risk of using unofficial tools, before "I agree" */
+.consent-risk { border-left: 3px solid var(--mode-anarchy); padding: 10px 14px; background: #2E2410; border-radius: 8px; }

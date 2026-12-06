@@ -164,6 +164,7 @@
     "consentBody1": "Pour parler à SplatNet 3, SPLATS passe par nxapi, un service tiers utilisé par tous les outils de ce genre (s3s, Splatelo…).",
     "consentBody2": "À chaque connexion, nxapi reçoit ton identifiant de compte Nintendo, un jeton d'identification et les échanges avec l'app Nintendo Switch Online, pour les signer.",
     "consentBody3": "Ton mot de passe Nintendo ne passe jamais par SPLATS ni par nxapi. Tes matchs restent sur ton PC.",
+    "consentRisk": "Nintendo n'autorise pas les outils non officiels sur ses services en ligne, donc rien n'est garanti : Nintendo peut modifier SplatNet et casser SPLATS à tout moment, ou sanctionner les comptes qui utilisent ces outils. En continuant, tu acceptes ce risque.",
     "accept": "J'ACCEPTE",
     "decline": "Annuler",
     "loginTitle": "Connecte ton compte Nintendo",

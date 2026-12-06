@@ -164,6 +164,7 @@
     "consentBody1": "SplatNet 3と通信するため、SPLATSはnxapiを利用します。この種のツール（s3s、Splatelo…）がみな使っている外部サービスです。",
     "consentBody2": "ログインのたびに、nxapiはあなたのニンテンドーアカウントID、IDトークン、Nintendo Switch Onlineアプリの通信を受け取り、署名します。",
     "consentBody3": "任天堂のパスワードがSPLATSやnxapiを通ることはありません。バトルはあなたのPCに残ります。",
+    "consentRisk": "Nintendoはオンラインサービスでの非公式ツールの使用を認めていないため、何も保証されません。NintendoがSplatNetを変更してSPLATSが使えなくなったり、こうしたツールを使うアカウントに措置が取られたりする可能性があります。続行すると、このリスクを受け入れたことになります。",
     "accept": "同意する",
     "decline": "キャンセル",
     "loginTitle": "ニンテンドーアカウントを連携",
