@@ -101,3 +101,38 @@ Deno.test("a match SplatNet keeps refusing does not turn every quick check into 
   assertEquals(source.fetchCount, calls, "the failed match is not retried every minute");
   source.fetchBattle = real;
 });
+
+Deno.test("a sync stopped while it runs neither touches the closed database nor comes back", async () => {
+  const fx = generateFixtures(7);
+  const db = openDb(":memory:");
+  const repo = new Repo(db);
+  const source = new FakeSource(fx);
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  const list = source.listBattleIds.bind(source);
+  source.listBattleIds = async (...a: Parameters<typeof list>) => {
+    await gate; // the network is slow: the app closes meanwhile
+    return list(...a);
+  };
+  const log = memoryLogger();
+  const sync = new SyncService({ repo, archive: new Archive(await Deno.makeTempDir()), source, accountId: "acc", log, intervalMin: 5 });
+  const errors: unknown[] = [];
+  const onErr = (e: PromiseRejectionEvent) => {
+    errors.push(e.reason);
+    e.preventDefault();
+  };
+  globalThis.addEventListener("unhandledrejection", onErr);
+  try {
+    sync.start();
+    await new Promise((r) => setTimeout(r, 20)); // the run is now waiting on the network
+    sync.stop();
+    db.close();
+    release();
+    await new Promise((r) => setTimeout(r, 50));
+    assertEquals(errors, []);
+    assertEquals((sync as unknown as { timer: unknown }).timer, null); // nothing scheduled after stop()
+  } finally {
+    globalThis.removeEventListener("unhandledrejection", onErr);
+    sync.stop();
+  }
+});
