@@ -85,7 +85,9 @@
     "justNow": "ahora mismo",
     "minutesAgo": "hace {n} min",
     "hoursAgo": "hace {n} h",
-    "never": "nunca"
+    "never": "nunca",
+    "hm": "{h} h {m} min",
+    "h": "{h} h"
   },
   "modes": {
     "x": "Combate X",
@@ -432,7 +434,7 @@
     "never": "Ningún combate registrado"
   },
   "session": {
-    "now": "Sesión en curso · {min} min",
+    "now": "Sesión en curso · {t}",
     "winStreak": "{n} victorias seguidas",
     "lossStreak": "{n} derrotas seguidas",
     "open": "Abrir la sesión",

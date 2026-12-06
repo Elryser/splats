@@ -1,6 +1,6 @@
 // Sessions: the list (Splatelo-style report), the fatigue and tilt curve, and the journal summary.
 import { h, mount } from "../dom.js";
-import { t } from "../i18n.js";
+import { t, fmtMinutes } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
 import { delta, L, pct } from "./common.js";
 
@@ -44,7 +44,7 @@ export async function render(root, ctx) {
               const open = () => ctx.navigate(`#/session/${s.id}`);
               return h("tr", { class: "clickable", tabindex: "0", onClick: open, onKeydown: (e) => e.key === "Enter" && open() },
                 h("td", {}, fmtDateTime(s.start, L()), s.current ? h("span", { class: "badge live-badge", style: { marginLeft: "8px" } }, t("rotations.live")) : null),
-                h("td", {}, t("sessions.minutes", { n: s.minutes })),
+                h("td", {}, fmtMinutes(s.minutes)),
                 h("td", {}, `${s.wins} – ${s.losses}`),
                 h("td", {}, n ? pct(s.wins / n) : "—"),
                 h("td", {}, Object.entries(s.xp).map(([rule, v]) => h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rulesShort.${rule}`)} ${delta(v)}`))));

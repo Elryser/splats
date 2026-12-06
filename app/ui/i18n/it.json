@@ -85,7 +85,9 @@
     "justNow": "proprio ora",
     "minutesAgo": "{n} min fa",
     "hoursAgo": "{n} h fa",
-    "never": "mai"
+    "never": "mai",
+    "hm": "{h} h {m} min",
+    "h": "{h} h"
   },
   "modes": {
     "x": "Partita X",
@@ -432,7 +434,7 @@
     "never": "Nessuna partita registrata"
   },
   "session": {
-    "now": "Sessione in corso · {min} min",
+    "now": "Sessione in corso · {t}",
     "winStreak": "{n} vittorie di fila",
     "lossStreak": "{n} sconfitte di fila",
     "open": "Apri la sessione",

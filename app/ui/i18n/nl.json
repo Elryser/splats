@@ -85,7 +85,9 @@
     "justNow": "zojuist",
     "minutesAgo": "{n} min geleden",
     "hoursAgo": "{n} u geleden",
-    "never": "nooit"
+    "never": "nooit",
+    "hm": "{h} u {m} min",
+    "h": "{h} u"
   },
   "modes": {
     "x": "X-gevecht",
@@ -432,7 +434,7 @@
     "never": "Geen gevecht geregistreerd"
   },
   "session": {
-    "now": "Lopende sessie · {min} min",
+    "now": "Lopende sessie · {t}",
     "winStreak": "{n} keer op rij gewonnen",
     "lossStreak": "{n} keer op rij verloren",
     "open": "Sessie openen",

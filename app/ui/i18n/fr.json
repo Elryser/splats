@@ -85,7 +85,9 @@
     "justNow": "à l'instant",
     "minutesAgo": "il y a {n} min",
     "hoursAgo": "il y a {n} h",
-    "never": "jamais"
+    "never": "jamais",
+    "hm": "{h}h{m}",
+    "h": "{h}h"
   },
   "modes": {
     "x": "Match X",
@@ -432,7 +434,7 @@
     "never": "Aucune partie enregistrée"
   },
   "session": {
-    "now": "Session en cours · {min} min",
+    "now": "Session en cours · {t}",
     "winStreak": "{n} victoires d'affilée",
     "lossStreak": "{n} défaites d'affilée",
     "open": "Voir la session",

@@ -54,3 +54,11 @@ export function langSelect(h, current, onPick) {
   sel.addEventListener("change", () => onPick(sel.value));
   return sel;
 }
+
+/** A duration in minutes: "45 min" under an hour, then "2h50" (each language's own way). */
+export function fmtMinutes(min) {
+  const n = Math.max(0, Math.round(Number(min) || 0));
+  if (n < 60) return t("sessions.minutes", { n });
+  const h = Math.floor(n / 60), m = n % 60;
+  return m ? t("time.hm", { h, m: String(m).padStart(2, "0") }) : t("time.h", { h });
+}

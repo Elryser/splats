@@ -85,7 +85,9 @@
     "justNow": "방금",
     "minutesAgo": "{n}분 전",
     "hoursAgo": "{n}시간 전",
-    "never": "없음"
+    "never": "없음",
+    "hm": "{h}시간 {m}분",
+    "h": "{h}시간"
   },
   "modes": {
     "x": "X 매치",
@@ -432,7 +434,7 @@
     "never": "기록된 배틀 없음"
   },
   "session": {
-    "now": "세션 진행 중 · {min}분",
+    "now": "세션 진행 중 · {t}",
     "winStreak": "{n}연승",
     "lossStreak": "{n}연패",
     "open": "세션 열기",

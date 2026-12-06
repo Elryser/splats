@@ -85,7 +85,9 @@
     "justNow": "たった今",
     "minutesAgo": "{n}分前",
     "hoursAgo": "{n}時間前",
-    "never": "なし"
+    "never": "なし",
+    "hm": "{h}時間{m}分",
+    "h": "{h}時間"
   },
   "modes": {
     "x": "Xマッチ",
@@ -432,7 +434,7 @@
     "never": "記録したバトルはありません"
   },
   "session": {
-    "now": "セッション中 · {min}分",
+    "now": "セッション中 · {t}",
     "winStreak": "{n}連勝",
     "lossStreak": "{n}連敗",
     "open": "セッションを開く",
