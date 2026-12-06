@@ -837,5 +837,18 @@
     "sets": "Beendete Serien",
     "record": "{w} gewonnen · {l} verloren",
     "none": "Noch keine Serie erfasst."
+  },
+  "opp": {
+    "title": "Steckbrief: {opp}",
+    "open": "Steckbrief",
+    "weapons": "Ihre Waffen",
+    "weaponsHelp": "Die Waffen gegen dich, die häufigste zuerst, und wer sie spielt.",
+    "maps": "Arenen und Modi gegen sie",
+    "mapsHelp": "Deine Bilanz auf jeder Arena und jedem Modus gegen dieses Team.",
+    "pick": "Wenn möglich wählen: {best}. Meiden: {worst}.",
+    "players": "Dein Team gegen sie",
+    "playersHelp": "Jeder Spieler deiner Seite: Siegquote gegen sie, Erledigungen + Assists, Tode und Spezialwaffen pro Minute.",
+    "wr": "Siegquote",
+    "sets": "Sets gegen sie"
   }
 }

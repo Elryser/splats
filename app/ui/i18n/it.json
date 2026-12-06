@@ -837,5 +837,18 @@
     "sets": "Serie concluse",
     "record": "{w} vinte · {l} perse",
     "none": "Nessuna serie registrata."
+  },
+  "opp": {
+    "title": "Scheda: {opp}",
+    "open": "Scheda",
+    "weapons": "Le loro armi",
+    "weaponsHelp": "Le armi usate contro di te, la più frequente per prima, e chi le usa.",
+    "maps": "Scenari e modalità contro di loro",
+    "mapsHelp": "Il tuo bilancio su ogni scenario e modalità contro questa squadra.",
+    "pick": "Da scegliere se puoi: {best}. Da evitare: {worst}.",
+    "players": "La tua squadra contro di loro",
+    "playersHelp": "Ogni giocatore della tua squadra: % di vittorie contro di loro, splat + assist, morti e speciali al minuto.",
+    "wr": "% vittorie",
+    "sets": "Set giocati contro di loro"
   }
 }

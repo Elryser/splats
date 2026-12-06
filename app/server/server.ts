@@ -3,7 +3,7 @@ import { overlayPayload } from "../share/overlay.ts";
 import { postTest, publicDiscord, readDiscord, saveDiscord } from "../share/discord_service.ts";
 import { matchesCsv } from "../backup/csv.ts";
 import { BackupError, backupName, MAX_BACKUP_BYTES } from "../backup/backup.ts";
-import { nameOpponent, readTeam, setPayload, teamPayload } from "../team/team_api.ts";
+import { nameOpponent, opponentSheet, readTeam, setPayload, teamPayload } from "../team/team_api.ts";
 import { analysisPayload, goalsPayload, labPayload, saveGoals } from "../analyze/analysis_api.ts";
 import { type Patch, patchRange } from "../analyze/patches.ts";
 import { Localizer } from "../lexicon/localize.ts";
@@ -470,6 +470,11 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         id = decodeURIComponent(teamSet[1]);
       } catch { /* bad escape: not found */ }
       const d = id ? setPayload(app.repo, accountId, id, loc) : null;
+      return d ? json(d) : json({ code: "not_found" }, 404);
+    }
+    const oppSheet = /^\/api\/team\/opponents\/([^/]+)$/.exec(p);
+    if (req.method === "GET" && oppSheet) {
+      const d = opponentSheet(app.repo, accountId, decodeURIComponent(oppSheet[1]), loc);
       return d ? json(d) : json({ code: "not_found" }, 404);
     }
     if (req.method === "POST" && p === "/api/team/opponents") {

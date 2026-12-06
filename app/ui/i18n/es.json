@@ -837,5 +837,18 @@
     "sets": "Series terminadas",
     "record": "{w} ganadas · {l} perdidas",
     "none": "Todavía no hay series registradas."
+  },
+  "opp": {
+    "title": "Ficha: {opp}",
+    "open": "Ficha",
+    "weapons": "Sus armas",
+    "weaponsHelp": "Las armas usadas contra ti, la más frecuente primero, y quién las usa.",
+    "maps": "Escenarios y modos contra ellos",
+    "mapsHelp": "Tu balance en cada escenario y modo contra este equipo.",
+    "pick": "Elige si puedes: {best}. Evita: {worst}.",
+    "players": "Tu equipo contra ellos",
+    "playersHelp": "Cada jugador de tu lado: % de victorias contra ellos, derribos + asistencias, muertes y especiales por minuto.",
+    "wr": "% victorias",
+    "sets": "Series jugadas contra ellos"
   }
 }

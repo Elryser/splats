@@ -75,3 +75,20 @@ Deno.test("teams are created from the roster and filter the team page", async ()
   assertEquals((await handle(get("/api/team?team=999"), app, PORT)).status, 404);
   app.close();
 });
+
+Deno.test("opponent sheet: their weapons, your maps against them and how each of your players fares", async () => {
+  const app = await demo();
+  const t = await (await handle(get("/api/team"), app, PORT)).json();
+  const opp = t.opponents.find((o: { sets: string[] }) => o.sets.length === 2);
+  const r = await handle(get(`/api/team/opponents/${encodeURIComponent(opp.id)}`), app, PORT);
+  assertEquals(r.status, 200);
+  const s = await r.json();
+  const total = opp.matchWins + opp.matchLosses;
+  assertEquals([s.name, s.sets.length, s.matches.wins + s.matches.losses], [null, 2, total]);
+  assertEquals(s.weapons.length > 0 && s.weapons[0].n >= s.weapons.at(-1).n, true, "most played first");
+  assertEquals(s.maps.reduce((a: number, m: { wr: { n: number } }) => a + m.wr.n, 0), total);
+  assertEquals(s.players.find((p: { isSelf: boolean }) => p.isSelf).wr.n, total);
+  assertEquals(s.players[0].perMin.kills >= 0, true);
+  assertEquals((await handle(get("/api/team/opponents/nobody"), app, PORT)).status, 404);
+  app.close();
+});
