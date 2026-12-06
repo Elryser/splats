@@ -5,6 +5,7 @@ import { fmtTime } from "./format.js";
 import { img, initials } from "./img.js";
 import { createTicker } from "./ticker.js";
 import { updateBanner } from "./update.js";
+import { friendsMenu } from "./friends_menu.js";
 import { chatById, pickChat } from "./deepcut_chats.js";
 
 const VIEWS = {
@@ -296,6 +297,7 @@ function renderHeader(current) {
           NAV.map((v) => h("a", { href: `#/${v}`, "aria-current": v === (NAV_OF[current] ?? current) ? "page" : null }, t(`nav.${v}`)))),
         search,
         resyncBtn,
+        acc ? friendsMenu(s.accountId) : null,
         acc ? accountMenu(acc) : null)));
 }
 
