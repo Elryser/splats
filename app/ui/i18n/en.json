@@ -940,5 +940,25 @@
   "rot": {
     "weapons": "Your weapons",
     "help": "Your estimated win % with each weapon on this mode and these maps, from your matches (second number: your matches on these maps). Small samples are pulled toward your average."
+  },
+  "goal": {
+    "title": "Session goal",
+    "intro": "One thing to work on, counted per 3 minutes of play. The home page follows it live during the session, and the session report says whether you held it.",
+    "none": "No goal right now.",
+    "label": "Goal",
+    "unit": "/3 min",
+    "target": "Target",
+    "save": "Set",
+    "clear": "Remove",
+    "invalid": "Enter a positive number.",
+    "avg": "Your average over your last 50 matches: {v} /3 min. The suggested target is 10% better.",
+    "help": "Goal set on the Sessions page, counted per 3 minutes of play over this session's matches.",
+    "stat": {
+      "label": "Stat",
+      "deaths": "Deaths",
+      "ka": "Splats + assists",
+      "specials": "Specials",
+      "paint": "Inking"
+    }
   }
 }

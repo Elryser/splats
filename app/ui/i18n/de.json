@@ -940,5 +940,25 @@
   "rot": {
     "weapons": "Deine Waffen",
     "help": "Deine geschätzte Siegquote mit jeder Waffe in diesem Modus auf diesen Arenen, aus deinen Kämpfen (zweite Zahl: deine Kämpfe dort). Kleine Stichproben werden zu deinem Schnitt gezogen."
+  },
+  "goal": {
+    "title": "Session-Ziel",
+    "intro": "Ein einziger Punkt zum Üben, gezählt pro 3 Spielminuten. Die Startseite verfolgt ihn live während der Session, der Session-Bericht sagt, ob du ihn gehalten hast.",
+    "none": "Gerade kein Ziel.",
+    "label": "Ziel",
+    "unit": "/3 Min.",
+    "target": "Zielwert",
+    "save": "Festlegen",
+    "clear": "Entfernen",
+    "invalid": "Gib eine positive Zahl ein.",
+    "avg": "Dein Schnitt der letzten 50 Kämpfe: {v} /3 Min. Der Vorschlag liegt 10 % besser.",
+    "help": "Ziel aus der Session-Seite, gezählt pro 3 Spielminuten über die Kämpfe dieser Session.",
+    "stat": {
+      "label": "Wert",
+      "deaths": "Erledigt worden",
+      "ka": "Erled. + Assists",
+      "specials": "Spezialwaffen",
+      "paint": "Einfärben"
+    }
   }
 }

@@ -6,6 +6,7 @@ import { delta, L, modeBadge, resultPill, xpDelta } from "./common.js";
 import { journalWidget } from "./journal.js";
 import { img, weaponIcon } from "../img.js";
 import { recapButton } from "../recapimg.js";
+import { goalLine } from "./goal.js";
 
 const HELD = { ka: "form.heldKa", deaths: "form.heldDeaths", specials: "form.heldSpecials", paint: "form.heldPaint" };
 
@@ -78,6 +79,7 @@ export async function render(root, ctx, id) {
       Object.keys(s.xp).length
         ? h("div", { class: "chip-group" }, Object.entries(s.xp).map(([rule, v]) => h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rules.${rule}`)} ${delta(v)}`)))
         : null,
+      goalLine(d.goal),
       luckLine(d.luck, d.held),
       journalWidget(ctx, `session:${s.id}`, d.journal)),
     h("div", { class: "row" },

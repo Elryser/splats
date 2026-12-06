@@ -940,5 +940,25 @@
   "rot": {
     "weapons": "Jouw wapens",
     "help": "Je geschatte winst-% met elk wapen in deze modus op deze arena's, uit je gevechten (tweede getal: je gevechten daar). Kleine steekproeven worden naar je gemiddelde getrokken."
+  },
+  "goal": {
+    "title": "Sessiedoel",
+    "intro": "Eén ding om aan te werken, geteld per 3 minuten spel. De startpagina volgt het live tijdens de sessie en het sessieverslag zegt of je het haalde.",
+    "none": "Nu geen doel.",
+    "label": "Doel",
+    "unit": "/3 min",
+    "target": "Doelwaarde",
+    "save": "Instellen",
+    "clear": "Verwijderen",
+    "invalid": "Vul een positief getal in.",
+    "avg": "Je gemiddelde over je laatste 50 gevechten: {v} /3 min. Het voorstel ligt 10% beter.",
+    "help": "Doel ingesteld bij Sessies, geteld per 3 minuten spel over de gevechten van deze sessie.",
+    "stat": {
+      "label": "Statistiek",
+      "deaths": "Neergegaan",
+      "ka": "Splats + assists",
+      "specials": "Specials",
+      "paint": "Inkt-dekking"
+    }
   }
 }

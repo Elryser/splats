@@ -940,5 +940,25 @@
   "rot": {
     "weapons": "Le tue armi",
     "help": "La tua % di vittorie stimata con ogni arma in questa modalità e su questi scenari, dalle tue partite (2° numero: le tue partite lì). I piccoli campioni vengono avvicinati alla tua media."
+  },
+  "goal": {
+    "title": "Obiettivo della sessione",
+    "intro": "Un solo punto su cui lavorare, contato ogni 3 minuti di gioco. La home lo segue in diretta durante la sessione e il resoconto dice se l'hai rispettato.",
+    "none": "Nessun obiettivo per ora.",
+    "label": "Obiettivo",
+    "unit": "/3 min",
+    "target": "Valore",
+    "save": "Imposta",
+    "clear": "Rimuovi",
+    "invalid": "Inserisci un numero positivo.",
+    "avg": "La tua media nelle ultime 50 partite: {v} /3 min. Il valore proposto è migliore del 10%.",
+    "help": "Obiettivo impostato in Sessioni, contato ogni 3 minuti di gioco sulle partite di questa sessione.",
+    "stat": {
+      "label": "Statistica",
+      "deaths": "Volte splattato",
+      "ka": "Splat + assist",
+      "specials": "Speciali",
+      "paint": "Inchiostrazione"
+    }
   }
 }

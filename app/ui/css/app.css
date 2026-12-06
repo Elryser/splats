@@ -512,3 +512,8 @@ select.input.small { width: auto; flex: none; }
 .rot-name { font-weight: 700; }
 .bench { margin-top: 16px; }
 .bench table { width: 100%; }
+.goal-line { margin: 6px 0 0; font-weight: 700; font-size: 14px; }
+.goal-line.pos { color: var(--win); }
+.goal-line.neg { color: var(--loss); }
+.goal-card { margin-bottom: 16px; }
+.goal-card select.input { width: auto; }

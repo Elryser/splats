@@ -151,3 +151,20 @@ Deno.test("weapon detail: you against the same weapon in your lobbies", async ()
   assertEquals(typeof d.benchmark.me.ka, "number");
   app.close();
 });
+
+Deno.test("session goal: set, read back with suggestions, cleared; not applied to sessions played before", async () => {
+  const app = await demo();
+  const g0 = await (await handle(get("/api/goal"), app, PORT)).json();
+  assertEquals(g0.goal, null);
+  assertEquals(typeof g0.suggest.deaths.avg, "number");
+  assertEquals((await handle(post("/api/goal", { stat: "deaths", target: "nope" }), app, PORT)).status, 400);
+  assertEquals((await handle(post("/api/goal", { stat: "deaths", target: 3.5 }), app, PORT)).status, 200);
+  const g1 = await (await handle(get("/api/goal"), app, PORT)).json();
+  assertEquals([g1.goal.stat, g1.goal.target], ["deaths", 3.5]);
+  const [last] = await (await handle(get("/api/sessions?limit=1"), app, PORT)).json();
+  const d = await (await handle(get(`/api/sessions/${last.id}`), app, PORT)).json();
+  assertEquals(d.goal, null);
+  await handle(post("/api/goal", { stat: null }), app, PORT);
+  assertEquals((await (await handle(get("/api/goal"), app, PORT)).json()).goal, null);
+  app.close();
+});

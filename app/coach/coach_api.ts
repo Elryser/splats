@@ -7,6 +7,7 @@ import { localizeRow } from "../analyze/localize_payload.ts";
 import { pickReviews } from "./review.ts";
 import type { MatchRow } from "../types.ts";
 import { formScores, formStreak, heldStat, luckOrLevel } from "../analyze/form.ts";
+import { type Goal, goalAt, goalProgress, type GoalProgress } from "../analyze/session_goal.ts";
 
 /** Form of a session's matches: each match's score, bad luck or level, and the low-form streak at its end. */
 export function sessionForm(rows: MatchRow[], s: Session, scores = formScores(rows)) {
@@ -23,6 +24,26 @@ export function sessionForm(rows: MatchRow[], s: Session, scores = formScores(ro
     formLow,
     held: dip.length ? heldStat(rows, dip) : null,
   };
+}
+
+export const goalsKey = (acc: string) => `sessionGoals:${acc}`;
+
+/** The session goals set so far, oldest first. */
+export function goalHistory(repo: App["repo"], accountId: string): Goal[] {
+  try {
+    const v = JSON.parse(repo.getMeta(goalsKey(accountId)) ?? "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+/** How the session does on the goal set before it started, or null when there was none. */
+export function sessionGoal(repo: App["repo"], accountId: string, s: Session, rows: MatchRow[]): GoalProgress | null {
+  const goal = goalAt(goalHistory(repo, accountId), s.start);
+  if (!goal) return null;
+  const keys = new Set(s.keys);
+  return goalProgress(goal, rows.filter((r) => keys.has(r.key)));
 }
 
 export const FEELS = ["smooth", "normal", "heavy"] as const;
@@ -48,6 +69,7 @@ export function sessionDetail(app: App, accountId: string, id: string, loc: Loca
     luck: form.luck,
     formLow: form.formLow,
     held: form.held,
+    goal: sessionGoal(app.repo, accountId, s, rows),
     matches: matches.map((m) => ({ ...m, form: form.scores[m.key] ?? null, journal: journal.get(`match:${m.key}`) ?? null })),
     reviews: app.repo.reviewsOf(accountId, s.id).map((r) => ({ ...r, match: byKey.get(r.key) ?? null })),
     journal: journal.get(`session:${s.id}`) ?? null,

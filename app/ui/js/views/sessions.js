@@ -3,6 +3,7 @@ import { h, mount } from "../dom.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
 import { delta, L, pct } from "./common.js";
+import { goalCard } from "./goal.js";
 
 /** Short weekday name, 0 = Sunday, in the app's locale (2024-01-07 was a Sunday). */
 const weekday = (i, lang) => new Date(Date.UTC(2024, 0, 7 + i, 12)).toLocaleDateString(lang, { weekday: "short", timeZone: "UTC" });
@@ -44,16 +45,18 @@ function warmupBlock(fat, lang) {
 }
 
 export async function render(root, ctx) {
-  const [sessions, fat, journal] = await Promise.all([
+  const [sessions, fat, journal, goal] = await Promise.all([
     ctx.api.get("/api/sessions?limit=40"),
     ctx.api.get("/api/fatigue"),
     ctx.api.get("/api/journal/summary").catch(() => ({ feel: [], tags: [] })),
+    ctx.api.get("/api/goal").catch(() => null),
   ]);
   const lang = L();
   const overall = fat.overall.rate;
   mount(root,
     h("div", { class: "between" }, h("h1", { class: "page-title" }, t("sessions.title")),
       h("a", { class: "btn-small primary", href: "#/week/0" }, t("week.title"))),
+    goal ? goalCard(goal, ctx, () => render(root, ctx)) : null,
     h("div", { class: "row" },
       h("section", { class: "card grow" },
         h("h2", {}, t("sessions.list")),

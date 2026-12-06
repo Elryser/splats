@@ -940,5 +940,25 @@
   "rot": {
     "weapons": "Tus armas",
     "help": "Tu % de victorias estimado con cada arma en este modo y estos escenarios, según tus combates (el 2.º número: tus combates en ellos). Las muestras pequeñas se acercan a tu media."
+  },
+  "goal": {
+    "title": "Objetivo de la sesión",
+    "intro": "Un solo aspecto a trabajar, contado cada 3 minutos de juego. El inicio lo sigue en directo durante la sesión y el resumen dice si lo cumpliste.",
+    "none": "Sin objetivo por ahora.",
+    "label": "Objetivo",
+    "unit": "/3 min",
+    "target": "Meta",
+    "save": "Fijar",
+    "clear": "Quitar",
+    "invalid": "Introduce un número positivo.",
+    "avg": "Tu media en tus últimos 50 combates: {v} /3 min. La meta propuesta es un 10 % mejor.",
+    "help": "Objetivo fijado en Sesiones, contado cada 3 minutos de juego en los combates de esta sesión.",
+    "stat": {
+      "label": "Estadística",
+      "deaths": "Caídas",
+      "ka": "Derribos + asist.",
+      "specials": "Especiales",
+      "paint": "Entintado"
+    }
   }
 }
