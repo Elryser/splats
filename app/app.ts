@@ -21,6 +21,8 @@ import { buildFatigue } from "./analyze/fatigue.ts";
 import { join } from "node:path";
 import { APP_VERSION, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN, UPDATE_REPO, USER_AGENT } from "./config.ts";
 import { Updater } from "./update/updater.ts";
+import { RANKED_RULES } from "./types.ts";
+import { addSnapshot, type MetaState, power500, rollMeta, type Snapshot, weaponShares } from "./analyze/top500.ts";
 import { compareVersions } from "./update/version.ts";
 import { dict, fill } from "./i18n_server.ts";
 import { createLogger, type Logger } from "./log.ts";
@@ -169,6 +171,10 @@ export type App = {
   restore(bytes: Uint8Array): Promise<{ matches: number }>;
   /** One page (100 players) of the current X Ranking of the chosen division; cached for an hour. */
   xRanking(rule: RankedRule, page: number): Promise<RawXRanking & { at: string }>;
+  /** The 500th player's power in your division (page 5, cached 1 h), recorded once a day through the season. */
+  top500(rule: RankedRule): Promise<{ region: XRegion; season: { id: string; name: string }; power500: number | null; at: string; history: Snapshot[] }>;
+  /** Weapons of the whole top 500 (5 pages, counted at most once a day), with the count of a week before. */
+  top500Meta(rule: RankedRule): Promise<MetaState & { region: XRegion }>;
   /** Cache keys of the two division logos (official brand icons). */
   divisionLogos(): Record<XRegion, string | null>;
   /** Cache keys of Deep Cut's icons (Shiver, Frye, Big Man), from the game data. */
@@ -465,6 +471,37 @@ export async function createApp(
       }
     },
     backup: () => makeBackup(repo, paths, APP_VERSION),
+    async top500(rule) {
+      const region = settings().xRegion;
+      const r = await app.xRanking(rule, 5);
+      const p = power500(r.entries);
+      const k = `top500:${region}:${rule}`;
+      let st = readJson<{ seasonId: string; snaps: Snapshot[] } | null>(repo.getMeta(k), null);
+      if (!st || st.seasonId !== r.id) st = { seasonId: r.id, snaps: [] };
+      if (p != null) st.snaps = addSnapshot(st.snaps, new Date().toISOString().slice(0, 10), p);
+      repo.setMeta(k, JSON.stringify(st));
+      return { region, season: { id: r.id, name: r.name }, power500: p, at: r.at, history: st.snaps };
+    },
+    async top500Meta(rule) {
+      const region = settings().xRegion;
+      const k = `top500meta:${region}:${rule}`;
+      let st = readJson<MetaState | null>(repo.getMeta(k), null);
+      if (!st || Date.now() - Date.parse(st.current.at) > 86_400_000) {
+        const pages = [];
+        for (let pg = 1; pg <= 5; pg++) pages.push(await app.xRanking(rule, pg));
+        const entries = pages.flatMap((x) => x.entries);
+        const counted = weaponShares(entries, null);
+        st = rollMeta(st, {
+          at: new Date().toISOString(),
+          seasonId: pages[0].id,
+          seasonName: pages[0].name,
+          total: counted.reduce((a, w) => a + w.n, 0),
+          weapons: counted.map((w) => ({ weaponId: w.weaponId, weaponName: w.weaponName, n: w.n })),
+        });
+        repo.setMeta(k, JSON.stringify(st));
+      }
+      return { ...st, region };
+    },
     async xRanking(rule, page) {
       const region = settings().xRegion;
       const k = `xranking:${region}:${rule}:${page}`;
@@ -634,7 +671,19 @@ export async function createApp(
   const updateTimers = startTimers && !demo && updater.supported()
     ? [setTimeout(updateWatch, 30_000), setTimeout(() => updater.cleanOld(), 120_000), setInterval(updateWatch, 6 * 3600_000)]
     : [];
-  const namesTimer = startTimers && !demo ? setInterval(() => (names(), weekly(), patchWatch()), 6 * 3600_000) : null;
+  /** Once a day, the 500th player's power of each rule (16 light requests), so the gap has a history. */
+  const top500Daily = async () => {
+    if (!app.sync || !app.accountId) return;
+    const today = new Date().toISOString().slice(0, 10);
+    for (const rule of RANKED_RULES as RankedRule[]) {
+      const st = readJson<{ snaps: Snapshot[] } | null>(repo.getMeta(`top500:${settings().xRegion}:${rule}`), null);
+      if (st?.snaps?.at(-1)?.date === today) continue;
+      await app.top500(rule).catch((e) => log.debug("top500 snapshot failed", e));
+    }
+  };
+  const namesTimer = startTimers && !demo
+    ? setInterval(() => (names(), weekly(), patchWatch(), top500Daily()), 6 * 3600_000)
+    : null;
   app.refreshNames = names;
   let discordPauseUntil = 0;
   // Rotation alerts and Discord recaps: once a minute, for the active account.

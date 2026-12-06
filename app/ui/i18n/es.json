@@ -850,5 +850,23 @@
     "playersHelp": "Cada jugador de tu lado: % de victorias contra ellos, derribos + asistencias, muertes y especiales por minuto.",
     "wr": "% victorias",
     "sets": "Series jugadas contra ellos"
+  },
+  "top500": {
+    "title": "Top 500",
+    "help": "En tu división, para el modo elegido arriba: el poder del puesto 500, tu diferencia y las armas del top 500.",
+    "cut": "Puesto 500",
+    "you": "Tú",
+    "gap": "Diferencia",
+    "in": "En el top 500",
+    "chart": "Poder del puesto 500 y el tuyo durante la temporada",
+    "legend500": "Puesto 500",
+    "legendMe": "Tú",
+    "daily": "registrado una vez al día",
+    "metaTitle": "Meta del top 500",
+    "vsDate": "Cuota de cada arma y su cambio desde el {d}.",
+    "vsSeason": "Cuota de cada arma y su cambio desde la temporada {s}.",
+    "noCompare": "Cuota de cada arma. El cambio aparecerá tras una semana de registros.",
+    "pts": "pts",
+    "unavailable": "El ranking X no está disponible ahora."
   }
 }

@@ -850,5 +850,23 @@
     "playersHelp": "Chaque joueur de ton côté : son win % contre eux, éliminations + assists, morts et spéciaux à la minute.",
     "wr": "Win %",
     "sets": "Sets joués contre eux"
+  },
+  "top500": {
+    "title": "Top 500",
+    "help": "Dans ta division, pour le mode choisi au-dessus : la puissance du 500e, ton écart, et les armes du top 500.",
+    "cut": "500e",
+    "you": "Toi",
+    "gap": "Écart",
+    "in": "Dans le top 500",
+    "chart": "Puissance du 500e et la tienne au fil de la saison",
+    "legend500": "500e",
+    "legendMe": "Toi",
+    "daily": "relevé une fois par jour",
+    "metaTitle": "Méta du top 500",
+    "vsDate": "Part de chaque arme, et son évolution depuis le {d}.",
+    "vsSeason": "Part de chaque arme, et son évolution depuis la saison {s}.",
+    "noCompare": "Part de chaque arme. L'évolution apparaîtra après une semaine de relevés.",
+    "pts": "pts",
+    "unavailable": "Le classement X n'est pas disponible pour l'instant."
   }
 }

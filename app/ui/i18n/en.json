@@ -850,5 +850,23 @@
     "playersHelp": "Each player on your side: win rate against them, splats + assists, deaths and specials per minute.",
     "wr": "Win %",
     "sets": "Sets played against them"
+  },
+  "top500": {
+    "title": "Top 500",
+    "help": "In your division, for the mode picked above: the 500th player's power, your gap, and the weapons of the top 500.",
+    "cut": "500th",
+    "you": "You",
+    "gap": "Gap",
+    "in": "In the top 500",
+    "chart": "The 500th player's power and yours through the season",
+    "legend500": "500th",
+    "legendMe": "You",
+    "daily": "recorded once a day",
+    "metaTitle": "Top 500 meta",
+    "vsDate": "Share of each weapon, and its change since {d}.",
+    "vsSeason": "Share of each weapon, and its change since {s}.",
+    "noCompare": "Share of each weapon. The change shows after a week of counts.",
+    "pts": "pts",
+    "unavailable": "The X Ranking isn't available right now."
   }
 }
