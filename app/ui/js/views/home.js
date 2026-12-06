@@ -1,6 +1,7 @@
 import { img, weaponIcon } from "../img.js";
 import { h, mount } from "../dom.js";
 import { heldLine, luckLine } from "./session.js";
+import { goalLine } from "./goal.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtTime } from "../format.js";
 import { delta, GROUPS, L, modeBadge, modeIcon, num, pct, RANKED, resBox, when, xpDelta } from "./common.js";
@@ -272,6 +273,7 @@ function sessionCard(s, settings, toggleFocus) {
       h("div", { class: "between" },
         h("div", { class: "led num" }, t("session.now", { t: fmtMinutes(s.minutes) })),
         h("div", { class: "set-inline" }, focusBtn, h("a", { class: "btn-small", href: `#/session/${s.id}` }, t("session.open")))),
+      goalLine(s.goal),
       s.formLow >= (sl?.formStreak ?? 4) && sl?.formOn !== false ? [h("p", { class: "stoploss-msg", role: "status" }, t("form.low", { n: s.formLow })), heldLine(s.held)] : null,
       tripped ? h("p", { class: "stoploss-msg", role: "status" }, t("session.stopLoss")) : null);
   }
@@ -291,6 +293,7 @@ function sessionCard(s, settings, toggleFocus) {
       ? h("div", { class: "chip-group" }, xpRules.map(([rule, v]) =>
         h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rulesShort.${rule}`)} ${delta(v)}`)))
       : null,
+    goalLine(s.goal),
     lowShown ? [h("p", { class: "stoploss-msg", role: "status" }, t("form.low", { n: s.formLow })), heldLine(s.held)] : null,
     luckLine(s.luck, lowShown ? null : s.held), // the stat that holds, once
     tripped ? h("p", { class: "stoploss-msg", role: "status" }, t("session.stopLoss")) : null);

@@ -19,7 +19,8 @@ import { buildWeek } from "../analyze/weekly.ts";
 import { listSeasons, seasonById } from "../analyze/seasons.ts";
 import { buildModeSummary, type ModeGroupId } from "../analyze/mode_summary.ts";
 import { buildFatigue } from "../analyze/fatigue.ts";
-import { FEELS, journalSummary, sessionDetail, sessionForm, sessionsOf } from "../coach/coach_api.ts";
+import { FEELS, goalHistory, goalsKey, journalSummary, sessionDetail, sessionForm, sessionGoal, sessionsOf } from "../coach/coach_api.ts";
+import { goalAt, goalSuggestion, readGoal } from "../analyze/session_goal.ts";
 import { formScores } from "../analyze/form.ts";
 import { localizeMatch, localizeRow } from "../analyze/localize_payload.ts";
 import { playerDetail, searchPlayers, weaponList } from "../analyze/players.ts";
@@ -446,7 +447,17 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const s = sessions[0];
       if (!s?.current) return json(null);
       const f = sessionForm(rows, s);
-      return json({ ...s, luck: f.luck, formLow: f.formLow, held: f.held });
+      return json({ ...s, luck: f.luck, formLow: f.formLow, held: f.held, goal: sessionGoal(app.repo, accountId, s, rows) });
+    }
+    if (req.method === "GET" && p === "/api/goal") {
+      const rows = app.repo.allMatches({ accountId });
+      return json({ goal: goalAt(goalHistory(app.repo, accountId), new Date().toISOString()), suggest: goalSuggestion(rows) });
+    }
+    if (req.method === "POST" && p === "/api/goal") {
+      const g = readGoal(await body(req), new Date().toISOString());
+      if (!g) return json({ code: "bad_goal" }, 400);
+      app.repo.setMeta(goalsKey(accountId), JSON.stringify([...goalHistory(app.repo, accountId), g].slice(-50)));
+      return json({ ok: true });
     }
     const sess = /^\/api\/sessions\/(\d{8}T\d{6})$/.exec(p);
     if (req.method === "GET" && sess) {

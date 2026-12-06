@@ -940,5 +940,25 @@
   "rot": {
     "weapons": "Tes armes",
     "help": "Ton win % estimé avec chaque arme sur ce mode et ces maps, d'après tes matchs (le 2e nombre : tes matchs sur ces maps). Les petits échantillons sont ramenés vers ta moyenne."
+  },
+  "goal": {
+    "title": "Objectif de séance",
+    "intro": "Un seul point à travailler, compté par 3 minutes de jeu. L'accueil le suit en direct pendant la session, et le bilan de session dit s'il est tenu.",
+    "none": "Pas d'objectif en ce moment.",
+    "label": "Objectif",
+    "unit": "/3 min",
+    "target": "Cible",
+    "save": "Fixer",
+    "clear": "Retirer",
+    "invalid": "Entre un nombre positif.",
+    "avg": "Ta moyenne sur tes 50 derniers matchs : {v} /3 min. La cible proposée est 10 % mieux.",
+    "help": "Objectif fixé dans Sessions, compté par 3 minutes de jeu sur les matchs de cette session.",
+    "stat": {
+      "label": "Statistique",
+      "deaths": "Morts",
+      "ka": "Élim. + assist.",
+      "specials": "Spéciaux",
+      "paint": "Encrage"
+    }
   }
 }
