@@ -659,12 +659,15 @@
     "event": "Turnier oder Liga",
     "eventPh": "z. B. eine Liga oder ein Cup",
     "members": "Spieler",
-    "membersHelp": "Hake die Spieler dieses Teams an. Sets, in denen mindestens 2 von ihnen mit dir spielen, gehören zu ihm.",
+    "membersHelp": "Hake die Spieler dieses Teams an und „Ersatz“ für die Ersatzspieler. Ein Kampf zählt für das Team, wenn mindestens 2 von ihnen mit dir spielen und keiner gegen dich. Wer von außen aushilft, stört nicht.",
     "withYou": "{n} private Kämpfe mit dir",
     "searchPh": "Weiteren Spieler hinzufügen…",
     "nameNeeded": "Gib dem Team einen Namen.",
     "cancel": "Abbrechen",
-    "mapsHelpAll": "Deine Siegquote in privaten Kämpfen nach Arena und Modus (alle privaten Kämpfe)."
+    "mapsHelpAll": "Deine Siegquote in privaten Kämpfen nach Arena und Modus (alle privaten Kämpfe).",
+    "sub": "Ersatz",
+    "subHelp": "Ersatz: wird nach den Stammspielern gelistet. Kämpfe, die er mit dir spielt, zählen für das Team.",
+    "rosterHelpTeam": "Du, die Stammspieler, dann die Ersatzspieler des Teams, über die für es gezählten Kämpfe."
   },
   "backup": {
     "title": "Sicherung und Export",

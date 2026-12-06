@@ -221,12 +221,21 @@ export function nameTeam(names: TeamNames, team: Named, name: string): TeamNames
   return next;
 }
 
-/** The team you made that played this set: the one with the most of its players on your side (at least 2, or all if smaller). */
-export function teamOfSet(set: { mine: string[] }, teams: { id: number; members: string[] }[]): number | null {
-  let best: { id: number; n: number } | null = null;
-  for (const t of teams) {
-    const n = t.members.filter((m) => set.mine.includes(m)).length;
-    if (n >= Math.min(2, t.members.length) && n > 0 && (!best || n > best.n)) best = { id: t.id, n };
+/**
+ * The team you made that played each match: at least 2 of its players (starters or subs) beside you, or all of
+ * them if it has fewer, and none of them against you; someone outside the team filling in does not matter.
+ * Ties go to the team made first. Match key → team id, or null.
+ */
+export function matchOwners(rows: TeamRow[], teams: { id: number; members: string[] }[]): Map<string, number | null> {
+  const out = new Map<string, number | null>();
+  for (const m of toMatches(rows)) {
+    let best: { id: number; n: number } | null = null;
+    for (const t of teams) {
+      if (!t.members.length || t.members.some((id) => m.enemies.includes(id))) continue;
+      const n = t.members.filter((id) => m.allies.includes(id)).length;
+      if (n >= Math.min(2, t.members.length) && (!best || n > best.n)) best = { id: t.id, n };
+    }
+    out.set(m.key, best?.id ?? null);
   }
-  return best?.id ?? null;
+  return out;
 }

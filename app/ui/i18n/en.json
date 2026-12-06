@@ -659,12 +659,15 @@
     "event": "Tournament or league",
     "eventPh": "e.g. a league or a cup",
     "members": "Players",
-    "membersHelp": "Tick this team's players. Sets where at least 2 of them play with you belong to it.",
+    "membersHelp": "Tick this team's players, and \"Sub\" for the subs. A match counts for the team when at least 2 of them play with you and none is against you. Someone outside the team filling in does not matter.",
     "withYou": "{n} private battles with you",
     "searchPh": "Add another player…",
     "nameNeeded": "Give the team a name.",
     "cancel": "Cancel",
-    "mapsHelpAll": "Your private-battle win % by map and mode (all private battles)."
+    "mapsHelpAll": "Your private-battle win % by map and mode (all private battles).",
+    "sub": "Sub",
+    "subHelp": "Sub: listed after the starters. Matches they play with you count for the team.",
+    "rosterHelpTeam": "You, the team's starters, then its subs, over the matches counted for it."
   },
   "backup": {
     "title": "Backup and export",

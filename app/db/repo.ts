@@ -12,7 +12,8 @@ export type UserTeam = {
   name: string;
   event: string | null;
   createdAt: string;
-  members: { id: string; name: string; nameId: string | null }[];
+  /** sub: a substitute, listed after the starters; matches with them still count for the team. */
+  members: { id: string; name: string; nameId: string | null; sub: boolean }[];
 };
 
 type Row = Record<string, unknown>;
@@ -480,13 +481,15 @@ export class Repo {
 
   teams(accountId: string): UserTeam[] {
     const teams = this.db.prepare("SELECT id, name, event, created_at FROM teams WHERE account_id = ? ORDER BY id").all(accountId) as Row[];
-    const members = this.db.prepare("SELECT player_id, name, name_id FROM team_members WHERE team_id = ? ORDER BY name COLLATE NOCASE");
+    const members = this.db.prepare("SELECT player_id, name, name_id, sub FROM team_members WHERE team_id = ? ORDER BY sub, name COLLATE NOCASE");
     return teams.map((t) => ({
       id: Number(t.id),
       name: t.name as string,
       event: (t.event as string) || null,
       createdAt: t.created_at as string,
-      members: (members.all(Number(t.id)) as Row[]).map((m) => ({ id: m.player_id as string, name: m.name as string, nameId: (m.name_id as string) ?? null })),
+      members: (members.all(Number(t.id)) as Row[]).map((m) => ({
+        id: m.player_id as string, name: m.name as string, nameId: (m.name_id as string) ?? null, sub: Number(m.sub) === 1,
+      })),
     }));
   }
 
@@ -506,8 +509,8 @@ export class Repo {
         }
         this.db.prepare("DELETE FROM team_members WHERE team_id = ?").run(id);
       }
-      const ins = this.db.prepare("INSERT OR IGNORE INTO team_members (team_id, player_id, name, name_id) VALUES (?, ?, ?, ?)");
-      for (const m of team.members) ins.run(out, m.id, m.name, m.nameId);
+      const ins = this.db.prepare("INSERT OR IGNORE INTO team_members (team_id, player_id, name, name_id, sub) VALUES (?, ?, ?, ?, ?)");
+      for (const m of team.members) ins.run(out, m.id, m.name, m.nameId, m.sub ? 1 : 0);
     });
     return out;
   }

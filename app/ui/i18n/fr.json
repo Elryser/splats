@@ -659,12 +659,15 @@
     "event": "Tournoi ou ligue",
     "eventPh": "ex. Splatdiamond, EBTV…",
     "members": "Joueurs",
-    "membersHelp": "Coche les joueurs de cette équipe. Les sets où au moins 2 d'entre eux jouent avec toi lui sont rattachés.",
+    "membersHelp": "Coche les joueurs de cette équipe, et « Remplaçant » pour les remplaçants. Un match compte pour l'équipe quand au moins 2 d'entre eux jouent avec toi et qu'aucun n'est en face. Un joueur hors équipe qui complète ne gêne pas.",
     "withYou": "{n} privés avec toi",
     "searchPh": "Ajouter un autre joueur…",
     "nameNeeded": "Donne un nom à l'équipe.",
     "cancel": "Annuler",
-    "mapsHelpAll": "Ton win % en privé par map et par mode (tous les privés)."
+    "mapsHelpAll": "Ton win % en privé par map et par mode (tous les privés).",
+    "sub": "Remplaçant",
+    "subHelp": "Remplaçant : listé après les titulaires. Les matchs où il joue avec toi comptent pour l'équipe.",
+    "rosterHelpTeam": "Toi, les titulaires puis les remplaçants de l'équipe, sur les matchs comptés pour elle."
   },
   "backup": {
     "title": "Sauvegarde et export",

@@ -79,6 +79,10 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE matches ADD COLUMN series_power REAL;
   ALTER TABLE matches ADD COLUMN set_json TEXT;
   `,
+  // 7: subs in the teams you make (1.2).
+  `
+  ALTER TABLE team_members ADD COLUMN sub INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 export function openDb(path: string): Db {

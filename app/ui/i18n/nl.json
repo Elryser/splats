@@ -659,12 +659,15 @@
     "event": "Toernooi of competitie",
     "eventPh": "bv. een competitie of een cup",
     "members": "Spelers",
-    "membersHelp": "Vink de spelers van dit team aan. Sets waarin minstens 2 van hen met je spelen, horen erbij.",
+    "membersHelp": "Vink de spelers van dit team aan, en „Wissel” voor de wissels. Een gevecht telt voor het team als minstens 2 van hen met jou spelen en niemand tegen je. Iemand van buiten die aanvult, maakt niet uit.",
     "withYou": "{n} privégevechten met jou",
     "searchPh": "Nog een speler toevoegen…",
     "nameNeeded": "Geef het team een naam.",
     "cancel": "Annuleren",
-    "mapsHelpAll": "Je winst % in privégevechten per arena en modus (alle privégevechten)."
+    "mapsHelpAll": "Je winst % in privégevechten per arena en modus (alle privégevechten).",
+    "sub": "Wissel",
+    "subHelp": "Wissel: staat na de vaste spelers. Gevechten die hij met jou speelt, tellen voor het team.",
+    "rosterHelpTeam": "Jij, de vaste spelers en dan de wissels van het team, over de gevechten die voor het team tellen."
   },
   "backup": {
     "title": "Back-up en export",

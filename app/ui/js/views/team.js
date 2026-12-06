@@ -62,14 +62,15 @@ function setsTab(d) {
 function rosterTab(d) {
   const per = (v, digits = 2) => (v == null ? "—" : num(v, digits));
   return h("section", { class: "card" },
-    h("p", { class: "muted set-help" }, t("team.rosterHelp")),
+    h("p", { class: "muted set-help" }, d.team ? t("team.rosterHelpTeam") : t("team.rosterHelp")),
     h("div", { class: "table-wrap" }, h("table", { class: "data num" },
       h("thead", {}, h("tr", {}, [t("team.player"), t("team.matches"), t("analysis.wr"), t("analysis.kills"), t("analysis.assists"), t("analysis.deaths"), t("analysis.specials"), t("analysis.paint"), t("team.weapons")]
         .map((c, i) => h("th", { title: i >= 3 && i <= 7 ? t("analysis.perMinUnit") : null }, c)))),
       h("tbody", {}, d.roster.map((p) =>
         h("tr", { class: p.isSelf ? "self" : "" },
           h("td", {}, p.isSelf ? h("strong", {}, p.name) : h("a", { href: `#/player/${encodeURIComponent(p.id)}`, style: { color: "var(--text)", fontWeight: 800 } }, p.name),
-            p.nameId ? h("span", { class: "dim" }, ` #${p.nameId}`) : null),
+            p.nameId ? h("span", { class: "dim" }, ` #${p.nameId}`) : null,
+            p.sub ? h("span", { class: "sub-tag" }, t("team.sub")) : null),
           h("td", {}, p.matches),
           h("td", { title: t("common.ci", { lo: pct(p.wr.ci.lo), hi: pct(p.wr.ci.hi) }) }, p.wr.n ? pct(p.wr.rate) : "—"),
           h("td", {}, per(p.perMin.kills)), h("td", {}, per(p.perMin.assists)), h("td", {}, per(p.perMin.deaths)),
@@ -100,6 +101,7 @@ function opponentsTab(d, ctx, redraw) {
 function teamForm(d, ctx, done) {
   const cur = editing === "new" ? null : editing;
   const picked = new Map((cur?.members ?? []).map((m) => [m.id, m]));
+  const subs = new Set((cur?.members ?? []).filter((m) => m.sub).map((m) => m.id));
   const name = h("input", { class: "input", value: cur?.name ?? "", placeholder: t("team.namePh"), maxlength: 40, "aria-label": t("team.name") });
   const event = h("input", { class: "input", value: cur?.event ?? "", placeholder: t("team.eventPh"), maxlength: 60, "aria-label": t("team.event") });
   const list = h("div", { class: "pick-list" });
@@ -111,11 +113,26 @@ function teamForm(d, ctx, done) {
       h("label", { class: `pick${picked.has(p.id) ? " on" : ""}` },
         h("input", { type: "checkbox", checked: picked.has(p.id), onChange: (e) => {
           if (e.target.checked) picked.set(p.id, p);
-          else picked.delete(p.id);
+          else {
+            picked.delete(p.id);
+            subs.delete(p.id);
+          }
           drawList();
         } }),
         h("span", { class: "pick-name" }, p.name, p.nameId ? h("span", { class: "dim" }, ` #${p.nameId}`) : null),
-        p.matches ? h("span", { class: "dim num" }, t("team.withYou", { n: p.matches })) : null)));
+        p.matches ? h("span", { class: "dim num" }, t("team.withYou", { n: p.matches })) : null,
+        picked.has(p.id)
+          ? h("button", {
+            type: "button", class: `btn-small sub-toggle${subs.has(p.id) ? " on" : ""}`, "aria-pressed": subs.has(p.id) ? "true" : "false",
+            title: t("team.subHelp"),
+            onClick: (e) => {
+              e.preventDefault();
+              if (subs.has(p.id)) subs.delete(p.id);
+              else subs.add(p.id);
+              drawList();
+            },
+          }, t("team.sub"))
+          : null)));
   };
   drawList();
   // Players met elsewhere (ranked, other modes): the same search as the header.
@@ -143,7 +160,7 @@ function teamForm(d, ctx, done) {
       msg.textContent = t("team.nameNeeded");
       return;
     }
-    const payload = { name: name.value, event: event.value, members: [...picked.keys()] };
+    const payload = { name: name.value, event: event.value, members: [...picked.keys()], subs: [...subs].filter((id) => picked.has(id)) };
     const res = cur ? await ctx.api.put(`/api/teams/${cur.id}`, payload) : await ctx.api.post("/api/teams", payload);
     teamId = cur ? cur.id : res.id;
     editing = null;

@@ -92,16 +92,16 @@ Deno.test("team names are voted by the players they were given to", async () => 
   assertEquals(nameOf(nameTeam(names, team, ""), team), null); // empty name removes it
 });
 
-Deno.test("a set belongs to the user team with the most of its players on your side", async () => {
-  const { teamOfSet } = await import("../app/team/sets.ts");
-  const rows = [...pm("win", MY, A, 0), ...pm("win", ["Other1", "Other2", "Ally3"], B, 60)];
-  const [s1, s2] = buildSets(rows);
-  const teams = [
-    { id: 1, members: ["u-Ally1", "u-Ally2", "u-Ally3", "u-Sub"] },
-    { id: 2, members: ["u-Other1", "u-Other2", "u-Other3"] },
-    { id: 3, members: ["u-Ally3"] },
+Deno.test("a match counts for a team only with 2 of its players beside you and none against you", async () => {
+  const { matchOwners } = await import("../app/team/sets.ts");
+  const rows = [
+    ...pm("win", MY, A, 0), // 3 players with you
+    ...pm("win", ["Ally1", "Ally2", "Rando"], A, 1), // 2 players and someone filling in
+    ...pm("loss", ["Ally1", "Ally2", "Rando"], ["Ally3", "A2", "A3", "A4"], 1), // one of them against you
+    ...pm("win", ["Ally1", "Rando", "Rando2"], A, 1), // only 1 of them
   ];
-  assertEquals(teamOfSet(s1, teams), 1);
-  assertEquals(teamOfSet(s2, teams), 2);
-  assertEquals(teamOfSet(s2, [teams[0]]), null); // only 1 of its players: not that team
+  const teams = [{ id: 1, members: ["u-Ally1", "u-Ally2", "u-Ally3", "u-Sub"] }];
+  const own = matchOwners(rows, teams);
+  const keys = [...new Set(rows.map((r) => r.key))];
+  assertEquals(keys.map((k) => own.get(k) ?? null), [1, 1, null, null]);
 });

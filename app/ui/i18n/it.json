@@ -659,12 +659,15 @@
     "event": "Torneo o lega",
     "eventPh": "es. una lega o una coppa",
     "members": "Giocatori",
-    "membersHelp": "Spunta i giocatori di questa squadra. I set in cui almeno 2 di loro giocano con te le appartengono.",
+    "membersHelp": "Spunta i giocatori di questa squadra e «Riserva» per le riserve. Una partita conta per la squadra quando almeno 2 di loro giocano con te e nessuno è contro di te. Chi completa da fuori squadra non conta.",
     "withYou": "{n} partite private con te",
     "searchPh": "Aggiungi un altro giocatore…",
     "nameNeeded": "Dai un nome alla squadra.",
     "cancel": "Annulla",
-    "mapsHelpAll": "La tua % di vittorie nelle partite private per scenario e modalità (tutte le partite private)."
+    "mapsHelpAll": "La tua % di vittorie nelle partite private per scenario e modalità (tutte le partite private).",
+    "sub": "Riserva",
+    "subHelp": "Riserva: elencata dopo i titolari. Le partite che gioca con te contano per la squadra.",
+    "rosterHelpTeam": "Tu, i titolari e poi le riserve della squadra, sulle partite contate per essa."
   },
   "backup": {
     "title": "Backup ed esportazione",
