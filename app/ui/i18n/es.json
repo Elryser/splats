@@ -894,5 +894,26 @@
     "xp": "Poder X máx. · {rule}",
     "seriesPower": "Poder de arma (Serie) máx.",
     "none": "Todavía no hay récords."
+  },
+  "week": {
+    "title": "Resumen semanal",
+    "range": "Del {from} al {to}",
+    "prevWeek": "← Semana anterior",
+    "nextWeek": "Semana siguiente →",
+    "record": "Balance",
+    "vsPrev": "Frente a la semana anterior",
+    "time": "Tiempo de juego",
+    "sessionsDays": "{s} sesiones · {d} días",
+    "prevForm": "semana anterior: {v}",
+    "tilts": "Sesiones en tilt",
+    "tiltsHelp": "3 derrotas seguidas o más",
+    "power": "Poderes",
+    "weapons": "Tus armas",
+    "bestMaps": "Tus mejores escenarios",
+    "worstMaps": "Para mejorar",
+    "records": "Récords batidos",
+    "empty": "Ninguna partida esta semana.",
+    "ready": "Tu resumen semanal está listo",
+    "readyBody": "Lo que funcionó, lo que no, y tu progreso."
   }
 }

@@ -894,5 +894,26 @@
     "xp": "Puissance X max · {rule}",
     "seriesPower": "Puissance d'arme Série max",
     "none": "Pas encore de record."
+  },
+  "week": {
+    "title": "Bilan de la semaine",
+    "range": "Du {from} au {to}",
+    "prevWeek": "← Semaine d'avant",
+    "nextWeek": "Semaine d'après →",
+    "record": "Bilan",
+    "vsPrev": "Par rapport à la semaine d'avant",
+    "time": "Temps de jeu",
+    "sessionsDays": "{s} sessions · {d} jours",
+    "prevForm": "semaine d'avant : {v}",
+    "tilts": "Sessions en tilt",
+    "tiltsHelp": "3 défaites d'affilée ou plus",
+    "power": "Puissances",
+    "weapons": "Tes armes",
+    "bestMaps": "Tes meilleures maps",
+    "worstMaps": "À travailler",
+    "records": "Records battus",
+    "empty": "Aucun match cette semaine.",
+    "ready": "Ton bilan de la semaine est prêt",
+    "readyBody": "Ce qui a marché, ce qui coince, et ta progression."
   }
 }

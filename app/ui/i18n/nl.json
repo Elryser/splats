@@ -894,5 +894,26 @@
     "xp": "Hoogste X-kracht · {rule}",
     "seriesPower": "Hoogste wapenkracht (Serie)",
     "none": "Nog geen records."
+  },
+  "week": {
+    "title": "Weekoverzicht",
+    "range": "Van {from} tot {to}",
+    "prevWeek": "← Week ervoor",
+    "nextWeek": "Week erna →",
+    "record": "Resultaat",
+    "vsPrev": "Tegenover de week ervoor",
+    "time": "Speeltijd",
+    "sessionsDays": "{s} sessies · {d} dagen",
+    "prevForm": "week ervoor: {v}",
+    "tilts": "Tilt-sessies",
+    "tiltsHelp": "3 of meer nederlagen op rij",
+    "power": "Krachten",
+    "weapons": "Je wapens",
+    "bestMaps": "Je beste arena's",
+    "worstMaps": "Om aan te werken",
+    "records": "Gebroken records",
+    "empty": "Geen matches deze week.",
+    "ready": "Je weekoverzicht staat klaar",
+    "readyBody": "Wat werkte, wat niet, en je vooruitgang."
   }
 }

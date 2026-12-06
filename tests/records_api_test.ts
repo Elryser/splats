@@ -122,3 +122,21 @@ Deno.test("personal records endpoint lists the demo's records with their match",
     app.close();
   }
 });
+
+Deno.test("weekly review endpoint: this week and the weeks before", async () => {
+  const { createApp } = await import("../app/app.ts");
+  const { handle } = await import("../app/server/server.ts");
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  const get = (p: string) => new Request(`http://127.0.0.1:47321${p}`, { headers: { host: "127.0.0.1:47321" } });
+  try {
+    const w0 = await (await handle(get("/api/week"), app, 47321)).json();
+    const w1 = await (await handle(get("/api/week?offset=1"), app, 47321)).json();
+    assertEquals([w0.offset, w1.offset], [0, 1]);
+    assertEquals(Date.parse(w1.to) < Date.parse(w0.from), true);
+    assertEquals(Array.isArray(w0.maps.best) && Array.isArray(w0.records), true);
+    assertEquals((await (await handle(get("/api/week?offset=-4"), app, 47321)).json()).offset, 0);
+  } finally {
+    app.close();
+  }
+});

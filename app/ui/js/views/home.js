@@ -340,8 +340,12 @@ export async function render(root, ctx) {
       await ctx.api.post("/api/settings", { focus: !settings?.focus });
       await draw();
     };
+    const monday = new Date().getDay() === 1;
     mount(root,
       sessionCard(current, settings, toggleFocus),
+      monday && !focus
+        ? h("a", { class: "card week-ready", href: "#/week/1" }, h("strong", {}, t("week.ready")), h("span", { class: "muted" }, t("week.readyBody")))
+        : null,
       festCard(sch.fest),
       top,
       modeButtons(overview, ctx, draw),

@@ -15,6 +15,7 @@ import { stageRecordsPayload } from "../analyze/stage_records.ts";
 import type { RankedRule } from "../collect/records.ts";
 import { sharesFromCounts } from "../analyze/top500.ts";
 import { buildRecords } from "../analyze/personal_records.ts";
+import { buildWeek } from "../analyze/weekly.ts";
 import { listSeasons, seasonById } from "../analyze/seasons.ts";
 import { buildModeSummary, type ModeGroupId } from "../analyze/mode_summary.ts";
 import { buildFatigue } from "../analyze/fatigue.ts";
@@ -466,6 +467,21 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "GET" && p === "/api/journal/summary") return json(journalSummary(app, accountId));
     if (req.method === "GET" && p === "/api/seasons") return json(listSeasons(app.repo, accountId));
+    if (req.method === "GET" && p === "/api/week") {
+      const offset = Math.min(52, Math.max(0, Math.round(Number(url.searchParams.get("offset") ?? 0)) || 0));
+      const all = app.repo.allMatches({ accountId });
+      const w = buildWeek(all, app.settings().sessionGapMin, new Date(), offset, formScores(all));
+      const records = buildRecords(all, app.settings().sessionGapMin).filter((r) => r.at >= w.from && r.at <= w.to);
+      const stage = <T extends { stageId: string; stageName: string }>(m: T) => ({ ...m, stageName: loc.name("stage", m.stageId, m.stageName), stageImg: loc.img("stage", m.stageId) });
+      return json({
+        ...w,
+        offset,
+        maps: { best: w.maps.best.map(stage), worst: w.maps.worst.map(stage) },
+        weapons: w.weapons.map((x) => ({ ...x, weaponName: loc.name("weapon", x.weaponId, x.weaponName), weaponImg: loc.img("weapon", x.weaponId) })),
+        seriesPower: w.seriesPower ? { ...w.seriesPower, weaponName: loc.name("weapon", w.seriesPower.weaponId, w.seriesPower.weaponName) } : null,
+        records,
+      });
+    }
     if (req.method === "GET" && p === "/api/records") {
       return json(buildRecords(app.repo.allMatches({ accountId }), app.settings().sessionGapMin).map((r) => ({
         ...r, weaponName: r.weaponId ? loc.name("weapon", r.weaponId, r.weaponName ?? "") : null,

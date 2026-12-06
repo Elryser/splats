@@ -894,5 +894,26 @@
     "xp": "Höchste X-Stärke · {rule}",
     "seriesPower": "Höchste Serien-Waffenstärke",
     "none": "Noch keine Rekorde."
+  },
+  "week": {
+    "title": "Wochenrückblick",
+    "range": "Vom {from} bis {to}",
+    "prevWeek": "← Woche davor",
+    "nextWeek": "Woche danach →",
+    "record": "Bilanz",
+    "vsPrev": "Im Vergleich zur Vorwoche",
+    "time": "Spielzeit",
+    "sessionsDays": "{s} Sessions · {d} Tage",
+    "prevForm": "Vorwoche: {v}",
+    "tilts": "Tilt-Sessions",
+    "tiltsHelp": "3 oder mehr Niederlagen in Folge",
+    "power": "Stärken",
+    "weapons": "Deine Waffen",
+    "bestMaps": "Deine besten Arenen",
+    "worstMaps": "Zu verbessern",
+    "records": "Gebrochene Rekorde",
+    "empty": "Keine Matches in dieser Woche.",
+    "ready": "Dein Wochenrückblick ist da",
+    "readyBody": "Was lief, was hakte, und dein Fortschritt."
   }
 }
