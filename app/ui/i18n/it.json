@@ -474,7 +474,14 @@
     "byHour": "Per ora",
     "matchN": "Partita {n}",
     "lossesN": "{n} sconf.",
-    "daysOff": "{n} g"
+    "daysOff": "{n} g",
+    "warmup": "Riscaldamento",
+    "warmupFirst": "Le tue prime 2 partite",
+    "warmupRest": "Dopo",
+    "warmupCold": "Parti a freddo: 2 partite di riscaldamento (Mischia mollusca o private) prima delle competitive ti farebbero perdere meno punti.",
+    "warmupFine": "Nessuna partenza a freddo: sei al tuo livello fin dalla prima partita.",
+    "bestHours": "Le tue ore migliori",
+    "noBestHours": "Nessuna ora spicca per ora."
   },
   "review": {
     "title": "Da rivedere",
@@ -513,7 +520,11 @@
     "patchDate": "Data",
     "patchAdd": "Aggiungi",
     "patchRemove": "Rimuovi",
-    "patchBad": "Versione nel formato 12.0.0 e una data valida."
+    "patchBad": "Versione nel formato 12.0.0 e una data valida.",
+    "formStreak": "Sotto il tuo livello",
+    "formStreakHelp": "Partite di fila sotto la tua media con la tua arma (splat, morti, speciali, inchiostro), anche se vinte. Servono 15 partite con l'arma.",
+    "ideal": "Durata ideale superata",
+    "idealHelp": "Un avviso quando la sessione supera il numero di partite dopo cui la tua % di vittorie di solito cala."
   },
   "season": {
     "pick": "Stagione",
@@ -729,7 +740,11 @@
       "patchTitle": "Nuova patch: {v}",
       "patchBody": "Aggiunta alle patch di bilanciamento: puoi dividere le statistiche prima e dopo in Analisi.",
       "updateTitle": "SPLATS {v} è disponibile",
-      "updateBody": "Apri SPLATS (Impostazioni > Aggiornamenti) per installarla con un clic."
+      "updateBody": "Apri SPLATS (Impostazioni > Aggiornamenti) per installarla con un clic.",
+      "formTitle": "Sotto il tuo livello da {n} partite",
+      "formBody": "Anche vincendo: le tue statistiche sono sotto la tua media con quest'arma. Una pausa?",
+      "idealTitle": "Hai superato la tua durata ideale ({n} partite)",
+      "idealBody": "Di solito la tua % di vittorie cala dopo. Una pausa?"
     },
     "csv": {
       "date": "Data",
@@ -793,5 +808,15 @@
       "not_writable": "SPLATS non può scrivere nella sua cartella. Sposta la cartella SPLATS in Documenti e riprova.",
       "apply_failed": "Un file era bloccato durante l'aggiornamento: SPLATS è rimasto alla versione attuale. Riprova."
     }
+  },
+  "form": {
+    "label": "Forma",
+    "help": "50 = il tuo livello abituale con l'arma (splat, morti, speciali, inchiostro al minuto).",
+    "luck": "Sfortuna: stai giocando al tuo livello, queste sconfitte non dipendono da te.",
+    "level": "Il tuo livello sta calando: la maggior parte delle sconfitte è sotto la tua media.",
+    "mixed": "Sconfitte miste: alcune al tuo livello, altre sotto.",
+    "goodLosses": "{n} sconfitte su {t} giocate al tuo livello",
+    "carried": "{n} vittorie portate dalla squadra",
+    "low": "Sotto il tuo livello da {n} partite"
   }
 }

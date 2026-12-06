@@ -6,6 +6,18 @@ import { winRate } from "../analyze/stats.ts";
 import { localizeRow } from "../analyze/localize_payload.ts";
 import { pickReviews } from "./review.ts";
 import type { MatchRow } from "../types.ts";
+import { formScores, formStreak, luckOrLevel } from "../analyze/form.ts";
+
+/** Form of a session's matches: each match's score, bad luck or level, and the low-form streak at its end. */
+export function sessionForm(rows: MatchRow[], s: Session, scores = formScores(rows)) {
+  const keys = new Set(s.keys);
+  const ms = rows.filter((r) => keys.has(r.key)).sort((a, b) => a.playedAt.localeCompare(b.playedAt));
+  return {
+    scores: Object.fromEntries(ms.filter((r) => scores.has(r.key)).map((r) => [r.key, scores.get(r.key)!])),
+    luck: luckOrLevel(ms, scores),
+    formLow: formStreak(ms, scores),
+  };
+}
 
 export const FEELS = ["smooth", "normal", "heavy"] as const;
 
@@ -24,9 +36,12 @@ export function sessionDetail(app: App, accountId: string, id: string, loc: Loca
     .map((r) => localizeRow(r, loc));
   const byKey = new Map(matches.map((m) => [m.key, m]));
   const journal = new Map(app.repo.journal(accountId).map((j) => [j.target, j]));
+  const form = sessionForm(rows, s);
   return {
     session: s,
-    matches: matches.map((m) => ({ ...m, journal: journal.get(`match:${m.key}`) ?? null })),
+    luck: form.luck,
+    formLow: form.formLow,
+    matches: matches.map((m) => ({ ...m, form: form.scores[m.key] ?? null, journal: journal.get(`match:${m.key}`) ?? null })),
     reviews: app.repo.reviewsOf(accountId, s.id).map((r) => ({ ...r, match: byKey.get(r.key) ?? null })),
     journal: journal.get(`session:${s.id}`) ?? null,
   };

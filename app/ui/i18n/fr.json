@@ -474,7 +474,14 @@
     "byHour": "Selon l'heure",
     "matchN": "Match {n}",
     "lossesN": "{n} déf.",
-    "daysOff": "{n} j"
+    "daysOff": "{n} j",
+    "warmup": "Échauffement",
+    "warmupFirst": "Tes 2 premiers matchs",
+    "warmupRest": "Ensuite",
+    "warmupCold": "Tu démarres à froid : 2 matchs d'échauffement (Guerre de territoire ou privé) avant le classé t'éviteraient de perdre de la puissance.",
+    "warmupFine": "Pas de démarrage à froid : tu es au niveau dès le premier match.",
+    "bestHours": "Tes meilleures heures",
+    "noBestHours": "Aucune heure ne sort du lot pour l'instant."
   },
   "review": {
     "title": "À revoir",
@@ -513,7 +520,11 @@
     "patchDate": "Date",
     "patchAdd": "Ajouter",
     "patchRemove": "Retirer",
-    "patchBad": "Version au format 12.0.0 et date valide."
+    "patchBad": "Version au format 12.0.0 et date valide.",
+    "formStreak": "Sous ton niveau",
+    "formStreakHelp": "Matchs d'affilée joués sous ta moyenne avec ton arme (éliminations, morts, spéciaux, encrage), même gagnés. Il faut 15 matchs avec l'arme pour la juger.",
+    "ideal": "Durée idéale dépassée",
+    "idealHelp": "Une alerte quand ta session dépasse le nombre de matchs après lequel ton win % baisse d'habitude."
   },
   "season": {
     "pick": "Saison",
@@ -729,7 +740,11 @@
       "patchTitle": "Nouveau patch : {v}",
       "patchBody": "Ajouté aux patchs d'équilibrage : tes stats peuvent être coupées avant et après dans Analyse.",
       "updateTitle": "SPLATS {v} est disponible",
-      "updateBody": "Ouvre SPLATS (Réglages > Mises à jour) pour l'installer en un clic."
+      "updateBody": "Ouvre SPLATS (Réglages > Mises à jour) pour l'installer en un clic.",
+      "formTitle": "Sous ton niveau depuis {n} matchs",
+      "formBody": "Même en gagnant : tes stats sont sous ta moyenne avec cette arme. Une pause ?",
+      "idealTitle": "Tu as passé ta durée idéale ({n} matchs)",
+      "idealBody": "D'habitude, ton win % baisse ensuite. Une pause ?"
     },
     "csv": {
       "date": "Date",
@@ -793,5 +808,15 @@
       "not_writable": "SPLATS ne peut pas écrire dans son dossier. Déplace le dossier SPLATS dans Documents, puis réessaie.",
       "apply_failed": "Un fichier était bloqué pendant la mise à jour : SPLATS est resté dans sa version actuelle. Réessaie."
     }
+  },
+  "form": {
+    "label": "Forme",
+    "help": "50 = ton niveau habituel avec l'arme (éliminations, morts, spéciaux, encrage à la minute).",
+    "luck": "Malchance : tu joues à ton niveau, ces défaites ne viennent pas de toi.",
+    "level": "Ton niveau baisse : la plupart des défaites sont sous ta moyenne.",
+    "mixed": "Défaites partagées : certaines à ton niveau, d'autres en dessous.",
+    "goodLosses": "{n} défaites sur {t} jouées à ton niveau",
+    "carried": "{n} victoires portées par l'équipe",
+    "low": "Sous ton niveau depuis {n} matchs"
   }
 }

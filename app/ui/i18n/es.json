@@ -474,7 +474,14 @@
     "byHour": "Por hora",
     "matchN": "Combate {n}",
     "lossesN": "{n} derr.",
-    "daysOff": "{n} d"
+    "daysOff": "{n} d",
+    "warmup": "Calentamiento",
+    "warmupFirst": "Tus 2 primeras partidas",
+    "warmupRest": "Después",
+    "warmupCold": "Empiezas en frío: 2 partidas de calentamiento (Combate territorial o privado) antes de las competitivas te ahorrarían puntos.",
+    "warmupFine": "Sin arranque en frío: estás a tu nivel desde la primera partida.",
+    "bestHours": "Tus mejores horas",
+    "noBestHours": "Ninguna hora destaca por ahora."
   },
   "review": {
     "title": "Para revisar",
@@ -513,7 +520,11 @@
     "patchDate": "Fecha",
     "patchAdd": "Añadir",
     "patchRemove": "Quitar",
-    "patchBad": "Versión con formato 12.0.0 y una fecha válida."
+    "patchBad": "Versión con formato 12.0.0 y una fecha válida.",
+    "formStreak": "Por debajo de tu nivel",
+    "formStreakHelp": "Partidas seguidas por debajo de tu media con tu arma (derribos, muertes, especiales, entintado), aunque las ganes. Hacen falta 15 partidas con el arma.",
+    "ideal": "Duración ideal superada",
+    "idealHelp": "Un aviso cuando tu sesión supera el número de partidas tras el que tu % de victorias suele bajar."
   },
   "season": {
     "pick": "Temporada",
@@ -729,7 +740,11 @@
       "patchTitle": "Nuevo parche: {v}",
       "patchBody": "Añadido a los parches de equilibrio: puedes separar tus estadísticas antes y después en Análisis.",
       "updateTitle": "SPLATS {v} está disponible",
-      "updateBody": "Abre SPLATS (Ajustes > Actualizaciones) para instalarla con un clic."
+      "updateBody": "Abre SPLATS (Ajustes > Actualizaciones) para instalarla con un clic.",
+      "formTitle": "Por debajo de tu nivel desde hace {n} partidas",
+      "formBody": "Incluso ganando: tus estadísticas están por debajo de tu media con esta arma. ¿Un descanso?",
+      "idealTitle": "Has superado tu duración ideal ({n} partidas)",
+      "idealBody": "Normalmente tu % de victorias baja después. ¿Un descanso?"
     },
     "csv": {
       "date": "Fecha",
@@ -793,5 +808,15 @@
       "not_writable": "SPLATS no puede escribir en su carpeta. Mueve la carpeta SPLATS a Documentos e inténtalo de nuevo.",
       "apply_failed": "Un archivo estaba bloqueado durante la actualización: SPLATS sigue en su versión actual. Inténtalo de nuevo."
     }
+  },
+  "form": {
+    "label": "Forma",
+    "help": "50 = tu nivel habitual con el arma (derribos, muertes, especiales, entintado por minuto).",
+    "luck": "Mala suerte: juegas a tu nivel, estas derrotas no son culpa tuya.",
+    "level": "Tu nivel baja: la mayoría de las derrotas están por debajo de tu media.",
+    "mixed": "Derrotas repartidas: algunas a tu nivel, otras por debajo.",
+    "goodLosses": "{n} de {t} derrotas jugadas a tu nivel",
+    "carried": "{n} victorias gracias al equipo",
+    "low": "Por debajo de tu nivel desde hace {n} partidas"
   }
 }

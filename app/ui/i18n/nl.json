@@ -474,7 +474,14 @@
     "byHour": "Per uur",
     "matchN": "Gevecht {n}",
     "lossesN": "{n} verl.",
-    "daysOff": "{n} d"
+    "daysOff": "{n} d",
+    "warmup": "Opwarmen",
+    "warmupFirst": "Je eerste 2 matches",
+    "warmupRest": "Daarna",
+    "warmupCold": "Je begint koud: 2 opwarmmatches (Turfoorlog of privé) vóór ranked zouden je punten besparen.",
+    "warmupFine": "Geen koude start: je zit vanaf de eerste match op niveau.",
+    "bestHours": "Je beste uren",
+    "noBestHours": "Nog geen uur springt eruit."
   },
   "review": {
     "title": "Terugkijken",
@@ -513,7 +520,11 @@
     "patchDate": "Datum",
     "patchAdd": "Toevoegen",
     "patchRemove": "Verwijderen",
-    "patchBad": "Versie zoals 12.0.0 en een geldige datum."
+    "patchBad": "Versie zoals 12.0.0 en een geldige datum.",
+    "formStreak": "Onder je niveau",
+    "formStreakHelp": "Matches op rij onder je gemiddelde met je wapen (splats, doden, specials, inkt), ook gewonnen. Vereist 15 matches met het wapen.",
+    "ideal": "Ideale duur voorbij",
+    "idealHelp": "Een melding als je sessie het aantal matches passeert waarna je winstpercentage meestal daalt."
   },
   "season": {
     "pick": "Seizoen",
@@ -729,7 +740,11 @@
       "patchTitle": "Nieuwe patch: {v}",
       "patchBody": "Toegevoegd aan de balanspatches: splits je cijfers in Analyse in ervoor en erna.",
       "updateTitle": "SPLATS {v} is beschikbaar",
-      "updateBody": "Open SPLATS (Instellingen > Updates) om hem met één klik te installeren."
+      "updateBody": "Open SPLATS (Instellingen > Updates) om hem met één klik te installeren.",
+      "formTitle": "Al {n} matches onder je niveau",
+      "formBody": "Zelfs als je wint: je statistieken liggen onder je gemiddelde met dit wapen. Even pauze?",
+      "idealTitle": "Je ideale sessieduur is voorbij ({n} matches)",
+      "idealBody": "Daarna daalt je winstpercentage meestal. Even pauze?"
     },
     "csv": {
       "date": "Datum",
@@ -793,5 +808,15 @@
       "not_writable": "SPLATS kan niet in zijn map schrijven. Verplaats de map SPLATS naar Documenten en probeer het opnieuw.",
       "apply_failed": "Tijdens de update was een bestand vergrendeld: SPLATS is op de huidige versie gebleven. Probeer het opnieuw."
     }
+  },
+  "form": {
+    "label": "Vorm",
+    "help": "50 = je gebruikelijke niveau met het wapen (splats, doden, specials, inkt per minuut).",
+    "luck": "Pech: je speelt op je niveau, deze nederlagen liggen niet aan jou.",
+    "level": "Je niveau zakt: de meeste nederlagen liggen onder je gemiddelde.",
+    "mixed": "Gemengd: sommige nederlagen op je niveau, andere eronder.",
+    "goodLosses": "{n} van {t} nederlagen op je niveau gespeeld",
+    "carried": "{n} overwinningen door het team gedragen",
+    "low": "Al {n} matches onder je niveau"
   }
 }

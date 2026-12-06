@@ -1,5 +1,6 @@
 import { img } from "../img.js";
 import { h, mount } from "../dom.js";
+import { luckLine } from "./session.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtTime } from "../format.js";
 import { delta, GROUPS, L, modeBadge, modeIcon, num, pct, RANKED, resBox, when, xpDelta } from "./common.js";
@@ -248,6 +249,10 @@ function sessionCard(s, settings) {
       ? h("div", { class: "chip-group" }, xpRules.map(([rule, v]) =>
         h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rulesShort.${rule}`)} ${delta(v)}`)))
       : null,
+    s.formLow >= (sl?.formStreak ?? 4) && sl?.formOn !== false
+      ? h("p", { class: "stoploss-msg", role: "status" }, t("form.low", { n: s.formLow }))
+      : null,
+    luckLine(s.luck),
     tripped ? h("p", { class: "stoploss-msg", role: "status" }, t("session.stopLoss")) : null);
 }
 

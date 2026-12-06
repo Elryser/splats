@@ -16,6 +16,8 @@ import { Notifier } from "./coach/notifier.ts";
 import { stopLossAlerts } from "./coach/stoploss.ts";
 import { dueRotationAlerts } from "./coach/rotation_alerts.ts";
 import { buildSessions } from "./analyze/sessions.ts";
+import { formScores, formStreak } from "./analyze/form.ts";
+import { buildFatigue } from "./analyze/fatigue.ts";
 import { join } from "node:path";
 import { APP_VERSION, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN, UPDATE_REPO, USER_AGENT } from "./config.ts";
 import { Updater } from "./update/updater.ts";
@@ -33,7 +35,17 @@ import { SourceError, type SplatnetSource } from "./collect/source.ts";
 import type { RankedRule, RawXRanking, XRegion } from "./collect/records.ts";
 import type { Speaker } from "./news/deepcut.ts";
 
-export type StopLoss = { lossStreak: number; lossStreakOn: boolean; xpDrop: number; xpDropOn: boolean };
+export type StopLoss = {
+  lossStreak: number;
+  lossStreakOn: boolean;
+  xpDrop: number;
+  xpDropOn: boolean;
+  /** Matches in a row under the usual level (form), wins included. */
+  formStreak: number;
+  formOn: boolean;
+  /** Warn once when the session goes past the ideal length (matches) measured by the fatigue analysis. */
+  idealOn: boolean;
+};
 export type Settings = {
   syncIntervalMin: number;
   autostart: boolean;
@@ -53,7 +65,9 @@ export type Settings = {
   updateCheck: boolean;
 };
 
-const DEFAULT_STOP_LOSS: StopLoss = { lossStreak: 3, lossStreakOn: true, xpDrop: 40, xpDropOn: true };
+const DEFAULT_STOP_LOSS: StopLoss = {
+  lossStreak: 3, lossStreakOn: true, xpDrop: 40, xpDropOn: true, formStreak: 4, formOn: true, idealOn: true,
+};
 const ROTATION_ALERT_RE = /^(x|anarchy_series|anarchy_open|challenge):(zones|tower|rainmaker|clams)$/;
 const clamp = (v: unknown, lo: number, hi: number, dflt: number) => {
   const n = Math.round(Number(v));
@@ -96,6 +110,9 @@ function cleanStopLoss(v: Partial<StopLoss> | undefined, cur: StopLoss): StopLos
     lossStreakOn: x.lossStreakOn !== false,
     xpDrop: clamp(x.xpDrop, 10, 300, cur.xpDrop),
     xpDropOn: x.xpDropOn !== false,
+    formStreak: clamp(x.formStreak, 2, 10, cur.formStreak),
+    formOn: x.formOn !== false,
+    idealOn: x.idealOn !== false,
   };
 }
 
@@ -304,9 +321,15 @@ export async function createApp(
   async function coach(id: string) {
     const st = settings();
     for (const a of goalAlerts(goalsPayload(repo, id).rules, st.lang)) await notifier.send(id, a, st.notify);
-    const [cur] = buildSessions(repo.allMatches({ accountId: id }), st.sessionGapMin, new Date());
+    const rows = repo.allMatches({ accountId: id });
+    const [cur] = buildSessions(rows, st.sessionGapMin, new Date());
     if (!cur) return;
-    for (const a of stopLossAlerts(cur, st.stopLoss, st.lang)) await notifier.send(id, a, st.notify);
+    const keys = new Set(cur.keys);
+    const extra = {
+      formLow: formStreak(rows.filter((r) => keys.has(r.key)).sort((a, b) => a.playedAt.localeCompare(b.playedAt)), formScores(rows)),
+      ideal: buildFatigue(rows, st.sessionGapMin).idealLength,
+    };
+    for (const a of stopLossAlerts(cur, st.stopLoss, st.lang, extra)) await notifier.send(id, a, st.notify);
   }
 
   function stopAccount(id: string) {
