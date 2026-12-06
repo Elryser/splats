@@ -923,5 +923,22 @@
     "empty": "Ninguna partida esta semana.",
     "ready": "Tu resumen semanal está listo",
     "readyBody": "Lo que funcionó, lo que no, y tu progreso."
+  },
+  "bench": {
+    "title": "Tú frente a los demás {weapon} de tus combates",
+    "titleClass": "Tú frente a las armas de la misma clase en tus combates ({weapon} demasiado rara)",
+    "perMin": "Por minuto",
+    "me": "Tú",
+    "them": "Ellos",
+    "gap": "Diferencia",
+    "ka": "Derribos + asist.",
+    "deaths": "Caídas",
+    "specials": "Especiales",
+    "paint": "Entintado",
+    "note": "{me} de tus combates frente a {them} apariciones de otros jugadores (compañeros y rivales), sin Territorial ni Festival. Son jugadores de tu nivel, no los mejores."
+  },
+  "rot": {
+    "weapons": "Tus armas",
+    "help": "Tu % de victorias estimado con cada arma en este modo y estos escenarios, según tus combates (el 2.º número: tus combates en ellos). Las muestras pequeñas se acercan a tu media."
   }
 }

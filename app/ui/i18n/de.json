@@ -923,5 +923,22 @@
     "empty": "Keine Matches in dieser Woche.",
     "ready": "Dein Wochenrückblick ist da",
     "readyBody": "Was lief, was hakte, und dein Fortschritt."
+  },
+  "bench": {
+    "title": "Du gegen die anderen {weapon}-Spieler deiner Kämpfe",
+    "titleClass": "Du gegen dieselbe Waffenklasse in deinen Kämpfen ({weapon} zu selten)",
+    "perMin": "Pro Minute",
+    "me": "Du",
+    "them": "Sie",
+    "gap": "Abstand",
+    "ka": "Erled. + Assists",
+    "deaths": "Erledigt worden",
+    "specials": "Spezialwaffen",
+    "paint": "Einfärben",
+    "note": "{me} deiner Kämpfe gegen {them} Auftritte anderer Spieler (Mitspieler und Gegner), ohne Revier und Splatfest. Das sind Spieler deines Niveaus, nicht die Spitze."
+  },
+  "rot": {
+    "weapons": "Deine Waffen",
+    "help": "Deine geschätzte Siegquote mit jeder Waffe in diesem Modus auf diesen Arenen, aus deinen Kämpfen (zweite Zahl: deine Kämpfe dort). Kleine Stichproben werden zu deinem Schnitt gezogen."
   }
 }

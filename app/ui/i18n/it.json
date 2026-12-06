@@ -923,5 +923,22 @@
     "empty": "Nessuna partita questa settimana.",
     "ready": "Il tuo bilancio settimanale è pronto",
     "readyBody": "Cosa ha funzionato, cosa no, e i tuoi progressi."
+  },
+  "bench": {
+    "title": "Tu contro gli altri {weapon} delle tue partite",
+    "titleClass": "Tu contro le armi della stessa classe nelle tue partite ({weapon} troppo rara)",
+    "perMin": "Al minuto",
+    "me": "Tu",
+    "them": "Loro",
+    "gap": "Scarto",
+    "ka": "Splat + assist",
+    "deaths": "Volte splattato",
+    "specials": "Speciali",
+    "paint": "Inchiostrazione",
+    "note": "{me} delle tue partite contro {them} presenze di altri giocatori (compagni e avversari), escluse Mischia e Festival. Sono giocatori del tuo livello, non i migliori."
+  },
+  "rot": {
+    "weapons": "Le tue armi",
+    "help": "La tua % di vittorie stimata con ogni arma in questa modalità e su questi scenari, dalle tue partite (2° numero: le tue partite lì). I piccoli campioni vengono avvicinati alla tua media."
   }
 }

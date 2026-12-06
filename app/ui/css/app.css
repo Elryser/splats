@@ -504,3 +504,11 @@ select.input.small { width: auto; flex: none; }
 .meta-bar > span { display: block; height: 100%; background: var(--mode-x); }
 .records .record-val { font-size: 20px; font-weight: 900; color: var(--win); text-decoration: none; }
 .week-ready { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-decoration: none; color: var(--text); border-left: 4px solid var(--win); }
+
+/* 1.2: weapons for the rotation, same-weapon benchmark */
+.rot-weapons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; font-size: 13px; }
+.rot-label { font-weight: 800; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.rot-weapon { display: inline-flex; align-items: center; gap: 6px; }
+.rot-name { font-weight: 700; }
+.bench { margin-top: 16px; }
+.bench table { width: 100%; }

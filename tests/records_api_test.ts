@@ -140,3 +140,14 @@ Deno.test("weekly review endpoint: this week and the weeks before", async () => 
     app.close();
   }
 });
+
+Deno.test("weapon detail: you against the same weapon in your lobbies", async () => {
+  const app = await demo();
+  const w = await (await handle(get("/api/weapon-records"), app, PORT)).json();
+  const played = w.records.find((r: { tracked: { matches: number } }) => r.tracked.matches >= 10);
+  const d = await (await handle(get(`/api/weapon-records/${encodeURIComponent(played.id)}`), app, PORT)).json();
+  assertEquals(["weapon", "class"].includes(d.benchmark.basis), true);
+  assertEquals(d.benchmark.me.n > 0 && d.benchmark.others.n > 0, true);
+  assertEquals(typeof d.benchmark.me.ka, "number");
+  app.close();
+});

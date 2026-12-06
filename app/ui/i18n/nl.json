@@ -923,5 +923,22 @@
     "empty": "Geen matches deze week.",
     "ready": "Je weekoverzicht staat klaar",
     "readyBody": "Wat werkte, wat niet, en je vooruitgang."
+  },
+  "bench": {
+    "title": "Jij tegen de andere {weapon}-spelers in je gevechten",
+    "titleClass": "Jij tegen dezelfde wapenklasse in je gevechten ({weapon} te zeldzaam)",
+    "perMin": "Per minuut",
+    "me": "Jij",
+    "them": "Zij",
+    "gap": "Verschil",
+    "ka": "Splats + assists",
+    "deaths": "Neergegaan",
+    "specials": "Specials",
+    "paint": "Inkt-dekking",
+    "note": "{me} van je gevechten tegen {them} optredens van andere spelers (teamgenoten en tegenstanders), zonder Grondoorlog en Splatfest. Dit zijn spelers van jouw niveau, niet de top."
+  },
+  "rot": {
+    "weapons": "Jouw wapens",
+    "help": "Je geschatte winst-% met elk wapen in deze modus op deze arena's, uit je gevechten (tweede getal: je gevechten daar). Kleine steekproeven worden naar je gemiddelde getrokken."
   }
 }

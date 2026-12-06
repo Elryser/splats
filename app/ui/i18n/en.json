@@ -923,5 +923,22 @@
     "empty": "No match this week.",
     "ready": "Your weekly review is ready",
     "readyBody": "What worked, what didn't, and how you progressed."
+  },
+  "bench": {
+    "title": "You against the other {weapon} players in your matches",
+    "titleClass": "You against the same weapon class in your matches ({weapon} too rare)",
+    "perMin": "Per minute",
+    "me": "You",
+    "them": "Them",
+    "gap": "Gap",
+    "ka": "Splats + assists",
+    "deaths": "Deaths",
+    "specials": "Specials",
+    "paint": "Inking",
+    "note": "{me} of your matches against {them} appearances of other players (teammates and opponents), outside Turf War and Splatfests. These are players of your level, not the top."
+  },
+  "rot": {
+    "weapons": "Your weapons",
+    "help": "Your estimated win % with each weapon on this mode and these maps, from your matches (second number: your matches on these maps). Small samples are pulled toward your average."
   }
 }

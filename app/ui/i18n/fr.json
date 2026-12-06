@@ -923,5 +923,22 @@
     "empty": "Aucun match cette semaine.",
     "ready": "Ton bilan de la semaine est prêt",
     "readyBody": "Ce qui a marché, ce qui coince, et ta progression."
+  },
+  "bench": {
+    "title": "Toi contre les autres {weapon} de tes parties",
+    "titleClass": "Toi contre les armes de la même famille dans tes parties ({weapon} trop rare)",
+    "perMin": "Par minute",
+    "me": "Toi",
+    "them": "Eux",
+    "gap": "Écart",
+    "ka": "Élim. + assist.",
+    "deaths": "Morts",
+    "specials": "Spéciaux",
+    "paint": "Encrage",
+    "note": "{me} de tes matchs contre {them} apparitions d'autres joueurs (coéquipiers et adversaires), hors Territoire et Festival. Ce sont des joueurs de ton niveau, pas le top."
+  },
+  "rot": {
+    "weapons": "Tes armes",
+    "help": "Ton win % estimé avec chaque arme sur ce mode et ces maps, d'après tes matchs (le 2e nombre : tes matchs sur ces maps). Les petits échantillons sont ramenés vers ta moyenne."
   }
 }
