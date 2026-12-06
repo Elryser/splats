@@ -57,6 +57,8 @@ export class SyncService {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private progress: SyncStatus["progress"] = null;
   private fast = false;
+  /** Matches whose detail failed in the last full sync: the quick checks do not count them as new. */
+  private failedKeys = new Set<string>();
   private now: () => number;
 
   constructor(private d: SyncDeps) {
@@ -200,9 +202,11 @@ export class SyncService {
             result.fetched++;
             result.newKeys.push(key);
           }
+          this.failedKeys.delete(key);
         } catch (e) {
           if (e instanceof SourceError && (e.kind === "auth" || e.kind === "network")) throw e;
           result.failed++;
+          this.failedKeys.add(key);
           log.error(`match ${key} skipped`, e);
         }
         this.progress = { done: this.progress.done + 1, total: todo.length };
@@ -281,7 +285,8 @@ export class SyncService {
     }
     const known = (id: string) => {
       try {
-        return this.d.repo.hasMatch(this.d.accountId, matchKey(id));
+        const key = matchKey(id);
+        return this.failedKeys.has(key) || this.d.repo.hasMatch(this.d.accountId, key);
       } catch {
         return true;
       }

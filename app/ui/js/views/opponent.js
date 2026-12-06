@@ -33,7 +33,7 @@ export async function render(root, ctx, id) {
         h("p", { class: "muted set-help" }, t("opp.mapsHelp")),
         o.maps.length
           ? h("ul", { class: "rank-list" }, o.maps.map((m) => h("li", {},
-            h("span", { class: "with-thumb grow-text" }, img(m.stageImg, "", "", "stage-thumb"), `${m.stageName} · ${t(`rulesShort.${m.rule}`)}`), wr(m.wr))))
+            h("span", { class: "grow-text" }, h("span", { class: "with-thumb" }, img(m.stageImg, "", "", "stage-thumb"), `${m.stageName} · ${t(`rulesShort.${m.rule}`)}`)), wr(m.wr))))
           : h("p", { class: "muted" }, t("common.noData")),
         best.length >= 2
           ? h("p", { class: "muted", style: { fontSize: "13px" } }, t("opp.pick", { best: best[0].stageName, worst: best.at(-1).stageName }))

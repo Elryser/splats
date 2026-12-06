@@ -4,7 +4,6 @@ import type { MatchRow, Rule } from "../types.ts";
 import { buildSessions } from "./sessions.ts";
 import { type WinRate, winRate } from "./stats.ts";
 
-const DAY = 86_400_000;
 const TILT_STREAK = 3;
 
 /** Monday 00:00 (local time) of the week containing `now`, `offset` weeks back. */

@@ -355,11 +355,14 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         const since = r.history[0]?.date ?? new Date().toISOString().slice(0, 10);
         // Your X Power at the end of each day since the first snapshot, from your X matches of this rule.
         const days = new Map<string, number>();
+        let latest: number | null = null;
         for (const m of app.repo.allMatches({ accountId, modes: ["x"], rules: [rule] })) {
           const v = m.xpAfter ?? m.xpBefore;
-          if (v != null && m.playedAt.slice(0, 10) >= since) days.set(m.playedAt.slice(0, 10), v);
+          if (v == null) continue;
+          latest = v;
+          if (m.playedAt.slice(0, 10) >= since) days.set(m.playedAt.slice(0, 10), v);
         }
-        const mine = prof?.xCurrent?.[rule] ?? [...days.values()].at(-1) ?? null;
+        const mine = prof?.xCurrent?.[rule] ?? latest;
         return json({ ...r, mine, gap: mine != null && r.power500 != null ? Math.round((r.power500 - mine) * 10) / 10 : null,
           mineHistory: [...days].map(([date, power]) => ({ date, power })) });
       } catch (e) {
