@@ -72,8 +72,23 @@ CE QUE FAIT SPLATS
 - Séries X et Série comme en jeu (victoires, vies, match décisif) et ton win % dans les matchs décisifs.
 - Top 500 : l'écart avec le 500e de ta division au fil de la saison, et la méta du top 500.
 - Bilan de la semaine, records personnels, fiche adversaire en mode Équipe, mode concentration.
+- Toi contre les joueurs de ton niveau qui jouent la même arme, tes meilleures armes pour chaque rotation,
+  objectif de séance.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
+
+NOUVEAU DANS LA 1.2.0
+- Profil : les puissances d'arme reviennent. Nintendo a changé sa page des armes à la version 10 du jeu ;
+  SPLATS lit la nouvelle, et quand elle ne donne rien, prend la puissance d'arme Série relevée sur tes matchs
+  Série de la saison (marquée *).
+- Équipe : un bouton « Remplaçant » par joueur. Un match compte pour l'équipe quand au moins 2 de ses joueurs
+  sont avec toi et qu'aucun n'est en face ; le roster ne montre que toi, les titulaires et les remplaçants.
+- Fiche d'arme : toi contre les autres joueurs de tes parties qui jouent la même arme (à la minute).
+- Accueil : tes 3 meilleures armes pour chaque rotation, d'après tes matchs sur ce mode et ces maps.
+- Objectif de séance (page Sessions) : un seul point à travailler, suivi en direct et jugé dans le bilan.
+- Messages plus doux quand le niveau baisse, avec ce qui tient encore (« Ce qui tient : ton encrage »).
+- Les Tridenfers ont 100 nouvelles conversations selon l'heure, le jour et la période de l'année.
+- Correctif : une synchro arrêtée (déconnexion, changement de compte) ne redémarre plus toute seule.
 
 NOUVEAU DANS LA 1.1.0
 - Matchs récupérés plus vite : pendant que tu joues, SPLATS regarde toutes les minutes, donc les alertes
