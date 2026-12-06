@@ -38,6 +38,7 @@ export async function render(root, ctx) {
   const stat = (label, value, cls) => h("div", { class: `stat ${cls ?? ""}` }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"));
   const xCard = h("section", { class: "card" });
   top500El = h("section", { class: "card" });
+  const recordsEl = h("section", { class: "card" });
   const weaponsCard = h("section", { class: "card" });
   mount(root,
     h("h1", { class: "page-title" }, t("profile.title")),
@@ -99,10 +100,32 @@ export async function render(root, ctx) {
         h("p", { class: "muted small-note" }, t("profile.weaponPowerHelp")))),
     xCard,
     top500El,
+    recordsEl,
     weaponsCard,
     badgesCard(p));
   drawXCard(xCard, ctx, p);
+  drawRecords(recordsEl, ctx);
   drawWeapons(weaponsCard, ctx);
+}
+
+// ---------- Records ----------
+
+async function drawRecords(card, ctx) {
+  const list = await ctx.api.get("/api/records").catch(() => []);
+  const label = (r) => r.id.startsWith("xp:") ? t("records.xp", { rule: t(`rules.${r.id.slice(3)}`) }) : t(`records.${r.id}`);
+  const value = (r) => r.id.startsWith("xp:") || r.id === "seriesPower" ? num(r.value, 1) : num(r.value);
+  mount(card,
+    h("h2", {}, t("records.title")),
+    h("p", { class: "muted set-help" }, t("records.help")),
+    list.length
+      ? h("ul", { class: "rank-list records" }, list.map((r) => h("li", {},
+        h("span", { class: "grow-text" }, label(r),
+          h("span", { class: "dim", style: { display: "block", fontSize: "12px" } },
+            [new Date(r.at).toLocaleDateString(L(), { day: "numeric", month: "short", year: "numeric" }), r.weaponName].filter(Boolean).join(" · "))),
+        r.key
+          ? h("a", { class: "num record-val", href: `#/match/${encodeURIComponent(r.key)}` }, value(r))
+          : h("strong", { class: "num record-val" }, value(r)))))
+      : h("p", { class: "muted" }, t("records.none")));
 }
 
 // ---------- X Ranking ----------

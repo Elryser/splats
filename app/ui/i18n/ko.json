@@ -757,7 +757,9 @@
       "formBody": "이기고 있어도 이 무기로 내던 평소 기록보다 낮습니다. 잠깐 쉬어 볼까요?",
       "idealTitle": "이상적인 세션 길이({n}경기)를 넘었습니다",
       "idealBody": "보통 이후에는 승률이 떨어집니다. 잠깐 쉬어 볼까요?",
-      "bestMapsTitle": "{mode} {rule}: 잘하는 스테이지"
+      "bestMapsTitle": "{mode} {rule}: 잘하는 스테이지",
+      "recordTitle": "새 기록: {what}",
+      "recordBody": "{value}(이전 기록: {old})"
     },
     "csv": {
       "date": "날짜",
@@ -879,5 +881,18 @@
     "off": "숫자 보기",
     "title": "집중 모드",
     "hidden": "숫자는 세션이 끝나면 돌아옵니다. 파워 말고 다음 경기에 집중하세요."
+  },
+  "records": {
+    "title": "개인 기록",
+    "help": "SPLATS가 기록을 시작한 이후의 최고 기록. 새 기록마다 알려 줍니다.",
+    "kills": "한 경기 처치 수",
+    "ka": "한 경기 처치+어시스트",
+    "specials": "한 경기 스페셜",
+    "paint": "한 경기 칠한 면적",
+    "winStreak": "연승",
+    "session": "최고의 세션(승−패)",
+    "xp": "최고 X 파워 · {rule}",
+    "seriesPower": "최고 시리즈 웨폰 파워",
+    "none": "아직 기록이 없습니다."
   }
 }

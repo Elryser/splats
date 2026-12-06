@@ -757,7 +757,9 @@
       "formBody": "Zelfs als je wint: je statistieken liggen onder je gemiddelde met dit wapen. Even pauze?",
       "idealTitle": "Je ideale sessieduur is voorbij ({n} matches)",
       "idealBody": "Daarna daalt je winstpercentage meestal. Even pauze?",
-      "bestMapsTitle": "{mode} {rule} op je beste arena's"
+      "bestMapsTitle": "{mode} {rule} op je beste arena's",
+      "recordTitle": "Nieuw record: {what}",
+      "recordBody": "{value} (vorig record: {old})"
     },
     "csv": {
       "date": "Datum",
@@ -879,5 +881,18 @@
     "off": "Cijfers tonen",
     "title": "Focusmodus",
     "hidden": "De cijfers komen terug na je sessie. Speel de volgende match, niet de kracht."
+  },
+  "records": {
+    "title": "Records",
+    "help": "Je beste cijfers sinds SPLATS je matches bijhoudt. Bij elk nieuw record krijg je een melding.",
+    "kills": "Splats in één match",
+    "ka": "Splats + assists in één match",
+    "specials": "Specials in één match",
+    "paint": "Inkt in één match",
+    "winStreak": "Zeges op rij",
+    "session": "Beste sessie (zeges − nederlagen)",
+    "xp": "Hoogste X-kracht · {rule}",
+    "seriesPower": "Hoogste wapenkracht (Serie)",
+    "none": "Nog geen records."
   }
 }

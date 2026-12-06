@@ -18,6 +18,7 @@ import { bestMapAlerts, bestStages, dueRotationAlerts } from "./coach/rotation_a
 import { buildSessions } from "./analyze/sessions.ts";
 import { formScores, formStreak } from "./analyze/form.ts";
 import { buildFatigue } from "./analyze/fatigue.ts";
+import { buildRecords, newRecords } from "./analyze/personal_records.ts";
 import { join } from "node:path";
 import { APP_VERSION, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN, UPDATE_REPO, USER_AGENT } from "./config.ts";
 import { Updater } from "./update/updater.ts";
@@ -342,6 +343,28 @@ export async function createApp(
       ideal: buildFatigue(rows, st.sessionGapMin).idealLength,
     };
     for (const a of stopLossAlerts(cur, st.stopLoss, st.lang, extra)) await notifier.send(id, a, st.notify);
+    await recordAlerts(id, rows);
+  }
+
+  /** New personal records since the last count (the first count only remembers, it announces nothing). */
+  async function recordAlerts(id: string, rows: ReturnType<typeof repo.allMatches>) {
+    const st = settings();
+    const now = buildRecords(rows, st.sessionGapMin);
+    const k = `records:${id}`;
+    const stored = readJson<Record<string, number> | null>(repo.getMeta(k), null);
+    const d = dict(st.lang);
+    const fmt = (rid: string, v: number) => (rid.startsWith("xp:") || rid === "seriesPower" ? v.toFixed(1) : String(v));
+    for (const r of newRecords(stored, now)) {
+      const label = r.id.startsWith("xp:")
+        ? fill(d.records.xp, { rule: d.rules[r.id.slice(3) as keyof typeof d.rules] ?? r.id.slice(3) })
+        : d.records[r.id as "kills"] ?? r.id;
+      await notifier.send(id, {
+        key: `record:${r.id}:${r.value}`,
+        title: fill(d.server.notify.recordTitle, { what: label }),
+        body: fill(d.server.notify.recordBody, { value: fmt(r.id, r.value), old: fmt(r.id, r.old) }),
+      }, st.notify);
+    }
+    repo.setMeta(k, JSON.stringify(Object.fromEntries(now.map((r) => [r.id, r.value]))));
   }
 
   function stopAccount(id: string) {

@@ -757,7 +757,9 @@
       "formBody": "Even when winning: your stats are below your usual with this weapon. Time for a break?",
       "idealTitle": "Past your ideal session length ({n} matches)",
       "idealBody": "Your win rate usually drops after that. Time for a break?",
-      "bestMapsTitle": "{mode} {rule} on your best maps"
+      "bestMapsTitle": "{mode} {rule} on your best maps",
+      "recordTitle": "New record: {what}",
+      "recordBody": "{value} (previous record: {old})"
     },
     "csv": {
       "date": "Date",
@@ -879,5 +881,18 @@
     "off": "Show the numbers",
     "title": "Focus mode",
     "hidden": "The numbers come back after your session. Play the next match, not the power."
+  },
+  "records": {
+    "title": "Records",
+    "help": "Your best numbers since SPLATS started recording your matches. A notification tells you of each new record.",
+    "kills": "Splats in one match",
+    "ka": "Splats + assists in one match",
+    "specials": "Specials in one match",
+    "paint": "Turf inked in one match",
+    "winStreak": "Wins in a row",
+    "session": "Best session (wins − losses)",
+    "xp": "Peak X Power · {rule}",
+    "seriesPower": "Peak Series weapon power",
+    "none": "No record yet."
   }
 }
