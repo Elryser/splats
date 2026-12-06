@@ -1,6 +1,6 @@
 # SPLATS
 
-Tracker de stats Splatoon 3 pour PC (Windows) : XP, MMR, win% par map et par mode, sessions, matchups.
+Tracker de stats Splatoon 3 pour PC (Windows) : XP, win% par map et par mode, sessions, analyse, mode capitaine.
 Les matchs sont récupérés automatiquement depuis SplatNet 3 et restent sur le PC du joueur.
 
 Application non affiliée à Nintendo. Licence GPL-3.0 (elle embarque [s3si.ts](https://github.com/spacemeowx2/s3si.ts), GPL-3.0).
@@ -10,7 +10,14 @@ Application non affiliée à Nintendo. Licence GPL-3.0 (elle embarque [s3si.ts](
 - Runtime : Deno 2.9.6. Tests : `deno task test`. Démo sans compte Nintendo : `deno task demo`.
 - Conception : `docs/superpowers/specs/`. Plans : `docs/superpowers/plans/`.
 
+## Publier une version
+
+1. Monter `APP_VERSION` dans `app/config.ts` (et `tests/config_test.ts`), écrire son bloc « NOUVEAU DANS LA x » dans `scripts/package.ts` : c'est le texte que l'appli affiche dans sa mise à jour.
+2. Pousser sur `main`, puis Actions > build > Run workflow > main, case « Publier » cochée.
+3. La compilation publie le zip et son `.sha256` sur [Elryser/splats-releases](https://github.com/Elryser/splats-releases) (secret `RELEASES_TOKEN`) ; les appli installées la proposent dans les 6 heures. Une version déjà publiée est refusée.
+
 ## Avant de rendre le dépôt public
 
-- [ ] Enregistrer un identifiant client nxapi propre à SPLATS (https://nxapi-auth.fancy.org.uk/oauth/clients) et remplacer celui de s3si.ts.
-- [ ] Activer la mise à jour automatique (désactivée pendant la phase privée).
+- [x] Identifiant client nxapi propre à SPLATS (`NXAPI_CLIENT_ID` dans `app/config.ts`).
+- [x] Mise à jour automatique.
+- [ ] Réécrire l'adresse e-mail de l'auteur du tout premier commit (elle contient un nom réel).

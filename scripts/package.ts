@@ -49,125 +49,67 @@ const cache = await new Deno.Command(Deno.execPath(), {
 }).output();
 if (!cache.success) throw new Error("deno cache failed");
 
-const readme = `SPLATS ${APP_VERSION} — tracker de stats Splatoon 3 (application non affiliée à Nintendo)
+const readme = `SPLATS ${APP_VERSION} — tracker de stats Splatoon 3 pour PC (application non affiliée à Nintendo)
 
-MISE À JOUR DEPUIS UNE VERSION PRÉCÉDENTE
-Quitte SPLATS (clic droit sur l'icône près de l'horloge > Quitter), remplace l'ancien dossier SPLATS
-par celui-ci, puis relance SPLATS.exe. Tes matchs et ta connexion sont gardés (ils sont dans
-%LOCALAPPDATA%\\SPLATS, pas dans ce dossier).
-À partir de la 0.9, c'est la dernière fois : SPLATS se met ensuite à jour tout seul.
+SPLATS récupère tes matchs sur SplatNet 3 tout seul et les garde sur ton PC (SplatNet n'en garde que 50
+par mode), puis t'aide à comprendre ce qui te fait gagner ou perdre.
 
-NOUVEAU DANS LA 0.9.1
-- SPLATS a maintenant son propre identifiant auprès de nxapi, le service qui sert à se connecter à SplatNet
-  (il empruntait celui de s3si.ts). Rien à refaire : ta connexion Nintendo est gardée.
-- Première version installée depuis l'appli, avec la mise à jour automatique de la 0.9.0.
+CE QUE FAIT SPLATS
+- Accueil : rotations en cours et à venir, ta session en cours avec stop-loss, carte Festival, et un bandeau
+  qui défile avec toutes les rotations et les Tridenfers.
+- XP et rangs : ton XP par règle et par saison, objectifs, rangs Anarchie, classement X par division.
+- Maps & modes : win % par map et par mode (mesuré par SPLATS, et ton historique Nintendo à part),
+  filtres par arme et par patch.
+- Sessions : bilan de chaque session, fatigue et tilt, durée idéale, matchs à revoir, journal.
+- Analyse : stats à la minute, facteurs de victoire, matchups, compos, adversaires récurrents,
+  Labo (builds, comparaison A/B).
+- Équipe (mode capitaine) : parties privées regroupées en sets, rapports de set, roster, adversaires.
+- Profil : trophées, badges, Arsenal Power, toutes tes armes avec leur fiche, joueurs croisés.
+- Partage : récap Discord, image récap, overlay OBS, accès depuis ton téléphone, export CSV.
+- Sauvegarde : fichier .splats et copie automatique chaque semaine (jamais tes identifiants Nintendo).
+- Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
+- Mises à jour en un clic.
 
-NOUVEAU DANS LA 0.9.0
-- Mises à jour automatiques : SPLATS regarde s'il existe une nouvelle version (au lancement, puis toutes les
-  6 heures) et te la propose dans un bandeau. Un clic : téléchargement, vérification de l'empreinte du fichier,
-  redémarrage sur la nouvelle version, et la page se recharge toute seule. Rien ne s'installe sans ton clic.
-- Réglages > Mises à jour : vérifier à la main, voir les nouveautés, couper la vérification automatique.
-- Si un fichier est bloqué pendant le remplacement, SPLATS remet tout en place et reste dans sa version.
-- Les versions sont publiées sur github.com/Elryser/splats-releases.
-
-NOUVEAU DANS LA 0.8.2
-- Bandeau sans coupure : il défile en continu, les nouvelles infos arrivent à la suite au lieu de le relancer,
-  même quand tu changes de page.
-- Les Tridenfers se répondent : trois dialogues qui tournent à chaque rotation (plus le Challenge et le Festival),
-  avec leurs noms dans chaque langue. Leurs icônes sont téléchargées dès le lancement.
-
-NOUVEAU DANS LA 0.8.1
-- Bandeau : toutes les rotations en cours (X, Série, Ouvert, Territoire, Challenge, Festival) et l'heure des suivantes.
-- Les Tridenfers dans le bandeau, avec leurs icônes du jeu : au lancement et à chaque nouvelle rotation, une seule
-  fois. Ils annoncent les maps, et disent leurs vraies répliques du jeu pendant un Challenge, en début et en fin de saison.
-- Corrigé : la sauvegarde (bouton et sauvegarde auto de la semaine) échouait depuis la 0.7.
-- Corrigé : « Tes armes » (SplatNet refusait la requête) ; le message exact de Nintendo est noté au journal si ça recoince.
-
-NOUVEAU DANS LA 0.8
-- Profil : les vrais trophées (Anarchie ouvert et Challenge : or, argent, bronze, participations), le total
-  de victoires à part, tes badges, l'Arsenal Power (série) et le classement X par division (Tentatek ou
-  Takoroka, au choix) avec le top 500 de chaque mode et tes rangs des saisons passées.
-- Profil : « Tes armes », le tableau de toutes tes armes (étoiles, victoires, surface encrée, Arsenal Power)
-  à trier et filtrer ; clic sur une arme = sa fiche avec ce que SPLATS mesure (win %, stats par minute,
-  meilleures et pires maps).
-- Maps & modes : bouton « Historique Nintendo » pour ton win % par map depuis le début du jeu, séparé
-  de ce que SPLATS a mesuré.
-- Toutes les langues du jeu (Réglages > Langue) : noms des armes, bonus, maps, secondaires, spéciaux et
-  titres des bannières dans la langue choisie ; interface traduite.
-
-NOUVEAU DANS LA 0.7
-- Festival : une carte sur l'accueil quand un Festival est en cours ou commence dans la semaine (équipes,
-  temps restant, ton bilan, la bataille tricolore).
-- Filtre par patch aussi sur Maps & modes et Historique.
-- Nouveau patch : SPLATS le repère (une fois par jour), l'ajoute aux patchs d'équilibrage et te prévient.
-
-NOUVEAU DANS LA 0.6 : PARTAGE ET SAUVEGARDE (Réglages, en bas)
-- Discord : le récap de chaque session posté dans ton salon par un webhook (bouton « Envoyer un test »).
-- Image récap : bouton « Image récap » sur une session et sur la page XP (saison), à télécharger ou copier.
-- Overlay OBS : une adresse à mettre en source navigateur, fond transparent.
-- Sauvegarde : un fichier .splats (matchs, réglages, équipes, journal ; jamais tes identifiants Nintendo),
-  restauration depuis les Réglages ou l'écran de bienvenue, et une copie automatique chaque semaine.
-- Export CSV de tes matchs, lisible directement dans Excel.
-- Téléphone : SPLATS sur ton téléphone, sur le même wifi, en lecture seule (lien avec une clé).
-
-NOUVEAU DANS LA 0.5 : LE MODE CAPITAINE (page Équipe)
-(0.5.1 : tu crées tes équipes, une par tournoi ou ligue, avec les joueurs de ton roster ; les rotations
-suivantes sous les tuiles de l'accueil pour chaque mode ; les vrais noms de saison)
-- Tes parties privées regroupées en sets (BO3, BO5, BO7) selon les pauses et les joueurs présents.
-- Rapport de set : chaque match, et les stats des 8 joueurs sur tout le set.
-- Roster : tous les joueurs de ton équipe en privé, avec leur win %, leurs stats à la minute et leurs armes.
-- Adversaires : les équipes reconnues d'un set à l'autre par leurs joueurs, ton bilan contre chacune ;
-  tu peux les renommer (et ton équipe aussi, crayon à côté du titre).
-- Maps & modes en privé. Tes coéquipiers n'ont rien à installer.
-
-NOUVEAU DANS LA 0.4 : L'ANALYSE AVANCÉE (page Analyse, onglets Performance, Matchups, Labo)
-(0.4.1 : noms des armes, secondaires, spéciaux, bonus et équipements en français ; rotation X et
-Territoire en 4 tuiles comme l'Anarchie)
-- Stats à la minute (élim., assists, morts, spéciaux, encrage) et ta part dans l'équipe.
-- Facteurs de victoire : ce qui pèse vraiment sur tes victoires, avec la marge d'erreur (dès 60 matchs).
-- Win % par patch, et filtre par patch. Les versions se règlent dans Réglages > Patchs d'équilibrage.
-- Matchups : ton win % contre et avec chaque arme, tes pires et meilleurs matchups.
-- Compos : lignes arrière et ancres de chaque côté, spéciaux adverses.
-- Adversaires récurrents : ton bilan contre les joueurs recroisés au moins 3 fois.
-- Labo : tes builds détectés depuis ton équipement, comparaison A/B qui dit quand l'échantillon
-  suffit ; tes étiquettes du journal comparées aux autres matchs.
-- Objectifs : une XP cible par règle sur la page XP, la projection au rythme actuel, et une
-  notification quand c'est atteint.
-
-NOUVEAU DANS LA 0.3 : LE COACHING DE SESSION (0.3.1 : saisons, accueil par mode, rangs Anarchie, sans MMR Inksight)
-- Session en cours sur l'accueil, avec stop-loss (défaites d'affilée, XP perdue) et notification Windows.
-- Page Sessions : chaque session (bilan, XP, matchs), courbe de fatigue et de tilt, durée de session idéale.
-- À revoir : 3 matchs proposés par session (défaite serrée, plus de morts, KO subi), à cocher avec une note.
-- Journal : ressenti (fluide, normal, lourd) et tag sur un match ou une session, croisés avec ton win %.
-- Alertes de rotation : prévenu quand ta règle commence en Match X ou en Anarchie Series.
-- Page Réglages (menu de ton avatar).
-
-NOUVEAU DANS LA 0.2 (0.2.1 : icônes des modes, photo Switch, voyant « en jeu », codes replay)
-- Images des maps, des armes, des bonus et plaques de tous les joueurs (gardées sur ton PC).
-- Noms des maps, armes et bonus dans la langue choisie.
-- Page Profil (niveau, rang, trophées, XP max), recherche de joueurs croisés, fiche joueur.
-- Filtre d'arme (tape le nom) dans Maps & modes et Historique.
-- Plusieurs comptes : changer de compte, en ajouter, se déconnecter (les matchs restent).
-- Page Rotations : tous les modes, en cours et à venir, avec ton win % par map.
-- Bouton Resynchroniser dans l'en-tête.
-- Codes replay : détection par identifiant ou par heure du match ; le fichier de diagnostic
-  dit combien de replays ont été vus et pourquoi un code n'a pas pu être rattaché.
+NOUVEAU DANS LA 1.0.0
+- SPLATS sort de sa phase de test : tout ce qui a été construit depuis la 0.1 est réuni dans cette version.
+- Les nouvelles versions arrivent toutes seules (bandeau, ou Réglages > Mises à jour), et SPLATS a son
+  propre identifiant nxapi pour se connecter à SplatNet.
+- Rien ne change dans tes données ni dans ta connexion Nintendo.
 
 INSTALLATION
 1. Décompresse tout le dossier SPLATS où tu veux (par exemple dans Documents).
 2. Double-clique sur SPLATS.exe.
-   Windows peut afficher « Windows a protégé votre ordinateur » : clique sur
-   « Informations complémentaires », puis « Exécuter quand même ».
-   (L'application n'est pas signée numériquement ; c'est normal pendant la phase de test.)
+   Windows peut afficher « Windows a protégé votre ordinateur » : clique sur « Informations
+   complémentaires », puis « Exécuter quand même ». Il le fait pour les applications qui ne sont pas
+   signées numériquement ; les mises à jour faites par SPLATS ne le déclenchent pas.
 3. Ton navigateur s'ouvre sur l'assistant : langue, accord nxapi, connexion Nintendo, première synchro.
+
+MISES À JOUR
+SPLATS regarde au lancement, puis toutes les 6 heures, s'il existe une nouvelle version et te la propose
+dans un bandeau. Un clic suffit ; tes matchs et ta connexion sont gardés.
+Depuis une version plus ancienne que la 0.9 : quitte SPLATS (clic droit sur l'icône près de l'horloge >
+Quitter), remplace l'ancien dossier SPLATS par celui-ci, puis relance SPLATS.exe.
 
 AU QUOTIDIEN
 - L'icône SPLATS est près de l'horloge (clic : ouvrir ; clic droit : menu).
-- Coche « Lancer avec Windows » pour ne jamais perdre de match (SplatNet n'en garde que 50 par mode).
+- Coche « Lancer avec Windows » pour ne jamais perdre de match.
 - Tes données sont dans %LOCALAPPDATA%\\SPLATS.
 
 UN PROBLÈME ?
 En bas de chaque page : « Fichier de diagnostic ». Il ne contient ni jeton ni pseudo d'autres joueurs.
+
+VERSIONS
+1.0    fin de la phase de test.
+0.9    mises à jour automatiques ; identifiant nxapi propre à SPLATS (0.9.1).
+0.8    trophées, badges, tes armes, classement X, historique Nintendo, toutes les langues du jeu ;
+       bandeau avec toutes les rotations et les Tridenfers (0.8.1, 0.8.2).
+0.7    Festival, filtre par patch partout, détection des nouveaux patchs.
+0.6    partage et sauvegarde : Discord, image récap, overlay OBS, téléphone, export CSV.
+0.5    mode capitaine (page Équipe).
+0.4    analyse avancée (Performance, Matchups, Labo) et objectifs d'XP.
+0.3    coaching de session : stop-loss, fatigue, matchs à revoir, journal, alertes de rotation.
+0.2    images, profil, plusieurs comptes, page Rotations, codes replay.
+0.1    première version : synchro SplatNet, XP, win % par map et par mode.
 
 Licence GPL-3.0. Embarque s3si.ts (GPL-3.0), Deno (MIT), Montserrat et DotGothic16 (SIL OFL 1.1).
 Le code source est dans ce dossier (app, vendor, et source pour le lanceur SPLATS.exe).
