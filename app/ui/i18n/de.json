@@ -400,7 +400,8 @@
     "badgesTitle": "Abzeichen ({n})",
     "showAll": "Alle anzeigen ({n})",
     "showLess": "Weniger anzeigen",
-    "noBadges": "Die Abzeichen kommen mit der nächsten Synchronisierung."
+    "noBadges": "Die Abzeichen kommen mit der nächsten Synchronisierung.",
+    "powerSeen": "Waffen-Power aus deinen Serienkämpfen dieser Saison (Nintendos Waffenliste liefert keine)."
   },
   "player": {
     "notFound": "Spieler nicht gefunden",

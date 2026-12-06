@@ -14,6 +14,7 @@ import { cachedWebViewVersion, candidateIds, queryAttempts, resolveQueryHash } f
 import {
   parseProfileExtras,
   parseStageRecords,
+  keyPaths,
   parseWeaponRecords,
   parseXRankingChunk,
   parseXRankingSeason,
@@ -244,7 +245,12 @@ export class S3siSource implements SplatnetSource {
   }
 
   getWeaponRecords(): Promise<RawWeaponRecord[]> {
-    return this.call(async () => parseWeaponRecords(await this.named("WeaponRecordQuery")));
+    return this.call(async () => {
+      const data = await this.named("WeaponQuery");
+      const out = parseWeaponRecords(data);
+      if (!out.length) this.opts.log.warn("weapon page: no weapon found", { keys: keyPaths(data).join(" ") });
+      return out;
+    });
   }
 
   getStageRecords(): Promise<RawStageRecord[]> {

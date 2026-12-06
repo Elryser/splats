@@ -255,15 +255,16 @@ async function drawWeapons(card, ctx) {
               h("tr", { class: "clickable", tabindex: "0", onClick: () => weaponModal(ctx, w.id), onKeydown: (e) => { if (e.key === "Enter") weaponModal(ctx, w.id); } },
                 h("td", {}, h("span", { class: "weapon-chip" }, weaponIcon(w.img, w.name, 30), w.name)),
                 h("td", {}, stars(w.level)),
-                h("td", {}, xp(w.powerNow)),
-                h("td", {}, xp(w.powerMax)),
+                h("td", w.powerFrom === "matches" ? { title: t("profile.powerSeen") } : {}, xp(w.powerNow), w.powerFrom === "matches" ? "*" : ""),
+                h("td", w.powerFrom === "matches" ? { title: t("profile.powerSeen") } : {}, xp(w.powerMax), w.powerFrom === "matches" ? "*" : ""),
                 h("td", {}, w.fromSplatnet ? num(w.win) : "—"),
                 h("td", {}, w.fromSplatnet ? num(w.paint) : "—"),
                 h("td", {}, num(w.tracked.matches)),
                 h("td", {}, w.tracked.wr.n ? pct(w.tracked.wr.rate) : "—"),
                 h("td", { class: "muted" }, dateOf(w.lastUsed) ?? "—"))))))
         : h("p", { class: "muted" }, t("profile.noWeaponRecords")),
-      h("p", { class: "muted small-note" }, t("profile.weaponsHelp")));
+      h("p", { class: "muted small-note" }, t("profile.weaponsHelp")),
+      d.records.some((w) => w.powerFrom === "matches") ? h("p", { class: "muted small-note" }, "* ", t("profile.powerSeen")) : null);
   };
   draw();
 }

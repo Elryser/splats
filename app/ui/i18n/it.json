@@ -400,7 +400,8 @@
     "badgesTitle": "Distintivi ({n})",
     "showAll": "Mostra tutti ({n})",
     "showLess": "Mostra meno",
-    "noBadges": "I distintivi arriveranno con la prossima sincronizzazione."
+    "noBadges": "I distintivi arriveranno con la prossima sincronizzazione.",
+    "powerSeen": "Potere arma Serie letto dalle tue partite Serie di questa stagione (la lista armi di Nintendo non lo fornisce)."
   },
   "player": {
     "notFound": "Giocatore non trovato",

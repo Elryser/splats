@@ -2,6 +2,7 @@ import { assertEquals } from "./_assert.ts";
 import {
   parseProfileExtras,
   parseStageRecords,
+  keyPaths,
   parseWeaponRecords,
   parseXRankingChunk,
   parseXRankingSeason,
@@ -73,6 +74,38 @@ Deno.test("parseWeaponRecords keeps stars, wins, paint, vibes and Series Weapon 
   assertEquals(r[1].powerMax, null);
 });
 
+Deno.test("parseWeaponRecords reads the 10.0 weapon page whatever its wrapper, power by key name", () => {
+  const r = parseWeaponRecords({
+    bestNine: { weapons: [{ weaponId: 50, name: "Calibre 2000", seriesWeaponPower: 2050.2 }] },
+    weapons: {
+      edges: [
+        {
+          node: {
+            weaponId: 50, name: "Calibre 2000", image2d: { url: "https://x/w50.png" },
+            subWeapon: { id: "U3ViV2VhcG9uLTE=", name: "Mur d'encre" },
+            stats: { level: 10, win: 12, paint: 100, seriesWeaponPower: { current: 2050.2, highest: 2101.5 } },
+          },
+        },
+        {
+          node: {
+            id: btoa("Weapon-40"), name: ".52 Gal",
+            stats: { level: 3, win: 2, paint: 10, currentWeaponPowerOrder: { order: 812, weaponPower: 1890 }, maxWeaponPower: 1990 },
+          },
+        },
+      ],
+    },
+  });
+  assertEquals(r.length, 2);
+  const cal = r.find((w) => w.id === btoa("Weapon-50"))!;
+  assertEquals([cal.level, cal.win, cal.powerNow, cal.powerMax, cal.img, cal.subName], [10, 12, 2050.2, 2101.5, "https://x/w50.png", "Mur d'encre"]);
+  const gal = r.find((w) => w.id === btoa("Weapon-40"))!;
+  assertEquals([gal.name, gal.powerNow, gal.powerMax], [".52 Gal", 1890, 1990]);
+});
+
+Deno.test("parseWeaponRecords finds nothing in a page without weapons", () => {
+  assertEquals(parseWeaponRecords({ currentPlayer: { name: "x", weaponCategory: { weaponCategoryId: 2 } } }), []);
+});
+
 Deno.test("parseStageRecords gives Nintendo's lifetime win rate per rule", () => {
   const r = parseStageRecords({
     stageRecords: {
@@ -108,4 +141,8 @@ Deno.test("X Ranking: current season, then one rule's holders with cursor", () =
   assertEquals(c.endCursor, "C25");
   assertEquals(c.hasNext, true);
   assertEquals(parseXRankingChunk({ node: {} }, "clams"), { entries: [], endCursor: null, hasNext: false });
+});
+
+Deno.test("keyPaths describes a page's shape without its values, for the log", () => {
+  assertEquals(keyPaths({ a: { b: 1, c: [{ d: "x" }] }, e: null }), ["a", "a.b", "a.c[]", "a.c[].d", "e"]);
 });

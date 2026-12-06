@@ -400,7 +400,8 @@
     "badgesTitle": "Badges ({n})",
     "showAll": "Tout afficher ({n})",
     "showLess": "Réduire",
-    "noBadges": "Les badges arrivent à la prochaine synchro."
+    "noBadges": "Les badges arrivent à la prochaine synchro.",
+    "powerSeen": "Puissance d'arme Série relevée sur tes matchs Série de cette saison (la liste d'armes de Nintendo n'en donne pas)."
   },
   "player": {
     "notFound": "Joueur introuvable",

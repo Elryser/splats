@@ -400,7 +400,8 @@
     "badgesTitle": "Badges ({n})",
     "showAll": "Alles tonen ({n})",
     "showLess": "Minder tonen",
-    "noBadges": "De badges komen bij de volgende synchronisatie."
+    "noBadges": "De badges komen bij de volgende synchronisatie.",
+    "powerSeen": "Serie-wapenkracht uit je Serie-gevechten van dit seizoen (Nintendo's wapenlijst gaf er geen)."
   },
   "player": {
     "notFound": "Speler niet gevonden",
