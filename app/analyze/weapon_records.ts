@@ -6,6 +6,7 @@ import type { RawWeaponRecord } from "../collect/records.ts";
 import type { MatchRow, Mode, Rule } from "../types.ts";
 import { type WinRate, winRate } from "./stats.ts";
 import { buildPerformance } from "./performance.ts";
+import { seasonOf } from "./seasons.ts";
 
 const img = (key: string | null | undefined) => (key ? `/img/${key}` : null);
 const MIN_STAGE_MATCHES = 3;
@@ -16,6 +17,8 @@ export type WeaponRow = Omit<RawWeaponRecord, "img" | "subImg" | "specialImg"> &
   specialImg: string | null;
   /** false: a weapon seen in tracked matches that SplatNet's records do not list (records not fetched yet). */
   fromSplatnet: boolean;
+  /** Where the Series Weapon Power comes from: SplatNet's weapon page, or the Series matches SPLATS kept. */
+  powerFrom: "splatnet" | "matches" | null;
   tracked: { matches: number; wr: WinRate };
 };
 
@@ -27,17 +30,37 @@ export function storedWeaponRecords(repo: Repo, accountId: string): { at: string
   return { at: null, records: [] };
 }
 
+/**
+ * Series Weapon Power read from the Series matches of the current season (it resets each season since 10.0):
+ * the value after the latest match, and the best one. Used when SplatNet's weapon page gives none.
+ */
+export function seriesPowerSeen(rows: MatchRow[], now: Date): Map<string, { now: number; max: number }> {
+  const season = seasonOf(now);
+  const out = new Map<string, { now: number; max: number }>();
+  const sorted = rows.filter((r) => r.seriesPower !== null && Date.parse(r.playedAt) >= season.start.getTime())
+    .sort((a, b) => a.playedAt.localeCompare(b.playedAt));
+  for (const r of sorted) {
+    const p = r.seriesPower!;
+    const prev = out.get(r.weaponId);
+    out.set(r.weaponId, { now: p, max: Math.max(prev?.max ?? p, p) });
+  }
+  return out;
+}
+
 function trackedByWeapon(rows: MatchRow[]): Map<string, MatchRow[]> {
   const m = new Map<string, MatchRow[]>();
   for (const r of rows) m.set(r.weaponId, [...(m.get(r.weaponId) ?? []), r]);
   return m;
 }
 
-export function weaponRows(repo: Repo, accountId: string, loc: Localizer) {
+export function weaponRows(repo: Repo, accountId: string, loc: Localizer, now = new Date()) {
   const { at, records } = storedWeaponRecords(repo, accountId);
-  const tracked = trackedByWeapon(repo.allMatches({ accountId }));
+  const all = repo.allMatches({ accountId });
+  const tracked = trackedByWeapon(all);
+  const seen = seriesPowerSeen(all, now);
   const rows: WeaponRow[] = records.map((r) => ({
     ...r,
+    powerFrom: r.powerNow !== null || r.powerMax !== null ? "splatnet" : null,
     name: loc.name("weapon", r.id, r.name),
     img: img(r.img) ?? loc.img("weapon", r.id),
     subImg: img(r.subImg),
@@ -52,9 +75,16 @@ export function weaponRows(repo: Repo, accountId: string, loc: Localizer) {
       id, name: loc.name("weapon", id, ms[0].weaponName), img: loc.img("weapon", id),
       category: null, categoryId: null, subName: null, subImg: null, specialName: null, specialImg: null,
       level: 0, expToLevelUp: null, win: 0, paint: 0, vibes: null, lastUsed: ms.at(-1)?.playedAt ?? null,
-      powerNow: null, powerMax: null, fromSplatnet: false,
+      powerNow: null, powerMax: null, fromSplatnet: false, powerFrom: null,
       tracked: { matches: ms.length, wr: winRate(ms) },
     });
+  }
+  for (const r of rows) {
+    const p = seen.get(r.id);
+    if (!p || r.powerFrom === "splatnet") continue;
+    r.powerNow = p.now;
+    r.powerMax = p.max;
+    r.powerFrom = "matches";
   }
   rows.sort((a, b) => b.paint - a.paint || b.tracked.matches - a.tracked.matches);
   const cats = new Map<number, string>();

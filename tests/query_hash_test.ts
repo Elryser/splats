@@ -25,10 +25,15 @@ Deno.test("extractAllQueryHashes lists every query of the bundle", () => {
 });
 
 Deno.test("candidateIds puts the web app id first, then the fallbacks, without repeats", () => {
-  const fb = FALLBACK_QUERY_IDS.WeaponRecordQuery;
-  assertEquals(candidateIds("WeaponRecordQuery", H1), [H1, ...fb]);
-  assertEquals(candidateIds("WeaponRecordQuery", fb[1]), [fb[1], fb[0]]);
+  const fb = FALLBACK_QUERY_IDS.XRankingQuery;
+  assertEquals(candidateIds("XRankingQuery", H1), [H1, ...fb]);
+  assertEquals(candidateIds("XRankingQuery", fb[1]), [fb[1], fb[0]]);
   assertEquals(candidateIds("UnknownQuery", null), []);
+});
+
+Deno.test("the weapon page is WeaponQuery since web app 10.0 (WeaponRecordQuery is gone)", () => {
+  assertEquals(candidateIds("WeaponQuery", null), ["a329d22727dbec795dcfa1fa93804756a62542dc0a96dfb94c0f710068a2eb38"]);
+  assertEquals(FALLBACK_QUERY_IDS.WeaponRecordQuery, undefined);
 });
 
 Deno.test("queryAttempts: the web app's id with its own version first, known ids with the built-in one first", () => {

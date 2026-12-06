@@ -400,7 +400,8 @@
     "badgesTitle": "Badges ({n})",
     "showAll": "Show all ({n})",
     "showLess": "Show less",
-    "noBadges": "Badges arrive with the next sync."
+    "noBadges": "Badges arrive with the next sync.",
+    "powerSeen": "Series Weapon Power read from your Series matches this season (Nintendo's weapon list gave none)."
   },
   "player": {
     "notFound": "Player not found",

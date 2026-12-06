@@ -400,7 +400,8 @@
     "badgesTitle": "Insignias ({n})",
     "showAll": "Mostrar todas ({n})",
     "showLess": "Mostrar menos",
-    "noBadges": "Las insignias llegarán con la próxima sincronización."
+    "noBadges": "Las insignias llegarán con la próxima sincronización.",
+    "powerSeen": "Energía por arma tomada de tus combates de Serie de esta temporada (la lista de armas de Nintendo no la da)."
   },
   "player": {
     "notFound": "Jugador no encontrado",

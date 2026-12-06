@@ -400,7 +400,8 @@
     "badgesTitle": "徽章（{n}）",
     "showAll": "全部显示（{n}）",
     "showLess": "收起",
-    "noBadges": "徽章将在下次同步时获取。"
+    "noBadges": "徽章将在下次同步时获取。",
+    "powerSeen": "从你本赛季的挑战对战中读取的武器实力（任天堂的武器列表没有提供）。"
   },
   "player": {
     "notFound": "未找到玩家",

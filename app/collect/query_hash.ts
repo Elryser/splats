@@ -18,13 +18,11 @@ export function extractAllQueryHashes(js: string): Record<string, string> {
 
 /**
  * Ids known to have worked, newest first, tried when the web app bundle cannot be read or does not name the query.
- * Sources: s3si.ts / imink / nxapi lists (web app 6.0.0 → 10.0.0).
+ * Sources: s3si.ts / imink / nxapi lists, and a player's own web app 10.0.0-d15503c4 bundle (WeaponQuery).
  */
 export const FALLBACK_QUERY_IDS: Record<string, string[]> = {
-  WeaponRecordQuery: [
-    "6b8db227bbe479401875e509a95c3183931e708ec222a824f8d4157cebea4584",
-    "974fad8a1275b415c3386aa212b07eddc3f6582686e4fef286ec4043cdf17135",
-  ],
+  // Web app 10.0 (June 2025) replaced WeaponRecordQuery, which Nintendo now answers with HTTP 400.
+  WeaponQuery: ["a329d22727dbec795dcfa1fa93804756a62542dc0a96dfb94c0f710068a2eb38"],
   StageRecordQuery: ["c8b31c491355b4d889306a22bd9003ac68f8ce31b2d5345017cdd30a2c8056f3"],
   XRankingQuery: [
     "b5b2b330269dc29181fc55e297cd759a36fc02270c879fab6362c3084fff78b2",

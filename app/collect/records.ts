@@ -1,5 +1,6 @@
 // Records SplatNet keeps since the start of the game: trophies, badges and X ranks of the profile
-// (HistoryRecordQuery), per-weapon records (WeaponRecordQuery), per-stage win rates (StageRecordQuery)
+// (HistoryRecordQuery), per-weapon records (WeaponQuery since web app 10.0, WeaponRecordQuery before),
+// per-stage win rates (StageRecordQuery)
 // and the X Rankings (XRankingQuery and its detail pages). Parsers are defensive: Nintendo adds fields
 // with each web app version, and a missing field must leave a blank, not break the sync.
 import type { Rule } from "../types.ts";
@@ -128,34 +129,109 @@ export function parseProfileExtras(playHistory: Any): ProfileExtras {
   };
 }
 
-/** WeaponRecordQuery → one record per weapon the player owns. */
+/** A weapon's id when this object is a weapon (weaponId, or an id that decodes to "Weapon-N"), else null. */
+function weaponIdOf(n: Any): number | null {
+  if (!n || typeof n !== "object" || Array.isArray(n)) return null;
+  const wid = num(n.weaponId);
+  if (wid !== null) return wid;
+  if (typeof n.id !== "string") return null;
+  try {
+    const m = /^Weapon-(\d+)$/.exec(atob(n.id));
+    return m ? Number(m[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Every weapon object of a page, wherever Nintendo puts it (nodes, edges, Best Nine...), without descending into one. */
+function findWeapons(data: Any, out: { wid: number; n: Any }[] = [], depth = 0): { wid: number; n: Any }[] {
+  if (!data || typeof data !== "object" || depth > 8) return out;
+  if (Array.isArray(data)) {
+    for (const x of data) findWeapons(x, out, depth + 1);
+    return out;
+  }
+  const wid = weaponIdOf(data);
+  if (wid !== null && (str(data.name) || data.stats)) {
+    out.push({ wid, n: data });
+    return out;
+  }
+  for (const v of Object.values(data)) findWeapons(v, out, depth + 1);
+  return out;
+}
+
+const RANKISH = /(order|rank|ranking|count|num|id|time|date|season)$/i;
+const BEST = /max|best|highest|top|record|peak/i;
+
+/**
+ * Series Weapon Power read by key name, Nintendo renames it between web app versions: any number under a key
+ * containing "weaponpower" (not a rank or a count); "max", "best", "highest"... in its path make it the best.
+ */
+function powersOf(n: Any): { now: number | null; max: number | null } {
+  let now: number | null = null, max: number | null = null;
+  const walk = (o: Any, path: string, depth: number) => {
+    if (!o || typeof o !== "object" || depth > 4) return;
+    for (const [k, v] of Object.entries(o)) {
+      if (k === "subWeapon" || k === "specialWeapon" || k === "weaponCategory") continue;
+      const p = path ? `${path}.${k}` : k;
+      if (typeof v === "number" && Number.isFinite(v) && v > 0 && v < 10000 && /weapon_?power/i.test(p) && !RANKISH.test(k)) {
+        if (BEST.test(p)) max ??= v;
+        else now ??= v;
+      } else if (v && typeof v === "object") walk(v, p, depth + 1);
+    }
+  };
+  walk(n, "", 0);
+  return { now, max };
+}
+
+/** A page's key paths without any value (names, ids), so a log can show what Nintendo changed. */
+export function keyPaths(data: Any, prefix = "", out: string[] = [], depth = 0): string[] {
+  if (!data || typeof data !== "object" || depth > 5 || out.length >= 60) return out;
+  const obj = Array.isArray(data) ? data[0] : data;
+  if (!obj || typeof obj !== "object") return out;
+  for (const [k, v] of Object.entries(obj)) {
+    const p = prefix ? `${prefix}.${k}` : k;
+    const arr = Array.isArray(v);
+    out.push(arr ? `${p}[]` : p);
+    if (v && typeof v === "object") keyPaths(v, arr ? `${p}[]` : p, out, depth + 1);
+  }
+  return out;
+}
+
+/** WeaponQuery (WeaponRecordQuery before 10.0) → one record per weapon the player owns. */
 export function parseWeaponRecords(data: Any): RawWeaponRecord[] {
-  const nodes: Any[] = data?.weaponRecords?.nodes ?? data?.weaponRecords?.edges?.map((e: Any) => e?.node) ?? [];
+  const byId = new Map<number, Any[]>();
+  for (const { wid, n } of findWeapons(data)) byId.set(wid, [...(byId.get(wid) ?? []), n]);
   const out: RawWeaponRecord[] = [];
-  for (const n of nodes) {
-    if (!n) continue;
-    const wid = num(n.weaponId);
-    const id = str(n.id) ?? (wid !== null ? btoa(`Weapon-${wid}`) : null);
-    if (!id) continue;
-    const s = n.stats ?? {};
+  for (const [wid, ns] of byId) {
+    // The richest object first (the full weapon page beats a Best Nine entry); blanks filled from the others.
+    ns.sort((a, b) => Number(!!b.stats) - Number(!!a.stats) || Object.keys(b).length - Object.keys(a).length);
+    const pick = <T>(f: (n: Any) => T | null): T | null => {
+      for (const n of ns) {
+        const v = f(n);
+        if (v !== null && v !== undefined) return v;
+      }
+      return null;
+    };
+    const s = (n: Any) => n.stats ?? n;
+    const powers = ns.map(powersOf);
     out.push({
-      id: wid !== null ? btoa(`Weapon-${wid}`) : id,
-      name: str(n.name) ?? "",
-      img: url(n.image2d) ?? url(n.image2dThumbnail) ?? url(n.image3dThumbnail) ?? url(n.image),
-      category: str(n.weaponCategory?.name),
-      categoryId: num(n.weaponCategory?.weaponCategoryId),
-      subName: str(n.subWeapon?.name),
-      subImg: url(n.subWeapon?.image),
-      specialName: str(n.specialWeapon?.name),
-      specialImg: url(n.specialWeapon?.image),
-      level: num(s.level) ?? 0,
-      expToLevelUp: num(s.expToLevelUp),
-      win: num(s.win) ?? 0,
-      paint: num(s.paint) ?? 0,
-      vibes: num(s.vibes),
-      lastUsed: str(s.lastUsedTime),
-      powerNow: num(s.currentWeaponPowerOrder?.weaponPower) ?? num(s.currentWeaponPower),
-      powerMax: num(s.maxWeaponPower),
+      id: btoa(`Weapon-${wid}`),
+      name: pick((n) => str(n.name)) ?? "",
+      img: pick((n) => url(n.image2d) ?? url(n.image2dThumbnail) ?? url(n.image3dThumbnail) ?? url(n.image)),
+      category: pick((n) => str(n.weaponCategory?.name)),
+      categoryId: pick((n) => num(n.weaponCategory?.weaponCategoryId)),
+      subName: pick((n) => str(n.subWeapon?.name)),
+      subImg: pick((n) => url(n.subWeapon?.image)),
+      specialName: pick((n) => str(n.specialWeapon?.name)),
+      specialImg: pick((n) => url(n.specialWeapon?.image)),
+      level: pick((n) => num(s(n).level)) ?? 0,
+      expToLevelUp: pick((n) => num(s(n).expToLevelUp)),
+      win: pick((n) => num(s(n).win)) ?? 0,
+      paint: pick((n) => num(s(n).paint)) ?? 0,
+      vibes: pick((n) => num(s(n).vibes)),
+      lastUsed: pick((n) => str(s(n).lastUsedTime)),
+      powerNow: powers.find((p) => p.now !== null)?.now ?? null,
+      powerMax: powers.find((p) => p.max !== null)?.max ?? null,
     });
   }
   return out;
