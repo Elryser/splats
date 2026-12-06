@@ -7,15 +7,23 @@ import { journalWidget } from "./journal.js";
 import { img, weaponIcon } from "../img.js";
 import { recapButton } from "../recapimg.js";
 
-/** Bad luck or a drop in level, from the form of the session's matches. */
-export function luckLine(luck) {
+const HELD = { ka: "form.heldKa", deaths: "form.heldDeaths", specials: "form.heldSpecials", paint: "form.heldPaint" };
+
+/** "What holds up: ..." for the stat still at the usual level during a dip, or null. */
+export function heldLine(held) {
+  return held && HELD[held] ? h("p", { class: "held-line" }, t(HELD[held])) : null;
+}
+
+/** Bad luck or a drop in level, from the form of the session's matches; held: the stat that still holds. */
+export function luckLine(luck, held = null) {
   if (!luck || luck.avg == null) return null;
   const parts = [`${t("form.label")} ${luck.avg}`];
   if (luck.losses) parts.push(t("form.goodLosses", { n: luck.goodLosses, t: luck.losses }));
   if (luck.carriedWins) parts.push(t("form.carried", { n: luck.carriedWins }));
   return h("div", { class: "luck-line" },
     h("p", { class: "muted num", title: t("form.help") }, parts.join(" · ")),
-    luck.verdict ? h("p", { class: ["luck-verdict", luck.verdict] }, t(`form.${luck.verdict}`)) : null);
+    luck.verdict ? h("p", { class: ["luck-verdict", luck.verdict] }, t(`form.${luck.verdict}`)) : null,
+    luck.verdict === "level" ? heldLine(held) : null);
 }
 
 export async function render(root, ctx, id) {
@@ -70,7 +78,7 @@ export async function render(root, ctx, id) {
       Object.keys(s.xp).length
         ? h("div", { class: "chip-group" }, Object.entries(s.xp).map(([rule, v]) => h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rules.${rule}`)} ${delta(v)}`)))
         : null,
-      luckLine(d.luck),
+      luckLine(d.luck, d.held),
       journalWidget(ctx, `session:${s.id}`, d.journal)),
     h("div", { class: "row" },
       h("section", { class: "card grow" },

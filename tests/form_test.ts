@@ -1,5 +1,6 @@
 import { assert_, assertEquals } from "./_assert.ts";
 import { FORM_LOW, formScores, formStreak, luckOrLevel } from "../app/analyze/form.ts";
+import { heldStat } from "../app/analyze/form.ts";
 import { row } from "./fixtures/rows.ts";
 import type { MatchRow } from "../app/types.ts";
 
@@ -56,4 +57,28 @@ Deno.test("losses played at your level read as bad luck, losses under it as a dr
   assertEquals(luckOrLevel(ls.slice(0, 2), good).verdict, null, "too few losses to say");
   const l = luckOrLevel([...ls, w], good);
   assertEquals([l.losses, l.goodLosses, l.avg], [4, 4, 54]);
+});
+
+Deno.test("heldStat names the stat still at the usual level during a dip, or null", () => {
+  const usual = Array.from({ length: 20 }, (_, i) =>
+    row(`2026-11-${String(1 + (i % 28)).padStart(2, "0")}T20:00:00Z`, "win", { weaponId: "W", kills: 6, assists: 2, deaths: 4, specials: 3, paint: 1000, durationSec: 300 }));
+  const dipPaintHolds = [1, 2, 3].map((i) =>
+    row(`2026-12-05T2${i}:00:00Z`, "loss", { weaponId: "W", kills: 2, assists: 1, deaths: 7, specials: 1, paint: 1150, durationSec: 300 }));
+  assertEquals(heldStat([...usual, ...dipPaintHolds], dipPaintHolds), "paint");
+  const dipAllDown = [1, 2, 3].map((i) =>
+    row(`2026-12-06T2${i}:00:00Z`, "loss", { weaponId: "W", kills: 2, assists: 1, deaths: 7, specials: 1, paint: 600, durationSec: 300 }));
+  assertEquals(heldStat([...usual, ...dipAllDown], dipAllDown), null);
+});
+
+Deno.test("sessionForm gives the stat that holds during the low streak", async () => {
+  const { sessionForm } = await import("../app/coach/coach_api.ts");
+  const { buildSessions } = await import("../app/analyze/sessions.ts");
+  const usual = Array.from({ length: 20 }, (_, i) =>
+    row(`2026-11-${String(1 + i).padStart(2, "0")}T20:00:00Z`, "win", { weaponId: "W", kills: 6 + (i % 3), assists: 2, deaths: 4 + (i % 2), specials: 3, paint: 1000 + i * 10, durationSec: 300 }));
+  const dip = [0, 1, 2, 3].map((i) =>
+    row(`2026-12-05T20:${String(i * 6).padStart(2, "0")}:00Z`, "loss", { weaponId: "W", kills: 1, assists: 0, deaths: 9, specials: 1, paint: 1300, durationSec: 300 }));
+  const rows = [...usual, ...dip];
+  const s = buildSessions(rows, 30, new Date("2026-12-05T20:30:00Z"))[0];
+  const f = sessionForm(rows, s);
+  assertEquals([f.formLow >= 4, f.held], [true, "paint"]);
 });

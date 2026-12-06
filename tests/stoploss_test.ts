@@ -82,3 +82,12 @@ Deno.test("going past your ideal session length raises one alert, once per sessi
   assertEquals(stopLossAlerts(s6, { ...off, idealOn: false }, "en-US", { ideal: 5 }).length, 0);
   assertEquals(stopLossAlerts(s6, off, "en-US", { ideal: null }).length, 0);
 });
+
+Deno.test("the form alert names what still holds, when something does", () => {
+  const s = buildSessions([row("2026-12-03T20:00:00Z", "win")], 30, new Date("2026-12-03T20:10:00Z"))[0];
+  const off = { ...FULL, lossStreakOn: false, xpDropOn: false, idealOn: false };
+  const [a] = stopLossAlerts(s, off, "fr-FR", { formLow: 4, held: "paint" });
+  assertEquals(a.body.endsWith("Ce qui tient : ton encrage."), true);
+  const [b] = stopLossAlerts(s, off, "fr-FR", { formLow: 4, held: null });
+  assertEquals(b.body.includes("Ce qui tient"), false);
+});

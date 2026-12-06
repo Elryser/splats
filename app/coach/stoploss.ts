@@ -2,12 +2,16 @@
 import type { Session } from "../analyze/sessions.ts";
 import type { StopLoss } from "../app.ts";
 import type { AppLang } from "../lang.ts";
-import { msg, ruleName } from "./messages.ts";
+import type { FormStat } from "../analyze/form.ts";
+import { heldMsg, msg, ruleName } from "./messages.ts";
 
 export type Alert = { key: string; title: string; body: string };
 
-/** formLow: latest matches in a row under the usual level; ideal: the ideal session length in matches. */
-export type StopLossContext = { formLow?: number; ideal?: number | null };
+/**
+ * formLow: latest matches in a row under the usual level; held: the stat still at the usual level meanwhile;
+ * ideal: the ideal session length in matches.
+ */
+export type StopLossContext = { formLow?: number; held?: FormStat | null; ideal?: number | null };
 
 export function stopLossAlerts(s: Session, rules: StopLoss, lang: AppLang, ctx: StopLossContext = {}): Alert[] {
   if (!s.current) return [];
@@ -28,7 +32,8 @@ export function stopLossAlerts(s: Session, rules: StopLoss, lang: AppLang, ctx: 
     }
   }
   if (rules.formOn && (ctx.formLow ?? 0) >= rules.formStreak) {
-    out.push({ key: `stoploss:${s.id}:form`, title: msg(lang, "formTitle", { n: ctx.formLow! }), body: msg(lang, "formBody") });
+    const body = ctx.held ? `${msg(lang, "formBody")} ${heldMsg(lang, ctx.held)}` : msg(lang, "formBody");
+    out.push({ key: `stoploss:${s.id}:form`, title: msg(lang, "formTitle", { n: ctx.formLow! }), body });
   }
   if (rules.idealOn && ctx.ideal != null && s.keys.length > ctx.ideal) {
     out.push({ key: `stoploss:${s.id}:ideal`, title: msg(lang, "idealTitle", { n: ctx.ideal }), body: msg(lang, "idealBody") });

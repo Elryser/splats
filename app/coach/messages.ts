@@ -16,3 +16,10 @@ export function ruleName(lang: AppLang, rule: string): string {
 export function modeName(lang: AppLang, mode: string): string {
   return (dict(lang).modes as Record<string, string>)[mode] ?? mode;
 }
+
+const HELD_KEY = { ka: "heldKa", deaths: "heldDeaths", specials: "heldSpecials", paint: "heldPaint" } as const;
+
+/** "What holds up: ..." for the stat that stayed at the usual level during a dip. */
+export function heldMsg(lang: AppLang, stat: keyof typeof HELD_KEY): string {
+  return dict(lang).form[HELD_KEY[stat]];
+}
