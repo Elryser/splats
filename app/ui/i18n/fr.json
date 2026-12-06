@@ -837,5 +837,18 @@
     "sets": "Séries terminées",
     "record": "{w} gagnées · {l} perdues",
     "none": "Pas encore de série enregistrée."
+  },
+  "opp": {
+    "title": "Fiche : {opp}",
+    "open": "Fiche",
+    "weapons": "Leurs armes",
+    "weaponsHelp": "Les armes jouées contre toi, la plus fréquente en premier, avec qui les joue.",
+    "maps": "Maps et modes contre eux",
+    "mapsHelp": "Ton bilan sur chaque map et mode joués contre cette équipe.",
+    "pick": "À choisir si tu peux : {best}. À éviter : {worst}.",
+    "players": "Ton équipe contre eux",
+    "playersHelp": "Chaque joueur de ton côté : son win % contre eux, éliminations + assists, morts et spéciaux à la minute.",
+    "wr": "Win %",
+    "sets": "Sets joués contre eux"
   }
 }

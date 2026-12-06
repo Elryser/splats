@@ -3,6 +3,9 @@ import type { Repo } from "../db/repo.ts";
 import type { Localizer } from "../lexicon/localize.ts";
 import { localizeRow } from "../analyze/localize_payload.ts";
 import { buildRoster, buildSets, groupOpponents, nameOf, nameTeam, setReport, teamOfSet, type TeamNames } from "./sets.ts";
+import { winRate } from "../analyze/stats.ts";
+import { MIN_DURATION_SEC, type TeamRow } from "../analyze/performance.ts";
+import type { Outcome } from "../types.ts";
 
 const namesKey = (acc: string) => `teamNames:${acc}`;
 
@@ -103,4 +106,70 @@ export function nameOpponent(repo: Repo, accountId: string, id: string, name: st
   if (!team) return false;
   repo.setMeta(namesKey(accountId), JSON.stringify(nameTeam(names(repo, accountId), team, name)));
   return true;
+}
+
+/**
+ * Before playing them again: the weapons their players use, your record per map and mode against them, and how
+ * each player of your side does against them (win %, per-minute stats). null when no opponent has this id.
+ */
+export function opponentSheet(repo: Repo, accountId: string, id: string, loc: Localizer) {
+  const { sets, opponents } = load(repo, accountId);
+  const o = opponents.find((x) => x.id === id);
+  if (!o) return null;
+  const ss = sets.filter((s) => o.sets.includes(s.id));
+  const rows = ss.flatMap((s) => s.rows);
+  const keys = new Set(rows.map((r) => r.key));
+  const info = new Map(repo.allMatches({ accountId, modes: ["private"] }).filter((m) => keys.has(m.key)).map((m) => [m.key, m]));
+  const outcome = new Map(rows.filter((r) => r.isSelf).map((r) => [r.key, r.outcome]));
+
+  const weapons = new Map<string, { weaponId: string; weaponName: string; n: number; players: Set<string> }>();
+  for (const r of rows.filter((r) => r.team !== "mine")) {
+    const w = weapons.get(r.weaponId) ?? { weaponId: r.weaponId, weaponName: r.weaponName, n: 0, players: new Set() };
+    w.n++;
+    w.players.add(r.name);
+    weapons.set(r.weaponId, w);
+  }
+  const maps = new Map<string, { stageId: string; stageName: string; rule: string; outcomes: { outcome: Outcome }[] }>();
+  for (const [key, out] of outcome) {
+    const m = info.get(key);
+    if (!m) continue;
+    const k = `${m.stageId}|${m.rule}`;
+    const e = maps.get(k) ?? { stageId: m.stageId, stageName: m.stageName, rule: m.rule, outcomes: [] };
+    e.outcomes.push({ outcome: out });
+    maps.set(k, e);
+  }
+  const mine = new Map<string, { id: string; name: string; isSelf: boolean; rows: TeamRow[] }>();
+  for (const r of rows.filter((r) => r.team === "mine")) {
+    const pid = r.uid ?? `n:${r.name}#${r.nameId ?? ""}`;
+    const p = mine.get(pid) ?? { id: pid, name: r.name, isSelf: r.isSelf, rows: [] };
+    p.rows.push(r);
+    mine.set(pid, p);
+  }
+  const avg = (rs: TeamRow[]) => {
+    const ok = rs.filter((r) => r.durationSec >= MIN_DURATION_SEC && r.kills != null);
+    const min = ok.reduce((a, r) => a + r.durationSec / 60, 0);
+    const sum = (f: (r: TeamRow) => number) => ok.reduce((a, r) => a + f(r), 0) / (min || 1);
+    return { kills: sum((r) => r.kills ?? 0), assists: sum((r) => r.assists ?? 0), deaths: sum((r) => r.deaths ?? 0), specials: sum((r) => r.specials ?? 0) };
+  };
+  const all = [...outcome.values()].map((x) => ({ outcome: x }));
+  return {
+    id: o.id,
+    name: nameOf(names(repo, accountId), o),
+    lead: o.players[0]?.name ?? "?",
+    theirPlayers: o.players,
+    sets: ss.map((s) => ({ id: s.id, start: s.start, wins: s.wins, losses: s.losses, format: s.format, result: s.result })).reverse(),
+    matches: { wins: all.filter((x) => x.outcome === "win").length, losses: all.filter((x) => x.outcome === "loss").length },
+    weapons: [...weapons.values()].sort((a, b) => b.n - a.n).slice(0, 12).map((w) => ({
+      weaponId: w.weaponId, weaponName: loc.name("weapon", w.weaponId, w.weaponName), weaponImg: loc.img("weapon", w.weaponId),
+      n: w.n, players: [...w.players],
+    })),
+    maps: [...maps.values()].map((m) => ({
+      stageId: m.stageId, stageName: loc.name("stage", m.stageId, m.stageName), stageImg: loc.img("stage", m.stageId), rule: m.rule,
+      wr: winRate(m.outcomes),
+    })).sort((a, b) => b.wr.n - a.wr.n),
+    players: [...mine.values()].map((p) => ({
+      id: p.id, name: p.name, isSelf: p.isSelf, wr: winRate(p.rows.map((r) => ({ outcome: outcome.get(r.key) ?? r.outcome }))),
+      perMin: avg(p.rows),
+    })).sort((a, b) => b.wr.n - a.wr.n),
+  };
 }

@@ -91,6 +91,7 @@ function opponentsTab(d, ctx, redraw) {
         h("span", {}, `${t("team.matches")} `, h("strong", {}, `${o.matchWins} – ${o.matchLosses}`)),
         h("span", { class: "muted" }, t("team.lastMet", { d: fmtDateTime(o.last, L()) }))),
       h("p", { class: "muted", style: { margin: 0, fontSize: "13px" } }, o.players.slice(0, 6).map((p) => `${p.name} (${p.matches})`).join(" · ")),
+      h("a", { class: "btn-small primary", href: `#/opponent/${encodeURIComponent(o.id)}`, style: { alignSelf: "flex-start" } }, t("opp.open")),
       h("div", { class: "chip-group" }, d.sets.filter((s) => o.sets.includes(s.id)).map((s) =>
         h("a", { class: "btn-small", href: `#/set/${encodeURIComponent(s.id)}` }, `${fmtDateTime(s.start, L())} · ${s.wins}-${s.losses}`))))));
 }

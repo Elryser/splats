@@ -837,5 +837,18 @@
     "sets": "Afgeronde reeksen",
     "record": "{w} gewonnen · {l} verloren",
     "none": "Nog geen reeks vastgelegd."
+  },
+  "opp": {
+    "title": "Fiche: {opp}",
+    "open": "Fiche",
+    "weapons": "Hun wapens",
+    "weaponsHelp": "De wapens tegen jou gespeeld, de vaakste eerst, en wie ze speelt.",
+    "maps": "Arena's en modi tegen hen",
+    "mapsHelp": "Je resultaat per arena en modus tegen dit team.",
+    "pick": "Kies als het kan: {best}. Vermijd: {worst}.",
+    "players": "Jouw team tegen hen",
+    "playersHelp": "Elke speler aan jouw kant: winstpercentage tegen hen, splats + assists, doden en specials per minuut.",
+    "wr": "Winst %",
+    "sets": "Sets tegen hen"
   }
 }

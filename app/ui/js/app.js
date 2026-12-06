@@ -22,10 +22,11 @@ const VIEWS = {
   analysis: () => import("./views/analysis.js"),
   team: () => import("./views/team.js"),
   set: () => import("./views/set.js"),
+  opponent: () => import("./views/opponent.js"),
 };
 const NAV = ["home", "rotations", "sessions", "xp", "maps", "analysis", "team", "history"];
 /** Pages reached from a nav entry keep that entry lit. */
-const NAV_OF = { set: "team", match: "history", session: "sessions" };
+const NAV_OF = { set: "team", opponent: "team", match: "history", session: "sessions" };
 
 const root = document.getElementById("app");
 const ctx = {

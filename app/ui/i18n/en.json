@@ -837,5 +837,18 @@
     "sets": "Finished sets",
     "record": "{w} won · {l} lost",
     "none": "No set recorded yet."
+  },
+  "opp": {
+    "title": "Scouting: {opp}",
+    "open": "Scouting",
+    "weapons": "Their weapons",
+    "weaponsHelp": "The weapons played against you, most frequent first, and who plays them.",
+    "maps": "Maps and modes against them",
+    "mapsHelp": "Your record on each map and mode played against this team.",
+    "pick": "Pick if you can: {best}. Avoid: {worst}.",
+    "players": "Your team against them",
+    "playersHelp": "Each player on your side: win rate against them, splats + assists, deaths and specials per minute.",
+    "wr": "Win %",
+    "sets": "Sets played against them"
   }
 }
