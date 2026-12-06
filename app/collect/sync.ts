@@ -55,6 +55,8 @@ export class SyncService {
   private readonly warnedReplays = new Set<string>();
   private running: Promise<SyncResult> | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
+  /** Set by stop(): a run in flight ends quietly and schedules nothing. */
+  private stopped = false;
   private progress: SyncStatus["progress"] = null;
   private fast = false;
   /** Matches whose detail failed in the last full sync: the quick checks do not count them as new. */
@@ -299,20 +301,28 @@ export class SyncService {
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = setTimeout(async () => {
       this.timer = null;
-      await this.tick();
-      if (this.nextRunAt !== null && !this.paused) this.schedule(Math.max(0, this.nextRunAt - this.now()));
+      try {
+        await this.tick();
+      } catch (e) {
+        // A run still in flight when the account is stopped (logout, app closing) fails on the closed
+        // database: that is expected, and the run must not come back.
+        if (!this.stopped) this.d.log.error("sync run failed", e);
+      }
+      if (!this.stopped && this.nextRunAt !== null && !this.paused) this.schedule(Math.max(0, this.nextRunAt - this.now()));
     }, delayMs);
   }
 
   start() {
+    this.stopped = false;
     this.schedule(0);
   }
 
   triggerNow() {
-    if (!this.paused) this.schedule(0);
+    if (!this.paused && !this.stopped) this.schedule(0);
   }
 
   stop() {
+    this.stopped = true;
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
   }
