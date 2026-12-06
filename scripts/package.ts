@@ -67,8 +67,26 @@ CE QUE FAIT SPLATS
 - Profil : trophées, badges, Arsenal Power, toutes tes armes avec leur fiche, joueurs croisés.
 - Partage : récap Discord, image récap, overlay OBS, accès depuis ton téléphone, export CSV.
 - Sauvegarde : fichier .splats et copie automatique chaque semaine (jamais tes identifiants Nintendo).
+- Forme : chaque match noté par rapport à ton niveau habituel avec l'arme (même quand tu gagnes), malchance
+  ou vraie baisse de niveau, échauffement et meilleures heures.
+- Séries X et Série comme en jeu (victoires, vies, match décisif) et ton win % dans les matchs décisifs.
+- Top 500 : l'écart avec le 500e de ta division au fil de la saison, et la méta du top 500.
+- Bilan de la semaine, records personnels, fiche adversaire en mode Équipe, mode concentration.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
+
+NOUVEAU DANS LA 1.1.0
+- Matchs récupérés plus vite : pendant que tu joues, SPLATS regarde toutes les minutes, donc les alertes
+  arrivent environ une minute après la fin du match. Les durées de plus d'une heure s'affichent en heures (2h50).
+- Forme : chaque match a une note (50 = ton niveau habituel avec l'arme). Nouvelle alerte « sous ton niveau
+  depuis 4 matchs », même en gagnant, et « malchance ou baisse de niveau » sur la session.
+- Alerte quand tu dépasses ta durée de session idéale. Page Sessions : échauffement et meilleures heures.
+- Séries en cours comme en jeu : victoires, vies restantes et « match décisif », en X et en Série.
+  Analyse : ton win % à une victoire, sur la dernière vie et au match final. Puissance d'arme Série.
+- Top 500 (Profil) : la puissance du 500e de ta division, ton écart au fil de la saison, et la méta du top 500.
+- Alertes quand une rotation tombe sur tes meilleures maps. Mode concentration (cache les chiffres en session).
+- Bilan de la semaine, records personnels avec notification, fiche adversaire en mode Équipe,
+  tes coéquipiers en Ouvert et en Ligue.
 
 NOUVEAU DANS LA 1.0.1
 - L'écran d'accord de la première connexion prévient aussi du risque : Nintendo n'autorise pas les outils
@@ -103,6 +121,7 @@ UN PROBLÈME ?
 En bas de chaque page : « Fichier de diagnostic ». Il ne contient ni jeton ni pseudo d'autres joueurs.
 
 VERSIONS
+1.1    forme et tilt mesurés sur ton jeu, séries et matchs décisifs, top 500, bilan de la semaine, records.
 1.0    fin de la phase de test ; avertissement de risque à la première connexion (1.0.1).
 0.9    mises à jour automatiques ; identifiant nxapi propre à SPLATS (0.9.1).
 0.8    trophées, badges, tes armes, classement X, historique Nintendo, toutes les langues du jeu ;

@@ -85,3 +85,19 @@ Deno.test("a quick check that fails falls back to a full sync and its backoff", 
   assertEquals(sync.status().state, "network_error");
   assertEquals(sync.status().fastCheck, false);
 });
+
+Deno.test("a match SplatNet keeps refusing does not turn every quick check into a full sync", async () => {
+  const { repo, source, sync, setClock, reveal } = await setup();
+  await sync.runOnce();
+  const end = Date.parse(repo.lastMatchEnd("acc")!);
+  setClock(end + 2 * MIN);
+  reveal();
+  const real = source.fetchBattle.bind(source);
+  source.fetchBattle = () => Promise.reject(new Error("broken battle")); // not a network or login error
+  await sync.runOnce(); // the new match fails once
+  const calls = source.fetchCount;
+  setClock(end + 3 * MIN);
+  await sync.tick();
+  assertEquals(source.fetchCount, calls, "the failed match is not retried every minute");
+  source.fetchBattle = real;
+});

@@ -14,7 +14,7 @@ export async function render(root, ctx, arg) {
   const diff = w.wr.rate != null && w.prev.wr.rate != null ? (w.wr.rate - w.prev.wr.rate) * 100 : null;
   const mapList = (list) => list.length
     ? h("ul", { class: "rank-list" }, list.map((m) => h("li", {},
-      h("span", { class: "with-thumb grow-text" }, img(m.stageImg, "", "", "stage-thumb"), `${m.stageName} · ${t(`rulesShort.${m.rule}`)}`),
+      h("span", { class: "grow-text" }, h("span", { class: "with-thumb" }, img(m.stageImg, "", "", "stage-thumb"), `${m.stageName} · ${t(`rulesShort.${m.rule}`)}`)),
       h("span", { class: "num" }, h("strong", { class: m.wr.rate >= 0.5 ? "pos" : "neg" }, pct(m.wr.rate)), h("span", { class: "dim" }, ` ${m.wr.wins}–${m.wr.losses}`)))))
     : h("p", { class: "muted" }, t("common.noData"));
   mount(root,
