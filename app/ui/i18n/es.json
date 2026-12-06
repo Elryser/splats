@@ -757,7 +757,9 @@
       "formBody": "Incluso ganando: tus estadísticas están por debajo de tu media con esta arma. ¿Un descanso?",
       "idealTitle": "Has superado tu duración ideal ({n} partidas)",
       "idealBody": "Normalmente tu % de victorias baja después. ¿Un descanso?",
-      "bestMapsTitle": "{mode} {rule} en tus mejores escenarios"
+      "bestMapsTitle": "{mode} {rule} en tus mejores escenarios",
+      "recordTitle": "Nuevo récord: {what}",
+      "recordBody": "{value} (récord anterior: {old})"
     },
     "csv": {
       "date": "Fecha",
@@ -879,5 +881,18 @@
     "off": "Mostrar las cifras",
     "title": "Modo concentración",
     "hidden": "Las cifras vuelven al terminar la sesión. Juega la próxima partida, no el poder."
+  },
+  "records": {
+    "title": "Récords",
+    "help": "Tus mejores cifras desde que SPLATS registra tus partidas. Una notificación te avisa de cada nuevo récord.",
+    "kills": "Derribos en una partida",
+    "ka": "Derribos + asistencias en una partida",
+    "specials": "Especiales en una partida",
+    "paint": "Entintado en una partida",
+    "winStreak": "Victorias seguidas",
+    "session": "Mejor sesión (victorias − derrotas)",
+    "xp": "Poder X máx. · {rule}",
+    "seriesPower": "Poder de arma (Serie) máx.",
+    "none": "Todavía no hay récords."
   }
 }

@@ -757,7 +757,9 @@
       "formBody": "Selbst bei Siegen: Deine Werte liegen unter deinem Schnitt mit dieser Waffe. Eine Pause?",
       "idealTitle": "Über deiner idealen Session-Länge ({n} Matches)",
       "idealBody": "Danach sinkt deine Siegquote normalerweise. Eine Pause?",
-      "bestMapsTitle": "{mode} {rule} auf deinen besten Arenen"
+      "bestMapsTitle": "{mode} {rule} auf deinen besten Arenen",
+      "recordTitle": "Neuer Rekord: {what}",
+      "recordBody": "{value} (bisher: {old})"
     },
     "csv": {
       "date": "Datum",
@@ -879,5 +881,18 @@
     "off": "Zahlen zeigen",
     "title": "Fokusmodus",
     "hidden": "Die Zahlen kommen nach der Session zurück. Spiel das nächste Match, nicht die Stärke."
+  },
+  "records": {
+    "title": "Rekorde",
+    "help": "Deine besten Werte, seit SPLATS deine Matches aufzeichnet. Jeder neue Rekord wird gemeldet.",
+    "kills": "Erledigungen in einem Match",
+    "ka": "Erledigungen + Assists in einem Match",
+    "specials": "Spezialwaffen in einem Match",
+    "paint": "Farbe in einem Match",
+    "winStreak": "Siege in Folge",
+    "session": "Beste Session (Siege − Niederlagen)",
+    "xp": "Höchste X-Stärke · {rule}",
+    "seriesPower": "Höchste Serien-Waffenstärke",
+    "none": "Noch keine Rekorde."
   }
 }

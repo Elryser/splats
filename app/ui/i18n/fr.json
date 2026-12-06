@@ -757,7 +757,9 @@
       "formBody": "Même en gagnant : tes stats sont sous ta moyenne avec cette arme. Une pause ?",
       "idealTitle": "Tu as passé ta durée idéale ({n} matchs)",
       "idealBody": "D'habitude, ton win % baisse ensuite. Une pause ?",
-      "bestMapsTitle": "{mode} {rule} sur tes meilleures maps"
+      "bestMapsTitle": "{mode} {rule} sur tes meilleures maps",
+      "recordTitle": "Nouveau record : {what}",
+      "recordBody": "{value} (ancien record : {old})"
     },
     "csv": {
       "date": "Date",
@@ -879,5 +881,18 @@
     "off": "Afficher les chiffres",
     "title": "Mode concentration",
     "hidden": "Les chiffres reviennent après ta session. Joue le prochain match, pas la puissance."
+  },
+  "records": {
+    "title": "Records",
+    "help": "Tes meilleurs chiffres depuis que SPLATS enregistre tes matchs. Une notification te prévient à chaque nouveau record.",
+    "kills": "Éliminations en un match",
+    "ka": "Élim. + assists en un match",
+    "specials": "Spéciaux en un match",
+    "paint": "Encrage en un match",
+    "winStreak": "Victoires d'affilée",
+    "session": "Meilleure session (victoires − défaites)",
+    "xp": "Puissance X max · {rule}",
+    "seriesPower": "Puissance d'arme Série max",
+    "none": "Pas encore de record."
   }
 }

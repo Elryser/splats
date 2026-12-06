@@ -14,6 +14,7 @@ import { weaponDetail, weaponRows } from "../analyze/weapon_records.ts";
 import { stageRecordsPayload } from "../analyze/stage_records.ts";
 import type { RankedRule } from "../collect/records.ts";
 import { sharesFromCounts } from "../analyze/top500.ts";
+import { buildRecords } from "../analyze/personal_records.ts";
 import { listSeasons, seasonById } from "../analyze/seasons.ts";
 import { buildModeSummary, type ModeGroupId } from "../analyze/mode_summary.ts";
 import { buildFatigue } from "../analyze/fatigue.ts";
@@ -465,6 +466,11 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "GET" && p === "/api/journal/summary") return json(journalSummary(app, accountId));
     if (req.method === "GET" && p === "/api/seasons") return json(listSeasons(app.repo, accountId));
+    if (req.method === "GET" && p === "/api/records") {
+      return json(buildRecords(app.repo.allMatches({ accountId }), app.settings().sessionGapMin).map((r) => ({
+        ...r, weaponName: r.weaponId ? loc.name("weapon", r.weaponId, r.weaponName ?? "") : null,
+      })));
+    }
     if (req.method === "GET" && p === "/api/mode-summary") {
       const g = url.searchParams.get("group") ?? "x";
       if (!["x", "anarchy", "turf", "private"].includes(g)) return json({ code: "bad_group" }, 400);

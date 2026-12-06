@@ -757,7 +757,9 @@
       "formBody": "即使在赢：你用这把武器的数据低于平时。休息一下？",
       "idealTitle": "已超过你的理想时长（{n} 场）",
       "idealBody": "通常之后你的胜率会下降。休息一下？",
-      "bestMapsTitle": "{mode} {rule}：你最拿手的场地"
+      "bestMapsTitle": "{mode} {rule}：你最拿手的场地",
+      "recordTitle": "新纪录：{what}",
+      "recordBody": "{value}（原纪录：{old}）"
     },
     "csv": {
       "date": "日期",
@@ -879,5 +881,18 @@
     "off": "显示数据",
     "title": "专注模式",
     "hidden": "数据会在时段结束后回来。专心打下一场，而不是盯着实力。"
+  },
+  "records": {
+    "title": "个人纪录",
+    "help": "自 SPLATS 开始记录以来你的最佳数据。每次刷新纪录都会通知你。",
+    "kills": "单场击倒",
+    "ka": "单场击倒+助攻",
+    "specials": "单场特殊武器",
+    "paint": "单场涂地",
+    "winStreak": "连胜",
+    "session": "最佳时段（胜−负）",
+    "xp": "最高 X 实力 · {rule}",
+    "seriesPower": "最高系列赛武器实力",
+    "none": "还没有纪录。"
   }
 }

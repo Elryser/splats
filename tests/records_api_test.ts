@@ -106,3 +106,19 @@ Deno.test("top 500: the 500th player's power, your gap, a daily history, and the
     app.close();
   }
 });
+
+Deno.test("personal records endpoint lists the demo's records with their match", async () => {
+  const { createApp } = await import("../app/app.ts");
+  const { handle } = await import("../app/server/server.ts");
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  try {
+    const r = await (await handle(new Request("http://127.0.0.1:47321/api/records", { headers: { host: "127.0.0.1:47321" } }), app, 47321)).json();
+    const kills = r.find((x: { id: string }) => x.id === "kills");
+    assertEquals(typeof kills.value, "number");
+    assertEquals(app.repo.hasMatch(app.accountId!, kills.key), true);
+    assertEquals(r.some((x: { id: string }) => x.id.startsWith("xp:")), true);
+  } finally {
+    app.close();
+  }
+});
