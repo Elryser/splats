@@ -1,8 +1,8 @@
 // What the Team (captain mode) screens receive, names in the app language.
-import type { Repo } from "../db/repo.ts";
+import type { Repo, UserTeam } from "../db/repo.ts";
 import type { Localizer } from "../lexicon/localize.ts";
 import { localizeRow } from "../analyze/localize_payload.ts";
-import { buildRoster, buildSets, groupOpponents, nameOf, nameTeam, setReport, teamOfSet, type TeamNames } from "./sets.ts";
+import { buildRoster, buildSets, groupOpponents, matchOwners, nameOf, nameTeam, setReport, type TeamNames } from "./sets.ts";
 import { winRate } from "../analyze/stats.ts";
 import { MIN_DURATION_SEC, type TeamRow } from "../analyze/performance.ts";
 import type { Outcome } from "../types.ts";
@@ -25,14 +25,47 @@ function load(repo: Repo, accountId: string) {
   return { rows, sets, opponents };
 }
 
-/** All private battles, or only the sets of one of your teams (teamId). null when that team does not exist. */
+/** The sets of one of your teams, rebuilt from the matches it played (see matchOwners). */
+function teamSets(all: ReturnType<typeof load>, owners: Map<string, number | null>, id: number) {
+  return buildSets(all.rows.filter((r) => owners.get(r.key) === id));
+}
+
+/** The team most of a set's matches belong to, for the list of all private battles. */
+function setOwner(set: { matches: { key: string }[] }, owners: Map<string, number | null>): number | null {
+  const n = new Map<number, number>();
+  for (const m of set.matches) {
+    const o = owners.get(m.key);
+    if (o != null) n.set(o, (n.get(o) ?? 0) + 1);
+  }
+  return [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? null;
+}
+
+/** You, the team's starters, then its subs; members who have not played yet are listed with no match. */
+type RosterRow = Omit<ReturnType<typeof buildRoster>[number], "last"> & { last: string | null; sub: boolean };
+
+function teamRoster(rows: TeamRow[], team: UserTeam): RosterRow[] {
+  const played = buildRoster(rows);
+  const sub = new Map(team.members.map((m) => [m.id, m.sub]));
+  const out: RosterRow[] = played.filter((p) => p.isSelf || sub.has(p.id)).map((p) => ({ ...p, sub: sub.get(p.id) === true }));
+  for (const m of team.members) {
+    if (out.some((p) => p.id === m.id)) continue;
+    out.push({
+      id: m.id, name: m.name, nameId: m.nameId, isSelf: false, matches: 0, wr: winRate([]),
+      perMin: { kills: null, assists: null, deaths: null, specials: null, paint: null }, weapons: [], last: null, sub: m.sub,
+    });
+  }
+  return out.sort((a, b) => Number(b.isSelf) - Number(a.isSelf) || Number(a.sub) - Number(b.sub) || b.matches - a.matches || a.name.localeCompare(b.name));
+}
+
+/** All private battles, or only the matches of one of your teams (teamId). null when that team does not exist. */
 export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamId: number | null = null) {
   const all = load(repo, accountId);
   const teams = repo.teams(accountId);
-  const owner = new Map(all.sets.map((s) => [s.id, teamOfSet(s, teams.map((t) => ({ id: t.id, members: t.members.map((m) => m.id) })))]));
+  const owners = matchOwners(all.rows, teams.map((t) => ({ id: t.id, members: t.members.map((m) => m.id) })));
+  const owner = new Map(all.sets.map((s) => [s.id, setOwner(s, owners)]));
   const team = teamId == null ? null : teams.find((t) => t.id === teamId) ?? undefined;
   if (team === undefined) return null;
-  const sets = team ? all.sets.filter((s) => owner.get(s.id) === team.id) : all.sets;
+  const sets = team ? teamSets(all, owners, team.id) : all.sets;
   const rows = team ? sets.flatMap((s) => s.rows) : all.rows;
   const nm = names(repo, accountId);
   const oppOf = new Map<string, { id: string; name: string | null; lead: string }>();
@@ -46,7 +79,7 @@ export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamI
   });
   const count = (r: "win" | "loss" | "draw") => sets.filter((s) => s.result === r).length;
   const record = (id: number) => {
-    const ss = all.sets.filter((s) => owner.get(s.id) === id);
+    const ss = teamSets(all, owners, id);
     return { sets: ss.length, wins: ss.filter((s) => s.result === "win").length, losses: ss.filter((s) => s.result === "loss").length };
   };
   return {
@@ -59,23 +92,24 @@ export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamI
       matches: { wins: sets.reduce((a, s) => a + s.wins, 0), losses: sets.reduce((a, s) => a + s.losses, 0) },
     },
     sets: sets.map(({ rows: _rows, mine: _mine, theirs: _theirs, ...s }) => ({
-      ...s, opponent: oppOf.get(s.id)!, team: owner.get(s.id) ?? null,
+      ...s, opponent: oppOf.get(s.id)!, team: team ? team.id : owner.get(s.id) ?? null,
     })).reverse(),
     opponents: opps,
-    roster: buildRoster(rows).map((p) => ({ ...p, weapons: p.weapons.map(weapon) })),
+    roster: (team ? teamRoster(rows, team) : buildRoster(rows)).map((p) => ({ ...p, weapons: p.weapons.map(weapon) })),
   };
 }
 
-/** Checks and completes a team sent by the page: a name, an optional event, members as player ids. */
+/** Checks and completes a team sent by the page: a name, an optional event, members as player ids, subs among them. */
 export function readTeam(repo: Repo, accountId: string, raw: Record<string, unknown>) {
   const name = String(raw.name ?? "").trim().slice(0, 40);
   if (!name) return null;
   const event = String(raw.event ?? "").trim().slice(0, 60) || null;
   const ids = Array.isArray(raw.members) ? [...new Set(raw.members.map(String))].slice(0, 30) : [];
+  const subs = new Set(Array.isArray(raw.subs) ? raw.subs.map(String) : []);
   const members = ids.map((id) => {
     const seen = repo.playerRows(accountId, id)[0];
     const [n, tag] = id.startsWith("n:") ? id.slice(2).split("#") : ["", ""];
-    return { id, name: seen?.name ?? (n || id), nameId: seen?.nameId ?? (tag || null) };
+    return { id, name: seen?.name ?? (n || id), nameId: seen?.nameId ?? (tag || null), sub: subs.has(id) };
   });
   return { name, event, members };
 }

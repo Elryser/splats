@@ -659,12 +659,15 @@
     "event": "Torneo o liga",
     "eventPh": "p. ej. una liga o una copa",
     "members": "Jugadores",
-    "membersHelp": "Marca los jugadores de este equipo. Los sets en los que al menos 2 de ellos juegan contigo le pertenecen.",
+    "membersHelp": "Marca los jugadores de este equipo y «Suplente» para los suplentes. Un combate cuenta para el equipo cuando al menos 2 de ellos juegan contigo y ninguno está enfrente. Alguien de fuera que completa el equipo no importa.",
     "withYou": "{n} combates privados contigo",
     "searchPh": "Añadir otro jugador…",
     "nameNeeded": "Ponle un nombre al equipo.",
     "cancel": "Cancelar",
-    "mapsHelpAll": "Tu % de victorias en combates privados por mapa y modo (todos los combates privados)."
+    "mapsHelpAll": "Tu % de victorias en combates privados por mapa y modo (todos los combates privados).",
+    "sub": "Suplente",
+    "subHelp": "Suplente: aparece tras los titulares. Los combates que juega contigo cuentan para el equipo.",
+    "rosterHelpTeam": "Tú, los titulares y luego los suplentes del equipo, en los combates que cuentan para él."
   },
   "backup": {
     "title": "Copia de seguridad y exportación",

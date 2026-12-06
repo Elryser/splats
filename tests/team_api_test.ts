@@ -76,6 +76,23 @@ Deno.test("teams are created from the roster and filter the team page", async ()
   app.close();
 });
 
+Deno.test("team roster: you, the starters, then the subs you marked, nobody else", async () => {
+  const app = await demo();
+  type P = { id: string; isSelf: boolean; matches: number; sub?: boolean };
+  const all = await (await handle(get("/api/team"), app, PORT)).json();
+  const regulars = all.roster.filter((p: P) => !p.isSelf && p.matches >= 11).map((p: P) => p.id);
+  const sub = all.roster.find((p: P) => !p.isSelf && p.matches < 11).id;
+  const { id } = await (await handle(post("/api/teams", { name: "BlackHole", members: regulars }), app, PORT)).json();
+  const t = await (await handle(get(`/api/team?team=${id}`), app, PORT)).json();
+  assertEquals(t.roster.length, 4);
+  assertEquals(t.roster.some((p: P) => p.id === sub), false);
+  const { id: id2 } = await (await handle(post("/api/teams", { name: "BH + sub", members: [...regulars, sub], subs: [sub] }), app, PORT)).json();
+  const t2 = await (await handle(get(`/api/team?team=${id2}`), app, PORT)).json();
+  assertEquals(t2.team.members.find((m: P) => m.id === sub).sub, true);
+  assertEquals(t2.roster.map((p: P) => [p.isSelf, p.sub === true]), [[true, false], [false, false], [false, false], [false, false], [false, true]]);
+  app.close();
+});
+
 Deno.test("opponent sheet: their weapons, your maps against them and how each of your players fares", async () => {
   const app = await demo();
   const t = await (await handle(get("/api/team"), app, PORT)).json();
