@@ -960,5 +960,507 @@
       "specials": "Spezialwaffen",
       "paint": "Einfärben"
     }
+  },
+  "deepcut": {
+    "g1": {
+      "1": "Erinnerung: Eine Rotation dauert zwei Stunden. Man muss nicht alles spielen.",
+      "2": "Aber wenn ich aufhöre, verpasse ich vielleicht DEN Kampf!",
+      "3": "Ay. (Es gibt andere Kämpfe. Die gibt es immer.)"
+    },
+    "g2": {
+      "1": "Ich hab meinen Erledigungsrekord geknackt! Zwölf!",
+      "2": "Und du wurdest vierzehnmal erledigt.",
+      "3": "Ay! (Glückwunsch zum Rekord. Über den Rest reden wir morgen.)"
+    },
+    "g3": {
+      "1": "Ay! Ay! (Neues Stück fertig. Vierundsechzig Takte.)",
+      "2": "Wie lang ist es?",
+      "3": "Einen Revierkampf lang. Genau drei Minuten. Ich hab gestoppt."
+    },
+    "g4": {
+      "1": "Mako, warum schreibst du alles in ein Notizbuch?",
+      "2": "Weil Zahlen nicht lügen. Anders als du, wenn du „letzter Kampf“ sagst.",
+      "3": "Ay! (Treffer.)"
+    },
+    "g5": {
+      "1": "Wenn ihr verliert, schaut zuerst, was ihr hättet tun können. Nicht, was eure Mitspieler getan haben.",
+      "2": "Aber meine Mitspieler waren grottig!",
+      "3": "Ay. (Vielleicht sagen sie dasselbe über dich, Muri.)"
+    },
+    "g6": {
+      "1": "Mantaro, meinst du, ich sollte die Waffe wechseln?",
+      "2": "Ay. (Schau erst auf deine Zahlen. Dein Profil zeigt dir, wo du glänzt.)",
+      "3": "Und nicht nach einer einzigen Niederlage. Nach zwanzig Kämpfen."
+    },
+    "g7": {
+      "1": "Ich hasse Verlieren. Aber noch mehr hasse ich es, zweimal gleich zu verlieren.",
+      "2": "Ay. (Deshalb schaust du dir deine Kämpfe nochmal an.)",
+      "3": "Ich verliere immer anders! Das ist Kreativität!"
+    },
+    "g8": {
+      "1": "Ay… (Kleine Erinnerung: Wasser, Schultern, Augen. Jede Stunde eine Pause.)",
+      "2": "Er hat recht. Ein müder Spieler ist ein berechenbarer Spieler.",
+      "3": "Ich bin nie berechenbar! Selbst müde nicht!"
+    },
+    "g9": {
+      "1": "Ich hab im Studio eine Schatzkarte gefunden!",
+      "2": "Das ist der Fluchtplan für den Brandfall, Muri.",
+      "3": "Ay! (Aber er führt zu einem Ausgang. Irgendwie ein Schatz.)"
+    },
+    "g10": {
+      "1": "Eure Siegquote sagt nicht alles. Schaut auf eure Form: Vielleicht spielt ihr gut und verliert trotzdem.",
+      "2": "Das nennt man Pech!",
+      "3": "Ay. (Und das geht vorbei. Spielt weiter gut.)"
+    },
+    "g11": {
+      "1": "Wer will ein Stück Pizza?",
+      "2": "Nicht während einer Serie. Fettige Finger rutschen von den Tasten.",
+      "3": "Ay! (Eine Serviette, Muri. Eine Serviette.)"
+    },
+    "g12": {
+      "1": "Ay? (Habt ihr die neue Rotation gesehen?)",
+      "2": "Ja! Und ich hab die Arenen schon vergessen.",
+      "3": "Sie laufen unten am Bildschirm durch. Genau dafür."
+    },
+    "g13": {
+      "1": "Vor einem entscheidenden Kampf atme ich durch, prüfe meine Ausrüstung und stelle mir die Arena vor.",
+      "2": "Ich esse ein Bonbon. Funktioniert auch.",
+      "3": "Ay. (Jedem sein Ritual.)"
+    },
+    "g14": {
+      "1": "Mantaro, bring mir Klavier bei!",
+      "2": "Ay! (Gut. Erste Lektion: Geduld.)",
+      "3": "Dann dauert das Jahre."
+    },
+    "g15": {
+      "1": "Ich überrasche meine Gegner nie. Ich mache Pläne.",
+      "2": "Ay. (Und wenn der Plan schiefgeht?)",
+      "3": "Sie macht einen zweiten Plan! Und ich stürm einfach rein!"
+    },
+    "g16": {
+      "1": "Warum sagt man „Tilt“, wenn man die Nerven verliert?",
+      "2": "Weil die Maschine stehen bleibt. Wie du nach drei Niederlagen.",
+      "3": "Ay! (Und wie eine Maschine startet man sie nach einer Pause neu.)"
+    },
+    "g17": {
+      "1": "Ay. (Ein guter Mitspieler ist vor allem einer, der zum Ziel zurückkommt.)",
+      "2": "Und sich nicht in der Lobby beschwert.",
+      "3": "Und seine Pommes teilt!"
+    },
+    "g18": {
+      "1": "Ich hab gezählt: Diese Woche hab ich morgens öfter gewonnen als abends.",
+      "2": "Du zählst echt alles.",
+      "3": "Ay. (Und sie hat recht. Deine besten Uhrzeiten stehen unter Sessions.)"
+    },
+    "g19": {
+      "1": "Ich hab einen Siegestanz erfunden! Er dauert vier Minuten!",
+      "2": "Ein Kampf dauert drei.",
+      "3": "Ay! (Dann geht er bis in den nächsten Kampf.)"
+    },
+    "g20": {
+      "1": "Ay! (Ich hab euch Sandwiches gemacht. Mit Liebe und ohne Tinte.)",
+      "2": "Ohne Tinte? Schade, das gab Geschmack.",
+      "3": "Muri… Hast du Tinte gegessen?"
+    },
+    "g21": {
+      "1": "Ein Tipp: Spielt eure besten Arenen, wenn sie drankommen, und die anderen im Offen-Modus zum Üben.",
+      "2": "Und wenn alle Arenen meine besten sind?",
+      "3": "Ay. (Dann bist du bereit für die Top 500.)"
+    },
+    "g22": {
+      "1": "Mantaro, stimmt es, dass du nur „Ay“ sagst?",
+      "2": "Ay! Ay. Ay? (Ist doch völlig klar.)",
+      "3": "Für mich glasklar. Für Muri weniger."
+    },
+    "g23": {
+      "1": "Ay… (Manchmal verliert man. Und das sagt nichts darüber, was ihr wert seid.)",
+      "2": "Es heißt nur, dass man sich den Kampf nochmal ansehen sollte. In Ruhe.",
+      "3": "Und dass man Kuchen essen sollte. Auch in Ruhe."
+    },
+    "g24": {
+      "1": "Aufsteigen ist ein Marathon. Kein Zwanzig-Minuten-Sprint um Mitternacht.",
+      "2": "Ich bin super im Sprinten!",
+      "3": "Ay. (Und im Nickerchenmachen. Heb dir das für den Marathon auf.)"
+    },
+    "g25": {
+      "1": "Ich hab Mako bei Schere-Stein-Papier geschlagen!",
+      "2": "Du hast „Tinte“ gespielt. Das gibt's nicht.",
+      "3": "Ay! (Sieg angefochten. Wiederholung.)"
+    },
+    "g26": {
+      "1": "Ay! Ay! (Danke an alle, die unsere Sendung hören!)",
+      "2": "Und mit uns spielen!",
+      "3": "Und gut spielen. Vor allem das."
+    },
+    "m1": {
+      "1": "Guten Morgen zusammen. Die Morgenrotationen sind die ruhigsten: die beste Zeit zum Aufsteigen.",
+      "2": "Ruhig? Ich hab schon drei Croissants gegessen und will alles abräumen!",
+      "3": "Ay! (Erst zwei Aufwärmkämpfe. Die Daumen müssen auch wach werden.)"
+    },
+    "m2": {
+      "1": "Aufstehen! Die Sonne ist da, die Tinte ist frisch!",
+      "2": "Es ist acht Uhr, Muri. Manche schlafen noch.",
+      "3": "Ay… (Psst. Lassen wir die Langschläfer von ihrem nächsten Rang träumen.)"
+    },
+    "m3": {
+      "1": "Ay! Ay! (Ich hab ein kleines Frühstücksstück komponiert.)",
+      "2": "Schon wieder Musik vor dem Kaffee? Na gut… spiel, aber leise.",
+      "3": "Leise? Ich tanz auf dem Tisch!"
+    },
+    "m4": {
+      "1": "Morgentipp: Dein erster Kampf zählt nicht für deine Laune. Er zählt als Aufwärmen.",
+      "2": "Und der zweite?",
+      "3": "Der zweite zählt. Also konzentrier dich ab dem ersten."
+    },
+    "m5": {
+      "1": "Ich hab heute Morgen einen Schatz gefunden! Eine alte Truhe voller… Münzen!",
+      "2": "Ay? (Das war Makos Sparschwein.)",
+      "3": "Muri. Stell. Das. Hin."
+    },
+    "m6": {
+      "1": "Perfekter Morgen: kein Wind, keine Überraschungen, Arenen, die ich auswendig kenne.",
+      "2": "Ay. (Du magst es, wenn alles vorhersehbar ist.)",
+      "3": "Und ich mag es, wenn gar nichts vorhersehbar ist! Überraschung! Neue Waffe!"
+    },
+    "d1": {
+      "1": "Mittagszeit! Ich nehm das Riesenmenü mit extra Pommes!",
+      "2": "Du spielst direkt danach. Beschwer dich nicht, wenn du dich wie eine Robbe bewegst.",
+      "3": "Ay! (Leicht essen, leicht spielen.)"
+    },
+    "d2": {
+      "1": "Mittags haben die Gegner es eilig. Spielt das Ziel: Sie vergessen es.",
+      "2": "Eilig? Ich hab's auch eilig… zu gewinnen!",
+      "3": "Ay. (Und vor allem zu essen.)"
+    },
+    "d3": {
+      "1": "Ay! (Mittagspause: ein Glas Wasser, dann weiter.)",
+      "2": "Wasser? Ich hätte lieber einen Milchshake.",
+      "3": "Wasser, Muri. Deine Reflexe danken es dir."
+    },
+    "d4": {
+      "1": "Mako, warum richtest du beim Bento jedes Reiskorn aus?",
+      "2": "Weil ein ordentliches Essen ein ordentliches Spiel macht.",
+      "3": "Ich hab meins in dreißig Sekunden gegessen. Und trotzdem gewonnen!"
+    },
+    "a1": {
+      "1": "Nachmittags steigt das Niveau. Die echten Spieler wachen auf.",
+      "2": "Echte Spieler? Ich bin seit heute Morgen wach!",
+      "3": "Ay! (Und hast schon drei Nickerchen gemacht.)"
+    },
+    "a2": {
+      "1": "Mantaro, komponierst du mir ein Stück, damit ich meine Serien gewinne?",
+      "2": "Ay, ay! (Ein Stück, ja. Die Siege holst du selbst.)",
+      "3": "Er hat recht. Musik zielt nicht für dich."
+    },
+    "a3": {
+      "1": "Ay. (Kleine Erinnerung: drei Niederlagen am Stück? Eine Pause ist besser als eine vierte.)",
+      "2": "Mantaro der Weise hat gesprochen. Und er hat ausnahmsweise recht.",
+      "3": "Ausnahmsweise? Er hat immer recht, das nervt mich ja!"
+    },
+    "a4": {
+      "1": "Ich hab mir die Kämpfe von heute Morgen angesehen. Zu oft an derselben Stelle erledigt.",
+      "2": "Du schaust deine Kämpfe nochmal? Ich vergess meine sofort, das ist entspannter.",
+      "3": "Ay! (Wer einen Fehler nochmal ansieht, zahlt nicht zweimal dafür.)"
+    },
+    "e1": {
+      "1": "Abends ist Stoßzeit! Alle sind da!",
+      "2": "Heißt: Alle sind müde vom Tag. Nutzt das und bleibt konzentriert.",
+      "3": "Ay! (Allen einen schönen Spieleabend!)"
+    },
+    "e2": {
+      "1": "Heute Abend ein einfaches Ziel: seltener erledigt werden als sonst.",
+      "2": "Und mehr Siege! Und eine Pizza!",
+      "3": "Ay. (Ein Ziel nach dem anderen, Muri.)"
+    },
+    "e3": {
+      "1": "Ay! Ay! (Die Sonne geht unter, die Scheinwerfer gehen an.)",
+      "2": "Scheinwerfer? Zeit für meinen großen Auftritt!",
+      "3": "Dein Outfit glänzt schon genug, Muri."
+    },
+    "e4": {
+      "1": "Mako, Wette: Wer heute Abend am öftesten verliert, zahlt das Essen!",
+      "2": "Wette angenommen. Ich mag Geld, wenn es zu mir kommt.",
+      "3": "… Moment, eigentlich hab ich keinen Hunger mehr."
+    },
+    "e5": {
+      "1": "Abends entscheidet oft ein einziger Kampf die Serie. Atmet vor dem entscheidenden durch.",
+      "2": "Ay. (Einatmen… ausatmen… und schießen.)",
+      "3": "Ich atme ein, atme aus und stürme los!"
+    },
+    "e6": {
+      "1": "Wieder gewonnen! Mantaro, Siegestanz!",
+      "2": "Ay! Ay! Ay! (Nicht so laut, die Nachbarn schlafen.)",
+      "3": "Nachbarn? Wir wohnen über einem Fernsehstudio."
+    },
+    "n1": {
+      "1": "Noch ein Kampf! Der letzte, versprochen!",
+      "2": "Das hast du vor vierzig Minuten gesagt. Und vor zwanzig.",
+      "3": "Ay… (Ranked gibt's morgen auch noch. Dein Bett auch, aber es wird kalt.)"
+    },
+    "n2": {
+      "1": "Es ist spät. Die Reflexe lassen schneller nach als die Motivation.",
+      "2": "Meine Reflexe sind perfekt! … Warum hab ich gerade auf eine Wand geschossen?",
+      "3": "Ay. (Da hast du's. Ab ins Bett.)"
+    },
+    "n3": {
+      "1": "Ay? (Wer spielt um diese Uhrzeit noch?)",
+      "2": "Ich! Und alle, die einen entscheidenden Kampf wettmachen wollen!",
+      "3": "Hol's morgen nach. Eine Niederlage um Mitternacht wiegt am Morgen doppelt."
+    },
+    "n4": {
+      "1": "Nachts sind die Lobbys seltsam. Gestern hatte ich drei Roller gegen mich!",
+      "2": "Ay. (Und hast du gewonnen?)",
+      "3": "Sie hat den ganzen Kampf getanzt. Das hat sie völlig verwirrt."
+    },
+    "n5": {
+      "1": "Letzte Meldung des Abends: Wasser trinken, Bildschirm aus, bis morgen.",
+      "2": "Und wenn wir vorher noch einen letzten Kampf machen?",
+      "3": "Ay! (Gute Nacht, Muri.)"
+    },
+    "l1": {
+      "1": "Ay… (Es ist drei Uhr morgens. Nur so nebenbei.)",
+      "2": "An alle, die jetzt spielen: Eure Stärke dankt es euch morgen, wenn ihr schlafen geht.",
+      "3": "Zzz… noch… einer…"
+    },
+    "l2": {
+      "1": "Ich bin für einen Snack aufgestanden und im Studio brannte Licht!",
+      "2": "Das bin ich. Ich sortiere die Noten alphabetisch.",
+      "3": "Ay! (Ab ins Bett, alle beide.)"
+    },
+    "l3": {
+      "1": "Um diese Zeit sind die Lobbys fast leer. Die Kämpfe brauchen ewig, bis sie starten.",
+      "2": "Ay. (Wie der Schlaf, offenbar.)",
+      "3": "Ich schlafe super. Vor allem in Besprechungen."
+    },
+    "l4": {
+      "1": "Mantaro, du spielst um vier Uhr morgens Klavier?",
+      "2": "Ay… (Die Inspiration schaut nicht auf die Uhr.)",
+      "3": "Dein nächster Song heißt dann „Ich hab nicht geschlafen“. Schöner Titel."
+    },
+    "mon1": {
+      "1": "Montag: Bilanztag. Schaut euch eure Woche an, bevor ihr loslegt.",
+      "2": "Bilanz? Gewonnen, verloren, gegessen. Fertig!",
+      "3": "Ay! (Die Wochenbilanz steht unter Sessions. Die ist genauer als Muri.)"
+    },
+    "mon2": {
+      "1": "Montags bin ich immer müde. Ist das normal?",
+      "2": "Das ist das Wochenende, an dem du bis zum Morgengrauen gespielt hast.",
+      "3": "Ay. (Eine Woche fängt man langsam an.)"
+    },
+    "mon3": {
+      "1": "Ay! (Neue Woche, neue Seite.)",
+      "2": "Und ein neues Ziel. Wähl nur eins und zieh es durch.",
+      "3": "Nur eins? Ich hab schon fünfzehn!"
+    },
+    "fri1": {
+      "1": "Freitagabend! Morgen kein Wecker, wir spielen, so lange wir wollen!",
+      "2": "Bis deine Stärke einbricht, meinst du.",
+      "3": "Ay. (Setz dir eine Uhrzeit zum Aufhören. Dein Morgen-Ich dankt es dir.)"
+    },
+    "fri2": {
+      "1": "Freitags füllen sich die Lobbys mit Leuten, die zum Spaß spielen.",
+      "2": "Wie ich! Ich spiele immer zum Spaß!",
+      "3": "Ay! (Und zum Gewinnen. Wir haben dich wegen einer verlorenen Serie weinen sehen.)"
+    },
+    "fri3": {
+      "1": "Ay! Ay! (Heute Abend Überraschungskonzert im Studio!)",
+      "2": "Ein Konzert? Ich besorg die Chips!",
+      "3": "Eine Überraschung? Ich hasse Überraschungen. Sag mir wenigstens die Uhrzeit."
+    },
+    "sat1": {
+      "1": "Samstag! Ausschlafen, dann Ranked bis zum Abend!",
+      "2": "Samstags sind alle Topspieler online. Viel Glück.",
+      "3": "Ay. (Iss was zwischen zwei Serien.)"
+    },
+    "sat2": {
+      "1": "Samstag ist für viele Teams Turniertag. Captains, behaltet einen kühlen Kopf.",
+      "2": "Ay! (Und die Ersatzspieler: bereithalten.)",
+      "3": "Ich bin Captain vom Snack-Team!"
+    },
+    "sun1": {
+      "1": "Ay… (Sonntag. Der Tag, an dem man spielt, ohne zu zählen.)",
+      "2": "Ich zähle immer. Siege, Niederlagen und meine Münzen.",
+      "3": "Ich zähle Pfannkuchen. Bin bei neun."
+    },
+    "sun2": {
+      "1": "Endspurt fürs Wochenende. Hört mit einem Sieg auf, nicht mit einer Pechsträhne.",
+      "2": "Und wenn ich mit einer Niederlage aufhöre?",
+      "3": "Ay. (Dann kommst du am Montag mit Hunger auf mehr zurück. Auch gut.)"
+    },
+    "sun3": {
+      "1": "Sonntag… morgen fängt die Woche wieder an. Ich weigere mich!",
+      "2": "Ay. (Pack deine Tasche, dann noch ein letzter entspannter Kampf.)",
+      "3": "Nur einer. Ich zähle mit."
+    },
+    "ss1": {
+      "1": "Neue Saison: Alle müssen ihre Stärke neu messen lassen. Bleibt ruhig in den ersten Kämpfen.",
+      "2": "Neue Saison, neue Outfits! Ich hab schon alles gekauft!",
+      "3": "Ay! (Und neue Waffen erst mal im Offen-Modus testen.)"
+    },
+    "ss2": {
+      "1": "Saisonstart! Diesmal will ich in die Top 500!",
+      "2": "Das sagst du jede Saison, Muri.",
+      "3": "Ay. (Und eines Tages stimmt es.)"
+    },
+    "se1": {
+      "1": "Letzte Woche der Saison. Zeit, deine Stärke zu halten, nicht alles zu riskieren.",
+      "2": "Oder alles riskieren, um noch höher zu kommen!",
+      "3": "Ay. (Entscheide dich vor dem Spielen, nicht nach drei Niederlagen.)"
+    },
+    "se2": {
+      "1": "Ay! (Die Saison endet bald. Was bleibt euch in Erinnerung?)",
+      "2": "Meine Rekorde. Und die drei Kämpfe, die ich um Mitternacht nicht hätte spielen sollen.",
+      "3": "Ich alle Partys! Und die Pommes."
+    },
+    "ny1": {
+      "1": "Frohes neues Jahr! Drei Vorsätze: mehr essen, mehr schlafen, mehr gewinnen!",
+      "2": "Das sind keine Vorsätze, das sind Gelüste.",
+      "3": "Ay! (Frohes neues Jahr euch allen! Möge eure Stärke mit dem Jahr steigen.)"
+    },
+    "ny2": {
+      "1": "Mein Wunsch fürs neue Jahr: Mitspieler, die aufs Ziel spielen.",
+      "2": "Meiner: ein Berg Mochi!",
+      "3": "Ay. (Meiner: dass ihr beide stolz aufeinander bleibt.)"
+    },
+    "ny3": {
+      "1": "Ay! Ay! (Mitternachtsfeuerwerk! In der Farbe eurer Tinte.)",
+      "2": "Wunderschön. Und ohne Überraschungen: Ich hab es selbst programmiert.",
+      "3": "Ich hab die Raketen zu früh gezündet… hoppla."
+    },
+    "jan1": {
+      "1": "Januar, der Monat der Vorsätze. Meine: seltener erledigt werden, mehr einfärben.",
+      "2": "Meine haben schon drei Tage gehalten!",
+      "3": "Ay. (Drei Tage sind ein Anfang. Fang morgen wieder an.)"
+    },
+    "jan2": {
+      "1": "Draußen ist es zu kalt! Ich bleib zu Hause und spiele den ganzen Tag.",
+      "2": "Ay! (Mach mal Pause für eine heiße Schokolade.)",
+      "3": "Eine heiße Schokolade und ein Aufwärmkampf. In dieser Reihenfolge."
+    },
+    "val1": {
+      "1": "Es ist Valentinstag! Ich hab für alle Pralinen gemacht!",
+      "2": "Warum sind die rot? … Muri, was ist da drin?",
+      "3": "Ay!! (Chili! Das ist Chili!)"
+    },
+    "val2": {
+      "1": "Ay… (Fröhlichen Valentinstag allen, die zu zweit spielen.)",
+      "2": "Und allen, die solo spielen! Liebe zum Spiel zählt auch!",
+      "3": "Und die Liebe zum Sieg. Vor allem die."
+    },
+    "apr1": {
+      "1": "Mako! Sie haben die X-Kämpfe abgeschafft! Für immer!",
+      "2": "… Muri. Heute ist der 1. April.",
+      "3": "Ay! (April, April! Und an deinem Rücken klebt seit heute Morgen ein Zettel.)"
+    },
+    "apr2": {
+      "1": "Heute glaube ich niemandem irgendwas.",
+      "2": "Auch nicht, wenn ich sage, dass du deine Serie gewonnen hast?",
+      "3": "Ay. (Das stimmt aber. Schau auf deinen Bildschirm.)"
+    },
+    "spr1": {
+      "1": "Der Frühling ist da! Blumen, Sonne, Erdbeer-Donuts!",
+      "2": "Und Pollen. Ich hasse Pollen.",
+      "3": "Ay! (Hatschi! … Entschuldigung. Frohen Frühling.)"
+    },
+    "spr2": {
+      "1": "Frühling: gute Zeit, eine neue Waffe auszuprobieren. Sanft, im Offen-Modus.",
+      "2": "Ay. (Wie ein Samen: Sie braucht ein paar Kämpfe, um zu wachsen.)",
+      "3": "Ich pflanze meinen Splatana überall ein und schau, was wächst!"
+    },
+    "spr3": {
+      "1": "Ay! Ay! (Picknick im Studio am Wochenende!)",
+      "2": "Ich bring vier Körbe mit! Für mich.",
+      "3": "Ich bringe Tischdecke, Besteck und eine Sitzordnung mit."
+    },
+    "sum1": {
+      "1": "Es ist Sommer! Eis, Strand und Kämpfe bis zum Sonnenuntergang!",
+      "2": "Bei der Hitze braucht auch die Konsole Luft. Und du Wasser.",
+      "3": "Ay. (Bleibt im Schatten, spielt, wo es kühl ist.)"
+    },
+    "sum2": {
+      "1": "Im Sommer fahren viele in den Urlaub. Die Lobbys ändern sich, bleibt wachsam.",
+      "2": "Ich fahr in den Urlaub… in mein Zimmer, mit Klimaanlage!",
+      "3": "Ay! (Schönen Urlaub allen, die verreisen!)"
+    },
+    "sum3": {
+      "1": "Ay… (Im Studio sind es fünfunddreißig Grad.)",
+      "2": "Ich schwitze nicht. Ich glänze mit Disziplin.",
+      "3": "Ich schmelze! Hat jemand mein Eis gesehen? Ach, es ist auf meinem Arm."
+    },
+    "sum4": {
+      "1": "Mantaro, machen wir einen Sommerhit?",
+      "2": "Ay! Ay! (Mit Trommeln und einer Basslinie, die nach heißem Sand riecht.)",
+      "3": "Und ein Refrain, den keiner mehr vergisst. Darum geht's."
+    },
+    "bts1": {
+      "1": "Schulanfang. Die Zeiten ändern sich: Haltet unter der Woche die Sessions kurz.",
+      "2": "Schulanfang? Neue Hefte, neue Stifte… neue Snacks!",
+      "3": "Ay. (Viel Erfolg allen Schülern und allen, die wieder arbeiten.)"
+    },
+    "bts2": {
+      "1": "Mako, warst du eine gute Schülerin?",
+      "2": "Überall die Beste. Außer in Kunst: Ich hab zu gerade gezeichnet.",
+      "3": "Ay! (Und ich hab im Unterricht Klavier gespielt.)"
+    },
+    "aut1": {
+      "1": "Herbst. Die Tage werden kürzer, die Sessions länger. Achtet auf die Uhr.",
+      "2": "Herbst ist Maronenzeit!",
+      "3": "Ay. (Und von kuscheligen Pullis, um warm zu spielen.)"
+    },
+    "aut2": {
+      "1": "Ich bin in einen Laubhaufen gesprungen! Da war ein Igel drin!",
+      "2": "Ay? (Geht's ihm gut?)",
+      "3": "Dem Igel geht's prima. Jetzt ist Muri die Stachelige."
+    },
+    "aut3": {
+      "1": "Ay… (Regen an den Fenstern. Perfektes Wetter zum Komponieren.)",
+      "2": "Und um in Ruhe die eigenen Kämpfe anzuschauen.",
+      "3": "Und zum Pfannkuchenbacken! Wer will Pfannkuchen?"
+    },
+    "hal1": {
+      "1": "Buh! Ich bin ein Gespenst! Süßes, sonst gibt's Tinte!",
+      "2": "Dein Laken hat Augenlöcher in Pommesform, Muri.",
+      "3": "Ay! (Fröhliches Halloween! Süßigkeiten für alle.)"
+    },
+    "hal2": {
+      "1": "Ich hasse Halloween. Alle versuchen, mich zu erschrecken.",
+      "2": "Keiner will dich erschrecken… hinter dir!",
+      "3": "Ay… (Sie ist zusammengezuckt. Sagt's keinem.)"
+    },
+    "hal3": {
+      "1": "Ay! Ay! (Ich hab gruselige Musik komponiert.)",
+      "2": "Wie gruselig?",
+      "3": "Sie beginnt in d-Moll und hört nie auf. Furchterregend."
+    },
+    "win1": {
+      "1": "Es schneit! Schneeballschlacht, dann Tintenschlacht!",
+      "2": "In der Reihenfolge spielst du mit gefrorenen Fingern.",
+      "3": "Ay. (Wärm dir vor dem Spielen die Hände.)"
+    },
+    "win2": {
+      "1": "Im Winter mag ich lange Abende: mehr Zeit, an der Positionierung zu arbeiten.",
+      "2": "Ay. (Und zum Ausruhen. Beides zählt.)",
+      "3": "Ich liebe den Winter wegen Raclette!"
+    },
+    "win3": {
+      "1": "Ay! (Ich hab für alle Schals gestrickt.)",
+      "2": "Meiner hat Tintenfischmuster! Ich liebe ihn!",
+      "3": "Meiner ist perfekt symmetrisch. … Danke, Mantaro."
+    },
+    "xmas1": {
+      "1": "Bald ist Weihnachten! Ich hab mir einen goldenen Splatana und einen ganzen Truthahn gewünscht. Unzerteilt.",
+      "2": "Ich hab mir Mitspieler gewünscht, die aufs Ziel spielen. Mal sehen, wer enttäuscht wird.",
+      "3": "Ay! (Frohe Weihnachten euch allen!)"
+    },
+    "xmas2": {
+      "1": "Ich hab die Geschenke eingepackt. Jedes Paket ist gleich groß, auf den Millimeter.",
+      "2": "Und ich hab das Geschenkband gegessen. War das Erdbeere?",
+      "3": "Ay… (Nein. Das war Geschenkband.)"
+    },
+    "xmas3": {
+      "1": "Ay! Ay! (Weihnachtskonzert im Studio, mit Glöckchen.)",
+      "2": "Jedes Glöckchen gestimmt. Hat mich die ganze Nacht gekostet.",
+      "3": "Und ich hab überall Lametta hingehängt! Sogar an Mantaro!"
+    }
   }
 }

@@ -960,5 +960,507 @@
       "specials": "Specials",
       "paint": "Inkt-dekking"
     }
+  },
+  "deepcut": {
+    "g1": {
+      "1": "Herinnering: een rotatie duurt twee uur. Je hoeft niet alles te spelen.",
+      "2": "Maar als ik stop, mis ik misschien HET gevecht!",
+      "3": "Ay. (Er komen andere gevechten. Die zijn er altijd.)"
+    },
+    "g2": {
+      "1": "Ik heb mijn splatrecord verbroken! Twaalf!",
+      "2": "En je ging veertien keer neer.",
+      "3": "Ay! (Goed gedaan met het record. Over de rest praten we morgen.)"
+    },
+    "g3": {
+      "1": "Ay! Ay! (Nieuw nummer af. Vierenzestig maten.)",
+      "2": "Hoe lang duurt het?",
+      "3": "Eén potje Grondoorlog. Precies drie minuten. Ik heb het getimed."
+    },
+    "g4": {
+      "1": "Haya, waarom schrijf je alles op in een notitieboekje?",
+      "2": "Omdat cijfers niet liegen. In tegenstelling tot jou als je 'laatste gevecht' zegt.",
+      "3": "Ay! (Raak.)"
+    },
+    "g5": {
+      "1": "Als je verliest, kijk eerst wat jij had kunnen doen. Niet wat je teamgenoten deden.",
+      "2": "Maar mijn teamgenoten waren waardeloos!",
+      "3": "Ay. (Misschien zeggen zij hetzelfde over jou, Muriël.)"
+    },
+    "g6": {
+      "1": "Ray, denk je dat ik van wapen moet wisselen?",
+      "2": "Ay. (Kijk eerst naar je cijfers. Je profiel zegt waar je schittert.)",
+      "3": "En niet na één nederlaag. Na twintig gevechten."
+    },
+    "g7": {
+      "1": "Ik haat verliezen. Maar nog meer haat ik het om twee keer op dezelfde manier te verliezen.",
+      "2": "Ay. (Daarom kijk je je gevechten terug.)",
+      "3": "Ik verlies altijd op een andere manier! Dat is creativiteit!"
+    },
+    "g8": {
+      "1": "Ay… (Herinnering: water, schouders, ogen. Elk uur een pauze.)",
+      "2": "Hij heeft gelijk. Een vermoeide speler is een voorspelbare speler.",
+      "3": "Ik ben nooit voorspelbaar! Zelfs niet als ik moe ben!"
+    },
+    "g9": {
+      "1": "Ik heb een schatkaart gevonden in de studio!",
+      "2": "Dat is het brandevacuatieplan, Muriël.",
+      "3": "Ay! (Maar hij leidt wel naar een uitgang. Een schat, in zekere zin.)"
+    },
+    "g10": {
+      "1": "Je winst-% zegt niet alles. Kijk naar je vorm: misschien speel je goed en verlies je toch.",
+      "2": "Dat heet pech!",
+      "3": "Ay. (En dat gaat voorbij. Blijf goed spelen.)"
+    },
+    "g11": {
+      "1": "Wie wil er een stuk pizza?",
+      "2": "Niet tijdens een reeks. Vette vingers glijden van de knoppen.",
+      "3": "Ay! (Een servetje, Muriël. Een servetje.)"
+    },
+    "g12": {
+      "1": "Ay? (Hebben jullie de nieuwe rotatie gezien?)",
+      "2": "Ja! En ik ben de arena's alweer vergeten.",
+      "3": "Ze lopen onderaan het scherm voorbij. Precies daarvoor."
+    },
+    "g13": {
+      "1": "Voor een beslissend gevecht adem ik rustig, check ik mijn uitrusting en zie ik de arena voor me.",
+      "2": "Ik eet een snoepje. Werkt ook.",
+      "3": "Ay. (Ieder zijn eigen ritueel.)"
+    },
+    "g14": {
+      "1": "Ray, leer me piano spelen!",
+      "2": "Ay! (Goed. Eerste les: geduld.)",
+      "3": "Dan gaat dat jaren duren."
+    },
+    "g15": {
+      "1": "Ik verras mijn tegenstanders nooit. Ik maak plannen.",
+      "2": "Ay. (En als het plan mislukt?)",
+      "3": "Dan maakt ze een tweede plan! En ik storm er gewoon in!"
+    },
+    "g16": {
+      "1": "Waarom zeggen we 'tilt' als we ons hoofd verliezen?",
+      "2": "Omdat de machine stilvalt. Net als jij na drie nederlagen.",
+      "3": "Ay! (En net als een machine start je die na een pauze opnieuw.)"
+    },
+    "g17": {
+      "1": "Ay. (Een goede teamgenoot is vooral iemand die terugkomt naar het doel.)",
+      "2": "En die niet klaagt in de lobby.",
+      "3": "En die zijn friet deelt!"
+    },
+    "g18": {
+      "1": "Ik heb geteld: deze week won ik 's ochtends vaker dan 's avonds.",
+      "2": "Jij telt echt alles.",
+      "3": "Ay. (En terecht. Je beste uren staan bij Sessies.)"
+    },
+    "g19": {
+      "1": "Ik heb een overwinningsdans bedacht! Hij duurt vier minuten!",
+      "2": "Een gevecht duurt er drie.",
+      "3": "Ay! (Dan loopt hij door in het volgende gevecht.)"
+    },
+    "g20": {
+      "1": "Ay! (Ik heb broodjes voor jullie gemaakt. Met liefde en zonder inkt.)",
+      "2": "Zonder inkt? Jammer, dat gaf smaak.",
+      "3": "Muriël… Heb jij inkt gegeten?"
+    },
+    "g21": {
+      "1": "Een tip: speel je beste arena's als ze langskomen, en de andere in open om te oefenen.",
+      "2": "En als alle arena's mijn beste zijn?",
+      "3": "Ay. (Dan ben je klaar voor de top 500.)"
+    },
+    "g22": {
+      "1": "Ray, is het waar dat je alleen maar 'Ay' zegt?",
+      "2": "Ay! Ay. Ay? (Het is toch heel duidelijk.)",
+      "3": "Voor mij glashelder. Voor Muriël wat minder."
+    },
+    "g23": {
+      "1": "Ay… (Soms verlies je. En dat zegt niets over wat je waard bent.)",
+      "2": "Het zegt alleen dat je dat gevecht moet terugkijken. Rustig.",
+      "3": "En dat je taart moet eten. Ook rustig."
+    },
+    "g24": {
+      "1": "Klimmen is een marathon. Geen sprint van twintig minuten om middernacht.",
+      "2": "Ik ben goed in sprinten!",
+      "3": "Ay. (En in dutjes. Bewaar die voor de marathon.)"
+    },
+    "g25": {
+      "1": "Ik heb Haya verslagen met steen-papier-schaar!",
+      "2": "Jij speelde 'inkt'. Dat bestaat niet.",
+      "3": "Ay! (Betwiste overwinning. Overspelen.)"
+    },
+    "g26": {
+      "1": "Ay! Ay! (Bedankt allemaal dat jullie naar ons programma luisteren!)",
+      "2": "En dat jullie met ons spelen!",
+      "3": "En dat jullie goed spelen. Vooral dat."
+    },
+    "m1": {
+      "1": "Goedemorgen allemaal. De ochtendrotaties zijn het rustigst: het moment om te klimmen.",
+      "2": "Rustig? Ik heb al drie croissants op en ik ben klaar om alles te slopen!",
+      "3": "Ay! (Eerst twee opwarmgevechten. Je duimen moeten ook wakker worden.)"
+    },
+    "m2": {
+      "1": "Opstaan, opstaan! De zon is op en de inkt is vers!",
+      "2": "Het is acht uur, Muriël. Sommigen slapen nog.",
+      "3": "Ay… (Sst. Laat de langslapers dromen van hun volgende rang.)"
+    },
+    "m3": {
+      "1": "Ay! Ay! (Ik heb een deuntje geschreven voor bij het ontbijt.)",
+      "2": "Alweer muziek voor de koffie? Goed… speel maar, maar zachtjes.",
+      "3": "Zachtjes? Ik dans op tafel!"
+    },
+    "m4": {
+      "1": "Ochtendtip: je eerste gevecht telt niet voor je humeur. Het telt als opwarmer.",
+      "2": "En het tweede?",
+      "3": "Het tweede telt wel. Dus focus vanaf het eerste."
+    },
+    "m5": {
+      "1": "Ik heb vanochtend een schat gevonden! Een oude kist vol… munten!",
+      "2": "Ay? (Dat was Haya's spaarvarken.)",
+      "3": "Muriël. Zet. Dat. Neer."
+    },
+    "m6": {
+      "1": "Perfecte ochtend: geen wind, geen verrassingen, arena's die ik uit mijn hoofd ken.",
+      "2": "Ay. (Jij houdt ervan als alles voorspelbaar is.)",
+      "3": "En ik hou ervan als niets dat is! Verrassing! Ander wapen!"
+    },
+    "d1": {
+      "1": "Lunchtijd! Ik neem het reuzenmenu, extra friet!",
+      "2": "Je speelt meteen daarna. Klaag niet als je beweegt als een zeehond.",
+      "3": "Ay! (Licht eten, licht spelen.)"
+    },
+    "d2": {
+      "1": "Rond de middag hebben tegenstanders haast. Speel het doel: zij vergeten het.",
+      "2": "Haast? Ik heb ook haast… om te winnen!",
+      "3": "Ay. (En vooral om te eten.)"
+    },
+    "d3": {
+      "1": "Ay! (Middagpauze: een glas water en weer verder.)",
+      "2": "Water? Ik had liever een milkshake.",
+      "3": "Water, Muriël. Je reflexen zullen je dankbaar zijn."
+    },
+    "d4": {
+      "1": "Haya, waarom leg je bij je bento elk rijstkorreltje in een rij?",
+      "2": "Omdat een net maal een net gevecht oplevert.",
+      "3": "Ik had de mijne in dertig seconden op. En ik won toch!"
+    },
+    "a1": {
+      "1": "'s Middags gaat het niveau omhoog. De echte spelers worden wakker.",
+      "2": "Echte spelers? Ik ben al wakker sinds vanochtend!",
+      "3": "Ay! (En je hebt al drie dutjes gedaan.)"
+    },
+    "a2": {
+      "1": "Ray, schrijf je een nummer voor me zodat ik mijn reeksen win?",
+      "2": "Ay, ay! (Een nummer wel. De overwinningen haal je zelf.)",
+      "3": "Hij heeft gelijk. Muziek mikt niet voor je."
+    },
+    "a3": {
+      "1": "Ay. (Herinnering: drie nederlagen op rij? Liever een pauze dan een vierde.)",
+      "2": "Ray de wijze heeft gesproken. En voor één keer heeft hij gelijk.",
+      "3": "Voor één keer? Hij heeft altijd gelijk, daar word ik gek van!"
+    },
+    "a4": {
+      "1": "Ik heb de gevechten van vanochtend teruggekeken. Te vaak op dezelfde plek neergegaan.",
+      "2": "Kijk jij je gevechten terug? Ik vergeet de mijne meteen, dat is relaxter.",
+      "3": "Ay! (Wie een fout terugkijkt, betaalt er geen twee keer voor.)"
+    },
+    "e1": {
+      "1": "'s Avonds is het spitsuur! Iedereen is er!",
+      "2": "Dus iedereen is moe van de dag. Maak er gebruik van en blijf scherp.",
+      "3": "Ay! (Iedereen een fijne speelavond!)"
+    },
+    "e2": {
+      "1": "Vanavond één simpel doel: minder vaak neergaan dan normaal.",
+      "2": "En meer winst! En een pizza!",
+      "3": "Ay. (Eén doel tegelijk, Muriël.)"
+    },
+    "e3": {
+      "1": "Ay! Ay! (De zon gaat onder, de spots gaan aan.)",
+      "2": "Spots? Tijd om te schitteren!",
+      "3": "Je outfit glimt al genoeg, Muriël."
+    },
+    "e4": {
+      "1": "Haya, weddenschap: wie vanavond het vaakst verliest, betaalt het eten!",
+      "2": "Weddenschap aangenomen. Ik hou van geld als het naar mij toe komt.",
+      "3": "… Wacht, eigenlijk heb ik geen honger meer."
+    },
+    "e5": {
+      "1": "'s Avonds beslist één gevecht de reeks. Adem rustig voor het beslissende.",
+      "2": "Ay. (Inademen… uitademen… en schieten.)",
+      "3": "Ik adem in, adem uit en storm erop af!"
+    },
+    "e6": {
+      "1": "Weer gewonnen! Ray, overwinningsdansje!",
+      "2": "Ay! Ay! Ay! (Niet te hard, de buren slapen.)",
+      "3": "Buren? We wonen boven een tv-studio."
+    },
+    "n1": {
+      "1": "Nog één gevecht! De laatste, beloofd!",
+      "2": "Dat zei je veertig minuten geleden. En twintig minuten geleden.",
+      "3": "Ay… (Ranked is er morgen ook nog. Je bed ook, maar dat wordt koud.)"
+    },
+    "n2": {
+      "1": "Het is laat. Reflexen zakken sneller dan motivatie.",
+      "2": "Mijn reflexen zijn perfect! … Waarom schoot ik net op een muur?",
+      "3": "Ay. (Zie je wel. Naar bed.)"
+    },
+    "n3": {
+      "1": "Ay? (Wie speelt er op dit uur nog?)",
+      "2": "Ik! En iedereen die een beslissend gevecht wil goedmaken!",
+      "3": "Maak het morgen goed. Een nederlaag om middernacht weegt 's ochtends dubbel."
+    },
+    "n4": {
+      "1": "'s Nachts zijn de lobby's raar. Gisteren had ik drie rollers tegen me!",
+      "2": "Ay. (En heb je gewonnen?)",
+      "3": "Ze heeft het hele gevecht gedanst. Dat bracht ze van slag."
+    },
+    "n5": {
+      "1": "Laatste bulletin van de avond: drink water, scherm uit, tot morgen.",
+      "2": "En als we eerst nog één laatste gevecht doen?",
+      "3": "Ay! (Welterusten, Muriël.)"
+    },
+    "l1": {
+      "1": "Ay… (Het is drie uur 's nachts. Ik zeg het maar even.)",
+      "2": "Aan wie nu speelt: je kracht bedankt je morgen als je gaat slapen.",
+      "3": "Zzz… nog… eentje…"
+    },
+    "l2": {
+      "1": "Ik stond op voor een snack en in de studio brandde licht!",
+      "2": "Dat ben ik. Ik sorteer de bladmuziek op alfabet.",
+      "3": "Ay! (Naar bed, jullie allebei.)"
+    },
+    "l3": {
+      "1": "Op dit uur zijn de lobby's bijna leeg. Gevechten duren eeuwen om te starten.",
+      "2": "Ay. (Net als de slaap, blijkbaar.)",
+      "3": "Ik slaap prima. Vooral tijdens vergaderingen."
+    },
+    "l4": {
+      "1": "Ray, speel jij om vier uur 's nachts piano?",
+      "2": "Ay… (Inspiratie kijkt niet op de klok.)",
+      "3": "Je volgende nummer heet dan 'Ik heb niet geslapen'. Mooie titel."
+    },
+    "mon1": {
+      "1": "Maandag: evaluatiedag. Bekijk je week voor je erin vliegt.",
+      "2": "Evaluatie? Gewonnen, verloren, gegeten. Klaar!",
+      "3": "Ay! (De weekevaluatie staat bij Sessies. Die is preciezer dan Muriël.)"
+    },
+    "mon2": {
+      "1": "Op maandag ben ik altijd moe. Is dat normaal?",
+      "2": "Dat is het weekend dat je tot zonsopgang hebt gespeeld.",
+      "3": "Ay. (Een week begin je rustig.)"
+    },
+    "mon3": {
+      "1": "Ay! (Nieuwe week, nieuwe bladzijde.)",
+      "2": "En een nieuw doel. Kies er maar één en hou je eraan.",
+      "3": "Maar één? Ik heb er al vijftien!"
+    },
+    "fri1": {
+      "1": "Vrijdagavond! Morgen geen wekker, we spelen zo lang we willen!",
+      "2": "Tot je kracht instort, bedoel je.",
+      "3": "Ay. (Spreek een eindtijd af. Jij-van-morgen zal je dankbaar zijn.)"
+    },
+    "fri2": {
+      "1": "Op vrijdag lopen de lobby's vol met spelers die voor de lol spelen.",
+      "2": "Zoals ik! Ik speel altijd voor de lol!",
+      "3": "Ay! (En om te winnen. We zagen je huilen om een verloren reeks.)"
+    },
+    "fri3": {
+      "1": "Ay! Ay! (Vanavond verrassingsconcert in de studio!)",
+      "2": "Een concert? Ik zorg voor de chips!",
+      "3": "Een verrassing? Ik haat verrassingen. Zeg me tenminste hoe laat."
+    },
+    "sat1": {
+      "1": "Zaterdag! Uitslapen en dan ranked tot de avond!",
+      "2": "Op zaterdag zijn alle topspelers online. Succes.",
+      "3": "Ay. (Eet iets tussen twee reeksen door.)"
+    },
+    "sat2": {
+      "1": "Zaterdag is voor veel teams toernooidag. Captains, hou het hoofd koel.",
+      "2": "Ay! (En wissels, hou je klaar.)",
+      "3": "Ik ben captain van het snackteam!"
+    },
+    "sun1": {
+      "1": "Ay… (Zondag. De dag dat je speelt zonder te tellen.)",
+      "2": "Ik tel altijd. Overwinningen, nederlagen en mijn munten.",
+      "3": "Ik tel pannenkoeken. Ik zit op negen."
+    },
+    "sun2": {
+      "1": "Laatste rechte lijn van het weekend. Stop na een overwinning, niet na een verliesreeks.",
+      "2": "En als ik eindig met een nederlaag?",
+      "3": "Ay. (Dan kom je maandag terug met zin in meer. Ook goed.)"
+    },
+    "sun3": {
+      "1": "Zondag… morgen begint de week weer. Ik weiger!",
+      "2": "Ay. (Pak je tas in, en dan nog één rustig gevecht.)",
+      "3": "Eén maar. Ik tel mee."
+    },
+    "ss1": {
+      "1": "Nieuw seizoen: iedereen moet zijn kracht opnieuw laten meten. Blijf rustig in de eerste gevechten.",
+      "2": "Nieuw seizoen, nieuwe outfits! Ik heb alles al gekocht!",
+      "3": "Ay! (En nieuwe wapens eerst in open uitproberen.)"
+    },
+    "ss2": {
+      "1": "Begin van het seizoen! Deze keer ga ik voor de top 500!",
+      "2": "Dat zeg je elk seizoen, Muriël.",
+      "3": "Ay. (En op een dag klopt het.)"
+    },
+    "se1": {
+      "1": "Laatste week van het seizoen. Tijd om je kracht te bewaren, niet om alles te riskeren.",
+      "2": "Of alles riskeren om nog hoger te klimmen!",
+      "3": "Ay. (Beslis voor je speelt, niet na drie nederlagen.)"
+    },
+    "se2": {
+      "1": "Ay! (Het seizoen is bijna voorbij. Wat zul je onthouden?)",
+      "2": "Mijn records. En de drie gevechten die ik om middernacht niet had moeten spelen.",
+      "3": "Ik alle feestjes! En de friet."
+    },
+    "ny1": {
+      "1": "Gelukkig nieuwjaar! Drie voornemens: meer eten, meer slapen, meer winnen!",
+      "2": "Dat zijn geen voornemens, dat zijn trekjes.",
+      "3": "Ay! (Gelukkig nieuwjaar allemaal! Moge je kracht stijgen met het jaar.)"
+    },
+    "ny2": {
+      "1": "Mijn wens voor het nieuwe jaar: teamgenoten die het doel spelen.",
+      "2": "De mijne: een berg mochi!",
+      "3": "Ay. (De mijne: dat jullie trots op elkaar blijven.)"
+    },
+    "ny3": {
+      "1": "Ay! Ay! (Middernachtvuurwerk! In de kleur van jullie inkt.)",
+      "2": "Prachtig. En zonder verrassingen: ik heb het zelf geprogrammeerd.",
+      "3": "Ik heb de pijlen te vroeg aangestoken… oeps."
+    },
+    "jan1": {
+      "1": "Januari, de maand van de voornemens. De mijne: minder neergaan, meer inkten.",
+      "2": "De mijne hielden al drie dagen stand!",
+      "3": "Ay. (Drie dagen is een begin. Begin morgen opnieuw.)"
+    },
+    "jan2": {
+      "1": "Het is buiten veel te koud! Ik blijf thuis en speel de hele dag.",
+      "2": "Ay! (Neem even pauze voor een warme chocolademelk.)",
+      "3": "Een warme chocolademelk en een opwarmgevecht. In die volgorde."
+    },
+    "val1": {
+      "1": "Het is Valentijnsdag! Ik heb voor iedereen bonbons gemaakt!",
+      "2": "Waarom zijn ze rood? … Muriël, wat zit erin?",
+      "3": "Ay!! (Peper! Het is chilipeper!)"
+    },
+    "val2": {
+      "1": "Ay… (Fijne Valentijn aan wie met z'n tweeën speelt.)",
+      "2": "En aan wie solo speelt! Liefde voor het spel telt ook!",
+      "3": "En de liefde voor winnen. Vooral die."
+    },
+    "apr1": {
+      "1": "Haya! Ze hebben X-gevechten afgeschaft! Voor altijd!",
+      "2": "… Muriël. Het is 1 april.",
+      "3": "Ay! (1 april! En er hangt al sinds vanochtend een briefje op je rug.)"
+    },
+    "apr2": {
+      "1": "Vandaag geloof ik niks van wat iemand me vertelt.",
+      "2": "Ook niet als ik zeg dat je je reeks hebt gewonnen?",
+      "3": "Ay. (Dat is echt waar. Kijk naar je scherm.)"
+    },
+    "spr1": {
+      "1": "De lente is er! Bloemen, zon, aardbeiendonuts!",
+      "2": "En pollen. Ik haat pollen.",
+      "3": "Ay! (Hatsjoe! … Sorry. Fijne lente.)"
+    },
+    "spr2": {
+      "1": "Lente: goed moment om een nieuw wapen te proberen. Rustig aan, in open.",
+      "2": "Ay. (Zoals een zaadje: het heeft een paar gevechten nodig om te groeien.)",
+      "3": "Ik plant mijn splatana overal en kijk wat er groeit!"
+    },
+    "spr3": {
+      "1": "Ay! Ay! (Picknick bij de studio dit weekend!)",
+      "2": "Ik neem vier manden mee! Voor mij.",
+      "3": "Ik neem het tafelkleed, het bestek en een tafelschikking mee."
+    },
+    "sum1": {
+      "1": "Het is zomer! IJsjes, strand en gevechten tot zonsondergang!",
+      "2": "Met deze hitte heeft de console ook lucht nodig. En jij water.",
+      "3": "Ay. (Blijf in de schaduw, speel ergens koel.)"
+    },
+    "sum2": {
+      "1": "In de zomer gaan veel mensen op vakantie. De lobby's veranderen, blijf alert.",
+      "2": "Ik ga op vakantie… naar mijn kamer, met de airco aan!",
+      "3": "Ay! (Fijne vakantie aan wie op reis gaat!)"
+    },
+    "sum3": {
+      "1": "Ay… (Het is vijfendertig graden in de studio.)",
+      "2": "Ik zweet niet. Ik glans met discipline.",
+      "3": "Ik smelt! Heeft iemand mijn ijsje gezien? O, het zit op mijn arm."
+    },
+    "sum4": {
+      "1": "Ray, maken we een zomerhit?",
+      "2": "Ay! Ay! (Met drums en een baslijn die naar warm zand ruikt.)",
+      "3": "En een refrein dat niemand meer vergeet. Daar gaat het om."
+    },
+    "bts1": {
+      "1": "Terug naar school. De tijden veranderen: hou je sessies doordeweeks kort.",
+      "2": "Terug naar school? Nieuwe schriften, nieuwe pennen… nieuwe snacks!",
+      "3": "Ay. (Succes aan de scholieren en iedereen die weer aan het werk gaat.)"
+    },
+    "bts2": {
+      "1": "Haya, was jij een goede leerling?",
+      "2": "Overal de beste. Behalve bij tekenen: ik tekende te recht.",
+      "3": "Ay! (En ik speelde piano tijdens de lessen.)"
+    },
+    "aut1": {
+      "1": "Herfst. De dagen worden korter, de sessies langer. Let op de klok.",
+      "2": "Herfst is het seizoen van gepofte kastanjes!",
+      "3": "Ay. (En van zachte truien om warm te spelen.)"
+    },
+    "aut2": {
+      "1": "Ik sprong in een hoop dode bladeren! Er zat een egel in!",
+      "2": "Ay? (Is hij in orde?)",
+      "3": "De egel maakt het prima. Nu is Muriël de stekelige."
+    },
+    "aut3": {
+      "1": "Ay… (Regen tegen de ramen. Perfect weer om muziek te schrijven.)",
+      "2": "En om rustig je gevechten terug te kijken.",
+      "3": "En om pannenkoeken te bakken! Wie wil er pannenkoeken?"
+    },
+    "hal1": {
+      "1": "Boe! Ik ben een spook! Snoep, of ik spuit je onder!",
+      "2": "Je laken heeft kijkgaten in de vorm van frietjes, Muriël.",
+      "3": "Ay! (Fijne Halloween! Snoep voor iedereen.)"
+    },
+    "hal2": {
+      "1": "Ik haat Halloween. Iedereen probeert me te laten schrikken.",
+      "2": "Niemand probeert je te laten schrikken… achter je!",
+      "3": "Ay… (Ze schrok zich rot. Niet verder vertellen.)"
+    },
+    "hal3": {
+      "1": "Ay! Ay! (Ik heb enge muziek geschreven.)",
+      "2": "Hoe eng dan?",
+      "3": "Het begint in d-klein en houdt nooit op. Doodeng."
+    },
+    "win1": {
+      "1": "Het sneeuwt! Sneeuwballengevecht en dan een inktgevecht!",
+      "2": "In die volgorde speel je met bevroren vingers.",
+      "3": "Ay. (Warm je handen op voor je speelt.)"
+    },
+    "win2": {
+      "1": "In de winter hou ik van lange avonden: meer tijd om aan positionering te werken.",
+      "2": "Ay. (En om uit te rusten. Allebei tellen.)",
+      "3": "Ik hou van de winter vanwege de kaasfondue!"
+    },
+    "win3": {
+      "1": "Ay! (Ik heb voor iedereen sjaals gebreid.)",
+      "2": "De mijne heeft inktvismotiefjes! Ik ben er gek op!",
+      "3": "De mijne is perfect symmetrisch. … Dank je, Ray."
+    },
+    "xmas1": {
+      "1": "Het is bijna kerst! Ik heb een gouden splatana en een hele kalkoen gevraagd. Niet aangesneden.",
+      "2": "Ik heb teamgenoten gevraagd die het doel spelen. We zien wel wie er teleurgesteld wordt.",
+      "3": "Ay! (Fijne kerst allemaal!)"
+    },
+    "xmas2": {
+      "1": "Ik heb de cadeaus ingepakt. Elk pakje is even groot, op de millimeter.",
+      "2": "En ik heb het lint opgegeten. Was dat aardbei?",
+      "3": "Ay… (Nee. Het was lint.)"
+    },
+    "xmas3": {
+      "1": "Ay! Ay! (Kerstconcert in de studio, met belletjes.)",
+      "2": "Elk belletje gestemd. Daar heb ik de hele nacht over gedaan.",
+      "3": "En ik heb overal slingers opgehangen! Zelfs aan Ray!"
+    }
   }
 }

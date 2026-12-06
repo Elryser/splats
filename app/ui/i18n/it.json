@@ -960,5 +960,507 @@
       "specials": "Speciali",
       "paint": "Inchiostrazione"
     }
+  },
+  "deepcut": {
+    "g1": {
+      "1": "Promemoria: una rotazione dura due ore. Non serve giocarla tutta.",
+      "2": "Ma se mi fermo, magari mi perdo LA partita!",
+      "3": "Man. (Ci saranno altre partite. Ci sono sempre.)"
+    },
+    "g2": {
+      "1": "Ho battuto il mio record di splat! Dodici!",
+      "2": "E sei stata splattata quattordici volte.",
+      "3": "Man! (Complimenti per il record. Del resto parliamo domani.)"
+    },
+    "g3": {
+      "1": "Man! Man! (Nuovo pezzo finito. Sessantaquattro battute.)",
+      "2": "Quanto dura?",
+      "3": "Quanto una Mischia. Tre minuti esatti. L'ho cronometrato."
+    },
+    "g4": {
+      "1": "Pinnuccia, perché scrivi tutto su un taccuino?",
+      "2": "Perché i numeri non mentono. A differenza tua quando dici «ultima partita».",
+      "3": "Man! (Colpita.)"
+    },
+    "g5": {
+      "1": "Quando perdete, guardate prima cosa avreste potuto fare voi. Non cosa hanno fatto i compagni.",
+      "2": "Ma i miei compagni erano scarsissimi!",
+      "3": "Man. (Forse loro dicono lo stesso di te, Morena.)"
+    },
+    "g6": {
+      "1": "Mantaleo, pensi che dovrei cambiare arma?",
+      "2": "Man. (Guarda prima i tuoi numeri. Il profilo ti dice dove brilli.)",
+      "3": "E non dopo una sola sconfitta. Dopo venti partite."
+    },
+    "g7": {
+      "1": "Odio perdere. Ma odio ancora di più perdere due volte allo stesso modo.",
+      "2": "Man. (Per questo rivedi le tue partite.)",
+      "3": "Io perdo sempre in modo diverso! È creatività!"
+    },
+    "g8": {
+      "1": "Man… (Promemoria: acqua, spalle, occhi. Una pausa ogni ora.)",
+      "2": "Ha ragione. Un giocatore stanco è un giocatore prevedibile.",
+      "3": "Io non sono mai prevedibile! Nemmeno stanca!"
+    },
+    "g9": {
+      "1": "Ho trovato una mappa del tesoro in studio!",
+      "2": "È il piano di evacuazione antincendio, Morena.",
+      "3": "Man! (Però porta a un'uscita. Un tesoro, in un certo senso.)"
+    },
+    "g10": {
+      "1": "La percentuale di vittorie non dice tutto. Guardate la forma: magari giocate bene e perdete lo stesso.",
+      "2": "Si chiama sfortuna!",
+      "3": "Man. (E passa. Continuate a giocare bene.)"
+    },
+    "g11": {
+      "1": "Chi vuole una fetta di pizza?",
+      "2": "Non durante una serie. Le dita unte scivolano sui tasti.",
+      "3": "Man! (Un tovagliolo, Morena. Un tovagliolo.)"
+    },
+    "g12": {
+      "1": "Man? (Avete visto la nuova rotazione?)",
+      "2": "Sì! E ho già dimenticato gli scenari.",
+      "3": "Scorrono in fondo allo schermo. Proprio per questo."
+    },
+    "g13": {
+      "1": "Prima di una partita decisiva respiro, controllo l'equipaggiamento e visualizzo lo scenario.",
+      "2": "Io mangio una caramella. Funziona lo stesso.",
+      "3": "Man. (Ognuno ha il suo rituale.)"
+    },
+    "g14": {
+      "1": "Mantaleo, insegnami il piano!",
+      "2": "Man! (Va bene. Prima lezione: la pazienza.)",
+      "3": "Allora ci vorranno anni."
+    },
+    "g15": {
+      "1": "Io non sorprendo mai i miei avversari. Faccio piani.",
+      "2": "Man. (E quando il piano fallisce?)",
+      "3": "Fa un secondo piano! E io mi butto nella mischia!"
+    },
+    "g16": {
+      "1": "Perché si dice «tilt» quando si perde la testa?",
+      "2": "Perché la macchina si blocca. Come te dopo tre sconfitte.",
+      "3": "Man! (E come una macchina, si riavvia dopo una pausa.)"
+    },
+    "g17": {
+      "1": "Man. (Un buon compagno è prima di tutto qualcuno che torna sull'obiettivo.)",
+      "2": "E che non si lamenta nella lobby.",
+      "3": "E che divide le sue patatine!"
+    },
+    "g18": {
+      "1": "Ho contato: questa settimana ho vinto più la mattina che la sera.",
+      "2": "Tu conti davvero tutto.",
+      "3": "Man. (E fa bene. Le tue ore migliori sono in Sessioni.)"
+    },
+    "g19": {
+      "1": "Ho inventato un balletto della vittoria! Dura quattro minuti!",
+      "2": "Una partita ne dura tre.",
+      "3": "Man! (Allora sconfina nella partita successiva.)"
+    },
+    "g20": {
+      "1": "Man! (Vi ho preparato dei panini. Con amore, e senza inchiostro.)",
+      "2": "Senza inchiostro? Peccato, dava sapore.",
+      "3": "Morena… Hai mangiato inchiostro?"
+    },
+    "g21": {
+      "1": "Un consiglio: giocate i vostri scenari migliori quando escono, e gli altri in Aperta per migliorare.",
+      "2": "E se tutti gli scenari sono i miei migliori?",
+      "3": "Man. (Allora sei pronta per la top 500.)"
+    },
+    "g22": {
+      "1": "Mantaleo, è vero che parli solo con dei «Man»?",
+      "2": "Man! Man. Man? (Eppure è chiarissimo.)",
+      "3": "Per me è limpido. Per Morena, meno."
+    },
+    "g23": {
+      "1": "Man… (A volte si perde. E non dice niente di quanto valete.)",
+      "2": "Dice solo che quella partita va rivista. Con calma.",
+      "3": "E che bisogna mangiare una torta. Con calma anche quella."
+    },
+    "g24": {
+      "1": "Salire di grado è una maratona. Non uno sprint di venti minuti a mezzanotte.",
+      "2": "Io sono bravissima negli sprint!",
+      "3": "Man. (E nei pisolini. Tienili per la maratona.)"
+    },
+    "g25": {
+      "1": "Ho battuto Pinnuccia a sasso-carta-forbici!",
+      "2": "Hai fatto «inchiostro». Non esiste.",
+      "3": "Man! (Vittoria contestata. Si rigioca.)"
+    },
+    "g26": {
+      "1": "Man! Man! (Grazie a tutti per ascoltare il nostro programma!)",
+      "2": "E per giocare con noi!",
+      "3": "E per giocare bene. Soprattutto quello."
+    },
+    "m1": {
+      "1": "Buongiorno a tutti. Le rotazioni del mattino sono le più tranquille: il momento giusto per salire.",
+      "2": "Tranquille? Ho già mangiato tre brioche e sono pronta a spaccare tutto!",
+      "3": "Man! (Prima due partite di riscaldamento. Anche i pollici devono svegliarsi.)"
+    },
+    "m2": {
+      "1": "Sveglia, sveglia! Il sole è alto, l'inchiostro è fresco!",
+      "2": "Sono le otto, Morena. C'è chi dorme ancora.",
+      "3": "Man… (Shh. Lasciamo i dormiglioni sognare il loro prossimo grado.)"
+    },
+    "m3": {
+      "1": "Man! Man! (Ho composto un pezzetto per la colazione.)",
+      "2": "Di nuovo musica appena svegli? Va bene… suonalo, ma piano.",
+      "3": "Piano? Io ballo sul tavolo!"
+    },
+    "m4": {
+      "1": "Consiglio del mattino: la prima partita non conta per il morale. Conta come riscaldamento.",
+      "2": "E la seconda?",
+      "3": "La seconda conta. Quindi concentrati fin dalla prima."
+    },
+    "m5": {
+      "1": "Stamattina ho trovato un tesoro! Un vecchio forziere pieno di… monete!",
+      "2": "Man? (Era il salvadanaio di Pinnuccia.)",
+      "3": "Morena. Mettilo. Giù."
+    },
+    "m6": {
+      "1": "Mattinata perfetta: niente vento, niente sorprese, scenari che conosco a memoria.",
+      "2": "Man. (Ti piace quando tutto è prevedibile.)",
+      "3": "E a me piace quando niente lo è! Sorpresa! Ho cambiato arma!"
+    },
+    "d1": {
+      "1": "Ora di pranzo! Prendo il menu gigante, con patatine extra!",
+      "2": "Giochi subito dopo. Non lamentarti se ti muovi come una foca.",
+      "3": "Man! (Mangia leggero, gioca leggero.)"
+    },
+    "d2": {
+      "1": "A mezzogiorno gli avversari hanno fretta. Giocate l'obiettivo: loro se lo scordano.",
+      "2": "Di fretta? Anch'io ho fretta… di vincere!",
+      "3": "Man. (E di mangiare, soprattutto.)"
+    },
+    "d3": {
+      "1": "Man! (Pausa pranzo: un bicchiere d'acqua e si riparte.)",
+      "2": "Acqua? Preferirei un frappè.",
+      "3": "Acqua, Morena. I tuoi riflessi ti ringrazieranno."
+    },
+    "d4": {
+      "1": "Pinnuccia, perché mangi il bento allineando ogni chicco di riso?",
+      "2": "Perché un pasto ordinato fa una partita ordinata.",
+      "3": "Io ho mangiato il mio in trenta secondi. E ho vinto lo stesso!"
+    },
+    "a1": {
+      "1": "Il pomeriggio il livello sale. I veri giocatori si svegliano.",
+      "2": "I veri giocatori? Io sono sveglia da stamattina!",
+      "3": "Man! (E hai già fatto tre pisolini.)"
+    },
+    "a2": {
+      "1": "Mantaleo, mi componi un pezzo per vincere le mie serie?",
+      "2": "Man, man! (Un pezzo sì. Le vittorie le fai tu.)",
+      "3": "Ha ragione. La musica non mira al posto tuo."
+    },
+    "a3": {
+      "1": "Man. (Promemoria: tre sconfitte di fila? Meglio una pausa che una quarta.)",
+      "2": "Mantaleo il saggio ha parlato. E per una volta ha ragione.",
+      "3": "Per una volta? Ha sempre ragione, è questo che mi irrita!"
+    },
+    "a4": {
+      "1": "Ho rivisto le partite di stamattina. Troppe volte splattata nello stesso punto.",
+      "2": "Rivedi le tue partite? Io le dimentico subito, è più rilassante.",
+      "3": "Man! (Rivedere un errore è non pagarlo due volte.)"
+    },
+    "e1": {
+      "1": "La sera è l'ora di punta! Ci sono tutti!",
+      "2": "Quindi sono tutti stanchi della giornata. Approfittatene, restate concentrati.",
+      "3": "Man! (Buona serata di gioco a tutti!)"
+    },
+    "e2": {
+      "1": "Stasera un obiettivo semplice: farsi splattare meno del solito.",
+      "2": "E più vittorie! E una pizza!",
+      "3": "Man. (Un obiettivo alla volta, Morena.)"
+    },
+    "e3": {
+      "1": "Man! Man! (Il sole tramonta, si accendono i riflettori.)",
+      "2": "Riflettori? È il mio momento di brillare!",
+      "3": "Il tuo vestito brilla già abbastanza, Morena."
+    },
+    "e4": {
+      "1": "Pinnuccia, scommettiamo: chi perde di più stasera paga la cena!",
+      "2": "Scommessa accettata. Mi piacciono i soldi quando vengono da me.",
+      "3": "… Aspetta, in realtà non ho più fame."
+    },
+    "e5": {
+      "1": "La sera le serie si decidono per una partita. Respirate prima di quella decisiva.",
+      "2": "Man. (Inspira… espira… e spara.)",
+      "3": "Io inspiro, espiro e vado all'attacco!"
+    },
+    "e6": {
+      "1": "Ho vinto ancora! Mantaleo, balletto della vittoria!",
+      "2": "Man! Man! Man! (Non troppo forte, i vicini dormono.)",
+      "3": "Vicini? Viviamo sopra uno studio televisivo."
+    },
+    "n1": {
+      "1": "Ancora una partita! L'ultima, promesso!",
+      "2": "L'hai detto quaranta minuti fa. E venti minuti fa.",
+      "3": "Man… (Le classificate ci saranno anche domani. Il tuo letto pure, ma si sta raffreddando.)"
+    },
+    "n2": {
+      "1": "È tardi. I riflessi calano più in fretta della motivazione.",
+      "2": "I miei riflessi sono perfetti! … Perché ho sparato a un muro?",
+      "3": "Man. (Ecco. A letto.)"
+    },
+    "n3": {
+      "1": "Man? (Chi gioca ancora a quest'ora?)",
+      "2": "Io! E tutti quelli che hanno una partita decisiva da recuperare!",
+      "3": "Recuperala domani. Una sconfitta a mezzanotte pesa il doppio al risveglio."
+    },
+    "n4": {
+      "1": "Di notte le lobby sono strane. Ieri ho affrontato tre rulli!",
+      "2": "Man. (E hai vinto?)",
+      "3": "Ha ballato per tutta la partita. Li ha destabilizzati."
+    },
+    "n5": {
+      "1": "Ultimo notiziario della serata: bevete acqua, spegnete lo schermo e a domani.",
+      "2": "E se prima facessimo un'ultima partita?",
+      "3": "Man! (Buonanotte, Morena.)"
+    },
+    "l1": {
+      "1": "Man… (Sono le tre del mattino. Lo dico e basta.)",
+      "2": "A chi gioca adesso: il vostro potere vi ringrazierà domani se andate a dormire.",
+      "3": "Zzz… ancora… una…"
+    },
+    "l2": {
+      "1": "Mi sono alzata per uno spuntino e nello studio c'era la luce accesa!",
+      "2": "Sono io. Sto mettendo gli spartiti in ordine alfabetico.",
+      "3": "Man! (Andate a dormire, tutte e due.)"
+    },
+    "l3": {
+      "1": "A quest'ora le lobby sono quasi vuote. Le partite ci mettono un'eternità a partire.",
+      "2": "Man. (Come il sonno, a quanto pare.)",
+      "3": "Io dormo benissimo. Soprattutto durante le riunioni."
+    },
+    "l4": {
+      "1": "Mantaleo, suoni il piano alle quattro del mattino?",
+      "2": "Man… (L'ispirazione non guarda l'orologio.)",
+      "3": "La tua prossima canzone si chiamerà «Non ho dormito». Bel titolo."
+    },
+    "mon1": {
+      "1": "Lunedì: giorno del bilancio. Guardate la vostra settimana prima di partire.",
+      "2": "Bilancio? Ho vinto, ho perso, ho mangiato. Fatto!",
+      "3": "Man! (Il bilancio della settimana è in Sessioni. È più preciso di Morena.)"
+    },
+    "mon2": {
+      "1": "Il lunedì sono sempre stanca. È normale?",
+      "2": "È il weekend che hai passato a giocare fino all'alba.",
+      "3": "Man. (Una settimana si comincia piano.)"
+    },
+    "mon3": {
+      "1": "Man! (Nuova settimana, pagina nuova.)",
+      "2": "E un nuovo obiettivo. Scegline uno solo e mantienilo.",
+      "3": "Uno solo? Ne ho già quindici!"
+    },
+    "fri1": {
+      "1": "Venerdì sera! Domani niente sveglia, si gioca finché vogliamo!",
+      "2": "Finché il tuo potere non crolla, vorrai dire.",
+      "3": "Man. (Fissati un'ora per smettere. Il te di domani ti ringrazierà.)"
+    },
+    "fri2": {
+      "1": "Il venerdì le lobby si riempiono di gente che gioca per divertirsi.",
+      "2": "Come me! Io gioco sempre per divertirmi!",
+      "3": "Man! (E per vincere. Ti abbiamo vista piangere per una serie persa.)"
+    },
+    "fri3": {
+      "1": "Man! Man! (Stasera concerto a sorpresa in studio!)",
+      "2": "Un concerto? Io porto le patatine!",
+      "3": "Una sorpresa? Odio le sorprese. Dimmi almeno l'ora."
+    },
+    "sat1": {
+      "1": "Sabato! Si dorme fino a tardi, poi classificate fino a sera!",
+      "2": "Il sabato i migliori giocatori sono tutti online. Buona fortuna.",
+      "3": "Man. (Mangia qualcosa tra una serie e l'altra.)"
+    },
+    "sat2": {
+      "1": "Il sabato molte squadre giocano tornei. Capitani, mantenete la calma.",
+      "2": "Man! (E le riserve, tenetevi pronte.)",
+      "3": "Io sono la capitana della squadra merende!"
+    },
+    "sun1": {
+      "1": "Man… (Domenica. Il giorno in cui si gioca senza contare.)",
+      "2": "Io conto sempre. Vittorie, sconfitte e le mie monete.",
+      "3": "Io conto le crêpe. Sono a nove."
+    },
+    "sun2": {
+      "1": "Ultimo tratto del weekend. Chiudete con una vittoria, non con una serie di sconfitte.",
+      "2": "E se chiudo con una sconfitta?",
+      "3": "Man. (Allora torni lunedì con più voglia. Va bene anche così.)"
+    },
+    "sun3": {
+      "1": "Domenica… domani ricomincia la settimana. Mi rifiuto!",
+      "2": "Man. (Prepara lo zaino, poi un'ultima partita tranquilla.)",
+      "3": "Una sola. Sto contando."
+    },
+    "ss1": {
+      "1": "Nuova stagione: tutti ripassano dalla misurazione del potere. Calma nelle prime partite.",
+      "2": "Nuova stagione, vestiti nuovi! Ho già comprato tutto!",
+      "3": "Man! (E le armi nuove provatele prima in Aperta.)"
+    },
+    "ss2": {
+      "1": "Inizio stagione! Stavolta punto alla top 500!",
+      "2": "Lo dici ogni stagione, Morena.",
+      "3": "Man. (E un giorno sarà vero.)"
+    },
+    "se1": {
+      "1": "Ultima settimana della stagione. È il momento di difendere il tuo potere, non di rischiare tutto.",
+      "2": "Oppure rischiare tutto per salire ancora!",
+      "3": "Man. (Decidi prima di giocare, non dopo tre sconfitte.)"
+    },
+    "se2": {
+      "1": "Man! (La stagione finisce presto. Cosa vi ricorderete?)",
+      "2": "I miei record. E le tre partite che non avrei dovuto giocare a mezzanotte.",
+      "3": "Io tutte le feste! E le patatine."
+    },
+    "ny1": {
+      "1": "Buon anno! Tre propositi: mangiare di più, dormire di più, vincere di più!",
+      "2": "Quelli non sono propositi, sono voglie.",
+      "3": "Man! (Buon anno a tutti! Che il vostro potere salga con l'anno.)"
+    },
+    "ny2": {
+      "1": "Il mio desiderio per l'anno nuovo: compagni che giochino l'obiettivo.",
+      "2": "Il mio: una montagna di mochi!",
+      "3": "Man. (Il mio: che restiate fiere l'una dell'altra.)"
+    },
+    "ny3": {
+      "1": "Man! Man! (Fuochi d'artificio di mezzanotte! Del colore del vostro inchiostro.)",
+      "2": "Bellissimo. E senza sorprese: l'ho programmato io.",
+      "3": "Io ho acceso i razzi in anticipo… ops."
+    },
+    "jan1": {
+      "1": "Gennaio, il mese dei buoni propositi. I miei: farmi splattare meno, inchiostrare di più.",
+      "2": "I miei sono già durati tre giorni!",
+      "3": "Man. (Tre giorni sono un inizio. Ricomincia domani.)"
+    },
+    "jan2": {
+      "1": "Fuori fa troppo freddo! Resto a casa a giocare tutto il giorno.",
+      "2": "Man! (Fai una pausa per una cioccolata calda.)",
+      "3": "Una cioccolata calda e una partita di riscaldamento. In quest'ordine."
+    },
+    "val1": {
+      "1": "È San Valentino! Ho fatto cioccolatini per tutti!",
+      "2": "Perché sono rossi? … Morena, cosa c'è dentro?",
+      "3": "Man!! (Peperoncino! È peperoncino!)"
+    },
+    "val2": {
+      "1": "Man… (Buon San Valentino a chi gioca in coppia.)",
+      "2": "E a chi gioca da solo! Anche l'amore per il gioco conta!",
+      "3": "E l'amore per la vittoria. Soprattutto quello."
+    },
+    "apr1": {
+      "1": "Pinnuccia! Hanno tolto le partite X! Per sempre!",
+      "2": "… Morena. Oggi è il primo aprile.",
+      "3": "Man! (Pesce d'aprile! E ne hai uno attaccato alla schiena da stamattina.)"
+    },
+    "apr2": {
+      "1": "Oggi non credo a niente di quello che mi dicono.",
+      "2": "Nemmeno se ti dico che hai vinto la tua serie?",
+      "3": "Man. (Questo è vero. Guarda lo schermo.)"
+    },
+    "spr1": {
+      "1": "È arrivata la primavera! Fiori, sole, ciambelle alla fragola!",
+      "2": "E il polline. Odio il polline.",
+      "3": "Man! (Etciù! … Scusate. Buona primavera.)"
+    },
+    "spr2": {
+      "1": "Primavera: buon momento per provare un'arma nuova. Con calma, in Aperta.",
+      "2": "Man. (Come un seme: le servono un po' di partite per crescere.)",
+      "3": "Io pianto la mia splatana ovunque e vedo cosa cresce!"
+    },
+    "spr3": {
+      "1": "Man! Man! (Picnic in studio questo weekend!)",
+      "2": "Io porto quattro cestini! Per me.",
+      "3": "Io porto la tovaglia, le posate e la disposizione dei posti."
+    },
+    "sum1": {
+      "1": "È estate! Gelati, spiaggia e partite fino al tramonto!",
+      "2": "Con questo caldo anche la console ha bisogno d'aria. E tu d'acqua.",
+      "3": "Man. (State all'ombra, giocate al fresco.)"
+    },
+    "sum2": {
+      "1": "D'estate molti vanno in vacanza. Le lobby cambiano, state attenti.",
+      "2": "Io vado in vacanza… in camera mia, con l'aria condizionata!",
+      "3": "Man! (Buone vacanze a chi parte!)"
+    },
+    "sum3": {
+      "1": "Man… (Ci sono trentacinque gradi in studio.)",
+      "2": "Io non sudo. Brillo con disciplina.",
+      "3": "Io mi sciolgo! Qualcuno ha visto il mio gelato? Ah, è sul mio braccio."
+    },
+    "sum4": {
+      "1": "Mantaleo, facciamo una canzone estiva?",
+      "2": "Man! Man! (Con percussioni e una linea di basso che sa di sabbia calda.)",
+      "3": "E un ritornello che nessuno potrà dimenticare. È questo il punto."
+    },
+    "bts1": {
+      "1": "Si torna a scuola. Gli orari cambiano: sessioni brevi in settimana.",
+      "2": "Ritorno a scuola? Quaderni nuovi, penne nuove… snack nuovi!",
+      "3": "Man. (In bocca al lupo agli studenti e a chi torna al lavoro.)"
+    },
+    "bts2": {
+      "1": "Pinnuccia, tu eri brava a scuola?",
+      "2": "La prima in tutto. Tranne in disegno: disegnavo troppo dritto.",
+      "3": "Man! (E io suonavo il piano durante le lezioni.)"
+    },
+    "aut1": {
+      "1": "Autunno. Le giornate si accorciano, le sessioni si allungano. Occhio all'orologio.",
+      "2": "L'autunno è la stagione delle caldarroste!",
+      "3": "Man. (E dei maglioni morbidi per giocare al calduccio.)"
+    },
+    "aut2": {
+      "1": "Sono saltata in un mucchio di foglie secche! C'era un riccio dentro!",
+      "2": "Man? (Sta bene?)",
+      "3": "Il riccio sta benissimo. Ora quella che punge è Morena."
+    },
+    "aut3": {
+      "1": "Man… (La pioggia batte sui vetri. Tempo perfetto per comporre.)",
+      "2": "E per rivedere le proprie partite con calma.",
+      "3": "E per fare le crêpe! Chi vuole le crêpe?"
+    },
+    "hal1": {
+      "1": "Bu! Sono un fantasma! Dolcetti, o vi inchiostro!",
+      "2": "Il tuo lenzuolo ha i buchi per gli occhi a forma di patatine, Morena.",
+      "3": "Man! (Buon Halloween! Dolcetti per tutti.)"
+    },
+    "hal2": {
+      "1": "Odio Halloween. Tutti cercano di spaventarmi.",
+      "2": "Nessuno cerca di spaventarti… dietro di te!",
+      "3": "Man… (Ha fatto un salto. Non ditelo a nessuno.)"
+    },
+    "hal3": {
+      "1": "Man! Man! (Ho composto una musica che fa paura.)",
+      "2": "Paura come?",
+      "3": "Comincia in re minore e non finisce mai. Terrificante."
+    },
+    "win1": {
+      "1": "Nevica! Battaglia a palle di neve, poi battaglia d'inchiostro!",
+      "2": "In quest'ordine giocherai con le dita congelate.",
+      "3": "Man. (Scaldati le mani prima di giocare.)"
+    },
+    "win2": {
+      "1": "D'inverno mi piacciono le serate lunghe: più tempo per lavorare sul posizionamento.",
+      "2": "Man. (E per riposarsi. Contano entrambe le cose.)",
+      "3": "Io amo l'inverno per la fonduta!"
+    },
+    "win3": {
+      "1": "Man! (Ho fatto sciarpe a maglia per tutti.)",
+      "2": "La mia ha dei calamari disegnati! La adoro!",
+      "3": "La mia è perfettamente simmetrica. … Grazie, Mantaleo."
+    },
+    "xmas1": {
+      "1": "Sta arrivando il Natale! Ho chiesto una splatana d'oro e un tacchino intero. Non tagliato.",
+      "2": "Io ho chiesto compagni che giochino l'obiettivo. Vedremo chi resterà delusa.",
+      "3": "Man! (Buon Natale a tutti!)"
+    },
+    "xmas2": {
+      "1": "Ho incartato i regali. Ogni pacco ha la stessa misura, al millimetro.",
+      "2": "E io ho mangiato il nastro. Era alla fragola?",
+      "3": "Man… (No. Era un nastro.)"
+    },
+    "xmas3": {
+      "1": "Man! Man! (Concerto di Natale in studio, con i campanelli.)",
+      "2": "Ogni campanello accordato. Ci ho passato la notte.",
+      "3": "E io ho messo festoni ovunque! Persino su Mantaleo!"
+    }
   }
 }

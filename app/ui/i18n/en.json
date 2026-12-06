@@ -960,5 +960,507 @@
       "specials": "Specials",
       "paint": "Inking"
     }
+  },
+  "deepcut": {
+    "g1": {
+      "1": "Reminder: a rotation lasts two hours. No need to play all of it.",
+      "2": "But if I stop, I might miss THE match!",
+      "3": "Ay. (There'll be other matches. There always are.)"
+    },
+    "g2": {
+      "1": "I beat my splat record! Twelve!",
+      "2": "And you got splatted fourteen times.",
+      "3": "Ay! (Well done on the record. We'll talk about the deaths tomorrow.)"
+    },
+    "g3": {
+      "1": "Ay! Ay! (New track finished. Sixty-four bars.)",
+      "2": "How long is it?",
+      "3": "One Turf War match. Exactly three minutes. I timed it."
+    },
+    "g4": {
+      "1": "Shiver, why do you write everything down in a notebook?",
+      "2": "Because numbers don't lie. Unlike you when you say 'last match'.",
+      "3": "Ay! (Got you there.)"
+    },
+    "g5": {
+      "1": "When you lose, look first at what you could have done. Not at what your teammates did.",
+      "2": "But my teammates were useless!",
+      "3": "Ay. (They might say the same about you, Frye.)"
+    },
+    "g6": {
+      "1": "Big Man, do you think I should switch weapons?",
+      "2": "Ay. (Look at your numbers first. Your profile tells you where you shine.)",
+      "3": "And not after a single loss. After twenty matches."
+    },
+    "g7": {
+      "1": "I hate losing. But I hate losing the same way twice even more.",
+      "2": "Ay. (That's why you rewatch your matches.)",
+      "3": "I always lose in a different way! That's creativity!"
+    },
+    "g8": {
+      "1": "Ay... (Little reminder: water, shoulders, eyes. A break every hour.)",
+      "2": "He's right. A tired player is a predictable player.",
+      "3": "I'm never predictable! Even when I'm tired!"
+    },
+    "g9": {
+      "1": "I found a treasure map in the studio!",
+      "2": "That's the fire evacuation plan, Frye.",
+      "3": "Ay! (But it does lead to an exit. A treasure, in a way.)"
+    },
+    "g10": {
+      "1": "Your win % doesn't tell everything. Check your form: you may be playing well and still losing.",
+      "2": "That's called bad luck!",
+      "3": "Ay. (And it passes. Keep playing well.)"
+    },
+    "g11": {
+      "1": "Who wants a slice of pizza?",
+      "2": "Not during a series. Greasy fingers slip on the buttons.",
+      "3": "Ay! (A napkin, Frye. A napkin.)"
+    },
+    "g12": {
+      "1": "Ay? (Have you seen the new rotation?)",
+      "2": "Yes! And I've already forgotten the maps.",
+      "3": "They scroll along the bottom of the screen. Exactly for that."
+    },
+    "g13": {
+      "1": "Before a decisive match, I breathe, check my gear and picture the map.",
+      "2": "I eat a sweet. That works too.",
+      "3": "Ay. (To each their own ritual.)"
+    },
+    "g14": {
+      "1": "Big Man, teach me piano!",
+      "2": "Ay! (Okay. First lesson: patience.)",
+      "3": "Then it'll take years."
+    },
+    "g15": {
+      "1": "I never surprise my opponents. I make plans.",
+      "2": "Ay. (And when the plan fails?)",
+      "3": "She makes a second plan! And I charge right in!"
+    },
+    "g16": {
+      "1": "Why do we say 'tilt' when we lose our cool?",
+      "2": "Because the machine stops. Like you after three losses.",
+      "3": "Ay! (And like a machine, you restart it after a break.)"
+    },
+    "g17": {
+      "1": "Ay. (A good teammate is, first of all, someone who comes back to the objective.)",
+      "2": "And who doesn't complain in the lobby.",
+      "3": "And who shares their fries!"
+    },
+    "g18": {
+      "1": "I counted: this week, I won more in the mornings than in the evenings.",
+      "2": "You really do count everything.",
+      "3": "Ay. (And she's right to. Your best hours are on the Sessions page.)"
+    },
+    "g19": {
+      "1": "I made up a victory dance! It lasts four minutes!",
+      "2": "A match lasts three.",
+      "3": "Ay! (Then it spills into the next match.)"
+    },
+    "g20": {
+      "1": "Ay! (I made you sandwiches. With love, and no ink.)",
+      "2": "No ink? Shame, it added flavour.",
+      "3": "Frye... Have you eaten ink?"
+    },
+    "g21": {
+      "1": "Some advice: play your best maps when they come up, and the others in Open to improve.",
+      "2": "And if every map is my best?",
+      "3": "Ay. (Then you're ready for the top 500.)"
+    },
+    "g22": {
+      "1": "Big Man, is it true you only ever say 'Ay'?",
+      "2": "Ay! Ay. Ay? (It's perfectly clear, though.)",
+      "3": "Crystal clear to me. Less so to Frye."
+    },
+    "g23": {
+      "1": "Ay... (Sometimes you lose. And it says nothing about what you're worth.)",
+      "2": "It just says that match is worth rewatching. Calmly.",
+      "3": "And to eat some cake. Calmly too."
+    },
+    "g24": {
+      "1": "Climbing is a marathon. Not a twenty-minute sprint at midnight.",
+      "2": "I'm great at sprints!",
+      "3": "Ay. (And at naps. Save those for the marathon.)"
+    },
+    "g25": {
+      "1": "I beat Shiver at rock-paper-scissors!",
+      "2": "You played 'ink'. That's not a thing.",
+      "3": "Ay! (Disputed win. Replay.)"
+    },
+    "g26": {
+      "1": "Ay! Ay! (Thanks to everyone for listening to our show!)",
+      "2": "And for playing with us!",
+      "3": "And for playing well. Mostly that."
+    },
+    "m1": {
+      "1": "Good morning, everyone. Morning rotations are the calmest: a fine time to climb.",
+      "2": "Calm? I've had three pastries already and I'm ready to wreck everything!",
+      "3": "Ay! (Two warm-up matches first. Thumbs need to wake up too.)"
+    },
+    "m2": {
+      "1": "Rise and shine! The sun's up and the ink is fresh!",
+      "2": "It's eight o'clock, Frye. Some people are still asleep.",
+      "3": "Ay... (Shh. Let the late risers dream of their next rank.)"
+    },
+    "m3": {
+      "1": "Ay! Ay! (I wrote a little tune for breakfast.)",
+      "2": "Music before coffee again? Fine... play it, but softly.",
+      "3": "Softly? I'm dancing on the table!"
+    },
+    "m4": {
+      "1": "Morning advice: your first match doesn't count for your mood. It counts as your warm-up.",
+      "2": "And the second one?",
+      "3": "The second one counts. So focus from the first."
+    },
+    "m5": {
+      "1": "I found treasure this morning! An old chest full of... coins!",
+      "2": "Ay? (That was Shiver's piggy bank.)",
+      "3": "Frye. Put. It. Down."
+    },
+    "m6": {
+      "1": "Perfect morning: no wind, no surprises, maps I know by heart.",
+      "2": "Ay. (You like it when everything's predictable.)",
+      "3": "And I like it when nothing is! Surprise! I switched weapons!"
+    },
+    "d1": {
+      "1": "Lunchtime! I'll have the giant meal, extra fries!",
+      "2": "You play right after. Don't complain if you move like a seal.",
+      "3": "Ay! (Eat light, play light.)"
+    },
+    "d2": {
+      "1": "At noon, opponents are in a hurry. Play the objective: they forget it.",
+      "2": "In a hurry? So am I... to win!",
+      "3": "Ay. (And to eat, mostly.)"
+    },
+    "d3": {
+      "1": "Ay! (Lunch break: a glass of water, then back at it.)",
+      "2": "Water? I'd rather have a milkshake.",
+      "3": "Water, Frye. Your reflexes will thank you."
+    },
+    "d4": {
+      "1": "Shiver, why do you eat your bento lining up every grain of rice?",
+      "2": "Because a tidy meal makes a tidy match.",
+      "3": "I ate mine in thirty seconds. And I still won!"
+    },
+    "a1": {
+      "1": "In the afternoon, the level goes up. The real players wake up.",
+      "2": "Real players? I've been up since this morning!",
+      "3": "Ay! (And you've had three naps already.)"
+    },
+    "a2": {
+      "1": "Big Man, will you write me a tune to win my series?",
+      "2": "Ay, ay! (A tune, yes. The wins are up to you.)",
+      "3": "He's right. Music doesn't aim for you."
+    },
+    "a3": {
+      "1": "Ay. (Friendly reminder: three losses in a row? A break beats a fourth.)",
+      "2": "Big Man the wise has spoken. And he's right, for once.",
+      "3": "For once? He's always right, that's what bugs me!"
+    },
+    "a4": {
+      "1": "I went over this morning's matches. Too many deaths in the same spot.",
+      "2": "You rewatch your matches? I forget mine right away, it's more relaxing.",
+      "3": "Ay! (Rewatch a mistake and you won't pay for it twice.)"
+    },
+    "e1": {
+      "1": "Evening is rush hour! Everybody's on!",
+      "2": "Which means everybody is tired from their day. Use it, stay sharp.",
+      "3": "Ay! (Have a great evening of play, everyone!)"
+    },
+    "e2": {
+      "1": "Tonight, one simple goal: fewer deaths than usual.",
+      "2": "And more wins! And a pizza!",
+      "3": "Ay. (One goal at a time, Frye.)"
+    },
+    "e3": {
+      "1": "Ay! Ay! (The sun goes down, the spotlights come on.)",
+      "2": "Spotlights? Time for me to shine!",
+      "3": "Your outfit shines enough already, Frye."
+    },
+    "e4": {
+      "1": "Shiver, let's bet: whoever loses most tonight pays for dinner!",
+      "2": "Bet accepted. I like money when it comes my way.",
+      "3": "...Wait, actually, I'm not hungry anymore."
+    },
+    "e5": {
+      "1": "In the evening, sets come down to one match. Breathe before the decisive one.",
+      "2": "Ay. (Breathe in... breathe out... and shoot.)",
+      "3": "I breathe in, breathe out, and charge!"
+    },
+    "e6": {
+      "1": "Won again! Big Man, victory dance!",
+      "2": "Ay! Ay! Ay! (Not too loud, the neighbours are asleep.)",
+      "3": "Neighbours? We live above a TV studio."
+    },
+    "n1": {
+      "1": "One more match! The last one, I promise!",
+      "2": "You said that forty minutes ago. And twenty minutes ago.",
+      "3": "Ay... (Ranked will still be here tomorrow. So will your bed, but it's getting cold.)"
+    },
+    "n2": {
+      "1": "It's late. Reflexes drop faster than motivation.",
+      "2": "My reflexes are perfect! ...Why did I just shoot a wall?",
+      "3": "Ay. (There you go. Bedtime.)"
+    },
+    "n3": {
+      "1": "Ay? (Who's still playing at this hour?)",
+      "2": "Me! And everyone with a decisive match to win back!",
+      "3": "Win it back tomorrow. A midnight loss weighs double in the morning."
+    },
+    "n4": {
+      "1": "Lobbies get weird at night. Last night I faced three rollers!",
+      "2": "Ay. (And did you win?)",
+      "3": "She danced the whole match. It threw them off."
+    },
+    "n5": {
+      "1": "Last bulletin of the night: drink some water, switch off the screen, see you tomorrow.",
+      "2": "What if we play one last match first?",
+      "3": "Ay! (Good night, Frye.)"
+    },
+    "l1": {
+      "1": "Ay... (It's three in the morning. Just saying.)",
+      "2": "To those playing now: your power will thank you tomorrow if you go to bed.",
+      "3": "Zzz... one... more..."
+    },
+    "l2": {
+      "1": "I got up for a snack and the studio lights were on!",
+      "2": "That's me. I'm sorting the sheet music alphabetically.",
+      "3": "Ay! (Go to bed, both of you.)"
+    },
+    "l3": {
+      "1": "At this hour, lobbies are nearly empty. Matches take ages to start.",
+      "2": "Ay. (Like sleep, apparently.)",
+      "3": "I sleep just fine. Especially during meetings."
+    },
+    "l4": {
+      "1": "Big Man, you're playing piano at four in the morning?",
+      "2": "Ay... (Inspiration doesn't check the clock.)",
+      "3": "Your next song will be called 'I Didn't Sleep'. Lovely title."
+    },
+    "mon1": {
+      "1": "Monday: review day. Look at your week before you charge.",
+      "2": "Review? I won, I lost, I ate. Done!",
+      "3": "Ay! (The weekly review is on the Sessions page. It's more precise than Frye.)"
+    },
+    "mon2": {
+      "1": "I'm always tired on Mondays. Is that normal?",
+      "2": "That's the weekend you spent playing until dawn.",
+      "3": "Ay. (A week starts slowly.)"
+    },
+    "mon3": {
+      "1": "Ay! (New week, new page.)",
+      "2": "And a new goal. Pick just one, and stick to it.",
+      "3": "Just one? I've already got fifteen!"
+    },
+    "fri1": {
+      "1": "Friday night! No alarm tomorrow, we play as long as we want!",
+      "2": "Until your power collapses, you mean.",
+      "3": "Ay. (Set a finishing time. Tomorrow-you will thank you.)"
+    },
+    "fri2": {
+      "1": "On Fridays, lobbies fill up with people playing for fun.",
+      "2": "Like me! I always play for fun!",
+      "3": "Ay! (And to win. We saw you cry over a lost series.)"
+    },
+    "fri3": {
+      "1": "Ay! Ay! (Surprise concert in the studio tonight!)",
+      "2": "A concert? I'll get the chips!",
+      "3": "A surprise? I hate surprises. At least tell me the time."
+    },
+    "sat1": {
+      "1": "Saturday! Sleep in, then ranked till evening!",
+      "2": "On Saturdays, the best players are all online. Good luck.",
+      "3": "Ay. (Eat something between two series.)"
+    },
+    "sat2": {
+      "1": "Saturday is tournament day for many teams. Captains, keep a cool head.",
+      "2": "Ay! (And subs, stay ready.)",
+      "3": "I'm captain of the snack team!"
+    },
+    "sun1": {
+      "1": "Ay... (Sunday. The day we play without counting.)",
+      "2": "I always count. Wins, losses, and my coins.",
+      "3": "I count pancakes. I'm at nine."
+    },
+    "sun2": {
+      "1": "Final stretch of the weekend. Finish on a win, not on a losing streak.",
+      "2": "And if I finish on a loss?",
+      "3": "Ay. (Then you come back on Monday hungry for more. That's good too.)"
+    },
+    "sun3": {
+      "1": "Sunday... the week starts again tomorrow. I refuse!",
+      "2": "Ay. (Pack your bag, then one last easy match.)",
+      "3": "Just one. I'm counting."
+    },
+    "ss1": {
+      "1": "New season: everyone goes back through power measurement. Stay calm in the first matches.",
+      "2": "New season, new outfits! I already bought everything!",
+      "3": "Ay! (And try new weapons in Open first.)"
+    },
+    "ss2": {
+      "1": "Season start! This time I'm aiming for the top 500!",
+      "2": "You say that every season, Frye.",
+      "3": "Ay. (And one day, it'll be true.)"
+    },
+    "se1": {
+      "1": "Last week of the season. Time to protect your power, not risk it all.",
+      "2": "Or risk it all to climb even higher!",
+      "3": "Ay. (Decide before you play, not after three losses.)"
+    },
+    "se2": {
+      "1": "Ay! (The season ends soon. What will you remember?)",
+      "2": "My records. And the three matches I shouldn't have played at midnight.",
+      "3": "All the parties! And the fries."
+    },
+    "ny1": {
+      "1": "Happy New Year! Three resolutions: eat more, sleep more, win more!",
+      "2": "Those aren't resolutions, those are cravings.",
+      "3": "Ay! (Happy New Year, everyone! May your power rise with the year.)"
+    },
+    "ny2": {
+      "1": "My wish for the new year: teammates who play the objective.",
+      "2": "Mine: a mountain of mochi!",
+      "3": "Ay. (Mine: that you two stay proud of each other.)"
+    },
+    "ny3": {
+      "1": "Ay! Ay! (Midnight fireworks! In the colour of your ink.)",
+      "2": "Beautiful. And no surprises: I programmed it myself.",
+      "3": "I lit the rockets early... oops."
+    },
+    "jan1": {
+      "1": "January, the month of resolutions. Mine: fewer deaths, more inking.",
+      "2": "Mine already lasted three days!",
+      "3": "Ay. (Three days is a start. Begin again tomorrow.)"
+    },
+    "jan2": {
+      "1": "It's too cold out! I'm staying home playing all day.",
+      "2": "Ay! (Take a break for a hot chocolate.)",
+      "3": "A hot chocolate and a warm-up match. In that order."
+    },
+    "val1": {
+      "1": "It's Valentine's Day! I made chocolates for everyone!",
+      "2": "Why are they red? ...Frye, what's inside?",
+      "3": "Ay!! (Chilli! It's chilli!)"
+    },
+    "val2": {
+      "1": "Ay... (Happy Valentine's to those who play as a duo.)",
+      "2": "And to those who play solo! Love of the game counts too!",
+      "3": "And love of winning. That one most of all."
+    },
+    "apr1": {
+      "1": "Shiver! They've removed X Battles! Forever!",
+      "2": "...Frye. It's the first of April.",
+      "3": "Ay! (April Fools! And there's been a sign on your back since this morning.)"
+    },
+    "apr2": {
+      "1": "Today I don't believe anything anyone tells me.",
+      "2": "Even if I say you won your series?",
+      "3": "Ay. (That one's true. Look at your screen.)"
+    },
+    "spr1": {
+      "1": "Spring is here! Flowers, sunshine, strawberry doughnuts!",
+      "2": "And pollen. I hate pollen.",
+      "3": "Ay! (Achoo! ...Sorry. Happy spring.)"
+    },
+    "spr2": {
+      "1": "Spring: a good time to try a new weapon. Gently, in Open.",
+      "2": "Ay. (Like a seed: it needs a few matches to grow.)",
+      "3": "I plant my splatana everywhere and see what grows!"
+    },
+    "spr3": {
+      "1": "Ay! Ay! (Picnic at the studio this weekend!)",
+      "2": "I'll bring four baskets! For me.",
+      "3": "I'll bring the tablecloth, the cutlery and a seating plan."
+    },
+    "sum1": {
+      "1": "It's summer! Ice cream, beach, and matches till sunset!",
+      "2": "In this heat, the console needs air too. And you need water.",
+      "3": "Ay. (Stay in the shade, play somewhere cool.)"
+    },
+    "sum2": {
+      "1": "In summer, many people go on holiday. Lobbies change, stay alert.",
+      "2": "I'm going on holiday... to my room, with the air con!",
+      "3": "Ay! (Happy holidays to those who are travelling!)"
+    },
+    "sum3": {
+      "1": "Ay... (It's thirty-five degrees in the studio.)",
+      "2": "I don't sweat. I glisten with discipline.",
+      "3": "I'm melting! Has anyone seen my ice cream? Oh, it's on my arm."
+    },
+    "sum4": {
+      "1": "Big Man, shall we make a summer song?",
+      "2": "Ay! Ay! (With drums and a bass line that smells of hot sand.)",
+      "3": "And a chorus nobody can forget. That's the point."
+    },
+    "bts1": {
+      "1": "Back to school. Schedules change: keep your weekday sessions short.",
+      "2": "Back to school? New notebooks, new pens... new snacks!",
+      "3": "Ay. (Good luck to the students and to everyone going back to work.)"
+    },
+    "bts2": {
+      "1": "Shiver, were you a good student?",
+      "2": "Top of the class. Except in art: I drew too straight.",
+      "3": "Ay! (And I played piano during lessons.)"
+    },
+    "aut1": {
+      "1": "Autumn. Days get shorter, sessions get longer. Watch the clock.",
+      "2": "Autumn is roasted chestnut season!",
+      "3": "Ay. (And cosy jumpers for playing in the warm.)"
+    },
+    "aut2": {
+      "1": "I jumped into a pile of dead leaves! There was a hedgehog in it!",
+      "2": "Ay? (Is it okay?)",
+      "3": "The hedgehog is fine. Frye's the prickly one now."
+    },
+    "aut3": {
+      "1": "Ay... (Rain on the windows. Perfect weather for writing music.)",
+      "2": "And for rewatching your matches in peace.",
+      "3": "And for making pancakes! Who wants pancakes?"
+    },
+    "hal1": {
+      "1": "Boo! I'm a ghost! Candy, or I'll ink you!",
+      "2": "Your sheet has eyeholes shaped like fries, Frye.",
+      "3": "Ay! (Happy Halloween! Candy for everyone.)"
+    },
+    "hal2": {
+      "1": "I hate Halloween. Everyone tries to scare me.",
+      "2": "Nobody's trying to scare you... behind you!",
+      "3": "Ay... (She jumped. Don't tell anyone.)"
+    },
+    "hal3": {
+      "1": "Ay! Ay! (I wrote some scary music.)",
+      "2": "Scary how?",
+      "3": "It starts in D minor and never ends. Terrifying."
+    },
+    "win1": {
+      "1": "It's snowing! Snowball fight, then ink fight!",
+      "2": "In that order, you'll be playing with frozen fingers.",
+      "3": "Ay. (Warm your hands up before you play.)"
+    },
+    "win2": {
+      "1": "In winter I like long evenings: more time to work on positioning.",
+      "2": "Ay. (And to rest. Both count.)",
+      "3": "I love winter for the cheese fondue!"
+    },
+    "win3": {
+      "1": "Ay! (I knitted scarves for everyone.)",
+      "2": "Mine has squid patterns! I love it!",
+      "3": "Mine is perfectly symmetrical. ...Thank you, Big Man."
+    },
+    "xmas1": {
+      "1": "Christmas is coming! I asked for a golden splatana and a whole turkey. Not carved.",
+      "2": "I asked for teammates who play the objective. We'll see who ends up disappointed.",
+      "3": "Ay! (Merry Christmas, everyone!)"
+    },
+    "xmas2": {
+      "1": "I've wrapped the presents. Every parcel is the same size, to the millimetre.",
+      "2": "And I ate the ribbon. Was it strawberry?",
+      "3": "Ay... (No. It was ribbon.)"
+    },
+    "xmas3": {
+      "1": "Ay! Ay! (Christmas concert at the studio, with bells.)",
+      "2": "Every bell tuned. It took me all night.",
+      "3": "And I put tinsel everywhere! Even on Big Man!"
+    }
   }
 }
