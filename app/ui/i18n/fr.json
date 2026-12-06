@@ -960,5 +960,507 @@
       "specials": "Spéciaux",
       "paint": "Encrage"
     }
+  },
+  "deepcut": {
+    "g1": {
+      "1": "Rappel : une rotation dure deux heures. Pas besoin de tout jouer.",
+      "2": "Mais si je m'arrête, je rate peut-être LE match !",
+      "3": "Ay. (Il y aura d'autres matchs. Il y en a toujours.)"
+    },
+    "g2": {
+      "1": "J'ai battu mon record d'éliminations ! Douze !",
+      "2": "Et tu es morte quatorze fois.",
+      "3": "Ay ! (Bravo pour le record. On parle des morts demain.)"
+    },
+    "g3": {
+      "1": "Ay ! Ay ! (Nouveau morceau terminé. Soixante-quatre mesures.)",
+      "2": "Il dure combien de temps ?",
+      "3": "Le temps d'une partie de Territoire. Trois minutes pile. Je l'ai chronométré."
+    },
+    "g4": {
+      "1": "Pasquale, pourquoi tu notes tout dans un carnet ?",
+      "2": "Parce que les chiffres ne mentent pas. Contrairement à toi quand tu dis « dernier match ».",
+      "3": "Ay ! (Touché.)"
+    },
+    "g5": {
+      "1": "Quand vous perdez, regardez d'abord ce que vous auriez pu faire. Pas ce qu'ont fait vos alliés.",
+      "2": "Mais mes alliés étaient nuls !",
+      "3": "Ay. (Ils disent peut-être pareil de toi, Angie.)"
+    },
+    "g6": {
+      "1": "Raimi, tu crois que je devrais changer d'arme ?",
+      "2": "Ay. (Regarde tes chiffres d'abord. Ton profil te dit où tu brilles.)",
+      "3": "Et pas après une seule défaite. Après vingt matchs."
+    },
+    "g7": {
+      "1": "Je déteste perdre. Mais je déteste encore plus perdre deux fois de la même façon.",
+      "2": "Ay. (C'est pour ça que tu revois tes matchs.)",
+      "3": "Moi, je perds toujours de façon différente ! C'est de la créativité !"
+    },
+    "g8": {
+      "1": "Ay… (Petit rappel : de l'eau, les épaules, les yeux. Une pause toutes les heures.)",
+      "2": "Il a raison. Un joueur fatigué est un joueur prévisible.",
+      "3": "Moi, je ne suis jamais prévisible ! Même fatiguée !"
+    },
+    "g9": {
+      "1": "J'ai trouvé une carte au trésor dans le studio !",
+      "2": "C'est le plan d'évacuation incendie, Angie.",
+      "3": "Ay ! (Mais il mène bien à une sortie. C'est un trésor, en un sens.)"
+    },
+    "g10": {
+      "1": "Votre win % ne dit pas tout. Regardez votre forme : vous jouez peut-être bien et perdez quand même.",
+      "2": "Ça s'appelle la malchance !",
+      "3": "Ay. (Et ça passe. Continuez à bien jouer.)"
+    },
+    "g11": {
+      "1": "Qui veut une part de pizza ?",
+      "2": "Pas pendant une série. Les doigts gras glissent sur les boutons.",
+      "3": "Ay ! (Une serviette, Angie. Une serviette.)"
+    },
+    "g12": {
+      "1": "Ay ? (Vous avez vu la nouvelle rotation ?)",
+      "2": "Oui ! Et j'ai déjà oublié les cartes.",
+      "3": "Elles défilent en bas de l'écran. Exactement pour ça."
+    },
+    "g13": {
+      "1": "Avant un match décisif, je respire, je vérifie mon équipement et je visualise la carte.",
+      "2": "Moi, je mange un bonbon. Ça marche aussi.",
+      "3": "Ay. (Chacun son rituel.)"
+    },
+    "g14": {
+      "1": "Raimi, apprends-moi le piano !",
+      "2": "Ay ! (D'accord. Première leçon : la patience.)",
+      "3": "Alors ça va prendre des années."
+    },
+    "g15": {
+      "1": "Je ne fais jamais de surprise à mes adversaires. Je fais des plans.",
+      "2": "Ay. (Et quand le plan rate ?)",
+      "3": "Elle fait un deuxième plan ! Et moi, je fonce dans le tas !"
+    },
+    "g16": {
+      "1": "Pourquoi on dit « tilt » quand on perd la tête ?",
+      "2": "Parce que la machine s'arrête. Comme toi après trois défaites.",
+      "3": "Ay ! (Et comme une machine, on la redémarre après une pause.)"
+    },
+    "g17": {
+      "1": "Ay. (Un bon coéquipier, c'est d'abord quelqu'un qui revient sur l'objectif.)",
+      "2": "Et qui ne se plaint pas dans le salon.",
+      "3": "Et qui partage ses frites !"
+    },
+    "g18": {
+      "1": "J'ai compté : cette semaine, j'ai gagné plus le matin que le soir.",
+      "2": "Tu comptes vraiment tout, toi.",
+      "3": "Ay. (Et elle a raison. Tes meilleures heures sont dans Sessions.)"
+    },
+    "g19": {
+      "1": "J'ai inventé une danse de la victoire ! Elle dure quatre minutes !",
+      "2": "Un match en dure trois.",
+      "3": "Ay ! (Alors elle déborde sur le match suivant.)"
+    },
+    "g20": {
+      "1": "Ay ! (Je vous ai fait des sandwichs. Avec amour, et sans encre.)",
+      "2": "Sans encre ? Dommage, ça donnait du goût.",
+      "3": "Angie… Tu as mangé de l'encre ?"
+    },
+    "g21": {
+      "1": "Un conseil : jouez vos meilleures cartes quand elles tombent, et les autres en Ouvert pour progresser.",
+      "2": "Et si toutes les cartes sont mes meilleures ?",
+      "3": "Ay. (Alors tu es prête pour le top 500.)"
+    },
+    "g22": {
+      "1": "Raimi, c'est vrai que tu ne parles qu'avec des « Ay » ?",
+      "2": "Ay ! Ay. Ay ? (C'est pourtant très clair.)",
+      "3": "Pour moi, c'est limpide. Pour Angie, moins."
+    },
+    "g23": {
+      "1": "Ay… (Parfois, on perd. Et ça ne dit rien de ce que vous valez.)",
+      "2": "Ça dit juste qu'il faut revoir ce match. Calmement.",
+      "3": "Et de manger un gâteau. Calmement aussi."
+    },
+    "g24": {
+      "1": "Le classement, c'est un marathon. Pas un sprint de vingt minutes à minuit.",
+      "2": "Moi, je suis douée en sprint !",
+      "3": "Ay. (Et en siestes. Garde ça pour le marathon.)"
+    },
+    "g25": {
+      "1": "J'ai battu Pasquale à pierre-feuille-ciseaux !",
+      "2": "Tu as joué « encre ». Ça n'existe pas.",
+      "3": "Ay ! (Victoire contestée. On rejoue.)"
+    },
+    "g26": {
+      "1": "Ay ! Ay ! (Merci à tous d'écouter notre émission !)",
+      "2": "Et de jouer avec nous !",
+      "3": "Et de bien jouer. Surtout ça."
+    },
+    "m1": {
+      "1": "Bonjour à tous. Les rotations du matin sont les plus calmes : le bon moment pour monter.",
+      "2": "Calme ? J'ai déjà mangé trois brioches et je suis prête à tout casser !",
+      "3": "Ay ! (Deux matchs d'échauffement d'abord. Les pouces aussi doivent se réveiller.)"
+    },
+    "m2": {
+      "1": "Debout, debout ! Le soleil est levé, l'encre est fraîche !",
+      "2": "Il est huit heures, Angie. Certains dorment encore.",
+      "3": "Ay… (Chut. Laissons les lève-tard rêver de leur prochain rang.)"
+    },
+    "m3": {
+      "1": "Ay ! Ay ! (J'ai composé un petit morceau pour le petit-déjeuner.)",
+      "2": "Encore de la musique au réveil ? Bon… joue-le, mais doucement.",
+      "3": "Doucement ? Moi, je danse sur la table !"
+    },
+    "m4": {
+      "1": "Conseil du matin : ton premier match ne compte pas pour ton moral. Il compte comme échauffement.",
+      "2": "Et le deuxième ?",
+      "3": "Le deuxième, il compte. Alors concentre-toi dès le premier."
+    },
+    "m5": {
+      "1": "J'ai trouvé un trésor ce matin ! Un vieux coffre plein de… pièces !",
+      "2": "Ay ? (C'était la tirelire de Pasquale.)",
+      "3": "Angie. Repose. Ça."
+    },
+    "m6": {
+      "1": "Matinée parfaite : pas de vent, pas de surprise, des cartes que je connais par cœur.",
+      "2": "Ay. (Tu aimes quand tout est prévisible.)",
+      "3": "Et moi, j'aime quand rien ne l'est ! Surprise ! J'ai changé d'arme !"
+    },
+    "d1": {
+      "1": "C'est l'heure du déjeuner ! Je prends le menu géant, avec supplément frites !",
+      "2": "Tu joues juste après. Ne viens pas te plaindre si tu bouges comme un phoque.",
+      "3": "Ay ! (Mangez léger, jouez léger.)"
+    },
+    "d2": {
+      "1": "À midi, les adversaires sont pressés. Jouez l'objectif : eux l'oublient.",
+      "2": "Pressés ? Moi aussi je suis pressée… de gagner !",
+      "3": "Ay. (Et de manger, surtout.)"
+    },
+    "d3": {
+      "1": "Ay ! (Pause de midi : un verre d'eau, et on repart.)",
+      "2": "De l'eau ? J'aurais préféré un milkshake.",
+      "3": "L'eau, Angie. Tes réflexes te remercieront."
+    },
+    "d4": {
+      "1": "Pasquale, pourquoi tu manges ton bento en alignant chaque grain de riz ?",
+      "2": "Parce qu'un repas bien rangé, c'est une partie bien jouée.",
+      "3": "Moi, j'ai mangé le mien en trente secondes. Et j'ai gagné quand même !"
+    },
+    "a1": {
+      "1": "L'après-midi, le niveau monte. Les vrais joueurs se réveillent.",
+      "2": "Les vrais joueurs ? Moi, je suis réveillée depuis ce matin !",
+      "3": "Ay ! (Et tu as déjà fait trois siestes.)"
+    },
+    "a2": {
+      "1": "Raimi, tu me composes un morceau pour gagner mes séries ?",
+      "2": "Ay, ay ! (Un morceau, oui. Les victoires, c'est toi qui les fais.)",
+      "3": "Il a raison. La musique ne vise pas à ta place."
+    },
+    "a3": {
+      "1": "Ay. (Petit rappel : trois défaites de suite ? Une pause vaut mieux qu'une quatrième.)",
+      "2": "Raimi le sage a parlé. Et il a raison, pour une fois.",
+      "3": "Pour une fois ? Il a toujours raison, c'est ça qui m'énerve !"
+    },
+    "a4": {
+      "1": "J'ai revu mes matchs de ce matin. Trop de morts au même endroit.",
+      "2": "Tu revois tes matchs ? Moi, je les oublie direct, c'est plus reposant.",
+      "3": "Ay ! (Revoir une erreur, c'est ne pas la payer deux fois.)"
+    },
+    "e1": {
+      "1": "Le soir, c'est l'heure de pointe ! Tout le monde est là !",
+      "2": "Et donc tout le monde est fatigué de sa journée. Profitez-en, restez concentrés.",
+      "3": "Ay ! (Bonne soirée de jeu à tous !)"
+    },
+    "e2": {
+      "1": "Ce soir, un objectif simple : moins de morts que d'habitude.",
+      "2": "Et plus de victoires ! Et une pizza !",
+      "3": "Ay. (Un objectif à la fois, Angie.)"
+    },
+    "e3": {
+      "1": "Ay ! Ay ! (Le soleil se couche, les projecteurs s'allument.)",
+      "2": "Les projecteurs ? C'est mon moment de briller !",
+      "3": "Ta tenue brille déjà bien assez, Angie."
+    },
+    "e4": {
+      "1": "Pasquale, on parie : celle qui perd le plus ce soir paie le dîner !",
+      "2": "Pari accepté. J'aime l'argent quand il vient vers moi.",
+      "3": "… Attends, en fait j'ai plus faim."
+    },
+    "e5": {
+      "1": "Le soir, les séries se jouent à un match près. Respirez avant le match décisif.",
+      "2": "Ay. (Inspire… expire… et tire.)",
+      "3": "Moi, j'inspire, j'expire, et je fonce !"
+    },
+    "e6": {
+      "1": "J'ai encore gagné ! Raimi, danse de la victoire !",
+      "2": "Ay ! Ay ! Ay ! (Pas trop fort, les voisins dorment.)",
+      "3": "Les voisins ? On vit au-dessus d'un studio de télé."
+    },
+    "n1": {
+      "1": "Encore une partie ! La dernière, promis !",
+      "2": "Tu as dit ça il y a quarante minutes. Et il y a vingt minutes.",
+      "3": "Ay… (Le classé sera encore là demain. Ton lit aussi, mais il refroidit.)"
+    },
+    "n2": {
+      "1": "Il est tard. Les réflexes baissent plus vite que la motivation.",
+      "2": "Mes réflexes sont parfaits ! … Pourquoi j'ai tiré sur un mur ?",
+      "3": "Ay. (Voilà. Au lit.)"
+    },
+    "n3": {
+      "1": "Ay ? (Qui joue encore à cette heure-ci ?)",
+      "2": "Moi ! Et tous ceux qui ont un match décisif à rattraper !",
+      "3": "Rattrape-le demain. Une défaite à minuit pèse le double au réveil."
+    },
+    "n4": {
+      "1": "La nuit, les lobbys sont bizarres. Hier, j'ai affronté trois rouleaux !",
+      "2": "Ay. (Et tu as gagné ?)",
+      "3": "Elle a dansé pendant tout le match. Ça les a déstabilisés."
+    },
+    "n5": {
+      "1": "Dernier bulletin de la soirée : buvez de l'eau, éteignez l'écran, et à demain.",
+      "2": "Et si on faisait un dernier match d'abord ?",
+      "3": "Ay ! (Bonne nuit, Angie.)"
+    },
+    "l1": {
+      "1": "Ay… (Il est trois heures du matin. Je dis ça, je dis rien.)",
+      "2": "Ceux qui jouent maintenant : votre puissance vous remerciera demain si vous allez dormir.",
+      "3": "Zzz… encore… une…"
+    },
+    "l2": {
+      "1": "Je me suis levée pour grignoter et il y avait de la lumière au studio !",
+      "2": "C'est moi. Je range les partitions par ordre alphabétique.",
+      "3": "Ay ! (Allez vous coucher, toutes les deux.)"
+    },
+    "l3": {
+      "1": "À cette heure-ci, les lobbys sont presque vides. Les matchs mettent du temps à se lancer.",
+      "2": "Ay. (Comme le sommeil, apparemment.)",
+      "3": "Moi, je dors très bien. Surtout pendant les réunions."
+    },
+    "l4": {
+      "1": "Raimi, tu joues du piano à quatre heures du matin ?",
+      "2": "Ay… (L'inspiration ne regarde pas l'heure.)",
+      "3": "Ta prochaine chanson s'appellera « Je n'ai pas dormi ». Joli titre."
+    },
+    "mon1": {
+      "1": "Lundi : jour du bilan. Regardez votre semaine avant de foncer.",
+      "2": "Le bilan ? J'ai gagné, j'ai perdu, j'ai mangé. Voilà !",
+      "3": "Ay ! (Le bilan de la semaine est dans Sessions. Il est plus précis qu'Angie.)"
+    },
+    "mon2": {
+      "1": "Le lundi, je suis toujours fatiguée. C'est normal ?",
+      "2": "C'est le week-end que tu as passé à jouer jusqu'à l'aube.",
+      "3": "Ay. (Une semaine, ça commence doucement.)"
+    },
+    "mon3": {
+      "1": "Ay ! (Nouvelle semaine, nouvelle page.)",
+      "2": "Et un nouvel objectif. Choisis-en un seul, et tiens-le.",
+      "3": "Un seul ? J'en ai déjà quinze !"
+    },
+    "fri1": {
+      "1": "Vendredi soir ! Pas de réveil demain, on joue jusqu'à quand on veut !",
+      "2": "Jusqu'à ce que ta puissance s'effondre, tu veux dire.",
+      "3": "Ay. (Fixe-toi une heure de fin. Le toi de demain te dira merci.)"
+    },
+    "fri2": {
+      "1": "Le vendredi, les lobbys se remplissent de joueurs qui jouent pour s'amuser.",
+      "2": "Comme moi ! Moi, je joue toujours pour m'amuser !",
+      "3": "Ay ! (Et pour gagner. On t'a vue pleurer pour une série perdue.)"
+    },
+    "fri3": {
+      "1": "Ay ! Ay ! (Concert surprise ce soir au studio !)",
+      "2": "Un concert ? Je m'occupe des chips !",
+      "3": "Une surprise ? Je déteste les surprises. Dis-moi au moins l'heure."
+    },
+    "sat1": {
+      "1": "Samedi ! Grasse matinée, puis classé jusqu'au soir !",
+      "2": "Le samedi, les meilleurs joueurs sont tous en ligne. Bon courage.",
+      "3": "Ay. (Mange quelque chose entre deux séries.)"
+    },
+    "sat2": {
+      "1": "Le samedi, beaucoup d'équipes jouent en tournoi. Capitaines, gardez la tête froide.",
+      "2": "Ay ! (Et les remplaçants, restez prêts.)",
+      "3": "Moi, je suis capitaine de l'équipe des goûters !"
+    },
+    "sun1": {
+      "1": "Ay… (Dimanche. Le jour où l'on joue sans compter.)",
+      "2": "Moi, je compte toujours. Les victoires, les défaites, et mes pièces.",
+      "3": "Moi, je compte les crêpes. J'en suis à neuf."
+    },
+    "sun2": {
+      "1": "Dernière ligne droite du week-end. Finissez sur une victoire, pas sur une série de défaites.",
+      "2": "Et si je finis sur une défaite ?",
+      "3": "Ay. (Alors tu reviens lundi avec de l'envie. C'est bien aussi.)"
+    },
+    "sun3": {
+      "1": "Dimanche… la semaine recommence demain. Je refuse !",
+      "2": "Ay. (Prépare ton sac, puis un dernier match tranquille.)",
+      "3": "Un seul. Je compte."
+    },
+    "ss1": {
+      "1": "Nouvelle saison : tout le monde repasse par la mesure de puissance. Restez calmes sur les premiers matchs.",
+      "2": "Nouvelle saison, nouvelles tenues ! J'ai déjà tout acheté !",
+      "3": "Ay ! (Et les nouvelles armes, essayez-les d'abord en Ouvert.)"
+    },
+    "ss2": {
+      "1": "Début de saison ! Cette fois, je vise le top 500 !",
+      "2": "Tu dis ça à chaque saison, Angie.",
+      "3": "Ay. (Et un jour, ce sera vrai.)"
+    },
+    "se1": {
+      "1": "Dernière semaine de la saison. Le moment de garder ta puissance, pas de tout risquer.",
+      "2": "Ou de tout risquer pour monter encore !",
+      "3": "Ay. (Décide avant de jouer, pas après trois défaites.)"
+    },
+    "se2": {
+      "1": "Ay ! (La saison se termine bientôt. Qu'est-ce que vous en retiendrez ?)",
+      "2": "Mes records. Et les trois matchs que je n'aurais pas dû jouer à minuit.",
+      "3": "Moi, toutes les fêtes ! Et les frites."
+    },
+    "ny1": {
+      "1": "Bonne année ! Trois résolutions : manger plus, dormir plus, gagner plus !",
+      "2": "Ce ne sont pas des résolutions, ce sont des envies.",
+      "3": "Ay ! (Bonne année à tous ! Que votre puissance monte avec l'année.)"
+    },
+    "ny2": {
+      "1": "Mon vœu pour la nouvelle année : des alliés qui jouent l'objectif.",
+      "2": "Le mien : une montagne de mochis !",
+      "3": "Ay. (Le mien : que vous restiez fières l'une de l'autre.)"
+    },
+    "ny3": {
+      "1": "Ay ! Ay ! (Feu d'artifice de minuit ! Il a la couleur de votre encre.)",
+      "2": "C'est beau. Et sans surprise : je l'ai programmé moi-même.",
+      "3": "Moi, j'ai allumé les fusées en avance… oups."
+    },
+    "jan1": {
+      "1": "Janvier, le mois des bonnes résolutions. Les miennes : moins de morts, plus d'encrage.",
+      "2": "Les miennes ont déjà tenu trois jours !",
+      "3": "Ay. (Trois jours, c'est un début. Recommence demain.)"
+    },
+    "jan2": {
+      "1": "Il fait trop froid dehors ! Je reste à la maison jouer toute la journée.",
+      "2": "Ay ! (Pense à faire une pause pour boire un chocolat chaud.)",
+      "3": "Un chocolat chaud et un match d'échauffement. Dans cet ordre."
+    },
+    "val1": {
+      "1": "C'est la Saint-Valentin ! J'ai fait des chocolats pour tout le monde !",
+      "2": "Pourquoi ils sont rouges ? … Angie, qu'est-ce qu'il y a dedans ?",
+      "3": "Ay !! (Piment ! C'est du piment !)"
+    },
+    "val2": {
+      "1": "Ay… (Joyeuse Saint-Valentin à ceux qui jouent en duo.)",
+      "2": "Et à ceux qui jouent seuls ! L'amour du jeu, ça compte aussi !",
+      "3": "Et l'amour de la victoire. Surtout celui-là."
+    },
+    "apr1": {
+      "1": "Pasquale ! Ils ont supprimé le Match X ! Pour toujours !",
+      "2": "… Angie. On est le 1er avril.",
+      "3": "Ay ! (Poisson d'avril ! Et il y en a un collé dans ton dos depuis ce matin.)"
+    },
+    "apr2": {
+      "1": "Aujourd'hui, je ne crois rien de ce qu'on me dit.",
+      "2": "Même si je te dis que tu as gagné ta série ?",
+      "3": "Ay. (Ça, c'est vrai. Regarde ton écran.)"
+    },
+    "spr1": {
+      "1": "Le printemps est là ! Les fleurs, le soleil, les beignets à la fraise !",
+      "2": "Et le pollen. Je déteste le pollen.",
+      "3": "Ay ! (Atchoum ! … Pardon. Joyeux printemps.)"
+    },
+    "spr2": {
+      "1": "Printemps : bon moment pour essayer une nouvelle arme. En douceur, en Ouvert.",
+      "2": "Ay. (Comme une graine : il lui faut quelques matchs pour pousser.)",
+      "3": "Moi, je plante mon splatana partout et je regarde ce qui pousse !"
+    },
+    "spr3": {
+      "1": "Ay ! Ay ! (Pique-nique au studio, ce week-end !)",
+      "2": "J'apporte quatre paniers ! Pour moi.",
+      "3": "J'apporte la nappe, les couverts, et un plan de table."
+    },
+    "sum1": {
+      "1": "C'est l'été ! Glaces, plage, et matchs jusqu'au coucher du soleil !",
+      "2": "Avec cette chaleur, la console aussi a besoin d'air. Et toi, d'eau.",
+      "3": "Ay. (Restez à l'ombre, jouez au frais.)"
+    },
+    "sum2": {
+      "1": "En été, beaucoup partent en vacances. Les lobbys changent, restez attentifs.",
+      "2": "Moi, je pars en vacances… dans ma chambre, avec la clim !",
+      "3": "Ay ! (Bonnes vacances à ceux qui partent !)"
+    },
+    "sum3": {
+      "1": "Ay… (Il fait trente-cinq degrés dans le studio.)",
+      "2": "Je ne transpire pas. Je brille avec discipline.",
+      "3": "Moi, je fonds ! Quelqu'un a vu ma glace ? Ah, elle est sur mon bras."
+    },
+    "sum4": {
+      "1": "Raimi, on fait une chanson d'été ?",
+      "2": "Ay ! Ay ! (Avec des percussions et une ligne de basse qui sent le sable chaud.)",
+      "3": "Et un refrain que personne ne pourra oublier. C'est le but."
+    },
+    "bts1": {
+      "1": "C'est la rentrée. Les horaires changent : gardez vos sessions courtes en semaine.",
+      "2": "La rentrée ? Nouveaux cahiers, nouveaux stylos… nouveaux snacks !",
+      "3": "Ay. (Bon courage aux élèves et à tous ceux qui reprennent le travail.)"
+    },
+    "bts2": {
+      "1": "Pasquale, tu étais bonne élève, toi ?",
+      "2": "Première partout. Sauf en dessin : je dessinais trop droit.",
+      "3": "Ay ! (Et moi, je jouais du piano pendant les cours.)"
+    },
+    "aut1": {
+      "1": "L'automne. Les jours raccourcissent, les sessions s'allongent. Surveillez l'heure.",
+      "2": "L'automne, c'est la saison des châtaignes grillées !",
+      "3": "Ay. (Et des pulls tout doux pour jouer au chaud.)"
+    },
+    "aut2": {
+      "1": "J'ai sauté dans un tas de feuilles mortes ! Il y avait un hérisson dedans !",
+      "2": "Ay ? (Il va bien ?)",
+      "3": "Le hérisson va très bien. C'est Angie qui pique, maintenant."
+    },
+    "aut3": {
+      "1": "Ay… (La pluie tape sur les vitres. Temps parfait pour composer.)",
+      "2": "Et pour revoir ses matchs au calme.",
+      "3": "Et pour faire des crêpes ! Qui veut des crêpes ?"
+    },
+    "hal1": {
+      "1": "Bouh ! Je suis un fantôme ! Des bonbons, ou je vous encre !",
+      "2": "Ton drap a des trous pour les yeux en forme de frites, Angie.",
+      "3": "Ay ! (Joyeux Halloween ! Des bonbons pour tout le monde.)"
+    },
+    "hal2": {
+      "1": "Je déteste Halloween. Tout le monde essaie de me faire peur.",
+      "2": "Personne n'essaie de te faire peur… derrière toi !",
+      "3": "Ay… (Elle a sursauté. Ne le dites à personne.)"
+    },
+    "hal3": {
+      "1": "Ay ! Ay ! (J'ai composé une musique qui fait peur.)",
+      "2": "Elle fait peur comment ?",
+      "3": "Elle commence en ré mineur et ne se termine jamais. Terrifiant."
+    },
+    "win1": {
+      "1": "Il neige ! Bataille de boules de neige, puis bataille d'encre !",
+      "2": "Dans cet ordre-là, tu vas jouer avec les doigts gelés.",
+      "3": "Ay. (Réchauffe-toi les mains avant de jouer.)"
+    },
+    "win2": {
+      "1": "L'hiver, j'aime les longues soirées : plus de temps pour travailler ses placements.",
+      "2": "Ay. (Et pour se reposer. Les deux comptent.)",
+      "3": "Moi, j'aime l'hiver pour la raclette !"
+    },
+    "win3": {
+      "1": "Ay ! (J'ai tricoté des écharpes pour tout le monde.)",
+      "2": "La mienne a des motifs de calamars ! Je l'adore !",
+      "3": "La mienne est parfaitement symétrique. … Merci, Raimi."
+    },
+    "xmas1": {
+      "1": "C'est bientôt Noël ! J'ai demandé un splatana en or et une dinde entière. Pas coupée.",
+      "2": "Moi, j'ai demandé des alliés qui jouent l'objectif. On verra qui sera déçue.",
+      "3": "Ay ! (Joyeux Noël à tous !)"
+    },
+    "xmas2": {
+      "1": "J'ai emballé les cadeaux. Chaque paquet a la même taille, au millimètre.",
+      "2": "Et moi, j'ai mangé le ruban. Il était à la fraise ?",
+      "3": "Ay… (Non. C'était du ruban.)"
+    },
+    "xmas3": {
+      "1": "Ay ! Ay ! (Concert de Noël au studio, avec des clochettes.)",
+      "2": "Chaque clochette accordée. J'y ai passé la nuit.",
+      "3": "Et moi, j'ai mis des guirlandes partout ! Même sur Raimi !"
+    }
   }
 }

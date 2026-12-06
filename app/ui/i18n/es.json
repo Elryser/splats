@@ -960,5 +960,507 @@
       "specials": "Especiales",
       "paint": "Entintado"
     }
+  },
+  "deepcut": {
+    "g1": {
+      "1": "Recordatorio: una rotación dura dos horas. No hace falta jugarla entera.",
+      "2": "¡Pero si paro, igual me pierdo EL combate!",
+      "3": "Zasss. (Habrá otros combates. Siempre los hay.)"
+    },
+    "g2": {
+      "1": "¡He batido mi récord de derribos! ¡Doce!",
+      "2": "Y caíste catorce veces.",
+      "3": "¡Zasss! (Enhorabuena por el récord. De las caídas hablamos mañana.)"
+    },
+    "g3": {
+      "1": "¡Zasss! ¡Zasss! (Tema nuevo terminado. Sesenta y cuatro compases.)",
+      "2": "¿Cuánto dura?",
+      "3": "Lo que dura un combate territorial. Tres minutos justos. Lo he cronometrado."
+    },
+    "g4": {
+      "1": "Megan, ¿por qué lo apuntas todo en una libreta?",
+      "2": "Porque los números no mienten. Al contrario que tú cuando dices «último combate».",
+      "3": "¡Zasss! (Touché.)"
+    },
+    "g5": {
+      "1": "Cuando pierdas, mira primero lo que podrías haber hecho tú. No lo que hicieron tus compañeros.",
+      "2": "¡Pero mis compañeros eran malísimos!",
+      "3": "Zasss. (Puede que ellos digan lo mismo de ti, Angie.)"
+    },
+    "g6": {
+      "1": "Rayan, ¿crees que debería cambiar de arma?",
+      "2": "Zasss. (Mira primero tus números. Tu perfil te dice dónde brillas.)",
+      "3": "Y no después de una sola derrota. Después de veinte combates."
+    },
+    "g7": {
+      "1": "Odio perder. Pero odio aún más perder dos veces de la misma manera.",
+      "2": "Zasss. (Por eso repasas tus combates.)",
+      "3": "¡Yo siempre pierdo de una forma distinta! ¡Eso es creatividad!"
+    },
+    "g8": {
+      "1": "Zasss… (Recordatorio: agua, hombros, ojos. Un descanso cada hora.)",
+      "2": "Tiene razón. Un jugador cansado es un jugador previsible.",
+      "3": "¡Yo nunca soy previsible! ¡Ni siquiera cansada!"
+    },
+    "g9": {
+      "1": "¡He encontrado un mapa del tesoro en el estudio!",
+      "2": "Es el plano de evacuación en caso de incendio, Angie.",
+      "3": "¡Zasss! (Pero lleva a una salida. Un tesoro, en cierto modo.)"
+    },
+    "g10": {
+      "1": "Vuestro % de victorias no lo dice todo. Mirad vuestra forma: puede que juguéis bien y aun así perdáis.",
+      "2": "¡Eso se llama mala suerte!",
+      "3": "Zasss. (Y se pasa. Seguid jugando bien.)"
+    },
+    "g11": {
+      "1": "¿Quién quiere un trozo de pizza?",
+      "2": "No durante una serie. Los dedos grasientos resbalan en los botones.",
+      "3": "¡Zasss! (Una servilleta, Angie. Una servilleta.)"
+    },
+    "g12": {
+      "1": "¿Zasss? (¿Habéis visto la nueva rotación?)",
+      "2": "¡Sí! Y ya se me han olvidado los escenarios.",
+      "3": "Pasan por la parte de abajo de la pantalla. Justo para eso."
+    },
+    "g13": {
+      "1": "Antes de un combate decisivo, respiro, reviso mi equipo y visualizo el escenario.",
+      "2": "Yo me como un caramelo. También funciona.",
+      "3": "Zasss. (Cada uno con su ritual.)"
+    },
+    "g14": {
+      "1": "¡Rayan, enséñame a tocar el piano!",
+      "2": "¡Zasss! (Vale. Primera lección: paciencia.)",
+      "3": "Entonces va a tardar años."
+    },
+    "g15": {
+      "1": "Yo nunca sorprendo a mis rivales. Hago planes.",
+      "2": "Zasss. (¿Y cuando el plan falla?)",
+      "3": "¡Hace un segundo plan! ¡Y yo me lanzo de cabeza!"
+    },
+    "g16": {
+      "1": "¿Por qué se dice «tilt» cuando perdemos los nervios?",
+      "2": "Porque la máquina se para. Como tú después de tres derrotas.",
+      "3": "¡Zasss! (Y como una máquina, se reinicia tras un descanso.)"
+    },
+    "g17": {
+      "1": "Zasss. (Un buen compañero es, ante todo, alguien que vuelve al objetivo.)",
+      "2": "Y que no se queja en la sala.",
+      "3": "¡Y que comparte sus patatas fritas!"
+    },
+    "g18": {
+      "1": "Lo he contado: esta semana he ganado más por la mañana que por la noche.",
+      "2": "Tú de verdad lo cuentas todo.",
+      "3": "Zasss. (Y hace bien. Tus mejores horas están en Sesiones.)"
+    },
+    "g19": {
+      "1": "¡He inventado un baile de la victoria! ¡Dura cuatro minutos!",
+      "2": "Un combate dura tres.",
+      "3": "¡Zasss! (Entonces se alarga hasta el siguiente combate.)"
+    },
+    "g20": {
+      "1": "¡Zasss! (Os he hecho sándwiches. Con cariño y sin tinta.)",
+      "2": "¿Sin tinta? Qué pena, le daba sabor.",
+      "3": "Angie… ¿Has comido tinta?"
+    },
+    "g21": {
+      "1": "Un consejo: jugad vuestros mejores escenarios cuando salgan y los demás en informal para mejorar.",
+      "2": "¿Y si todos los escenarios son mis mejores?",
+      "3": "Zasss. (Entonces estás lista para el top 500.)"
+    },
+    "g22": {
+      "1": "Rayan, ¿es verdad que solo hablas con «zasss»?",
+      "2": "¡Zasss! Zasss. ¿Zasss? (Pues está clarísimo.)",
+      "3": "Para mí está clarísimo. Para Angie, no tanto."
+    },
+    "g23": {
+      "1": "Zasss… (A veces se pierde. Y eso no dice nada de lo que vales.)",
+      "2": "Solo dice que hay que repasar ese combate. Con calma.",
+      "3": "Y que hay que comer un pastel. También con calma."
+    },
+    "g24": {
+      "1": "Subir de rango es un maratón. No un sprint de veinte minutos a medianoche.",
+      "2": "¡A mí se me dan genial los sprints!",
+      "3": "Zasss. (Y las siestas. Guárdalas para el maratón.)"
+    },
+    "g25": {
+      "1": "¡Le he ganado a Megan a piedra, papel o tijera!",
+      "2": "Sacaste «tinta». Eso no existe.",
+      "3": "¡Zasss! (Victoria impugnada. Se repite.)"
+    },
+    "g26": {
+      "1": "¡Zasss! ¡Zasss! (¡Gracias a todos por escuchar nuestro programa!)",
+      "2": "¡Y por jugar con nosotros!",
+      "3": "Y por jugar bien. Sobre todo eso."
+    },
+    "m1": {
+      "1": "Buenos días a todos. Las rotaciones de la mañana son las más tranquilas: buen momento para subir.",
+      "2": "¿Tranquilas? ¡Ya me he comido tres bollos y estoy lista para arrasar!",
+      "3": "¡Zasss! (Primero dos combates de calentamiento. Los pulgares también tienen que despertarse.)"
+    },
+    "m2": {
+      "1": "¡Arriba, arriba! ¡Ha salido el sol y la tinta está fresca!",
+      "2": "Son las ocho, Angie. Hay gente que todavía duerme.",
+      "3": "Zasss… (Chis. Dejemos que los dormilones sueñen con su próximo rango.)"
+    },
+    "m3": {
+      "1": "¡Zasss! ¡Zasss! (He compuesto una cancioncita para el desayuno.)",
+      "2": "¿Otra vez música nada más despertar? Bueno… tócala, pero bajito.",
+      "3": "¿Bajito? ¡Yo me pongo a bailar encima de la mesa!"
+    },
+    "m4": {
+      "1": "Consejo matinal: tu primer combate no cuenta para tu ánimo. Cuenta como calentamiento.",
+      "2": "¿Y el segundo?",
+      "3": "El segundo sí cuenta. Así que concéntrate desde el primero."
+    },
+    "m5": {
+      "1": "¡Esta mañana he encontrado un tesoro! ¡Un cofre viejo lleno de… monedas!",
+      "2": "¿Zasss? (Era la hucha de Megan.)",
+      "3": "Angie. Suéltalo. Ya."
+    },
+    "m6": {
+      "1": "Mañana perfecta: sin viento, sin sorpresas, escenarios que me sé de memoria.",
+      "2": "Zasss. (Te gusta cuando todo es previsible.)",
+      "3": "¡Y a mí me gusta cuando nada lo es! ¡Sorpresa! ¡He cambiado de arma!"
+    },
+    "d1": {
+      "1": "¡Hora de comer! ¡Yo quiero el menú gigante con patatas extra!",
+      "2": "Juegas justo después. No te quejes si te mueves como una foca.",
+      "3": "¡Zasss! (Come ligero, juega ligero.)"
+    },
+    "d2": {
+      "1": "A mediodía los rivales tienen prisa. Juega el objetivo: ellos lo olvidan.",
+      "2": "¿Con prisa? Yo también tengo prisa… ¡por ganar!",
+      "3": "Zasss. (Y por comer, sobre todo.)"
+    },
+    "d3": {
+      "1": "¡Zasss! (Pausa del mediodía: un vaso de agua y a seguir.)",
+      "2": "¿Agua? Yo prefiero un batido.",
+      "3": "Agua, Angie. Tus reflejos te lo agradecerán."
+    },
+    "d4": {
+      "1": "Megan, ¿por qué te comes el bento alineando cada grano de arroz?",
+      "2": "Porque una comida ordenada es un combate bien jugado.",
+      "3": "Yo me comí el mío en treinta segundos. ¡Y gané igual!"
+    },
+    "a1": {
+      "1": "Por la tarde sube el nivel. Se despiertan los de verdad.",
+      "2": "¿Los de verdad? ¡Yo estoy despierta desde esta mañana!",
+      "3": "¡Zasss! (Y ya te has echado tres siestas.)"
+    },
+    "a2": {
+      "1": "Rayan, ¿me compones una canción para ganar mis series?",
+      "2": "¡Zasss, zasss! (Una canción sí. Las victorias son cosa tuya.)",
+      "3": "Tiene razón. La música no apunta por ti."
+    },
+    "a3": {
+      "1": "Zasss. (Recordatorio: ¿tres derrotas seguidas? Mejor un descanso que una cuarta.)",
+      "2": "Ha hablado Rayan el sabio. Y por una vez tiene razón.",
+      "3": "¿Por una vez? ¡Siempre tiene razón, eso es lo que me fastidia!"
+    },
+    "a4": {
+      "1": "He repasado mis combates de esta mañana. Demasiadas caídas en el mismo sitio.",
+      "2": "¿Repasas tus combates? Yo los olvido enseguida, es más relajante.",
+      "3": "¡Zasss! (Repasar un error es no pagarlo dos veces.)"
+    },
+    "e1": {
+      "1": "¡La tarde-noche es hora punta! ¡Está todo el mundo!",
+      "2": "O sea, que todos vienen cansados del día. Aprovéchalo y mantén la concentración.",
+      "3": "¡Zasss! (¡Buena noche de juego a todos!)"
+    },
+    "e2": {
+      "1": "Esta noche, un objetivo sencillo: caer menos que de costumbre.",
+      "2": "¡Y más victorias! ¡Y una pizza!",
+      "3": "Zasss. (Un objetivo cada vez, Angie.)"
+    },
+    "e3": {
+      "1": "¡Zasss! ¡Zasss! (Se pone el sol y se encienden los focos.)",
+      "2": "¿Focos? ¡Es mi momento de brillar!",
+      "3": "Tu ropa ya brilla bastante, Angie."
+    },
+    "e4": {
+      "1": "Megan, apostemos: ¡quien más pierda esta noche paga la cena!",
+      "2": "Apuesta aceptada. Me gusta el dinero cuando viene hacia mí.",
+      "3": "… Espera, en realidad ya no tengo hambre."
+    },
+    "e5": {
+      "1": "Por la noche, las series se deciden en un combate. Respira antes del decisivo.",
+      "2": "Zasss. (Inspira… espira… y dispara.)",
+      "3": "¡Yo inspiro, espiro y me lanzo!"
+    },
+    "e6": {
+      "1": "¡He vuelto a ganar! ¡Rayan, baile de la victoria!",
+      "2": "¡Zasss! ¡Zasss! ¡Zasss! (No tan fuerte, que los vecinos duermen.)",
+      "3": "¿Vecinos? Vivimos encima de un plató de televisión."
+    },
+    "n1": {
+      "1": "¡Otro combate más! ¡El último, lo prometo!",
+      "2": "Eso dijiste hace cuarenta minutos. Y hace veinte.",
+      "3": "Zasss… (Las clasificatorias seguirán ahí mañana. Tu cama también, pero se está enfriando.)"
+    },
+    "n2": {
+      "1": "Es tarde. Los reflejos bajan más rápido que la motivación.",
+      "2": "¡Mis reflejos son perfectos! … ¿Por qué le he disparado a una pared?",
+      "3": "Zasss. (Ahí lo tienes. A la cama.)"
+    },
+    "n3": {
+      "1": "¿Zasss? (¿Quién sigue jugando a estas horas?)",
+      "2": "¡Yo! ¡Y todos los que tienen un combate decisivo que recuperar!",
+      "3": "Recupéralo mañana. Una derrota a medianoche pesa el doble al despertar."
+    },
+    "n4": {
+      "1": "De noche las salas son raras. ¡Ayer me enfrenté a tres rodillos!",
+      "2": "Zasss. (¿Y ganaste?)",
+      "3": "Estuvo bailando todo el combate. Los descolocó."
+    },
+    "n5": {
+      "1": "Último boletín de la noche: bebed agua, apagad la pantalla y hasta mañana.",
+      "2": "¿Y si echamos un último combate antes?",
+      "3": "¡Zasss! (Buenas noches, Angie.)"
+    },
+    "l1": {
+      "1": "Zasss… (Son las tres de la mañana. Ahí lo dejo.)",
+      "2": "A los que jugáis ahora: vuestro poder os lo agradecerá mañana si os vais a dormir.",
+      "3": "Zzz… otro… más…"
+    },
+    "l2": {
+      "1": "¡Me levanté a picar algo y había luz en el estudio!",
+      "2": "Soy yo. Estoy ordenando las partituras alfabéticamente.",
+      "3": "¡Zasss! (Id a dormir, las dos.)"
+    },
+    "l3": {
+      "1": "A estas horas las salas están casi vacías. Los combates tardan en arrancar.",
+      "2": "Zasss. (Como el sueño, por lo visto.)",
+      "3": "Yo duermo de maravilla. Sobre todo en las reuniones."
+    },
+    "l4": {
+      "1": "Rayan, ¿tocas el piano a las cuatro de la mañana?",
+      "2": "Zasss… (La inspiración no mira el reloj.)",
+      "3": "Tu próxima canción se llamará «No he dormido». Bonito título."
+    },
+    "mon1": {
+      "1": "Lunes: día de balance. Mirad vuestra semana antes de lanzaros.",
+      "2": "¿Balance? Gané, perdí, comí. ¡Listo!",
+      "3": "¡Zasss! (El balance de la semana está en Sesiones. Es más preciso que Angie.)"
+    },
+    "mon2": {
+      "1": "Los lunes siempre estoy cansada. ¿Es normal?",
+      "2": "Es el fin de semana que pasaste jugando hasta el amanecer.",
+      "3": "Zasss. (Una semana se empieza con calma.)"
+    },
+    "mon3": {
+      "1": "¡Zasss! (Nueva semana, página nueva.)",
+      "2": "Y un objetivo nuevo. Elige solo uno y cúmplelo.",
+      "3": "¿Solo uno? ¡Si ya tengo quince!"
+    },
+    "fri1": {
+      "1": "¡Viernes noche! Mañana no hay despertador, ¡jugamos hasta cuando queramos!",
+      "2": "Hasta que se hunda tu poder, querrás decir.",
+      "3": "Zasss. (Ponte una hora para parar. Tu yo de mañana te lo agradecerá.)"
+    },
+    "fri2": {
+      "1": "Los viernes las salas se llenan de gente que juega por diversión.",
+      "2": "¡Como yo! ¡Yo siempre juego por diversión!",
+      "3": "¡Zasss! (Y por ganar. Te vimos llorar por una serie perdida.)"
+    },
+    "fri3": {
+      "1": "¡Zasss! ¡Zasss! (¡Concierto sorpresa esta noche en el estudio!)",
+      "2": "¿Un concierto? ¡Yo me encargo de las patatas!",
+      "3": "¿Una sorpresa? Odio las sorpresas. Al menos dime la hora."
+    },
+    "sat1": {
+      "1": "¡Sábado! ¡A dormir hasta tarde y luego clasificatorias hasta la noche!",
+      "2": "Los sábados están conectados todos los mejores. Mucha suerte.",
+      "3": "Zasss. (Come algo entre dos series.)"
+    },
+    "sat2": {
+      "1": "El sábado muchos equipos juegan torneos. Capitanes, mantened la cabeza fría.",
+      "2": "¡Zasss! (Y los suplentes, estad listos.)",
+      "3": "¡Yo soy la capitana del equipo de meriendas!"
+    },
+    "sun1": {
+      "1": "Zasss… (Domingo. El día de jugar sin contar.)",
+      "2": "Yo siempre cuento. Victorias, derrotas y mis monedas.",
+      "3": "Yo cuento crepes. Voy por la novena."
+    },
+    "sun2": {
+      "1": "Recta final del fin de semana. Terminad con una victoria, no con una racha de derrotas.",
+      "2": "¿Y si termino con una derrota?",
+      "3": "Zasss. (Pues vuelves el lunes con más ganas. También está bien.)"
+    },
+    "sun3": {
+      "1": "Domingo… mañana vuelve la semana. ¡Me niego!",
+      "2": "Zasss. (Prepara la mochila y luego un último combate tranquilo.)",
+      "3": "Solo uno. Estoy contando."
+    },
+    "ss1": {
+      "1": "Nueva temporada: todos vuelven a medir su poder. Tranquilidad en los primeros combates.",
+      "2": "¡Nueva temporada, ropa nueva! ¡Ya me lo he comprado todo!",
+      "3": "¡Zasss! (Y las armas nuevas, probadlas antes en informal.)"
+    },
+    "ss2": {
+      "1": "¡Empieza la temporada! ¡Esta vez voy a por el top 500!",
+      "2": "Eso lo dices cada temporada, Angie.",
+      "3": "Zasss. (Y algún día será verdad.)"
+    },
+    "se1": {
+      "1": "Última semana de la temporada. Toca cuidar tu poder, no arriesgarlo todo.",
+      "2": "¡O arriesgarlo todo para subir aún más!",
+      "3": "Zasss. (Decide antes de jugar, no después de tres derrotas.)"
+    },
+    "se2": {
+      "1": "¡Zasss! (La temporada termina pronto. ¿Qué vais a recordar?)",
+      "2": "Mis récords. Y los tres combates que no debí jugar a medianoche.",
+      "3": "¡Yo, todas las fiestas! Y las patatas fritas."
+    },
+    "ny1": {
+      "1": "¡Feliz año! Tres propósitos: comer más, dormir más, ganar más.",
+      "2": "Eso no son propósitos, son antojos.",
+      "3": "¡Zasss! (¡Feliz año a todos! Que vuestro poder suba con el año.)"
+    },
+    "ny2": {
+      "1": "Mi deseo para el año nuevo: compañeros que jueguen el objetivo.",
+      "2": "El mío: ¡una montaña de mochis!",
+      "3": "Zasss. (El mío: que sigáis orgullosas la una de la otra.)"
+    },
+    "ny3": {
+      "1": "¡Zasss! ¡Zasss! (¡Fuegos artificiales de medianoche! Del color de vuestra tinta.)",
+      "2": "Precioso. Y sin sorpresas: lo he programado yo misma.",
+      "3": "Yo encendí los cohetes antes de tiempo… ups."
+    },
+    "jan1": {
+      "1": "Enero, el mes de los propósitos. Los míos: caer menos, entintar más.",
+      "2": "¡Los míos ya han durado tres días!",
+      "3": "Zasss. (Tres días es un comienzo. Vuelve a empezar mañana.)"
+    },
+    "jan2": {
+      "1": "¡Hace demasiado frío fuera! Me quedo en casa jugando todo el día.",
+      "2": "¡Zasss! (Haz una pausa para tomarte un chocolate caliente.)",
+      "3": "Un chocolate caliente y un combate de calentamiento. En ese orden."
+    },
+    "val1": {
+      "1": "¡Es San Valentín! ¡He hecho bombones para todos!",
+      "2": "¿Por qué son rojos? … Angie, ¿qué llevan dentro?",
+      "3": "¡¡Zasss!! (¡Guindilla! ¡Es guindilla!)"
+    },
+    "val2": {
+      "1": "Zasss… (Feliz San Valentín a los que juegan en pareja.)",
+      "2": "¡Y a los que juegan solos! ¡El amor por el juego también cuenta!",
+      "3": "Y el amor por la victoria. Sobre todo ese."
+    },
+    "apr1": {
+      "1": "¡Megan! ¡Han quitado los Combates X! ¡Para siempre!",
+      "2": "… Angie. Hoy es 1 de abril.",
+      "3": "¡Zasss! (¡Broma del 1 de abril! Y llevas un papelito pegado en la espalda desde esta mañana.)"
+    },
+    "apr2": {
+      "1": "Hoy no me creo nada de lo que me digan.",
+      "2": "¿Ni aunque te diga que has ganado tu serie?",
+      "3": "Zasss. (Eso es verdad. Mira tu pantalla.)"
+    },
+    "spr1": {
+      "1": "¡Ha llegado la primavera! ¡Flores, sol y rosquillas de fresa!",
+      "2": "Y el polen. Odio el polen.",
+      "3": "¡Zasss! (¡Achís! … Perdón. Feliz primavera.)"
+    },
+    "spr2": {
+      "1": "Primavera: buen momento para probar un arma nueva. Con calma, en informal.",
+      "2": "Zasss. (Como una semilla: necesita unos cuantos combates para crecer.)",
+      "3": "¡Yo planto mi katana por todas partes y a ver qué crece!"
+    },
+    "spr3": {
+      "1": "¡Zasss! ¡Zasss! (¡Pícnic en el estudio este fin de semana!)",
+      "2": "¡Yo llevo cuatro cestas! Para mí.",
+      "3": "Yo llevo el mantel, los cubiertos y un plan de mesa."
+    },
+    "sum1": {
+      "1": "¡Es verano! ¡Helados, playa y combates hasta el atardecer!",
+      "2": "Con este calor, la consola también necesita aire. Y tú, agua.",
+      "3": "Zasss. (Quedaos a la sombra y jugad al fresco.)"
+    },
+    "sum2": {
+      "1": "En verano mucha gente se va de vacaciones. Las salas cambian, estad atentos.",
+      "2": "Yo me voy de vacaciones… ¡a mi cuarto, con el aire acondicionado!",
+      "3": "¡Zasss! (¡Felices vacaciones a los que se van!)"
+    },
+    "sum3": {
+      "1": "Zasss… (Hace treinta y cinco grados en el estudio.)",
+      "2": "Yo no sudo. Brillo con disciplina.",
+      "3": "¡Yo me derrito! ¿Alguien ha visto mi helado? Ah, lo tengo en el brazo."
+    },
+    "sum4": {
+      "1": "Rayan, ¿hacemos una canción de verano?",
+      "2": "¡Zasss! ¡Zasss! (Con percusión y una línea de bajo que huela a arena caliente.)",
+      "3": "Y un estribillo que nadie pueda olvidar. Esa es la idea."
+    },
+    "bts1": {
+      "1": "Vuelta al cole. Cambian los horarios: sesiones cortas entre semana.",
+      "2": "¿Vuelta al cole? Cuadernos nuevos, bolis nuevos… ¡snacks nuevos!",
+      "3": "Zasss. (Ánimo a los estudiantes y a todos los que vuelven al trabajo.)"
+    },
+    "bts2": {
+      "1": "Megan, ¿tú eras buena estudiante?",
+      "2": "La primera en todo. Menos en dibujo: dibujaba demasiado recto.",
+      "3": "¡Zasss! (Y yo tocaba el piano durante las clases.)"
+    },
+    "aut1": {
+      "1": "Otoño. Los días se acortan y las sesiones se alargan. Vigilad la hora.",
+      "2": "¡El otoño es la temporada de castañas asadas!",
+      "3": "Zasss. (Y de jerséis suaves para jugar calentitos.)"
+    },
+    "aut2": {
+      "1": "¡He saltado en un montón de hojas secas! ¡Había un erizo dentro!",
+      "2": "¿Zasss? (¿Está bien?)",
+      "3": "El erizo está perfectamente. Ahora la que pincha es Angie."
+    },
+    "aut3": {
+      "1": "Zasss… (La lluvia golpea los cristales. Tiempo perfecto para componer.)",
+      "2": "Y para repasar tus combates con calma.",
+      "3": "¡Y para hacer crepes! ¿Quién quiere crepes?"
+    },
+    "hal1": {
+      "1": "¡Buu! ¡Soy un fantasma! ¡Caramelos o os entinto!",
+      "2": "Tu sábana tiene los agujeros de los ojos con forma de patatas fritas, Angie.",
+      "3": "¡Zasss! (¡Feliz Halloween! Caramelos para todos.)"
+    },
+    "hal2": {
+      "1": "Odio Halloween. Todo el mundo intenta asustarme.",
+      "2": "Nadie intenta asustarte… ¡detrás de ti!",
+      "3": "Zasss… (Ha dado un bote. No se lo digáis a nadie.)"
+    },
+    "hal3": {
+      "1": "¡Zasss! ¡Zasss! (He compuesto una música que da miedo.)",
+      "2": "¿Miedo cómo?",
+      "3": "Empieza en re menor y no termina nunca. Aterrador."
+    },
+    "win1": {
+      "1": "¡Está nevando! ¡Guerra de bolas de nieve y luego guerra de tinta!",
+      "2": "En ese orden vas a jugar con los dedos congelados.",
+      "3": "Zasss. (Calienta las manos antes de jugar.)"
+    },
+    "win2": {
+      "1": "En invierno me gustan las noches largas: más tiempo para trabajar el posicionamiento.",
+      "2": "Zasss. (Y para descansar. Las dos cosas cuentan.)",
+      "3": "¡A mí me gusta el invierno por la fondue de queso!"
+    },
+    "win3": {
+      "1": "¡Zasss! (He tejido bufandas para todos.)",
+      "2": "¡La mía tiene calamares estampados! ¡Me encanta!",
+      "3": "La mía es perfectamente simétrica. … Gracias, Rayan."
+    },
+    "xmas1": {
+      "1": "¡Ya casi es Navidad! He pedido una katana dorada y un pavo entero. Sin trinchar.",
+      "2": "Yo he pedido compañeros que jueguen el objetivo. Ya veremos quién se lleva la decepción.",
+      "3": "¡Zasss! (¡Feliz Navidad a todos!)"
+    },
+    "xmas2": {
+      "1": "He envuelto los regalos. Todos los paquetes miden lo mismo, al milímetro.",
+      "2": "Y yo me he comido el lazo. ¿Era de fresa?",
+      "3": "Zasss… (No. Era un lazo.)"
+    },
+    "xmas3": {
+      "1": "¡Zasss! ¡Zasss! (Concierto de Navidad en el estudio, con campanillas.)",
+      "2": "Cada campanilla afinada. Me pasé la noche con ello.",
+      "3": "¡Y yo he puesto espumillón por todas partes! ¡Hasta en Rayan!"
+    }
   }
 }

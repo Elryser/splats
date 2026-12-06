@@ -5,6 +5,7 @@ import { fmtTime } from "./format.js";
 import { img, initials } from "./img.js";
 import { createTicker } from "./ticker.js";
 import { updateBanner } from "./update.js";
+import { chatById, pickChat } from "./deepcut_chats.js";
 
 const VIEWS = {
   welcome: () => import("./views/welcome.js"),
@@ -302,6 +303,10 @@ let tickerTimer = null;
 let ticker = null;
 /** The rotation Deep Cut last talked about: they speak at launch and when a new rotation starts, once. */
 let talkedFor = null;
+/** Deep Cut's own conversations: one when SPLATS opens, then one every 20 minutes. */
+const CHAT_EVERY_MS = 20 * 60_000;
+const CHAT_RECENT_KEY = "splats.deepcut.recent";
+let lastChatAt = 0;
 const TICKER_ORDER = ["x", "anarchy_series", "anarchy_open", "turf", "challenge", "fest"];
 const GAP = "\u2003—\u2003";
 /** Who says each line of a dialogue (see ticker.talk.* in the dictionaries). */
@@ -369,6 +374,11 @@ async function renderTicker() {
     const seg = await deepCutSegment(cur, key);
     if (seg) ticker.say(seg);
   }
+  if (Date.now() - lastChatAt >= CHAT_EVERY_MS) {
+    lastChatAt = Date.now();
+    const seg = await chatSegment();
+    if (seg) ticker.say(seg);
+  }
   ticker.setNormal(() => h("span", { class: "tk-seg" }, text), text);
 }
 
@@ -395,8 +405,33 @@ async function deepCutSegment(cur, key) {
   if (fest) play("fest", { rule: rule(fest), stages: stagesSaid(fest) });
   for (const talk of dc?.talks ?? []) for (const l of talk.lines) lines.push(l);
   if (!lines.length) return null;
-  const icon = (who) => img(dc?.icons?.[who] ?? null, "", h("span", { class: `tk-dot tk-${who}` }), "tk-icon");
-  return h("span", { class: "tk-seg tk-talk" }, lines.map((l) => h("span", { class: "tk-line" }, icon(l.who), l.text)));
+  return h("span", { class: "tk-seg tk-talk" }, lines.map((l) => h("span", { class: "tk-line" }, dcIcon(dc, l.who), l.text)));
+}
+
+const dcIcon = (dc, who) => img(dc?.icons?.[who] ?? null, "", h("span", { class: `tk-dot tk-${who}` }), "tk-icon");
+
+/** The conversations already played lately (kept in this browser, best effort). */
+function recentChats() {
+  try {
+    const v = JSON.parse(localStorage.getItem(CHAT_RECENT_KEY) ?? "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+/** One of Deep Cut's own conversations for this moment, not one heard lately. */
+async function chatSegment() {
+  const recent = recentChats();
+  const id = pickChat(new Date(), recent);
+  const chat = chatById(id);
+  if (!chat) return null;
+  try {
+    localStorage.setItem(CHAT_RECENT_KEY, JSON.stringify([...recent.filter((x) => x !== id), id].slice(-40)));
+  } catch { /* storage unavailable: repeats are possible, nothing else */ }
+  const dc = await api.get("/api/deepcut").catch(() => null);
+  return h("span", { class: "tk-seg tk-talk" },
+    chat.who.map((who, i) => h("span", { class: "tk-line" }, dcIcon(dc, who), t(`deepcut.${id}.${i + 1}`))));
 }
 
 function renderBanner() {
