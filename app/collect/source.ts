@@ -122,8 +122,8 @@ export type VsInfo = {
   detail: VsHistoryDetail;
 };
 
-import type { ProfileExtras, RankedRule, RawStageRecord, RawWeaponRecord, RawXRanking, XRegion } from "./records.ts";
-export type { ProfileExtras, RankedRule, RawStageRecord, RawWeaponRecord, RawXRanking, XRegion };
+import type { ProfileExtras, RankedRule, RawFriend, RawStageRecord, RawWeaponRecord, RawXRanking, XRegion } from "./records.ts";
+export type { ProfileExtras, RankedRule, RawFriend, RawStageRecord, RawWeaponRecord, RawXRanking, XRegion };
 
 export type XMax = { power: number | null; rank: number | null; season: string | null };
 /** The player's own record (HistoryRecordQuery). Image fields hold SplatNet URLs. */
@@ -184,6 +184,8 @@ export interface SplatnetSource {
   getWeaponRecords?(): Promise<RawWeaponRecord[]>;
   /** Nintendo's lifetime win rate per stage and rule. */
   getStageRecords?(): Promise<RawStageRecord[]>;
+  /** The Nintendo account's friends and what they are playing (FriendListQuery). */
+  getFriends?(): Promise<RawFriend[]>;
   /** One page (up to 100 players) of the current X Ranking of a division, for one rule. */
   getXRanking?(region: XRegion, rule: RankedRule, page: number): Promise<RawXRanking>;
 }

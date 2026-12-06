@@ -1,4 +1,5 @@
 import { h, mount } from "../dom.js";
+import { drawDuo } from "./research.js";
 import { recapButton } from "../recapimg.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
@@ -69,6 +70,8 @@ export async function render(root, ctx) {
         weapons: weapons.slice(0, 4).map((w) => ({ img: w.img, name: w.name })),
       };
     }, `SPLATS-saison-${overview.season.year}-${overview.season.name.toLowerCase()}.png`);
+    const duoCard = h("section", { class: "card" });
+    if (current) drawDuo(duoCard, ctx);
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("xp.title")),
         h("div", { class: "filters" }, share.button, picker, h("div", { class: "chip-group", role: "group", "aria-label": t("common.rule") },
@@ -85,6 +88,7 @@ export async function render(root, ctx) {
           : null,
         current ? goalBlock(ctx, goals, draw) : null,
         series.points.length ? xpChart(series, { w: 1000, hgt: 280 }) : h("p", { class: "muted" }, t("xp.noSeasonData"))),
+      current ? duoCard : null,
       h("section", { class: "card" },
         h("div", { class: "between" }, h("h2", {}, t("history.count", { n: list.total })), toast),
         h("div", { class: "table-wrap" },

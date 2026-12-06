@@ -1462,5 +1462,49 @@
       "2": "Cada campanilla afinada. Me pasé la noche con ello.",
       "3": "¡Y yo he puesto espumillón por todas partes! ¡Hasta en Rayan!"
     }
+  },
+  "nine": {
+    "title": "Best Nine",
+    "chart": "Total Best Nine por día",
+    "empty": "Aún no hay poder de arma de Serie esta temporada.",
+    "open": "{n} hueco(s) libre(s): cada arma nueva medida en Serie suma directo al total.",
+    "next": "La siguiente en entrar: {name}, a {gap} de la 9.ª.",
+    "help": "Tus 9 armas con mejor poder de arma de Serie de la temporada (se reinicia cada temporada). Para subir el total, sube la 9.ª o mete un arma nueva. Se guarda el total de cada día."
+  },
+  "duo": {
+    "title": "Combate X: solo o en dúo",
+    "solo": "Solo",
+    "duo": "Dúo",
+    "matches": "Combates",
+    "winRate": "% victorias",
+    "xpPerMatch": "Poder X por combate",
+    "partners": "Compañeros de dúo",
+    "empty": "Ningún combate X desde que empezó la prueba del dúo.",
+    "help": "Desde la prueba del dúo en X (Temporada fría 2026). SplatNet no dice si ibas en dúo: SPLATS lo reconoce cuando el mismo compañero está contigo en combates X seguidos. Un amigo en tu equipo una vez es casualidad."
+  },
+  "lobby": {
+    "title": "¿Partidas castigo?",
+    "allies": "En estas derrotas tus compañeros hicieron {n}/min menos que en tus derrotas habituales: no todo es culpa tuya.",
+    "enemies": "En estas derrotas tus rivales hicieron {n}/min más que en tus derrotas habituales: salas más duras de lo normal.",
+    "usual": "Nada raro: compañeros y rivales a su nivel habitual en tus derrotas.",
+    "wait": "¿Partidas castigo? Hacen falta al menos 3 derrotas en la sesión para comparar.",
+    "help": "(Derribos + asistencias − muertes) por minuto, comparado con tus otras derrotas del mismo tipo (competitivo o Territorial). Una derrota siempre baja las cifras: la referencia son tus derrotas, no tus victorias."
+  },
+  "friends": {
+    "title": "Amigos",
+    "count": "{on} en línea de {all}",
+    "playing": "En combate",
+    "matching": "Buscando combate",
+    "coop": "Salmon Run",
+    "tableturf": "Juego de cartas",
+    "online": "En línea",
+    "offline": "Desconectado",
+    "never": "Nunca coincidisteis en combate",
+    "with": "{w}-{l} juntos",
+    "against": "{n} en contra",
+    "empty": "No hay amigos en esta cuenta Nintendo.",
+    "nobody": "Nadie en línea ahora mismo.",
+    "offlineMore": "+{n} desconectados",
+    "unavailable": "Lista de amigos no disponible ahora."
   }
 }

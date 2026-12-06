@@ -24,6 +24,7 @@ import { goalAt, goalSuggestion, readGoal } from "../analyze/session_goal.ts";
 import { formScores } from "../analyze/form.ts";
 import { localizeMatch, localizeRow } from "../analyze/localize_payload.ts";
 import { playerDetail, searchPlayers, weaponList } from "../analyze/players.ts";
+import { bestNineOf, duoOf, friendsWithRecords } from "../analyze/research_api.ts";
 import { imageKey, validKey } from "../images/cache.ts";
 import type { RotationSlot } from "../schedules/schedules.ts";
 import { weaponsForRotation } from "../analyze/rotation_weapons.ts";
@@ -629,6 +630,17 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "GET" && p === "/api/alerts") return json(app.repo.recentAlerts(accountId, 10));
     if (req.method === "GET" && p === "/api/weapons") return json(weaponList(app.repo, accountId, loc));
+    if (req.method === "GET" && p === "/api/best-nine") return json(bestNineOf(app.repo, accountId, loc));
+    if (req.method === "GET" && p === "/api/duo") return json(duoOf(app.repo, accountId));
+    if (req.method === "GET" && p === "/api/friends") {
+      try {
+        const f = await app.friends();
+        return json({ at: f.at, friends: friendsWithRecords(app.repo, accountId, f.friends) });
+      } catch (e) {
+        app.log.debug("friend list unavailable", e);
+        return json({ code: "friends_unavailable" }, 502);
+      }
+    }
     if (req.method === "GET" && p === "/api/players") return json(searchPlayers(app.repo, accountId, url.searchParams.get("q") ?? ""));
     const player = /^\/api\/players\/(.+)$/.exec(p);
     if (req.method === "GET" && player) {

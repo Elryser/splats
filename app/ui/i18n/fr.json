@@ -1462,5 +1462,49 @@
       "2": "Chaque clochette accordée. J'y ai passé la nuit.",
       "3": "Et moi, j'ai mis des guirlandes partout ! Même sur Raimi !"
     }
+  },
+  "nine": {
+    "title": "Best Nine",
+    "chart": "Total Best Nine par jour",
+    "empty": "Pas encore de puissance d'arme Series cette saison.",
+    "open": "{n} place(s) libre(s) : chaque nouvelle arme mesurée en Series ajoute direct au total.",
+    "next": "Prochaine à rentrer : {name}, à {gap} de la 9e.",
+    "help": "Tes 9 armes avec la meilleure puissance d'arme Series de la saison (remise à zéro chaque saison). Pour monter le total, monte la 9e ou fais entrer une nouvelle arme. Total du jour gardé chaque jour."
+  },
+  "duo": {
+    "title": "Match X : solo ou duo",
+    "solo": "Solo",
+    "duo": "Duo",
+    "matches": "Matchs",
+    "winRate": "% victoires",
+    "xpPerMatch": "XP par match",
+    "partners": "Partenaires de duo",
+    "empty": "Aucun match X depuis l'essai du duo.",
+    "help": "Depuis l'essai du duo en X (Saison du frimas 2026). SplatNet ne dit pas si tu étais en duo : SPLATS le reconnaît quand le même coéquipier est avec toi sur des matchs X qui s'enchaînent. Un ami tombé une fois dans ton équipe, c'est le hasard."
+  },
+  "lobby": {
+    "title": "Matchs punitifs ?",
+    "allies": "Sur ces défaites, tes coéquipiers ont fait {n}/min de moins que sur tes défaites habituelles : pas tout sur toi.",
+    "enemies": "Sur ces défaites, tes adversaires ont fait {n}/min de plus que sur tes défaites habituelles : lobbies plus durs que d'habitude.",
+    "usual": "Rien d'anormal : coéquipiers et adversaires à leur niveau habituel dans tes défaites.",
+    "wait": "Matchs punitifs ? Il faut au moins 3 défaites classées ou Territoire dans la session pour comparer.",
+    "help": "(Éliminations + assistances − morts) par minute, comparé à tes autres défaites du même type (classé ou Territoire). Une défaite tire toujours les stats vers le bas : la référence, c'est tes défaites, pas tes victoires."
+  },
+  "friends": {
+    "title": "Amis",
+    "count": "{on} en ligne sur {all}",
+    "playing": "En match",
+    "matching": "Cherche un match",
+    "coop": "Salmon Run",
+    "tableturf": "Jeu de cartes",
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "never": "Jamais croisé en match",
+    "with": "{w}-{l} ensemble",
+    "against": "{n} contre",
+    "empty": "Aucun ami sur ce compte Nintendo.",
+    "nobody": "Personne en ligne pour l'instant.",
+    "offlineMore": "+{n} hors ligne",
+    "unavailable": "Liste d'amis indisponible pour le moment."
   }
 }

@@ -24,6 +24,7 @@ export const FALLBACK_QUERY_IDS: Record<string, string[]> = {
   // Web app 10.0 (June 2025) replaced WeaponRecordQuery, which Nintendo now answers with HTTP 400.
   WeaponQuery: ["a329d22727dbec795dcfa1fa93804756a62542dc0a96dfb94c0f710068a2eb38"],
   StageRecordQuery: ["c8b31c491355b4d889306a22bd9003ac68f8ce31b2d5345017cdd30a2c8056f3"],
+  FriendListQuery: ["ea1297e9bb8e52404f52d89ac821e1d73b726ceef2fd9cc8d6b38ab253428fb3"],
   XRankingQuery: [
     "b5b2b330269dc29181fc55e297cd759a36fc02270c879fab6362c3084fff78b2",
     "a5331ed228dbf2e904168efe166964e2be2b00460c578eee49fc0bc58b4b899c",

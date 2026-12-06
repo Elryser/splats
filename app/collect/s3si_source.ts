@@ -15,11 +15,13 @@ import {
   parseProfileExtras,
   parseStageRecords,
   keyPaths,
+  parseFriends,
   parseWeaponRecords,
   parseXRankingChunk,
   parseXRankingSeason,
   type RankedRule,
   type RawStageRecord,
+  type RawFriend,
   type RawWeaponRecord,
   type RawXRanking,
   RULE_SUFFIX,
@@ -251,6 +253,10 @@ export class S3siSource implements SplatnetSource {
       if (!out.length) this.opts.log.warn("weapon page: no weapon found", { keys: keyPaths(data).join(" ") });
       return out;
     });
+  }
+
+  getFriends(): Promise<RawFriend[]> {
+    return this.call(async () => parseFriends(await this.named("FriendListQuery")));
   }
 
   getStageRecords(): Promise<RawStageRecord[]> {

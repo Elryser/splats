@@ -517,3 +517,19 @@ select.input.small { width: auto; flex: none; }
 .goal-line.neg { color: var(--loss); }
 .goal-card { margin-bottom: 16px; }
 .goal-card select.input { width: auto; }
+
+/* 1.2: Best Nine, solo/duo in X, lobby check, friends */
+.nine-total { font-size: 28px; font-weight: 900; color: var(--mode-x); }
+.nine-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 18px; counter-reset: nine; }
+.nine-list li { display: flex; align-items: center; gap: 8px; counter-increment: nine; }
+.nine-list li::before { content: counter(nine); width: 16px; color: var(--dim); font-size: 12px; text-align: right; }
+.nine-next { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; color: var(--muted); }
+.nine-spark { height: 90px; }
+.duo-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.duo-col h3 { margin: 4px 0 8px; font-size: 14px; color: var(--muted); }
+.lobby-line { margin: 8px 0 0; }
+.friend-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.friend-list li { display: flex; align-items: center; gap: 8px; }
+.friend-dot { font-size: 10px; }
+.friend-name { font-weight: 700; }
+@media (max-width: 700px) { .duo-cols { grid-template-columns: 1fr; } }

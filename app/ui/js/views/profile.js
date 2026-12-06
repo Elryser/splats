@@ -1,5 +1,6 @@
 import { h, mount } from "../dom.js";
 import { drawTop500 } from "./top500.js";
+import { drawBestNine } from "./research.js";
 import { t } from "../i18n.js";
 import { chips, L, modal, num, pct, RANKED } from "./common.js";
 import { nameplate } from "./nameplate.js";
@@ -40,6 +41,7 @@ export async function render(root, ctx) {
   top500El = h("section", { class: "card" });
   const recordsEl = h("section", { class: "card" });
   const weaponsCard = h("section", { class: "card" });
+  const nineCard = h("section", { class: "card" });
   mount(root,
     h("h1", { class: "page-title" }, t("profile.title")),
     h("section", { class: "card profile-head" },
@@ -98,6 +100,7 @@ export async function render(root, ctx) {
           stat(t("profile.weaponPowerMeasured"), p.weaponPower?.measured == null ? null : num(p.weaponPower.measured)),
           stat(t("profile.weaponPowerMax"), p.weaponPower?.max == null ? null : num(p.weaponPower.max, 1))),
         h("p", { class: "muted small-note" }, t("profile.weaponPowerHelp")))),
+    nineCard,
     xCard,
     top500El,
     recordsEl,
@@ -106,6 +109,7 @@ export async function render(root, ctx) {
   drawXCard(xCard, ctx, p);
   drawRecords(recordsEl, ctx);
   drawWeapons(weaponsCard, ctx);
+  drawBestNine(nineCard, ctx);
 }
 
 // ---------- Records ----------

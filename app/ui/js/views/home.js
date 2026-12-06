@@ -2,6 +2,7 @@ import { img, weaponIcon } from "../img.js";
 import { h, mount } from "../dom.js";
 import { heldLine, luckLine } from "./session.js";
 import { goalLine } from "./goal.js";
+import { friendsCard } from "./research.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtTime } from "../format.js";
 import { delta, GROUPS, L, modeBadge, modeIcon, num, pct, RANKED, resBox, when, xpDelta } from "./common.js";
@@ -363,7 +364,8 @@ export async function render(root, ctx) {
       festCard(sch.fest),
       top,
       modeButtons(overview, ctx, draw),
-      focus ? null : h("div", { class: "row" }, below, lastMatches(list.items)));
+      focus ? null : h("div", { class: "row" }, below, lastMatches(list.items)),
+      h("div", { class: "row" }, friendsCard(ctx, { focus })));
   };
   await draw();
   ctx.onNewData = draw;

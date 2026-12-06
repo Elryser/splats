@@ -1,4 +1,5 @@
 // Session report, matches to review and journal, for the API.
+import { lobbyCheck } from "../analyze/lobby.ts";
 import type { App } from "../app.ts";
 import type { Localizer } from "../lexicon/localize.ts";
 import { buildSessions, type Session } from "../analyze/sessions.ts";
@@ -70,6 +71,7 @@ export function sessionDetail(app: App, accountId: string, id: string, loc: Loca
     formLow: form.formLow,
     held: form.held,
     goal: sessionGoal(app.repo, accountId, s, rows),
+    lobby: lobbyCheck(app.repo.teamRows({ accountId }), keys),
     matches: matches.map((m) => ({ ...m, form: form.scores[m.key] ?? null, journal: journal.get(`match:${m.key}`) ?? null })),
     reviews: app.repo.reviewsOf(accountId, s.id).map((r) => ({ ...r, match: byKey.get(r.key) ?? null })),
     journal: journal.get(`session:${s.id}`) ?? null,
