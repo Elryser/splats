@@ -474,7 +474,14 @@
     "byHour": "Nach Uhrzeit",
     "matchN": "Kampf {n}",
     "lossesN": "{n} Nied.",
-    "daysOff": "{n} T"
+    "daysOff": "{n} T",
+    "warmup": "Aufwärmen",
+    "warmupFirst": "Deine ersten 2 Matches",
+    "warmupRest": "Danach",
+    "warmupCold": "Du startest kalt: 2 Aufwärm-Matches (Revierkampf oder privat) vor Rangkämpfen würden dir Punkte sparen.",
+    "warmupFine": "Kein Kaltstart: Du bist ab dem ersten Match auf deinem Niveau.",
+    "bestHours": "Deine besten Uhrzeiten",
+    "noBestHours": "Noch keine Uhrzeit sticht heraus."
   },
   "review": {
     "title": "Zum Ansehen",
@@ -513,7 +520,11 @@
     "patchDate": "Datum",
     "patchAdd": "Hinzufügen",
     "patchRemove": "Entfernen",
-    "patchBad": "Version im Format 12.0.0 und ein gültiges Datum."
+    "patchBad": "Version im Format 12.0.0 und ein gültiges Datum.",
+    "formStreak": "Unter deinem Niveau",
+    "formStreakHelp": "Matches in Folge unter deinem Schnitt mit deiner Waffe (Erledigungen, Tode, Spezialwaffen, Farbe), auch gewonnene. Braucht 15 Matches mit der Waffe.",
+    "ideal": "Ideale Länge überschritten",
+    "idealHelp": "Ein Hinweis, wenn deine Session die Anzahl Matches überschreitet, nach der deine Siegquote meist sinkt."
   },
   "season": {
     "pick": "Saison",
@@ -729,7 +740,11 @@
       "patchTitle": "Neuer Patch: {v}",
       "patchBody": "Zu den Balance-Patches hinzugefügt: Teile deine Werte in der Analyse in vorher und nachher.",
       "updateTitle": "SPLATS {v} ist verfügbar",
-      "updateBody": "Öffne SPLATS (Einstellungen > Updates), um sie mit einem Klick zu installieren."
+      "updateBody": "Öffne SPLATS (Einstellungen > Updates), um sie mit einem Klick zu installieren.",
+      "formTitle": "Seit {n} Matches unter deinem Niveau",
+      "formBody": "Selbst bei Siegen: Deine Werte liegen unter deinem Schnitt mit dieser Waffe. Eine Pause?",
+      "idealTitle": "Über deiner idealen Session-Länge ({n} Matches)",
+      "idealBody": "Danach sinkt deine Siegquote normalerweise. Eine Pause?"
     },
     "csv": {
       "date": "Datum",
@@ -793,5 +808,15 @@
       "not_writable": "SPLATS kann nicht in seinen Ordner schreiben. Verschiebe den SPLATS-Ordner nach Dokumente und versuch es erneut.",
       "apply_failed": "Während des Updates war eine Datei gesperrt: SPLATS bleibt auf der aktuellen Version. Versuch es noch einmal."
     }
+  },
+  "form": {
+    "label": "Form",
+    "help": "50 = dein übliches Niveau mit der Waffe (Erledigungen, Tode, Spezialwaffen, Farbe pro Minute).",
+    "luck": "Pech: Du spielst auf deinem Niveau, diese Niederlagen liegen nicht an dir.",
+    "level": "Dein Niveau sinkt: Die meisten Niederlagen liegen unter deinem Schnitt.",
+    "mixed": "Gemischt: Manche Niederlagen auf deinem Niveau, andere darunter.",
+    "goodLosses": "{n} von {t} Niederlagen auf deinem Niveau",
+    "carried": "{n} Siege vom Team getragen",
+    "low": "Seit {n} Matches unter deinem Niveau"
   }
 }

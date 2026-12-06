@@ -474,7 +474,14 @@
     "byHour": "依小時",
     "matchN": "第 {n} 場",
     "lossesN": "{n} 敗",
-    "daysOff": "{n} 天"
+    "daysOff": "{n} 天",
+    "warmup": "熱身",
+    "warmupFirst": "前 2 場",
+    "warmupRest": "之後",
+    "warmupCold": "你開局偏冷：排位前先打 2 場熱身（占地對戰或私人比賽）能少掉分。",
+    "warmupFine": "沒有冷啟動：你從第一場就進入狀態。",
+    "bestHours": "你的最佳時段",
+    "noBestHours": "暫時沒有特別突出的時段。"
   },
   "review": {
     "title": "待回顧",
@@ -513,7 +520,11 @@
     "patchDate": "日期",
     "patchAdd": "新增",
     "patchRemove": "移除",
-    "patchBad": "版本格式如 12.0.0，並填寫有效日期。"
+    "patchBad": "版本格式如 12.0.0，並填寫有效日期。",
+    "formStreak": "低於你的水準",
+    "formStreakHelp": "連續多少場低於你用該武器的平均水準（擊倒、陣亡、特殊武器、塗地），贏的也算。該武器需要 15 場數據。",
+    "ideal": "超過理想時長",
+    "idealHelp": "當本時段超過你勝率通常開始下降的場數時提醒。"
   },
   "season": {
     "pick": "賽季",
@@ -729,7 +740,11 @@
       "patchTitle": "新更新檔：{v}",
       "patchBody": "已加入平衡更新檔：可在「分析」中比較更新前後的數據。",
       "updateTitle": "SPLATS {v} 已發布",
-      "updateBody": "開啟 SPLATS（設定 > 更新），一鍵安裝。"
+      "updateBody": "開啟 SPLATS（設定 > 更新），一鍵安裝。",
+      "formTitle": "連續 {n} 場低於你的水準",
+      "formBody": "即使在贏：你用這把武器的數據低於平時。休息一下？",
+      "idealTitle": "已超過你的理想時長（{n} 場）",
+      "idealBody": "通常之後你的勝率會下降。休息一下？"
     },
     "csv": {
       "date": "日期",
@@ -793,5 +808,15 @@
       "not_writable": "SPLATS 無法寫入其資料夾。請將 SPLATS 資料夾移到「文件」中，然後重試。",
       "apply_failed": "更新時有檔案被鎖定：SPLATS 仍為目前版本。請重試。"
     }
+  },
+  "form": {
+    "label": "狀態",
+    "help": "50 = 你用該武器的平時水準（每分鐘擊倒、陣亡、特殊武器、塗地）。",
+    "luck": "運氣不好：你發揮正常，這些失敗不怪你。",
+    "level": "你的水準在下降：大部分失敗都低於你的平時水準。",
+    "mixed": "參半：有的失敗發揮正常，有的低於平時。",
+    "goodLosses": "{t} 場失敗中有 {n} 場發揮正常",
+    "carried": "{n} 場勝利靠隊友帶",
+    "low": "連續 {n} 場低於你的水準"
   }
 }

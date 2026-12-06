@@ -19,8 +19,28 @@ function bars(title, buckets, label, overall) {
           overall != null ? h("span", { class: "fat-mark", style: { left: `${overall * 100}%` } }) : null,
           h("span", { class: ["fat-fill", r != null && overall != null && r < overall - 0.05 ? "below" : null], style: { width: `${(r ?? 0) * 100}%` } })),
         h("span", { class: "fat-val num" }, r == null ? "—" : pct(r)),
+        h("span", { class: ["fat-form", "num", b.form != null && b.form < 45 ? "neg" : null], title: t("form.help") }, b.form == null ? "" : b.form),
         h("span", { class: "fat-n num dim" }, `n=${b.wr.n}${b.small ? " *" : ""}`));
     })));
+}
+
+/** First matches of a session against the rest, and the hours that stand out. */
+function warmupBlock(fat, lang) {
+  const w = fat.warmup;
+  const hourLabel = (hh) => new Intl.DateTimeFormat(lang, { hour: "numeric" }).format(new Date(2024, 0, 1, Number(hh)));
+  const line = (label, wr, form) => h("div", { class: "between journal-row" }, h("span", {}, label),
+    h("span", { class: "num" }, `${pct(wr.rate)} · n=${wr.n}${form != null ? ` · ${t("form.label")} ${form}` : ""}`));
+  const cold = w && (w.first.rate ?? 0) < (w.rest.rate ?? 0) - 0.05;
+  return h("div", {},
+    h("h3", {}, t("sessions.warmup")),
+    w
+      ? [line(t("sessions.warmupFirst"), w.first, w.firstForm), line(t("sessions.warmupRest"), w.rest, w.restForm),
+        h("p", { class: cold ? "stoploss-msg" : "muted", style: { fontSize: "12px" } }, cold ? t("sessions.warmupCold") : t("sessions.warmupFine"))]
+      : h("p", { class: "muted" }, t("sessions.notEnough")),
+    h("h3", {}, t("sessions.bestHours")),
+    fat.bestHours.length
+      ? h("div", { class: "chip-group" }, fat.bestHours.map((hh) => h("span", { class: "xp-chip pos" }, hourLabel(hh))))
+      : h("p", { class: "muted" }, t("sessions.noBestHours")));
 }
 
 export async function render(root, ctx) {
@@ -56,6 +76,7 @@ export async function render(root, ctx) {
           ? h("p", { class: "ideal" }, h("strong", { class: "num" }, fat.idealLength), ` ${t("sessions.idealUnit")}`)
           : h("p", { class: "muted" }, fat.enough ? t("sessions.noDrop") : t("sessions.notEnough")),
         h("p", { class: "muted", style: { fontSize: "12px" } }, t("sessions.idealHelp")),
+        warmupBlock(fat, lang),
         journal.feel.length || journal.tags.length
           ? h("div", {},
             h("h3", {}, t("sessions.journal")),

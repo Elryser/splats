@@ -5,7 +5,10 @@ import { buildSessions } from "./sessions.ts";
 import { type WinRate, winRate } from "./stats.ts";
 import { SMALL_SAMPLE } from "../config.ts";
 
-export type Bucket = { label: string; wr: WinRate; small: boolean };
+/** form: average form score (50 = usual level) of the bucket's scored matches, or null. */
+export type Bucket = { label: string; wr: WinRate; small: boolean; form: number | null };
+/** The first WARMUP matches of each session against the rest. */
+export type Warmup = { first: WinRate; rest: WinRate; firstForm: number | null; restForm: number | null };
 export type Fatigue = {
   byIndex: Bucket[];
   afterLosses: Bucket[];
@@ -17,14 +20,27 @@ export type Fatigue = {
   idealLength: number | null;
   /** At least three match numbers have enough matches to judge. */
   enough: boolean;
+  /** null until the first matches of sessions are numerous enough to judge. */
+  warmup: Warmup | null;
+  /** Hours (0-23, local) clearly above the overall win %, with enough matches, best first (at most 3). */
+  bestHours: string[];
 };
+
+export const WARMUP = 2;
+const HOUR_MARGIN = 0.05;
 
 const MARGIN = 0.05;
 
-function buckets(groups: Map<string, MatchRow[]>, order: string[]): Bucket[] {
+function avgForm(rows: MatchRow[], scores: Map<string, number>): number | null {
+  const xs = rows.map((r) => scores.get(r.key)).filter((v): v is number => v !== undefined);
+  return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null;
+}
+
+function buckets(groups: Map<string, MatchRow[]>, order: string[], scores: Map<string, number>): Bucket[] {
   return order.filter((l) => groups.has(l)).map((label) => {
-    const wr = winRate(groups.get(label)!);
-    return { label, wr, small: wr.n < SMALL_SAMPLE };
+    const rows = groups.get(label)!;
+    const wr = winRate(rows);
+    return { label, wr, small: wr.n < SMALL_SAMPLE, form: avgForm(rows, scores) };
   });
 }
 
@@ -32,11 +48,12 @@ function push(m: Map<string, MatchRow[]>, k: string, r: MatchRow) {
   m.set(k, [...(m.get(k) ?? []), r]);
 }
 
-export function buildFatigue(rows: MatchRow[], gapMin: number): Fatigue {
+export function buildFatigue(rows: MatchRow[], gapMin: number, scores: Map<string, number> = new Map()): Fatigue {
   const sessions = buildSessions(rows, gapMin, new Date(0)).reverse(); // oldest first
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const idx = new Map<string, MatchRow[]>(), after = new Map<string, MatchRow[]>();
   const hour = new Map<string, MatchRow[]>(), day = new Map<string, MatchRow[]>(), rest = new Map<string, MatchRow[]>();
+  const warm: MatchRow[] = [], later: MatchRow[] = [];
   let prevEnd: number | null = null;
   for (const s of sessions) {
     const ms = s.keys.map((k) => byKey.get(k)!);
@@ -48,6 +65,7 @@ export function buildFatigue(rows: MatchRow[], gapMin: number): Fatigue {
     let lossesBefore = 0;
     ms.forEach((m, i) => {
       push(idx, i + 1 > 10 ? "10+" : String(i + 1), m);
+      (i < WARMUP ? warm : later).push(m);
       push(after, lossesBefore >= 3 ? "3+" : String(lossesBefore), m);
       const d = new Date(m.playedAt);
       push(hour, String(d.getHours()), m);
@@ -59,7 +77,7 @@ export function buildFatigue(rows: MatchRow[], gapMin: number): Fatigue {
     prevEnd = Date.parse(s.end);
   }
   const overall = winRate(rows);
-  const byIndex = buckets(idx, [...Array.from({ length: 10 }, (_, i) => String(i + 1)), "10+"]);
+  const byIndex = buckets(idx, [...Array.from({ length: 10 }, (_, i) => String(i + 1)), "10+"], scores);
   const judged = byIndex.filter((b) => b.label !== "10+" && b.wr.n >= SMALL_SAMPLE);
   const enough = judged.length >= 3;
   let idealLength: number | null = null;
@@ -67,14 +85,24 @@ export function buildFatigue(rows: MatchRow[], gapMin: number): Fatigue {
     const drop = judged.findIndex((b) => (b.wr.rate ?? 0) < overall.rate! - MARGIN);
     if (drop > 0) idealLength = Number(judged[drop - 1].label);
   }
+  const byHour = buckets(hour, Array.from({ length: 24 }, (_, h) => String(h)), scores);
+  const first = winRate(warm), restWr = winRate(later);
+  const bestHours = overall.rate == null ? [] : byHour
+    .filter((b) => !b.small && (b.wr.rate ?? 0) >= overall.rate! + HOUR_MARGIN)
+    .sort((a, b) => (b.wr.rate ?? 0) - (a.wr.rate ?? 0))
+    .slice(0, 3).map((b) => b.label);
   return {
     byIndex,
-    afterLosses: buckets(after, ["0", "1", "2", "3+"]),
-    byHour: buckets(hour, Array.from({ length: 24 }, (_, h) => String(h))),
-    byWeekday: buckets(day, ["1", "2", "3", "4", "5", "6", "0"]),
-    byRest: buckets(rest, ["0", "1", "2-3", "4+"]),
+    afterLosses: buckets(after, ["0", "1", "2", "3+"], scores),
+    byHour,
+    byWeekday: buckets(day, ["1", "2", "3", "4", "5", "6", "0"], scores),
+    byRest: buckets(rest, ["0", "1", "2-3", "4+"], scores),
     overall,
     idealLength,
     enough,
+    warmup: first.n >= SMALL_SAMPLE && restWr.n >= SMALL_SAMPLE
+      ? { first, rest: restWr, firstForm: avgForm(warm, scores), restForm: avgForm(later, scores) }
+      : null,
+    bestHours,
   };
 }

@@ -473,3 +473,11 @@ select.input.small { width: auto; flex: none; }
 
 /* Welcome: the risk of using unofficial tools, before "I agree" */
 .consent-risk { border-left: 3px solid var(--mode-anarchy); padding: 10px 14px; background: #2E2410; border-radius: 8px; }
+
+/* Form (1.1): per bucket, per match, and bad luck or level */
+.fat-form { width: 34px; text-align: right; font-size: 12px; color: var(--muted); }
+.fat-form.neg { color: var(--loss, #FF5A7A); }
+.luck-line { margin-top: 8px; }
+.luck-line p { margin: 2px 0; font-size: 13px; }
+.luck-verdict.luck { color: var(--win); }
+.luck-verdict.level { color: var(--mode-anarchy); font-weight: 700; }

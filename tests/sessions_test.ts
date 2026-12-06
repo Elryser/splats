@@ -35,13 +35,18 @@ Deno.test("the newest session is current until the gap has passed", () => {
 Deno.test("settings keep stop-loss values within bounds", async () => {
   const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
   assertEquals(app.settings().sessionGapMin, 20);
-  assertEquals(app.settings().stopLoss, { lossStreak: 3, lossStreakOn: true, xpDrop: 40, xpDropOn: true });
+  assertEquals(app.settings().stopLoss, {
+    lossStreak: 3, lossStreakOn: true, xpDrop: 40, xpDropOn: true, formStreak: 4, formOn: true, idealOn: true,
+  });
   const s = await app.saveSettings({
-    sessionGapMin: 500, stopLoss: { lossStreak: 0, lossStreakOn: false, xpDrop: 9999, xpDropOn: true },
+    sessionGapMin: 500,
+    stopLoss: { lossStreak: 0, lossStreakOn: false, xpDrop: 9999, xpDropOn: true, formStreak: 99, formOn: false, idealOn: true },
     notify: false, rotationAlerts: ["x:zones", "bogus", "anarchy_series:tower"],
   });
   assertEquals(s.sessionGapMin, 60);
-  assertEquals(s.stopLoss, { lossStreak: 2, lossStreakOn: false, xpDrop: 300, xpDropOn: true });
+  assertEquals(s.stopLoss, {
+    lossStreak: 2, lossStreakOn: false, xpDrop: 300, xpDropOn: true, formStreak: 10, formOn: false, idealOn: true,
+  });
   assertEquals([s.notify, s.rotationAlerts], [false, ["x:zones", "anarchy_series:tower"]]);
   assertEquals(app.settings().rotationAlerts, ["x:zones", "anarchy_series:tower"]);
   app.close();

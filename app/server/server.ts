@@ -16,7 +16,8 @@ import type { RankedRule } from "../collect/records.ts";
 import { listSeasons, seasonById } from "../analyze/seasons.ts";
 import { buildModeSummary, type ModeGroupId } from "../analyze/mode_summary.ts";
 import { buildFatigue } from "../analyze/fatigue.ts";
-import { FEELS, journalSummary, sessionDetail, sessionsOf } from "../coach/coach_api.ts";
+import { FEELS, journalSummary, sessionDetail, sessionForm, sessionsOf } from "../coach/coach_api.ts";
+import { formScores } from "../analyze/form.ts";
 import { localizeMatch, localizeRow } from "../analyze/localize_payload.ts";
 import { playerDetail, searchPlayers, weaponList } from "../analyze/players.ts";
 import { imageKey, validKey } from "../images/cache.ts";
@@ -393,8 +394,11 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       return json(sessionsOf(app, accountId).sessions.slice(0, limit));
     }
     if (req.method === "GET" && p === "/api/session/current") {
-      const [s] = sessionsOf(app, accountId).sessions;
-      return json(s?.current ? s : null);
+      const { sessions, rows } = sessionsOf(app, accountId);
+      const s = sessions[0];
+      if (!s?.current) return json(null);
+      const f = sessionForm(rows, s);
+      return json({ ...s, luck: f.luck, formLow: f.formLow });
     }
     const sess = /^\/api\/sessions\/(\d{8}T\d{6})$/.exec(p);
     if (req.method === "GET" && sess) {
@@ -422,7 +426,8 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       return json({ ok: true });
     }
     if (req.method === "GET" && p === "/api/fatigue") {
-      return json(buildFatigue(app.repo.allMatches(parseFilters(url, accountId, app.settings().patches)), app.settings().sessionGapMin));
+      const scores = formScores(app.repo.allMatches({ accountId })); // judged against all your matches
+      return json(buildFatigue(app.repo.allMatches(parseFilters(url, accountId, app.settings().patches)), app.settings().sessionGapMin, scores));
     }
     if (req.method === "GET" && p === "/api/journal/summary") return json(journalSummary(app, accountId));
     if (req.method === "GET" && p === "/api/seasons") return json(listSeasons(app.repo, accountId));

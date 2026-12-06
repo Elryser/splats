@@ -1,0 +1,59 @@
+import { assert_, assertEquals } from "./_assert.ts";
+import { FORM_LOW, formScores, formStreak, luckOrLevel } from "../app/analyze/form.ts";
+import { row } from "./fixtures/rows.ts";
+import type { MatchRow } from "../app/types.ts";
+
+const at = (i: number) => new Date(Date.UTC(2026, 10, 1, 12, i * 6)).toISOString();
+/** 20 ordinary matches with weapon W: small, regular variations around 5 kills, 2 assists, 4 deaths. */
+function baseline(extra: Partial<MatchRow> = {}, from = 0): MatchRow[] {
+  return Array.from({ length: 20 }, (_, i) =>
+    row(at(from + i), i % 2 ? "win" : "loss", {
+      kills: 4 + (i % 3), assists: 1 + (i % 2), deaths: 3 + (i % 3), specials: 2 + (i % 2), paint: 900 + (i % 4) * 50, ...extra,
+    }));
+}
+
+Deno.test("a match is scored against your usual level with the same weapon (50 = usual)", () => {
+  const base = baseline();
+  const great = row(at(30), "loss", { kills: 11, assists: 4, deaths: 1, specials: 4, paint: 1300 });
+  const awful = row(at(31), "win", { kills: 1, assists: 0, deaths: 9, specials: 0, paint: 500 });
+  const s = formScores([...base, great, awful]);
+  assert_(s.get(great.key)! > 70, String(s.get(great.key)));
+  assert_(s.get(awful.key)! < 30, String(s.get(awful.key)));
+  const mean = base.reduce((a, r) => a + s.get(r.key)!, 0) / base.length;
+  assert_(Math.abs(mean - 50) < 8, String(mean));
+  for (const v of s.values()) assert_(v >= 0 && v <= 100);
+});
+
+Deno.test("no score with fewer than 15 matches on the weapon, nor for excluded or very short matches", () => {
+  const few = baseline({ weaponId: "V" }).slice(0, 10);
+  const s = formScores([...baseline(), ...few, row(at(40), "loss", { outcome: "excluded" }), row(at(41), "win", { durationSec: 40 })]);
+  for (const r of few) assertEquals(s.has(r.key), false);
+  assertEquals(s.size, 20);
+});
+
+Deno.test("Turf War is judged against Turf War: lots of paint there is only normal", () => {
+  const ranked = baseline();
+  const turf = baseline({ mode: "turf", rule: "turf", paint: 1800 }, 100);
+  const normalTurf = row(at(200), "win", { mode: "turf", rule: "turf", kills: 5, assists: 1, deaths: 4, specials: 2, paint: 1800 });
+  const s = formScores([...ranked, ...turf, normalTurf]);
+  assert_(Math.abs(s.get(normalTurf.key)! - 50) < 15, String(s.get(normalTurf.key)));
+});
+
+Deno.test("the low-form streak counts the latest scored matches under the threshold, wins included", () => {
+  const rs = [row(at(0), "win"), row(at(1), "win"), row(at(2), "loss"), row(at(3), "win"), row(at(4), "win")];
+  const scores = new Map([[rs[0].key, 60], [rs[1].key, 30], [rs[2].key, 35], [rs[4].key, 20]]); // rs[3] unscored
+  assertEquals(formStreak(rs, scores), 3);
+  assertEquals(formStreak(rs, new Map([...scores, [rs[4].key, FORM_LOW + 1]])), 0);
+});
+
+Deno.test("losses played at your level read as bad luck, losses under it as a drop in level", () => {
+  const ls = [0, 1, 2, 3].map((i) => row(at(i), "loss"));
+  const w = row(at(5), "win");
+  const good = new Map([...ls.map((r) => [r.key, 58] as [string, number]), [w.key, 40]]);
+  assertEquals(luckOrLevel([...ls, w], good).verdict, "luck");
+  const bad = new Map(ls.map((r) => [r.key, 32] as [string, number]));
+  assertEquals(luckOrLevel(ls, bad).verdict, "level");
+  assertEquals(luckOrLevel(ls.slice(0, 2), good).verdict, null, "too few losses to say");
+  const l = luckOrLevel([...ls, w], good);
+  assertEquals([l.losses, l.goodLosses, l.avg], [4, 4, 54]);
+});

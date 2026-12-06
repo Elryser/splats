@@ -6,7 +6,10 @@ import { msg, ruleName } from "./messages.ts";
 
 export type Alert = { key: string; title: string; body: string };
 
-export function stopLossAlerts(s: Session, rules: StopLoss, lang: AppLang): Alert[] {
+/** formLow: latest matches in a row under the usual level; ideal: the ideal session length in matches. */
+export type StopLossContext = { formLow?: number; ideal?: number | null };
+
+export function stopLossAlerts(s: Session, rules: StopLoss, lang: AppLang, ctx: StopLossContext = {}): Alert[] {
   if (!s.current) return [];
   const body = msg(lang, "body", { w: s.wins, l: s.losses });
   const out: Alert[] = [];
@@ -23,6 +26,12 @@ export function stopLossAlerts(s: Session, rules: StopLoss, lang: AppLang): Aler
         });
       }
     }
+  }
+  if (rules.formOn && (ctx.formLow ?? 0) >= rules.formStreak) {
+    out.push({ key: `stoploss:${s.id}:form`, title: msg(lang, "formTitle", { n: ctx.formLow! }), body: msg(lang, "formBody") });
+  }
+  if (rules.idealOn && ctx.ideal != null && s.keys.length > ctx.ideal) {
+    out.push({ key: `stoploss:${s.id}:ideal`, title: msg(lang, "idealTitle", { n: ctx.ideal }), body: msg(lang, "idealBody") });
   }
   return out;
 }

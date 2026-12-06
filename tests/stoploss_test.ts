@@ -7,7 +7,7 @@ import { Repo } from "../app/db/repo.ts";
 import { memoryLogger } from "../app/log.ts";
 import { row } from "./fixtures/rows.ts";
 
-const RULES = { lossStreak: 3, lossStreakOn: true, xpDrop: 40, xpDropOn: true };
+const RULES = { lossStreak: 3, lossStreakOn: true, xpDrop: 40, xpDropOn: true, formStreak: 4, formOn: false, idealOn: false };
 const NOW = new Date("2026-12-03T20:30:00Z");
 const losing = [
   row("2026-12-03T20:00:00Z", "loss", { xpBefore: 2050, xpAfter: 2035 }),
@@ -55,4 +55,30 @@ Deno.test("notifier writes a file the launcher can read", async () => {
   assertEquals(JSON.parse(Deno.readTextFileSync(`${dir}/notify/${f.name}`)), { title: "Stop-loss : 3 défaites", body: "Pause ?\n\"ok\"" });
   await n.send("acc", { key: "k2", title: "x", body: "y" }, false);
   assertEquals([...Deno.readDirSync(`${dir}/notify`)].length, 1);
+});
+
+const FULL = { ...RULES, formOn: true, formStreak: 4, idealOn: true };
+
+Deno.test("playing under your level 4 matches in a row raises the form alert, even while winning", () => {
+  const winning = [0, 1, 2, 3].map((i) => row(`2026-12-03T20:${String(i * 6).padStart(2, "0")}:00Z`, "win"));
+  const [s] = buildSessions(winning, 20, NOW);
+  const off = { ...FULL, lossStreakOn: false, xpDropOn: false };
+  assertEquals(stopLossAlerts(s, off, "fr-FR", { formLow: 3 }).length, 0);
+  const a = stopLossAlerts(s, off, "fr-FR", { formLow: 4 });
+  assertEquals(a.map((x) => x.key), [`stoploss:${s.id}:form`]);
+  assertEquals(a[0].title.includes("4"), true);
+  assertEquals(stopLossAlerts(s, { ...off, formOn: false }, "fr-FR", { formLow: 6 }).length, 0);
+});
+
+Deno.test("going past your ideal session length raises one alert, once per session", () => {
+  const ms = [0, 1, 2, 3, 4].map((i) => row(`2026-12-03T20:${String(i * 6).padStart(2, "0")}:00Z`, "win"));
+  const [s] = buildSessions(ms, 20, NOW);
+  const off = { ...FULL, lossStreakOn: false, xpDropOn: false, formOn: false };
+  assertEquals(stopLossAlerts(s, off, "en-US", { ideal: 5 }).length, 0, "5 matches: not past 5 yet");
+  const [s6] = buildSessions([...ms, row("2026-12-03T20:30:00Z", "win")], 20, new Date("2026-12-03T20:40:00Z"));
+  const a = stopLossAlerts(s6, off, "en-US", { ideal: 5 });
+  assertEquals(a.map((x) => x.key), [`stoploss:${s6.id}:ideal`]);
+  assertEquals(a[0].title.includes("5"), true);
+  assertEquals(stopLossAlerts(s6, { ...off, idealOn: false }, "en-US", { ideal: 5 }).length, 0);
+  assertEquals(stopLossAlerts(s6, off, "en-US", { ideal: null }).length, 0);
 });
