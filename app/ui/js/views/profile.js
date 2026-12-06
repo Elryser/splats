@@ -343,7 +343,8 @@ function benchTable(d) {
     if (me == null || them == null || !them) return h("td", {}, "—");
     const r = me / them - 1;
     const good = higherIsBetter ? r >= 0 : r <= 0;
-    return h("td", { class: Math.abs(r) < 0.03 ? "" : good ? "pos" : "neg" }, `${r >= 0 ? "+" : "−"}${Math.round(Math.abs(r) * 100)} %`);
+    const p = Math.round(Math.abs(r) * 100);
+    return h("td", { class: Math.abs(r) < 0.03 ? "" : good ? "pos" : "neg" }, p === 0 ? "0 %" : `${r > 0 ? "+" : "−"}${p} %`);
   };
   return h("section", { class: "bench" },
     h("h3", {}, b.basis === "weapon" ? t("bench.title", { weapon: d.name }) : t("bench.titleClass", { weapon: d.name })),

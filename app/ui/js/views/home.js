@@ -67,9 +67,9 @@ function upcoming(sch, modes, skipFirst) {
 /** Your best weapons for a rotation (its rule and maps), estimated from your matches. */
 function rotWeapons(sl, label) {
   if (!sl?.weapons?.length) return null;
-  return h("div", { class: "rot-weapons", title: t("rot.help") },
-    h("span", { class: "rot-label" }, label ? `${label} · ${t("rot.weapons")}` : t("rot.weapons")),
-    sl.weapons.map((w) => h("span", { class: "rot-weapon" }, weaponIcon(w.weaponImg, w.weaponName, 26), h("span", { class: "rot-name" }, w.weaponName),
+  return h("div", { class: "rw-row", title: t("rot.help") },
+    h("span", { class: "rw-label" }, label ? `${label} · ${t("rot.weapons")}` : t("rot.weapons")),
+    sl.weapons.map((w) => h("span", { class: "rw-weapon" }, weaponIcon(w.weaponImg, w.weaponName, 26), h("span", { class: "rw-name" }, w.weaponName),
       h("span", { class: "num muted" }, `${pct(w.score)}${w.n ? ` · ${w.n}` : ""}`))));
 }
 
