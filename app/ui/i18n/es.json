@@ -529,7 +529,11 @@
     "formStreak": "Por debajo de tu nivel",
     "formStreakHelp": "Partidas seguidas por debajo de tu media con tu arma (derribos, muertes, especiales, entintado), aunque las ganes. Hacen falta 15 partidas con el arma.",
     "ideal": "Duración ideal superada",
-    "idealHelp": "Un aviso cuando tu sesión supera el número de partidas tras el que tu % de victorias suele bajar."
+    "idealHelp": "Un aviso cuando tu sesión supera el número de partidas tras el que tu % de victorias suele bajar.",
+    "bestMapAlerts": "Tus mejores escenarios en rotación",
+    "bestMapAlertsHelp": "Aviso cuando una rotación X, Serie o Abierta empieza en uno de tus mejores escenarios para ese modo (10 partidas y 8 puntos sobre tu media).",
+    "focus": "Modo concentración",
+    "focusHelp": "Durante una sesión, el inicio oculta el marcador, el % de victorias y el poder. Los avisos siguen."
   },
   "season": {
     "pick": "Temporada",
@@ -752,7 +756,8 @@
       "formTitle": "Por debajo de tu nivel desde hace {n} partidas",
       "formBody": "Incluso ganando: tus estadísticas están por debajo de tu media con esta arma. ¿Un descanso?",
       "idealTitle": "Has superado tu duración ideal ({n} partidas)",
-      "idealBody": "Normalmente tu % de victorias baja después. ¿Un descanso?"
+      "idealBody": "Normalmente tu % de victorias baja después. ¿Un descanso?",
+      "bestMapsTitle": "{mode} {rule} en tus mejores escenarios"
     },
     "csv": {
       "date": "Fecha",
@@ -868,5 +873,11 @@
     "noCompare": "Cuota de cada arma. El cambio aparecerá tras una semana de registros.",
     "pts": "pts",
     "unavailable": "El ranking X no está disponible ahora."
+  },
+  "focus": {
+    "on": "Concentración",
+    "off": "Mostrar las cifras",
+    "title": "Modo concentración",
+    "hidden": "Las cifras vuelven al terminar la sesión. Juega la próxima partida, no el poder."
   }
 }

@@ -55,6 +55,8 @@ export async function render(root, ctx) {
         check(s.stopLoss.formOn, (v) => save({ stopLoss: { ...sl(), formOn: v } }), t("settings.on")),
         num(s.stopLoss.formStreak, 2, 10, (v) => save({ stopLoss: { ...sl(), formStreak: v } }), t("settings.formStreak"))), t("settings.formStreakHelp")),
       row(t("settings.ideal"), check(s.stopLoss.idealOn, (v) => save({ stopLoss: { ...sl(), idealOn: v } }), t("settings.on")), t("settings.idealHelp")),
+      row(t("settings.focus"), check(s.focus, (v) => save({ focus: v }), t("settings.on")), t("settings.focusHelp")),
+      row(t("settings.bestMapAlerts"), check(s.bestMapAlerts, (v) => save({ bestMapAlerts: v }), t("settings.on")), t("settings.bestMapAlertsHelp")),
       row(t("settings.notify"), check(s.notify, (v) => save({ notify: v }), t("settings.on")), t("settings.notifyHelp"))),
     h("section", { class: "card" },
       h("h2", {}, t("settings.rotationAlerts")),

@@ -529,7 +529,11 @@
     "formStreak": "Sous ton niveau",
     "formStreakHelp": "Matchs d'affilée joués sous ta moyenne avec ton arme (éliminations, morts, spéciaux, encrage), même gagnés. Il faut 15 matchs avec l'arme pour la juger.",
     "ideal": "Durée idéale dépassée",
-    "idealHelp": "Une alerte quand ta session dépasse le nombre de matchs après lequel ton win % baisse d'habitude."
+    "idealHelp": "Une alerte quand ta session dépasse le nombre de matchs après lequel ton win % baisse d'habitude.",
+    "bestMapAlerts": "Tes meilleures maps en rotation",
+    "bestMapAlertsHelp": "Prévenu quand une rotation X, Série ou Ouvert commence sur une de tes meilleures maps pour son mode (10 matchs et 8 points au-dessus de ta moyenne).",
+    "focus": "Mode concentration",
+    "focusHelp": "Pendant une session, l'accueil cache le score, le win % et la puissance. Les alertes restent."
   },
   "season": {
     "pick": "Saison",
@@ -752,7 +756,8 @@
       "formTitle": "Sous ton niveau depuis {n} matchs",
       "formBody": "Même en gagnant : tes stats sont sous ta moyenne avec cette arme. Une pause ?",
       "idealTitle": "Tu as passé ta durée idéale ({n} matchs)",
-      "idealBody": "D'habitude, ton win % baisse ensuite. Une pause ?"
+      "idealBody": "D'habitude, ton win % baisse ensuite. Une pause ?",
+      "bestMapsTitle": "{mode} {rule} sur tes meilleures maps"
     },
     "csv": {
       "date": "Date",
@@ -868,5 +873,11 @@
     "noCompare": "Part de chaque arme. L'évolution apparaîtra après une semaine de relevés.",
     "pts": "pts",
     "unavailable": "Le classement X n'est pas disponible pour l'instant."
+  },
+  "focus": {
+    "on": "Concentration",
+    "off": "Afficher les chiffres",
+    "title": "Mode concentration",
+    "hidden": "Les chiffres reviennent après ta session. Joue le prochain match, pas la puissance."
   }
 }

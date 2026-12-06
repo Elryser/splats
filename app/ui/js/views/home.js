@@ -248,8 +248,21 @@ async function xpCard(ctx) {
 }
 
 /** The session in progress, with the stop-loss state. Hidden when no session is running. */
-function sessionCard(s, settings) {
+function sessionCard(s, settings, toggleFocus) {
   if (!s) return null;
+  const focusBtn = h("button", { type: "button", class: "btn-small", "aria-pressed": settings?.focus ? "true" : "false", onClick: toggleFocus },
+    settings?.focus ? t("focus.off") : t("focus.on"));
+  if (settings?.focus) {
+    // Only what calls for a decision: the alerts, never the score.
+    const sl = settings.stopLoss;
+    const tripped = (sl.lossStreakOn && s.streak <= -sl.lossStreak) || (sl.xpDropOn && Object.values(s.xp ?? {}).some((v) => v <= -sl.xpDrop));
+    return h("section", { class: ["card", "session-now", tripped ? "tripped" : null] },
+      h("div", { class: "between" },
+        h("div", { class: "led num" }, t("session.now", { t: fmtMinutes(s.minutes) })),
+        h("div", { class: "set-inline" }, focusBtn, h("a", { class: "btn-small", href: `#/session/${s.id}` }, t("session.open")))),
+      s.formLow >= (sl?.formStreak ?? 4) && sl?.formOn !== false ? h("p", { class: "stoploss-msg", role: "status" }, t("form.low", { n: s.formLow })) : null,
+      tripped ? h("p", { class: "stoploss-msg", role: "status" }, t("session.stopLoss")) : null);
+  }
   const sl = settings?.stopLoss;
   const xpRules = Object.entries(s.xp ?? {});
   const tripped = sl && ((sl.lossStreakOn && s.streak <= -sl.lossStreak) || (sl.xpDropOn && xpRules.some(([, v]) => v <= -sl.xpDrop)));
@@ -260,7 +273,7 @@ function sessionCard(s, settings) {
         h("div", { class: "led num" }, t("session.now", { t: fmtMinutes(s.minutes) })),
         h("h2", {}, h("span", { class: "pos" }, `${s.wins} ${t("common.winShort")}`), " – ", h("span", { class: "neg" }, `${s.losses} ${t("common.lossShort")}`),
           streak ? h("span", { class: "muted session-streak" }, ` · ${streak}`) : null)),
-      h("a", { class: "btn-small", href: `#/session/${s.id}` }, t("session.open"))),
+      h("div", { class: "set-inline" }, focusBtn, h("a", { class: "btn-small", href: `#/session/${s.id}` }, t("session.open")))),
     xpRules.length
       ? h("div", { class: "chip-group" }, xpRules.map(([rule, v]) =>
         h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rulesShort.${rule}`)} ${delta(v)}`)))
@@ -314,16 +327,25 @@ export async function render(root, ctx) {
     ]);
     ctx.currentSeason = `${overview.season.year}-${overview.season.name.toLowerCase()}`;
     const g = ctx.group;
+    // Focus mode: while a session runs, no win % or power on screen (rotations and alerts stay).
+    const focus = !!(settings?.focus && current);
+    const focusNote = focus
+      ? h("section", { class: "card side focus-note" }, h("h2", {}, t("focus.title")), h("p", { class: "muted" }, t("focus.hidden")))
+      : null;
     const top = g === "private"
-      ? h("div", { class: "row" }, seasonCard(overview, summary))
-      : h("div", { class: "row" }, rotationCard(sch, g), g === "x" ? rulesCard(overview) : seasonCard(overview, summary));
-    const below = g === "x" ? await xpCard(ctx) : g === "anarchy" ? rankCard(summary) : g === "turf" ? turfCard(summary) : null;
+      ? h("div", { class: "row" }, focus ? focusNote : seasonCard(overview, summary))
+      : h("div", { class: "row" }, rotationCard(sch, g), focus ? focusNote : g === "x" ? rulesCard(overview) : seasonCard(overview, summary));
+    const below = focus ? null : g === "x" ? await xpCard(ctx) : g === "anarchy" ? rankCard(summary) : g === "turf" ? turfCard(summary) : null;
+    const toggleFocus = async () => {
+      await ctx.api.post("/api/settings", { focus: !settings?.focus });
+      await draw();
+    };
     mount(root,
-      sessionCard(current, settings),
+      sessionCard(current, settings, toggleFocus),
       festCard(sch.fest),
       top,
       modeButtons(overview, ctx, draw),
-      h("div", { class: "row" }, below, lastMatches(list.items)));
+      focus ? null : h("div", { class: "row" }, below, lastMatches(list.items)));
   };
   await draw();
   ctx.onNewData = draw;
