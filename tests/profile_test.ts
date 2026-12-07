@@ -36,7 +36,8 @@ Deno.test("profile shows total wins, ranks and x max per rule", async () => {
   assertEquals(p.since, "2022-09-09T00:00:00Z");
   const zones = p.rules.find((r) => r.rule === "zones")!;
   assertEquals([zones.xpMax, zones.xpMaxSeason], [2650.4, "Drizzle Season 2026"]);
-  assertEquals(typeof zones.xpNow, "number");
+  // NOW is in Chill Season 2026; the fixtures' X matches are all from Drizzle: no current value, last season's aside.
+  assertEquals([zones.xpNow, typeof zones.xpLastSeason], [null, "number"]);
   assertEquals(p.tracked.matches, 260);
   assertEquals(p.tracked.wins + p.tracked.losses <= 260, true);
   assertEquals(p.weapons[0].matches >= p.weapons.at(-1)!.matches, true);
@@ -51,4 +52,15 @@ Deno.test("profile works before the first profile fetch", () => {
   assertEquals([p.name, p.wins, p.trophies, p.udemae, p.tracked.matches, p.rules.length], ["Me", null, null, null, 0, 4]);
   assertEquals(p.rules[0].xpNow, null);
   assertEquals(buildProfile(repo, "nobody", new Localizer(repo.lexicon(), "en-US"), NOW), null);
+});
+
+Deno.test("profile: no current X Power in a rule not played since the season began, last season's kept aside", async () => {
+  const repo = await synced();
+  const loc = new Localizer(repo.lexicon(), "fr-FR");
+  const now = buildProfile(repo, "acc", loc, new Date("2026-11-15T12:00:00Z"))!.rules.find((r) => r.rule === "zones")!;
+  assertEquals(typeof now.xpNow, "number");
+  assertEquals(now.xpLastSeason, null);
+  const later = buildProfile(repo, "acc", loc, new Date("2027-03-15T12:00:00Z"))!.rules.find((r) => r.rule === "zones")!;
+  assertEquals(later.xpNow, null);
+  assertEquals(later.xpLastSeason, now.xpNow);
 });

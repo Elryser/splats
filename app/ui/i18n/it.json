@@ -1536,6 +1536,8 @@
     "weaponTopsTitle": "Miglior giocatore per arma",
     "weaponTopsHelp": "Per ogni arma, il giocatore meglio classificato che la usa in questa top 500 (da SplatNet).",
     "filterWeapon": "Cerca un'arma",
-    "top500Help": "Per la regola scelta: il 500° di ogni divisione, il tuo distacco e la tua posizione. Prima la tua divisione."
+    "top500Help": "Per la regola scelta: il 500° di ogni divisione, il tuo distacco e la tua posizione. Prima la tua divisione.",
+    "lastSeasonShort": "stag. prec. {xp}",
+    "notPlayed": "Ancora nessuna partita X in questa regola in questa stagione: il tuo Potere X riparte dalla misurazione."
   }
 }

@@ -57,9 +57,14 @@ Deno.test("overview takes the current x power from SplatNet when known", () => {
     name: "Demo", nameId: "0000", level: 600, xCurrent: { zones: 2345.6, tower: null },
     xMeasuring: { rule: "tower", wins: 2, losses: 1, max: 5 },
   });
-  const o = buildOverview(repo, { accountId: "acc" }, new Date("2027-03-15T12:00:00Z"));
+  // The fixtures' X matches fall in Drizzle Season 2026: in that season, SplatNet's value is the current one.
+  const o = buildOverview(repo, { accountId: "acc" }, new Date("2026-11-15T12:00:00Z"));
   assertEquals(o.rules.find((r) => r.rule === "zones")!.xp, 2345.6);
   assertEquals(o.rules.find((r) => r.rule === "tower")!.measuring, { wins: 2, losses: 1, max: 5 });
+  // A season later with no X match yet, SplatNet still gives the last season's value: it is not current.
+  const next = buildOverview(repo, { accountId: "acc" }, new Date("2027-03-15T12:00:00Z")).rules.find((r) => r.rule === "zones")!;
+  assertEquals(next.xp, null);
+  assertEquals(next.lastSeasonXp !== null, true);
   repo.setProfile("acc", { name: "Demo", nameId: "0000", level: 600 });
 });
 

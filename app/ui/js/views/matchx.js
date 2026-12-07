@@ -29,7 +29,8 @@ export function rulesTable(p) {
       h("tbody", {}, p.rules.map((r) =>
         h("tr", {},
           h("td", {}, t(`rules.${r.rule}`)),
-          h("td", { class: "xp" }, xp(r.xpNow)),
+          h("td", { class: "xp" }, r.xpNow != null ? xp(r.xpNow)
+            : [h("span", {}, "—"), r.xpLastSeason != null ? h("span", { class: "muted small-note" }, ` · ${t("mx.lastSeasonShort", { xp: xp(r.xpLastSeason) })}`) : null]),
           h("td", {}, xp(r.xpMax)),
           h("td", { class: "muted" }, r.xpMaxDate ? new Date(r.xpMaxDate).toLocaleDateString(L()) : "—"),
           h("td", {}, rankTxt(r.rankNow)),
@@ -105,6 +106,7 @@ function divisionCard(g, region, ctx, redraw) {
       stat(t("top500.gap"), g.gap == null ? "—" : g.gap <= 0 ? t("top500.in") : xp(g.gap), g.gap != null && g.gap <= 0 ? "pos" : null),
       stat(placeLabel, placeValue)),
     spark(g.history, g.mineHistory),
+    g.mine == null ? h("p", { class: "muted small-note" }, t("mx.notPlayed")) : null,
     g.mine_division ? null : h("p", { class: "muted small-note" }, t("mx.theoHelp")));
 }
 

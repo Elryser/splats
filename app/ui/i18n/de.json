@@ -1536,6 +1536,8 @@
     "weaponTopsTitle": "Bester Spieler je Waffe",
     "weaponTopsHelp": "Für jede Waffe der bestplatzierte Spieler, der sie in diesen Top 500 nutzt (laut SplatNet).",
     "filterWeapon": "Waffe suchen",
-    "top500Help": "Für den gewählten Modus: Platz 500 jeder Division, dein Abstand und dein Rang. Deine Division zuerst."
+    "top500Help": "Für den gewählten Modus: Platz 500 jeder Division, dein Abstand und dein Rang. Deine Division zuerst.",
+    "lastSeasonShort": "letzte Saison {xp}",
+    "notPlayed": "Diese Saison noch kein X-Kampf in diesem Modus: deine X-Stärke beginnt wieder mit der Einstufung."
   }
 }

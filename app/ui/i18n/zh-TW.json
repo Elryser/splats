@@ -1536,6 +1536,8 @@
     "weaponTopsTitle": "各武器最強玩家",
     "weaponTopsHelp": "每種武器在本前 500 中排名最高的玩家（來自 SplatNet）。",
     "filterWeapon": "搜尋武器",
-    "top500Help": "所選規則：各分區第 500 名、你的差距和名次。你的分區在前。"
+    "top500Help": "所選規則：各分區第 500 名、你的差距和名次。你的分區在前。",
+    "lastSeasonShort": "上季 {xp}",
+    "notPlayed": "本賽季此規則還沒有 X 比賽：X 實力需重新定級。"
   }
 }

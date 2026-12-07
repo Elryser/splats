@@ -1536,6 +1536,8 @@
     "weaponTopsTitle": "무기별 최고 플레이어",
     "weaponTopsHelp": "무기별로 이 TOP 500에서 가장 순위가 높은 플레이어 (SplatNet 기준).",
     "filterWeapon": "무기 검색",
-    "top500Help": "선택한 룰: 디비전별 500위, 차이, 내 순위. 내 디비전 먼저."
+    "top500Help": "선택한 룰: 디비전별 500위, 차이, 내 순위. 내 디비전 먼저.",
+    "lastSeasonShort": "지난 시즌 {xp}",
+    "notPlayed": "이번 시즌 이 룰의 X 매치가 아직 없습니다. X 파워는 측정부터 다시 시작합니다."
   }
 }
