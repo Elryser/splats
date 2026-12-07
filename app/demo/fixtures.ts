@@ -408,6 +408,7 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     { id: "f1", name: "Kaito", nickname: "kaito", state: "playing", mode: "x", img: null },
     { id: "f2", name: "Mira", nickname: "mira", state: "matching", mode: "anarchy_series", img: null },
     { id: "f3", name: "Yuzu", nickname: "yuzu", state: "online", mode: null, img: null },
+    { id: "f5", name: "Pip", nickname: "pip", state: "coop", mode: null, img: null },
     { id: "f4", name: "Nox", nickname: "nox", state: "offline", mode: null, img: null },
   ];
   return { battles, lists, profile, replays, weaponRecords, stageRecords, friends };
@@ -416,8 +417,31 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
 const DEMO_PLAYERS = ["Kumo", "Ren", "Aoi", "Mika", "Sora", "Yuki", "Hana", "Taro", "Nori", "Kai", "Mei", "Ryo"];
 
 /** A deterministic X Ranking page for --demo and tests. */
-export function demoXRanking(region: XRegion, rule: RankedRule, page: number): RawXRanking {
-  const base = region === "PACIFIC" ? 3650 : 3420;
+const DEMO_X_SEASONS = [
+  { n: 12, name: "Chill Season 2026", start: "2026-12-01T00:00:00Z", end: "2027-03-01T00:00:00Z" },
+  { n: 11, name: "Drizzle Season 2026", start: "2026-09-01T00:00:00Z", end: "2026-12-01T00:00:00Z" },
+  { n: 10, name: "Sizzle Season 2026", start: "2026-06-01T00:00:00Z", end: "2026-09-01T00:00:00Z" },
+  { n: 9, name: "Fresh Season 2026", start: "2026-03-01T00:00:00Z", end: "2026-06-01T00:00:00Z" },
+];
+const seasonId = (region: XRegion, n: number) => btoa(`XRankingSeason-${region === "PACIFIC" ? "p" : "a"}:${n}`);
+
+/** The demo's X Ranking seasons, current first. */
+export function demoXSeasons(region: XRegion) {
+  return DEMO_X_SEASONS.map((s, i) => ({ id: seasonId(region, s.n), name: s.name, start: s.start, end: s.end, updated: "2026-12-05T10:00:00Z", current: i === 0 }));
+}
+
+/** The best player of each weapon in the demo's top 500 (the game lists one per weapon). */
+export function demoWeaponTops(region: XRegion, rule: RankedRule): RawXRanking {
+  const best = new Map<string, RawXRanking["entries"][number]>();
+  for (let page = 1; page <= 5; page++) {
+    for (const e of demoXRanking(region, rule, page).entries) if (e.weaponId && !best.has(e.weaponId)) best.set(e.weaponId, e);
+  }
+  return { ...demoXRanking(region, rule, 1), entries: [...best.values()].sort((a, b) => a.rank - b.rank) };
+}
+
+export function demoXRanking(region: XRegion, rule: RankedRule, page: number, season?: string): RawXRanking {
+  const past = DEMO_X_SEASONS.find((s) => seasonId(region, s.n) === season) ?? DEMO_X_SEASONS[0];
+  const base = (region === "PACIFIC" ? 3650 : 3420) - (12 - past.n) * 18;
   const shift = { zones: 0, tower: 37, rainmaker: 71, clams: 113 }[rule];
   const entries = Array.from({ length: 100 }, (_, i) => {
     const rank = (page - 1) * 100 + i + 1;
@@ -435,10 +459,10 @@ export function demoXRanking(region: XRegion, rule: RankedRule, page: number): R
     };
   });
   return {
-    id: btoa(`XRankingSeason-${region === "PACIFIC" ? "p" : "a"}:12`),
-    name: "Chill Season 2026",
-    start: "2026-12-01T00:00:00Z",
-    end: "2027-03-01T00:00:00Z",
+    id: seasonId(region, past.n),
+    name: past.name,
+    start: past.start,
+    end: past.end,
     updated: "2026-12-05T10:00:00Z",
     region,
     rule,

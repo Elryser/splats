@@ -2,6 +2,7 @@ import { img, weaponIcon } from "../img.js";
 import { h, mount } from "../dom.js";
 import { heldLine, luckLine } from "./session.js";
 import { goalLine } from "./goal.js";
+import { drawBestNine } from "./research.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtTime } from "../format.js";
 import { delta, GROUPS, L, modeBadge, modeIcon, num, pct, RANKED, resBox, when, xpDelta } from "./common.js";
@@ -326,6 +327,22 @@ function festCard(f) {
       : null);
 }
 
+/** Anarchy (1.3): copies of the Profile's Best Nine and Arsenal Power (Series), side by side. */
+function seriesRow(ctx) {
+  const nine = h("section", { class: "card grow" });
+  const arsenal = h("section", { class: "card side" }, h("h2", {}, t("profile.weaponPowerTitle")), h("p", { class: "muted" }, t("common.loading")));
+  drawBestNine(nine, ctx);
+  ctx.api.get("/api/profile").then((p) => {
+    const stat = (label, value) => h("div", { class: "stat" }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"));
+    mount(arsenal,
+      h("h2", {}, t("profile.weaponPowerTitle")),
+      h("div", { class: "stat-grid" },
+        stat(t("profile.weaponPowerMeasured"), p.weaponPower?.measured == null ? null : num(p.weaponPower.measured)),
+        stat(t("profile.weaponPowerMax"), p.weaponPower?.max == null ? null : num(p.weaponPower.max, 1))));
+  }).catch(() => mount(arsenal, h("h2", {}, t("profile.weaponPowerTitle")), h("p", { class: "muted" }, "—")));
+  return h("div", { class: "row" }, nine, arsenal);
+}
+
 export async function render(root, ctx) {
   const draw = async () => {
     const q = `group=${ctx.group}`;
@@ -354,16 +371,36 @@ export async function render(root, ctx) {
       await ctx.api.post("/api/settings", { focus: !settings?.focus });
       await draw();
     };
-    const monday = new Date().getDay() === 1;
+    const today = new Date();
+    const monday = today.getDay() === 1;
+    const weekKey = today.toISOString().slice(0, 10);
+    let weekHidden = false;
+    try {
+      weekHidden = localStorage.getItem("splats.weekDismissed") === weekKey;
+    } catch { /* storage unavailable: keep it shown */ }
+    const weekBanner = () => {
+      const wrap = h("div", { class: "week-ready-wrap" },
+        h("a", { class: "card week-ready", href: "#/week/1" }, h("strong", {}, t("week.ready")), h("span", { class: "muted" }, t("week.readyBody"))),
+        h("button", {
+          type: "button", class: "week-close", "aria-label": t("week.dismiss"), title: t("week.dismiss"),
+          onClick: () => {
+            try {
+              localStorage.setItem("splats.weekDismissed", weekKey);
+            } catch { /* storage unavailable: hide for this view only */ }
+            wrap.remove();
+          },
+        }, h("svg", { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": "true" },
+          h("path", { d: "M3.5 3.5l9 9M12.5 3.5l-9 9", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }))));
+      return wrap;
+    };
     mount(root,
       sessionCard(current, settings, toggleFocus),
-      monday && !focus
-        ? h("a", { class: "card week-ready", href: "#/week/1" }, h("strong", {}, t("week.ready")), h("span", { class: "muted" }, t("week.readyBody")))
-        : null,
+      monday && !focus && !weekHidden ? weekBanner() : null,
       festCard(sch.fest),
       top,
       modeButtons(overview, ctx, draw),
-      focus ? null : h("div", { class: "row" }, below, lastMatches(list.items)));
+      focus ? null : h("div", { class: "row" }, below, lastMatches(list.items)),
+      !focus && g === "anarchy" ? seriesRow(ctx) : null);
   };
   await draw();
   ctx.onNewData = draw;

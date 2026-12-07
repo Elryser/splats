@@ -1,4 +1,4 @@
-import { demoXRanking, type FixtureSet } from "../demo/fixtures.ts";
+import { demoWeaponTops, demoXRanking, demoXSeasons, type FixtureSet } from "../demo/fixtures.ts";
 import type { RankedRule, RawFriend, RawStageRecord, RawWeaponRecord, RawXRanking, XRegion } from "./records.ts";
 import { type RawProfile, type RawReplay, SourceError, type SourceErrorKind, type SplatnetSource, type VsInfo } from "./source.ts";
 import { matchKey } from "./match_key.ts";
@@ -71,9 +71,23 @@ export class FakeSource implements SplatnetSource {
     return Promise.resolve(structuredClone(this.fx.stageRecords));
   }
 
-  getXRanking(region: XRegion, rule: RankedRule, page: number): Promise<RawXRanking> {
+  getXRanking(region: XRegion, rule: RankedRule, page: number, seasonId?: string): Promise<RawXRanking> {
     this.maybeFail();
-    return Promise.resolve(demoXRanking(region, rule, page));
+    return Promise.resolve(demoXRanking(region, rule, page, seasonId));
+  }
+
+  getXSeasons(region: XRegion) {
+    this.maybeFail();
+    return Promise.resolve(demoXSeasons(region));
+  }
+
+  getWeaponTops(region: XRegion, rule: RankedRule): Promise<RawXRanking> {
+    this.maybeFail();
+    return Promise.resolve(demoWeaponTops(region, rule));
+  }
+
+  probe(name: string): Promise<string> {
+    return Promise.resolve(`demo: ${name} not asked`);
   }
 
   listReplays(): Promise<RawReplay[]> {

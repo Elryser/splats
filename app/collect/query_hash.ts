@@ -25,6 +25,12 @@ export const FALLBACK_QUERY_IDS: Record<string, string[]> = {
   WeaponQuery: ["a329d22727dbec795dcfa1fa93804756a62542dc0a96dfb94c0f710068a2eb38"],
   StageRecordQuery: ["c8b31c491355b4d889306a22bd9003ac68f8ce31b2d5345017cdd30a2c8056f3"],
   FriendListQuery: ["ea1297e9bb8e52404f52d89ac821e1d73b726ceef2fd9cc8d6b38ab253428fb3"],
+  DetailTabViewWeaponTopsArRefetchQuery: ["0d97601d58e0eba18ea83fcce9789e35e10413344ccda7f9bb83129a2d7949f4"],
+  DetailTabViewWeaponTopsClRefetchQuery: ["42baca97f8038f51ffedc9bf837e820797d31c80cf4bac9b5b400fddb37ff3e1"],
+  DetailTabViewWeaponTopsGlRefetchQuery: ["a5237b76a33b7ee3eb79a2fe83f297e0e1324a3bf42bea9182ea49a5396bb053"],
+  DetailTabViewWeaponTopsLfRefetchQuery: ["2d23e55747f5365466b9563a89acb21851894b384fdbd33c80f8ee192b3d825b"],
+  WeaponRankingDetailQuery: ["a9c97b7c1a9f73e30f51935a2562b48b1f47cc0bf008996473b632b9d2c62cc9"],
+  WeaponHistory_PaginationQuery: ["aca45d943fb673c910073249a252c29794356f3fec5657abc6d83006e647b00f"],
   XRankingQuery: [
     "b5b2b330269dc29181fc55e297cd759a36fc02270c879fab6362c3084fff78b2",
     "a5331ed228dbf2e904168efe166964e2be2b00460c578eee49fc0bc58b4b899c",

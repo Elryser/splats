@@ -8,7 +8,7 @@
   },
   "nav": {
     "home": "Start",
-    "xp": "XP",
+    "xp": "X-Kampf",
     "maps": "Arenen & Modi",
     "history": "Verlauf",
     "main": "Hauptnavigation",
@@ -235,7 +235,7 @@
     "seriesPowerBest": "{w} · max. {v}"
   },
   "xp": {
-    "title": "XP",
+    "title": "X-Kampf",
     "when": "Wann",
     "map": "Arena",
     "result": "Ergebnis",
@@ -401,7 +401,8 @@
     "showAll": "Alle anzeigen ({n})",
     "showLess": "Weniger anzeigen",
     "noBadges": "Die Abzeichen kommen mit der nächsten Synchronisierung.",
-    "powerSeen": "Waffen-Power aus deinen Serienkämpfen dieser Saison (Nintendos Waffenliste liefert keine)."
+    "powerSeen": "Waffen-Power aus deinen Serienkämpfen dieser Saison (Nintendos Waffenliste liefert keine).",
+    "weaponsPage": "{from}–{to} von {n}"
   },
   "player": {
     "notFound": "Spieler nicht gefunden",
@@ -763,7 +764,8 @@
       "idealBody": "Danach sinkt deine Siegquote normalerweise. Eine Pause?",
       "bestMapsTitle": "{mode} {rule} auf deinen besten Arenen",
       "recordTitle": "Neuer Rekord: {what}",
-      "recordBody": "{value} (bisher: {old})"
+      "recordBody": "{value} (bisher: {old})",
+      "friendTitle": "{name} ist online"
     },
     "csv": {
       "date": "Datum",
@@ -922,7 +924,8 @@
     "records": "Gebrochene Rekorde",
     "empty": "Keine Matches in dieser Woche.",
     "ready": "Dein Wochenrückblick ist da",
-    "readyBody": "Was lief, was hakte, und dein Fortschritt."
+    "readyBody": "Was lief, was hakte, und dein Fortschritt.",
+    "dismiss": "Bis zum nächsten Rückblick ausblenden"
   },
   "bench": {
     "title": "Du gegen die anderen {weapon}-Spieler deiner Kämpfe",
@@ -1505,6 +1508,34 @@
     "empty": "Keine Freunde auf diesem Nintendo-Account.",
     "nobody": "Gerade ist niemand online.",
     "offlineMore": "+{n} offline",
-    "unavailable": "Freundesliste gerade nicht verfügbar."
+    "unavailable": "Freundesliste gerade nicht verfügbar.",
+    "watch": "Benachrichtigen, wenn {name} online kommt",
+    "unwatch": "Für {name} nicht mehr benachrichtigen",
+    "watchHelp": "Glocke: eine Benachrichtigung, wenn dieser Freund online kommt (SPLATS muss laufen)."
+  },
+  "mx": {
+    "tabSeason": "Saison",
+    "tabTop500": "Top 500",
+    "tabMeta": "Meta",
+    "tabRanking": "Rangliste",
+    "myDivision": "Deine Division",
+    "setMine": "Das ist meine Division",
+    "placeSplatnet": "Dein Rang (SplatNet)",
+    "placeEst": "Geschätzter Rang",
+    "placeTheo": "Theoretischer Rang",
+    "placeOut": "außerhalb der Top 500",
+    "rank": "{n}.",
+    "theoHelp": "Theoretisch: wo deine aktuelle X-Stärke in dieser Division stünde. Nicht exakt: Du würdest dort auf andere Spieler treffen.",
+    "pastTitle": "Platz 500, Saison für Saison",
+    "pastPending": "Vergangene Saisons werden geladen … (noch {n})",
+    "pastNone": "Noch keine vergangene Saison.",
+    "metaTitle": "Meta der Woche · Top 500",
+    "metaBoth": "Beide",
+    "metaHelp": "Anteil jeder Waffe unter den 500 Besten jeder Division; „Beide“ zählt die 1.000 Spieler zusammen. Veränderung über 7 Tage, in Punkten.",
+    "weekDelta": "7 T",
+    "weaponTopsTitle": "Bester Spieler je Waffe",
+    "weaponTopsHelp": "Für jede Waffe der bestplatzierte Spieler, der sie in diesen Top 500 nutzt (laut SplatNet).",
+    "filterWeapon": "Waffe suchen",
+    "top500Help": "Für den gewählten Modus: Platz 500 jeder Division, dein Abstand und dein Rang. Deine Division zuerst."
   }
 }

@@ -8,7 +8,7 @@
   },
   "nav": {
     "home": "Home",
-    "xp": "XP",
+    "xp": "X Battle",
     "maps": "Maps & modes",
     "history": "History",
     "main": "Main navigation",
@@ -235,7 +235,7 @@
     "seriesPowerBest": "{w} · best {v}"
   },
   "xp": {
-    "title": "XP",
+    "title": "X Battle",
     "when": "When",
     "map": "Map",
     "result": "Result",
@@ -401,7 +401,8 @@
     "showAll": "Show all ({n})",
     "showLess": "Show less",
     "noBadges": "Badges arrive with the next sync.",
-    "powerSeen": "Series Weapon Power read from your Series matches this season (Nintendo's weapon list gave none)."
+    "powerSeen": "Series Weapon Power read from your Series matches this season (Nintendo's weapon list gave none).",
+    "weaponsPage": "{from}–{to} of {n}"
   },
   "player": {
     "notFound": "Player not found",
@@ -763,7 +764,8 @@
       "idealBody": "Your win rate usually drops after that. Time for a break?",
       "bestMapsTitle": "{mode} {rule} on your best maps",
       "recordTitle": "New record: {what}",
-      "recordBody": "{value} (previous record: {old})"
+      "recordBody": "{value} (previous record: {old})",
+      "friendTitle": "{name} is online"
     },
     "csv": {
       "date": "Date",
@@ -922,7 +924,8 @@
     "records": "Records broken",
     "empty": "No match this week.",
     "ready": "Your weekly review is ready",
-    "readyBody": "What worked, what didn't, and how you progressed."
+    "readyBody": "What worked, what didn't, and how you progressed.",
+    "dismiss": "Hide until the next recap"
   },
   "bench": {
     "title": "You against the other {weapon} players in your matches",
@@ -1505,6 +1508,34 @@
     "empty": "No friends on this Nintendo account.",
     "nobody": "Nobody online right now.",
     "offlineMore": "+{n} offline",
-    "unavailable": "Friend list unavailable right now."
+    "unavailable": "Friend list unavailable right now.",
+    "watch": "Tell me when {name} comes online",
+    "unwatch": "Stop telling me about {name}",
+    "watchHelp": "Bell: a notification when this friend comes online (SPLATS must be running)."
+  },
+  "mx": {
+    "tabSeason": "Season",
+    "tabTop500": "Top 500",
+    "tabMeta": "Meta",
+    "tabRanking": "Rankings",
+    "myDivision": "Your division",
+    "setMine": "This is my division",
+    "placeSplatnet": "Your rank (SplatNet)",
+    "placeEst": "Estimated rank",
+    "placeTheo": "Theoretical rank",
+    "placeOut": "outside the top 500",
+    "rank": "#{n}",
+    "theoHelp": "Theoretical: where your current X Power would rank in this division. Not exact: you would not face the same players there.",
+    "pastTitle": "The 500th, season after season",
+    "pastPending": "Fetching past seasons… ({n} left)",
+    "pastNone": "No past season yet.",
+    "metaTitle": "This week's meta · top 500",
+    "metaBoth": "Both",
+    "metaHelp": "Each weapon's share of each division's 500 best; \"Both\" adds up the 1,000 players. Change over 7 days, in points.",
+    "weekDelta": "7 d",
+    "weaponTopsTitle": "Best player per weapon",
+    "weaponTopsHelp": "For each weapon, the highest-ranked player using it in this top 500 (from SplatNet).",
+    "filterWeapon": "Find a weapon",
+    "top500Help": "For the chosen rule: each division's 500th, your gap and your rank. Your division first."
   }
 }
