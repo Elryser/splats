@@ -27,6 +27,23 @@ export type Overview = {
 const DAY = 24 * 3600 * 1000;
 const xpOf = (r: { xpBefore: number | null; xpAfter: number | null }) => r.xpAfter ?? r.xpBefore;
 
+/**
+ * Your X Power of a rule this season (by the season's dates): only once you have played an X match of that rule
+ * since the season began. SplatNet's value wins then (it can be newer than the last synced match); before, it
+ * still holds the last season's value, which is given aside as `lastSeason`.
+ */
+export function currentX(repo: Repo, accountId: string, rule: Rule, now = new Date()): { xp: number | null; lastSeason: number | null } {
+  const season = seasonOf(now);
+  const start = season.start.toISOString(), end = season.end.toISOString();
+  const xs = repo.xMatchesByRule(accountId, rule).filter((r) => xpOf(r) !== null);
+  const inSeason = xs.filter((r) => r.playedAt >= start && r.playedAt < end);
+  const before = xs.filter((r) => r.playedAt < start);
+  const lastSeason = before.length ? xpOf(before[before.length - 1]) : null;
+  if (!inSeason.length) return { xp: null, lastSeason };
+  const fromSplatnet = repo.getProfile(accountId)?.xCurrent?.[rule as "zones"];
+  return { xp: fromSplatnet ?? xpOf(inSeason[inSeason.length - 1]), lastSeason };
+}
+
 export function groupOf(mode: MatchRow["mode"]): ModeGroup | null {
   if (mode === "x") return "x";
   if (mode === "anarchy_open" || mode === "anarchy_series") return "anarchy";
@@ -45,9 +62,7 @@ export function buildOverview(repo: Repo, f: Filters, now = new Date()): Overvie
     const inSeason = xs.filter((r) => r.playedAt >= seasonStart && r.playedAt < seasonEnd);
     const before = xs.filter((r) => r.playedAt < seasonStart);
     const last = inSeason[inSeason.length - 1];
-    // SplatNet's own current-season value wins: it is right even before a match of this season is synced.
-    const fromSplatnet = profile?.xCurrent && rule in profile.xCurrent ? profile.xCurrent[rule as "zones"] ?? null : undefined;
-    const xp = fromSplatnet !== undefined ? fromSplatnet : last ? xpOf(last) : null;
+    const xp = currentX(repo, f.accountId, rule, now).xp;
     const cutoff = new Date(now.getTime() - 7 * DAY).toISOString();
     const old = inSeason.filter((r) => r.playedAt <= cutoff);
     const ref = old.length ? old[old.length - 1] : inSeason.find((r) => r.playedAt > cutoff);

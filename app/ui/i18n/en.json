@@ -1536,6 +1536,8 @@
     "weaponTopsTitle": "Best player per weapon",
     "weaponTopsHelp": "For each weapon, the highest-ranked player using it in this top 500 (from SplatNet).",
     "filterWeapon": "Find a weapon",
-    "top500Help": "For the chosen rule: each division's 500th, your gap and your rank. Your division first."
+    "top500Help": "For the chosen rule: each division's 500th, your gap and your rank. Your division first.",
+    "lastSeasonShort": "last season {xp}",
+    "notPlayed": "No X Battle in this rule yet this season: your X Power starts again from placement."
   }
 }

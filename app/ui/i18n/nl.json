@@ -1536,6 +1536,8 @@
     "weaponTopsTitle": "Beste speler per wapen",
     "weaponTopsHelp": "Per wapen de hoogst geplaatste speler die het in deze top 500 gebruikt (volgens SplatNet).",
     "filterWeapon": "Wapen zoeken",
-    "top500Help": "Voor de gekozen regel: nummer 500 van elke divisie, je achterstand en je plek. Jouw divisie eerst."
+    "top500Help": "Voor de gekozen regel: nummer 500 van elke divisie, je achterstand en je plek. Jouw divisie eerst.",
+    "lastSeasonShort": "vorig seizoen {xp}",
+    "notPlayed": "Dit seizoen nog geen X-gevecht in deze regel: je X-kracht begint weer bij de meting."
   }
 }

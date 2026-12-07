@@ -79,6 +79,11 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.1
+- Correctif : l'XP actuelle tient compte de la saison. Une règle pas encore jouée en X depuis le début de
+  la saison affiche « — » (avec la valeur de la saison précédente à côté), au lieu de l'XP de la saison
+  passée. Vaut pour l'XP par règle, l'accueil, la page Match X et le top 500.
+
 NOUVEAU DANS LA 1.3.0
 - La page XP devient « Match X », en onglets :
   - Saison : ta courbe, ton XP par règle, tes saisons passées, solo/duo et tes matchs.

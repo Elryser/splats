@@ -4,6 +4,7 @@ import type { Localizer } from "../lexicon/localize.ts";
 import type { MatchRow, Rule } from "../types.ts";
 import { RANKED_RULES } from "../types.ts";
 import { type WinRate, winRate } from "./stats.ts";
+import { currentX } from "./overview.ts";
 import type { RankedRule, Trophies, XSeasonRank } from "../collect/records.ts";
 
 const img = (key: string | null | undefined) => (key ? `/img/${key}` : null);
@@ -28,6 +29,8 @@ export type ProfileView = {
   rules: {
     rule: Rule;
     xpNow: number | null;
+    /** The last X Power of the previous season when the rule has not been played this season yet. */
+    xpLastSeason: number | null;
     xpMax: number | null;
     xpMaxSeason: string | null;
     xpMaxDate: string | null;
@@ -39,19 +42,19 @@ export type ProfileView = {
   frequentWeapons: { id: string; name: string; img: string | null }[];
 };
 
-export function buildProfile(repo: Repo, accountId: string, loc: Localizer, _now: Date): ProfileView | null {
+export function buildProfile(repo: Repo, accountId: string, loc: Localizer, now: Date): ProfileView | null {
   const a = repo.getAccount(accountId);
   if (!a) return null;
   const p = repo.getProfile(accountId);
   const rows = repo.allMatches({ accountId });
   const wr = winRate(rows);
   const rules = RANKED_RULES.map((rule) => {
-    const xs = repo.xMatchesByRule(accountId, rule);
-    const last = xs.at(-1);
+    const cur = currentX(repo, accountId, rule, now);
     const max = p?.xMax?.[rule as RankedRule];
     return {
       rule,
-      xpNow: last ? (last.xpAfter ?? last.xpBefore) : null,
+      xpNow: cur.xp,
+      xpLastSeason: cur.xp == null ? cur.lastSeason : null,
       xpMax: max?.power ?? null,
       xpMaxSeason: max?.season ?? null,
       xpMaxDate: p?.extras?.xMaxDates?.[rule as RankedRule] ?? null,

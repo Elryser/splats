@@ -33,7 +33,7 @@ import { fileURLToPath } from "node:url";
 import { type App, LoginError } from "../app.ts";
 import { checkRequest } from "./security.ts";
 import { DEFAULT_PORT, PORT_RANGE } from "../config.ts";
-import { buildOverview } from "../analyze/overview.ts";
+import { buildOverview, currentX } from "../analyze/overview.ts";
 import { buildHeatmap } from "../analyze/heatmap.ts";
 import { buildXpSeries } from "../analyze/xpseries.ts";
 import { buildDiagnostics } from "../diag/diagnostics.ts";
@@ -399,14 +399,13 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         const since = r.history[0]?.date ?? new Date().toISOString().slice(0, 10);
         // Your X Power at the end of each day since the first snapshot, from your X matches of this rule.
         const days = new Map<string, number>();
-        let latest: number | null = null;
         for (const m of app.repo.allMatches({ accountId, modes: ["x"], rules: [rule] })) {
           const v = m.xpAfter ?? m.xpBefore;
           if (v == null) continue;
-          latest = v;
           if (m.playedAt.slice(0, 10) >= since) days.set(m.playedAt.slice(0, 10), v);
         }
-        const mine = prof?.xCurrent?.[rule] ?? latest;
+        // This season's only: a rule not played since the season began has no current X Power.
+        const mine = currentX(app.repo, accountId, rule).xp;
         // Where your X Power would stand in this division's list (theoretical in the division you don't play in).
         let place: { rank: number | null; gap: number | null } | null = null;
         if (url.searchParams.get("place") === "1" && mine != null) {
@@ -436,7 +435,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         rankNow: prof?.extras?.xRankNow?.[rule as RankedRule] ?? null,
         rankMax: prof?.xMax?.[rule as RankedRule]?.rank ?? null,
         rankMaxSeason: prof?.xMax?.[rule as RankedRule]?.season ?? null,
-        powerNow: prof?.xCurrent?.[rule as RankedRule] ?? null,
+        powerNow: currentX(app.repo, accountId, rule as RankedRule).xp,
       };
       const base = {
         division: region,
