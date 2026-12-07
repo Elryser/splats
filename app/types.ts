@@ -99,6 +99,8 @@ export type MatchRow = {
   xpBefore: number | null;
   xpAfter: number | null;
   anarchyRank: string | null;
+  /** Anarchy (Open) power after the match, from its details. */
+  anarchyPower: number | null;
   replayCode: string | null;
   mmr: number | null;
   seriesPower: number | null;

@@ -125,6 +125,7 @@ function toRow(r: Row): MatchRow {
     xpBefore: (r.xp_before as number) ?? null,
     xpAfter: (r.xp_after as number) ?? null,
     anarchyRank: (r.anarchy_rank as string) ?? null,
+    anarchyPower: (r.anarchy_power as number) ?? null,
     replayCode: (r.replay_code as string) ?? null,
     mmr: (r.mmr as number) ?? null,
     seriesPower: (r.series_power as number) ?? null,
