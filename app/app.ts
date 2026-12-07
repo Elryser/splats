@@ -37,6 +37,7 @@ import { Schedules } from "./schedules/schedules.ts";
 import { SourceError, type SplatnetSource } from "./collect/source.ts";
 import type { RankedRule, RawFriend, RawXRanking, XRegion } from "./collect/records.ts";
 import { bestNineOf, friendNamesKey } from "./analyze/research_api.ts";
+import { friendAlert, friendArrivals } from "./coach/friend_alerts.ts";
 import type { Speaker } from "./news/deepcut.ts";
 
 export type StopLoss = {
@@ -81,6 +82,9 @@ const clamp = (v: unknown, lo: number, hi: number, dflt: number) => {
   const n = Math.round(Number(v));
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
 };
+/** Past X seasons whose top 500 cut is shown (a year). */
+const PAST_SEASONS = 4;
+
 function readJson<T>(raw: string | null, dflt: T): T {
   try {
     return raw ? { ...dflt, ...JSON.parse(raw) } : dflt;
@@ -176,13 +180,21 @@ export type App = {
   /** Replaces all data with a backup's; syncing stops during the restore and starts again after. */
   restore(bytes: Uint8Array): Promise<{ matches: number }>;
   /** One page (100 players) of the current X Ranking of the chosen division; cached for an hour. */
-  xRanking(rule: RankedRule, page: number): Promise<RawXRanking & { at: string }>;
+  /** One page of the top 500; `region` defaults to the chosen division. */
+  xRanking(rule: RankedRule, page: number, region?: XRegion): Promise<RawXRanking & { at: string }>;
+  /** The best player of each weapon in a division's top 500 (1.3), counted at most once a day. */
+  weaponTops(rule: RankedRule, region: XRegion): Promise<RawXRanking & { at: string }>;
+  /** The 500th X Power of past seasons (1.3): what is known, and how many seasons are still being fetched. */
+  pastCuts(rule: RankedRule, region: XRegion): Promise<{ seasons: { id: string; name: string; power500: number | null }[]; pending: number }>;
   /** The 500th player's power in your division (page 5, cached 1 h), recorded once a day through the season. */
-  top500(rule: RankedRule): Promise<{ region: XRegion; season: { id: string; name: string }; power500: number | null; at: string; history: Snapshot[] }>;
+  top500(rule: RankedRule, region?: XRegion): Promise<{ region: XRegion; season: { id: string; name: string }; power500: number | null; at: string; history: Snapshot[] }>;
   /** Weapons of the whole top 500 (5 pages, counted at most once a day), with the count of a week before. */
-  top500Meta(rule: RankedRule): Promise<MetaState & { region: XRegion }>;
+  top500Meta(rule: RankedRule, region?: XRegion): Promise<MetaState & { region: XRegion }>;
   /** The Nintendo account's friends and what they play now; cached a minute, names kept for duo detection. */
   friends(): Promise<{ at: string; friends: RawFriend[] }>;
+  /** Friend ids the player wants a notification for when they come online (1.3). */
+  friendWatch(): string[];
+  setFriendWatch(friendId: string, on: boolean): string[];
   /** Cache keys of the two division logos (official brand icons). */
   divisionLogos(): Record<XRegion, string | null>;
   /** Cache keys of Deep Cut's icons (Shiver, Frye, Big Man), from the game data. */
@@ -385,6 +397,7 @@ export async function createApp(
   }
 
   let friendCache: { accountId: string; at: string; friends: RawFriend[] } | null = null;
+  const pastCutJobs = new Set<string>();
   const app: App = {
     refreshNames: () => {},
     version: APP_VERSION,
@@ -505,9 +518,8 @@ export async function createApp(
       }
     },
     backup: () => makeBackup(repo, paths, APP_VERSION),
-    async top500(rule) {
-      const region = settings().xRegion;
-      const r = await app.xRanking(rule, 5);
+    async top500(rule, region = settings().xRegion) {
+      const r = await app.xRanking(rule, 5, region);
       const p = power500(r.entries);
       const k = `top500:${region}:${rule}`;
       let st = readJson<{ seasonId: string; snaps: Snapshot[] } | null>(repo.getMeta(k), null);
@@ -526,13 +538,28 @@ export async function createApp(
       repo.setMeta(friendNamesKey(id), JSON.stringify(friends.map((f) => f.name)));
       return friendCache;
     },
-    async top500Meta(rule) {
-      const region = settings().xRegion;
+    friendWatch() {
+      if (!app.accountId) return [];
+      try {
+        const v = JSON.parse(repo.getMeta(`friendWatch:${app.accountId}`) ?? "[]");
+        return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+      } catch {
+        return [];
+      }
+    },
+    setFriendWatch(friendId, on) {
+      const id = app.accountId;
+      if (!id) return [];
+      const next = [...new Set([...app.friendWatch().filter((x) => x !== friendId), ...(on ? [friendId] : [])])].slice(0, 50);
+      repo.setMeta(`friendWatch:${id}`, JSON.stringify(next));
+      return next;
+    },
+    async top500Meta(rule, region = settings().xRegion) {
       const k = `top500meta:${region}:${rule}`;
       let st = readJson<MetaState | null>(repo.getMeta(k), null);
-      if (!st || Date.now() - Date.parse(st.current.at) > 86_400_000) {
+      if (!st || Date.now() - Date.parse(st.current.at) > 86_400_000 || !st.current.powers) {
         const pages = [];
-        for (let pg = 1; pg <= 5; pg++) pages.push(await app.xRanking(rule, pg));
+        for (let pg = 1; pg <= 5; pg++) pages.push(await app.xRanking(rule, pg, region));
         const entries = pages.flatMap((x) => x.entries);
         const counted = weaponShares(entries, null);
         st = rollMeta(st, {
@@ -541,13 +568,50 @@ export async function createApp(
           seasonName: pages[0].name,
           total: counted.reduce((a, w) => a + w.n, 0),
           weapons: counted.map((w) => ({ weaponId: w.weaponId, weaponName: w.weaponName, n: w.n })),
+          powers: entries.map((e) => e.power).filter((v): v is number => v != null).sort((a, b) => b - a),
         });
         repo.setMeta(k, JSON.stringify(st));
       }
       return { ...st, region };
     },
-    async xRanking(rule, page) {
-      const region = settings().xRegion;
+    async weaponTops(rule, region) {
+      const k = `weapontops:${region}:${rule}`;
+      try {
+        const c = JSON.parse(repo.getMeta(k) ?? "null");
+        if (c && Date.now() - Date.parse(c.at) < 86_400_000) return c;
+      } catch { /* refetch */ }
+      const src = app.sync?.source;
+      if (!src?.getWeaponTops) throw new SourceError("upstream", "weapon tops unavailable");
+      const r = await src.getWeaponTops(region, rule);
+      const out = { ...r, at: new Date().toISOString(), entries: r.entries.map((e) => ({ ...e, weaponImg: images.want(e.weaponImg), nameplate: null })) };
+      if (out.entries.length) repo.setMeta(k, JSON.stringify(out));
+      images.drain().catch(() => {});
+      return out;
+    },
+    async pastCuts(rule, region) {
+      const src = app.sync?.source;
+      if (!src?.getXSeasons || !src.getXRanking) throw new SourceError("upstream", "X Ranking unavailable");
+      // Newest first, whatever order Nintendo lists them in.
+      const past = (await src.getXSeasons(region)).filter((s) => !s.current)
+        .sort((a, b) => (b.start ?? "").localeCompare(a.start ?? "")).slice(0, PAST_SEASONS);
+      const known = (id: string) => readJson<Record<string, number | null> | null>(repo.getMeta(`pastcut:${region}:${id}`), null);
+      const missing = past.filter((s) => known(s.id)?.[rule] === undefined);
+      if (missing.length && !pastCutJobs.has(`${region}:${rule}`)) {
+        // A past season's 500th power never changes: fetched once, one season after the other, in the background.
+        pastCutJobs.add(`${region}:${rule}`);
+        (async () => {
+          for (const s of missing) {
+            const page = await src.getXRanking!(region, rule, 5, s.id);
+            repo.setMeta(`pastcut:${region}:${s.id}`, JSON.stringify({ ...known(s.id), [rule]: power500(page.entries) }));
+          }
+        })().catch((e) => log.warn(`past top 500 ${region} ${rule} unavailable`, e)).finally(() => pastCutJobs.delete(`${region}:${rule}`));
+      }
+      return {
+        seasons: past.map((s) => ({ id: s.id, name: s.name, power500: known(s.id)?.[rule] ?? null })),
+        pending: missing.length,
+      };
+    },
+    async xRanking(rule, page, region = settings().xRegion) {
       const k = `xranking:${region}:${rule}:${page}`;
       try {
         const c = JSON.parse(repo.getMeta(k) ?? "null");
@@ -556,7 +620,7 @@ export async function createApp(
       const src = app.sync?.source;
       if (!src?.getXRanking) throw new SourceError("upstream", "X Ranking unavailable");
       const r = await src.getXRanking(region, rule, page);
-      const out = {
+      const out: RawXRanking & { at: string } = {
         ...r,
         at: new Date().toISOString(),
         entries: r.entries.map((e) => ({
@@ -739,7 +803,41 @@ export async function createApp(
     ? setInterval(() => (names(), weekly(), patchWatch(), top500Daily(), nineDaily()), 6 * 3600_000)
     : null;
   app.refreshNames = names;
+  // Once per version, two minutes after start: asks the Series Weapon Power ranking queries (not documented
+  // anywhere) and writes Nintendo's answer in the log, so the next diagnostics show what they expect.
+  const probeTimer = startTimers && !demo
+    ? setTimeout(async () => {
+      const src = app.sync?.source;
+      if (!app.accountId || !src?.probe || repo.getMeta(`probe:${APP_VERSION}`)) return;
+      repo.setMeta(`probe:${APP_VERSION}`, new Date().toISOString());
+      for (const name of ["WeaponRankingDetailQuery", "WeaponHistory_PaginationQuery"]) {
+        try {
+          log.info(`probe ${await src.probe(name)}`);
+        } catch (e) {
+          log.info(`probe ${name} failed`, e);
+        }
+      }
+    }, 120_000)
+    : null;
   let discordPauseUntil = 0;
+  // Friends the player watches: a look every 2 minutes, a notification when one comes online.
+  let friendStates: { accountId: string; states: Map<string, RawFriend["state"]> } | null = null;
+  const friendTimer = startTimers && !demo
+    ? setInterval(async () => {
+      const id = app.accountId;
+      const watched = app.friendWatch();
+      if (!id || !watched.length) return;
+      try {
+        const { friends } = await app.friends();
+        const prev = friendStates?.accountId === id ? friendStates.states : null;
+        const st = settings();
+        for (const f of friendArrivals(prev, friends, watched)) await notifier.send(id, friendAlert(f, st.lang, new Date()), st.notify);
+        friendStates = { accountId: id, states: new Map(friends.map((f) => [f.id, f.state])) };
+      } catch (e) {
+        log.debug("friend watch: list unavailable", e);
+      }
+    }, 120_000)
+    : null;
   // Rotation alerts and Discord recaps: once a minute, for the active account.
   const rotationTimer = startTimers
     ? setInterval(() => {
@@ -768,7 +866,9 @@ export async function createApp(
   const close = app.close;
   app.close = () => {
     if (rotationTimer) clearInterval(rotationTimer);
+    if (friendTimer) clearInterval(friendTimer);
     if (namesTimer) clearInterval(namesTimer);
+    if (probeTimer) clearTimeout(probeTimer);
     for (const t of updateTimers) clearTimeout(t);
     close();
   };

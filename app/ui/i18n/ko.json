@@ -8,7 +8,7 @@
   },
   "nav": {
     "home": "홈",
-    "xp": "XP",
+    "xp": "X 매치",
     "maps": "스테이지와 룰",
     "history": "기록",
     "main": "주 메뉴",
@@ -235,7 +235,7 @@
     "seriesPowerBest": "{w} · 최고 {v}"
   },
   "xp": {
-    "title": "XP",
+    "title": "X 매치",
     "when": "일시",
     "map": "스테이지",
     "result": "결과",
@@ -401,7 +401,8 @@
     "showAll": "모두 보기({n})",
     "showLess": "접기",
     "noBadges": "배지는 다음 동기화 때 도착합니다.",
-    "powerSeen": "이번 시즌 챌린지 경기에서 읽은 무기 파워입니다(닌텐도 무기 목록에는 없었습니다)."
+    "powerSeen": "이번 시즌 챌린지 경기에서 읽은 무기 파워입니다(닌텐도 무기 목록에는 없었습니다).",
+    "weaponsPage": "{n}개 중 {from}–{to}"
   },
   "player": {
     "notFound": "플레이어를 찾을 수 없음",
@@ -763,7 +764,8 @@
       "idealBody": "보통 이후에는 승률이 떨어집니다. 잠깐 쉬어 볼까요?",
       "bestMapsTitle": "{mode} {rule}: 잘하는 스테이지",
       "recordTitle": "새 기록: {what}",
-      "recordBody": "{value}(이전 기록: {old})"
+      "recordBody": "{value}(이전 기록: {old})",
+      "friendTitle": "{name} 님이 온라인입니다"
     },
     "csv": {
       "date": "날짜",
@@ -922,7 +924,8 @@
     "records": "경신한 기록",
     "empty": "이번 주에는 경기가 없습니다.",
     "ready": "주간 리포트가 준비됐습니다",
-    "readyBody": "잘된 점, 막힌 점, 그리고 성장."
+    "readyBody": "잘된 점, 막힌 점, 그리고 성장.",
+    "dismiss": "다음 요약까지 숨기기"
   },
   "bench": {
     "title": "내 경기 속 다른 {weapon} 유저와 비교",
@@ -1505,6 +1508,34 @@
     "empty": "이 닌텐도 어카운트에 친구가 없습니다.",
     "nobody": "지금 온라인인 친구가 없습니다.",
     "offlineMore": "+{n}명 오프라인",
-    "unavailable": "지금은 친구 목록을 불러올 수 없습니다."
+    "unavailable": "지금은 친구 목록을 불러올 수 없습니다.",
+    "watch": "{name} 님이 접속하면 알림",
+    "unwatch": "{name} 님 알림 끄기",
+    "watchHelp": "종: 이 친구가 접속하면 알림 (SPLATS 실행 중이어야 함)."
+  },
+  "mx": {
+    "tabSeason": "시즌",
+    "tabTop500": "TOP 500",
+    "tabMeta": "메타",
+    "tabRanking": "랭킹",
+    "myDivision": "내 디비전",
+    "setMine": "내 디비전으로 설정",
+    "placeSplatnet": "내 순위 (SplatNet)",
+    "placeEst": "예상 순위",
+    "placeTheo": "이론상 순위",
+    "placeOut": "TOP 500 밖",
+    "rank": "{n}위",
+    "theoHelp": "이론상: 현재 X 파워가 이 디비전에서 몇 위일지. 상대가 다르므로 정확하지 않습니다.",
+    "pastTitle": "시즌별 500위",
+    "pastPending": "지난 시즌 불러오는 중… ({n}개 남음)",
+    "pastNone": "아직 지난 시즌이 없습니다.",
+    "metaTitle": "이번 주 메타 · TOP 500",
+    "metaBoth": "둘 다",
+    "metaHelp": "각 디비전 상위 500명 중 무기별 점유율. '둘 다'는 1,000명 합계. 7일 변화(포인트).",
+    "weekDelta": "7일",
+    "weaponTopsTitle": "무기별 최고 플레이어",
+    "weaponTopsHelp": "무기별로 이 TOP 500에서 가장 순위가 높은 플레이어 (SplatNet 기준).",
+    "filterWeapon": "무기 검색",
+    "top500Help": "선택한 룰: 디비전별 500위, 차이, 내 순위. 내 디비전 먼저."
   }
 }

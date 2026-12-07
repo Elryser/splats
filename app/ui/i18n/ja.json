@@ -8,7 +8,7 @@
   },
   "nav": {
     "home": "ホーム",
-    "xp": "XP",
+    "xp": "Xマッチ",
     "maps": "ステージとルール",
     "history": "履歴",
     "main": "メインナビゲーション",
@@ -235,7 +235,7 @@
     "seriesPowerBest": "{w}・最高 {v}"
   },
   "xp": {
-    "title": "XP",
+    "title": "Xマッチ",
     "when": "日時",
     "map": "ステージ",
     "result": "結果",
@@ -401,7 +401,8 @@
     "showAll": "すべて表示（{n}）",
     "showLess": "折りたたむ",
     "noBadges": "バッジは次の同期で届きます。",
-    "powerSeen": "今シーズンのチャレンジの試合から読み取ったブキパワーです（任天堂のブキ一覧には表示されていません）。"
+    "powerSeen": "今シーズンのチャレンジの試合から読み取ったブキパワーです（任天堂のブキ一覧には表示されていません）。",
+    "weaponsPage": "{n} 件中 {from}–{to}"
   },
   "player": {
     "notFound": "プレイヤーが見つかりません",
@@ -763,7 +764,8 @@
       "idealBody": "いつもこの後は勝率が下がります。休憩しませんか？",
       "bestMapsTitle": "{mode} {rule}：得意なステージ",
       "recordTitle": "自己ベスト更新：{what}",
-      "recordBody": "{value}（これまで：{old}）"
+      "recordBody": "{value}（これまで：{old}）",
+      "friendTitle": "{name} がオンラインになりました"
     },
     "csv": {
       "date": "日付",
@@ -922,7 +924,8 @@
     "records": "更新した自己ベスト",
     "empty": "この週の試合はありません。",
     "ready": "週間まとめができました",
-    "readyBody": "うまくいったこと、課題、そして成長。"
+    "readyBody": "うまくいったこと、課題、そして成長。",
+    "dismiss": "次のまとめまで非表示"
   },
   "bench": {
     "title": "あなたの試合にいた他の{weapon}使いとの比較",
@@ -1505,6 +1508,34 @@
     "empty": "このニンテンドーアカウントにフレンドはいません。",
     "nobody": "今オンラインのフレンドはいません。",
     "offlineMore": "ほか {n} 人オフライン",
-    "unavailable": "フレンドリストを取得できません。"
+    "unavailable": "フレンドリストを取得できません。",
+    "watch": "{name} がオンラインになったら通知",
+    "unwatch": "{name} の通知をやめる",
+    "watchHelp": "ベル：このフレンドがオンラインになると通知（SPLATSの起動が必要）。"
+  },
+  "mx": {
+    "tabSeason": "シーズン",
+    "tabTop500": "TOP500",
+    "tabMeta": "メタ",
+    "tabRanking": "ランキング",
+    "myDivision": "あなたの部門",
+    "setMine": "これが自分の部門",
+    "placeSplatnet": "順位（イカリング3）",
+    "placeEst": "推定順位",
+    "placeTheo": "理論上の順位",
+    "placeOut": "TOP500圏外",
+    "rank": "{n}位",
+    "theoHelp": "理論上：現在のXパワーがこの部門で何位になるか。対戦相手が異なるため正確ではありません。",
+    "pastTitle": "シーズンごとの500位",
+    "pastPending": "過去シーズンを取得中…（残り {n}）",
+    "pastNone": "過去のシーズンはまだありません。",
+    "metaTitle": "今週のメタ・TOP500",
+    "metaBoth": "両部門",
+    "metaHelp": "各部門TOP500での各ブキの使用率。「両部門」は1000人の合計。7日間の変化（ポイント）。",
+    "weekDelta": "7日",
+    "weaponTopsTitle": "ブキ別トップ",
+    "weaponTopsHelp": "各ブキで、このTOP500内で最上位のプレイヤー（イカリング3より）。",
+    "filterWeapon": "ブキを検索",
+    "top500Help": "選んだルールで：各部門の500位、差、順位。自分の部門が先。"
   }
 }

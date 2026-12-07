@@ -275,6 +275,15 @@ export function parseXRankingSeason(data: Any): XRankingSeasonInfo | null {
     pick((x?.pastSeasons?.nodes ?? x?.pastSeasons?.edges?.map((e: Any) => e?.node) ?? [])[0]);
 }
 
+/** Every X Ranking season XRankingQuery lists: the current one first, then the past ones, newest first. */
+export function parseXSeasons(data: Any): (XRankingSeasonInfo & { current: boolean })[] {
+  const x = data?.xRanking ?? data;
+  const one = (s: Any, current: boolean) =>
+    s && str(s.id) ? { id: s.id, name: str(s.name) ?? "", start: str(s.startTime), end: str(s.endTime), updated: str(s.lastUpdateTime), current } : null;
+  const past: Any[] = x?.pastSeasons?.nodes ?? x?.pastSeasons?.edges?.map((e: Any) => e?.node) ?? [];
+  return [one(x?.currentSeason, true), ...past.map((s) => one(s, false))].filter((s) => s !== null);
+}
+
 export type XRankingChunk = { entries: XRankingEntry[]; endCursor: string | null; hasNext: boolean };
 
 function rgb(c: Any): string | null {
@@ -283,10 +292,13 @@ function rgb(c: Any): string | null {
   return `#${hex(c.r)}${hex(c.g)}${hex(c.b)}`;
 }
 
-/** One block of an X Ranking: the season node (XRankingDetailQuery or a DetailTabView refetch), one rule. */
-export function parseXRankingChunk(data: Any, rule: RankedRule): XRankingChunk {
+/**
+ * One block of an X Ranking: the season node (XRankingDetailQuery or a DetailTabView refetch), one rule.
+ * `field`: "xRanking" for the top 500, "weaponTops" for the best player of each weapon (same season node).
+ */
+export function parseXRankingChunk(data: Any, rule: RankedRule, field: "xRanking" | "weaponTops" = "xRanking"): XRankingChunk {
   const season = data?.xRanking ?? data?.node ?? data;
-  const conn = season?.[`xRanking${RULE_SUFFIX[rule]}`];
+  const conn = season?.[`${field}${RULE_SUFFIX[rule]}`];
   const holders: Any[] = conn?.edges?.map((e: Any) => e?.node) ?? conn?.nodes ?? [];
   const entries: XRankingEntry[] = [];
   for (const p of holders) {

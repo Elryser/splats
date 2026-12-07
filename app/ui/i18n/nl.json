@@ -8,7 +8,7 @@
   },
   "nav": {
     "home": "Start",
-    "xp": "XP",
+    "xp": "X-gevecht",
     "maps": "Arena's & modi",
     "history": "Geschiedenis",
     "main": "Hoofdnavigatie",
@@ -235,7 +235,7 @@
     "seriesPowerBest": "{w} · max {v}"
   },
   "xp": {
-    "title": "XP",
+    "title": "X-gevecht",
     "when": "Wanneer",
     "map": "Arena",
     "result": "Resultaat",
@@ -401,7 +401,8 @@
     "showAll": "Alles tonen ({n})",
     "showLess": "Minder tonen",
     "noBadges": "De badges komen bij de volgende synchronisatie.",
-    "powerSeen": "Serie-wapenkracht uit je Serie-gevechten van dit seizoen (Nintendo's wapenlijst gaf er geen)."
+    "powerSeen": "Serie-wapenkracht uit je Serie-gevechten van dit seizoen (Nintendo's wapenlijst gaf er geen).",
+    "weaponsPage": "{from}–{to} van {n}"
   },
   "player": {
     "notFound": "Speler niet gevonden",
@@ -763,7 +764,8 @@
       "idealBody": "Daarna daalt je winstpercentage meestal. Even pauze?",
       "bestMapsTitle": "{mode} {rule} op je beste arena's",
       "recordTitle": "Nieuw record: {what}",
-      "recordBody": "{value} (vorig record: {old})"
+      "recordBody": "{value} (vorig record: {old})",
+      "friendTitle": "{name} is online"
     },
     "csv": {
       "date": "Datum",
@@ -922,7 +924,8 @@
     "records": "Gebroken records",
     "empty": "Geen matches deze week.",
     "ready": "Je weekoverzicht staat klaar",
-    "readyBody": "Wat werkte, wat niet, en je vooruitgang."
+    "readyBody": "Wat werkte, wat niet, en je vooruitgang.",
+    "dismiss": "Verbergen tot het volgende overzicht"
   },
   "bench": {
     "title": "Jij tegen de andere {weapon}-spelers in je gevechten",
@@ -1505,6 +1508,34 @@
     "empty": "Geen vrienden op dit Nintendo-account.",
     "nobody": "Er is nu niemand online.",
     "offlineMore": "+{n} offline",
-    "unavailable": "Vriendenlijst nu niet beschikbaar."
+    "unavailable": "Vriendenlijst nu niet beschikbaar.",
+    "watch": "Laat het weten als {name} online komt",
+    "unwatch": "Niet meer melden voor {name}",
+    "watchHelp": "Bel: een melding als deze vriend online komt (SPLATS moet draaien)."
+  },
+  "mx": {
+    "tabSeason": "Seizoen",
+    "tabTop500": "Top 500",
+    "tabMeta": "Meta",
+    "tabRanking": "Ranglijst",
+    "myDivision": "Jouw divisie",
+    "setMine": "Dit is mijn divisie",
+    "placeSplatnet": "Jouw plek (SplatNet)",
+    "placeEst": "Geschatte plek",
+    "placeTheo": "Theoretische plek",
+    "placeOut": "buiten de top 500",
+    "rank": "#{n}",
+    "theoHelp": "Theoretisch: waar je huidige X-kracht in deze divisie zou staan. Niet exact: je zou er tegen andere spelers spelen.",
+    "pastTitle": "Nummer 500, seizoen na seizoen",
+    "pastPending": "Vorige seizoenen ophalen… (nog {n})",
+    "pastNone": "Nog geen vorig seizoen.",
+    "metaTitle": "Meta van de week · top 500",
+    "metaBoth": "Beide",
+    "metaHelp": "Aandeel van elk wapen bij de 500 besten per divisie; ‘Beide’ telt de 1.000 spelers op. Verandering over 7 dagen, in punten.",
+    "weekDelta": "7 d",
+    "weaponTopsTitle": "Beste speler per wapen",
+    "weaponTopsHelp": "Per wapen de hoogst geplaatste speler die het in deze top 500 gebruikt (volgens SplatNet).",
+    "filterWeapon": "Wapen zoeken",
+    "top500Help": "Voor de gekozen regel: nummer 500 van elke divisie, je achterstand en je plek. Jouw divisie eerst."
   }
 }

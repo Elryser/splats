@@ -12,8 +12,8 @@ import { appLangOf } from "../lang.ts";
 import { deepCutTalks } from "../news/deepcut.ts";
 import { weaponDetail, weaponRows } from "../analyze/weapon_records.ts";
 import { stageRecordsPayload } from "../analyze/stage_records.ts";
-import type { RankedRule } from "../collect/records.ts";
-import { sharesFromCounts } from "../analyze/top500.ts";
+import type { RankedRule, XRegion } from "../collect/records.ts";
+import { mergeCounts, placeIn, sharesFromCounts } from "../analyze/top500.ts";
 import { buildRecords } from "../analyze/personal_records.ts";
 import { buildWeek } from "../analyze/weekly.ts";
 import { listSeasons, seasonById } from "../analyze/seasons.ts";
@@ -344,12 +344,45 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/stage-records") {
       return json(stageRecordsPayload(app.repo, accountId, loc));
     }
-    if (req.method === "GET" && (p === "/api/top500" || p === "/api/top500/meta")) {
+    if (req.method === "GET" && ["/api/top500", "/api/top500/meta", "/api/top500/weapons", "/api/top500/past"].includes(p)) {
       const rule = url.searchParams.get("rule") as RankedRule | null;
       if (!rule || !["zones", "tower", "rainmaker", "clams"].includes(rule)) return json({ code: "bad_request" }, 400);
+      const rq = url.searchParams.get("region");
+      const both = rq === "both" && p === "/api/top500/meta";
+      if (rq && !both && rq !== "ATLANTIC" && rq !== "PACIFIC") return json({ code: "bad_request" }, 400);
+      const region: XRegion = rq === "ATLANTIC" || rq === "PACIFIC" ? rq : app.settings().xRegion;
+      const im = (k: string | null | undefined) => (k ? `/img/${k}` : null);
       try {
+        if (both) {
+          // Both divisions as one top 1000; the comparison only when each has a week-old count.
+          const [a, b] = [await app.top500Meta(rule, "ATLANTIC"), await app.top500Meta(rule, "PACIFIC")];
+          const cur = mergeCounts(a.current, b.current);
+          const prev = a.previous && b.previous ? mergeCounts(a.previous, b.previous) : null;
+          return json({
+            region: "both",
+            season: { id: cur.seasonId, name: cur.seasonName },
+            at: cur.at,
+            total: cur.total,
+            previous: prev ? { at: prev.at, seasonName: prev.seasonName, sameSeason: a.previous!.seasonId === a.current.seasonId } : null,
+            weapons: sharesFromCounts(cur, prev).slice(0, 30).map((w) => ({
+              ...w, weaponName: loc.name("weapon", w.weaponId, w.weaponName), weaponImg: loc.img("weapon", w.weaponId),
+            })),
+          });
+        }
+        if (p === "/api/top500/weapons") {
+          const r = await app.weaponTops(rule, region);
+          return json({
+            region, at: r.at, season: { id: r.id, name: r.name },
+            entries: r.entries.map((e) => ({
+              rank: e.rank, power: e.power, name: e.name, nameId: e.nameId, byname: loc.title(e.byname), weaponId: e.weaponId,
+              weaponName: e.weaponId ? loc.name("weapon", e.weaponId, e.weaponName ?? "") : e.weaponName,
+              weaponImg: (e.weaponId ? loc.img("weapon", e.weaponId) : null) ?? im(e.weaponImg),
+            })),
+          });
+        }
+        if (p === "/api/top500/past") return json({ region, ...(await app.pastCuts(rule, region)) });
         if (p === "/api/top500/meta") {
-          const st = await app.top500Meta(rule);
+          const st = await app.top500Meta(rule, region);
           return json({
             region: st.region,
             season: { id: st.current.seasonId, name: st.current.seasonName },
@@ -361,7 +394,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
             })),
           });
         }
-        const r = await app.top500(rule);
+        const r = await app.top500(rule, region);
         const prof = app.repo.getProfile(accountId);
         const since = r.history[0]?.date ?? new Date().toISOString().slice(0, 10);
         // Your X Power at the end of each day since the first snapshot, from your X matches of this rule.
@@ -374,7 +407,16 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
           if (m.playedAt.slice(0, 10) >= since) days.set(m.playedAt.slice(0, 10), v);
         }
         const mine = prof?.xCurrent?.[rule] ?? latest;
+        // Where your X Power would stand in this division's list (theoretical in the division you don't play in).
+        let place: { rank: number | null; gap: number | null } | null = null;
+        if (url.searchParams.get("place") === "1" && mine != null) {
+          const st = await app.top500Meta(rule, region);
+          place = st.current.powers ? placeIn(st.current.powers, mine) : null;
+        }
+        const logo = app.divisionLogos()[region];
         return json({ ...r, mine, gap: mine != null && r.power500 != null ? Math.round((r.power500 - mine) * 10) / 10 : null,
+          mine_division: app.settings().xRegion === region, place, logo: logo ? `/img/${logo}` : null,
+          rankNow: app.settings().xRegion === region ? prof?.extras?.xRankNow?.[rule] ?? null : null,
           mineHistory: [...days].map(([date, power]) => ({ date, power })) });
       } catch (e) {
         return json({ code: e instanceof SourceError ? e.kind : "upstream" }, 502);
@@ -386,6 +428,8 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       if (!rule || !["zones", "tower", "rainmaker", "clams"].includes(rule) || !(page >= 1 && page <= 5)) {
         return json({ code: "bad_request" }, 400);
       }
+      const rq = url.searchParams.get("region");
+      const region: XRegion = rq === "ATLANTIC" || rq === "PACIFIC" ? rq : app.settings().xRegion;
       const logos = app.divisionLogos();
       const prof = app.repo.getProfile(accountId);
       const me = {
@@ -395,12 +439,13 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         powerNow: prof?.xCurrent?.[rule as RankedRule] ?? null,
       };
       const base = {
-        division: app.settings().xRegion,
+        division: region,
+        mine: app.settings().xRegion,
         logos: { ATLANTIC: logos.ATLANTIC ? `/img/${logos.ATLANTIC}` : null, PACIFIC: logos.PACIFIC ? `/img/${logos.PACIFIC}` : null },
         me,
       };
       try {
-        const r = await app.xRanking(rule as RankedRule, page);
+        const r = await app.xRanking(rule as RankedRule, page, region);
         const im = (k: string | null | undefined) => (k ? `/img/${k}` : null);
         return json({
           ...base,
@@ -632,10 +677,16 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/weapons") return json(weaponList(app.repo, accountId, loc));
     if (req.method === "GET" && p === "/api/best-nine") return json(bestNineOf(app.repo, accountId, loc));
     if (req.method === "GET" && p === "/api/duo") return json(duoOf(app.repo, accountId));
+    if (req.method === "POST" && p === "/api/friends/watch") {
+      const b = await req.json().catch(() => null);
+      if (!b || typeof b.id !== "string" || !b.id || b.id.length > 200) return json({ code: "bad_request" }, 400);
+      return json({ watched: app.setFriendWatch(b.id, !!b.on) });
+    }
     if (req.method === "GET" && p === "/api/friends") {
       try {
         const f = await app.friends();
-        return json({ at: f.at, friends: friendsWithRecords(app.repo, accountId, f.friends) });
+        const watched = new Set(app.friendWatch());
+        return json({ at: f.at, friends: friendsWithRecords(app.repo, accountId, f.friends).map((x) => ({ ...x, watched: watched.has(x.id) })) });
       } catch (e) {
         app.log.debug("friend list unavailable", e);
         return json({ code: "friends_unavailable" }, 502);

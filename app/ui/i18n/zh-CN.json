@@ -8,7 +8,7 @@
   },
   "nav": {
     "home": "首页",
-    "xp": "XP",
+    "xp": "X比赛",
     "maps": "场地与模式",
     "history": "历史",
     "main": "主导航",
@@ -235,7 +235,7 @@
     "seriesPowerBest": "{w} · 最高 {v}"
   },
   "xp": {
-    "title": "XP",
+    "title": "X比赛",
     "when": "时间",
     "map": "场地",
     "result": "结果",
@@ -401,7 +401,8 @@
     "showAll": "全部显示（{n}）",
     "showLess": "收起",
     "noBadges": "徽章将在下次同步时获取。",
-    "powerSeen": "从你本赛季的挑战对战中读取的武器实力（任天堂的武器列表没有提供）。"
+    "powerSeen": "从你本赛季的挑战对战中读取的武器实力（任天堂的武器列表没有提供）。",
+    "weaponsPage": "第 {from}–{to} 个，共 {n} 个"
   },
   "player": {
     "notFound": "未找到玩家",
@@ -763,7 +764,8 @@
       "idealBody": "通常之后你的胜率会下降。休息一下？",
       "bestMapsTitle": "{mode} {rule}：你最拿手的场地",
       "recordTitle": "新纪录：{what}",
-      "recordBody": "{value}（原纪录：{old}）"
+      "recordBody": "{value}（原纪录：{old}）",
+      "friendTitle": "{name} 上线了"
     },
     "csv": {
       "date": "日期",
@@ -922,7 +924,8 @@
     "records": "打破的纪录",
     "empty": "本周没有比赛。",
     "ready": "你的本周总结已生成",
-    "readyBody": "哪些有效、哪些卡住，以及你的进步。"
+    "readyBody": "哪些有效、哪些卡住，以及你的进步。",
+    "dismiss": "隐藏到下次总结"
   },
   "bench": {
     "title": "你与对局中其他 {weapon} 玩家的对比",
@@ -1505,6 +1508,34 @@
     "empty": "此任天堂账号没有好友。",
     "nobody": "目前没人在线。",
     "offlineMore": "另有 {n} 人离线",
-    "unavailable": "暂时无法获取好友列表。"
+    "unavailable": "暂时无法获取好友列表。",
+    "watch": "{name} 上线时通知我",
+    "unwatch": "不再通知 {name}",
+    "watchHelp": "铃铛：该好友上线时通知（需运行 SPLATS）。"
+  },
+  "mx": {
+    "tabSeason": "赛季",
+    "tabTop500": "前 500",
+    "tabMeta": "环境",
+    "tabRanking": "排行榜",
+    "myDivision": "你的分区",
+    "setMine": "这是我的分区",
+    "placeSplatnet": "你的名次（SplatNet）",
+    "placeEst": "估计名次",
+    "placeTheo": "理论名次",
+    "placeOut": "前 500 以外",
+    "rank": "第 {n} 名",
+    "theoHelp": "理论值：你当前的 X 实力在该分区会排第几。并不精确：在那里你遇到的对手不同。",
+    "pastTitle": "历季第 500 名",
+    "pastPending": "正在获取往季…（剩余 {n}）",
+    "pastNone": "还没有往季。",
+    "metaTitle": "本周环境 · 前 500",
+    "metaBoth": "两区合计",
+    "metaHelp": "各分区前 500 名中各武器的占比；“两区合计”为 1000 名玩家。7 天变化（百分点）。",
+    "weekDelta": "7天",
+    "weaponTopsTitle": "各武器最强玩家",
+    "weaponTopsHelp": "每种武器在本前 500 中排名最高的玩家（来自 SplatNet）。",
+    "filterWeapon": "搜索武器",
+    "top500Help": "所选规则：各分区第 500 名、你的差距和名次。你的分区在前。"
   }
 }

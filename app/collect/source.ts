@@ -122,8 +122,8 @@ export type VsInfo = {
   detail: VsHistoryDetail;
 };
 
-import type { ProfileExtras, RankedRule, RawFriend, RawStageRecord, RawWeaponRecord, RawXRanking, XRegion } from "./records.ts";
-export type { ProfileExtras, RankedRule, RawFriend, RawStageRecord, RawWeaponRecord, RawXRanking, XRegion };
+import type { ProfileExtras, RankedRule, RawFriend, RawStageRecord, RawWeaponRecord, RawXRanking, XRankingSeasonInfo, XRegion } from "./records.ts";
+export type { ProfileExtras, RankedRule, RawFriend, RawStageRecord, RawWeaponRecord, RawXRanking, XRankingSeasonInfo, XRegion };
 
 export type XMax = { power: number | null; rank: number | null; season: string | null };
 /** The player's own record (HistoryRecordQuery). Image fields hold SplatNet URLs. */
@@ -187,5 +187,12 @@ export interface SplatnetSource {
   /** The Nintendo account's friends and what they are playing (FriendListQuery). */
   getFriends?(): Promise<RawFriend[]>;
   /** One page (up to 100 players) of the current X Ranking of a division, for one rule. */
-  getXRanking?(region: XRegion, rule: RankedRule, page: number): Promise<RawXRanking>;
+  /** One page (100 players) of a top 500; `seasonId` for a past season (default: the current one). */
+  getXRanking?(region: XRegion, rule: RankedRule, page: number, seasonId?: string): Promise<RawXRanking>;
+  /** The X Ranking seasons of a division, current first (1.3). */
+  getXSeasons?(region: XRegion): Promise<(XRankingSeasonInfo & { current: boolean })[]>;
+  /** The best player of each weapon in the current top 500 of a division and rule (1.3). */
+  getWeaponTops?(region: XRegion, rule: RankedRule): Promise<RawXRanking>;
+  /** Asks a query once and says what came back (its shape, or Nintendo's error), for the diagnostics log. */
+  probe?(name: string, variables?: Record<string, unknown>): Promise<string>;
 }

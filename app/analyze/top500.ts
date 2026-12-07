@@ -8,6 +8,17 @@ export function power500(entries: { rank: number; power: number | null }[]): num
   return ok[0]?.power ?? null;
 }
 
+/**
+ * Where an X Power stands in a top 500 (`powers`: the 500 powers, highest first): the rank it would hold, or how
+ * far below the 500th it is. A list short of 500 cannot say how far below it you are.
+ */
+export function placeIn(powers: number[], mine: number): { rank: number | null; gap: number | null } {
+  if (!powers.length) return { rank: null, gap: null };
+  const last = powers[powers.length - 1];
+  if (mine >= last) return { rank: powers.filter((p) => p > mine).length + 1, gap: null };
+  return powers.length >= 500 ? { rank: null, gap: Math.round((last - mine) * 10) / 10 } : { rank: null, gap: null };
+}
+
 /** One value per day (yyyy-mm-dd), oldest first; a new value for the same day replaces it. */
 export function addSnapshot(list: Snapshot[], date: string, power: number, max = 120): Snapshot[] {
   const out = list.filter((s) => s.date !== date).concat({ date, power }).sort((a, b) => a.date.localeCompare(b.date));
@@ -33,7 +44,15 @@ export function weaponShares(entries: Entry[], previous: { total: number; weapon
   })).sort((a, b) => b.n - a.n);
 }
 
-export type MetaCount = { at: string; seasonId: string; seasonName: string; total: number; weapons: { weaponId: string; weaponName: string; n: number }[] };
+export type MetaCount = {
+  at: string;
+  seasonId: string;
+  seasonName: string;
+  total: number;
+  weapons: { weaponId: string; weaponName: string; n: number }[];
+  /** The 500 X Powers, highest first (1.3: where you would stand in that division). */
+  powers?: number[];
+};
 /** current: the newest count; reference: the count to compare against once it is a week old; previous: that week-old one. */
 export type MetaState = { current: MetaCount; reference: MetaCount; previous: MetaCount | null };
 
@@ -57,4 +76,17 @@ export function sharesFromCounts(cur: MetaCount, prev: MetaCount | null): Omit<W
     share: cur.total ? Math.round((w.n / cur.total) * 1000) / 1000 : 0,
     prevShare: prev && prev.total ? Math.round(((prevN.get(w.weaponId) ?? 0) / prev.total) * 1000) / 1000 : null,
   })).sort((a, b) => b.n - a.n);
+}
+
+/** Both divisions' counts as one (1.3): weapon by weapon, dated by the older of the two. */
+export function mergeCounts(a: MetaCount, b: MetaCount): MetaCount {
+  const n = new Map<string, { weaponName: string; n: number }>();
+  for (const w of [...a.weapons, ...b.weapons]) n.set(w.weaponId, { weaponName: w.weaponName, n: (n.get(w.weaponId)?.n ?? 0) + w.n });
+  return {
+    at: a.at < b.at ? a.at : b.at,
+    seasonId: a.seasonId,
+    seasonName: a.seasonName,
+    total: a.total + b.total,
+    weapons: [...n].map(([weaponId, v]) => ({ weaponId, ...v })).sort((x, y) => y.n - x.n),
+  };
 }

@@ -6,8 +6,11 @@ import { fmtDateTime } from "../format.js";
 import { copyText, delta, L, num, pct, RANKED, resultPill, xpDelta } from "./common.js";
 import { seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { xpChart } from "./xpchart.js";
+import { drawMetaTab, drawRankingTab, drawTop500Tab, pastSeasonsTable, rulesTable, tabBar } from "./matchx.js";
 
 let rule = "zones";
+/** season · top500 · meta · ranking (1.3: the page gathers everything X). */
+let tab = "season";
 
 /** Target X Power for the rule and the projection at the current pace (spec screen 11). */
 function goalBlock(ctx, goals, redraw) {
@@ -46,13 +49,31 @@ function goalBlock(ctx, goals, redraw) {
 
 export async function render(root, ctx) {
   const draw = async () => {
+    const ruleChips = h("div", { class: "chip-group", role: "group", "aria-label": t("common.rule") },
+      RANKED.map((x) => h("button", { type: "button", class: "btn-small", "aria-pressed": x === rule ? "true" : "false", onClick: () => { rule = x; draw(); } }, t(`rules.${x}`))));
+    const tabs = tabBar(tab, (id) => {
+      tab = id;
+      draw();
+    });
+    if (tab !== "season") {
+      const body = h("div", { class: "mx-body" });
+      mount(root,
+        h("div", { class: "between" }, h("h1", { class: "page-title" }, t("xp.title")), h("div", { class: "filters" }, ruleChips)),
+        tabs,
+        body);
+      if (tab === "top500") await drawTop500Tab(body, ctx, rule, draw);
+      else if (tab === "meta") await drawMetaTab(body, ctx, rule);
+      else await drawRankingTab(body, ctx, rule);
+      return;
+    }
     const picker = await seasonPicker(ctx, draw);
     const sq = seasonQuery(ctx);
-    const [series, list, overview, goals] = await Promise.all([
+    const [series, list, overview, goals, profile] = await Promise.all([
       ctx.api.get(`/api/xp?rule=${rule}${sq}`),
       ctx.api.get(`/api/matches?modes=x&rules=${rule}&limit=100${sq}`),
       ctx.api.get("/api/overview"),
       ctx.api.get("/api/goals"),
+      ctx.api.get("/api/profile").catch(() => null),
     ]);
     const current = ctx.seasons?.find((x) => x.current)?.id === ctx.season;
     const r = overview.rules.find((x) => x.rule === rule);
@@ -74,8 +95,8 @@ export async function render(root, ctx) {
     if (current) drawDuo(duoCard, ctx);
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("xp.title")),
-        h("div", { class: "filters" }, share.button, picker, h("div", { class: "chip-group", role: "group", "aria-label": t("common.rule") },
-          RANKED.map((x) => h("button", { type: "button", class: "btn-small", "aria-pressed": x === rule ? "true" : "false", onClick: () => { rule = x; draw(); } }, t(`rules.${x}`)))))),
+        h("div", { class: "filters" }, share.button, picker, ruleChips)),
+      tabs,
       share.box,
       h("section", { class: "card" },
         current
@@ -88,6 +109,9 @@ export async function render(root, ctx) {
           : null,
         current ? goalBlock(ctx, goals, draw) : null,
         series.points.length ? xpChart(series, { w: 1000, hgt: 280 }) : h("p", { class: "muted" }, t("xp.noSeasonData"))),
+      profile?.rules?.length
+        ? h("section", { class: "card" }, h("h2", {}, t("profile.xpTitle")), rulesTable(profile), pastSeasonsTable(profile.xSeasons))
+        : null,
       current ? duoCard : null,
       h("section", { class: "card" },
         h("div", { class: "between" }, h("h2", {}, t("history.count", { n: list.total })), toast),

@@ -172,7 +172,7 @@ Deno.test("session goal: set, read back with suggestions, cleared; not applied t
 Deno.test("1.2 additions: friends with your record, Best Nine with its history, solo vs duo, lobby check", async () => {
   const app = await demo();
   const f = await (await handle(get("/api/friends"), app, PORT)).json();
-  assertEquals(f.friends.map((x: { name: string; state: string }) => [x.name, x.state]), [["Kaito", "playing"], ["Mira", "matching"], ["Yuzu", "online"], ["Nox", "offline"]]);
+  assertEquals(f.friends.map((x: { name: string; state: string }) => [x.name, x.state]), [["Kaito", "playing"], ["Mira", "matching"], ["Pip", "coop"], ["Yuzu", "online"], ["Nox", "offline"]]);
   assertEquals(f.friends[0].mode, "x");
   const b = await (await handle(get("/api/best-nine"), app, PORT)).json();
   assertEquals(b.nine.length > 0, true);
@@ -184,5 +184,41 @@ Deno.test("1.2 additions: friends with your record, Best Nine with its history, 
   const sessions = await (await handle(get("/api/sessions"), app, PORT)).json();
   const s = await (await handle(get(`/api/sessions/${sessions[0].id}`), app, PORT)).json();
   assertEquals("verdict" in s.lobby, true);
+  app.close();
+});
+
+Deno.test("friends: the bell keeps a friend in the watch list, shown back with the list", async () => {
+  const app = await demo();
+  const r = await (await handle(post("/api/friends/watch", { id: "f1", on: true }), app, PORT)).json();
+  assertEquals(r.watched, ["f1"]);
+  const f = await (await handle(get("/api/friends"), app, PORT)).json();
+  assertEquals(f.friends.filter((x: { watched: boolean }) => x.watched).map((x: { name: string }) => x.name), ["Kaito"]);
+  const off = await (await handle(post("/api/friends/watch", { id: "f1", on: false }), app, PORT)).json();
+  assertEquals(off.watched, []);
+  app.close();
+});
+
+Deno.test("Match X: both divisions' top 500 with your place, weapon tops, past cuts, meta of both", async () => {
+  const app = await demo();
+  for (const region of ["ATLANTIC", "PACIFIC"]) {
+    const r = await (await handle(get(`/api/top500?rule=zones&region=${region}&place=1`), app, PORT)).json();
+    assertEquals(r.region, region);
+    assertEquals(typeof r.power500, "number");
+    assertEquals(r.place && ("rank" in r.place), true);
+    assertEquals(r.mine_division, region === "ATLANTIC");
+  }
+  const w = await (await handle(get("/api/top500/weapons?rule=zones&region=PACIFIC"), app, PORT)).json();
+  assertEquals(w.entries.length > 10, true);
+  assertEquals(new Set(w.entries.map((e: { weaponId: string }) => e.weaponId)).size, w.entries.length); // one per weapon
+  let past = await (await handle(get("/api/top500/past?rule=zones&region=ATLANTIC"), app, PORT)).json();
+  for (let i = 0; i < 20 && past.pending; i++) {
+    await new Promise((r) => setTimeout(r, 50));
+    past = await (await handle(get("/api/top500/past?rule=zones&region=ATLANTIC"), app, PORT)).json();
+  }
+  assertEquals(past.seasons.length, 3);
+  assertEquals(past.seasons.every((s: { power500: number }) => typeof s.power500 === "number"), true);
+  const both = await (await handle(get("/api/top500/meta?rule=zones&region=both"), app, PORT)).json();
+  assertEquals([both.region, both.total], ["both", 1000]);
+  assertEquals((await handle(get("/api/top500?rule=zones&region=both"), app, PORT)).status, 400);
   app.close();
 });

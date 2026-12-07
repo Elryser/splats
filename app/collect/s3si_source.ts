@@ -18,7 +18,7 @@ import {
   parseFriends,
   parseWeaponRecords,
   parseXRankingChunk,
-  parseXRankingSeason,
+  parseXSeasons,
   type RankedRule,
   type RawStageRecord,
   type RawFriend,
@@ -263,17 +263,28 @@ export class S3siSource implements SplatnetSource {
     return this.call(async () => parseStageRecords(await this.named("StageRecordQuery")));
   }
 
-  private xSeasons = new Map<XRegion, { at: number; season: XRankingSeasonInfo }>();
+  private xSeasonLists = new Map<XRegion, { at: number; seasons: (XRankingSeasonInfo & { current: boolean })[] }>();
 
-  getXRanking(region: XRegion, rule: RankedRule, page: number): Promise<RawXRanking> {
+  /** The division's X Ranking seasons, current first; asked once an hour. */
+  private async xSeasonList(region: XRegion): Promise<(XRankingSeasonInfo & { current: boolean })[]> {
+    const cached = this.xSeasonLists.get(region);
+    if (cached && Date.now() - cached.at < 3600_000) return cached.seasons;
+    const seasons = parseXSeasons(await this.named("XRankingQuery", { region }));
+    if (!seasons.length) throw new SourceError("upstream", "XRankingQuery: no season in the response");
+    this.xSeasonLists.set(region, { at: Date.now(), seasons });
+    return seasons;
+  }
+
+  getXSeasons(region: XRegion): Promise<(XRankingSeasonInfo & { current: boolean })[]> {
+    return this.call(() => this.xSeasonList(region));
+  }
+
+  getXRanking(region: XRegion, rule: RankedRule, page: number, seasonId?: string): Promise<RawXRanking> {
     return this.call(async () => {
-      const cached = this.xSeasons.get(region);
-      let season = cached && Date.now() - cached.at < 3600_000 ? cached.season : null;
-      if (!season) {
-        season = parseXRankingSeason(await this.named("XRankingQuery", { region }));
-        if (!season) throw new SourceError("upstream", "XRankingQuery: no season in the response");
-        this.xSeasons.set(region, { at: Date.now(), season });
-      }
+      const seasons = await this.xSeasonList(region);
+      const found = seasonId ? seasons.find((s) => s.id === seasonId) : seasons.find((s) => s.current) ?? seasons[0];
+      if (!found) throw new SourceError("upstream", `XRankingQuery: season ${seasonId} not listed`);
+      const { current: _current, ...season } = found;
       const id = season.id;
       const refetch = `DetailTabViewXRanking${RULE_SUFFIX[rule]}RefetchQuery`;
       let chunk = parseXRankingChunk(
@@ -290,6 +301,40 @@ export class S3siSource implements SplatnetSource {
         for (const e of chunk.entries) byRank.set(e.rank, e);
       }
       return { ...season, region, rule, page, entries: [...byRank.values()].sort((a, b) => a.rank - b.rank) };
+    });
+  }
+
+  getWeaponTops(region: XRegion, rule: RankedRule): Promise<RawXRanking> {
+    return this.call(async () => {
+      const seasons = await this.xSeasonList(region);
+      const { current: _current, ...season } = seasons.find((s) => s.current) ?? seasons[0];
+      const id = season.id;
+      const refetch = `DetailTabViewWeaponTops${RULE_SUFFIX[rule]}RefetchQuery`;
+      // The first block comes with the season node; the rest, 25 at a time (one player per weapon).
+      let chunk = parseXRankingChunk(await this.named("XRankingDetailQuery", { id }), rule, "weaponTops");
+      const seen = new Map<string, XRankingEntry>();
+      const add = (c: typeof chunk) => {
+        for (const e of c.entries) seen.set(`${e.weaponId ?? ""}:${e.rank}`, e);
+      };
+      add(chunk);
+      for (let i = 0; i < 10 && chunk.hasNext && chunk.endCursor; i++) {
+        chunk = parseXRankingChunk(await this.named(refetch, { cursor: chunk.endCursor, first: 25, id, page: 1 }), rule, "weaponTops");
+        add(chunk);
+      }
+      if (!seen.size) this.opts.log.warn(`weapon tops ${region} ${rule}: none in the response`);
+      return { ...season, region, rule, page: 1, entries: [...seen.values()].sort((a, b) => a.rank - b.rank) };
+    });
+  }
+
+  /** Once per version: asks a query Nintendo has not documented and writes what came back in the log. */
+  probe(name: string, variables: Record<string, unknown> = {}): Promise<string> {
+    return this.call(async () => {
+      try {
+        const data = await this.named(name, variables);
+        return `${name}: answered, fields ${JSON.stringify(keyPaths(data)).slice(0, 2000)}`;
+      } catch (e) {
+        return `${name}: ${e instanceof Error ? e.message : String(e)}`.slice(0, 2000);
+      }
     });
   }
 

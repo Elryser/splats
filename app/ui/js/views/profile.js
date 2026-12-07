@@ -1,14 +1,13 @@
 import { h, mount } from "../dom.js";
-import { drawTop500 } from "./top500.js";
 import { drawBestNine } from "./research.js";
+import { rulesTable } from "./matchx.js";
 import { t } from "../i18n.js";
-import { chips, L, modal, num, pct, RANKED } from "./common.js";
+import { chips, L, modal, num, pct } from "./common.js";
 import { nameplate } from "./nameplate.js";
 import { img, initials, weaponIcon } from "../img.js";
 
 const dateOf = (iso, opts = { day: "numeric", month: "short", year: "numeric" }) => (iso ? new Date(iso).toLocaleDateString(L(), opts) : null);
 const xp = (v) => (v == null ? "—" : num(v, 1));
-const rankTxt = (v) => (v == null ? "—" : num(v));
 
 /** Freshness: ★ to ★★★★★, then ★6…★10 like the game. */
 export function stars(level) {
@@ -37,8 +36,6 @@ function trophyBlock(title, tr) {
 export async function render(root, ctx) {
   const p = await ctx.api.get("/api/profile");
   const stat = (label, value, cls) => h("div", { class: `stat ${cls ?? ""}` }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"));
-  const xCard = h("section", { class: "card" });
-  top500El = h("section", { class: "card" });
   const recordsEl = h("section", { class: "card" });
   const weaponsCard = h("section", { class: "card" });
   const nineCard = h("section", { class: "card" });
@@ -61,19 +58,7 @@ export async function render(root, ctx) {
     h("div", { class: "row" },
       h("section", { class: "card grow" },
         h("h2", {}, t("profile.xpTitle")),
-        h("div", { class: "table-wrap" },
-          h("table", { class: "data num" },
-            h("thead", {}, h("tr", {},
-              h("th", {}, t("profile.rule")), h("th", {}, t("profile.xpNow")), h("th", {}, t("profile.xpMax")),
-              h("th", {}, t("profile.xpMaxDate")), h("th", {}, t("profile.rankNow")), h("th", {}, t("profile.rankMaxCol")))),
-            h("tbody", {}, p.rules.map((r) =>
-              h("tr", {},
-                h("td", {}, t(`rules.${r.rule}`)),
-                h("td", { class: "xp" }, xp(r.xpNow)),
-                h("td", {}, xp(r.xpMax)),
-                h("td", { class: "muted" }, dateOf(r.xpMaxDate) ?? "—"),
-                h("td", {}, rankTxt(r.rankNow)),
-                h("td", {}, r.rankMax == null ? "—" : [num(r.rankMax), r.xpMaxSeason ? h("span", { class: "muted small-note" }, ` · ${r.xpMaxSeason}`) : null])))))),
+        rulesTable(p),
         p.wins == null ? h("p", { class: "muted" }, t("profile.waitingSync")) : null),
       h("section", { class: "card side" },
         h("h2", {}, t("profile.weaponsTitle")),
@@ -101,12 +86,9 @@ export async function render(root, ctx) {
           stat(t("profile.weaponPowerMax"), p.weaponPower?.max == null ? null : num(p.weaponPower.max, 1))),
         h("p", { class: "muted small-note" }, t("profile.weaponPowerHelp")))),
     nineCard,
-    xCard,
-    top500El,
     recordsEl,
     weaponsCard,
     badgesCard(p));
-  drawXCard(xCard, ctx, p);
   drawRecords(recordsEl, ctx);
   drawWeapons(weaponsCard, ctx);
   drawBestNine(nineCard, ctx);
@@ -134,85 +116,6 @@ async function drawRecords(card, ctx) {
 
 // ---------- X Ranking ----------
 
-let xRule = "zones";
-let xPage = 1;
-let top500El = null;
-
-async function drawXCard(card, ctx, p) {
-  if (top500El) drawTop500(top500El, ctx, xRule);
-  const loading = h("p", { class: "muted" }, t("common.loading"));
-  mount(card, h("h2", {}, t("profile.xRankTitle")), loading);
-  let d;
-  try {
-    d = await ctx.api.get(`/api/xranking?rule=${xRule}&page=${xPage}`);
-  } catch {
-    d = null;
-  }
-  const pick = async (region) => {
-    await ctx.api.post("/api/settings", { xRegion: region });
-    xPage = 1;
-    drawXCard(card, ctx, p);
-  };
-  const division = d?.division ?? "ATLANTIC";
-  const divBtn = (region) =>
-    h("button", { type: "button", class: "division", "aria-pressed": region === division ? "true" : "false", onClick: () => pick(region) },
-      img(d?.logos?.[region], "", h("span", { class: "division-fallback" }, "T"), "division-logo"),
-      h("span", {}, t(`profile.division.${region}`)));
-  const me = d?.me;
-  const r = d?.ranking;
-  const seasons = p.xSeasons ?? [];
-  mount(card,
-    h("div", { class: "between" },
-      h("h2", {}, t("profile.xRankTitle")),
-      h("div", { class: "division-pick", role: "group", "aria-label": t("profile.divisionLabel") }, divBtn("ATLANTIC"), divBtn("PACIFIC"))),
-    chips(RANKED.map((rule) => ({ id: rule, label: t(`rules.${rule}`) })), xRule, (rule) => {
-      xRule = rule;
-      xPage = 1;
-      drawXCard(card, ctx, p);
-    }, t("profile.rule")),
-    me
-      ? h("div", { class: "x-me" },
-        h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("profile.rankNow")), h("span", { class: "stat-value num" }, rankTxt(me.rankNow))),
-        h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("profile.rankMaxCol")),
-          h("span", { class: "stat-value num" }, rankTxt(me.rankMax)), me.rankMaxSeason ? h("span", { class: "muted small-note" }, me.rankMaxSeason) : null),
-        h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("profile.xpNow")), h("span", { class: "stat-value num" }, xp(me.powerNow ?? p.rules.find((x) => x.rule === xRule)?.xpNow))))
-      : null,
-    h("p", { class: "muted small-note" }, t("profile.rankHelp")),
-    r
-      ? [
-        h("div", { class: "between" },
-          h("strong", {}, t("profile.topTitle", { from: (r.page - 1) * 100 + 1, to: r.page * 100, season: r.name })),
-          h("span", { class: "muted small-note" }, r.updated ? t("profile.updated", { when: new Date(r.updated).toLocaleString(L(), { dateStyle: "short", timeStyle: "short" }) }) : "")),
-        h("div", { class: "table-wrap xrank-wrap" },
-          h("table", { class: "data num xrank" },
-            h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, t("profile.player")), h("th", {}, t("common.weapon")), h("th", {}, "X Power"))),
-            h("tbody", {}, r.entries.map((e) =>
-              h("tr", {},
-                h("td", {}, num(e.rank)),
-                h("td", {}, h("span", { class: "xrank-name" }, e.name, e.nameId ? h("span", { class: "muted" }, ` #${e.nameId}`) : null),
-                  e.byname ? h("span", { class: "muted small-note xrank-title" }, e.byname) : null),
-                h("td", {}, e.weaponName ? h("span", { class: "weapon-chip" }, weaponIcon(e.weaponImg, e.weaponName, 24), e.weaponName) : "—"),
-                h("td", {}, xp(e.power))))))),
-        h("div", { class: "between" },
-          h("button", { type: "button", class: "btn-small", disabled: r.page <= 1, onClick: () => { xPage--; drawXCard(card, ctx, p); } }, t("profile.prev100")),
-          h("button", { type: "button", class: "btn-small", disabled: r.page >= 5, onClick: () => { xPage++; drawXCard(card, ctx, p); } }, t("profile.next100"))),
-      ]
-      : h("div", { class: "notice" }, h("p", {}, t("profile.rankingUnavailable")),
-        h("button", { type: "button", class: "btn-small", onClick: () => drawXCard(card, ctx, p) }, t("common.retry"))),
-    seasons.length
-      ? h("details", { class: "x-seasons" },
-        h("summary", {}, t("profile.pastSeasons", { n: seasons.length })),
-        h("div", { class: "table-wrap" },
-          h("table", { class: "data num" },
-            h("thead", {}, h("tr", {}, h("th", {}, t("season.label")), RANKED.map((rule) => h("th", {}, t(`rulesShort.${rule}`))))),
-            h("tbody", {}, seasons.map((s) =>
-              h("tr", {}, h("td", {}, s.season), RANKED.map((rule) => {
-                const v = s.rules[rule];
-                return h("td", {}, v ? [rankTxt(v.rank), v.power != null ? h("span", { class: "muted small-note" }, ` · ${xp(v.power)}`) : null] : "—");
-              })))))))
-      : null);
-}
-
 // ---------- Weapons ----------
 
 let wCat = "all";
@@ -228,19 +131,31 @@ const SORTS = {
   lastUsed: (a, b) => String(b.lastUsed ?? "").localeCompare(String(a.lastUsed ?? "")),
 };
 
+const W_PAGE = 10;
+let wPage = 0;
+
 async function drawWeapons(card, ctx) {
   const d = await ctx.api.get("/api/weapon-records");
   const draw = () => {
-    const rows = d.records.filter((w) => wCat === "all" || String(w.categoryId) === wCat).sort(SORTS[wSort]);
+    const all = d.records.filter((w) => wCat === "all" || String(w.categoryId) === wCat).sort(SORTS[wSort]);
+    const pages = Math.max(1, Math.ceil(all.length / W_PAGE));
+    wPage = Math.min(wPage, pages - 1);
+    const rows = all.slice(wPage * W_PAGE, (wPage + 1) * W_PAGE);
     const th = (key, label) =>
       h("th", { "aria-sort": wSort === key ? "descending" : null },
-        h("button", { type: "button", class: "th-sort", onClick: () => { wSort = key; draw(); } }, label, wSort === key ? " ▾" : ""));
+        h("button", { type: "button", class: "th-sort", onClick: () => { wSort = key; wPage = 0; draw(); } }, label, wSort === key ? " ▾" : ""));
+    const pager = all.length > W_PAGE
+      ? h("div", { class: "between weapons-pager" },
+        h("button", { type: "button", class: "btn-small", disabled: wPage <= 0, onClick: () => { wPage--; draw(); } }, t("common.prev")),
+        h("span", { class: "muted small-note num" }, t("profile.weaponsPage", { from: wPage * W_PAGE + 1, to: wPage * W_PAGE + rows.length, n: all.length })),
+        h("button", { type: "button", class: "btn-small", disabled: wPage >= pages - 1, onClick: () => { wPage++; draw(); } }, t("common.next")))
+      : null;
     mount(card,
       h("div", { class: "between" },
         h("h2", {}, t("profile.allWeaponsTitle")),
         d.at ? h("span", { class: "muted small-note" }, t("profile.updated", { when: new Date(d.at).toLocaleString(L(), { dateStyle: "short", timeStyle: "short" }) })) : null),
       d.categories.length
-        ? chips([{ id: "all", label: t("common.all") }, ...d.categories.map((c) => ({ id: String(c.id), label: c.name }))], wCat, (c) => { wCat = c; draw(); }, t("profile.category"))
+        ? chips([{ id: "all", label: t("common.all") }, ...d.categories.map((c) => ({ id: String(c.id), label: c.name }))], wCat, (c) => { wCat = c; wPage = 0; draw(); }, t("profile.category"))
         : null,
       d.records.length
         ? h("div", { class: "table-wrap" },
@@ -267,6 +182,7 @@ async function drawWeapons(card, ctx) {
                 h("td", {}, w.tracked.wr.n ? pct(w.tracked.wr.rate) : "—"),
                 h("td", { class: "muted" }, dateOf(w.lastUsed) ?? "—"))))))
         : h("p", { class: "muted" }, t("profile.noWeaponRecords")),
+      pager,
       h("p", { class: "muted small-note" }, t("profile.weaponsHelp")),
       d.records.some((w) => w.powerFrom === "matches") ? h("p", { class: "muted small-note" }, "* ", t("profile.powerSeen")) : null);
   };

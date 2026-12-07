@@ -75,8 +75,23 @@ CE QUE FAIT SPLATS
 - Toi contre les joueurs de ton niveau qui jouent la même arme, tes meilleures armes pour chaque rotation,
   objectif de séance.
 - Best Nine et son historique, X en solo ou en duo, « matchs punitifs ? » sur tes défaites, amis en ligne.
+- Page Match X : top 500 et méta des deux divisions, place théorique, meilleur joueur par arme.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
+
+NOUVEAU DANS LA 1.3.0
+- La page XP devient « Match X », en onglets :
+  - Saison : ta courbe, ton XP par règle, tes saisons passées, solo/duo et tes matchs.
+  - Top 500 : les deux divisions côte à côte (le 500e, ton écart, ta place ; place théorique dans
+    l'autre division) et le 500e des saisons passées.
+  - Méta : les armes du top 500 de la semaine, par division et les deux réunies.
+  - Classement : les 500 de chaque division, et le meilleur joueur de chaque arme.
+- Le classement X et le top 500 quittent le Profil ; l'XP par règle reste sur les deux pages.
+- Profil : tes armes s'affichent par 10, avec des pages.
+- Accueil en Anarchie : Best Nine et Arsenal Power (série) en copie.
+- Amis : une clochette par ami pour être prévenu quand il se connecte ; icône pour Salmon Run ;
+  le chiffre vert est remonté.
+- Bilan de la semaine : une croix pour le masquer jusqu'au prochain.
 
 NOUVEAU DANS LA 1.2.2
 - Amis : un bouton dans la barre du haut, à gauche de ton profil, avec le nombre d'amis en ligne en vert.
