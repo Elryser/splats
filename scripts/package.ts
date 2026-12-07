@@ -83,6 +83,8 @@ NOUVEAU DANS LA 1.3.2
 - Correctif : la série Anarchie en cours s'affiche enfin (SPLATS la cherchait au mauvais endroit dans la
   réponse de SplatNet, donc il disait toujours « Pas de série en cours »).
 - Correctif : la puissance Anarchie (Open) vient de ton dernier match Open (même cause, elle restait vide).
+- Série et set X en cours : nouveaux marqueurs aux couleurs du jeu (victoires jaune-vert avec coche,
+  vies en cœurs orange qui se vident).
 
 NOUVEAU DANS LA 1.3.1
 - Correctif : l'XP actuelle tient compte de la saison. Une règle pas encore jouée en X depuis le début de

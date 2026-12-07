@@ -121,14 +121,26 @@ function rotationCard(sch, group) {
 
 const seasonTitle = (overview) => `${t(`season.${overview.season.name.toLowerCase()}`)} ${overview.season.year}`;
 
-/** A set in progress as in the game: wins out of the target, lives left, and the decisive-match tag. */
+/** A won match: a yellow-green disc with a check; a slot still to win: a grey disc. SPLATS's own marks. */
+const winMark = (won) =>
+  h("svg", { class: ["smark", "smark-win", won ? "on" : null], width: 20, height: 20, viewBox: "0 0 24 24", "aria-hidden": "true" },
+    h("circle", { cx: 12, cy: 12, r: 10.5 }),
+    won ? h("path", { d: "M7.2 12.4l3.2 3.2 6.4-6.8", fill: "none", stroke: "#120E18", "stroke-width": "2.8", "stroke-linecap": "round", "stroke-linejoin": "round" }) : null);
+
+/** A life: an orange heart, emptied when lost. */
+const lifeMark = (left) =>
+  h("svg", { class: ["smark", "smark-life", left ? "on" : "lost"], width: 20, height: 20, viewBox: "0 0 24 24", "aria-hidden": "true" },
+    h("path", { d: "M12 20.6s-8-4.9-8-10.6A4.5 4.5 0 0 1 12 7.3a4.5 4.5 0 0 1 8 2.7c0 5.7-8 10.6-8 10.6z", "stroke-width": "2", "stroke-linejoin": "round" }));
+
+/** A set in progress: wins out of the target, lives left, and the decisive-match tag. */
 export function setDots(set) {
-  const dots = (n, max, cls) => Array.from({ length: max }, (_, i) => h("span", { class: `sdot ${i < n ? cls : ""}` }));
   const lives = set.maxLosses - set.losses;
   const decisive = set.wins === set.maxWins - 1 || lives === 1;
   return h("div", { class: "set-progress" },
-    h("div", { class: "series-dots" }, dots(set.wins, set.maxWins, "win"), h("span", { class: "sep" }),
-      Array.from({ length: set.maxLosses }, (_, i) => h("span", { class: `sdot life ${i < lives ? "on" : "lost"}`, "aria-hidden": "true" }))),
+    h("div", { class: "series-dots" },
+      Array.from({ length: set.maxWins }, (_, i) => winMark(i < set.wins)),
+      h("span", { class: "sep" }),
+      Array.from({ length: set.maxLosses }, (_, i) => lifeMark(i < lives))),
     h("span", { class: "muted num" }, `${set.wins} ${t("common.winShort")} – ${set.losses} ${t("common.lossShort")} · ${t("home.lives", { n: lives })}`),
     decisive ? h("span", { class: "decisive-tag" }, t("home.decisive")) : null);
 }

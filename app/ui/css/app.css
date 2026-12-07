@@ -306,10 +306,12 @@ a.btn-small { display: inline-flex; align-items: center; }
 .rank-big { font-size: 40px; color: var(--loss); }
 .series { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
 .series-dots { display: flex; gap: 6px; align-items: center; }
-.series-dots .sdot { width: 16px; height: 16px; border-radius: 50%; background: #2A2236; }
-.series-dots .sdot.win { background: var(--win); }
-.series-dots .sdot.loss { background: var(--loss); }
 .series-dots .sep { width: 10px; }
+.smark { flex: 0 0 auto; display: block; }
+.smark-win circle { fill: #2A2236; stroke: #4A405C; stroke-width: 1.5; }
+.smark-win.on circle { fill: var(--win); stroke: var(--win); }
+.smark-life path { fill: var(--loss); stroke: var(--loss); }
+.smark-life.lost path { fill: transparent; stroke: #6E6580; }
 .season-select { height: 36px; border-radius: 999px; padding: 0 12px; font-weight: 800; font-size: 12px; }
 .card:not(.profile-head) > .stat-grid { flex: none; }
 
@@ -488,9 +490,6 @@ select.input.small { width: auto; flex: none; }
 
 /* Sets in progress (1.1): lives and the decisive-match tag */
 .set-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; }
-.sdot.life { border-radius: 3px; transform: rotate(45deg) scale(0.85); }
-.sdot.life.on { background: var(--mode-x); border-color: var(--mode-x); }
-.sdot.life.lost { background: transparent; box-shadow: inset 0 0 0 2px var(--mode-x); opacity: 0.4; }
 .decisive-tag { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 999px; background: var(--danger); color: #fff; }
 
 /* Top 500 (1.1) */
