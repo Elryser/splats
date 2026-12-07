@@ -79,6 +79,11 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.2
+- Correctif : la série Anarchie en cours s'affiche enfin (SPLATS la cherchait au mauvais endroit dans la
+  réponse de SplatNet, donc il disait toujours « Pas de série en cours »).
+- Correctif : la puissance Anarchie (Open) vient de ton dernier match Open (même cause, elle restait vide).
+
 NOUVEAU DANS LA 1.3.1
 - Correctif : l'XP actuelle tient compte de la saison. Une règle pas encore jouée en X depuis le début de
   la saison affiche « — » (avec la valeur de la saison précédente à côté), au lieu de l'XP de la saison

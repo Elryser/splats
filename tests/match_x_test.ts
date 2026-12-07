@@ -48,3 +48,15 @@ Deno.test("meta of both divisions: counts added up weapon by weapon", async () =
   assertEquals([m.total, m.at], [1000, "2026-12-07T09:00:00Z"]); // the older of the two counts
   assertEquals(m.weapons.map((w) => [w.weaponId, w.n]), [["W2", 80], ["W1", 40], ["W3", 10]]);
 });
+
+Deno.test("Series in progress: found on the group that carries a challenge (groups have no mode field)", async () => {
+  const { parseSeriesState } = await import("../app/collect/records.ts");
+  const open = { bankaraMatchChallenge: null, xMatchMeasurement: null, historyDetails: { nodes: [{ id: "o1" }] } };
+  const live = { bankaraMatchChallenge: { winCount: 2, loseCount: 1, maxWinCount: 5, maxLoseCount: 3, state: "INPROGRESS", isPromo: false }, historyDetails: { nodes: [{ id: "s1" }] } };
+  const done = { bankaraMatchChallenge: { winCount: 5, loseCount: 2, maxWinCount: 5, maxLoseCount: 3, state: "SUCCEEDED", isPromo: true }, historyDetails: { nodes: [] } };
+  const wrap = (nodes: unknown[]) => ({ bankaraBattleHistories: { historyGroups: { nodes } } });
+  assertEquals(parseSeriesState(wrap([open, live, done])), { wins: 2, losses: 1, maxWins: 5, maxLosses: 3, promo: false });
+  assertEquals(parseSeriesState(wrap([done, open])), null); // the newest series is over
+  assertEquals(parseSeriesState(wrap([])), null);
+  assertEquals(parseSeriesState(null), null);
+});

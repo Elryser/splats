@@ -41,7 +41,9 @@ export function buildModeSummary(repo: Repo, accountId: string, group: ModeGroup
   if (group === "anarchy") {
     out.rank = p?.udemae ?? null;
     out.rankMax = p?.udemaeMax ?? null;
-    out.power = p?.anarchyPower ?? null;
+    // The Open power: SplatNet's list does not carry it, each Open match's details do.
+    const open = all.filter((m) => m.mode === "anarchy_open" && m.anarchyPower != null);
+    out.power = p?.anarchyPower ?? open[open.length - 1]?.anarchyPower ?? null;
     out.series = p?.series ?? null;
     out.seriesWr = winRate(season.filter((m) => m.mode === "anarchy_series"));
     out.openWr = winRate(season.filter((m) => m.mode === "anarchy_open"));

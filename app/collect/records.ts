@@ -372,3 +372,22 @@ export function parseFriends(data: Any): RawFriend[] {
     img: url(n.userIcon),
   }));
 }
+
+export type SeriesState = { wins: number; losses: number; maxWins: number; maxLosses: number; promo: boolean };
+
+/**
+ * The Anarchy Series in progress, from BankaraBattleHistoriesQuery. History groups carry no mode: a Series group
+ * is one with a challenge, newest first; only the newest can still be in progress.
+ */
+export function parseSeriesState(data: Any): SeriesState | null {
+  const groups: Any[] = data?.bankaraBattleHistories?.historyGroups?.nodes ?? [];
+  const ch = groups.find((g) => g?.bankaraMatchChallenge)?.bankaraMatchChallenge;
+  if (!ch || ch.state !== "INPROGRESS") return null;
+  return {
+    wins: num(ch.winCount) ?? 0,
+    losses: num(ch.loseCount) ?? 0,
+    maxWins: num(ch.maxWinCount) ?? 5,
+    maxLosses: num(ch.maxLoseCount) ?? 3,
+    promo: ch.isPromo === true,
+  };
+}

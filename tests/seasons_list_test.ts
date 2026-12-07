@@ -50,3 +50,11 @@ Deno.test("turf summary counts turf inked and average paint", () => {
   assertEquals(s.matches, turf.length);
   assertEquals(s.avgPaint, Math.round(turf.reduce((a, m) => a + m.self.paint, 0) / turf.length));
 });
+
+Deno.test("anarchy power comes from your latest Open match when the profile has none", () => {
+  repo.setProfile("acc", { name: "Demo", nameId: "0000", level: 600, udemae: "S+12" });
+  const open = ms.filter((m) => m.mode === "anarchy_open" && m.anarchyPower != null).sort((a, b) => a.playedAt.localeCompare(b.playedAt));
+  const s = buildModeSummary(repo, "acc", "anarchy", new Date("2026-12-03T20:00:00Z"));
+  assertEquals(open.length > 0, true);
+  assertEquals(s.power, open[open.length - 1].anarchyPower);
+});

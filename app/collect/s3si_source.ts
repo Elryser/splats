@@ -18,6 +18,7 @@ import {
   parseFriends,
   parseWeaponRecords,
   parseXRankingChunk,
+  parseSeriesState,
   parseXSeasons,
   type RankedRule,
   type RawStageRecord,
@@ -116,21 +117,8 @@ export class S3siSource implements SplatnetSource {
       this.opts.log.debug("X history summary unavailable", e);
     }
     try {
-      // deno-lint-ignore no-explicit-any
-      const b: any = await this.splatnet.getBankaraBattleHistories();
-      // deno-lint-ignore no-explicit-any
-      const groups: any[] = b?.bankaraBattleHistories?.historyGroups?.nodes ?? [];
-      const ch = groups.find((g) => g?.mode === "CHALLENGE" && g?.bankaraMatchChallenge)?.bankaraMatchChallenge;
-      out.series = ch && ch.state === "INPROGRESS"
-        ? {
-          wins: ch.winCount ?? 0,
-          losses: ch.loseCount ?? 0,
-          maxWins: ch.maxWinCount ?? 5,
-          maxLosses: ch.maxLoseCount ?? 3,
-          promo: ch.isPromo === true,
-        }
-        : null;
-      out.anarchyPower = num(groups.find((g) => g?.mode === "OPEN" && g?.bankaraPower)?.bankaraPower?.power);
+      out.series = parseSeriesState(await this.splatnet.getBankaraBattleHistories());
+      // The Open power is not in this list (only in each match's details): taken from the matches instead.
     } catch (e) {
       this.opts.log.debug("Anarchy history unavailable", e);
     }
