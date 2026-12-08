@@ -82,7 +82,9 @@ CE QUE FAIT SPLATS
 NOUVEAU DANS LA 1.3.5
 - Tridenfer : un jour ordinaire, 3 conversations sur 4 parlent du moment de la journée (matin, midi,
   après-midi, soirée, nuit), 1 sur 10 est « à toute heure », le reste parle du jour ou de la saison.
-  Les saisons ne se chevauchent plus : l'automne s'arrête fin novembre, l'hiver commence en décembre.
+- Tridenfer : les saisons, la rentrée et le froid de janvier suivent ton pays, d'après le fuseau horaire
+  du PC : l'hiver commence le 21 décembre en France, le 1er au Japon, et tout est inversé dans
+  l'hémisphère sud (Australie, Argentine...).
 
 NOUVEAU DANS LA 1.3.4
 - Correctif : le bouton d'actualisation lance toujours une vraie synchro. Juste après un match, il ne

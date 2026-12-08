@@ -23,12 +23,12 @@ const WHEN = {
   jan: { dates: [[1, 3], [1, 31]], weight: 4 },
   val: { dates: [[2, 13], [2, 15]], weight: 10 },
   apr: { dates: [[4, 1], [4, 1]], weight: 14 },
-  spr: { dates: [[3, 20], [6, 20]], weight: 4 },
-  sum: { dates: [[6, 21], [9, 21]], weight: 3 },
-  bts: { dates: [[9, 1], [9, 7]], weight: 8 },
-  aut: { dates: [[9, 22], [11, 30]], weight: 4 },
+  spr: { nature: "spring", weight: 4 },
+  sum: { nature: "summer", weight: 3 },
+  bts: { school: true, weight: 8 },
+  aut: { nature: "autumn", weight: 4 },
   hal: { dates: [[10, 25], [11, 1]], weight: 10 },
-  win: { dates: [[12, 1], [3, 19]], weight: 4 },
+  win: { nature: "winter", weight: 4 },
   xmas: { dates: [[12, 20], [12, 26]], weight: 10 },
   ss: { season: "start", weight: 6 },
   se: { season: "end", weight: 6 },
@@ -90,6 +90,66 @@ function inDates(d, [[m1, d1], [m2, d2]]) {
   return a <= b ? x >= a && x <= b : x >= a || x <= b;
 }
 
+// The seasons, the start of school and the cold of January are those of the player's country, told by the
+// time zone of the PC or the phone. North of the equator by default; seasons by the calendar (winter on
+// December 21) unless the country counts them by whole months (winter on December 1).
+const SOUTH_MONTHS = /^(Australia\/|Antarctica\/|Pacific\/(Auckland|Chatham)$)/;
+const SOUTH = new RegExp(
+  "^(America/(Argentina/.+|Buenos_Aires|Cordoba|Mendoza|Santiago|Punta_Arenas|Montevideo|Asuncion|La_Paz|Lima|" +
+    "Sao_Paulo|Campo_Grande|Cuiaba|Bahia|Maceio|Recife|Araguaina|Fortaleza|Belem|Santarem|Manaus|Porto_Velho|" +
+    "Rio_Branco|Eirunepe|Boa_Vista|Noronha)|Africa/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|" +
+    "Mbabane|Blantyre|Lubumbashi)|Indian/(Reunion|Mauritius|Antananarivo|Mayotte)|Pacific/(Noumea|Tahiti|Fiji|" +
+    "Tongatapu|Apia|Efate|Rarotonga|Norfolk|Gambier|Marquesas|Pitcairn|Easter|Wallis|Niue))$",
+);
+const NORTH_MONTHS = new RegExp(
+  "^(Asia/(Tokyo|Seoul|Pyongyang|Shanghai|Chongqing|Harbin|Urumqi|Hong_Kong|Macau|Taipei|Yekaterinburg|Omsk|" +
+    "Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Vladivostok|Ust-Nera|" +
+    "Magadan|Sakhalin|Srednekolymsk|Kamchatka|Anadyr|Almaty|Qostanay|Qyzylorda|Aqtobe|Aqtau|Atyrau|Oral|Bishkek|" +
+    "Tashkent|Samarkand|Dushanbe|Ashgabat)|Europe/(Moscow|Kaliningrad|Samara|Volgograd|Saratov|Ulyanovsk|" +
+    "Astrakhan|Kirov|Minsk|Kyiv|Kiev|Simferopol))$",
+);
+/** When school starts, where it is not in the first week of September. */
+const SCHOOL = [
+  [/^Asia\/Tokyo$/, [[4, 6], [4, 12]]],
+  [/^Asia\/Seoul$/, [[3, 2], [3, 8]]],
+  [/^America\/(Argentina\/.+|Buenos_Aires|Cordoba|Mendoza|Santiago|Punta_Arenas|Montevideo)$/, [[3, 1], [3, 7]]],
+  [/^Africa\/Johannesburg$/, [[1, 14], [1, 20]]],
+];
+
+/** What the rules need to know of the country whose time zone this is (an IANA name, as Intl gives it). */
+export function placeOf(tz = "") {
+  const south = SOUTH_MONTHS.test(tz) || SOUTH.test(tz);
+  const months = SOUTH_MONTHS.test(tz) || NORTH_MONTHS.test(tz);
+  const school = SCHOOL.find(([re]) => re.test(tz))?.[1] ?? (south ? [[2, 1], [2, 7]] : [[9, 1], [9, 7]]);
+  return { south, months, school };
+}
+
+function localZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  } catch {
+    return "";
+  }
+}
+
+const CALENDAR = { spring: [[3, 20], [6, 20]], summer: [[6, 21], [9, 21]], autumn: [[9, 22], [12, 20]], winter: [[12, 21], [3, 19]] };
+const MONTHS = { spring: [[3, 1], [5, 31]], summer: [[6, 1], [8, 31]], autumn: [[9, 1], [11, 30]], winter: [[12, 1], [2, 29]] };
+const OPPOSITE = { spring: "autumn", summer: "winter", autumn: "spring", winter: "summer" };
+/** Conversations that talk of the cold of January: in the south they wait for July. */
+const COLD_JANUARY = new Set(["jan2"]);
+const sixMonthsOn = ([m, d]) => [((m + 5) % 12) + 1, d];
+
+/** The rule of a conversation in this country. */
+function ruleOf(c, place) {
+  const rule = WHEN[familyOf(c.id)] ?? WHEN.g;
+  if (rule.nature) {
+    return { ...rule, dates: (place.months ? MONTHS : CALENDAR)[place.south ? OPPOSITE[rule.nature] : rule.nature] };
+  }
+  if (rule.school) return { ...rule, dates: place.school };
+  if (place.south && COLD_JANUARY.has(c.id)) return { ...rule, dates: rule.dates.map(sixMonthsOn) };
+  return rule;
+}
+
 /** First or last 7 days of a game season (seasons start in March, June, September and December). */
 function inSeasonEdge(d, edge) {
   const m = d.getMonth() + 1;
@@ -106,17 +166,18 @@ function fits(rule, d) {
   return true;
 }
 
-/** The conversations that can play at this local time, in the order of CHATS. */
-export function eligibleChats(d = new Date()) {
-  return CHATS.filter((c) => fits(WHEN[familyOf(c.id)] ?? WHEN.g, d));
+/** The conversations that can play at this local time, in the order of CHATS. tz: the player's time zone. */
+export function eligibleChats(d = new Date(), tz = localZone()) {
+  const place = placeOf(tz);
+  return CHATS.filter((c) => fits(ruleOf(c, place), d));
 }
 
 /**
  * One conversation for now: those of the moment weigh more than the anytime ones, and the recent ones are left
  * out until every one has played. rnd: a number in [0, 1).
  */
-export function pickChat(d = new Date(), recent = [], rnd = Math.random) {
-  const all = eligibleChats(d);
+export function pickChat(d = new Date(), recent = [], rnd = Math.random, tz = localZone()) {
+  const all = eligibleChats(d, tz);
   const fresh = all.filter((c) => !recent.includes(c.id));
   const pool = fresh.length ? fresh : all;
   const weight = (c) => (WHEN[familyOf(c.id)] ?? WHEN.g).weight;
