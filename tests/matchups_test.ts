@@ -57,3 +57,13 @@ Deno.test("teammates: your win % with the players you queue with in Open and Lea
   assertEquals([mates[0].open.n, mates[0].league.n], [4, 1]);
   assertEquals(teammates(rows.slice(0, 32), 5).length, 0, "4 matches together: not yet");
 });
+
+Deno.test("matchups carry your overall win %, the yardstick of each weapon's", () => {
+  const rows = [
+    ...match("win", {}, { enemyWeapons: [W(2010), W(40), W(40), W(40)] }),
+    ...match("win", {}, { enemyWeapons: [W(40), W(40), W(40), W(40)] }),
+    ...match("loss", {}, { enemyWeapons: [W(2010), W(40), W(40), W(40)] }),
+  ];
+  const m = buildMatchups(rows);
+  assertEquals([m.overall.wins, m.overall.losses], [2, 1]);
+});

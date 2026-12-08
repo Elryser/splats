@@ -149,7 +149,8 @@
     "winShort": "W",
     "lossShort": "L",
     "close": "Close",
-    "weapon": "Weapon"
+    "weapon": "Weapon",
+    "perPage": "per page"
   },
   "welcome": {
     "tagline": "All your Splatoon 3 stats in one place. XP, ranks, sessions, maps, matchups.",
@@ -467,13 +468,13 @@
     "matchesTitle": "The matches",
     "notFound": "Session not found",
     "ideal": "Ideal session length",
-    "idealUnit": "matches, then your win % drops",
-    "noDrop": "No clear drop over 10 matches: keep playing, we are watching.",
+    "idealUnit": "matches",
+    "noDrop": "Your win % holds to the end of your sessions: no limit to suggest for now.",
     "notEnough": "At least 10 matches at three session positions are needed to conclude.",
-    "idealHelp": "From your sessions: match position in the session compared with your overall win %.",
+    "idealHelp": "Your win % once warmed up (from match 3), compared with the rest of your sessions.",
     "journal": "Journal",
     "fatigue": "Fatigue and tilt",
-    "fatigueHelp": "Vertical line: your overall win % ({rate}). * = fewer than 10 matches.",
+    "fatigueHelp": "White line: your overall win % ({rate}). Small grey number: your form (50 = your usual level). Last column: matches (* fewer than 10; fewer than {min}: hidden).",
     "byIndex": "By match position in the session",
     "afterLosses": "By losses just before",
     "byRest": "By days off",
@@ -483,12 +484,14 @@
     "lossesN": "{n} loss.",
     "daysOff": "{n} d",
     "warmup": "Warm-up",
-    "warmupFirst": "Your first 2 matches",
-    "warmupRest": "After that",
+    "warmupFirst": "Matches 1 and 2",
+    "warmupRest": "From match 3",
     "warmupCold": "You start cold: 2 warm-up matches (Turf War or private) before ranked would save you some power.",
     "warmupFine": "No cold start: you are on form from the first match.",
     "bestHours": "Your best hours",
-    "noBestHours": "No hour stands out yet."
+    "noBestHours": "No hour stands out yet.",
+    "idealDrop": "After that, your win % goes from {from} to {to}.",
+    "warmupUnlucky": "You win your first 2 matches a little less, but you play them just as well (form at least as high): it is not a lack of warm-up."
   },
   "review": {
     "title": "To review",
@@ -627,7 +630,14 @@
     "player": "Player",
     "teammates": "Your teammates (Open and League)",
     "teammatesHelp": "Players you played with at least 5 times in Anarchy Open or League, and your win rate with each.",
-    "noTeammates": "No regular teammate yet."
+    "noTeammates": "No regular teammate yet.",
+    "enemiesHelp": "Your win % when at least one opponent plays the weapon. Green: above your overall win % ({rate}); orange: below.",
+    "alliesHelp": "Your win % when at least one of your 3 teammates plays the weapon (yours does not count). Green: above your overall win % ({rate}); orange: below.",
+    "minNote": "Ranked among weapons met in at least {n} matches.",
+    "sortWorst": "Worst",
+    "sortBest": "Best",
+    "sortMost": "Most met",
+    "sortBy": "Sort"
   },
   "team": {
     "title": "My team",

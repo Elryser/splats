@@ -275,12 +275,17 @@ a.btn-small { display: inline-flex; align-items: center; }
 .journal .input { width: 200px; }
 .journal-row { padding: 6px 0; border-bottom: 1px solid var(--border); font-weight: 700; }
 .ideal { font-size: 18px; margin: 0; } .ideal strong { font-size: 44px; color: var(--win); }
-.fat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
-.fat-block h3 { margin: 0 0 10px; font-size: 14px; }
-.fat-bars { display: flex; flex-direction: column; gap: 6px; }
-.fat-row { display: grid; grid-template-columns: 70px 1fr 48px 52px; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+/* Fatigue and tilt: the blocks flow in columns, so a long one (match number, hour) leaves no hole. */
+.fat-grid { columns: 2 300px; column-gap: 32px; }
+.fat-block { break-inside: avoid; margin-bottom: 18px; }
+.fat-help { margin: -8px 0 0; }
+.fat-block h3 { margin: 0 0 6px; font-size: 13px; }
+.fat-bars { display: flex; flex-direction: column; gap: 3px; }
+/* One line per bucket: label, bar, win %, form, matches. */
+.fat-row { display: grid; grid-template-columns: 64px minmax(60px, 1fr) 38px 24px 34px; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; min-height: 20px; }
+.fat-n { text-align: right; font-size: 11px; }
 .fat-row.small { opacity: 0.55; }
-.fat-track { position: relative; height: 12px; border-radius: 6px; background: #0B080F; overflow: hidden; }
+.fat-track { position: relative; height: 10px; border-radius: 5px; background: #0B080F; overflow: hidden; }
 .fat-fill { position: absolute; inset: 0 auto 0 0; background: var(--win); border-radius: 6px; }
 .fat-fill.below { background: var(--loss); }
 .fat-mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; opacity: 0.7; z-index: 1; }
@@ -481,7 +486,7 @@ select.input.small { width: auto; flex: none; }
 .consent-risk { border-left: 3px solid var(--mode-anarchy); padding: 10px 14px; background: #2E2410; border-radius: 8px; }
 
 /* Form (1.1): per bucket, per match, and bad luck or level */
-.fat-form { width: 34px; text-align: right; font-size: 12px; color: var(--muted); }
+.fat-form { text-align: right; font-size: 11px; color: var(--muted); }
 .fat-form.neg { color: var(--loss, #FF5A7A); }
 .luck-line { margin-top: 8px; }
 .luck-line p { margin: 2px 0; font-size: 13px; }
@@ -514,7 +519,33 @@ select.input.small { width: auto; flex: none; }
 .goal-line { margin: 6px 0 0; font-weight: 700; font-size: 14px; }
 .goal-line.pos { color: var(--win); }
 .goal-line.neg { color: var(--loss); }
-.goal-card { margin-bottom: 16px; }
+/* Sessions page: the list and the curves on the left, the side card on the right. */
+.sessions-layout { align-items: flex-start; }
+.stack { display: flex; flex-direction: column; gap: 20px; }
+.card.session-side { gap: 0; padding-top: 8px; font-weight: 500; }
+.side-block { padding: 14px 0; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+.side-block:first-child { border-top: 0; }
+.side-block h3 { margin: 0 0 2px; font-size: 16px; font-weight: 900; }
+.side-block p { margin: 0; }
+.goal-none { font-weight: 700; }
+.goal-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.goal-form select.input { width: auto; }
+.goal-form input.input { width: 64px !important; }
+.ideal-drop { font-weight: 700; }
+.warm-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--border); font-weight: 700; }
+.warm-row .muted { font-size: 11px; text-align: right; white-space: nowrap; }
+.warm-verdict { margin-top: 6px; }
+/* Lists by pages: previous, page, next on the left, rows per page on the right. */
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.pager-nav, .pager-size { display: flex; align-items: center; gap: 8px; }
+.pager-size .btn-small { min-width: 38px; justify-content: center; }
+.pager-card { margin-top: 20px; padding: 14px 22px; }
+/* Matchups: one weapon a row, win % against your overall win %. */
+.mu-head h2 { flex: 1 1 auto; }
+.mu-list { gap: 8px; }
+.mu-cell { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.15; min-width: 76px; }
+.mu-cell .dim { font-size: 11px; }
+.mu-cell.low strong { color: var(--muted); }
 .goal-card select.input { width: auto; }
 
 /* 1.2: Best Nine, solo/duo in X, lobby check, friends */

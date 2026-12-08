@@ -292,6 +292,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       if (Number(req.headers.get("content-length") ?? 0) > SOUND_MAX_BYTES) return json({ code: "sound_too_big" }, 413);
       const bytes = new Uint8Array(await req.arrayBuffer());
       if (bytes.length > SOUND_MAX_BYTES) return json({ code: "sound_too_big" }, 413);
+      // deno-lint-ignore no-control-regex -- control characters are what this strips
       const name = (url.searchParams.get("name") ?? "").replace(/[\u0000-\u001f]/g, "").slice(0, 120);
       if (!await app.setSound(bytes, name)) return json({ code: "sound_invalid" }, 400);
       return json(await app.soundState());
@@ -505,7 +506,11 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "GET" && p === "/api/sessions") {
       const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit") ?? 30) || 30));
-      return json(sessionsOf(app, accountId).sessions.slice(0, limit));
+      const offset = Math.max(0, Math.floor(Number(url.searchParams.get("offset") ?? 0) || 0));
+      const all = sessionsOf(app, accountId).sessions;
+      const items = all.slice(offset, offset + limit);
+      // total=1: one page and the count, for the Sessions page; otherwise the plain list as before.
+      return json(url.searchParams.get("total") === "1" ? { items, total: all.length } : items);
     }
     if (req.method === "GET" && p === "/api/session/current") {
       const { sessions, rows } = sessionsOf(app, accountId);

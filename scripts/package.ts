@@ -79,6 +79,20 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.6
+- Sessions : la liste se lit par pages de 10, 20 ou 50 (ton choix est retenu), comme l'Historique et les
+  sets et adversaires de Mon équipe.
+- Sessions : l'objectif de session (ex-objectif de séance) passe dans la carte de droite, avec la durée
+  idéale, l'échauffement et tes meilleures heures. Fatigue et tilt prend deux fois moins de place : une ligne
+  par barre, les cases de moins de 3 matchs masquées.
+- Correctif : la durée de session idéale ne s'affichait jamais quand tes premiers matchs étaient faibles.
+  Elle se calcule maintenant après l'échauffement, et dit de combien ton win % baisse ensuite.
+- Échauffement plus clair : win % et forme des matchs 1-2 contre la suite. Si tu perds un peu plus au début
+  mais joues aussi bien, l'app ne parle plus de démarrage à froid.
+- Analyse > Matchups : deux cartes au lieu de quatre (contre ces armes, avec ces armes), triées par pires,
+  meilleures ou plus croisées, en couleur par rapport à ton win % global. Toutes les armes y sont, plus
+  seulement les 40 les plus croisées.
+
 NOUVEAU DANS LA 1.3.5
 - Tridenfer : un jour ordinaire, 3 conversations sur 4 parlent du moment de la journée (matin, midi,
   après-midi, soirée, nuit), 1 sur 10 est « à toute heure », le reste parle du jour ou de la saison.

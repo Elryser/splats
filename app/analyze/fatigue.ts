@@ -7,8 +7,19 @@ import { SMALL_SAMPLE } from "../config.ts";
 
 /** form: average form score (50 = usual level) of the bucket's scored matches, or null. */
 export type Bucket = { label: string; wr: WinRate; small: boolean; form: number | null };
-/** The first WARMUP matches of each session against the rest. */
-export type Warmup = { first: WinRate; rest: WinRate; firstForm: number | null; restForm: number | null };
+/**
+ * The first WARMUP matches of each session against the rest. verdict: "cold" when you win clearly less and do
+ * not play as well (or no form is known), "unlucky" when you win less but play as well, "fine" otherwise.
+ */
+export type Warmup = {
+  first: WinRate;
+  rest: WinRate;
+  firstForm: number | null;
+  restForm: number | null;
+  verdict: "cold" | "unlucky" | "fine";
+};
+/** The ideal length, with the win % once warmed up (level) and from the match after it on (after). */
+export type Ideal = { length: number; level: number; after: number };
 export type Fatigue = {
   byIndex: Bucket[];
   afterLosses: Bucket[];
@@ -18,6 +29,7 @@ export type Fatigue = {
   overall: WinRate;
   /** Matches per session after which the win % drops; null when unknown. */
   idealLength: number | null;
+  ideal: Ideal | null;
   /** At least three match numbers have enough matches to judge. */
   enough: boolean;
   /** null until the first matches of sessions are numerous enough to judge. */
@@ -30,6 +42,8 @@ export const WARMUP = 2;
 const HOUR_MARGIN = 0.05;
 
 const MARGIN = 0.05;
+/** Form points the first matches must lose to count as playing worse (an average of ~70 matches moves ~2). */
+const FORM_GAP = 3;
 
 function avgForm(rows: MatchRow[], scores: Map<string, number>): number | null {
   const xs = rows.map((r) => scores.get(r.key)).filter((v): v is number => v !== undefined);
@@ -46,6 +60,32 @@ function buckets(groups: Map<string, MatchRow[]>, order: string[], scores: Map<s
 
 function push(m: Map<string, MatchRow[]>, k: string, r: MatchRow) {
   m.set(k, [...(m.get(k) ?? []), r]);
+}
+
+/**
+ * Matches per session after which the win % drops, or null. The level is the win % once warmed up (from match
+ * WARMUP + 1), so a cold start hides nothing. The drop is the first match number k after it where both that
+ * match and the rest of the session (k and later, 10+ included) fall clearly below that level, each with enough
+ * matches: one bad match number in the middle is no drop when the matches after it hold.
+ */
+function dropAfterWarmup(idx: Map<string, MatchRow[]>): Ideal | null {
+  const at = (i: number) => idx.get(i > 10 ? "10+" : String(i)) ?? [];
+  const from = (k: number) => Array.from({ length: 11 - k + 1 }, (_, j) => at(k + j)).flat(); // k .. 10, then 10+
+  const level = winRate(from(WARMUP + 1)).rate;
+  if (level == null) return null;
+  for (let k = WARMUP + 2; k <= 10; k++) {
+    const here = winRate(at(k)), rest = winRate(from(k));
+    if (here.n < SMALL_SAMPLE || rest.n < SMALL_SAMPLE) continue;
+    if ((here.rate ?? 0) < level - MARGIN && (rest.rate ?? 0) < level - MARGIN) return { length: k - 1, level, after: rest.rate! };
+  }
+  return null;
+}
+
+function warmupOf(first: WinRate, rest: WinRate, firstForm: number | null, restForm: number | null): Warmup {
+  const losesMore = (first.rate ?? 0) < (rest.rate ?? 0) - MARGIN;
+  const playsAsWell = firstForm != null && restForm != null && firstForm > restForm - FORM_GAP;
+  const verdict = !losesMore ? "fine" : playsAsWell ? "unlucky" : "cold";
+  return { first, rest, firstForm, restForm, verdict };
 }
 
 export function buildFatigue(rows: MatchRow[], gapMin: number, scores: Map<string, number> = new Map()): Fatigue {
@@ -80,11 +120,7 @@ export function buildFatigue(rows: MatchRow[], gapMin: number, scores: Map<strin
   const byIndex = buckets(idx, [...Array.from({ length: 10 }, (_, i) => String(i + 1)), "10+"], scores);
   const judged = byIndex.filter((b) => b.label !== "10+" && b.wr.n >= SMALL_SAMPLE);
   const enough = judged.length >= 3;
-  let idealLength: number | null = null;
-  if (enough && overall.rate != null) {
-    const drop = judged.findIndex((b) => (b.wr.rate ?? 0) < overall.rate! - MARGIN);
-    if (drop > 0) idealLength = Number(judged[drop - 1].label);
-  }
+  const ideal = enough ? dropAfterWarmup(idx) : null;
   const byHour = buckets(hour, Array.from({ length: 24 }, (_, h) => String(h)), scores);
   const first = winRate(warm), restWr = winRate(later);
   const bestHours = overall.rate == null ? [] : byHour
@@ -98,10 +134,11 @@ export function buildFatigue(rows: MatchRow[], gapMin: number, scores: Map<strin
     byWeekday: buckets(day, ["1", "2", "3", "4", "5", "6", "0"], scores),
     byRest: buckets(rest, ["0", "1", "2-3", "4+"], scores),
     overall,
-    idealLength,
+    idealLength: ideal?.length ?? null,
+    ideal,
     enough,
     warmup: first.n >= SMALL_SAMPLE && restWr.n >= SMALL_SAMPLE
-      ? { first, rest: restWr, firstForm: avgForm(warm, scores), restForm: avgForm(later, scores) }
+      ? warmupOf(first, restWr, avgForm(warm, scores), avgForm(later, scores))
       : null,
     bestHours,
   };

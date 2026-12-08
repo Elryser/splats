@@ -39,7 +39,8 @@ export function analysisPayload(repo: Repo, f: Filters, loc: Localizer, patches:
   return {
     performance: buildPerformance(rows),
     factors,
-    matchups: { enemies: m.enemies.slice(0, 40).map(weapon), allies: m.allies.slice(0, 40).map(weapon) },
+    // Every weapon: the page pages and sorts them (the worst ones are not always among the most met).
+    matchups: { overall: m.overall, enemies: m.enemies.map(weapon), allies: m.allies.map(weapon) },
     comps: {
       ...comps,
       enemySpecials: comps.enemySpecials.map((s) => ({

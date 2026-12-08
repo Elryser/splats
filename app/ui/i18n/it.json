@@ -149,7 +149,8 @@
     "winShort": "V",
     "lossShort": "S",
     "close": "Chiudi",
-    "weapon": "Arma"
+    "weapon": "Arma",
+    "perPage": "per pagina"
   },
   "welcome": {
     "tagline": "Tutte le tue statistiche di Splatoon 3 in un solo posto. XP, gradi, sessioni, scenari, matchup.",
@@ -467,13 +468,13 @@
     "matchesTitle": "Le partite",
     "notFound": "Sessione non trovata",
     "ideal": "Durata ideale della sessione",
-    "idealUnit": "partite, poi la tua % di vittorie cala",
-    "noDrop": "Nessun calo chiaro su 10 partite: continua a giocare, teniamo d'occhio.",
+    "idealUnit": "partite",
+    "noDrop": "La tua % di vittorie regge fino alla fine delle sessioni: nessun limite da consigliare per ora.",
     "notEnough": "Servono almeno 10 partite in tre posizioni di sessione per concludere.",
-    "idealHelp": "Dalle tue sessioni: posizione della partita nella sessione rispetto alla tua % di vittorie globale.",
+    "idealHelp": "La tua % di vittorie una volta scaldato (dalla 3ª partita), confrontata con il resto delle sessioni.",
     "journal": "Diario",
     "fatigue": "Stanchezza e tilt",
-    "fatigueHelp": "Linea verticale: la tua % di vittorie globale ({rate}). * = meno di 10 partite.",
+    "fatigueHelp": "Linea bianca: la tua % di vittorie globale ({rate}). Numero grigio: la tua forma (50 = il tuo livello abituale). Ultima colonna: partite (* meno di 10; meno di {min}: nascosta).",
     "byIndex": "Per posizione della partita nella sessione",
     "afterLosses": "Per sconfitte subito prima",
     "byRest": "Per giorni di pausa",
@@ -483,12 +484,14 @@
     "lossesN": "{n} sconf.",
     "daysOff": "{n} g",
     "warmup": "Riscaldamento",
-    "warmupFirst": "Le tue prime 2 partite",
-    "warmupRest": "Dopo",
+    "warmupFirst": "Partite 1 e 2",
+    "warmupRest": "Dalla 3ª",
     "warmupCold": "Parti a freddo: 2 partite di riscaldamento (Mischia mollusca o private) prima delle competitive ti farebbero perdere meno punti.",
     "warmupFine": "Nessuna partenza a freddo: sei al tuo livello fin dalla prima partita.",
     "bestHours": "Le tue ore migliori",
-    "noBestHours": "Nessuna ora spicca per ora."
+    "noBestHours": "Nessuna ora spicca per ora.",
+    "idealDrop": "Dopo, la tua % di vittorie passa da {from} a {to}.",
+    "warmupUnlucky": "Vinci un po' meno le prime 2 partite, ma le giochi altrettanto bene (forma almeno uguale): non è mancanza di riscaldamento."
   },
   "review": {
     "title": "Da rivedere",
@@ -627,7 +630,14 @@
     "player": "Giocatore",
     "teammates": "I tuoi compagni (Aperta e Lega)",
     "teammatesHelp": "I giocatori con cui hai giocato almeno 5 volte in Aperta o in Lega, e la tua % di vittorie con ciascuno.",
-    "noTeammates": "Nessun compagno abituale per ora."
+    "noTeammates": "Nessun compagno abituale per ora.",
+    "enemiesHelp": "La tua % di vittorie quando almeno un avversario usa l'arma. Verde: sopra la tua % globale ({rate}); arancione: sotto.",
+    "alliesHelp": "La tua % di vittorie quando almeno uno dei tuoi 3 compagni usa l'arma (la tua non conta). Verde: sopra la tua % globale ({rate}); arancione: sotto.",
+    "minNote": "Classifica tra le armi viste in almeno {n} partite.",
+    "sortWorst": "Peggiori",
+    "sortBest": "Migliori",
+    "sortMost": "Più incontrate",
+    "sortBy": "Ordina"
   },
   "team": {
     "title": "La mia squadra",

@@ -2,11 +2,13 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { chips, L, num, pct } from "./common.js";
+import { chips, L, num, pager, pageSize, pct } from "./common.js";
 import { weaponIcon } from "../img.js";
 import { heatGrid } from "./maps.js";
 
 let tab = "sets";
+/** Pages of the sets list and of the opponents (10, 20 or 50 a page). */
+let setsPage = 0, oppPage = 0;
 /** null: all private battles; else the id of one of your teams. */
 let teamId = null;
 /** The team form: null (closed), "new", or the team being edited. */
@@ -41,22 +43,34 @@ export function editableName(text, placeholder, onSave, cls = "") {
 
 const score = (s) => h("span", { class: `set-score num ${s.result}` }, `${s.wins} – ${s.losses}`);
 
-function setsTab(d) {
+/** The page of `list` to show, page reset when the list got shorter. */
+function pageOf(list, key, at) {
+  const size = pageSize(key);
+  const p = at * size >= list.length ? 0 : at;
+  return { p, size, shown: list.slice(p * size, (p + 1) * size) };
+}
+
+function setsTab(d, redraw) {
   const showTeam = !d.team && d.teams.length > 0;
   if (!d.sets.length) return h("section", { class: "card" }, h("p", { class: "muted" }, t("team.noSets")));
+  const { p, size, shown } = pageOf(d.sets, "teamSets", setsPage);
+  setsPage = p;
   return h("section", { class: "card" },
     h("p", { class: "muted set-help" }, t("team.setsHelp")),
     h("div", { class: "table-wrap" }, h("table", { class: "data" },
       h("thead", {}, h("tr", {}, [t("team.when"), showTeam ? t("team.pick") : null, t("team.opponent"), t("team.format"), t("team.score"), t("team.rules")]
         .filter((c) => c != null).map((c) => h("th", {}, c)))),
-      h("tbody", {}, d.sets.map((s) =>
+      h("tbody", {}, shown.map((s) =>
         h("tr", { class: "clickable", onClick: () => (location.hash = `#/set/${encodeURIComponent(s.id)}`) },
           h("td", {}, fmtDateTime(s.start, L())),
           showTeam ? h("td", { class: "muted" }, d.teams.find((x) => x.id === s.team)?.name ?? "—") : null,
           h("td", {}, h("strong", {}, oppName(s.opponent))),
           h("td", {}, s.format ?? t("team.scrim", { n: s.matches.length })),
           h("td", {}, score(s)),
-          h("td", { class: "muted" }, [...new Set(s.matches.map((m) => t(`rulesShort.${m.rule}`)))].join(" · "))))))));
+          h("td", { class: "muted" }, [...new Set(s.matches.map((m) => t(`rulesShort.${m.rule}`)))].join(" · "))))))),
+    d.sets.length > 10
+      ? pager({ list: "teamSets", page: setsPage, size, total: d.sets.length, onPage: (x) => { setsPage = x; redraw(); }, onSize: () => { setsPage = 0; redraw(); } })
+      : null);
 }
 
 function rosterTab(d) {
@@ -81,7 +95,13 @@ function rosterTab(d) {
 
 function opponentsTab(d, ctx, redraw) {
   if (!d.opponents.length) return h("section", { class: "card" }, h("p", { class: "muted" }, t("team.noSets")));
-  return h("div", { class: "opp-grid" }, d.opponents.map((o) =>
+  const { p, size, shown } = pageOf(d.opponents, "teamOpponents", oppPage);
+  oppPage = p;
+  const pages = d.opponents.length > 10
+    ? h("section", { class: "card pager-card" }, pager({ list: "teamOpponents", page: oppPage, size, total: d.opponents.length,
+      onPage: (x) => { oppPage = x; redraw(); }, onSize: () => { oppPage = 0; redraw(); } }))
+    : null;
+  return [h("div", { class: "opp-grid" }, shown.map((o) =>
     h("section", { class: "card" },
       h("h2", {}, editableName(oppName(o), t("team.teamOf", { name: o.lead }), async (name) => {
         await ctx.api.post("/api/team/opponents", { id: o.id, name });
@@ -94,7 +114,7 @@ function opponentsTab(d, ctx, redraw) {
       h("p", { class: "muted", style: { margin: 0, fontSize: "13px" } }, o.players.slice(0, 6).map((p) => `${p.name} (${p.matches})`).join(" · ")),
       h("a", { class: "btn-small primary", href: `#/opponent/${encodeURIComponent(o.id)}`, style: { alignSelf: "flex-start" } }, t("opp.open")),
       h("div", { class: "chip-group" }, d.sets.filter((s) => o.sets.includes(s.id)).map((s) =>
-        h("a", { class: "btn-small", href: `#/set/${encodeURIComponent(s.id)}` }, `${fmtDateTime(s.start, L())} · ${s.wins}-${s.losses}`))))));
+        h("a", { class: "btn-small", href: `#/set/${encodeURIComponent(s.id)}` }, `${fmtDateTime(s.start, L())} · ${s.wins}-${s.losses}`)))))), pages];
 }
 
 /** Create or edit a team: a name, the tournament or league, and its players (from your roster or a search). */
@@ -217,7 +237,7 @@ export async function render(root, ctx) {
       body = h("section", { class: "card" },
         h("p", { class: "muted", style: { margin: 0, fontSize: "12px" } }, t(d.team ? "team.mapsHelpAll" : "team.mapsHelp")),
         heatGrid(await ctx.api.get("/api/heatmap?group=private")));
-    } else body = setsTab(d);
+    } else body = setsTab(d, draw);
     const ts = d.totals;
     mount(root,
       h("div", { class: "between" },

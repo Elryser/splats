@@ -67,3 +67,39 @@ Deno.test("best hours: hours clearly above your average, with enough matches, be
   const h20 = String(new Date(Date.UTC(2026, 10, 1, 20, 0)).getHours());
   assertEquals(f.bestHours, [h20]);
 });
+
+/** 12 evening sessions, each with these outcomes in order. */
+function sessionsOf(pattern: ("win" | "loss")[]) {
+  const rows: ReturnType<typeof row>[] = [];
+  for (let d = 1; d <= 12; d++) {
+    pattern.forEach((o, i) => rows.push(row(new Date(Date.UTC(2026, 10, d, 18, i * 6)).toISOString(), o)));
+  }
+  return rows;
+}
+
+Deno.test("ideal length: a cold start does not hide the drop that comes later", () => {
+  // Lost first match, then four wins, then two losses: the session should stop after 5.
+  const f = buildFatigue(sessionsOf(["loss", "win", "win", "win", "win", "loss", "loss"]), 20);
+  assertEquals([f.idealLength, f.enough], [5, true]);
+});
+
+Deno.test("ideal length: one bad match number in the middle is no drop when the rest of the session holds", () => {
+  const f = buildFatigue(sessionsOf(["win", "win", "win", "loss", "win", "win", "win", "win"]), 20);
+  assertEquals([f.idealLength, f.enough], [null, true]);
+});
+
+Deno.test("ideal length comes with the level once warmed up and the win % after it", () => {
+  const f = buildFatigue(sessionsOf(["loss", "win", "win", "win", "win", "loss", "loss"]), 20);
+  assertEquals(f.ideal, { length: 5, level: 0.6, after: 0 });
+  assertEquals(buildFatigue(sessionsOf(["win", "win", "win", "loss", "win", "win", "win", "win"]), 20).ideal, null);
+});
+
+Deno.test("warm-up verdict: cold when you lose more and play worse, unlucky when you lose more but play as well", () => {
+  const rows = sessionsOf(["loss", "loss", "win", "win", "win"]);
+  const formOf = (first: number, rest: number) =>
+    new Map(rows.map((r, i) => [r.key, i % 5 < 2 ? first : rest]));
+  assertEquals(buildFatigue(rows, 20).warmup!.verdict, "cold", "no form: the win % decides");
+  assertEquals(buildFatigue(rows, 20, formOf(44, 50)).warmup!.verdict, "cold");
+  assertEquals(buildFatigue(rows, 20, formOf(52, 50)).warmup!.verdict, "unlucky");
+  assertEquals(buildFatigue(sessionsOf(["win", "win", "win", "loss", "win"]), 20).warmup!.verdict, "fine");
+});
