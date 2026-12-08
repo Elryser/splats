@@ -1,7 +1,7 @@
 // Advanced analysis: performance (per minute, team share, win factors, patches), matchups and comps, build lab.
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
-import { chips, L, num, pct } from "./common.js";
+import { chips, L, num, PAGE_SIZES, pager, pageSize, pct } from "./common.js";
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
 import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img, initials, weaponIcon } from "../img.js";
@@ -97,14 +97,55 @@ function perfTab(a, settings) {
   ];
 }
 
-function weaponRow(e) {
-  return h("li", {}, weaponIcon(e.weaponImg, e.weaponName, 30), h("span", { class: "grow-text" }, e.weaponName), wrCell(e.wr));
+/** Sort of each matchup card: worst and best among the weapons met often enough, or most met first. */
+const matchSort = { enemies: "worst", allies: "best" };
+const matchPage = { enemies: 0, allies: 0 };
+
+function sortedWeapons(list, sort) {
+  if (sort === "most") return list; // the server sends them most met first
+  const solid = list.filter((e) => e.n >= MIN_N && e.wr.rate != null);
+  const by = sort === "worst" ? (x, y) => x.wr.rate - y.wr.rate : (x, y) => y.wr.rate - x.wr.rate;
+  return solid.sort((x, y) => by(x, y) || y.n - x.n);
 }
 
-function extremes(list) {
-  const solid = list.filter((e) => e.n >= MIN_N && e.wr.rate != null);
-  const asc = [...solid].sort((x, y) => x.wr.rate - y.wr.rate);
-  return { worst: asc.slice(0, 5), best: asc.slice(-5).reverse() };
+/** One weapon: its win %, green above your overall win % and orange below, and how many matches. */
+function matchupRow(e, overall) {
+  const r = e.wr.rate;
+  const tip = `${t("common.wins", { w: e.wr.wins, l: e.wr.losses })} · ${t("common.ci", { lo: pct(e.wr.ci.lo), hi: pct(e.wr.ci.hi) })}`;
+  return h("li", { title: tip },
+    weaponIcon(e.weaponImg, e.weaponName, 30),
+    h("span", { class: "grow-text" }, e.weaponName),
+    h("span", { class: ["mu-cell", "num", e.n < MIN_N ? "low" : null] },
+      h("strong", { class: r == null || overall == null ? "" : r >= overall ? "pos" : "neg" }, pct(r)),
+      h("span", { class: "dim" }, t("common.matches", { n: e.n }))));
+}
+
+/** "Against these weapons" or "With these weapons": sorted, paged, with what the numbers mean. */
+function matchupCard(side, m) {
+  const box = h("section", { class: "card" });
+  const overall = m.overall?.rate ?? null;
+  const draw = () => {
+    const sort = matchSort[side];
+    const items = sortedWeapons(m[side], sort);
+    const size = pageSize("matchups");
+    if (matchPage[side] * size >= items.length) matchPage[side] = 0;
+    const shown = items.slice(matchPage[side] * size, (matchPage[side] + 1) * size);
+    mount(box,
+      h("div", { class: "between mu-head" }, h("h2", {}, t(`analysis.${side}`)),
+        chips([{ id: "worst", label: t("analysis.sortWorst") }, { id: "best", label: t("analysis.sortBest") }, { id: "most", label: t("analysis.sortMost") }],
+          sort, (x) => { matchSort[side] = x; matchPage[side] = 0; draw(); }, t("analysis.sortBy"))),
+      h("p", { class: "muted set-help" }, t(`analysis.${side}Help`, { rate: pct(overall) }),
+        sort === "most" ? "" : ` ${t("analysis.minNote", { n: MIN_N })}`),
+      shown.length
+        ? h("ul", { class: "weapon-list mu-list" }, shown.map((e) => matchupRow(e, overall)))
+        : h("p", { class: "muted" }, t("analysis.noneYet")),
+      items.length > PAGE_SIZES[0]
+        ? pager({ list: "matchups", page: matchPage[side], size, total: items.length,
+          onPage: (p) => { matchPage[side] = p; draw(); }, onSize: () => { matchPage[side] = 0; draw(); } })
+        : null);
+  };
+  draw();
+  return box;
 }
 
 function bucketTable(title, mine, theirs) {
@@ -117,17 +158,8 @@ function bucketTable(title, mine, theirs) {
 
 function matchupsTab(a) {
   if (!a.performance.n) return h("section", { class: "card" }, h("p", { class: "muted" }, t("analysis.empty")));
-  const ex = extremes(a.matchups.enemies);
-  const list = (items) => items.length ? h("ul", { class: "weapon-list" }, items.map(weaponRow)) : h("p", { class: "muted" }, t("analysis.noneYet"));
   return [
-    h("div", { class: "grid-2" },
-      h("section", { class: "card" }, h("h2", {}, t("analysis.worst")), h("p", { class: "muted set-help" }, t("analysis.minN", { n: MIN_N })), list(ex.worst)),
-      h("section", { class: "card" }, h("h2", {}, t("analysis.best")), h("p", { class: "muted set-help" }, t("analysis.minN", { n: MIN_N })), list(ex.best))),
-    h("div", { class: "grid-2" },
-      h("section", { class: "card" }, h("h2", {}, t("analysis.enemies")), h("p", { class: "muted set-help" }, t("analysis.matchupsHelp")),
-        h("div", { class: "scroll-list" }, list(a.matchups.enemies))),
-      h("section", { class: "card" }, h("h2", {}, t("analysis.allies")), h("p", { class: "muted set-help" }, t("analysis.matchupsHelp")),
-        h("div", { class: "scroll-list" }, list(a.matchups.allies)))),
+    h("div", { class: "grid-2" }, matchupCard("enemies", a.matchups), matchupCard("allies", a.matchups)),
     h("section", { class: "card" },
       h("h2", {}, t("analysis.comps")),
       h("p", { class: "muted set-help" }, t("analysis.compsHelp")),

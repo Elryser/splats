@@ -149,7 +149,8 @@
     "winShort": "W",
     "lossShort": "V",
     "close": "Sluiten",
-    "weapon": "Wapen"
+    "weapon": "Wapen",
+    "perPage": "per pagina"
   },
   "welcome": {
     "tagline": "Al je Splatoon 3-statistieken op één plek. XP, rangen, sessies, arena's, matchups.",
@@ -467,13 +468,13 @@
     "matchesTitle": "De gevechten",
     "notFound": "Sessie niet gevonden",
     "ideal": "Ideale sessieduur",
-    "idealUnit": "gevechten, daarna daalt je winst %",
-    "noDrop": "Geen duidelijke daling over 10 gevechten: speel door, we houden het in de gaten.",
+    "idealUnit": "gevechten",
+    "noDrop": "Je winst % houdt stand tot het eind van je sessies: voorlopig geen grens aan te raden.",
     "notEnough": "Er zijn minstens 10 gevechten op drie sessieposities nodig voor een conclusie.",
-    "idealHelp": "Uit je sessies: positie van het gevecht in de sessie vergeleken met je totale winst %.",
+    "idealHelp": "Je winst % na het opwarmen (vanaf het 3e gevecht), vergeleken met de rest van je sessies.",
     "journal": "Dagboek",
     "fatigue": "Vermoeidheid en tilt",
-    "fatigueHelp": "Verticale lijn: je totale winst % ({rate}). * = minder dan 10 gevechten.",
+    "fatigueHelp": "Witte lijn: je totale winst % ({rate}). Klein grijs getal: je vorm (50 = je gewone niveau). Laatste kolom: gevechten (* minder dan 10; minder dan {min}: verborgen).",
     "byIndex": "Per positie van het gevecht in de sessie",
     "afterLosses": "Per verliezen vlak ervoor",
     "byRest": "Per rustdagen",
@@ -483,12 +484,14 @@
     "lossesN": "{n} verl.",
     "daysOff": "{n} d",
     "warmup": "Opwarmen",
-    "warmupFirst": "Je eerste 2 matches",
-    "warmupRest": "Daarna",
+    "warmupFirst": "Gevechten 1 en 2",
+    "warmupRest": "Vanaf het 3e",
     "warmupCold": "Je begint koud: 2 opwarmmatches (Turfoorlog of privé) vóór ranked zouden je punten besparen.",
     "warmupFine": "Geen koude start: je zit vanaf de eerste match op niveau.",
     "bestHours": "Je beste uren",
-    "noBestHours": "Nog geen uur springt eruit."
+    "noBestHours": "Nog geen uur springt eruit.",
+    "idealDrop": "Daarna gaat je winst % van {from} naar {to}.",
+    "warmupUnlucky": "Je wint je eerste 2 gevechten iets minder vaak, maar je speelt ze even goed (vorm minstens gelijk): het ligt niet aan opwarmen."
   },
   "review": {
     "title": "Terugkijken",
@@ -627,7 +630,14 @@
     "player": "Speler",
     "teammates": "Je teamgenoten (Open en Liga)",
     "teammatesHelp": "Spelers met wie je minstens 5 keer in Open of Liga speelde, en je winstpercentage met elk.",
-    "noTeammates": "Nog geen vaste teamgenoten."
+    "noTeammates": "Nog geen vaste teamgenoten.",
+    "enemiesHelp": "Je winst % als minstens één tegenstander het wapen speelt. Groen: boven je totale winst % ({rate}); oranje: eronder.",
+    "alliesHelp": "Je winst % als minstens één van je 3 teamgenoten het wapen speelt (dat van jou telt niet). Groen: boven je totale winst % ({rate}); oranje: eronder.",
+    "minNote": "Rangschikking van wapens die je in minstens {n} gevechten tegenkwam.",
+    "sortWorst": "Slechtste",
+    "sortBest": "Beste",
+    "sortMost": "Vaakst gezien",
+    "sortBy": "Sorteren"
   },
   "team": {
     "title": "Mijn team",

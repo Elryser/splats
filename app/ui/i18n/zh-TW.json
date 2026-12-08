@@ -149,7 +149,8 @@
     "winShort": "勝",
     "lossShort": "敗",
     "close": "關閉",
-    "weapon": "武器"
+    "weapon": "武器",
+    "perPage": "每頁"
   },
   "welcome": {
     "tagline": "斯普拉遁 3 的所有數據集中在一處。XP、技術等級、時段、場地、對位。",
@@ -467,13 +468,13 @@
     "matchesTitle": "對戰列表",
     "notFound": "找不到時段",
     "ideal": "理想的時段長度",
-    "idealUnit": "場，之後勝率會下降",
-    "noDrop": "10 場內沒有明顯下滑：繼續玩，我們會留意。",
+    "idealUnit": "場",
+    "noDrop": "你的勝率能保持到時段結束：目前不需要限制。",
     "notEnough": "至少需要在時段中的三個位置各有 10 場才能得出結論。",
-    "idealHelp": "根據你的時段：對戰在時段中的位置與整體勝率的比較。",
+    "idealHelp": "熱身後（從第 3 場起）的勝率，與時段後面的對局比較。",
     "journal": "日誌",
     "fatigue": "疲勞與心態",
-    "fatigueHelp": "直線：你的整體勝率（{rate}）。* = 少於 10 場。",
+    "fatigueHelp": "白線：你的整體勝率（{rate}）。灰色小數字：你的狀態（50 = 平時水準）。最後一欄：場數（* 少於 10 場；少於 {min} 場不顯示）。",
     "byIndex": "依對戰在時段中的位置",
     "afterLosses": "依之前的連敗數",
     "byRest": "依休息天數",
@@ -483,12 +484,14 @@
     "lossesN": "{n} 敗",
     "daysOff": "{n} 天",
     "warmup": "熱身",
-    "warmupFirst": "前 2 場",
-    "warmupRest": "之後",
+    "warmupFirst": "第 1–2 場",
+    "warmupRest": "第 3 場起",
     "warmupCold": "你開局偏冷：排位前先打 2 場熱身（占地對戰或私人比賽）能少掉分。",
     "warmupFine": "沒有冷啟動：你從第一場就進入狀態。",
     "bestHours": "你的最佳時段",
-    "noBestHours": "暫時沒有特別突出的時段。"
+    "noBestHours": "暫時沒有特別突出的時段。",
+    "idealDrop": "之後，你的勝率從 {from} 降到 {to}。",
+    "warmupUnlucky": "前 2 場贏得少一點，但你發揮得一樣好（狀態不低於平時）：不是沒熱身的問題。"
   },
   "review": {
     "title": "待回顧",
@@ -627,7 +630,14 @@
     "player": "玩家",
     "teammates": "你的隊友（開放和聯賽）",
     "teammatesHelp": "在開放或聯賽中一起玩過至少 5 次的玩家，以及與每人的勝率。",
-    "noTeammates": "還沒有固定隊友。"
+    "noTeammates": "還沒有固定隊友。",
+    "enemiesHelp": "對方至少一人使用該武器時你的勝率。綠色：高於你的整體勝率（{rate}）；橙色：低於。",
+    "alliesHelp": "你的 3 名隊友中至少一人使用該武器時你的勝率（不含你自己的武器）。綠色：高於你的整體勝率（{rate}）；橙色：低於。",
+    "minNote": "在至少 {n} 場中遇到的武器之間排名。",
+    "sortWorst": "最差",
+    "sortBest": "最佳",
+    "sortMost": "最常遇到",
+    "sortBy": "排序"
   },
   "team": {
     "title": "我的隊伍",

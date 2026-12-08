@@ -245,3 +245,13 @@ Deno.test("stop-loss sound: own WAV or MP3 kept, anything else refused, back to 
   assertEquals((await (await handle(get("/api/settings"), app, PORT)).json()).lossSound, true); // on by default
   app.close();
 });
+
+Deno.test("sessions by page: offset and the total when asked, a plain list otherwise", async () => {
+  const app = await demo();
+  const all = await (await handle(get("/api/sessions?limit=200"), app, PORT)).json();
+  const p = await (await handle(get("/api/sessions?limit=10&offset=10&total=1"), app, PORT)).json();
+  assertEquals(p.total, all.length);
+  assertEquals(p.items.map((s: { id: string }) => s.id), all.slice(10, 20).map((s: { id: string }) => s.id));
+  assertEquals(Array.isArray(await (await handle(get("/api/sessions?limit=3"), app, PORT)).json()), true);
+  app.close();
+});

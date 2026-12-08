@@ -1,4 +1,5 @@
-// Session goal (1.2): one stat per 3 minutes, set on the Sessions page, followed on the home card and the session.
+// Session goal (1.2): one stat per 3 minutes, set in the Sessions page's side card, followed on the home card and
+// the session.
 import { h } from "../dom.js";
 import { t } from "../i18n.js";
 import { num } from "./common.js";
@@ -16,8 +17,8 @@ export function goalLine(g) {
     g.value == null ? "" : ` · ${fmt(g.stat, g.value)}${verdict}`);
 }
 
-/** The card of the Sessions page: the goal in force, and a form to set or clear it. */
-export function goalCard(data, ctx, redraw) {
+/** The block of the Sessions page's side card: the goal in force, and a form to set or clear it. */
+export function goalBlock(data, ctx, redraw) {
   let stat = data.goal?.stat ?? "deaths";
   const input = h("input", { class: "input small num", inputmode: "decimal", style: { width: "90px" }, "aria-label": t("goal.target") });
   const avg = h("p", { class: "muted small-note" });
@@ -45,11 +46,11 @@ export function goalCard(data, ctx, redraw) {
     redraw();
   };
   fill();
-  return h("section", { class: "card goal-card" },
-    h("h2", {}, t("goal.title")),
-    h("p", { class: "muted set-help" }, t("goal.intro")),
-    data.goal ? goalLine({ ...data.goal, value: null, met: null }) : h("p", { class: "muted" }, t("goal.none")),
-    h("div", { class: "patch-row" }, sel, signEl, input, h("span", { class: "muted" }, t("goal.unit")),
+  return h("div", { class: "side-block goal-block" },
+    h("h3", {}, t("goal.title")),
+    h("p", { class: "muted small-note" }, t("goal.intro")),
+    data.goal ? goalLine({ ...data.goal, value: null, met: null }) : h("p", { class: "muted goal-none" }, t("goal.none")),
+    h("div", { class: "goal-form" }, sel, signEl, input, h("span", { class: "muted" }, t("goal.unit")),
       h("button", { type: "button", class: "btn-small primary", onClick: save }, t("goal.save")),
       data.goal ? h("button", { type: "button", class: "btn-small", onClick: clear }, t("goal.clear")) : null),
     avg,

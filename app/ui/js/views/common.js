@@ -92,3 +92,40 @@ export function modal(content) {
   box.querySelector("button")?.focus();
   return close;
 }
+
+/** Rows per page a list can show; the choice is remembered on this device, per list. */
+export const PAGE_SIZES = [10, 20, 50];
+
+export function pageSize(list) {
+  try {
+    const v = Number(localStorage.getItem(`splats.pageSize.${list}`));
+    return PAGE_SIZES.includes(v) ? v : PAGE_SIZES[0];
+  } catch {
+    return PAGE_SIZES[0];
+  }
+}
+
+export function setPageSize(list, size) {
+  try {
+    localStorage.setItem(`splats.pageSize.${list}`, String(size));
+  } catch { /* private mode: the choice lasts until the page closes */ }
+}
+
+/**
+ * Previous / "Page p / n" / next, and the rows-per-page choice. page counts from 0. onPage(p) and onSize(size)
+ * redraw; onSize also remembers the size for the list.
+ */
+export function pager({ list, page, size, total, onPage, onSize }) {
+  const pages = Math.max(1, Math.ceil(total / size));
+  return h("div", { class: "pager" },
+    h("div", { class: "pager-nav" },
+      h("button", { type: "button", class: "btn-small", disabled: page === 0, onClick: () => onPage(page - 1) }, t("common.prev")),
+      h("span", { class: "muted num" }, t("common.page", { p: page + 1, n: pages })),
+      h("button", { type: "button", class: "btn-small", disabled: page + 1 >= pages, onClick: () => onPage(page + 1) }, t("common.next"))),
+    h("div", { class: "pager-size", role: "group", "aria-label": t("common.perPage") },
+      h("span", { class: "muted" }, t("common.perPage")),
+      PAGE_SIZES.map((n) => h("button", {
+        type: "button", class: "btn-small", "aria-pressed": n === size ? "true" : "false",
+        onClick: () => { setPageSize(list, n); onSize(n); },
+      }, String(n)))));
+}

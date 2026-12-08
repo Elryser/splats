@@ -149,7 +149,8 @@
     "winShort": "승",
     "lossShort": "패",
     "close": "닫기",
-    "weapon": "무기"
+    "weapon": "무기",
+    "perPage": "페이지당"
   },
   "welcome": {
     "tagline": "스플래툰 3의 모든 기록을 한곳에. XP, 랭크, 세션, 스테이지, 상성.",
@@ -467,13 +468,13 @@
     "matchesTitle": "배틀 목록",
     "notFound": "세션을 찾을 수 없음",
     "ideal": "이상적인 세션 길이",
-    "idealUnit": "판, 그 뒤로 승률이 떨어집니다",
-    "noDrop": "10판 안에 뚜렷한 하락이 없습니다. 계속 플레이하세요, 지켜보고 있습니다.",
+    "idealUnit": "판",
+    "noDrop": "세션 끝까지 승률이 유지됩니다. 지금은 권할 제한이 없습니다.",
     "notEnough": "결론을 내리려면 세션 내 세 위치에서 각각 10판 이상이 필요합니다.",
-    "idealHelp": "나의 세션 기준: 세션 내 몇 번째 판인지와 전체 승률 비교.",
+    "idealHelp": "몸이 풀린 뒤(3판째부터)의 승률을 세션 후반과 비교합니다.",
     "journal": "메모",
     "fatigue": "피로와 틸트",
-    "fatigueHelp": "세로선: 전체 승률({rate}). * = 10판 미만.",
+    "fatigueHelp": "흰 선: 전체 승률({rate}). 회색 작은 숫자: 폼(50 = 평소 수준). 마지막 열: 판 수(* 10판 미만, {min}판 미만은 숨김).",
     "byIndex": "세션 내 몇 번째 판인지",
     "afterLosses": "직전 연패 수",
     "byRest": "쉰 날 수",
@@ -483,12 +484,14 @@
     "lossesN": "{n}패",
     "daysOff": "{n}일",
     "warmup": "워밍업",
-    "warmupFirst": "처음 2경기",
-    "warmupRest": "그 이후",
+    "warmupFirst": "1~2판째",
+    "warmupRest": "3판째부터",
     "warmupCold": "시작이 느립니다: 랭크 전에 영역 배틀이나 사설로 2경기 워밍업하면 파워를 덜 잃습니다.",
     "warmupFine": "시작부터 문제없음: 첫 경기부터 평소 실력입니다.",
     "bestHours": "가장 잘하는 시간대",
-    "noBestHours": "아직 두드러지는 시간대가 없습니다."
+    "noBestHours": "아직 두드러지는 시간대가 없습니다.",
+    "idealDrop": "그 뒤로 승률이 {from}에서 {to}(으)로 떨어집니다.",
+    "warmupUnlucky": "처음 2판은 조금 덜 이기지만 폼은 그대로입니다(같거나 더 높음). 몸풀기 부족이 아닙니다."
   },
   "review": {
     "title": "다시 보기",
@@ -627,7 +630,14 @@
     "player": "플레이어",
     "teammates": "같이 한 팀원(오픈·리그)",
     "teammatesHelp": "오픈 또는 리그에서 5번 이상 같이 한 플레이어와 각각의 승률.",
-    "noTeammates": "아직 자주 같이 하는 팀원이 없습니다."
+    "noTeammates": "아직 자주 같이 하는 팀원이 없습니다.",
+    "enemiesHelp": "상대 중 한 명 이상이 그 무기를 쓸 때의 승률. 초록: 전체 승률({rate})보다 높음, 주황: 낮음.",
+    "alliesHelp": "팀원 3명 중 한 명 이상이 그 무기를 쓸 때의 승률(내 무기는 제외). 초록: 전체 승률({rate})보다 높음, 주황: 낮음.",
+    "minNote": "{n}판 이상 만난 무기 중 순위입니다.",
+    "sortWorst": "최악",
+    "sortBest": "최고",
+    "sortMost": "자주 만남",
+    "sortBy": "정렬"
   },
   "team": {
     "title": "나의 팀",

@@ -28,6 +28,7 @@ export function buildMatchups(rows: TeamRow[]) {
   const ms = byMatch(rows);
   const withOutcome = (rs: TeamRow[], o: Outcome) => rs.map((r) => ({ weaponId: r.weaponId, weaponName: r.weaponName, outcome: o }));
   return {
+    overall: winRate(ms.map((m) => ({ outcome: m.self.outcome }))),
     enemies: tally(ms.map((m) => withOutcome(m.enemies, m.self.outcome))),
     allies: tally(ms.map((m) => withOutcome(m.mates, m.self.outcome))),
   };

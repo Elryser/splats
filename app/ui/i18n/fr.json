@@ -149,7 +149,8 @@
     "winShort": "V",
     "lossShort": "D",
     "close": "Fermer",
-    "weapon": "Arme"
+    "weapon": "Arme",
+    "perPage": "par page"
   },
   "welcome": {
     "tagline": "Toutes tes stats Splatoon 3 au même endroit. XP, rangs, sessions, maps, matchups.",
@@ -467,13 +468,13 @@
     "matchesTitle": "Les matchs",
     "notFound": "Session introuvable",
     "ideal": "Durée de session idéale",
-    "idealUnit": "matchs, puis ton win % baisse",
-    "noDrop": "Pas de baisse nette sur 10 matchs : continue à jouer, on regarde.",
+    "idealUnit": "matchs",
+    "noDrop": "Ton win % tient jusqu'au bout de tes sessions : pas de limite à te conseiller pour l'instant.",
     "notEnough": "Il faut au moins 10 matchs à trois rangs de session pour conclure.",
-    "idealHelp": "Calculé sur tes sessions : rang du match dans la session comparé à ton win % global.",
+    "idealHelp": "Ton win % une fois chauffé (à partir du 3e match), comparé à la suite de tes sessions.",
     "journal": "Journal",
     "fatigue": "Fatigue et tilt",
-    "fatigueHelp": "Trait vertical : ton win % global ({rate}). * = moins de 10 matchs.",
+    "fatigueHelp": "Trait blanc : ton win % global ({rate}). Petit chiffre gris : ta forme (50 = ton niveau habituel). Dernière colonne : nombre de matchs (* moins de 10 ; moins de {min} : masqué).",
     "byIndex": "Selon le rang du match dans la session",
     "afterLosses": "Selon les défaites juste avant",
     "byRest": "Selon les jours sans jouer",
@@ -483,12 +484,14 @@
     "lossesN": "{n} déf.",
     "daysOff": "{n} j",
     "warmup": "Échauffement",
-    "warmupFirst": "Tes 2 premiers matchs",
-    "warmupRest": "Ensuite",
+    "warmupFirst": "Matchs 1 et 2",
+    "warmupRest": "À partir du 3e",
     "warmupCold": "Tu démarres à froid : 2 matchs d'échauffement (Guerre de territoire ou privé) avant le classé t'éviteraient de perdre de la puissance.",
     "warmupFine": "Pas de démarrage à froid : tu es au niveau dès le premier match.",
     "bestHours": "Tes meilleures heures",
-    "noBestHours": "Aucune heure ne sort du lot pour l'instant."
+    "noBestHours": "Aucune heure ne sort du lot pour l'instant.",
+    "idealDrop": "Ensuite, ton win % passe de {from} à {to}.",
+    "warmupUnlucky": "Tu gagnes un peu moins tes 2 premiers matchs, mais tu y joues aussi bien (forme au moins égale) : ce n'est pas un manque d'échauffement."
   },
   "review": {
     "title": "À revoir",
@@ -627,7 +630,14 @@
     "player": "Joueur",
     "teammates": "Tes coéquipiers (Ouvert et Ligue)",
     "teammatesHelp": "Les joueurs avec qui tu as joué au moins 5 fois en Anarchie Ouvert ou en Ligue, et ton win % avec chacun.",
-    "noTeammates": "Pas encore de coéquipier régulier."
+    "noTeammates": "Pas encore de coéquipier régulier.",
+    "enemiesHelp": "Ton win % quand au moins un adversaire joue l'arme. Vert : au-dessus de ton win % global ({rate}) ; orange : en dessous.",
+    "alliesHelp": "Ton win % quand au moins un de tes 3 coéquipiers joue l'arme (la tienne ne compte pas). Vert : au-dessus de ton win % global ({rate}) ; orange : en dessous.",
+    "minNote": "Classement sur les armes vues dans au moins {n} matchs.",
+    "sortWorst": "Pires",
+    "sortBest": "Meilleures",
+    "sortMost": "Plus croisées",
+    "sortBy": "Trier"
   },
   "team": {
     "title": "Mon équipe",
@@ -956,7 +966,7 @@
     "help": "Ton win % estimé avec chaque arme sur ce mode et ces maps, d'après tes matchs (le 2e nombre : tes matchs sur ces maps). Les petits échantillons sont ramenés vers ta moyenne."
   },
   "goal": {
-    "title": "Objectif de séance",
+    "title": "Objectif de session",
     "intro": "Un seul point à travailler, compté par 3 minutes de jeu. L'accueil le suit en direct pendant la session, et le bilan de session dit s'il est tenu.",
     "none": "Pas d'objectif en ce moment.",
     "label": "Objectif",

@@ -149,7 +149,8 @@
     "winShort": "S",
     "lossShort": "N",
     "close": "Schließen",
-    "weapon": "Waffe"
+    "weapon": "Waffe",
+    "perPage": "pro Seite"
   },
   "welcome": {
     "tagline": "Alle deine Splatoon-3-Statistiken an einem Ort. XP, Ränge, Sessions, Arenen, Matchups.",
@@ -467,13 +468,13 @@
     "matchesTitle": "Die Kämpfe",
     "notFound": "Session nicht gefunden",
     "ideal": "Ideale Session-Länge",
-    "idealUnit": "Kämpfe, danach sinkt deine Siegquote",
-    "noDrop": "Kein klarer Abfall über 10 Kämpfe: Spiel weiter, wir behalten es im Blick.",
+    "idealUnit": "Kämpfe",
+    "noDrop": "Deine Siegquote hält bis zum Ende deiner Sessions: im Moment keine Grenze zu empfehlen.",
     "notEnough": "Für eine Aussage braucht es mindestens 10 Kämpfe an drei Session-Positionen.",
-    "idealHelp": "Aus deinen Sessions: Position des Kampfes in der Session im Vergleich zu deiner Gesamt-Siegquote.",
+    "idealHelp": "Deine Siegquote nach dem Aufwärmen (ab dem 3. Kampf), verglichen mit dem Rest deiner Sessions.",
     "journal": "Tagebuch",
     "fatigue": "Müdigkeit und Tilt",
-    "fatigueHelp": "Senkrechte Linie: deine Gesamt-Siegquote ({rate}). * = weniger als 10 Kämpfe.",
+    "fatigueHelp": "Weiße Linie: deine Gesamt-Siegquote ({rate}). Kleine graue Zahl: deine Form (50 = dein übliches Niveau). Letzte Spalte: Kämpfe (* weniger als 10; unter {min}: ausgeblendet).",
     "byIndex": "Nach Position des Kampfes in der Session",
     "afterLosses": "Nach Niederlagen direkt davor",
     "byRest": "Nach Pausentagen",
@@ -483,12 +484,14 @@
     "lossesN": "{n} Nied.",
     "daysOff": "{n} T",
     "warmup": "Aufwärmen",
-    "warmupFirst": "Deine ersten 2 Matches",
-    "warmupRest": "Danach",
+    "warmupFirst": "Kämpfe 1 und 2",
+    "warmupRest": "Ab dem 3.",
     "warmupCold": "Du startest kalt: 2 Aufwärm-Matches (Revierkampf oder privat) vor Rangkämpfen würden dir Punkte sparen.",
     "warmupFine": "Kein Kaltstart: Du bist ab dem ersten Match auf deinem Niveau.",
     "bestHours": "Deine besten Uhrzeiten",
-    "noBestHours": "Noch keine Uhrzeit sticht heraus."
+    "noBestHours": "Noch keine Uhrzeit sticht heraus.",
+    "idealDrop": "Danach fällt deine Siegquote von {from} auf {to}.",
+    "warmupUnlucky": "Deine ersten 2 Kämpfe gewinnst du etwas seltener, spielst sie aber genauso gut (Form mindestens gleich): Es liegt nicht am fehlenden Aufwärmen."
   },
   "review": {
     "title": "Zum Ansehen",
@@ -627,7 +630,14 @@
     "player": "Spieler",
     "teammates": "Deine Mitspieler (Offen und Liga)",
     "teammatesHelp": "Spieler, mit denen du mindestens 5-mal in Offen oder Liga gespielt hast, und deine Siegquote mit jedem.",
-    "noTeammates": "Noch keine festen Mitspieler."
+    "noTeammates": "Noch keine festen Mitspieler.",
+    "enemiesHelp": "Deine Siegquote, wenn mindestens ein Gegner die Waffe spielt. Grün: über deiner Gesamt-Siegquote ({rate}); Orange: darunter.",
+    "alliesHelp": "Deine Siegquote, wenn mindestens einer deiner 3 Mitspieler die Waffe spielt (deine zählt nicht). Grün: über deiner Gesamt-Siegquote ({rate}); Orange: darunter.",
+    "minNote": "Rangliste der Waffen aus mindestens {n} Kämpfen.",
+    "sortWorst": "Schlechteste",
+    "sortBest": "Beste",
+    "sortMost": "Am häufigsten",
+    "sortBy": "Sortieren"
   },
   "team": {
     "title": "Mein Team",
