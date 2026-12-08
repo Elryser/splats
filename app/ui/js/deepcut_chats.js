@@ -5,15 +5,16 @@
 
 /** When each family of conversations can play, and how much it is preferred when it can. */
 const WHEN = {
-  // The hour first: at any time, the conversations of the moment come out about twice as often as the
-  // anytime ones (g). Each time slot weighs about 30 in all, whatever its number of conversations
-  // (m, e: 6 · n: 5 · d, a, l: 4). Days and dates on top keep their place.
-  m: { hours: [6, 11], weight: 5 },
-  d: { hours: [11, 14], weight: 7.5 },
-  a: { hours: [14, 18], weight: 7.5 },
-  e: { hours: [18, 23], weight: 5 },
-  n: { hours: [23, 2], weight: 6 },
-  l: { hours: [2, 6], weight: 7.5 },
+  // The hour first: on an ordinary weekday, about three draws in four are of the hour, one in ten is anytime
+  // (g) and the rest goes to the day and the season. Each time slot weighs about 60 in all, whatever its
+  // number of conversations (m, e: 6 · n: 5 · d, a, l: 4). The seasons follow one another without overlap
+  // and weigh about 12 each (spr, aut, win: 3 · sum: 4). Days and events on top keep their own weights.
+  m: { hours: [6, 11], weight: 10 },
+  d: { hours: [11, 14], weight: 15 },
+  a: { hours: [14, 18], weight: 15 },
+  e: { hours: [18, 23], weight: 10 },
+  n: { hours: [23, 2], weight: 12 },
+  l: { hours: [2, 6], weight: 15 },
   mon: { days: [1], weight: 4 },
   fri: { days: [5], hours: [17, 24], weight: 5 },
   sat: { days: [6], weight: 4 },
@@ -22,16 +23,16 @@ const WHEN = {
   jan: { dates: [[1, 3], [1, 31]], weight: 4 },
   val: { dates: [[2, 13], [2, 15]], weight: 10 },
   apr: { dates: [[4, 1], [4, 1]], weight: 14 },
-  spr: { dates: [[3, 20], [6, 20]], weight: 2 },
-  sum: { dates: [[6, 21], [9, 21]], weight: 2 },
+  spr: { dates: [[3, 20], [6, 20]], weight: 4 },
+  sum: { dates: [[6, 21], [9, 21]], weight: 3 },
   bts: { dates: [[9, 1], [9, 7]], weight: 8 },
-  aut: { dates: [[9, 22], [12, 19]], weight: 2 },
+  aut: { dates: [[9, 22], [11, 30]], weight: 4 },
   hal: { dates: [[10, 25], [11, 1]], weight: 10 },
-  win: { dates: [[12, 1], [3, 19]], weight: 2 },
+  win: { dates: [[12, 1], [3, 19]], weight: 4 },
   xmas: { dates: [[12, 20], [12, 26]], weight: 10 },
   ss: { season: "start", weight: 6 },
   se: { season: "end", weight: 6 },
-  g: { weight: 0.5 },
+  g: { weight: 0.3 },
 };
 
 const S = "shiver", F = "frye", B = "bigman";

@@ -72,3 +72,23 @@ Deno.test("the conversations of the moment come out more often than the anytime 
     assert_(s.moment > 1.8 * s.any, `${at}: ${Math.round(s.moment * 100)} % moment vs ${Math.round(s.any * 100)} % anytime`);
   }
 });
+
+Deno.test("on an ordinary weekday, three draws in four are of the hour and one in ten is anytime", () => {
+  const share = (d: Date) => {
+    const n = { hour: 0, any: 0 };
+    const draws = 4000;
+    for (let i = 0; i < draws; i++) {
+      const id = pickChat(d, [], () => (i + 0.5) / draws);
+      if (id.startsWith("g")) n.any++;
+      else if (/^(m|d|a|e|n|l)\d/.test(id)) n.hour++;
+    }
+    return { hour: n.hour / draws, any: n.any / draws };
+  };
+  // Tuesdays with no event, in winter, summer and autumn.
+  for (const at of ["2026-12-08T23:30:00", "2026-12-08T08:30:00", "2026-07-14T15:00:00", "2026-10-06T20:00:00"]) {
+    const s = share(new Date(at));
+    const pc = (x: number) => Math.round(x * 100);
+    assert_(s.hour >= 0.70 && s.hour <= 0.80, `${at}: hour ${pc(s.hour)} %`);
+    assert_(s.any >= 0.07 && s.any <= 0.13, `${at}: anytime ${pc(s.any)} %`);
+  }
+});
