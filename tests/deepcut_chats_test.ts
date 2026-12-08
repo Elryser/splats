@@ -1,4 +1,4 @@
-import { assertEquals } from "./_assert.ts";
+import { assert_, assertEquals } from "./_assert.ts";
 import { CHATS, eligibleChats, pickChat } from "../app/ui/js/deepcut_chats.js";
 
 const ids = (d: Date) => eligibleChats(d).map((c: { id: string }) => c.id);
@@ -51,5 +51,24 @@ Deno.test("every line of every conversation exists in every language", async () 
       }
       assertEquals(dict.deepcut?.[c.id]?.[String(c.who.length + 1)], undefined, `${lang} deepcut.${c.id} has too many lines`);
     }
+  }
+});
+
+Deno.test("the conversations of the moment come out more often than the anytime ones", () => {
+  // What share of the draw each kind gets, with nothing played recently.
+  const share = (d: Date) => {
+    const n = { moment: 0, any: 0 };
+    const draws = 4000;
+    for (let i = 0; i < draws; i++) {
+      const id = pickChat(d, [], () => (i + 0.5) / draws);
+      if (id.startsWith("g")) n.any++;
+      else if (/^(m|d|a|e|n|l)\d/.test(id)) n.moment++;
+    }
+    return { moment: n.moment / draws, any: n.any / draws };
+  };
+  for (const at of ["2026-12-08T23:10:00", "2026-12-08T08:30:00", "2026-07-14T15:00:00", "2026-10-06T20:00:00"]) {
+    const s = share(new Date(at)); // local time, as on the player's PC
+    assert_(s.moment >= 0.45, `${at}: the moment's conversations get ${Math.round(s.moment * 100)} %`);
+    assert_(s.moment > 1.8 * s.any, `${at}: ${Math.round(s.moment * 100)} % moment vs ${Math.round(s.any * 100)} % anytime`);
   }
 });
