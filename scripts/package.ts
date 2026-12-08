@@ -73,7 +73,7 @@ CE QUE FAIT SPLATS
 - Top 500 : l'écart avec le 500e de ta division au fil de la saison, et la méta du top 500.
 - Bilan de la semaine, records personnels, fiche adversaire en mode Équipe, mode concentration.
 - Toi contre les joueurs de ton niveau qui jouent la même arme, tes meilleures armes pour chaque rotation,
-  objectif de séance.
+  objectif de session.
 - Best Nine et son historique, X en solo ou en duo, « matchs punitifs ? » sur tes défaites, amis en ligne.
 - Page Match X : top 500 et méta des deux divisions, place théorique, meilleur joueur par arme.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
