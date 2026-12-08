@@ -11,6 +11,7 @@
 #endif
 #include <windows.h>
 #include <shellapi.h>
+#include <mmsystem.h>
 #include <stdio.h>
 #include <wchar.h>
 
@@ -262,6 +263,21 @@ static BOOL jsonString(const wchar_t *json, const wchar_t *key, wchar_t *out, si
   return TRUE;
 }
 
+/* Plays a sound the engine named, only from <data>\sounds (WAV or MP3), without waiting for it to end. */
+static BOOL g_soundOpen = FALSE;
+static void playEngineSound(const wchar_t *path) {
+  wchar_t dir[MAX_PATH], cmd[MAX_PATH + 64];
+  joinPath(dir, MAX_PATH, g_data, L"sounds\\");
+  size_t n = wcslen(dir);
+  if (_wcsnicmp(path, dir, n) != 0 || wcsstr(path, L"..") || wcschr(path + n, L'\\') || wcschr(path, L'"')) return;
+  if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES) return;
+  if (g_soundOpen) mciSendStringW(L"close splatsnd", NULL, 0, NULL);
+  swprintf(cmd, MAX_PATH + 64, L"open \"%ls\" type mpegvideo alias splatsnd", path);
+  g_soundOpen = mciSendStringW(cmd, NULL, 0, NULL) == 0;
+  if (g_soundOpen) mciSendStringW(L"play splatsnd", NULL, 0, NULL);
+  else PlaySoundW(path, NULL, SND_FILENAME | SND_ASYNC | SND_NODEFAULT); /* a WAV still plays without MCI */
+}
+
 /* Shows the oldest pending notification from <data>\run\notify (one per timer tick), then deletes the file. */
 static void showEngineNotification(void) {
   wchar_t dir[MAX_PATH], pattern[MAX_PATH], file[MAX_PATH];
@@ -282,13 +298,15 @@ static void showEngineNotification(void) {
   DeleteFileW(file); /* valid or not, never shown twice */
   if (!got || !g_notifyOn) return;
   buf[got] = 0;
-  static wchar_t wide[4097], title[64], body[256];
+  static wchar_t wide[4097], title[64], body[256], sound[MAX_PATH];
   int n = MultiByteToWideChar(CP_UTF8, 0, buf, (int)got, wide, 4096);
   if (n <= 0) return;
   wide[n] = 0;
-  if (!jsonString(wide, L"title", title, 64)) return;
+  BOOL withSound = jsonString(wide, L"sound", sound, MAX_PATH) && sound[0];
+  if (withSound) playEngineSound(sound);
+  if (!jsonString(wide, L"title", title, 64)) return; /* a sound alone (stop-loss with notifications off, or a test) */
   if (!jsonString(wide, L"body", body, 256)) body[0] = 0;
-  balloonFlags(title, body, NIIF_INFO);
+  balloonFlags(title, body, NIIF_INFO | (withSound ? NIIF_NOSOUND : 0));
 }
 
 /* ---------- start with Windows ---------- */
@@ -447,6 +465,7 @@ static void showMenu(void) {
 
 static void quit(void) {
   g_quitting = TRUE;
+  if (g_soundOpen) mciSendStringW(L"close splatsnd", NULL, 0, NULL);
   Shell_NotifyIconW(NIM_DELETE, &g_nid);
   if (g_job) CloseHandle(g_job); /* JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE stops the engine */
   PostQuitMessage(0);

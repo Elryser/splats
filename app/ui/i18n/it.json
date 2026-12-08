@@ -535,7 +535,18 @@
     "bestMapAlerts": "I tuoi scenari migliori in rotazione",
     "bestMapAlertsHelp": "Avviso quando una rotazione X, Serie o Aperta inizia su uno dei tuoi scenari migliori per quella modalità (10 partite e 8 punti sopra la tua media).",
     "focus": "Modalità concentrazione",
-    "focusHelp": "Durante una sessione, la home nasconde punteggio, % di vittorie e potenza. Gli avvisi restano."
+    "focusHelp": "Durante una sessione, la home nasconde punteggio, % di vittorie e potenza. Gli avvisi restano.",
+    "lossSound": "Suono dello stop-loss",
+    "lossSoundHelp": "Riprodotto dal PC quando le sconfitte si accumulano (la soglia sopra), anche a finestra chiusa: lo senti dalla console. Una volta per serie di sconfitte.",
+    "soundSplats": "Suono SPLATS",
+    "soundOwn": "Il tuo suono",
+    "soundChoose": "Scegli un suono…",
+    "soundTest": "Prova",
+    "soundReset": "Torna al suono SPLATS",
+    "soundTested": "Inviato: suona sul PC tra un secondo.",
+    "soundSaved": "Suono salvato.",
+    "soundInvalid": "Questo file non è un WAV o un MP3.",
+    "soundTooBig": "File troppo grande (massimo 2 MB)."
   },
   "season": {
     "pick": "Stagione",

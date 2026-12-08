@@ -25,6 +25,7 @@ import { formScores } from "../analyze/form.ts";
 import { localizeMatch, localizeRow } from "../analyze/localize_payload.ts";
 import { playerDetail, searchPlayers, weaponList } from "../analyze/players.ts";
 import { bestNineOf, duoOf, friendsWithRecords } from "../analyze/research_api.ts";
+import { SOUND_MAX_BYTES } from "../coach/sound.ts";
 import { imageKey, validKey } from "../images/cache.ts";
 import type { RotationSlot } from "../schedules/schedules.ts";
 import { weaponsForRotation } from "../analyze/rotation_weapons.ts";
@@ -277,6 +278,24 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "GET" && p === "/api/settings") return json(app.settings());
     if (req.method === "POST" && p === "/api/settings") return json(await app.saveSettings(await body(req)));
+    // The stop-loss sound (1.3.3): the player's own WAV or MP3, a test on the PC, or back to SPLATS's chime.
+    if (req.method === "GET" && p === "/api/sound") return json(await app.soundState());
+    if (req.method === "DELETE" && p === "/api/sound") {
+      await app.clearSound();
+      return json(await app.soundState());
+    }
+    if (req.method === "POST" && p === "/api/sound/test") {
+      await app.testSound();
+      return json({ ok: true });
+    }
+    if (req.method === "POST" && p === "/api/sound") {
+      if (Number(req.headers.get("content-length") ?? 0) > SOUND_MAX_BYTES) return json({ code: "sound_too_big" }, 413);
+      const bytes = new Uint8Array(await req.arrayBuffer());
+      if (bytes.length > SOUND_MAX_BYTES) return json({ code: "sound_too_big" }, 413);
+      const name = (url.searchParams.get("name") ?? "").replace(/[\u0000-\u001f]/g, "").slice(0, 120);
+      if (!await app.setSound(bytes, name)) return json({ code: "sound_invalid" }, 400);
+      return json(await app.soundState());
+    }
     if (req.method === "POST" && p === "/api/setup/consent") {
       app.giveConsent();
       return json({ ok: true });

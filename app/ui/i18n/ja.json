@@ -535,7 +535,18 @@
     "bestMapAlerts": "得意なステージがローテーションに来たとき",
     "bestMapAlertsHelp": "Xマッチ・シリーズ・オープンのローテーションが、そのルールで得意なステージで始まったら通知します（10試合以上、平均より8ポイント以上高い）。",
     "focus": "集中モード",
-    "focusHelp": "セッション中はホームで戦績・勝率・パワーを隠します。通知はそのまま届きます。"
+    "focusHelp": "セッション中はホームで戦績・勝率・パワーを隠します。通知はそのまま届きます。",
+    "lossSound": "ストップロス音",
+    "lossSoundHelp": "連敗が続いたとき（上の基準）にPCで再生。ウィンドウを閉じていても鳴るのでゲーム中に聞こえます。連敗ごとに1回。",
+    "soundSplats": "SPLATSの音",
+    "soundOwn": "自分の音",
+    "soundChoose": "音を選ぶ…",
+    "soundTest": "テスト",
+    "soundReset": "SPLATSの音に戻す",
+    "soundTested": "送信しました。まもなくPCで鳴ります。",
+    "soundSaved": "音を保存しました。",
+    "soundInvalid": "WAVまたはMP3ファイルではありません。",
+    "soundTooBig": "ファイルが大きすぎます（最大2MB）。"
   },
   "season": {
     "pick": "シーズン",

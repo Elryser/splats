@@ -79,6 +79,11 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.3
+- Son du stop-loss : quand les défaites s'enchaînent, le PC joue un son (même fenêtre fermée), pour
+  l'entendre depuis la console. Une fois par série de défaites. Son SPLATS par défaut, ou ton propre
+  fichier WAV/MP3 dans les Réglages, avec un bouton Tester. Se coupe dans les Réglages.
+
 NOUVEAU DANS LA 1.3.2
 - Correctif : la série Anarchie en cours s'affiche enfin (SPLATS la cherchait au mauvais endroit dans la
   réponse de SplatNet, donc il disait toujours « Pas de série en cours »).

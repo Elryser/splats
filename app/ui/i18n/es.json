@@ -535,7 +535,18 @@
     "bestMapAlerts": "Tus mejores escenarios en rotación",
     "bestMapAlertsHelp": "Aviso cuando una rotación X, Serie o Abierta empieza en uno de tus mejores escenarios para ese modo (10 partidas y 8 puntos sobre tu media).",
     "focus": "Modo concentración",
-    "focusHelp": "Durante una sesión, el inicio oculta el marcador, el % de victorias y el poder. Los avisos siguen."
+    "focusHelp": "Durante una sesión, el inicio oculta el marcador, el % de victorias y el poder. Los avisos siguen.",
+    "lossSound": "Sonido del stop-loss",
+    "lossSoundHelp": "Lo reproduce el PC cuando encadenas derrotas (el umbral de arriba), incluso con la ventana cerrada: lo oyes desde la consola. Una vez por racha.",
+    "soundSplats": "Sonido SPLATS",
+    "soundOwn": "Tu sonido",
+    "soundChoose": "Elegir un sonido…",
+    "soundTest": "Probar",
+    "soundReset": "Volver al sonido SPLATS",
+    "soundTested": "Enviado: suena en el PC en un segundo.",
+    "soundSaved": "Sonido guardado.",
+    "soundInvalid": "Este archivo no es un WAV ni un MP3.",
+    "soundTooBig": "Archivo demasiado grande (2 MB como máximo)."
   },
   "season": {
     "pick": "Temporada",

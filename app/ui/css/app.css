@@ -573,3 +573,5 @@ select.input.small { width: auto; flex: none; }
 .mx-share .meta-bar { flex: 1 1 80px; }
 .mx-meta td, .mx-meta th { white-space: nowrap; }
 .mx-filter { width: 220px; max-width: 100%; }
+.sound-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sound-name { font-weight: 700; }

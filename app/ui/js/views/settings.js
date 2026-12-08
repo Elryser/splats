@@ -7,6 +7,46 @@ import { updateCard } from "../update.js";
 const RULES = ["zones", "tower", "rainmaker", "clams"];
 const MODES = ["x", "anarchy_series"];
 
+/** The stop-loss sound: SPLATS's chime or the player's WAV/MP3, a test on the PC, back to the chime. */
+function soundPicker(ctx) {
+  const box = h("div", { class: "sound-pick" });
+  const note = h("span", { class: "muted small-note", role: "status" });
+  const file = h("input", { type: "file", accept: ".wav,.mp3,audio/wav,audio/mpeg", hidden: true });
+  const draw = (st) => {
+    mount(box,
+      h("span", { class: "sound-name" }, st?.custom ? (st.name || t("settings.soundOwn")) : t("settings.soundSplats")),
+      h("button", { type: "button", class: "btn-small", onClick: () => file.click() }, t("settings.soundChoose")),
+      h("button", {
+        type: "button", class: "btn-small",
+        onClick: async () => {
+          await ctx.api.post("/api/sound/test").catch(() => null);
+          note.textContent = t("settings.soundTested");
+        },
+      }, t("settings.soundTest")),
+      st?.custom
+        ? h("button", { type: "button", class: "btn-small", onClick: async () => draw(await ctx.api.del("/api/sound").catch(() => st)) }, t("settings.soundReset"))
+        : null,
+      file, note);
+  };
+  file.addEventListener("change", async () => {
+    const f = file.files?.[0];
+    file.value = "";
+    if (!f) return;
+    if (f.size > 2_000_000) {
+      note.textContent = t("settings.soundTooBig");
+      return;
+    }
+    try {
+      draw(await ctx.api.upload(`/api/sound?name=${encodeURIComponent(f.name)}`, f));
+      note.textContent = t("settings.soundSaved");
+    } catch (e) {
+      note.textContent = t(e.code === "sound_too_big" ? "settings.soundTooBig" : "settings.soundInvalid");
+    }
+  });
+  ctx.api.get("/api/sound").then(draw).catch(() => draw(null));
+  return box;
+}
+
 export async function render(root, ctx) {
   const s = await ctx.api.get("/api/settings");
   const msg = h("span", { class: "dim", "aria-live": "polite" });
@@ -55,6 +95,8 @@ export async function render(root, ctx) {
         check(s.stopLoss.formOn, (v) => save({ stopLoss: { ...sl(), formOn: v } }), t("settings.on")),
         num(s.stopLoss.formStreak, 2, 10, (v) => save({ stopLoss: { ...sl(), formStreak: v } }), t("settings.formStreak"))), t("settings.formStreakHelp")),
       row(t("settings.ideal"), check(s.stopLoss.idealOn, (v) => save({ stopLoss: { ...sl(), idealOn: v } }), t("settings.on")), t("settings.idealHelp")),
+      row(t("settings.lossSound"), h("div", { class: "set-inline" }, check(s.lossSound, (v) => save({ lossSound: v }), t("settings.on")), soundPicker(ctx)),
+        t("settings.lossSoundHelp")),
       row(t("settings.focus"), check(s.focus, (v) => save({ focus: v }), t("settings.on")), t("settings.focusHelp")),
       row(t("settings.bestMapAlerts"), check(s.bestMapAlerts, (v) => save({ bestMapAlerts: v }), t("settings.on")), t("settings.bestMapAlertsHelp")),
       row(t("settings.notify"), check(s.notify, (v) => save({ notify: v }), t("settings.on")), t("settings.notifyHelp"))),

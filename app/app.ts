@@ -38,6 +38,7 @@ import { SourceError, type SplatnetSource } from "./collect/source.ts";
 import type { RankedRule, RawFriend, RawXRanking, XRegion } from "./collect/records.ts";
 import { bestNineOf, friendNamesKey } from "./analyze/research_api.ts";
 import { friendAlert, friendArrivals } from "./coach/friend_alerts.ts";
+import { lossSoundFile, removeCustomSound, saveCustomSound, soundDir } from "./coach/sound.ts";
 import type { Speaker } from "./news/deepcut.ts";
 
 export type StopLoss = {
@@ -72,6 +73,8 @@ export type Settings = {
   bestMapAlerts: boolean;
   /** Focus mode: no live win % or power on screen while playing; the alerts stay. */
   focus: boolean;
+  /** A sound with the losing streak alert, played by the PC (1.3.3). */
+  lossSound: boolean;
 };
 
 const DEFAULT_STOP_LOSS: StopLoss = {
@@ -192,6 +195,13 @@ export type App = {
   top500Meta(rule: RankedRule, region?: XRegion): Promise<MetaState & { region: XRegion }>;
   /** The Nintendo account's friends and what they play now; cached a minute, names kept for duo detection. */
   friends(): Promise<{ at: string; friends: RawFriend[] }>;
+  /** The stop-loss sound (1.3.3): the player's own file (its kind and name) or SPLATS's chime. */
+  soundState(): Promise<{ custom: "wav" | "mp3" | null; name: string | null }>;
+  /** Keeps the player's WAV or MP3 (false when it is not one, or over 2 MB). */
+  setSound(bytes: Uint8Array, name: string): Promise<boolean>;
+  clearSound(): Promise<void>;
+  /** Plays the stop-loss sound on the PC now. */
+  testSound(): Promise<void>;
   /** Friend ids the player wants a notification for when they come online (1.3). */
   friendWatch(): string[];
   setFriendWatch(friendId: string, on: boolean): string[];
@@ -261,6 +271,7 @@ export async function createApp(
     updateCheck: repo.getMeta("updateCheck") !== "0",
     bestMapAlerts: repo.getMeta("bestMapAlerts") !== "0",
     focus: repo.getMeta("focus") === "1",
+    lossSound: repo.getMeta("lossSound") !== "0",
   });
   // After a self-update (or any newer version), remember where we came from until the user saw the notice.
   const lastRun = repo.getMeta("lastRunVersion");
@@ -354,7 +365,10 @@ export async function createApp(
     if (!cur) return;
     const form = sessionForm(rows, cur);
     const extra = { formLow: form.formLow, held: form.held, ideal: buildFatigue(rows, st.sessionGapMin).idealLength };
-    for (const a of stopLossAlerts(cur, st.stopLoss, st.lang, extra)) await notifier.send(id, a, st.notify);
+    for (const a of stopLossAlerts(cur, st.stopLoss, st.lang, extra)) {
+      const sound = a.sound === "loss" && st.lossSound && !demo ? await lossSoundFile(paths.data).catch(() => null) : null;
+      await notifier.send(id, a, st.notify, sound);
+    }
     await recordAlerts(id, rows);
   }
 
@@ -433,6 +447,7 @@ export async function createApp(
         updateCheck: typeof s.updateCheck === "boolean" ? s.updateCheck : cur.updateCheck,
         bestMapAlerts: typeof s.bestMapAlerts === "boolean" ? s.bestMapAlerts : cur.bestMapAlerts,
         focus: typeof s.focus === "boolean" ? s.focus : cur.focus,
+        lossSound: typeof s.lossSound === "boolean" ? s.lossSound : cur.lossSound,
       };
       repo.setMeta("syncIntervalMin", String(next.syncIntervalMin));
       repo.setMeta("autostart", next.autostart ? "1" : "0");
@@ -446,6 +461,7 @@ export async function createApp(
       repo.setMeta("updateCheck", next.updateCheck ? "1" : "0");
       repo.setMeta("bestMapAlerts", next.bestMapAlerts ? "1" : "0");
       repo.setMeta("focus", next.focus ? "1" : "0");
+      repo.setMeta("lossSound", next.lossSound ? "1" : "0");
       await Deno.writeTextFile(join(paths.run, "autostart"), next.autostart ? "1\n" : "0\n");
       for (const sync of syncs.values()) {
         sync.setInterval(next.syncIntervalMin);
@@ -537,6 +553,26 @@ export async function createApp(
       friendCache = { accountId: id, at: new Date().toISOString(), friends };
       repo.setMeta(friendNamesKey(id), JSON.stringify(friends.map((f) => f.name)));
       return friendCache;
+    },
+    async soundState() {
+      for (const kind of ["wav", "mp3"] as const) {
+        try {
+          if ((await Deno.stat(join(soundDir(paths.data), `custom.${kind}`))).isFile) return { custom: kind, name: repo.getMeta("lossSoundName") };
+        } catch { /* not this one */ }
+      }
+      return { custom: null, name: null };
+    },
+    async setSound(bytes, name) {
+      const kind = await saveCustomSound(paths.data, bytes);
+      if (kind) repo.setMeta("lossSoundName", name.slice(0, 120));
+      return kind !== null;
+    },
+    async clearSound() {
+      await removeCustomSound(paths.data);
+      repo.setMeta("lossSoundName", "");
+    },
+    async testSound() {
+      await notifier.play(await lossSoundFile(paths.data));
     },
     friendWatch() {
       if (!app.accountId) return [];

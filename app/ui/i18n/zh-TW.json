@@ -535,7 +535,18 @@
     "bestMapAlerts": "你最拿手的場地輪換到時",
     "bestMapAlertsHelp": "當 X、系列賽或開放的輪換以你在該模式下最拿手的場地開始時提醒（至少 10 場，高於平均 8 個百分點）。",
     "focus": "專注模式",
-    "focusHelp": "時段進行中，首頁隱藏比分、勝率和實力。提醒照常。"
+    "focusHelp": "時段進行中，首頁隱藏比分、勝率和實力。提醒照常。",
+    "lossSound": "止損提示音",
+    "lossSoundHelp": "連敗（上方門檻）時由電腦播放，視窗關閉也會響，在主機前就能聽到。每段連敗一次。",
+    "soundSplats": "SPLATS 提示音",
+    "soundOwn": "你的聲音",
+    "soundChoose": "選擇聲音…",
+    "soundTest": "試聽",
+    "soundReset": "恢復 SPLATS 提示音",
+    "soundTested": "已送出：電腦馬上播放。",
+    "soundSaved": "聲音已儲存。",
+    "soundInvalid": "該檔案不是 WAV 或 MP3。",
+    "soundTooBig": "檔案過大（最多 2 MB）。"
   },
   "season": {
     "pick": "賽季",

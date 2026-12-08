@@ -535,7 +535,18 @@
     "bestMapAlerts": "Deine besten Arenen in der Rotation",
     "bestMapAlertsHelp": "Hinweis, wenn eine X-, Serien- oder Offen-Rotation auf einer deiner besten Arenen für den Modus beginnt (10 Matches und 8 Punkte über deinem Schnitt).",
     "focus": "Fokusmodus",
-    "focusHelp": "Während einer Session blendet die Startseite Stand, Siegquote und Stärke aus. Die Hinweise bleiben."
+    "focusHelp": "Während einer Session blendet die Startseite Stand, Siegquote und Stärke aus. Die Hinweise bleiben.",
+    "lossSound": "Stop-Loss-Ton",
+    "lossSoundHelp": "Spielt der PC, wenn sich die Niederlagen häufen (Schwelle oben), auch bei geschlossenem Fenster: du hörst ihn an der Konsole. Einmal pro Niederlagenserie.",
+    "soundSplats": "SPLATS-Ton",
+    "soundOwn": "Dein Ton",
+    "soundChoose": "Ton wählen …",
+    "soundTest": "Testen",
+    "soundReset": "Zurück zum SPLATS-Ton",
+    "soundTested": "Gesendet: er spielt gleich am PC.",
+    "soundSaved": "Ton gespeichert.",
+    "soundInvalid": "Diese Datei ist weder WAV noch MP3.",
+    "soundTooBig": "Datei zu groß (höchstens 2 MB)."
   },
   "season": {
     "pick": "Saison",

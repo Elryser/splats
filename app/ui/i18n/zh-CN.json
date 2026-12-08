@@ -535,7 +535,18 @@
     "bestMapAlerts": "你最拿手的场地轮换到时",
     "bestMapAlertsHelp": "当 X、系列赛或开放的轮换以你在该模式下最拿手的场地开始时提醒（至少 10 场，高于平均 8 个百分点）。",
     "focus": "专注模式",
-    "focusHelp": "时段进行中，首页隐藏比分、胜率和实力。提醒照常。"
+    "focusHelp": "时段进行中，首页隐藏比分、胜率和实力。提醒照常。",
+    "lossSound": "止损提示音",
+    "lossSoundHelp": "连败（上方阈值）时由电脑播放，窗口关闭也会响，在主机前就能听到。每段连败一次。",
+    "soundSplats": "SPLATS 提示音",
+    "soundOwn": "你的声音",
+    "soundChoose": "选择声音…",
+    "soundTest": "试听",
+    "soundReset": "恢复 SPLATS 提示音",
+    "soundTested": "已发送：电脑马上播放。",
+    "soundSaved": "声音已保存。",
+    "soundInvalid": "该文件不是 WAV 或 MP3。",
+    "soundTooBig": "文件过大（最多 2 MB）。"
   },
   "season": {
     "pick": "赛季",
