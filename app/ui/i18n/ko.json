@@ -535,7 +535,18 @@
     "bestMapAlerts": "잘하는 스테이지가 로테이션에 올 때",
     "bestMapAlertsHelp": "X 매치·시리즈·오픈 로테이션이 그 룰에서 잘하는 스테이지로 시작하면 알려 줍니다(10경기 이상, 평균보다 8포인트 이상 높음).",
     "focus": "집중 모드",
-    "focusHelp": "세션 중에는 홈에서 전적·승률·파워를 숨깁니다. 알림은 그대로 옵니다."
+    "focusHelp": "세션 중에는 홈에서 전적·승률·파워를 숨깁니다. 알림은 그대로 옵니다.",
+    "lossSound": "스톱로스 소리",
+    "lossSoundHelp": "연패가 이어질 때(위 기준) PC에서 재생. 창을 닫아도 들려서 콘솔 앞에서도 알 수 있습니다. 연패당 한 번.",
+    "soundSplats": "SPLATS 소리",
+    "soundOwn": "내 소리",
+    "soundChoose": "소리 선택…",
+    "soundTest": "테스트",
+    "soundReset": "SPLATS 소리로 되돌리기",
+    "soundTested": "전송됨: 곧 PC에서 재생됩니다.",
+    "soundSaved": "소리를 저장했습니다.",
+    "soundInvalid": "WAV 또는 MP3 파일이 아닙니다.",
+    "soundTooBig": "파일이 너무 큽니다 (최대 2MB)."
   },
   "season": {
     "pick": "시즌",

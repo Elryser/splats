@@ -5,7 +5,8 @@ import type { AppLang } from "../lang.ts";
 import type { FormStat } from "../analyze/form.ts";
 import { heldMsg, msg, ruleName } from "./messages.ts";
 
-export type Alert = { key: string; title: string; body: string };
+/** `sound`: "loss" plays the stop-loss sound with it (1.3.3). */
+export type Alert = { key: string; title: string; body: string; sound?: "loss" };
 
 /**
  * formLow: latest matches in a row under the usual level; held: the stat still at the usual level meanwhile;
@@ -18,7 +19,8 @@ export function stopLossAlerts(s: Session, rules: StopLoss, lang: AppLang, ctx: 
   const body = msg(lang, "body", { w: s.wins, l: s.losses });
   const out: Alert[] = [];
   if (rules.lossStreakOn && s.streak <= -rules.lossStreak) {
-    out.push({ key: `stoploss:${s.id}:streak`, title: msg(lang, "streakTitle", { n: -s.streak }), body });
+    // One per losing streak (keyed by the match it starts at): a new streak later in the session is told again.
+    out.push({ key: `stoploss:${s.id}:streak:${s.keys.length + s.streak}`, title: msg(lang, "streakTitle", { n: -s.streak }), body, sound: "loss" });
   }
   if (rules.xpDropOn) {
     for (const [rule, xp] of Object.entries(s.xp)) {

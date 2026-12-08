@@ -535,7 +535,18 @@
     "bestMapAlerts": "Tes meilleures maps en rotation",
     "bestMapAlertsHelp": "Prévenu quand une rotation X, Série ou Ouvert commence sur une de tes meilleures maps pour son mode (10 matchs et 8 points au-dessus de ta moyenne).",
     "focus": "Mode concentration",
-    "focusHelp": "Pendant une session, l'accueil cache le score, le win % et la puissance. Les alertes restent."
+    "focusHelp": "Pendant une session, l'accueil cache le score, le win % et la puissance. Les alertes restent.",
+    "lossSound": "Son du stop-loss",
+    "lossSoundHelp": "Joué par le PC quand tu enchaînes les défaites (le seuil au-dessus), même fenêtre fermée : tu l'entends depuis la console. Une fois par série de défaites.",
+    "soundSplats": "Son SPLATS",
+    "soundOwn": "Ton son",
+    "soundChoose": "Choisir un son…",
+    "soundTest": "Tester",
+    "soundReset": "Revenir au son SPLATS",
+    "soundTested": "Envoyé : il se joue sur le PC dans une seconde.",
+    "soundSaved": "Son enregistré.",
+    "soundInvalid": "Ce fichier n'est pas un WAV ou un MP3.",
+    "soundTooBig": "Fichier trop lourd (2 Mo maximum)."
   },
   "season": {
     "pick": "Saison",

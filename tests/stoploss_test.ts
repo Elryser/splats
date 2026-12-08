@@ -18,8 +18,23 @@ const losing = [
 Deno.test("three losses in a row raise the streak alert", () => {
   const [s] = buildSessions(losing, 20, NOW);
   const a = stopLossAlerts(s, { ...RULES, xpDropOn: false }, "fr-FR");
-  assertEquals(a.map((x) => x.key), [`stoploss:${s.id}:streak`]);
+  assertEquals(a.map((x) => x.key), [`stoploss:${s.id}:streak:0`]);
   assertEquals(a[0].title.includes("3"), true);
+  assertEquals(a[0].sound, "loss"); // the losing streak alert carries the stop-loss sound
+});
+
+Deno.test("a second losing streak in the same session raises its own alert", () => {
+  const rows = [
+    ...losing,
+    row("2026-12-03T20:18:00Z", "win"),
+    row("2026-12-03T20:24:00Z", "loss"),
+    row("2026-12-03T20:30:00Z", "loss"),
+    row("2026-12-03T20:36:00Z", "loss"),
+  ];
+  const first = stopLossAlerts(buildSessions(rows.slice(0, 3), 20, NOW)[0], { ...RULES, xpDropOn: false }, "fr-FR");
+  const second = stopLossAlerts(buildSessions(rows, 20, new Date("2026-12-03T20:40:00Z"))[0], { ...RULES, xpDropOn: false }, "fr-FR");
+  assertEquals(first[0].key === second[0].key, false);
+  assertEquals(second[0].key.endsWith(":streak:4"), true); // the streak starts at the 5th match
 });
 
 Deno.test("losing 40 xp on a rule raises the xp alert", () => {
@@ -55,6 +70,19 @@ Deno.test("notifier writes a file the launcher can read", async () => {
   assertEquals(JSON.parse(Deno.readTextFileSync(`${dir}/notify/${f.name}`)), { title: "Stop-loss : 3 défaites", body: "Pause ?\n\"ok\"" });
   await n.send("acc", { key: "k2", title: "x", body: "y" }, false);
   assertEquals([...Deno.readDirSync(`${dir}/notify`)].length, 1);
+});
+
+Deno.test("notifier hands the launcher a sound to play, even with notifications off", async () => {
+  const dir = await Deno.makeTempDir();
+  const n = new Notifier(dir, new Repo(openDb(":memory:")), memoryLogger());
+  const read = () => [...Deno.readDirSync(`${dir}/notify`)].map((f) => JSON.parse(Deno.readTextFileSync(`${dir}/notify/${f.name}`)));
+  await n.send("acc", { key: "s1", title: "T", body: "B", sound: "loss" }, true, "C:\\data\\sounds\\stoploss.wav");
+  assertEquals(read(), [{ title: "T", body: "B", sound: "C:\\data\\sounds\\stoploss.wav" }]);
+  for (const f of Deno.readDirSync(`${dir}/notify`)) Deno.removeSync(`${dir}/notify/${f.name}`);
+  await n.send("acc", { key: "s2", title: "T", body: "B", sound: "loss" }, false, "C:\\data\\sounds\\stoploss.wav");
+  assertEquals(read(), [{ sound: "C:\\data\\sounds\\stoploss.wav" }]); // the sound alone
+  await n.send("acc", { key: "s3", title: "T", body: "B" }, false, null);
+  assertEquals(read().length, 1); // nothing more without a sound
 });
 
 const FULL = { ...RULES, formOn: true, formStreak: 4, idealOn: true };

@@ -535,7 +535,18 @@
     "bestMapAlerts": "Je beste arena's in de rotatie",
     "bestMapAlertsHelp": "Melding als een X-, Serie- of Open-rotatie begint op een van je beste arena's voor die modus (10 matches en 8 punten boven je gemiddelde).",
     "focus": "Focusmodus",
-    "focusHelp": "Tijdens een sessie verbergt het startscherm de stand, het winstpercentage en de kracht. De meldingen blijven."
+    "focusHelp": "Tijdens een sessie verbergt het startscherm de stand, het winstpercentage en de kracht. De meldingen blijven.",
+    "lossSound": "Stop-loss-geluid",
+    "lossSoundHelp": "Afgespeeld door de pc als de nederlagen zich opstapelen (de drempel hierboven), ook met het venster dicht: je hoort het bij de console. Eén keer per verliesreeks.",
+    "soundSplats": "SPLATS-geluid",
+    "soundOwn": "Jouw geluid",
+    "soundChoose": "Geluid kiezen…",
+    "soundTest": "Testen",
+    "soundReset": "Terug naar het SPLATS-geluid",
+    "soundTested": "Verstuurd: het speelt zo op de pc.",
+    "soundSaved": "Geluid opgeslagen.",
+    "soundInvalid": "Dit bestand is geen WAV of MP3.",
+    "soundTooBig": "Bestand te groot (maximaal 2 MB)."
   },
   "season": {
     "pick": "Seizoen",

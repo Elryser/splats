@@ -222,3 +222,26 @@ Deno.test("Match X: both divisions' top 500 with your place, weapon tops, past c
   assertEquals((await handle(get("/api/top500?rule=zones&region=both"), app, PORT)).status, 400);
   app.close();
 });
+
+Deno.test("stop-loss sound: own WAV or MP3 kept, anything else refused, back to SPLATS's chime, test on the PC", async () => {
+  const app = await demo();
+  assertEquals(await (await handle(get("/api/sound"), app, PORT)).json(), { custom: null, name: null });
+  const wav = new Uint8Array([...new TextEncoder().encode("RIFF"), 4, 0, 0, 0, ...new TextEncoder().encode("WAVE")]);
+  const up = (bytes: Uint8Array, name: string) =>
+    handle(new Request(`http://127.0.0.1:${PORT}/api/sound?name=${encodeURIComponent(name)}`, {
+      method: "POST", headers: { host: `127.0.0.1:${PORT}`, origin: `http://127.0.0.1:${PORT}`, "x-splats": "1" }, body: bytes as Uint8Array<ArrayBuffer>,
+    }), app, PORT);
+  const r = await up(wav, "gong.wav");
+  assertEquals(await r.json(), { custom: "wav", name: "gong.wav" });
+  const bad = await up(new TextEncoder().encode("<html>"), "x.mp3");
+  assertEquals([bad.status, (await bad.json()).code], [400, "sound_invalid"]);
+  assertEquals((await (await handle(get("/api/sound"), app, PORT)).json()).custom, "wav"); // the refused file changed nothing
+  const t = await handle(post("/api/sound/test", {}), app, PORT);
+  assertEquals(t.status, 200);
+  const del = await handle(new Request(`http://127.0.0.1:${PORT}/api/sound`, {
+    method: "DELETE", headers: { host: `127.0.0.1:${PORT}`, origin: `http://127.0.0.1:${PORT}`, "x-splats": "1" },
+  }), app, PORT);
+  assertEquals(await del.json(), { custom: null, name: null });
+  assertEquals((await (await handle(get("/api/settings"), app, PORT)).json()).lossSound, true); // on by default
+  app.close();
+});
