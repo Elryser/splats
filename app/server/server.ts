@@ -484,7 +484,8 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       }
     }
     if (req.method === "POST" && p === "/api/sync") {
-      app.sync?.triggerNow();
+      // The refresh button: a full sync, answered at once (the page follows it through /api/status).
+      app.sync?.syncNow();
       return json({ ok: true });
     }
     if (req.method === "POST" && p === "/api/sync/pause") {
