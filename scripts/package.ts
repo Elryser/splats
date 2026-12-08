@@ -80,8 +80,9 @@ CE QUE FAIT SPLATS
 - Mises à jour en un clic.
 
 NOUVEAU DANS LA 1.3.5
-- Tridenfer : les conversations du moment de la journée (matin, midi, après-midi, soirée, nuit) sortent
-  deux fois plus souvent que les conversations « à toute heure ».
+- Tridenfer : un jour ordinaire, 3 conversations sur 4 parlent du moment de la journée (matin, midi,
+  après-midi, soirée, nuit), 1 sur 10 est « à toute heure », le reste parle du jour ou de la saison.
+  Les saisons ne se chevauchent plus : l'automne s'arrête fin novembre, l'hiver commence en décembre.
 
 NOUVEAU DANS LA 1.3.4
 - Correctif : le bouton d'actualisation lance toujours une vraie synchro. Juste après un match, il ne
