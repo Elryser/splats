@@ -268,9 +268,21 @@ function resyncButton() {
   const btn = h("button", {
     class: ["iconbtn", "resync", syncing ? "spin" : null], type: "button", title: `${t("header.resync")} · ${syncLabel(s)}`,
     "aria-label": `${t("header.resync")} : ${syncLabel(s)}`, disabled: syncing,
-    onClick: () => api.post("/api/sync").then(() => setTimeout(() => ctx.refreshStatus(), 400)),
+    onClick: () => {
+      // Spins at once, then follows the sync until it ends (a status every 1.5 s, at most a minute).
+      btn.classList.add("spin");
+      btn.disabled = true;
+      api.post("/api/sync").catch(() => null).then(() => followSync(Date.now()));
+    },
   }, icon.sync(), h("span", { class: "dot", style: { background: syncDot(s) } }));
   return btn;
+}
+
+/** Each status refresh redraws the button (spinning while the sync runs). */
+async function followSync(started) {
+  await new Promise((r) => setTimeout(r, 1500));
+  await ctx.refreshStatus().catch(() => null);
+  if (ctx.status?.sync?.state === "syncing" && Date.now() - started < 60_000) return followSync(started);
 }
 
 // The header is rebuilt only when the page or the account changes, so a status refresh (every 10 s)

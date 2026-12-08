@@ -136,3 +136,18 @@ Deno.test("a sync stopped while it runs neither touches the closed database nor 
     sync.stop();
   }
 });
+
+Deno.test("the refresh button always runs a full sync, even in the minutes after a match", async () => {
+  const { repo, source, sync, setClock } = await setup();
+  await sync.runOnce();
+  const end = Date.parse(repo.lastMatchEnd("acc")!);
+  setClock(end + 2 * MIN);
+  await sync.runOnce();
+  assertEquals(sync.status().fastCheck, true); // the light check would be next
+  const profiles = source.profileCalls;
+  setClock(end + 3 * MIN);
+  await sync.syncNow(); // what the button does
+  assertEquals(source.profileCalls, profiles + 1, "a full sync refreshes the profile (Series, X Power)");
+  assertEquals(Date.parse(sync.status().lastSyncAt!), end + 3 * MIN);
+  sync.stop();
+});

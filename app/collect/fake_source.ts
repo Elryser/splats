@@ -31,7 +31,11 @@ export class FakeSource implements SplatnetSource {
     }
   }
 
+  /** How many times the profile was asked (tests: a full sync asks it, a light check does not). */
+  profileCalls = 0;
+
   getProfile(): Promise<RawProfile> {
+    this.profileCalls++;
     this.maybeFail();
     return Promise.resolve(structuredClone(this.fx.profile));
   }

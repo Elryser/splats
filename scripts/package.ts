@@ -79,6 +79,10 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.4
+- Correctif : le bouton d'actualisation lance toujours une vraie synchro. Juste après un match, il ne
+  faisait qu'une vérification rapide sans rien rafraîchir ; il tourne aussi dès le clic.
+
 NOUVEAU DANS LA 1.3.3
 - Son du stop-loss : quand les défaites s'enchaînent, le PC joue un son (même fenêtre fermée), pour
   l'entendre depuis la console. Une fois par série de défaites. Son SPLATS par défaut, ou ton propre

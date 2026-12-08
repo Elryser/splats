@@ -321,6 +321,22 @@ export class SyncService {
     if (!this.paused && !this.stopped) this.schedule(0);
   }
 
+  /**
+   * The refresh button: a full sync now (profile, Series, X Power, new matches), even in the minutes after a
+   * match when the timer only does its light check. Then the timer goes on from the new plan.
+   */
+  async syncNow(): Promise<void> {
+    if (this.paused || this.stopped) return;
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
+    try {
+      await this.runOnce();
+    } catch (e) {
+      if (!this.stopped) this.d.log.error("sync run failed", e);
+    }
+    if (!this.stopped && this.nextRunAt !== null && !this.paused) this.schedule(Math.max(0, this.nextRunAt - this.now()));
+  }
+
   stop() {
     this.stopped = true;
     if (this.timer !== null) clearTimeout(this.timer);
