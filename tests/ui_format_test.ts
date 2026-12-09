@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { fmtDelta, fmtDuration, fmtNum, fmtPct } from "../app/ui/js/format.js";
+import { fmtDelta, fmtDuration, fmtNum, fmtPct, fmtReplay } from "../app/ui/js/format.js";
 
 Deno.test("french numbers", () => {
   assertEquals(fmtNum(2031.4, 1, "fr"), "2 031,4");
@@ -38,4 +38,11 @@ Deno.test("session lengths past an hour read as hours and minutes, in each langu
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+Deno.test("replay codes read as the game shows them: four groups of four", () => {
+  assertEquals(fmtReplay("RRQA2HTU4QWC73J0"), "RRQA-2HTU-4QWC-73J0");
+  assertEquals(fmtReplay("rrqa-2htu 4qwc-73j0"), "RRQA-2HTU-4QWC-73J0");
+  assertEquals(fmtReplay(null), null);
+  assertEquals(fmtReplay(""), null);
 });

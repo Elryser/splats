@@ -285,7 +285,8 @@
     "paint": "Encrage",
     "weapon": "Arme",
     "xp": "XP",
-    "count": "{n} matchs"
+    "count": "{n} matchs",
+    "withReplay": "Avec code replay"
   },
   "match": {
     "back": "← Retour",

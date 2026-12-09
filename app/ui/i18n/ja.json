@@ -285,7 +285,8 @@
     "paint": "塗り",
     "weapon": "ブキ",
     "xp": "XP",
-    "count": "{n}戦"
+    "count": "{n}戦",
+    "withReplay": "リプレイコードあり"
   },
   "match": {
     "back": "← 戻る",

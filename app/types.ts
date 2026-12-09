@@ -13,6 +13,8 @@ export type Filters = {
   from?: string;
   to?: string;
   weaponId?: string;
+  /** Only the matches with a replay code (1.3.7). */
+  replayOnly?: boolean;
 };
 
 export type Power = { key: string | null; name: string };

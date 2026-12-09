@@ -285,7 +285,8 @@
     "paint": "Inchiostro",
     "weapon": "Arma",
     "xp": "XP",
-    "count": "{n} partite"
+    "count": "{n} partite",
+    "withReplay": "Con codice replay"
   },
   "match": {
     "back": "← Indietro",

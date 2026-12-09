@@ -93,6 +93,8 @@ NOUVEAU DANS LA 1.3.7
 - Match X > Saison : « Ce que vaut un set X », l'XP probable pour chaque score de 3-0 à 0-3 d'après tes sets
   au même moment de la saison, et la part de sets à gagner pour monter.
 - Profil : choix de ta division (OculR / Cubic) en un clic, à côté de l'XP par règle.
+- Codes replay : écrits comme en jeu (RRQA-2HTU-4QWC-73J0) et copiés d'un clic. Historique : une colonne
+  Replay et le filtre « Avec code replay » pour les retrouver.
 - Liste des fonctions : « objectif de session » partout.
 
 NOUVEAU DANS LA 1.3.6

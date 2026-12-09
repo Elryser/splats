@@ -285,7 +285,8 @@
     "paint": "Paint",
     "weapon": "Weapon",
     "xp": "XP",
-    "count": "{n} matches"
+    "count": "{n} matches",
+    "withReplay": "With replay code"
   },
   "match": {
     "back": "← Back",

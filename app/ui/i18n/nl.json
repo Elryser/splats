@@ -285,7 +285,8 @@
     "paint": "Inkt",
     "weapon": "Wapen",
     "xp": "XP",
-    "count": "{n} gevechten"
+    "count": "{n} gevechten",
+    "withReplay": "Met replaycode"
   },
   "match": {
     "back": "← Terug",

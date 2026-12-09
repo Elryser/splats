@@ -38,3 +38,9 @@ export function fmtDateTime(iso, lang = "fr") {
 export function fmtTime(iso, lang = "fr") {
   return new Intl.DateTimeFormat(locale(lang), { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 }
+
+/** A replay code as the game shows it, four groups of four (RRQA-2HTU-4QWC-73J0); null when there is none. */
+export function fmtReplay(code) {
+  const c = String(code ?? "").replace(/[^0-9a-z]/gi, "").toUpperCase();
+  return c ? c.match(/.{1,4}/g).join("-") : null;
+}
