@@ -140,18 +140,18 @@ Deno.test("a set's matches carry their replay code and how long it still works",
 
 Deno.test("team compos and a per-mode roster: the mode filter narrows the roster and the compos, not the sets", async () => {
   const app = await demo();
-  type C = { weapons: unknown[]; matches: number };
+  type C = { stageName: string; long: number; short: number; charger: boolean; wr: { n: number }; enough: boolean };
   const t = await (await handle(get("/api/team"), app, PORT)).json();
   assertEquals(t.comps.length > 0, true);
-  assertEquals(t.comps.every((c: C) => c.weapons.length === 4), true);
-  assertEquals(t.comps.reduce((a: number, c: C) => a + c.matches, 0) <= t.roster[0].matches, true);
+  assertEquals(t.comps.every((c: C) => typeof c.stageName === "string" && typeof c.charger === "boolean" && typeof c.enough === "boolean"), true);
+  assertEquals(t.comps.reduce((a: number, c: C) => a + c.wr.n, 0) <= t.roster[0].matches, true);
   assertEquals(t.rules.length > 1, true);
   const rule = t.rules[0];
   const r = await (await handle(get(`/api/team?rule=${rule}`), app, PORT)).json();
   assertEquals(r.rule, rule);
   assertEquals(r.sets.length, t.sets.length);
   assertEquals(r.roster[0].matches < t.roster[0].matches, true);
-  assertEquals(r.comps.reduce((a: number, c: C) => a + c.matches, 0) <= r.roster[0].matches, true);
+  assertEquals(r.comps.reduce((a: number, c: C) => a + c.wr.n, 0) <= r.roster[0].matches, true);
   assertEquals((await (await handle(get("/api/team?rule=nope"), app, PORT)).json()).rule, null);
   app.close();
 });

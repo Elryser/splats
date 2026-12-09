@@ -72,7 +72,9 @@ export async function refreshDatamine(
 ): Promise<boolean> {
   const metaKey = `datamine:${lang}`;
   const last = Date.parse(repo.getMeta(metaKey) ?? "");
-  if (Number.isFinite(last) && now.getTime() - last < REFRESH_DAYS * 86400000) return false;
+  // Once a week, unless the weapon table (1.3.8) is still missing: an older install gets it at once.
+  const fresh = Number.isFinite(last) && now.getTime() - last < REFRESH_DAYS * 86400000;
+  if (fresh && repo.weaponInfo().size) return false;
   const v = await latestVersion(fetchJson);
   const [text, main, sub, special] = await Promise.all([
     fetchJson(`${REPO}/language/${DATAMINE_FILES[lang]}.json`),
@@ -85,10 +87,24 @@ export async function refreshDatamine(
   repo.insertMissingNames(lang, names);
   storeTitles(repo, lang, text as Text, now);
   storeAwards(repo, lang, (text ?? {}) as Text, now);
+  storeWeaponInfo(repo, rows(main), now);
   const news = newsText((text ?? {}) as Text);
   if (Object.keys(news).length) repo.setMeta(`news:${lang}`, JSON.stringify({ at: now.toISOString(), news }));
   repo.setMeta(metaKey, now.toISOString());
   return true;
+}
+
+/**
+ * The game's weapon table for multiplayer (1.3.8): each weapon's Range and family (the start of its row id:
+ * Shooter, Charger…), for the composition analysis. Language-free; replaced with each refresh, so it follows patches.
+ */
+function storeWeaponInfo(repo: Repo, main: Row[], now: Date) {
+  const weapons: Record<number, { range: number; family: string }> = {};
+  for (const r of main as { Id?: unknown; __RowId?: unknown; Type?: unknown; Range?: unknown }[]) {
+    if (r.Type !== "Versus" || typeof r.Id !== "number" || typeof r.Range !== "number" || typeof r.__RowId !== "string") continue;
+    weapons[r.Id] = { range: r.Range, family: r.__RowId.split("_")[0] };
+  }
+  if (Object.keys(weapons).length) repo.setMeta("weaponInfo", JSON.stringify({ at: now.toISOString(), weapons }));
 }
 
 /** The medal names of the language (CommonMsg/VS/VSAwardName), keyed by the game's own award ids. */

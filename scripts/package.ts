@@ -84,8 +84,12 @@ NOUVEAU DANS LA 1.3.8
   récupéré, avec les noms officiels du jeu (63 médailles, toutes les langues). Correction en russe : la
   médaille de progression n° 1 et le record de progression ont un nom par mode ; SPLATS prend celui du mode
   du match.
-- Équipe, onglet Compos : les 4 armes de ton équipe à chaque match, peu importe qui tenait quoi, avec le
-  win % de ces matchs.
+- Analyse > Matchups, carte Composition : ton win % selon la composition des deux équipes, d'après les portées
+  du jeu (armes longue portée 20 et plus, courte 12 et moins, chargeur, portée moyenne, armes qui peignent
+  beaucoup, spéciales de chaque côté). Jamais les compos exactes ; sous 10 matchs : « pas assez de matchs ».
+  Remplace les « lignes arrière » et « ancres ».
+- Équipe, onglet Compos : le profil de ton équipe (longues, courtes, chargeur) par map et par mode en scrim,
+  avec les résultats.
 - Équipe, Roster et Compos : un filtre par mode (Défense de zone, Expédition risquée, etc.) pour voir qui
   joue le mieux où.
 - Équipe, Maps & modes : avec une équipe choisie, seulement ses matchs à elle (avant : tous tes privés).

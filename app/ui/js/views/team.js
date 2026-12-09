@@ -3,7 +3,7 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
 import { chips, L, num, pager, pageSize, pct } from "./common.js";
-import { weaponIcon } from "../img.js";
+import { img, weaponIcon } from "../img.js";
 import { heatGrid } from "./maps.js";
 
 let tab = "sets";
@@ -104,22 +104,22 @@ function rosterTab(d, redraw) {
     h("p", { class: "dim", style: { fontSize: "12px", margin: 0 } }, t("team.perMinNote")));
 }
 
-/** Your side's 4 weapons per match and how those matches went (1.3.8). */
+/** Your side's profile by map and mode in the scrims, with the results (1.3.8): never exact lineups. */
 function compsTab(d, redraw) {
   const head = [ruleChips(d, redraw), h("p", { class: "muted set-help" }, t("team.compsHelp"))];
   if (!d.comps.length) return h("section", { class: "card" }, ...head, h("p", { class: "muted" }, t("team.noComps")));
   const { p, size, shown } = pageOf(d.comps, "teamComps", compsPage);
   compsPage = p;
   return h("section", { class: "card" }, ...head,
-    h("div", { class: "table-wrap" }, h("table", { class: "data num comps-table" },
-      h("thead", {}, h("tr", {}, [t("team.comp"), t("team.matches"), t("team.record"), t("analysis.wr")].map((c) => h("th", {}, c)))),
+    h("div", { class: "table-wrap" }, h("table", { class: "data num" },
+      h("thead", {}, h("tr", {}, [t("xp.map"), t("common.rule"), t("team.comp"), t("team.record"), t("analysis.wr")].map((c) => h("th", {}, c)))),
       h("tbody", {}, shown.map((c) =>
         h("tr", {},
-          h("td", { title: c.weapons.map((w) => w.weaponName).join(" · ") },
-            h("span", { class: "icon-row" }, c.weapons.map((w) => weaponIcon(w.weaponImg, w.weaponName, 28)))),
-          h("td", {}, c.matches),
+          h("td", {}, h("span", { class: "with-thumb" }, img(c.stageImg, "", "", "stage-thumb"), c.stageName)),
+          h("td", {}, t(`rules.${c.rule}`)),
+          h("td", {}, t("comp.profile", { long: c.long, short: c.short }), c.charger ? ` · ${t("comp.withCharger")}` : ""),
           h("td", {}, `${c.wr.wins} – ${c.wr.losses}`),
-          h("td", { class: c.low ? "dim" : "", title: t("common.ci", { lo: pct(c.wr.ci.lo), hi: pct(c.wr.ci.hi) }) }, c.wr.n ? pct(c.wr.rate) : "—")))))),
+          h("td", {}, c.enough ? pct(c.wr.rate) : h("span", { class: "dim" }, t("comp.few", { n: c.wr.n })))))))),
     d.comps.length > 10
       ? pager({ list: "teamComps", page: compsPage, size, total: d.comps.length, onPage: (x) => { compsPage = x; redraw(); }, onSize: () => { compsPage = 0; redraw(); } })
       : null);

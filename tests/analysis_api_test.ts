@@ -24,7 +24,9 @@ Deno.test("analysis endpoint answers with every block", async () => {
   assertEquals(a.factors.enough, true);
   assertEquals(a.factors.factors.length, 5);
   assertEquals(a.matchups.enemies.length > 0 && typeof a.matchups.enemies[0].weaponName === "string", true);
-  assertEquals(a.comps.theirBackline.map((b: { label: string }) => b.label), ["0", "1", "2+"]);
+  assertEquals(a.comps.long.theirs.map((b: { label: string }) => b.label), ["0", "1", "2+"]);
+  assertEquals(a.comps.n > 0, true, "the demo's weapons have their game ranges");
+  assertEquals(typeof a.comps.specials[0].specialImg === "string" || a.comps.specials[0].specialImg === null, true);
   assertEquals(Array.isArray(a.recurring) && Array.isArray(a.patches), true);
   app.close();
 });

@@ -29,18 +29,3 @@ export function weaponClass(id: string): WeaponClass {
   if (n < 9000) return "splatana";
   return "unknown";
 }
-
-/** Chargers, stringers and splatlings except the Mini Splatling. A rough tag, not a role table. */
-export function isBackline(id: string): boolean {
-  const c = weaponClass(id);
-  if (c === "charger" || c === "stringer") return true;
-  if (c === "splatling") return Math.floor(weaponNumber(id)! / 10) !== 400;
-  return false;
-}
-
-/** Long-range weapons that usually hold the anchor spot. Variants share the base id's tens. */
-const ANCHORS = new Set([2010, 2020, 2030, 2040, 4010, 4020, 7010]);
-export function isAnchor(id: string): boolean {
-  const n = weaponNumber(id);
-  return n != null && ANCHORS.has(Math.floor(n / 10) * 10);
-}

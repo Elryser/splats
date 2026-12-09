@@ -80,6 +80,22 @@ export const WEAPONS: [number, string, string, string][] = [
   [100, "Splattershot Nova", "Point Sensor", "Killer Wail 5.1"],
 ];
 
+/** The game's Range and family of the demo's weapons (from its weapon table), for the composition analysis. */
+export const DEMO_WEAPON_INFO: Record<number, { range: number; family: string }> = {
+  50: { range: 13.3, family: "Shooter" }, 40: { range: 12.9, family: "Shooter" },
+  10: { range: 11.3, family: "Shooter" }, 70: { range: 17.0, family: "Shooter" },
+  80: { range: 18.0, family: "Shooter" }, 90: { range: 22.5, family: "Shooter" },
+  210: { range: 13.3, family: "Blaster" }, 250: { range: 19.2, family: "Blaster" },
+  1010: { range: 11.8, family: "Roller" }, 1020: { range: 18.5, family: "Roller" },
+  1110: { range: 10.5, family: "Brush" }, 2010: { range: 26.0, family: "Charger" },
+  2030: { range: 31.0, family: "Charger" }, 3010: { range: 11.0, family: "Slosher" },
+  3040: { range: 20.7, family: "Slosher" }, 4020: { range: 24.5, family: "Spinner" },
+  4030: { range: 24.5, family: "Spinner" }, 5010: { range: 12.5, family: "Maneuver" },
+  5030: { range: 17.0, family: "Maneuver" }, 6000: { range: 12.5, family: "Shelter" },
+  7010: { range: 25.0, family: "Stringer" }, 8000: { range: 16.5, family: "Saber" },
+  100: { range: 16.0, family: "Shooter" },
+};
+
 const ABILITIES = [
   "Ink Saver (Main)", "Ink Saver (Sub)", "Ink Recovery Up", "Run Speed Up", "Swim Speed Up",
   "Special Charge Up", "Special Saver", "Special Power Up", "Quick Respawn", "Quick Super Jump",

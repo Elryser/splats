@@ -255,6 +255,16 @@ export class Repo {
         m.seriesEnd ? JSON.stringify(m.seriesEnd) : null, m.accountId, m.key);
   }
 
+  /** The game's weapon table (meta "weaponInfo"): range and family by weapon number; empty until downloaded. */
+  weaponInfo(): Map<number, { range: number; family: string }> {
+    try {
+      const v = JSON.parse(this.getMeta("weaponInfo") ?? "null");
+      return new Map(Object.entries(v?.weapons ?? {}).map(([k, w]) => [Number(k), w as { range: number; family: string }]));
+    } catch {
+      return new Map();
+    }
+  }
+
   /** Medal names of every language loaded (meta "awards:<lang>"), each as { award id: name }. */
   awardTables(): Record<string, string>[] {
     return [...this.awardsByLang().values()];

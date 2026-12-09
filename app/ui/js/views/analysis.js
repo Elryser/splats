@@ -149,30 +149,53 @@ function matchupCard(side, m) {
   return box;
 }
 
-function bucketTable(title, mine, theirs) {
+/** A composition bucket: its win % when it has enough matches, otherwise how many it has (never a verdict). */
+function compCell(b) {
+  return b.enough ? wrCell(b.wr) : h("span", { class: "dim", title: t("comp.fewHelp") }, t("comp.few", { n: b.wr.n }));
+}
+
+/** One descriptor: a row per bucket, your side and the other side (or one column). */
+function compTable(title, mine, theirs = null) {
   return h("div", {},
     h("h3", {}, title),
     h("table", { class: "data num" },
-      h("thead", {}, h("tr", {}, h("th", {}, t("analysis.count")), h("th", {}, t("analysis.mine")), h("th", {}, t("analysis.theirs")))),
-      h("tbody", {}, mine.map((b, i) => h("tr", {}, h("td", {}, b.label), h("td", {}, wrCell(b.wr)), h("td", {}, wrCell(theirs[i].wr)))))));
+      h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, theirs ? t("comp.you") : t("analysis.wr")), theirs ? h("th", {}, t("comp.them")) : null)),
+      h("tbody", {}, mine.map((b, i) => h("tr", {}, h("td", {}, t(`comp.l.${b.label}`)), h("td", {}, compCell(b)), theirs ? h("td", {}, compCell(theirs[i])) : null)))));
+}
+
+/** Composition by descriptors (1.3.8): the game's ranges, never exact lineups. */
+function compsCard(c) {
+  return h("section", { class: "card" },
+    h("h2", {}, t("comp.title")),
+    h("p", { class: "muted set-help" }, t("comp.help", { min: c.min, n: c.n })),
+    group === "x" ? h("p", { class: "muted small-note" }, t("comp.xNote")) : null,
+    c.n
+      ? [
+        h("div", { class: "comp-grid" },
+          compTable(t("comp.long"), c.long.mine, c.long.theirs),
+          compTable(t("comp.longGap"), c.long.gap),
+          compTable(t("comp.short"), c.short.mine, c.short.theirs),
+          compTable(t("comp.charger"), c.charger.mine, c.charger.theirs),
+          compTable(t("comp.avgRange"), c.avgRange),
+          compTable(t("comp.paint"), c.paint.mine, c.paint.theirs)),
+        h("h3", {}, t("comp.specials")),
+        c.specials.length
+          ? h("div", { class: "table-wrap" }, h("table", { class: "data num" },
+            h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, t("comp.you")), h("th", {}, t("comp.them")))),
+            h("tbody", {}, c.specials.map((s) => h("tr", {},
+              h("td", {}, h("span", { class: "with-thumb" }, h("span", { class: "ability main" }, img(s.specialImg, s.specialName, initials(s.specialName))), s.specialName)),
+              h("td", {}, compCell({ wr: s.mine, enough: s.enoughMine })),
+              h("td", {}, compCell({ wr: s.theirs, enough: s.enoughTheirs })))))))
+          : h("p", { class: "muted" }, t("analysis.noneYet")),
+      ]
+      : h("p", { class: "muted" }, t("comp.noData")));
 }
 
 function matchupsTab(a) {
   if (!a.performance.n) return h("section", { class: "card" }, h("p", { class: "muted" }, t("analysis.empty")));
   return [
     h("div", { class: "grid-2" }, matchupCard("enemies", a.matchups), matchupCard("allies", a.matchups)),
-    h("section", { class: "card" },
-      h("h2", {}, t("analysis.comps")),
-      h("p", { class: "muted set-help" }, t("analysis.compsHelp")),
-      h("div", { class: "grid-3" },
-        bucketTable(t("analysis.backline"), a.comps.myBackline, a.comps.theirBackline),
-        bucketTable(t("analysis.anchors"), a.comps.myAnchors, a.comps.theirAnchors),
-        h("div", {},
-          h("h3", {}, t("analysis.enemySpecials")),
-          a.comps.enemySpecials.length
-            ? h("ul", { class: "weapon-list scroll-list" }, a.comps.enemySpecials.map((s) =>
-              h("li", {}, h("span", { class: "ability main" }, img(s.specialImg, s.specialName, initials(s.specialName))), h("span", { class: "grow-text" }, s.specialName), wrCell(s.wr))))
-            : h("p", { class: "muted" }, t("analysis.noneYet"))))),
+    compsCard(a.comps),
     h("section", { class: "card" },
       h("h2", {}, t("analysis.recurring")),
       h("p", { class: "muted set-help" }, t("analysis.recurringHelp")),

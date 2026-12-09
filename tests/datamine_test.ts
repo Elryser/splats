@@ -16,7 +16,8 @@ const TEXT = {
   "CommonMsg/VS/VSAwardName": { FirstSplat: "Prix de la 1re victime", GachiareaFrontHold: "№ 1 en Défense de zone" },
 };
 const TABLES = {
-  main: [{ Id: 50, __RowId: "Shooter_Gravity_00" }],
+  main: [{ Id: 50, __RowId: "Shooter_Gravity_00", Type: "Versus", Range: 13.3 }, { Id: 2030, __RowId: "Charger_Long_00", Type: "Versus", Range: 31 },
+    { Id: 2030, __RowId: "Charger_Long_Coop", Type: "Coop", Range: 99 }],
   sub: [{ Id: 4, __RowId: "Wall" }, { Id: 9, __RowId: "Bomb_Curling_Rival" }],
   special: [{ Id: 9, __RowId: "SpMicroLaser" }],
 };
@@ -53,10 +54,17 @@ Deno.test("datamine refresh fills names once a week and keeps SplatNet's own nam
   const lex = repo.lexicon();
   assertEquals(lex.names.get("weapon|V2VhcG9uLTUw|fr-FR"), "Calibre 2000 (SplatNet)");
   assertEquals(lex.names.get("sub|U3ViV2VhcG9uLTQ=|fr-FR"), "Mur d'encre");
+  // The game's weapon table: range and family of each weapon, for the composition analysis (1.3.8).
+  assertEquals([...repo.weaponInfo()], [[50, { range: 13.3, family: "Shooter" }], [2030, { range: 31, family: "Charger" }]]);
   const n = calls.length;
   assertEquals(await refreshDatamine(repo, "fr-FR", fetchJson, new Date("2026-12-08T18:00:00Z")), false);
   assertEquals(calls.length, n);
-  assertEquals(await refreshDatamine(repo, "fr-FR", fetchJson, new Date("2026-12-12T18:00:00Z")), true);
+  // An install refreshed before 1.3.8 has no weapon table yet: it is fetched at once, not a week later.
+  repo.setMeta("weaponInfo", "");
+  assertEquals(await refreshDatamine(repo, "fr-FR", fetchJson, new Date("2026-12-08T19:00:00Z")), true);
+  assertEquals(repo.weaponInfo().size, 2);
+  assertEquals(await refreshDatamine(repo, "fr-FR", fetchJson, new Date("2026-12-12T18:00:00Z")), false, "a week from the last refresh");
+  assertEquals(await refreshDatamine(repo, "fr-FR", fetchJson, new Date("2026-12-16T18:00:00Z")), true);
 });
 
 Deno.test("datamine refresh keeps the medal names of the language", async () => {

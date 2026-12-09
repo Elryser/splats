@@ -1,7 +1,6 @@
-// Win % by enemy and ally weapon, by backline count, and recurring opponents.
+// Win % by enemy and ally weapon, and recurring opponents (compositions: composition.ts).
 import { winRate, type WinRate } from "./stats.ts";
 import { byMatch, type TeamRow } from "./performance.ts";
-import { isAnchor, isBackline } from "./weapon_class.ts";
 import type { Outcome } from "../types.ts";
 
 type Entry = { weaponId: string; weaponName: string; n: number; wr: WinRate };
@@ -31,39 +30,6 @@ export function buildMatchups(rows: TeamRow[]) {
     overall: winRate(ms.map((m) => ({ outcome: m.self.outcome }))),
     enemies: tally(ms.map((m) => withOutcome(m.enemies, m.self.outcome))),
     allies: tally(ms.map((m) => withOutcome(m.mates, m.self.outcome))),
-  };
-}
-
-export type Bucket = { label: "0" | "1" | "2+"; wr: WinRate };
-
-export function buildComps(rows: TeamRow[]) {
-  const ms = byMatch(rows);
-  const bucket = (count: (m: typeof ms[number]) => number): Bucket[] =>
-    (["0", "1", "2+"] as const).map((label) => ({
-      label,
-      wr: winRate(ms.filter((m) => {
-        const c = count(m);
-        return label === "2+" ? c >= 2 : c === Number(label);
-      }).map((m) => m.self)),
-    }));
-  const mine = (m: typeof ms[number]) => [m.self, ...m.mates];
-  const specials = new Map<string, { name: string; outcomes: { outcome: Outcome }[] }>();
-  for (const m of ms) {
-    for (const id of new Set(m.enemies.map((r) => r.specialId).filter((x): x is string => !!x))) {
-      const e = specials.get(id) ?? { name: m.enemies.find((r) => r.specialId === id)!.specialName ?? "", outcomes: [] };
-      e.outcomes.push({ outcome: m.self.outcome });
-      specials.set(id, e);
-    }
-  }
-  return {
-    myBackline: bucket((m) => mine(m).filter((r) => isBackline(r.weaponId)).length),
-    theirBackline: bucket((m) => m.enemies.filter((r) => isBackline(r.weaponId)).length),
-    myAnchors: bucket((m) => mine(m).filter((r) => isAnchor(r.weaponId)).length),
-    theirAnchors: bucket((m) => m.enemies.filter((r) => isAnchor(r.weaponId)).length),
-    enemySpecials: [...specials].map(([specialId, e]) => {
-      const wr = winRate(e.outcomes);
-      return { specialId, specialName: e.name, n: wr.n, wr };
-    }).filter((e) => e.n > 0).sort((a, b) => b.n - a.n),
   };
 }
 

@@ -4,7 +4,9 @@ import type { Localizer } from "../lexicon/localize.ts";
 import type { Filters, Rule } from "../types.ts";
 import { buildPerformance } from "./performance.ts";
 import { winFactors } from "./factors.ts";
-import { buildComps, buildMatchups, recurring, teammates } from "./matchups.ts";
+import { buildMatchups, recurring, teammates } from "./matchups.ts";
+import { compositions, paintHeavy } from "./composition.ts";
+import { SMALL_SAMPLE } from "../config.ts";
 import { buildDecisive } from "./decisive.ts";
 import { buildLab, tagLab } from "./lab.ts";
 import { byPatch, type Patch } from "./patches.ts";
@@ -36,7 +38,8 @@ export function analysisPayload(repo: Repo, f: Filters, loc: Localizer, patches:
   const weapon = <T extends { weaponId: string; weaponName: string }>(e: T) => ({
     ...e, weaponName: loc.name("weapon", e.weaponId, e.weaponName), weaponImg: loc.img("weapon", e.weaponId),
   });
-  const comps = buildComps(rows);
+  // Composition by descriptors (1.3.8): the game's ranges, and paint-heavy weapons from all your matches.
+  const comps = compositions(rows, repo.weaponInfo(), paintHeavy(repo.teamRows({ accountId: f.accountId })), SMALL_SAMPLE);
   return {
     performance: buildPerformance(rows),
     factors,
@@ -44,7 +47,7 @@ export function analysisPayload(repo: Repo, f: Filters, loc: Localizer, patches:
     matchups: { overall: m.overall, enemies: m.enemies.map(weapon), allies: m.allies.map(weapon) },
     comps: {
       ...comps,
-      enemySpecials: comps.enemySpecials.map((s) => ({
+      specials: comps.specials.map((s) => ({
         ...s, specialName: loc.name("special", s.specialId, s.specialName), specialImg: loc.img("special", s.specialId),
       })),
     },

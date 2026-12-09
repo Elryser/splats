@@ -2,8 +2,10 @@
 import type { Repo, UserTeam } from "../db/repo.ts";
 import type { Localizer } from "../lexicon/localize.ts";
 import { localizeRow } from "../analyze/localize_payload.ts";
-import { buildComps, buildRoster, buildSets, groupOpponents, matchOwners, nameOf, nameTeam, setReport, type TeamNames } from "./sets.ts";
+import { buildRoster, buildSets, groupOpponents, matchOwners, nameOf, nameTeam, setReport, type TeamNames } from "./sets.ts";
 import { withReplay } from "../analyze/replay_status.ts";
+import { paintHeavy, profilesByMap } from "../analyze/composition.ts";
+import { SMALL_SAMPLE } from "../config.ts";
 import type { Patch } from "../analyze/patches.ts";
 import { winRate } from "../analyze/stats.ts";
 import { MIN_DURATION_SEC, type TeamRow } from "../analyze/performance.ts";
@@ -117,7 +119,12 @@ export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamI
     rules,
     rule: only,
     roster: (team ? teamRoster(shown, team) : buildRoster(shown)).map((p) => ({ ...p, weapons: p.weapons.map(weapon) })),
-    comps: buildComps(shown).map((c) => ({ ...c, weapons: c.weapons.map(weapon) })),
+    // Your side's profile by map and mode (1.3.8), never exact lineups.
+    comps: (() => {
+      const stages = new Map(repo.allMatches({ accountId, modes: ["private"] }).map((m) => [m.key, { stageId: m.stageId, stageName: m.stageName }]));
+      return profilesByMap(shown, stages, repo.weaponInfo(), paintHeavy(repo.teamRows({ accountId })), SMALL_SAMPLE)
+        .map((c) => ({ ...c, stageName: loc.name("stage", c.stageId, c.stageName), stageImg: loc.img("stage", c.stageId) }));
+    })(),
   };
 }
 
