@@ -169,7 +169,7 @@ Deno.test("session goal: set, read back with suggestions, cleared; not applied t
   app.close();
 });
 
-Deno.test("1.2 additions: friends with your record, Best Nine with its history, solo vs duo, lobby check", async () => {
+Deno.test("1.2 additions: friends with your record, Best Nine with its history, solo vs duo (the lobby check is gone in 1.3.7)", async () => {
   const app = await demo();
   const f = await (await handle(get("/api/friends"), app, PORT)).json();
   assertEquals(f.friends.map((x: { name: string; state: string }) => [x.name, x.state]), [["Kaito", "playing"], ["Mira", "matching"], ["Pip", "coop"], ["Yuzu", "online"], ["Nox", "offline"]]);
@@ -183,7 +183,7 @@ Deno.test("1.2 additions: friends with your record, Best Nine with its history, 
   assertEquals(typeof d.solo.matches, "number");
   const sessions = await (await handle(get("/api/sessions"), app, PORT)).json();
   const s = await (await handle(get(`/api/sessions/${sessions[0].id}`), app, PORT)).json();
-  assertEquals("verdict" in s.lobby, true);
+  assertEquals("lobby" in s, false);
   app.close();
 });
 

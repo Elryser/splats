@@ -557,7 +557,6 @@ select.input.small { width: auto; flex: none; }
 .nine-spark { height: 90px; }
 .duo-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .duo-col h3 { margin: 4px 0 8px; font-size: 14px; color: var(--muted); }
-.lobby-line { margin: 8px 0 0; }
 .friends-btn { color: var(--mode-anarchy); }
 .friends-badge { position: absolute; top: -1px; right: 0; min-width: 9px; height: 14px; padding: 0 3px; border-radius: 7px; background: var(--level); color: #0B080F; font-size: 10px; font-weight: 900; line-height: 14px; text-align: center; border: 2px solid var(--bg-deep); box-sizing: content-box; }
 .friends-badge[hidden] { display: none; }

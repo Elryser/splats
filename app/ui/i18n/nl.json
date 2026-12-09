@@ -1506,14 +1506,6 @@
     "empty": "Geen X-gevecht sinds de duotest begon.",
     "help": "Sinds de X-duotest (Bibberseizoen 2026). SplatNet zegt niet of je als duo speelde: SPLATS herkent het als dezelfde teamgenoot in opeenvolgende X-gevechten naast je staat. Eén keer een vriend in je team is toeval."
   },
-  "lobby": {
-    "title": "Strafpotjes?",
-    "allies": "In deze verliespartijen deden je teamgenoten {n}/min minder dan in je gewone verliezen: niet alles ligt aan jou.",
-    "enemies": "In deze verliespartijen deden je tegenstanders {n}/min meer dan in je gewone verliezen: zwaardere lobby's dan normaal.",
-    "usual": "Niets bijzonders: teamgenoten en tegenstanders op hun gewone niveau in je verliezen.",
-    "wait": "Strafpotjes? Er zijn minstens 3 verliespartijen in de sessie nodig om te vergelijken.",
-    "help": "(Splats + assists − doden) per minuut, vergeleken met je andere verliezen van dezelfde soort (ranked of Turf). Een verlies trekt de cijfers altijd omlaag: de maatstaf zijn je verliezen, niet je winsten."
-  },
   "friends": {
     "title": "Vrienden",
     "count": "{on} van {all} online",

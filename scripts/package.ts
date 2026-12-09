@@ -74,10 +74,15 @@ CE QUE FAIT SPLATS
 - Bilan de la semaine, records personnels, fiche adversaire en mode Équipe, mode concentration.
 - Toi contre les joueurs de ton niveau qui jouent la même arme, tes meilleures armes pour chaque rotation,
   objectif de session.
-- Best Nine et son historique, X en solo ou en duo, « matchs punitifs ? » sur tes défaites, amis en ligne.
+- Best Nine et son historique, X en solo ou en duo, amis en ligne.
 - Page Match X : top 500 et méta des deux divisions, place théorique, meilleur joueur par arme.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
+
+NOUVEAU DANS LA 1.3.7
+- Retrait : « Matchs punitifs ? » disparaît du détail des sessions. Comparer les stats de tes coéquipiers
+  sur quelques défaites ne suffit pas pour juger le matchmaking.
+- Liste des fonctions : « objectif de session » partout.
 
 NOUVEAU DANS LA 1.3.6
 - Sessions : la liste se lit par pages de 10, 20 ou 50 (ton choix est retenu), comme l'Historique et les

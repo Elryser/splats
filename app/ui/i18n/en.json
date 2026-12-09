@@ -1506,14 +1506,6 @@
     "empty": "No X Battle since the duo trial began.",
     "help": "Since the X duo trial (Chill Season 2026). SplatNet doesn't say whether you queued as a duo: SPLATS recognises it when the same teammate is beside you in back-to-back X Battles. A friend on your team once is chance."
   },
-  "lobby": {
-    "title": "Rigged lobbies?",
-    "allies": "In these losses your teammates did {n}/min less than in your usual losses: not all on you.",
-    "enemies": "In these losses your opponents did {n}/min more than in your usual losses: tougher lobbies than usual.",
-    "usual": "Nothing unusual: teammates and opponents at their usual level in your losses.",
-    "wait": "Rigged lobbies? At least 3 losses in the session are needed to compare.",
-    "help": "(Splats + assists − deaths) per minute, compared with your other losses of the same kind (ranked or Turf). A loss always drags stats down, so the yardstick is your losses, not your wins."
-  },
   "friends": {
     "title": "Friends",
     "count": "{on} online of {all}",
