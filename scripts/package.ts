@@ -79,6 +79,12 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.8
+- Médailles : leurs noms suivent la langue de l'appli, quelle que soit la langue dans laquelle le match a été
+  récupéré, avec les noms officiels du jeu (63 médailles, toutes les langues). Correction en russe : la
+  médaille de progression n° 1 et le record de progression ont un nom par mode ; SPLATS prend celui du mode
+  du match.
+
 NOUVEAU DANS LA 1.3.7
 - Retrait : « Matchs punitifs ? » disparaît du détail des sessions. Comparer les stats de tes coéquipiers
   sur quelques défaites ne suffit pas pour juger le matchmaking.

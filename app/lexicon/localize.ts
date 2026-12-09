@@ -2,7 +2,7 @@
 // Titles are rebuilt in the app language from the game text (see titles.ts).
 import type { Lexicon, Repo } from "../db/repo.ts";
 import type { Award } from "../types.ts";
-import { awardDict, medalKind, medalsOf } from "../analyze/medals.ts";
+import { awardDict, awardForRule, medalKind, medalsOf } from "../analyze/medals.ts";
 import type { AppLang } from "../lang.ts";
 import type { LexKind } from "./extract.ts";
 import { translateTitle } from "./titles.ts";
@@ -39,11 +39,15 @@ export class Localizer {
     return medalsOf(awards ?? [], this.awardDict());
   }
 
-  /** A match's medals, named in the app language when the game text has it, else as SplatNet named them. */
-  awardList(awards: Award[] | undefined) {
+  /**
+   * A match's medals, named in the app language when the game text has it, else as SplatNet named them. The
+   * match's mode picks between medals that share a name in the language SplatNet answered in.
+   */
+  awardList(awards: Award[] | undefined, rule?: string | null) {
     const mine = this.lex.awards?.get(this.lang) ?? this.lex.awards?.get(this.other);
     return (awards ?? []).map((a) => {
-      const id = this.awardDict().get(a.name.trim()) ?? null;
+      const found = this.awardDict().get(a.name.trim());
+      const id = found ? awardForRule(found, rule, (x) => !!mine?.[x]) : null;
       return { name: (id && mine?.[id]) || a.name, gold: a.gold, kind: medalKind(id) };
     });
   }

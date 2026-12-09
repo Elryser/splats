@@ -16,6 +16,21 @@ export function awardDict(tables: Record<string, string>[]): Map<string, string>
   return d;
 }
 
+/** The game's id prefix of each ranked mode's medals. */
+const MODE_PREFIX: Partial<Record<string, string>> = { zones: "Gachiarea", tower: "Gachiyagura", rainmaker: "Gachihoko", clams: "Gachiasari" };
+
+/**
+ * The medal of the match's own mode (1.3.8). Most languages give the Score Booster and Record-Score medals one
+ * name for Tower, Rainmaker and Clams, so a name alone can point at another mode's medal; a language that names
+ * them apart (Russian) would then show another mode's name. `known` says which ids the target language has.
+ */
+export function awardForRule(id: string, rule: string | null | undefined, known: (id: string) => boolean): string {
+  const m = /^(Gachiarea|Gachiyagura|Gachihoko|Gachiasari)(.*)$/.exec(id);
+  const prefix = rule ? MODE_PREFIX[rule] : undefined;
+  if (!m || !prefix || m[1] === prefix) return id;
+  return known(prefix + m[2]) ? prefix + m[2] : id;
+}
+
 /** What a medal stands for here: "objective", "firstKo", or null for the others and unknown ones. */
 export function medalKind(id: string | null | undefined): "objective" | "firstKo" | null {
   return !id ? null : OBJECTIVE.has(id) ? "objective" : id === FIRST_SPLAT ? "firstKo" : null;
