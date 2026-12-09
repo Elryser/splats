@@ -2,6 +2,7 @@
 // Shapes follow app/collect/source.ts (copied from s3si.ts types).
 import type { RawFriend, RawStageRecord, RawWeaponRecord, RawXRanking, RankedRule, XRegion } from "../collect/records.ts";
 import type {
+
   JudgementRaw,
   PlayerGear,
   RawProfile,
@@ -15,6 +16,8 @@ import type {
   XMatchMeasurement,
   BankaraMatchChallenge,
 } from "../collect/source.ts";
+/** The demo player's Anarchy rank in its match lists and Series results. */
+const DEMO_RANK = "S+42";
 
 export type ListName = "latest" | "regular" | "bankara" | "x" | "event" | "private";
 export type FixtureSet = {
@@ -301,7 +304,7 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
       type: "VsInfo",
       groupInfo: null,
       listNode: slot.mode === "BANKARA"
-        ? { id, udemae: "S+42", judgement, bankaraMatch: { earnedUdemaePoint: won ? 8 : -4 } }
+        ? { id, udemae: DEMO_RANK, judgement, bankaraMatch: { earnedUdemaePoint: won ? 8 : -4 } }
         : null,
       bankaraMatchChallenge: null,
       challengeProgress: null,
@@ -358,6 +361,12 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
       state: si === seriesSets.length - 1 && s.w < 5 && s.l < 3 ? "INPROGRESS" : s.w === 5 ? "SUCCEEDED" : "FAILED",
       isPromo: false, isUdemaeUp: null, udemaeAfter: null, earnedUdemaePoint: null,
     };
+    // Fictitious points, so the demo's Series history reads like a real one.
+    if (c.state !== "INPROGRESS") {
+      c.isUdemaeUp = false;
+      c.udemaeAfter = DEMO_RANK;
+      c.earnedUdemaePoint = c.state === "SUCCEEDED" ? 120 + 20 * (3 - s.l) : -(20 + 10 * s.w);
+    }
     for (const id of s.ids) {
       const b = battles.get(id)!;
       b.groupInfo = { bankaraMatchChallenge: c, xMatchMeasurement: null };

@@ -95,6 +95,10 @@ NOUVEAU DANS LA 1.3.8
   Le bilan du mois a un calendrier : matchs et win % de chaque jour, un clic ouvre les sessions du jour.
 - Analyse > Performance : la tendance, ton win % sur les 20 ou 50 derniers matchs, match après match, avec
   sa marge d'incertitude et la moyenne de la saison. Match X, Anarchie et Territoire ne se mélangent pas.
+- Anarchie Series (Accueil > carte Anarchie > « Historique des séries ») : chaque série avec son résultat, ses
+  points, le passage de rang et le rang après, tels que SplatNet les donne (« — » s'il ne les a pas donnés).
+  Rang et points : SplatNet ne donne pas le total, donc SPLATS le CALCULE (c'est indiqué) à partir de ta
+  saisie ou d'une série de passage réussie, avec la table de rangs de s3si.ts ; il repart à zéro chaque saison.
 - Le menu du haut reste visible quand tu fais défiler la page (sur ordinateur ; sur téléphone il défile, pour
   ne pas cacher un cinquième de l'écran). Le bandeau de Deep Cut, lui, défile avec la page.
 

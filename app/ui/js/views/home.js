@@ -205,7 +205,8 @@ function rankCard(s) {
       ? h("div", { class: "series" },
         h("strong", {}, s.series.promo ? t("home.seriesPromo") : t("home.seriesNow")),
         setDots(s.series))
-      : h("p", { class: "muted" }, t("home.noSeries")));
+      : h("p", { class: "muted" }, t("home.noSeries")),
+    h("a", { href: "#/series", style: { fontWeight: 800 } }, t("series.link")));
 }
 
 /** Turf: turf inked in total, paint per match, this season's record. */

@@ -1,5 +1,5 @@
 import type { Db } from "./db.ts";
-import type { Award, Filters, GearPiece, MatchRow, Nameplate, NormalizedMatch, NormalizedPlayer, Rule, SetPosition } from "../types.ts";
+import type { Award, Filters, GearPiece, MatchRow, Nameplate, NormalizedMatch, NormalizedPlayer, Rule, SeriesEnd, SetPosition } from "../types.ts";
 
 import { type AppLang, appLangOf, isAppLang } from "../lang.ts";
 import type { TitleTable } from "../lexicon/titles.ts";
@@ -132,6 +132,7 @@ function toRow(r: Row): MatchRow {
     xpBefore: (r.xp_before as number) ?? null,
     xpAfter: (r.xp_after as number) ?? null,
     anarchyRank: (r.anarchy_rank as string) ?? null,
+    anarchyPointsDelta: (r.anarchy_points_delta as number) ?? null,
     anarchyPower: (r.anarchy_power as number) ?? null,
     replayCode: (r.replay_code as string) ?? null,
     replayAt: (r.replay_at as string) ?? null,
@@ -139,6 +140,7 @@ function toRow(r: Row): MatchRow {
     seriesPower: (r.series_power as number) ?? null,
     set: parseSet(r.set_json),
     awards: parseAwards(r.awards_json),
+    seriesEnd: parseSeriesEnd(r.series_json),
   };
 }
 
@@ -149,6 +151,16 @@ function parseAwards(v: unknown): Award[] {
     return Array.isArray(a) ? a.filter((x) => typeof x?.name === "string").map((x) => ({ name: x.name, gold: !!x.gold })) : [];
   } catch {
     return [];
+  }
+}
+
+function parseSeriesEnd(v: unknown): SeriesEnd | null {
+  if (typeof v !== "string" || !v) return null;
+  try {
+    const s = JSON.parse(v);
+    return s && typeof s.state === "string" ? s : null;
+  } catch {
+    return null;
   }
 }
 
@@ -238,8 +250,9 @@ export class Repo {
   /** Rewrites a stored match's players (and its language) from a fresh normalization. */
   /** Fields added after a match was stored (reindex from the archive). */
   updateDerived(m: NormalizedMatch) {
-    this.db.prepare("UPDATE matches SET series_power = ?, set_json = ?, awards_json = ? WHERE account_id = ? AND key = ?")
-      .run(m.seriesPower ?? null, m.set ? JSON.stringify(m.set) : null, JSON.stringify(m.awards ?? []), m.accountId, m.key);
+    this.db.prepare("UPDATE matches SET series_power = ?, set_json = ?, awards_json = ?, series_json = ? WHERE account_id = ? AND key = ?")
+      .run(m.seriesPower ?? null, m.set ? JSON.stringify(m.set) : null, JSON.stringify(m.awards ?? []),
+        m.seriesEnd ? JSON.stringify(m.seriesEnd) : null, m.accountId, m.key);
   }
 
   /** Medal names of every language loaded (meta "awards:<lang>"), each as { award id: name }. */
@@ -274,14 +287,15 @@ export class Repo {
         `INSERT OR IGNORE INTO matches (account_id, key, played_at, mode, rule, stage_id, stage_name, stage_image,
           judgement, outcome, knockout, duration_sec, my_score, their_score, my_paint_ratio, xp_before, anarchy_rank,
           anarchy_points_delta, anarchy_power, fest_power, replay_code, weapon_id, weapon_name, kills, assists, deaths,
-          specials, paint, lang, series_power, set_json, awards_json)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+          specials, paint, lang, series_power, set_json, awards_json, series_json)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       ).run(
         m.accountId, m.key, m.playedAt, m.mode, m.rule, m.stageId, m.stageName, m.stageImage,
         m.judgement, m.outcome, m.knockout, m.durationSec, m.myScore, m.theirScore, m.myPaintRatio, m.xpBefore,
         m.anarchyRank, m.anarchyPointsDelta, m.anarchyPower, m.festPower, m.replayCode, m.self.weaponId,
         m.self.weaponName, m.self.kills, m.self.assists, m.self.deaths, m.self.specials, m.self.paint, m.lang,
         m.seriesPower ?? null, m.set ? JSON.stringify(m.set) : null, JSON.stringify(m.awards ?? []),
+        m.seriesEnd ? JSON.stringify(m.seriesEnd) : null,
       );
       if (Number(res.changes) === 0) return false;
       this.insertPlayers(m);
@@ -420,6 +434,7 @@ export class Repo {
       seriesPower: (r.series_power as number) ?? null,
       set: parseSet(r.set_json),
       awards: parseAwards(r.awards_json),
+      seriesEnd: parseSeriesEnd(r.series_json),
       festPower: (r.fest_power as number) ?? null,
       replayCode: (r.replay_code as string) ?? null,
       replayAt: (r.replay_at as string) ?? null,

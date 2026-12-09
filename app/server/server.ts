@@ -38,6 +38,18 @@ import { buildOverview, currentX } from "../analyze/overview.ts";
 import { setStakes } from "../analyze/set_stakes.ts";
 import { withReplay } from "../analyze/replay_status.ts";
 import { rollingWinRate, TREND_GROUPS, TREND_WINDOWS } from "../analyze/trend.ts";
+import { anarchySeries } from "../analyze/anarchy_series.ts";
+import { RANK_NAMES, rankProgress, rankRange, type RankStart } from "../analyze/rank_points.ts";
+
+/** Your rank and points as you gave them, for one account; null when none or unreadable. */
+function readRankStart(raw: string | null): RankStart | null {
+  try {
+    const v = raw ? JSON.parse(raw) : null;
+    return v && typeof v.rank === "string" && Number.isFinite(v.points) && typeof v.at === "string" ? v : null;
+  } catch {
+    return null;
+  }
+}
 import { buildHeatmap, heatmapOf } from "../analyze/heatmap.ts";
 import { buildXpSeries } from "../analyze/xpseries.ts";
 import { buildDiagnostics } from "../diag/diagnostics.ts";
@@ -574,6 +586,33 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "GET" && p === "/api/journal/summary") return json(journalSummary(app, accountId));
     if (req.method === "GET" && p === "/api/seasons") return json(listSeasons(app.repo, accountId));
+    if (req.method === "GET" && p === "/api/anarchy") {
+      // Series history (read from SplatNet) and the rank total (calculated, from your value or a promotion won).
+      const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit") ?? 10) || 10));
+      const offset = Math.max(0, Math.floor(Number(url.searchParams.get("offset") ?? 0) || 0));
+      const rows = app.repo.allMatches({ accountId });
+      const { items, current } = anarchySeries(rows);
+      const start = readRankStart(app.repo.getMeta(`anarchyStart:${accountId}`));
+      return json({
+        total: items.length, items: items.slice(offset, offset + limit), current,
+        start, progress: rankProgress(rows, start), ranks: RANK_NAMES,
+      });
+    }
+    if (p === "/api/anarchy/start" && (req.method === "POST" || req.method === "DELETE")) {
+      if (req.method === "DELETE") {
+        app.repo.setMeta(`anarchyStart:${accountId}`, "");
+        return json({ ok: true });
+      }
+      const b = await body(req);
+      const points = Number(b.points);
+      if (typeof b.rank !== "string" || !RANK_NAMES.includes(b.rank) || !Number.isInteger(points) || points < 0 || points > 9999) {
+        return json({ code: "bad_request" }, 400);
+      }
+      const range = rankRange(b.rank)!;
+      if (points < range.lo || points > range.hi) return json({ code: "out_of_range", lo: range.lo, hi: range.hi }, 400);
+      app.repo.setMeta(`anarchyStart:${accountId}`, JSON.stringify({ rank: b.rank, points, at: new Date().toISOString() }));
+      return json({ ok: true });
+    }
     if (req.method === "GET" && p === "/api/trend") {
       const group = TREND_GROUPS.find((g) => g === url.searchParams.get("group")) ?? "x";
       const window = TREND_WINDOWS.find((w) => String(w) === url.searchParams.get("window")) ?? TREND_WINDOWS[0];

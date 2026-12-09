@@ -135,3 +135,19 @@ Deno.test("medals: name and gold or silver, as SplatNet gives them", () => {
   v.detail.awards = [{ name: "First Splat!", rank: "GOLD" }, { name: "#2 Splat Zone Guard", rank: "SILVER" }];
   assertEquals(normalizeVs(v, "acc").awards, [{ name: "First Splat!", gold: true }, { name: "#2 Splat Zone Guard", gold: false }]);
 });
+
+Deno.test("Series: how it ended, as SplatNet tells it on the group (points, promotion, rank after); null elsewhere", () => {
+  const v = find((x) => x.detail.bankaraMatch?.mode === "CHALLENGE");
+  v.challengeProgress = { index: 0, winCount: 5, loseCount: 1 };
+  v.groupInfo = {
+    bankaraMatchChallenge: {
+      winCount: 5, loseCount: 1, maxWinCount: 5, maxLoseCount: 3, state: "SUCCEEDED", isPromo: true, isUdemaeUp: true,
+      udemaeAfter: "S+1", earnedUdemaePoint: 250,
+    },
+    xMatchMeasurement: null,
+  };
+  assertEquals(normalizeVs(v, "acc").seriesEnd, { state: "SUCCEEDED", promo: true, rankUp: true, rankAfter: "S+1", points: 250 });
+  v.groupInfo.bankaraMatchChallenge = { ...v.groupInfo.bankaraMatchChallenge!, state: "INPROGRESS", isUdemaeUp: null, udemaeAfter: null, earnedUdemaePoint: null };
+  assertEquals(normalizeVs(v, "acc").seriesEnd, { state: "INPROGRESS", promo: true, rankUp: null, rankAfter: null, points: null });
+  assertEquals(normalizeVs(find((x) => x.detail.vsMode?.mode === "X_MATCH"), "acc").seriesEnd, null);
+});

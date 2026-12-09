@@ -1,4 +1,4 @@
-import type { GearPiece, Judgement, Mode, Nameplate, NormalizedMatch, NormalizedPlayer, Outcome, Power, Rule, SetPosition } from "../types.ts";
+import type { GearPiece, Judgement, Mode, Nameplate, NormalizedMatch, NormalizedPlayer, Outcome, Power, Rule, SeriesEnd, SetPosition } from "../types.ts";
 import type { AppLang } from "../lang.ts";
 import { imageHash } from "../lexicon/extract.ts";
 import { imageKey } from "../images/cache.ts";
@@ -136,6 +136,20 @@ function imageUrl(img: unknown): string | null {
  * Wins and losses of the X or Series set after this match: s3si's challengeProgress (the group's counts minus the
  * newer matches), with the set's limits from the history group (X 3/3, Series 5/3).
  */
+/** The Series group as SplatNet sent it with this match (s3si.ts reads the same fields); null outside the Series. */
+function seriesEnd(info: VsInfo): SeriesEnd | null {
+  if (info.detail.bankaraMatch?.mode !== "CHALLENGE") return null;
+  const g = info.groupInfo?.bankaraMatchChallenge ?? info.bankaraMatchChallenge ?? null;
+  if (!g || !["INPROGRESS", "SUCCEEDED", "FAILED"].includes(g.state)) return null;
+  return {
+    state: g.state,
+    promo: g.isPromo === true,
+    rankUp: typeof g.isUdemaeUp === "boolean" ? g.isUdemaeUp : null,
+    rankAfter: typeof g.udemaeAfter === "string" && g.udemaeAfter ? g.udemaeAfter : null,
+    points: Number.isFinite(g.earnedUdemaePoint) ? g.earnedUdemaePoint : null,
+  };
+}
+
 function setPosition(info: VsInfo): SetPosition | null {
   const p = info.challengeProgress;
   const g = info.groupInfo?.bankaraMatchChallenge ?? info.groupInfo?.xMatchMeasurement ?? info.bankaraMatchChallenge ?? null;
@@ -190,6 +204,7 @@ export function normalizeVs(
     anarchyPower: d.bankaraMatch?.bankaraPower?.power ?? null,
     seriesPower: typeof d.bankaraMatch?.weaponPower === "number" ? d.bankaraMatch.weaponPower : null,
     set: setPosition(info),
+    seriesEnd: seriesEnd(info),
     awards: (d.awards ?? []).filter((a) => typeof a?.name === "string").map((a) => ({ name: a.name, gold: a.rank === "GOLD" })),
     festPower: d.festMatch?.myFestPower ?? null,
     replayCode: null,
