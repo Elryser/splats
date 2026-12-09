@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { chips, delta, L, medalMarks, modeBadge, num, pager, pageSize, resultPill, xpDelta } from "./common.js";
+import { chips, delta, L, modeBadge, num, pager, pageSize, resultPill, xpDelta } from "./common.js";
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
 import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img, weaponIcon } from "../img.js";
@@ -33,7 +33,7 @@ export async function render(root, ctx) {
                 h("td", {}, fmtDateTime(m.playedAt, L())),
                 h("td", {}, h("span", { class: "with-thumb" }, modeBadge(m.mode, 22), `${t(`modes.${m.mode}`)} · ${t(`rulesShort.${m.rule}`)}`)),
                 h("td", {}, h("span", { class: "with-thumb" }, img(m.stageImg, "", "", "stage-thumb"), m.stageName)),
-                h("td", {}, h("span", { class: "with-thumb" }, resultPill(m), medalMarks(m.medals))),
+                h("td", {}, resultPill(m)),
                 h("td", {}, m.myScore != null ? `${m.myScore} – ${m.theirScore ?? "?"}` : "—"),
                 h("td", {}, `${m.kills ?? "–"} / ${m.assists ?? "–"} / ${m.deaths ?? "–"}`),
                 h("td", {}, m.specials ?? "–"),
