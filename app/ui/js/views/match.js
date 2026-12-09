@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { L, medalIcon, num, replayChip, resultPill } from "./common.js";
+import { L, medalIcon, num, replayChip, replayNote, resultPill } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
@@ -63,7 +63,7 @@ export async function render(root, ctx, key) {
           ? m.awards.map((x) => h("span", { class: ["medal-chip", x.gold ? "gold" : "silver", x.kind] }, x.kind ? medalIcon(x.kind) : null, x.name))
           : h("span", { class: "dim" }, t("medals.none"))),
       h("div", { class: "between" },
-        h("span", {}, `${t("match.replayCode")} : `, replayChip(m.replayCode) ?? h("span", { class: "dim" }, t("match.noReplayCode")))),
+        h("span", {}, `${t("match.replayCode")} : `, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, t("match.noReplayCode")), " ", replayNote(m.replay))),
       journalWidget(ctx, `match:${m.key}`, m.journal)),
     teams.map(([id, title]) => {
       const ps = m.players.filter((p) => p.team === id);

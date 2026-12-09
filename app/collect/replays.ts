@@ -51,7 +51,7 @@ export function attachReplays(repo: Repo, accountId: string, replays: RawReplay[
     if (!key && ts) key = repo.findMatchByTimestamp(accountId, ts);
     if (!key && r.playedTime) key = repo.findMatchNear(accountId, r.playedTime, NEAR_SEC);
     if (key) {
-      repo.setReplay(accountId, key, r.code);
+      repo.setReplay(accountId, key, r.code, now);
       report.attached++;
       continue;
     }

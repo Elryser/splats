@@ -87,6 +87,10 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE matches ADD COLUMN awards_json TEXT;
   `,
+  // 9: when SPLATS first saw a match's replay code (1.3.7), for the 30 days it stays on the servers.
+  `
+  ALTER TABLE matches ADD COLUMN replay_at TEXT;
+  `,
 ];
 
 export function openDb(path: string): Db {

@@ -144,22 +144,38 @@ export function medalMarks(medals) {
     medals.objective ? h("span", { title: t("medals.objective") }, medalIcon("objective")) : null);
 }
 
+/** What a replay code's status says (1.3.7): until when it works, or why it no longer does. */
+function replayText(status) {
+  if (!status) return "";
+  const date = new Date(status.until).toLocaleDateString(L(), { day: "numeric", month: "long" });
+  if (status.state === "update") return t("replay.update", { v: status.update });
+  if (status.state === "expired") return t("replay.expired");
+  return status.update ? t("replay.untilUpdate", { date, v: status.update }) : t("replay.until", { date });
+}
+
+/** The status in words, beside the code where there is room; the two rules on hover. */
+export function replayNote(status) {
+  if (!status) return null;
+  return h("span", { class: ["replay-note", status.state === "ok" ? "muted" : "neg"], title: t("replay.help") }, replayText(status));
+}
+
 /**
- * A replay code as the game shows it (RRQA-2HTU-4QWC-73J0), copied on click. Inside a clickable row, neither the
- * click nor Enter opens the match. Null when there is no code.
+ * A replay code as the game shows it (RRQA-2HTU-4QWC-73J0), copied on click; struck through once it no longer
+ * works. Inside a clickable row, neither the click nor Enter opens the match. Null when there is no code.
  */
-export function replayChip(code) {
+export function replayChip(code, status = null) {
   const shown = fmtReplay(code);
   if (!shown) return null;
+  const tip = [replayText(status), t("xp.copy")].filter(Boolean).join(" · ");
   const btn = h("button", {
-    type: "button", class: "replay-chip", title: t("xp.copy"),
+    type: "button", class: ["replay-chip", status && status.state !== "ok" ? "dead" : null], title: tip,
     onKeydown: (e) => e.stopPropagation(),
     onClick: async (e) => {
       e.stopPropagation();
       await copyText(shown);
       btn.dataset.copied = "1";
       btn.title = t("xp.copied");
-      setTimeout(() => { delete btn.dataset.copied; btn.title = t("xp.copy"); }, 1500);
+      setTimeout(() => { delete btn.dataset.copied; btn.title = tip; }, 1500);
     },
   }, h("code", {}, shown));
   return btn;

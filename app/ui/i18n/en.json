@@ -1576,5 +1576,12 @@
     "yours": "These sets: {won} won, {lost} lost ({rate}).",
     "notEnough": "Not enough finished sets yet to estimate it (at least 3 won and 3 lost).",
     "note": "* fewer than 3 sets with that score at this point of the season: every set with that score. Placement sets do not count."
+  },
+  "replay": {
+    "until": "works until {date}",
+    "untilUpdate": "works until {date} (update {v})",
+    "expired": "expired: its 30 days on the servers are over",
+    "update": "unplayable since update {v}",
+    "help": "A code stays 30 days on the servers after its upload, and stops playing after a game update (a fix release like 12.0.1 keeps it). SplatNet does not say when you uploaded it: SPLATS counts from when it first sees the code."
   }
 }

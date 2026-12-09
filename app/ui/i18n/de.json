@@ -1576,5 +1576,12 @@
     "yours": "Diese Sätze: {won} gewonnen, {lost} verloren ({rate}).",
     "notEnough": "Noch nicht genug beendete Sätze für eine Schätzung (mindestens 3 gewonnen und 3 verloren).",
     "note": "* weniger als 3 Sätze mit diesem Stand zu diesem Zeitpunkt der Saison: alle deine Sätze mit diesem Stand. Einstufungssätze zählen nicht."
+  },
+  "replay": {
+    "until": "gültig bis {date}",
+    "untilUpdate": "gültig bis {date} (Update {v})",
+    "expired": "abgelaufen: 30 Tage auf den Servern vorbei",
+    "update": "seit Update {v} nicht mehr abspielbar",
+    "help": "Ein Code bleibt 30 Tage nach dem Hochladen auf den Servern und ist nach einem Spiel-Update nicht mehr abspielbar (ein Fehlerbehebungs-Update wie 12.0.1 behält ihn). SplatNet sagt nicht, wann du ihn hochgeladen hast: SPLATS zählt ab dem Moment, in dem es den Code sieht."
   }
 }

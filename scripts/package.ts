@@ -94,7 +94,9 @@ NOUVEAU DANS LA 1.3.7
   au même moment de la saison, et la part de sets à gagner pour monter.
 - Profil : choix de ta division (OculR / Cubic) en un clic, à côté de l'XP par règle.
 - Codes replay : écrits comme en jeu (RRQA-2HTU-4QWC-73J0) et copiés d'un clic. Historique : une colonne
-  Replay et le filtre « Avec code replay » pour les retrouver.
+  Replay et le filtre « Avec code replay » pour les retrouver. Chaque code dit jusqu'à quand il marche :
+  30 jours sur les serveurs, et plus du tout après une mise à jour du jeu (un correctif x.y.1 les garde).
+  Un code mort est barré.
 - Liste des fonctions : « objectif de session » partout.
 
 NOUVEAU DANS LA 1.3.6
