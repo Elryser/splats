@@ -3,6 +3,7 @@ import { awardDict, medalsOf, medalSummary } from "../app/analyze/medals.ts";
 import { row } from "./fixtures/rows.ts";
 import { openDb } from "../app/db/db.ts";
 import { Repo } from "../app/db/repo.ts";
+import { Localizer } from "../app/lexicon/localize.ts";
 
 // Names as the game text gives them (CommonMsg/VS/VSAwardName), English and French.
 const EN = {
@@ -41,4 +42,18 @@ Deno.test("the repo keeps each language's medal names and merges them", () => {
   const d = awardDict(repo.awardTables());
   assertEquals(medalsOf([{ name: "Prix de la 1re victime", gold: true }], d).firstKo, true);
   assertEquals(medalsOf([{ name: "#1 Rainmaker Carrier", gold: true }], d).objective, true);
+});
+
+Deno.test("a medal named the same in every mode takes the name of the match's mode where a language tells them apart", () => {
+  // In Russian (only there), the Score Booster and Record-Score medals have one name per mode.
+  const RU = { GachiyaguraInvasion: "ru-tower", GachiasariInvasion: "ru-clams", GachihokoInvasion: "ru-rainmaker", FirstSplat: "ru-first" };
+  const repo = new Repo(openDb(":memory:"));
+  repo.setMeta("awards:en-US", JSON.stringify({ at: "2026-12-09T00:00:00Z", names: EN }));
+  repo.setMeta("awards:ru-RU", JSON.stringify({ at: "2026-12-09T00:00:00Z", names: RU }));
+  const ru = new Localizer(repo.lexicon(), "ru-RU");
+  const booster = [{ name: "#1 Score Booster", gold: true }];
+  for (const [rule, name] of [["clams", "ru-clams"], ["tower", "ru-tower"], ["rainmaker", "ru-rainmaker"]] as const) {
+    assertEquals(ru.awardList(booster, rule).map((a) => [a.name, a.kind]), [[name, "objective"]], rule);
+  }
+  assertEquals(ru.awardList([{ name: "First Splat!", gold: true }], "clams")[0].name, "ru-first");
 });

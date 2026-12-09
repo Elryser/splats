@@ -63,7 +63,7 @@ export function localizeMatch<T extends NormalizedMatch>(
     ...m,
     stageName: loc.name("stage", m.stageId, m.stageName),
     stageImg: loc.img("stage", m.stageId),
-    awards: loc.awardList(m.awards),
+    awards: loc.awardList(m.awards, m.rule),
     players,
     self: players.find((p) => p.isSelf)!,
   };
