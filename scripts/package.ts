@@ -87,8 +87,8 @@ NOUVEAU DANS LA 1.3.7
   ce qu'elle mesure : « stats à la minute, jeu d'objectif non mesuré ».
 - L'alerte « Moins en réussite » s'appelle maintenant « Stats sous ton habitude ».
 - Médailles : le premier KO et les médailles d'objectif (Bazookarpe porté le plus longtemps, progression
-  n° 1 en Tour, Palourdes et Bazookarpe, défense de zone n° 1) s'affichent dans l'Historique, le détail d'un
-  match et le bilan de session. Analyse > Performance : ton win % quand tu fais le premier KO, et tes
+  n° 1 en Tour, Palourdes et Bazookarpe, défense de zone n° 1) s'affichent dans le détail d'un match et le
+  bilan de session. Analyse > Performance : ton win % quand tu fais le premier KO, et tes
   médailles d'objectif par règle. Aussi pour tes anciens matchs.
 - Match X > Saison : « Ce que vaut un set X », l'XP probable pour chaque score de 3-0 à 0-3 d'après tes sets
   au même moment de la saison, et la part de sets à gagner pour monter.
