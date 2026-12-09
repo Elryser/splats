@@ -492,7 +492,9 @@
     "bestHours": "Le tue ore migliori",
     "noBestHours": "Nessuna ora spicca per ora.",
     "idealDrop": "Dopo, la tua % di vittorie passa da {from} a {to}.",
-    "warmupUnlucky": "Vinci un po' meno le prime 2 partite, ma le giochi altrettanto bene (forma almeno uguale): non è mancanza di riscaldamento."
+    "warmupUnlucky": "Vinci un po' meno le prime 2 partite, ma le giochi altrettanto bene (forma almeno uguale): non è mancanza di riscaldamento.",
+    "ofDay": "Sessioni del {day}",
+    "allDays": "Tutte le sessioni"
   },
   "review": {
     "title": "Da rivedere",
@@ -957,7 +959,22 @@
     "empty": "Nessuna partita questa settimana.",
     "ready": "Il tuo bilancio settimanale è pronto",
     "readyBody": "Cosa ha funzionato, cosa no, e i tuoi progressi.",
-    "dismiss": "Nascondi fino al prossimo riepilogo"
+    "dismiss": "Nascondi fino al prossimo riepilogo",
+    "titleDay": "Resoconto del giorno",
+    "titleMonth": "Resoconto del mese",
+    "reviews": "Resoconti",
+    "day": "Giorno",
+    "week": "Settimana",
+    "month": "Mese",
+    "vsPrevDay": "Rispetto al giorno prima",
+    "vsPrevMonth": "Rispetto al mese prima",
+    "prevFormDay": "giorno prima: {v}",
+    "prevFormMonth": "mese prima: {v}",
+    "emptyDay": "Nessuna partita quel giorno.",
+    "emptyMonth": "Nessuna partita questo mese.",
+    "calendar": "Calendario",
+    "calendarHelp": "Una casella al giorno: partite e % di vittorie. Clicca su un giorno per vederne le sessioni.",
+    "calN": "{n} p."
   },
   "bench": {
     "title": "Tu contro gli altri {weapon} delle tue partite",
@@ -1592,5 +1609,16 @@
     "expired": "scaduto: passati i 30 giorni sui server",
     "update": "non riproducibile dall'aggiornamento {v}",
     "help": "Un codice resta 30 giorni sui server dopo il caricamento e non si riproduce più dopo un aggiornamento del gioco (una correzione come la 12.0.1 lo mantiene). SplatNet non dice quando l'hai caricato: SPLATS conta da quando vede il codice."
+  },
+  "trend": {
+    "title": "Andamento",
+    "pickMode": "Scegli {x}, {a} o {t} in alto: l'andamento non mescola le modalità.",
+    "window": "{n} partite",
+    "windowLabel": "Finestra",
+    "need": "Partite insufficienti: ne mancano {n} per una curva su {w}.",
+    "help": "La tua % di vittorie sulle ultime {w} partite, partita dopo partita. La banda mostra l'incertezza (95 %): su 20 partite è ampia. Le sconfitte esentate non contano.",
+    "now": "Ultime {w}:",
+    "season": "Media della stagione:",
+    "count": "{n} partite in questa modalità."
   }
 }

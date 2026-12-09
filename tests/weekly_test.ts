@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { buildWeek, weekStart } from "../app/analyze/weekly.ts";
+import { buildPeriod, buildWeek, periodStart, weekStart } from "../app/analyze/weekly.ts";
 import { row } from "./fixtures/rows.ts";
 
 Deno.test("weeks start on Monday at midnight, local time", () => {
@@ -31,4 +31,33 @@ Deno.test("the week's review: record, X Power per rule, maps, weapons and tilt, 
   assertEquals(w.tilts, 1, "one session ended on 3 losses in a row");
   assertEquals(w.weapons[0].n, 6);
   assertEquals(buildWeek(rows, 20, new Date(2026, 11, 6, 12, 0), 1, new Map()).wr.n, 2, "offset 1: the week before");
+});
+
+Deno.test("a review per day, week or month: each starts at local midnight, the month on its 1st", () => {
+  const now = new Date(2026, 11, 9, 22, 0); // Wednesday 9 December 2026
+  const d = (x: Date) => [x.getFullYear(), x.getMonth(), x.getDate(), x.getHours()];
+  assertEquals(d(periodStart(now, "day", 0)), [2026, 11, 9, 0]);
+  assertEquals(d(periodStart(now, "day", 9)), [2026, 10, 30, 0]);
+  assertEquals(d(periodStart(now, "week", 0)), [2026, 11, 7, 0]);
+  assertEquals(d(periodStart(now, "month", 0)), [2026, 11, 1, 0]);
+  assertEquals(d(periodStart(now, "month", 12)), [2025, 11, 1, 0]);
+});
+
+Deno.test("the day's and the month's reviews compare with the day and the month before; the month has a calendar", () => {
+  const at = (month: number, day: number, h: number, m = 0) => new Date(2026, month, day, h, m).toISOString();
+  const rows = [
+    row(at(10, 30, 20), "win"), row(at(10, 30, 20, 6), "loss"), row(at(10, 30, 20, 12), "loss"), // November
+    row(at(11, 8, 20), "win"), // yesterday
+    row(at(11, 9, 20), "win"), row(at(11, 9, 20, 6), "win"), row(at(11, 9, 20, 12), "loss"), // today
+    row(at(11, 9, 20, 18), "loss", { outcome: "excluded" }), // an exempted loss counts for neither side
+  ];
+  const now = new Date(2026, 11, 9, 22, 0);
+  const day = buildPeriod(rows, 20, now, "day", 0, new Map());
+  assertEquals([day.period, day.wr.wins, day.wr.losses, day.prev.wr.wins, day.prev.wr.losses, day.calendar], ["day", 2, 1, 1, 0, null]);
+  const month = buildPeriod(rows, 20, now, "month", 0, new Map());
+  assertEquals([month.wr.wins, month.wr.losses, month.prev.wr.wins, month.prev.wr.losses], [3, 1, 1, 2]);
+  assertEquals(month.calendar!.length, 31);
+  assertEquals(month.calendar![8], { date: "2026-12-09", n: 4, wins: 2, losses: 1, rate: 2 / 3 });
+  assertEquals(month.calendar![0], { date: "2026-12-01", n: 0, wins: 0, losses: 0, rate: null });
+  assertEquals(buildWeek(rows, 20, now, 0, new Map()).period, "week");
 });

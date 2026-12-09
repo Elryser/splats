@@ -492,7 +492,9 @@
     "bestHours": "Deine besten Uhrzeiten",
     "noBestHours": "Noch keine Uhrzeit sticht heraus.",
     "idealDrop": "Danach fällt deine Siegquote von {from} auf {to}.",
-    "warmupUnlucky": "Deine ersten 2 Kämpfe gewinnst du etwas seltener, spielst sie aber genauso gut (Form mindestens gleich): Es liegt nicht am fehlenden Aufwärmen."
+    "warmupUnlucky": "Deine ersten 2 Kämpfe gewinnst du etwas seltener, spielst sie aber genauso gut (Form mindestens gleich): Es liegt nicht am fehlenden Aufwärmen.",
+    "ofDay": "Sessions am {day}",
+    "allDays": "Alle Sessions"
   },
   "review": {
     "title": "Zum Ansehen",
@@ -957,7 +959,22 @@
     "empty": "Keine Matches in dieser Woche.",
     "ready": "Dein Wochenrückblick ist da",
     "readyBody": "Was lief, was hakte, und dein Fortschritt.",
-    "dismiss": "Bis zum nächsten Rückblick ausblenden"
+    "dismiss": "Bis zum nächsten Rückblick ausblenden",
+    "titleDay": "Tagesbilanz",
+    "titleMonth": "Monatsbilanz",
+    "reviews": "Bilanzen",
+    "day": "Tag",
+    "week": "Woche",
+    "month": "Monat",
+    "vsPrevDay": "Im Vergleich zum Vortag",
+    "vsPrevMonth": "Im Vergleich zum Vormonat",
+    "prevFormDay": "Vortag: {v}",
+    "prevFormMonth": "Vormonat: {v}",
+    "emptyDay": "Keine Kämpfe an diesem Tag.",
+    "emptyMonth": "Keine Kämpfe in diesem Monat.",
+    "calendar": "Kalender",
+    "calendarHelp": "Ein Feld pro Tag: Kämpfe und Siegquote. Klicke auf einen Tag, um seine Sessions zu sehen.",
+    "calN": "{n} K."
   },
   "bench": {
     "title": "Du gegen die anderen {weapon}-Spieler deiner Kämpfe",
@@ -1592,5 +1609,16 @@
     "expired": "abgelaufen: 30 Tage auf den Servern vorbei",
     "update": "seit Update {v} nicht mehr abspielbar",
     "help": "Ein Code bleibt 30 Tage nach dem Hochladen auf den Servern und ist nach einem Spiel-Update nicht mehr abspielbar (ein Fehlerbehebungs-Update wie 12.0.1 behält ihn). SplatNet sagt nicht, wann du ihn hochgeladen hast: SPLATS zählt ab dem Moment, in dem es den Code sieht."
+  },
+  "trend": {
+    "title": "Trend",
+    "pickMode": "Wähle oben {x}, {a} oder {t}: der Trend mischt keine Modi.",
+    "window": "{n} Kämpfe",
+    "windowLabel": "Fenster",
+    "need": "Nicht genug Kämpfe: Es fehlen {n} für eine Kurve über {w}.",
+    "help": "Deine Siegquote über die letzten {w} Kämpfe, Kampf für Kampf. Das Band zeigt die Unsicherheit (95 %): bei 20 Kämpfen ist es breit. Erlassene Niederlagen zählen nicht.",
+    "now": "Letzte {w}:",
+    "season": "Saisonschnitt:",
+    "count": "{n} Kämpfe in diesem Modus."
   }
 }

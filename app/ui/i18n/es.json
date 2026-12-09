@@ -492,7 +492,9 @@
     "bestHours": "Tus mejores horas",
     "noBestHours": "Ninguna hora destaca por ahora.",
     "idealDrop": "Después, tu % de victorias pasa de {from} a {to}.",
-    "warmupUnlucky": "Ganas algo menos tus 2 primeros combates, pero juegas igual de bien (forma al menos igual): no es falta de calentamiento."
+    "warmupUnlucky": "Ganas algo menos tus 2 primeros combates, pero juegas igual de bien (forma al menos igual): no es falta de calentamiento.",
+    "ofDay": "Sesiones del {day}",
+    "allDays": "Todas las sesiones"
   },
   "review": {
     "title": "Para revisar",
@@ -957,7 +959,22 @@
     "empty": "Ninguna partida esta semana.",
     "ready": "Tu resumen semanal está listo",
     "readyBody": "Lo que funcionó, lo que no, y tu progreso.",
-    "dismiss": "Ocultar hasta el próximo resumen"
+    "dismiss": "Ocultar hasta el próximo resumen",
+    "titleDay": "Resumen del día",
+    "titleMonth": "Resumen del mes",
+    "reviews": "Resúmenes",
+    "day": "Día",
+    "week": "Semana",
+    "month": "Mes",
+    "vsPrevDay": "Respecto al día anterior",
+    "vsPrevMonth": "Respecto al mes anterior",
+    "prevFormDay": "día anterior: {v}",
+    "prevFormMonth": "mes anterior: {v}",
+    "emptyDay": "Ningún combate ese día.",
+    "emptyMonth": "Ningún combate este mes.",
+    "calendar": "Calendario",
+    "calendarHelp": "Una casilla por día: combates y % de victorias. Haz clic en un día para ver sus sesiones.",
+    "calN": "{n} c."
   },
   "bench": {
     "title": "Tú frente a los demás {weapon} de tus combates",
@@ -1592,5 +1609,16 @@
     "expired": "caducado: pasaron sus 30 días en los servidores",
     "update": "no se puede ver desde la actualización {v}",
     "help": "Un código dura 30 días en los servidores tras subirlo y deja de verse tras una actualización del juego (una corrección como la 12.0.1 lo conserva). SplatNet no indica cuándo lo subiste: SPLATS cuenta desde que ve el código."
+  },
+  "trend": {
+    "title": "Tendencia",
+    "pickMode": "Elige {x}, {a} o {t} arriba: la tendencia no mezcla modos.",
+    "window": "{n} combates",
+    "windowLabel": "Ventana",
+    "need": "No hay suficientes combates: faltan {n} para una curva sobre {w}.",
+    "help": "Tu % de victorias en los últimos {w} combates, combate a combate. La banda muestra la incertidumbre (95 %): con 20 combates es ancha. Las derrotas exentas no cuentan.",
+    "now": "Últimos {w}:",
+    "season": "Media de la temporada:",
+    "count": "{n} combates en este modo."
   }
 }

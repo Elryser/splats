@@ -492,7 +492,9 @@
     "bestHours": "Je beste uren",
     "noBestHours": "Nog geen uur springt eruit.",
     "idealDrop": "Daarna gaat je winst % van {from} naar {to}.",
-    "warmupUnlucky": "Je wint je eerste 2 gevechten iets minder vaak, maar je speelt ze even goed (vorm minstens gelijk): het ligt niet aan opwarmen."
+    "warmupUnlucky": "Je wint je eerste 2 gevechten iets minder vaak, maar je speelt ze even goed (vorm minstens gelijk): het ligt niet aan opwarmen.",
+    "ofDay": "Sessies van {day}",
+    "allDays": "Alle sessies"
   },
   "review": {
     "title": "Terugkijken",
@@ -957,7 +959,22 @@
     "empty": "Geen matches deze week.",
     "ready": "Je weekoverzicht staat klaar",
     "readyBody": "Wat werkte, wat niet, en je vooruitgang.",
-    "dismiss": "Verbergen tot het volgende overzicht"
+    "dismiss": "Verbergen tot het volgende overzicht",
+    "titleDay": "Dagoverzicht",
+    "titleMonth": "Maandoverzicht",
+    "reviews": "Overzichten",
+    "day": "Dag",
+    "week": "Week",
+    "month": "Maand",
+    "vsPrevDay": "Vergeleken met de dag ervoor",
+    "vsPrevMonth": "Vergeleken met de maand ervoor",
+    "prevFormDay": "dag ervoor: {v}",
+    "prevFormMonth": "maand ervoor: {v}",
+    "emptyDay": "Geen wedstrijden die dag.",
+    "emptyMonth": "Geen wedstrijden deze maand.",
+    "calendar": "Kalender",
+    "calendarHelp": "Eén vakje per dag: wedstrijden en winstpercentage. Klik op een dag om de sessies te zien.",
+    "calN": "{n} w."
   },
   "bench": {
     "title": "Jij tegen de andere {weapon}-spelers in je gevechten",
@@ -1592,5 +1609,16 @@
     "expired": "verlopen: 30 dagen op de servers voorbij",
     "update": "niet meer af te spelen sinds update {v}",
     "help": "Een code blijft 30 dagen op de servers na het uploaden en werkt niet meer na een game-update (een bugfix zoals 12.0.1 houdt hem). SplatNet zegt niet wanneer je hem uploadde: SPLATS telt vanaf het moment dat het de code ziet."
+  },
+  "trend": {
+    "title": "Trend",
+    "pickMode": "Kies hierboven {x}, {a} of {t}: de trend mengt geen modi.",
+    "window": "{n} wedstrijden",
+    "windowLabel": "Venster",
+    "need": "Niet genoeg wedstrijden: er ontbreken er {n} voor een curve over {w}.",
+    "help": "Je winstpercentage over de laatste {w} wedstrijden, wedstrijd na wedstrijd. De band toont de onzekerheid (95 %): bij 20 wedstrijden is die breed. Vrijgestelde nederlagen tellen niet.",
+    "now": "Laatste {w}:",
+    "season": "Seizoensgemiddelde:",
+    "count": "{n} wedstrijden in deze modus."
   }
 }

@@ -91,6 +91,10 @@ NOUVEAU DANS LA 1.3.8
 - Équipe, Maps & modes : avec une équipe choisie, seulement ses matchs à elle (avant : tous tes privés).
 - Page d'un set : les codes replay de ses matchs, avec leur validité, et un bouton « Copier pour Discord »
   (score, maps, stats de ton équipe, codes encore valables) à coller dans votre serveur.
+- Bilans du jour, de la semaine et du mois (avant : la semaine seule), chacun comparé à la période d'avant.
+  Le bilan du mois a un calendrier : matchs et win % de chaque jour, un clic ouvre les sessions du jour.
+- Analyse > Performance : la tendance, ton win % sur les 20 ou 50 derniers matchs, match après match, avec
+  sa marge d'incertitude et la moyenne de la saison. Match X, Anarchie et Territoire ne se mélangent pas.
 - Le menu du haut reste visible quand tu fais défiler la page (sur ordinateur ; sur téléphone il défile, pour
   ne pas cacher un cinquième de l'écran). Le bandeau de Deep Cut, lui, défile avec la page.
 

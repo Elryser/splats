@@ -136,6 +136,11 @@ Deno.test("weekly review endpoint: this week and the weeks before", async () => 
     assertEquals(Date.parse(w1.to) < Date.parse(w0.from), true);
     assertEquals(Array.isArray(w0.maps.best) && Array.isArray(w0.records), true);
     assertEquals((await (await handle(get("/api/week?offset=-4"), app, 47321)).json()).offset, 0);
+    const m = await (await handle(get("/api/week?period=month"), app, 47321)).json();
+    const d = await (await handle(get("/api/week?period=day&offset=1"), app, 47321)).json();
+    assertEquals([m.period, d.period, w0.period], ["month", "day", "week"]);
+    assertEquals(m.calendar.length >= 28 && d.calendar === null, true);
+    assertEquals((await (await handle(get("/api/week?period=year"), app, 47321)).json()).period, "week");
   } finally {
     app.close();
   }
@@ -304,4 +309,41 @@ Deno.test("replay codes come with how long they still work (1.3.7)", async () =>
   const none = await (await handle(get("/api/matches?limit=50"), app, PORT)).json();
   assertEquals(none.items.find((m: { replayCode: string | null }) => !m.replayCode).replay, null);
   app.close();
+});
+
+Deno.test("sessions of one day: the calendar's link to them", async () => {
+  const { createApp } = await import("../app/app.ts");
+  const { handle } = await import("../app/server/server.ts");
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  const get = (p: string) => new Request(`http://127.0.0.1:47321${p}`, { headers: { host: "127.0.0.1:47321" } });
+  try {
+    const all = await (await handle(get("/api/sessions?total=1&limit=200"), app, 47321)).json();
+    const s = new Date(all.items[0].start);
+    const day = `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, "0")}-${String(s.getDate()).padStart(2, "0")}`;
+    const one = await (await handle(get(`/api/sessions?total=1&day=${day}`), app, 47321)).json();
+    assertEquals(one.total > 0 && one.total < all.total, true);
+    assertEquals(one.items.every((x: { start: string }) => new Date(x.start).toDateString() === s.toDateString()), true);
+    assertEquals((await (await handle(get("/api/sessions?total=1&day=2001-01-01"), app, 47321)).json()).total, 0);
+  } finally {
+    app.close();
+  }
+});
+
+Deno.test("trend endpoint: rolling win % of one mode, its rules, the season line", async () => {
+  const { createApp } = await import("../app/app.ts");
+  const { handle } = await import("../app/server/server.ts");
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  const get = (p: string) => new Request(`http://127.0.0.1:47321${p}`, { headers: { host: "127.0.0.1:47321" } });
+  try {
+    const x = await (await handle(get("/api/trend?group=x&window=20"), app, 47321)).json();
+    assertEquals([x.group, x.window, x.points.length > 0, x.rules.length > 0], ["x", 20, true, true]);
+    const z = await (await handle(get(`/api/trend?group=x&window=50&rule=${x.rules[0]}`), app, 47321)).json();
+    assertEquals([z.rule, z.window, z.n < x.n], [x.rules[0], 50, true]);
+    const bad = await (await handle(get("/api/trend?group=private&window=7&rule=nope"), app, 47321)).json();
+    assertEquals([bad.group, bad.window, bad.rule], ["x", 20, null]);
+  } finally {
+    app.close();
+  }
 });
