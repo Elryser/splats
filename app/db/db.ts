@@ -91,6 +91,10 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE matches ADD COLUMN replay_at TEXT;
   `,
+  // 10: how each Anarchy Series ended, as SplatNet tells it (1.3.8), filled from the archive by reindex.
+  `
+  ALTER TABLE matches ADD COLUMN series_json TEXT;
+  `,
 ];
 
 export function openDb(path: string): Db {

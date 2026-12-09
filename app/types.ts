@@ -70,6 +70,8 @@ export type NormalizedMatch = {
   seriesPower: number | null;
   /** Position in its X or Series set after this match; placement: an X placement match. */
   set: SetPosition | null;
+  /** Series only: how its set stood when SplatNet sent it (1.3.8): on the closing match, the result. */
+  seriesEnd: SeriesEnd | null;
   /** Medals of the match (1.3.7). */
   awards: Award[];
   festPower: number | null;
@@ -82,6 +84,14 @@ export type NormalizedMatch = {
 export type Award = { name: string; gold: boolean };
 
 export type SetPosition = { wins: number; losses: number; maxWins: number; maxLosses: number; placement: boolean };
+/** An Anarchy Series as SplatNet tells it on its group: points earned (entry cost not included), promotion, rank after. */
+export type SeriesEnd = {
+  state: "INPROGRESS" | "SUCCEEDED" | "FAILED";
+  promo: boolean;
+  rankUp: boolean | null;
+  rankAfter: string | null;
+  points: number | null;
+};
 
 export type MatchRow = {
   key: string;
@@ -106,6 +116,8 @@ export type MatchRow = {
   xpBefore: number | null;
   xpAfter: number | null;
   anarchyRank: string | null;
+  /** Rank points of an Open match, as SplatNet gives them (null in the Series: only its total, on the group). */
+  anarchyPointsDelta: number | null;
   /** Anarchy (Open) power after the match, from its details. */
   anarchyPower: number | null;
   replayCode: string | null;
@@ -114,6 +126,8 @@ export type MatchRow = {
   mmr: number | null;
   seriesPower: number | null;
   set: SetPosition | null;
+  /** Series only: how its set stood when SplatNet sent it (1.3.8): on the closing match, the result. */
+  seriesEnd: SeriesEnd | null;
   /** Up to 3 medals; empty for matches stored before 1.3.7 until the archive is read again. */
   awards: Award[];
 };

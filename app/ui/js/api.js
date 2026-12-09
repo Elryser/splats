@@ -12,6 +12,7 @@ async function call(method, path, body) {
     const err = new Error(data?.code ?? `HTTP ${res.status}`);
     err.code = data?.code ?? `http_${res.status}`;
     err.status = res.status;
+    err.data = data;
     throw err;
   }
   return data;
