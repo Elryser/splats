@@ -13,6 +13,7 @@ const TEXT = {
   "CommonMsg/Gear/GearName_Head": { HAP037: "Boucles d'oreilles maintenant ou jamais" },
   "CommonMsg/Gear/GearName_Clothes": { COP106: "Plastron octalien" },
   "CommonMsg/Gear/GearName_Shoes": { AMB022: "Talons hauts de tournée" },
+  "CommonMsg/VS/VSAwardName": { FirstSplat: "Prix de la 1re victime", GachiareaFrontHold: "№ 1 en Défense de zone" },
 };
 const TABLES = {
   main: [{ Id: 50, __RowId: "Shooter_Gravity_00" }],
@@ -56,4 +57,11 @@ Deno.test("datamine refresh fills names once a week and keeps SplatNet's own nam
   assertEquals(await refreshDatamine(repo, "fr-FR", fetchJson, new Date("2026-12-08T18:00:00Z")), false);
   assertEquals(calls.length, n);
   assertEquals(await refreshDatamine(repo, "fr-FR", fetchJson, new Date("2026-12-12T18:00:00Z")), true);
+});
+
+Deno.test("datamine refresh keeps the medal names of the language", async () => {
+  const repo = new Repo(openDb(":memory:"));
+  const fetchJson = (url: string) => Promise.resolve(url.includes("/language/") ? TEXT : url.includes("api.github.com") ? [] : TABLES.main);
+  await refreshDatamine(repo, "fr-FR", fetchJson, new Date("2026-12-09T00:00:00Z"));
+  assertEquals(JSON.parse(repo.getMeta("awards:fr-FR")!).names.FirstSplat, "Prix de la 1re victime");
 });

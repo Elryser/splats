@@ -1553,5 +1553,27 @@
     "top500Help": "Pour la règle choisie : le 500e de chaque division, ton écart et ta place. Ta division d'abord.",
     "lastSeasonShort": "saison préc. {xp}",
     "notPlayed": "Pas encore de match X dans cette règle cette saison : ta X Power repart de la mesure."
+  },
+  "medals": {
+    "title": "Médailles",
+    "firstKo": "Premier KO",
+    "objective": "Médaille d'objectif",
+    "objectiveMany": "Médailles d'objectif",
+    "help": "Le jeu donne 3 médailles par match parmi les 8 joueurs : SPLATS compte celles que tu as, jamais celles qui manquent. Médailles d'objectif : Bazookarpe porté le plus longtemps, progression n° 1 (Tour, Palourdes, Bazookarpe), défense de zone n° 1.",
+    "firstKoWin": "Quand tu fais le premier KO (ton win % global : {all})",
+    "objectiveOn": "Médaille d'objectif en {rule}",
+    "of": "{w} matchs sur {n}",
+    "none": "aucune sur ce match"
+  },
+  "stakes": {
+    "title": "Ce que vaut un set X",
+    "help": "Ton XP gagnée ou perdue selon le score final du set, d'après tes sets terminés autour de la semaine {week} de la saison (toutes saisons, les 4 règles, valeur médiane).",
+    "score": "Score",
+    "xp": "XP probable",
+    "sets": "Sets",
+    "breakEven": "Pour monter, il faut gagner plus de {p} de tes sets.",
+    "yours": "Ces sets : {won} gagnés, {lost} perdus ({rate}).",
+    "notEnough": "Pas encore assez de sets terminés pour l'estimer (3 gagnés et 3 perdus au minimum).",
+    "note": "* moins de 3 sets de ce score à ce moment de la saison : tous tes sets de ce score. Les sets de placement ne comptent pas."
   }
 }

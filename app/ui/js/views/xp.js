@@ -93,6 +93,8 @@ export async function render(root, ctx) {
     }, `SPLATS-saison-${overview.season.year}-${overview.season.name.toLowerCase()}.png`);
     const duoCard = h("section", { class: "card" });
     if (current) drawDuo(duoCard, ctx);
+    const stakesCard = h("section", { class: "card" });
+    if (current) drawStakes(stakesCard, ctx);
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("xp.title")),
         h("div", { class: "filters" }, share.button, picker, ruleChips)),
@@ -113,6 +115,7 @@ export async function render(root, ctx) {
         ? h("section", { class: "card" }, h("h2", {}, t("profile.xpTitle")), rulesTable(profile), pastSeasonsTable(profile.xSeasons))
         : null,
       current ? duoCard : null,
+      current ? stakesCard : null,
       h("section", { class: "card" },
         h("div", { class: "between" }, h("h2", {}, t("history.count", { n: list.total })), toast),
         h("div", { class: "table-wrap" },
@@ -137,4 +140,27 @@ export async function render(root, ctx) {
             }))))));
   };
   await draw();
+}
+
+/** What an X set is worth now (1.3.7): the X Power each final score brought, and the share of sets to win to climb. */
+async function drawStakes(box, ctx) {
+  const s = await ctx.api.get("/api/x/stakes").catch(() => null);
+  if (!s) return mount(box);
+  const sign = (v) => (v > 0 ? `+${num(v, 1)}` : num(v, 1));
+  const total = s.won + s.lost;
+  mount(box,
+    h("h2", {}, t("stakes.title")),
+    h("p", { class: "muted set-help" }, t("stakes.help", { week: s.week + 1 })),
+    h("div", { class: "table-wrap" }, h("table", { class: "data num stakes-table" },
+      h("thead", {}, h("tr", {}, [t("stakes.score"), t("stakes.xp"), t("stakes.sets")].map((c) => h("th", {}, c)))),
+      h("tbody", {}, s.scores.map((x) => h("tr", {},
+        h("td", {}, h("strong", { class: x.won ? "pos" : "neg" }, x.score)),
+        h("td", {}, x.xp == null ? "—" : h("span", { class: x.xp >= 0 ? "pos" : "neg" }, sign(x.xp))),
+        h("td", { class: "muted" }, x.n ? `${x.n}${x.from === "all" ? " *" : ""}` : "—")))))),
+    h("p", { class: "stakes-line" },
+      s.breakEven == null
+        ? h("span", { class: "muted" }, t("stakes.notEnough"))
+        : [t("stakes.breakEven", { p: pct(s.breakEven) }), " ",
+          h("span", { class: "muted" }, t("stakes.yours", { won: s.won, lost: s.lost, rate: pct(s.won / total) }))]),
+    h("p", { class: "dim small-note" }, t("stakes.note")));
 }

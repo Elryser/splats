@@ -74,7 +74,7 @@ CE QUE FAIT SPLATS
 - Bilan de la semaine, records personnels, fiche adversaire en mode Équipe, mode concentration.
 - Toi contre les joueurs de ton niveau qui jouent la même arme, tes meilleures armes pour chaque rotation,
   objectif de session.
-- Best Nine et son historique, X en solo ou en duo, amis en ligne.
+- Best Nine et son historique, X en solo ou en duo, amis en ligne, médailles (premier KO, objectif).
 - Page Match X : top 500 et méta des deux divisions, place théorique, meilleur joueur par arme.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
@@ -82,6 +82,17 @@ CE QUE FAIT SPLATS
 NOUVEAU DANS LA 1.3.7
 - Retrait : « Matchs punitifs ? » disparaît du détail des sessions. Comparer les stats de tes coéquipiers
   sur quelques défaites ne suffit pas pour juger le matchmaking.
+- Forme : chaque match est comparé à tes matchs avec la même arme sur la même règle (dès 15 matchs). En
+  dessous, à la moyenne de l'arme corrigée de l'écart de la règle, mesuré sur toutes tes armes. La forme dit
+  ce qu'elle mesure : « stats à la minute, jeu d'objectif non mesuré ».
+- L'alerte « Moins en réussite » s'appelle maintenant « Stats sous ton habitude ».
+- Médailles : le premier KO et les médailles d'objectif (Bazookarpe porté le plus longtemps, progression
+  n° 1 en Tour, Palourdes et Bazookarpe, défense de zone n° 1) s'affichent dans l'Historique, le détail d'un
+  match et le bilan de session. Analyse > Performance : ton win % quand tu fais le premier KO, et tes
+  médailles d'objectif par règle. Aussi pour tes anciens matchs.
+- Match X > Saison : « Ce que vaut un set X », l'XP probable pour chaque score de 3-0 à 0-3 d'après tes sets
+  au même moment de la saison, et la part de sets à gagner pour monter.
+- Profil : choix de ta division (OculR / Cubic) en un clic, à côté de l'XP par règle.
 - Liste des fonctions : « objectif de session » partout.
 
 NOUVEAU DANS LA 1.3.6

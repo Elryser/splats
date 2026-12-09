@@ -84,10 +84,17 @@ export async function refreshDatamine(
   const names = await datamineNames((text ?? {}) as Text, { main: rows(main), sub: rows(sub), special: rows(special) });
   repo.insertMissingNames(lang, names);
   storeTitles(repo, lang, text as Text, now);
+  storeAwards(repo, lang, (text ?? {}) as Text, now);
   const news = newsText((text ?? {}) as Text);
   if (Object.keys(news).length) repo.setMeta(`news:${lang}`, JSON.stringify({ at: now.toISOString(), news }));
   repo.setMeta(metaKey, now.toISOString());
   return true;
+}
+
+/** The medal names of the language (CommonMsg/VS/VSAwardName), keyed by the game's own award ids. */
+function storeAwards(repo: Repo, lang: AppLang, text: Text, now: Date) {
+  const names = Object.fromEntries(Object.entries(text?.["CommonMsg/VS/VSAwardName"] ?? {}).filter(([, n]) => usable(n)));
+  if (Object.keys(names).length) repo.setMeta(`awards:${lang}`, JSON.stringify({ at: now.toISOString(), names }));
 }
 
 function storeTitles(repo: Repo, lang: AppLang, text: Text, now: Date) {
@@ -97,7 +104,7 @@ function storeTitles(repo: Repo, lang: AppLang, text: Text, now: Date) {
   }
 }
 
-/** Title tables of other languages (the ones matches were fetched in), at most once a week each. */
+/** Title tables and medal names of other languages (the ones matches were fetched in), once a week each. */
 export async function refreshTitles(
   repo: Repo,
   lang: AppLang,
@@ -110,5 +117,6 @@ export async function refreshTitles(
   } catch { /* refetch */ }
   const text = await fetchJson(`${REPO}/language/${DATAMINE_FILES[lang]}.json`);
   storeTitles(repo, lang, (text ?? {}) as Text, now);
+  storeAwards(repo, lang, (text ?? {}) as Text, now);
   return true;
 }

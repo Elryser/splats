@@ -1,5 +1,5 @@
 import type { Db } from "./db.ts";
-import type { Filters, GearPiece, MatchRow, Nameplate, NormalizedMatch, NormalizedPlayer, Rule, SetPosition } from "../types.ts";
+import type { Award, Filters, GearPiece, MatchRow, Nameplate, NormalizedMatch, NormalizedPlayer, Rule, SetPosition } from "../types.ts";
 
 import { type AppLang, appLangOf, isAppLang } from "../lang.ts";
 import type { TitleTable } from "../lexicon/titles.ts";
@@ -63,7 +63,13 @@ function splitTag(s: string): [string, string] {
   return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + 1)];
 }
 
-export type Lexicon = { names: Map<string, string>; images: Map<string, string>; titles?: Map<AppLang, TitleTable> };
+export type Lexicon = {
+  names: Map<string, string>;
+  images: Map<string, string>;
+  titles?: Map<AppLang, TitleTable>;
+  /** Medal names per language, { award id: name } (1.3.7). */
+  awards?: Map<AppLang, Record<string, string>>;
+};
 
 export type Account = { id: string; name: string; nameId: string | null; byname: string | null; level: number | null };
 export type SyncLogEntry = {
@@ -130,7 +136,18 @@ function toRow(r: Row): MatchRow {
     mmr: (r.mmr as number) ?? null,
     seriesPower: (r.series_power as number) ?? null,
     set: parseSet(r.set_json),
+    awards: parseAwards(r.awards_json),
   };
+}
+
+function parseAwards(v: unknown): Award[] {
+  if (typeof v !== "string" || !v) return [];
+  try {
+    const a = JSON.parse(v);
+    return Array.isArray(a) ? a.filter((x) => typeof x?.name === "string").map((x) => ({ name: x.name, gold: !!x.gold })) : [];
+  } catch {
+    return [];
+  }
 }
 
 function parseSet(v: unknown): SetPosition | null {
@@ -219,8 +236,25 @@ export class Repo {
   /** Rewrites a stored match's players (and its language) from a fresh normalization. */
   /** Fields added after a match was stored (reindex from the archive). */
   updateDerived(m: NormalizedMatch) {
-    this.db.prepare("UPDATE matches SET series_power = ?, set_json = ? WHERE account_id = ? AND key = ?")
-      .run(m.seriesPower ?? null, m.set ? JSON.stringify(m.set) : null, m.accountId, m.key);
+    this.db.prepare("UPDATE matches SET series_power = ?, set_json = ?, awards_json = ? WHERE account_id = ? AND key = ?")
+      .run(m.seriesPower ?? null, m.set ? JSON.stringify(m.set) : null, JSON.stringify(m.awards ?? []), m.accountId, m.key);
+  }
+
+  /** Medal names of every language loaded (meta "awards:<lang>"), each as { award id: name }. */
+  awardTables(): Record<string, string>[] {
+    return [...this.awardsByLang().values()];
+  }
+
+  awardsByLang(): Map<AppLang, Record<string, string>> {
+    const out = new Map<AppLang, Record<string, string>>();
+    for (const [lang, v] of this.metaByPrefix("awards:")) {
+      if (!isAppLang(lang)) continue;
+      try {
+        const names = JSON.parse(v)?.names;
+        if (names && typeof names === "object") out.set(lang, names);
+      } catch { /* a broken entry is skipped */ }
+    }
+    return out;
   }
 
   replacePlayers(m: NormalizedMatch) {
@@ -238,14 +272,14 @@ export class Repo {
         `INSERT OR IGNORE INTO matches (account_id, key, played_at, mode, rule, stage_id, stage_name, stage_image,
           judgement, outcome, knockout, duration_sec, my_score, their_score, my_paint_ratio, xp_before, anarchy_rank,
           anarchy_points_delta, anarchy_power, fest_power, replay_code, weapon_id, weapon_name, kills, assists, deaths,
-          specials, paint, lang, series_power, set_json)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+          specials, paint, lang, series_power, set_json, awards_json)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       ).run(
         m.accountId, m.key, m.playedAt, m.mode, m.rule, m.stageId, m.stageName, m.stageImage,
         m.judgement, m.outcome, m.knockout, m.durationSec, m.myScore, m.theirScore, m.myPaintRatio, m.xpBefore,
         m.anarchyRank, m.anarchyPointsDelta, m.anarchyPower, m.festPower, m.replayCode, m.self.weaponId,
         m.self.weaponName, m.self.kills, m.self.assists, m.self.deaths, m.self.specials, m.self.paint, m.lang,
-        m.seriesPower ?? null, m.set ? JSON.stringify(m.set) : null,
+        m.seriesPower ?? null, m.set ? JSON.stringify(m.set) : null, JSON.stringify(m.awards ?? []),
       );
       if (Number(res.changes) === 0) return false;
       this.insertPlayers(m);
@@ -383,6 +417,7 @@ export class Repo {
       anarchyPower: (r.anarchy_power as number) ?? null,
       seriesPower: (r.series_power as number) ?? null,
       set: parseSet(r.set_json),
+      awards: parseAwards(r.awards_json),
       festPower: (r.fest_power as number) ?? null,
       replayCode: (r.replay_code as string) ?? null,
       mmr: (r.mmr as number) ?? null,
@@ -670,7 +705,7 @@ export class Repo {
     for (const r of this.db.prepare("SELECT kind, key, img FROM lexicon_images").all() as Row[]) {
       images.set(`${r.kind}|${r.key}`, r.img as string);
     }
-    return { names, images, titles: titleTables(this.metaByPrefix("titles:")) };
+    return { names, images, titles: titleTables(this.metaByPrefix("titles:")), awards: this.awardsByLang() };
   }
 
   /** Languages the stored matches were fetched in. */

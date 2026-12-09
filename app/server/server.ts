@@ -35,6 +35,7 @@ import { type App, LoginError } from "../app.ts";
 import { checkRequest } from "./security.ts";
 import { DEFAULT_PORT, PORT_RANGE } from "../config.ts";
 import { buildOverview, currentX } from "../analyze/overview.ts";
+import { setStakes } from "../analyze/set_stakes.ts";
 import { buildHeatmap } from "../analyze/heatmap.ts";
 import { buildXpSeries } from "../analyze/xpseries.ts";
 import { buildDiagnostics } from "../diag/diagnostics.ts";
@@ -731,6 +732,10 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       if (!RULES.includes(rule)) return json({ code: "bad_rule" }, 400);
       const f = parseFilters(url, accountId, app.settings().patches);
       return json(buildXpSeries(app.repo, accountId, rule, { from: f.from, to: f.to }));
+    }
+    if (req.method === "GET" && p === "/api/x/stakes") {
+      // What an X set is worth now, from all your X matches (every season: "the same moment" spans them).
+      return json(setStakes(app.repo.allMatches({ accountId, modes: ["x"] }), new Date()));
     }
     if (req.method === "GET" && p === "/api/matches") {
       const f = parseFilters(url, accountId, app.settings().patches);

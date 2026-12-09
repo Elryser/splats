@@ -1553,5 +1553,27 @@
     "top500Help": "Per la regola scelta: il 500° di ogni divisione, il tuo distacco e la tua posizione. Prima la tua divisione.",
     "lastSeasonShort": "stag. prec. {xp}",
     "notPlayed": "Ancora nessuna partita X in questa regola in questa stagione: il tuo Potere X riparte dalla misurazione."
+  },
+  "medals": {
+    "title": "Medaglie",
+    "firstKo": "Primo splat",
+    "objective": "Medaglia obiettivo",
+    "objectiveMany": "Medaglie obiettivo",
+    "help": "Il gioco assegna 3 medaglie a partita fra gli 8 giocatori: SPLATS conta quelle che ottieni, mai quelle che mancano. Medaglie obiettivo: Bazookarpa portata più a lungo, n. 1 nell'avanzamento (Torre, Vongole, Bazookarpa), n. 1 nella difesa della zona.",
+    "firstKoWin": "Quando fai il primo splat (la tua % globale: {all})",
+    "objectiveOn": "Medaglia obiettivo in {rule}",
+    "of": "{w} partite su {n}",
+    "none": "nessuna in questa partita"
+  },
+  "stakes": {
+    "title": "Quanto vale un set X",
+    "help": "Il tuo Potere X vinto o perso secondo il punteggio finale del set, dai tuoi set conclusi intorno alla settimana {week} della stagione (tutte le stagioni, le 4 modalità, mediana).",
+    "score": "Punteggio",
+    "xp": "Potere X probabile",
+    "sets": "Set",
+    "breakEven": "Per salire devi vincere più del {p} dei tuoi set.",
+    "yours": "Questi set: {won} vinti, {lost} persi ({rate}).",
+    "notEnough": "Non ci sono ancora abbastanza set conclusi per stimarlo (almeno 3 vinti e 3 persi).",
+    "note": "* meno di 3 set con quel punteggio in questo momento della stagione: tutti i tuoi set con quel punteggio. I set di piazzamento non contano."
   }
 }

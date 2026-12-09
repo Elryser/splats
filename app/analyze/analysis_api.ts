@@ -12,6 +12,7 @@ import { cleanGoals, type Goals, projectGoal } from "./goals.ts";
 import { buildOverview } from "./overview.ts";
 import { buildXpSeries } from "./xpseries.ts";
 import { seasonOf } from "./seasons.ts";
+import { medalSummary } from "./medals.ts";
 
 const RULES: Rule[] = ["zones", "tower", "rainmaker", "clams"];
 
@@ -50,6 +51,7 @@ export function analysisPayload(repo: Repo, f: Filters, loc: Localizer, patches:
     recurring: recurring(rows, 3).slice(0, 30).map((r) => ({ ...r, weapons: r.weapons.map(weapon) })),
     teammates: teammates(rows, 5).slice(0, 30).map((r) => ({ ...r, weapons: r.weapons.map(weapon) })),
     decisive: buildDecisive(repo.allMatches(f)),
+    medals: medalSummary(repo.allMatches(f), loc.awardDict()),
     patches: byPatch(repo.allMatches(noPatch), patches),
   };
 }

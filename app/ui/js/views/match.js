@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { L, num, resultPill } from "./common.js";
+import { L, medalIcon, num, resultPill } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
@@ -57,6 +57,11 @@ export async function render(root, ctx, key) {
         h("span", {}, `${t("match.duration")} `, h("strong", {}, fmtDuration(m.durationSec))),
         m.xpBefore != null ? h("span", {}, "XP ", h("strong", {}, `${num(m.xpBefore, 1)} → ${num(m.xpAfter, 1)}`)) : null,
         m.anarchyRank ? h("span", {}, h("strong", {}, m.anarchyRank)) : null),
+      h("div", { class: "medal-line" },
+        h("span", { class: "muted" }, `${t("medals.title")} : `),
+        m.awards?.length
+          ? m.awards.map((x) => h("span", { class: ["medal-chip", x.gold ? "gold" : "silver", x.kind] }, x.kind ? medalIcon(x.kind) : null, x.name))
+          : h("span", { class: "dim" }, t("medals.none"))),
       h("div", { class: "between" },
         h("span", {}, `${t("match.replayCode")} : `, m.replayCode ? h("code", {}, m.replayCode) : h("span", { class: "dim" }, t("match.noReplayCode")))),
       journalWidget(ctx, `match:${m.key}`, m.journal)),

@@ -33,6 +33,24 @@ function trophyBlock(title, tr) {
       : h("p", { class: "muted" }, "—"));
 }
 
+/**
+ * Your X ranking division (1.3.7), in plain sight: the same setting as "This is my division" on Match X > Top 500.
+ * It picks whose top 500, place and meta come first.
+ */
+function divisionPicker(ctx) {
+  const box = h("div", { class: "division-pick" });
+  const draw = async () => {
+    const s = await ctx.api.get("/api/settings").catch(() => null);
+    if (!s) return;
+    mount(box,
+      h("span", { class: "muted" }, t("profile.divisionLabel")),
+      chips(["ATLANTIC", "PACIFIC"].map((r) => ({ id: r, label: t(`profile.division.${r}`) })), s.xRegion,
+        async (r) => { await ctx.api.post("/api/settings", { xRegion: r }); draw(); }, t("profile.divisionLabel")));
+  };
+  draw();
+  return box;
+}
+
 export async function render(root, ctx) {
   const p = await ctx.api.get("/api/profile");
   const stat = (label, value, cls) => h("div", { class: `stat ${cls ?? ""}` }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"));
@@ -57,7 +75,7 @@ export async function render(root, ctx) {
         stat(t("profile.since"), dateOf(p.since, { year: "numeric", month: "long" })))),
     h("div", { class: "row" },
       h("section", { class: "card grow" },
-        h("h2", {}, t("profile.xpTitle")),
+        h("div", { class: "between" }, h("h2", {}, t("profile.xpTitle")), divisionPicker(ctx)),
         rulesTable(p),
         p.wins == null ? h("p", { class: "muted" }, t("profile.waitingSync")) : null),
       h("section", { class: "card side" },

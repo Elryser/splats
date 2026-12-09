@@ -7,7 +7,7 @@ import type { VsInfo } from "./source.ts";
 import { normalizeVs } from "./normalize.ts";
 import { learn } from "../lexicon/learn.ts";
 
-export const INDEX_VERSION = "3"; // 3: Series power and set position (1.1)
+export const INDEX_VERSION = "4"; // 3: Series power and set position (1.1); 4: medals (1.3.7)
 
 /** Returns how many archived matches were reindexed (0 when already done). */
 export async function reindex(

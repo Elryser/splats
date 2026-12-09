@@ -1,6 +1,8 @@
 // Display names in the app language, with fallbacks: English (US), then the name stored with the match.
 // Titles are rebuilt in the app language from the game text (see titles.ts).
 import type { Lexicon, Repo } from "../db/repo.ts";
+import type { Award } from "../types.ts";
+import { awardDict, medalKind, medalsOf } from "../analyze/medals.ts";
 import type { AppLang } from "../lang.ts";
 import type { LexKind } from "./extract.ts";
 import { translateTitle } from "./titles.ts";
@@ -8,6 +10,7 @@ import { translateTitle } from "./titles.ts";
 export class Localizer {
   private other: AppLang;
   private titleCache = new Map<string, string | null>();
+  private dict: Map<string, string> | null = null;
   constructor(private lex: Lexicon, readonly lang: AppLang) {
     this.other = lang === "en-US" ? "en-GB" : "en-US";
   }
@@ -24,6 +27,25 @@ export class Localizer {
     if (!key) return fallback;
     return this.lex.names.get(`${kind}|${key}|${this.lang}`) ?? this.lex.names.get(`${kind}|${key}|${this.other}`) ??
       fallback;
+  }
+
+  /** Medal name → award id, from every language loaded. */
+  awardDict(): Map<string, string> {
+    return this.dict ??= awardDict([...(this.lex.awards ?? new Map()).values()]);
+  }
+
+  /** Whether a match earned an objective medal, and the first splat. */
+  medals(awards: Award[] | undefined) {
+    return medalsOf(awards ?? [], this.awardDict());
+  }
+
+  /** A match's medals, named in the app language when the game text has it, else as SplatNet named them. */
+  awardList(awards: Award[] | undefined) {
+    const mine = this.lex.awards?.get(this.lang) ?? this.lex.awards?.get(this.other);
+    return (awards ?? []).map((a) => {
+      const id = this.awardDict().get(a.name.trim()) ?? null;
+      return { name: (id && mine?.[id]) || a.name, gold: a.gold, kind: medalKind(id) };
+    });
   }
 
   /** URL of the locally cached image, or null when none is known. */

@@ -32,7 +32,7 @@ import { Repo } from "./db/repo.ts";
 import { Archive } from "./collect/archive.ts";
 import { SyncService } from "./collect/sync.ts";
 import { FakeSource } from "./collect/fake_source.ts";
-import { DEFAULT_START, demoFestivalsJson, demoSchedulesJson, generateFixtures } from "./demo/fixtures.ts";
+import { DEFAULT_START, DEMO_AWARD_NAMES, demoFestivalsJson, demoSchedulesJson, generateFixtures } from "./demo/fixtures.ts";
 import { Schedules } from "./schedules/schedules.ts";
 import { SourceError, type SplatnetSource } from "./collect/source.ts";
 import type { RankedRule, RawFriend, RawXRanking, XRegion } from "./collect/records.ts";
@@ -254,6 +254,8 @@ export async function createApp(
   }
   const repo = new Repo(openDb(paths.db));
   const archive = new Archive(paths.raw);
+  // The demo runs offline: its medal names come with it instead of the game text.
+  if (demo) for (const [lang, names] of Object.entries(DEMO_AWARD_NAMES)) repo.setMeta(`awards:${lang}`, JSON.stringify({ at: "2026-12-09T00:00:00Z", names }));
   const startTimers = opts.startTimers ?? true;
   const firstId = demo ? DEMO_ACCOUNT : FIRST_ACCOUNT;
   const stateFileOf = (id: string) => join(paths.accounts, id, "s3si-state.json");
