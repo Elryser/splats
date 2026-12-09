@@ -77,3 +77,12 @@ Deno.test("reindex fills the Series power and set position of matches stored bef
   assertEquals(m.seriesPower, 1987.6);
   assertEquals(m.set, { wins: 2, losses: 1, maxWins: 5, maxLosses: 3, placement: false });
 });
+
+Deno.test("reindex fills the medals of matches stored before 1.3.7", async () => {
+  const { repo, archive, key } = await seeded();
+  const raw = (await archive.read("acc", key)) as Record<string, unknown> & { detail: Record<string, unknown> };
+  raw.detail.awards = [{ name: "First Splat!", rank: "GOLD" }];
+  await archive.write("acc", key, raw);
+  await reindex(repo, archive, null, "acc", "en-US");
+  assertEquals(repo.getMatch("acc", key)!.awards, [{ name: "First Splat!", gold: true }]);
+});

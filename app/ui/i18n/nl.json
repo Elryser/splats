@@ -1553,5 +1553,27 @@
     "top500Help": "Voor de gekozen regel: nummer 500 van elke divisie, je achterstand en je plek. Jouw divisie eerst.",
     "lastSeasonShort": "vorig seizoen {xp}",
     "notPlayed": "Dit seizoen nog geen X-gevecht in deze regel: je X-kracht begint weer bij de meting."
+  },
+  "medals": {
+    "title": "Medailles",
+    "firstKo": "Eerste splat",
+    "objective": "Doelmedaille",
+    "objectiveMany": "Doelmedailles",
+    "help": "Het spel geeft 3 medailles per gevecht onder de 8 spelers: SPLATS telt die je krijgt, nooit die je mist. Doelmedailles: Knalvis het langst gedragen, nr. 1 in opmars (Toren, Mossels, Knalvis), nr. 1 in zoneverdediging.",
+    "firstKoWin": "Als jij de eerste splat maakt (je totale winst %: {all})",
+    "objectiveOn": "Doelmedaille in {rule}",
+    "of": "{w} van {n} gevechten",
+    "none": "geen in dit gevecht"
+  },
+  "stakes": {
+    "title": "Wat een X-set waard is",
+    "help": "Je gewonnen of verloren X-kracht per eindstand van de set, uit je afgeronde sets rond week {week} van het seizoen (alle seizoenen, alle 4 modi, mediaan).",
+    "score": "Stand",
+    "xp": "Waarschijnlijke X-kracht",
+    "sets": "Sets",
+    "breakEven": "Om te stijgen moet je meer dan {p} van je sets winnen.",
+    "yours": "Deze sets: {won} gewonnen, {lost} verloren ({rate}).",
+    "notEnough": "Nog niet genoeg afgeronde sets om het te schatten (minstens 3 gewonnen en 3 verloren).",
+    "note": "* minder dan 3 sets met die stand op dit moment van het seizoen: al je sets met die stand. Plaatsingssets tellen niet mee."
   }
 }

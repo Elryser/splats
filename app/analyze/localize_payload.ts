@@ -16,6 +16,7 @@ export function localizeRow<T extends MatchRow>(r: T, loc: Localizer) {
     weaponName: loc.name("weapon", r.weaponId, r.weaponName),
     stageImg: loc.img("stage", r.stageId),
     weaponImg: loc.img("weapon", r.weaponId),
+    medals: loc.medals(r.awards),
   };
 }
 
@@ -51,12 +52,18 @@ type LocalizedPlayer = ReturnType<typeof localizePlayer>;
 export function localizeMatch<T extends NormalizedMatch>(
   m: T,
   loc: Localizer,
-): Omit<T, "players" | "self"> & { players: LocalizedPlayer[]; self: LocalizedPlayer; stageImg: string | null } {
+): Omit<T, "players" | "self" | "awards"> & {
+  players: LocalizedPlayer[];
+  self: LocalizedPlayer;
+  stageImg: string | null;
+  awards: ReturnType<Localizer["awardList"]>;
+} {
   const players = m.players.map((p) => localizePlayer(p, loc, m.lang));
   return {
     ...m,
     stageName: loc.name("stage", m.stageId, m.stageName),
     stageImg: loc.img("stage", m.stageId),
+    awards: loc.awardList(m.awards),
     players,
     self: players.find((p) => p.isSelf)!,
   };

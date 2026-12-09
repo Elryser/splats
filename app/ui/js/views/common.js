@@ -129,3 +129,17 @@ export function pager({ list, page, size, total, onPage, onSize }) {
         onClick: () => { setPageSize(list, n); onSize(n); },
       }, String(n)))));
 }
+
+/** SPLATS's own medal marks (1.3.7): a bolt for the first splat of the match, a flag for an objective medal. */
+export function medalIcon(kind) {
+  const d = kind === "firstKo" ? "M9.4 1.5 3.6 9.2h4.1l-1.1 5.3 5.8-7.7H8.3z" : "M3.5 1.5v13h1.6V9.4h7.4l-1.9-3.2 1.9-3.2H5.1V1.5z";
+  return h("svg", { class: ["medal-icon", kind], width: 14, height: 14, viewBox: "0 0 16 16", "aria-hidden": "true" }, h("path", { d }));
+}
+
+/** The medals of a match that matter, as marks with their names on hover; nothing when it has none. */
+export function medalMarks(medals) {
+  if (!medals || (!medals.firstKo && !medals.objective)) return null;
+  return h("span", { class: "medal-marks" },
+    medals.firstKo ? h("span", { title: t("medals.firstKo") }, medalIcon("firstKo")) : null,
+    medals.objective ? h("span", { title: t("medals.objective") }, medalIcon("objective")) : null);
+}

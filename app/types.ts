@@ -68,11 +68,16 @@ export type NormalizedMatch = {
   seriesPower: number | null;
   /** Position in its X or Series set after this match; placement: an X placement match. */
   set: SetPosition | null;
+  /** Medals of the match (1.3.7). */
+  awards: Award[];
   festPower: number | null;
   replayCode: string | null;
   self: NormalizedPlayer;
   players: NormalizedPlayer[];
 };
+
+/** A medal of the match, as SplatNet names it in the language it was fetched in (1.3.7). */
+export type Award = { name: string; gold: boolean };
 
 export type SetPosition = { wins: number; losses: number; maxWins: number; maxLosses: number; placement: boolean };
 
@@ -105,4 +110,6 @@ export type MatchRow = {
   mmr: number | null;
   seriesPower: number | null;
   set: SetPosition | null;
+  /** Up to 3 medals; empty for matches stored before 1.3.7 until the archive is read again. */
+  awards: Award[];
 };

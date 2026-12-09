@@ -129,3 +129,9 @@ Deno.test("X: the set position after the match, placement matches flagged", () =
   assertEquals(normalizeVs(v, "acc").set, null);
   assertEquals(normalizeVs(v, "acc").seriesPower, null);
 });
+
+Deno.test("medals: name and gold or silver, as SplatNet gives them", () => {
+  const v = find((v) => v.detail.vsMode.mode === "X_MATCH");
+  v.detail.awards = [{ name: "First Splat!", rank: "GOLD" }, { name: "#2 Splat Zone Guard", rank: "SILVER" }];
+  assertEquals(normalizeVs(v, "acc").awards, [{ name: "First Splat!", gold: true }, { name: "#2 Splat Zone Guard", gold: false }]);
+});

@@ -1553,5 +1553,27 @@
     "top500Help": "Para la regla elegida: el 500.º de cada división, tu diferencia y tu puesto. Tu división primero.",
     "lastSeasonShort": "temp. anterior {xp}",
     "notPlayed": "Aún no hay combates X en esta regla esta temporada: tu Poder X empieza de nuevo con la medición."
+  },
+  "medals": {
+    "title": "Medallas",
+    "firstKo": "Primer derribo",
+    "objective": "Medalla de objetivo",
+    "objectiveMany": "Medallas de objetivo",
+    "help": "El juego da 3 medallas por combate entre los 8 jugadores: SPLATS cuenta las que consigues, nunca las que faltan. Medallas de objetivo: Pez dorado llevado más tiempo, n.º 1 en avance (Torre, Almejas, Pez dorado), n.º 1 en defensa de zona.",
+    "firstKoWin": "Cuando haces el primer derribo (tu % global: {all})",
+    "objectiveOn": "Medalla de objetivo en {rule}",
+    "of": "{w} de {n} combates",
+    "none": "ninguna en este combate"
+  },
+  "stakes": {
+    "title": "Lo que vale una serie X",
+    "help": "Tu Poder X ganado o perdido según el resultado final de la serie, según tus series terminadas en torno a la semana {week} de la temporada (todas las temporadas, los 4 modos, mediana).",
+    "score": "Resultado",
+    "xp": "Poder X probable",
+    "sets": "Series",
+    "breakEven": "Para subir, tienes que ganar más del {p} de tus series.",
+    "yours": "Estas series: {won} ganadas, {lost} perdidas ({rate}).",
+    "notEnough": "Aún no hay suficientes series terminadas para estimarlo (al menos 3 ganadas y 3 perdidas).",
+    "note": "* menos de 3 series con ese resultado en este momento de la temporada: todas tus series con ese resultado. Las series de clasificación no cuentan."
   }
 }

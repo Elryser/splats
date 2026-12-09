@@ -1553,5 +1553,27 @@
     "top500Help": "Für den gewählten Modus: Platz 500 jeder Division, dein Abstand und dein Rang. Deine Division zuerst.",
     "lastSeasonShort": "letzte Saison {xp}",
     "notPlayed": "Diese Saison noch kein X-Kampf in diesem Modus: deine X-Stärke beginnt wieder mit der Einstufung."
+  },
+  "medals": {
+    "title": "Medaillen",
+    "firstKo": "Erste Erledigung",
+    "objective": "Ziel-Medaille",
+    "objectiveMany": "Ziel-Medaillen",
+    "help": "Das Spiel vergibt 3 Medaillen pro Kampf unter den 8 Spielern: SPLATS zählt die, die du bekommst, nie die fehlenden. Ziel-Medaillen: Goldfisch am längsten getragen, Nr. 1 im Vorrücken (Turm, Muschel, Goldfisch), Nr. 1 in der Zonenverteidigung.",
+    "firstKoWin": "Wenn du die erste Erledigung machst (deine Gesamt-Siegquote: {all})",
+    "objectiveOn": "Ziel-Medaille in {rule}",
+    "of": "{w} von {n} Kämpfen",
+    "none": "keine in diesem Kampf"
+  },
+  "stakes": {
+    "title": "Was ein X-Satz wert ist",
+    "help": "Deine gewonnene oder verlorene X-Macht je nach Endstand des Satzes, aus deinen beendeten Sätzen um Woche {week} der Saison (alle Saisons, alle 4 Modi, Median).",
+    "score": "Stand",
+    "xp": "Wahrscheinliche X-Macht",
+    "sets": "Sätze",
+    "breakEven": "Um aufzusteigen, musst du mehr als {p} deiner Sätze gewinnen.",
+    "yours": "Diese Sätze: {won} gewonnen, {lost} verloren ({rate}).",
+    "notEnough": "Noch nicht genug beendete Sätze für eine Schätzung (mindestens 3 gewonnen und 3 verloren).",
+    "note": "* weniger als 3 Sätze mit diesem Stand zu diesem Zeitpunkt der Saison: alle deine Sätze mit diesem Stand. Einstufungssätze zählen nicht."
   }
 }

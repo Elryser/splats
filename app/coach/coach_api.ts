@@ -70,6 +70,8 @@ export function sessionDetail(app: App, accountId: string, id: string, loc: Loca
     formLow: form.formLow,
     held: form.held,
     goal: sessionGoal(app.repo, accountId, s, rows),
+    // Matches of the session with a first splat, and with an objective medal (1.3.7).
+    medals: { firstKo: matches.filter((m) => m.medals.firstKo).length, objective: matches.filter((m) => m.medals.objective).length },
     matches: matches.map((m) => ({ ...m, form: form.scores[m.key] ?? null, journal: journal.get(`match:${m.key}`) ?? null })),
     reviews: app.repo.reviewsOf(accountId, s.id).map((r) => ({ ...r, match: byKey.get(r.key) ?? null })),
     journal: journal.get(`session:${s.id}`) ?? null,

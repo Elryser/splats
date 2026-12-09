@@ -255,3 +255,30 @@ Deno.test("sessions by page: offset and the total when asked, a plain list other
   assertEquals(Array.isArray(await (await handle(get("/api/sessions?limit=3"), app, PORT)).json()), true);
   app.close();
 });
+
+Deno.test("medals reach the history, a match, the analysis and a session (1.3.7)", async () => {
+  const app = await demo();
+  const list = await (await handle(get("/api/matches?limit=500"), app, PORT)).json();
+  const withKo = list.items.find((m: { medals: { firstKo: boolean } }) => m.medals.firstKo);
+  assertEquals(!!withKo, true);
+  assertEquals(list.items.some((m: { medals: { objective: boolean } }) => m.medals.objective), true);
+  const one = await (await handle(get(`/api/matches/${withKo.key}`), app, PORT)).json();
+  assertEquals(one.awards.some((a: { kind: string; name: string }) => a.kind === "firstKo" && a.name === "Prix de la 1re victime"), true);
+  const a = await (await handle(get("/api/analysis"), app, PORT)).json();
+  assertEquals(a.medals.firstKo.n > 0, true);
+  assertEquals(a.medals.objective.length > 0, true);
+  const sessions = await (await handle(get("/api/sessions"), app, PORT)).json();
+  const s = await (await handle(get(`/api/sessions/${sessions[0].id}`), app, PORT)).json();
+  assertEquals(typeof s.medals.firstKo, "number");
+  assertEquals(typeof s.medals.objective, "number");
+  app.close();
+});
+
+Deno.test("what an X set is worth: six scores and the share of sets to win (1.3.7)", async () => {
+  const app = await demo();
+  const s = await (await handle(get("/api/x/stakes"), app, PORT)).json();
+  assertEquals(s.scores.map((x: { score: string }) => x.score), ["3-0", "3-1", "3-2", "2-3", "1-3", "0-3"]);
+  assertEquals(s.scores.some((x: { n: number }) => x.n > 0), true);
+  assertEquals(typeof s.week, "number");
+  app.close();
+});

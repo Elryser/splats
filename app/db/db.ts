@@ -83,6 +83,10 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE team_members ADD COLUMN sub INTEGER NOT NULL DEFAULT 0;
   `,
+  // 8: the medals of each match (1.3.7), filled from the archive by reindex.
+  `
+  ALTER TABLE matches ADD COLUMN awards_json TEXT;
+  `,
 ];
 
 export function openDb(path: string): Db {

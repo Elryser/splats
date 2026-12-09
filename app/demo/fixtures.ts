@@ -90,6 +90,35 @@ const NAMES = [
   "Vex", "Ume", "Rei", "Tako", "Juno", "Ika", "Sumi", "Nagi", "Ryo", "Aki", "Momo", "Kuro", "Shiro", "Fuyu",
 ];
 
+/**
+ * Medals as SplatNet names them in English, from the match number (not the random stream, so the rest of the
+ * demo stays as it was): the first splat about one match in five, an objective medal about one ranked match in
+ * four, the top splatter now and then.
+ */
+function demoAwards(i: number, rule: VsRuleRaw): { name: string; rank: string }[] {
+  const roll = (salt: number) => ((i * 2654435761 + salt * 40503) >>> 0) % 100;
+  const out: { name: string; rank: string }[] = [];
+  if (roll(1) < 22) out.push({ name: "First Splat!", rank: "GOLD" });
+  const objective = ({ AREA: "#1 Splat Zone Guard", LOFT: "#1 Score Booster", CLAM: "#1 Score Booster", GOAL: "#1 Rainmaker Carrier" } as Record<string, string>)[rule];
+  if (objective && roll(2) < 26) out.push({ name: objective, rank: "GOLD" });
+  if (roll(3) < 35) out.push({ name: "#1 Enemy Splatter", rank: "GOLD" });
+  return out;
+}
+
+/** Medal names of the demo, as the game text gives them (it runs offline, so no datamine). */
+export const DEMO_AWARD_NAMES: Record<string, Record<string, string>> = {
+  "en-US": {
+    FirstSplat: "First Splat!", Kill: "#1 Enemy Splatter", GachiareaFrontHold: "#1 Splat Zone Guard",
+    GachiyaguraInvasion: "#1 Score Booster", GachiasariInvasion: "#1 Score Booster", GachihokoInvasion: "#1 Score Booster",
+    GachihokoHold: "#1 Rainmaker Carrier",
+  },
+  "fr-FR": {
+    FirstSplat: "Prix de la 1re victime", Kill: "№ 1 pour liquider", GachiareaFrontHold: "№ 1 en Défense de zone",
+    GachiyaguraInvasion: "№ 1 en progression", GachiasariInvasion: "№ 1 en progression", GachihokoInvasion: "№ 1 en progression",
+    GachihokoHold: "№ 1 en transport de Bazookarpe",
+  },
+};
+
 const RANKED: [VsRuleRaw, string][] = [["AREA", "Splat Zones"], ["LOFT", "Tower Control"], ["GOAL", "Rainmaker"], ["CLAM", "Clam Blitz"]];
 
 function pad(n: number, w = 2) {
@@ -264,7 +293,7 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
       otherTeams: others,
       judgement,
       knockout: ranked ? (ko ? (won ? "WIN" : "LOSE") : "NEITHER") : null,
-      awards: [{ name: "#1 Splatter", rank: "GOLD" }],
+      awards: demoAwards(i, slot.rule[0]),
       duration,
     };
 

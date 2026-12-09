@@ -190,6 +190,7 @@ export function normalizeVs(
     anarchyPower: d.bankaraMatch?.bankaraPower?.power ?? null,
     seriesPower: typeof d.bankaraMatch?.weaponPower === "number" ? d.bankaraMatch.weaponPower : null,
     set: setPosition(info),
+    awards: (d.awards ?? []).filter((a) => typeof a?.name === "string").map((a) => ({ name: a.name, gold: a.rank === "GOLD" })),
     festPower: d.festMatch?.myFestPower ?? null,
     replayCode: null,
     self,

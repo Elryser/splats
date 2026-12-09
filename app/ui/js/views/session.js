@@ -2,7 +2,7 @@
 import { h, mount } from "../dom.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtDateTime, fmtTime } from "../format.js";
-import { delta, L, modeBadge, resultPill, xpDelta } from "./common.js";
+import { delta, L, medalIcon, medalMarks, modeBadge, resultPill, xpDelta } from "./common.js";
 import { journalWidget } from "./journal.js";
 import { img, weaponIcon } from "../img.js";
 import { recapButton } from "../recapimg.js";
@@ -26,6 +26,14 @@ export function luckLine(luck, held = null) {
     h("p", { class: "dim small-note" }, t("form.scope")),
     luck.verdict ? h("p", { class: ["luck-verdict", luck.verdict] }, t(`form.${luck.verdict}`)) : null,
     luck.verdict === "level" ? heldLine(held) : null);
+}
+
+/** First splats and objective medals of the session, only when there are some (presences count, not absences). */
+function medalsLine(m) {
+  if (!m || (!m.firstKo && !m.objective)) return null;
+  return h("p", { class: "medal-line num" },
+    m.firstKo ? h("span", {}, medalIcon("firstKo"), ` ${t("medals.firstKo")} : ${m.firstKo}`) : null,
+    m.objective ? h("span", {}, medalIcon("objective"), ` ${t("medals.objectiveMany")} : ${m.objective}`) : null);
 }
 
 export async function render(root, ctx, id) {
@@ -82,6 +90,7 @@ export async function render(root, ctx, id) {
         : null,
       goalLine(d.goal),
       luckLine(d.luck, d.held),
+      medalsLine(d.medals),
       journalWidget(ctx, `session:${s.id}`, d.journal)),
     h("div", { class: "row" },
       h("section", { class: "card grow" },
@@ -98,7 +107,7 @@ export async function render(root, ctx, id) {
               h("td", {}, h("span", { class: "with-thumb" }, weaponIcon(m.weaponImg, m.weaponName, 26), m.weaponName)),
               h("td", {}, `${m.kills ?? "–"}/${m.assists ?? "–"}/${m.deaths ?? "–"}`),
               h("td", { class: m.form == null ? "dim" : m.form < 40 ? "neg" : m.form >= 60 ? "pos" : null }, m.form ?? "—"),
-              h("td", {}, resultPill(m)),
+              h("td", {}, h("span", { class: "with-thumb" }, resultPill(m), medalMarks(m.medals))),
               h("td", { class: dx == null ? "dim" : dx >= 0 ? "pos" : "neg" }, dx == null ? "—" : delta(dx)));
           }))))),
       h("section", { class: "card side" },

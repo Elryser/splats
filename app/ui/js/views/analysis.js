@@ -1,7 +1,7 @@
 // Advanced analysis: performance (per minute, team share, win factors, patches), matchups and comps, build lab.
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
-import { chips, L, num, PAGE_SIZES, pager, pageSize, pct } from "./common.js";
+import { chips, L, medalIcon, num, PAGE_SIZES, pager, pageSize, pct } from "./common.js";
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
 import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img, initials, weaponIcon } from "../img.js";
@@ -85,6 +85,7 @@ function perfTab(a, settings) {
         ? [factorsPlot(a.factors), h("p", { class: "dim", style: { fontSize: "12px", margin: 0 } }, t("analysis.factorsN", { n: a.factors.n }))]
         : h("p", { class: "muted" }, t("analysis.factorsLocked", { n: a.factors.n }))),
     decisiveCard(a.decisive),
+    medalsCard(a.medals),
     h("section", { class: "card" },
       h("h2", {}, t("analysis.byPatch")),
       h("p", { class: "muted set-help" }, t("analysis.byPatchHelp")),
@@ -220,6 +221,23 @@ function decisiveCard(list) {
       : h("p", { class: "muted" }, t("decisive.none")));
 }
 const SET_KINDS = ["matchPoint", "elimination", "final", "other"];
+
+/** Medals (1.3.7): win % when you make the first splat, and the objective medals earned on each rule. */
+function medalsCard(m) {
+  if (!m) return null;
+  return h("section", { class: "card" },
+    h("h2", {}, t("medals.title")),
+    h("p", { class: "muted set-help" }, t("medals.help")),
+    h("ul", { class: "rank-list" },
+      h("li", {},
+        h("span", { class: "grow-text medal-label" }, medalIcon("firstKo"), t("medals.firstKoWin", { all: pct(m.overall.rate) })),
+        h("span", { class: "mu-cell num" },
+          h("strong", { class: m.firstKo.rate == null || m.overall.rate == null ? "" : m.firstKo.rate >= m.overall.rate ? "pos" : "neg" }, m.firstKo.n ? pct(m.firstKo.rate) : "—"),
+          h("span", { class: "dim" }, t("common.matches", { n: m.firstKo.n })))),
+      m.objective.map((o) => h("li", {},
+        h("span", { class: "grow-text medal-label" }, medalIcon("objective"), t("medals.objectiveOn", { rule: t(`rules.${o.rule}`) })),
+        h("span", { class: "mu-cell num" }, h("strong", {}, pct(o.with / o.matches)), h("span", { class: "dim" }, t("medals.of", { w: o.with, n: o.matches })))))));
+}
 
 function verdictText(v) {
   if (!v || v.diff == null) return "";
