@@ -82,3 +82,34 @@ Deno.test("sessionForm gives the stat that holds during the low streak", async (
   const f = sessionForm(rows, s);
   assertEquals([f.formLow >= 4, f.held], [true, "paint"]);
 });
+
+/** Stats at the baseline's average (5 kills, 1.5 assists, 2.5 specials, 975 paint); deaths as given. */
+const average = (at_: string, extra: Partial<MatchRow>) =>
+  row(at_, "win", { kills: 5, assists: 1.5, specials: 2.5, paint: 975, ...extra });
+
+Deno.test("form: from 15 matches, the reference is the weapon on that rule", () => {
+  // Tower costs this weapon 3 more deaths a match than Zones: 7 deaths in Tower is its usual.
+  const zones = baseline();
+  const tower = baseline({ rule: "tower", deaths: 7 }, 100);
+  const m = average(at(300), { rule: "tower", deaths: 7 });
+  const s = formScores([...zones, ...tower, m]);
+  assert_(Math.abs(s.get(m.key)! - 50) < 4, String(s.get(m.key))); // mixed with Zones, it scored 43
+});
+
+Deno.test("form: under 15 matches on the rule, the weapon's average plus the rule's offset from your other weapons", () => {
+  // Weapon B shows Tower costs 3 deaths; weapon A has played Tower 3 times only.
+  const b = [...baseline({ weaponId: "B" }), ...baseline({ weaponId: "B", rule: "tower", deaths: 7 }, 100)];
+  const a = [...baseline({ weaponId: "A" }, 200), ...[0, 1, 2].map((i) => average(at(300 + i), { weaponId: "A", rule: "tower", deaths: 7 }))];
+  const m = average(at(310), { weaponId: "A", rule: "tower", deaths: 7 });
+  const s = formScores([...b, ...a, m]);
+  assert_(Math.abs(s.get(m.key)! - 50) < 10, String(s.get(m.key)));
+});
+
+Deno.test("form: the rule's offset stays at 0 while the rule has fewer than 15 matches", () => {
+  // 4 Rainmaker matches in all: no offset, so 7 deaths there is judged against the weapon's 4.
+  const zones = baseline();
+  const rm = [0, 1, 2].map((i) => average(at(300 + i), { rule: "rainmaker", deaths: 7 }));
+  const m = average(at(310), { rule: "rainmaker", deaths: 7 });
+  const s = formScores([...zones, ...rm, m]);
+  assert_(s.get(m.key)! < 40, String(s.get(m.key)));
+});

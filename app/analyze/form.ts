@@ -1,9 +1,9 @@
-// Form: how well each match was played compared to the player's own usual level with the same weapon,
-// from per-minute stats, so a bad run shows up even when the team carries the wins.
-// 50 = usual level; each 15 points = one standard deviation of the player's own matches.
+// Form: per-minute stats of each match against the player's own usual with the same weapon on the same rule,
+// so a bad run shows up even when the team carries the wins. Objective play is not measured (SplatNet gives no
+// objective stats). 50 = usual; each 15 points = one standard deviation of the player's own matches.
 import type { MatchRow } from "../types.ts";
 
-/** Matches needed with a weapon (in Turf War, or elsewhere) before its matches are scored. */
+/** Matches needed with a weapon (on a rule, or in all) before its matches are scored; also a rule's offset. */
 export const FORM_MIN_BASE = 15;
 /** Under this, a match counts as played below the usual level. */
 export const FORM_LOW = 40;
@@ -22,7 +22,6 @@ function rates(r: MatchRow): Rates | null {
   };
 }
 
-const family = (r: MatchRow) => (r.mode === "turf" || r.mode === "fest" ? "turf" : "ranked");
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 function sd(xs: number[], m: number) {
   return Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, xs.length - 1));
@@ -43,32 +42,60 @@ function scoreGroup(group: { key: string; r: Rates }[], out: Map<string, number>
   group.forEach((g, i) => out.set(g.key, Math.round(Math.min(100, Math.max(0, 50 + 15 * (raw[i] - m) / s)))));
 }
 
-/** Score of every match that can be judged: its weapon has FORM_MIN_BASE matches in its family (else overall). */
+type Item = { key: string; weapon: string; rule: string; r: Rates };
+const ZERO: Rates = { ka: 0, deaths: 0, specials: 0, paint: 0 };
+const minus = (a: Rates, b: Rates): Rates => ({ ka: a.ka - b.ka, deaths: a.deaths - b.deaths, specials: a.specials - b.specials, paint: a.paint - b.paint });
+function meanRates(xs: Rates[]): Rates {
+  return { ka: mean(xs.map((x) => x.ka)), deaths: mean(xs.map((x) => x.deaths)), specials: mean(xs.map((x) => x.specials)), paint: mean(xs.map((x) => x.paint)) };
+}
+function groupBy<T>(xs: T[], key: (x: T) => string): Map<string, T[]> {
+  const m = new Map<string, T[]>();
+  for (const x of xs) m.set(key(x), [...(m.get(key(x)) ?? []), x]);
+  return m;
+}
+
+/**
+ * Each rule's offset on every stat, all weapons together: how far your matches on that rule sit from each
+ * weapon's usual level (Tower may cost a few deaths, Turf War brings paint). Weapon levels and rule offsets are
+ * estimated together, a few rounds, so a weapon played mostly on one rule does not skew it. A rule with fewer
+ * than FORM_MIN_BASE matches keeps an offset of 0. Only weapons with FORM_MIN_BASE matches take part.
+ */
+function ruleOffsets(items: Item[]): Map<string, Rates> {
+  const pool = [...groupBy(items, (x) => x.weapon).values()].filter((g) => g.length >= FORM_MIN_BASE).flat();
+  const rules = [...groupBy(pool, (x) => x.rule)].filter(([, g]) => g.length >= FORM_MIN_BASE);
+  const off = new Map<string, Rates>();
+  const offOf = (rule: string) => off.get(rule) ?? ZERO;
+  for (let round = 0; round < 6; round++) {
+    const level = new Map([...groupBy(pool, (x) => x.weapon)].map(([w, g]) => [w, meanRates(g.map((x) => minus(x.r, offOf(x.rule))))]));
+    for (const [rule, g] of rules) off.set(rule, meanRates(g.map((x) => minus(x.r, level.get(x.weapon)!))));
+  }
+  return off;
+}
+
+/**
+ * Score of every match that can be judged. From FORM_MIN_BASE matches with the weapon on the rule, the reference
+ * is those matches. Under that, the weapon's matches on every rule, each moved by its rule's offset: the weapon's
+ * average plus the rule's offset. A weapon with fewer than FORM_MIN_BASE matches in all is not scored.
+ */
 export function formScores(rows: MatchRow[]): Map<string, number> {
   const out = new Map<string, number>();
-  const byFamily = new Map<string, { key: string; r: Rates }[]>();
-  const byWeapon = new Map<string, { key: string; r: Rates }[]>();
+  const items: Item[] = [];
   for (const row of rows) {
     const r = rates(row);
-    if (!r) continue;
-    const fk = `${row.weaponId}|${family(row)}`;
-    byFamily.set(fk, [...(byFamily.get(fk) ?? []), { key: row.key, r }]);
-    byWeapon.set(row.weaponId, [...(byWeapon.get(row.weaponId) ?? []), { key: row.key, r }]);
+    if (r) items.push({ key: row.key, weapon: row.weaponId, rule: row.rule, r });
   }
-  const leftover = new Map<string, { key: string; r: Rates }[]>();
-  for (const [fk, g] of byFamily) {
+  const off = ruleOffsets(items);
+  const leftover = new Map<string, Item[]>();
+  for (const [wr, g] of groupBy(items, (x) => `${x.weapon}|${x.rule}`)) {
     if (g.length >= FORM_MIN_BASE) scoreGroup(g, out);
-    else {
-      const w = fk.split("|")[0];
-      leftover.set(w, [...(leftover.get(w) ?? []), ...g]);
-    }
+    else leftover.set(wr.split("|")[0], [...(leftover.get(wr.split("|")[0]) ?? []), ...g]);
   }
-  // A family too small on its own: judged against the weapon's matches in both families, when there are enough.
+  const byWeapon = groupBy(items, (x) => x.weapon);
   for (const [w, g] of leftover) {
     const all = byWeapon.get(w)!;
     if (all.length < FORM_MIN_BASE) continue;
     const tmp = new Map<string, number>();
-    scoreGroup(all, tmp);
+    scoreGroup(all.map((x) => ({ key: x.key, r: minus(x.r, off.get(x.rule) ?? ZERO) })), tmp);
     for (const x of g) out.set(x.key, tmp.get(x.key)!);
   }
   return out;
