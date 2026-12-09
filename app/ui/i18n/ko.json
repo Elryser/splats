@@ -285,7 +285,8 @@
     "paint": "칠",
     "weapon": "무기",
     "xp": "XP",
-    "count": "{n}판"
+    "count": "{n}판",
+    "withReplay": "리플레이 코드 있음"
   },
   "match": {
     "back": "← 뒤로",

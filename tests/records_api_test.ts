@@ -282,3 +282,14 @@ Deno.test("what an X set is worth: six scores and the share of sets to win (1.3.
   assertEquals(typeof s.week, "number");
   app.close();
 });
+
+Deno.test("history: only the matches with a replay code, to find them again (1.3.7)", async () => {
+  const app = await demo();
+  const all = await (await handle(get("/api/matches?limit=500"), app, PORT)).json();
+  const r = await (await handle(get("/api/matches?replay=1&limit=500"), app, PORT)).json();
+  const withCode = all.items.filter((m: { replayCode: string | null }) => m.replayCode).length;
+  assertEquals(withCode > 0, true);
+  assertEquals([r.total, r.items.length], [withCode, withCode]);
+  assertEquals(r.items.every((m: { replayCode: string | null }) => !!m.replayCode), true);
+  app.close();
+});

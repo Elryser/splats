@@ -285,7 +285,8 @@
     "paint": "Farbe",
     "weapon": "Waffe",
     "xp": "XP",
-    "count": "{n} Kämpfe"
+    "count": "{n} Kämpfe",
+    "withReplay": "Mit Replay-Code"
   },
   "match": {
     "back": "← Zurück",

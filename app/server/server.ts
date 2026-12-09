@@ -94,6 +94,7 @@ export function parseFilters(url: URL, accountId: string, patches: Patch[] = [])
   }
   const w = url.searchParams.get("weaponId");
   if (w) f.weaponId = w;
+  if (url.searchParams.get("replay") === "1") f.replayOnly = true;
   return f;
 }
 

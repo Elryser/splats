@@ -285,7 +285,8 @@
     "paint": "涂地",
     "weapon": "武器",
     "xp": "XP",
-    "count": "{n} 场"
+    "count": "{n} 场",
+    "withReplay": "有回放代码"
   },
   "match": {
     "back": "← 返回",

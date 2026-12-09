@@ -100,6 +100,7 @@ function where(f: Filters): { sql: string; args: (string | number)[] } {
     parts.push("m.played_at < ?");
     args.push(f.to);
   }
+  if (f.replayOnly) parts.push("m.replay_code IS NOT NULL AND m.replay_code <> ''");
   if (f.weaponId) {
     parts.push("m.weapon_id = ?");
     args.push(f.weaponId);

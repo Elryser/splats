@@ -285,7 +285,8 @@
     "paint": "Tinta",
     "weapon": "Arma",
     "xp": "XP",
-    "count": "{n} combates"
+    "count": "{n} combates",
+    "withReplay": "Con código de repetición"
   },
   "match": {
     "back": "← Volver",

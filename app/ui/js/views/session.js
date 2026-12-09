@@ -2,7 +2,7 @@
 import { h, mount } from "../dom.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtDateTime, fmtTime } from "../format.js";
-import { delta, L, medalIcon, medalMarks, modeBadge, resultPill, xpDelta } from "./common.js";
+import { delta, L, medalIcon, medalMarks, modeBadge, replayChip, resultPill, xpDelta } from "./common.js";
 import { journalWidget } from "./journal.js";
 import { img, weaponIcon } from "../img.js";
 import { recapButton } from "../recapimg.js";
@@ -57,7 +57,7 @@ export async function render(root, ctx, id) {
         h("strong", {}, t(`review.${r.reason}`)),
         h("label", { class: "review-done" }, done, t("review.done"))),
       m ? h("a", { class: "muted", href: `#/match/${encodeURIComponent(m.key)}` }, `${fmtTime(m.playedAt, L())} · ${m.stageName} · ${t(`rulesShort.${m.rule}`)}`) : null,
-      h("div", {}, `${t("match.replayCode")} : `, m?.replayCode ? h("code", {}, m.replayCode) : h("span", { class: "dim" }, t("match.noReplayCode"))),
+      h("div", {}, `${t("match.replayCode")} : `, replayChip(m?.replayCode) ?? h("span", { class: "dim" }, t("match.noReplayCode"))),
       note);
   };
   const share = recapButton(() => {

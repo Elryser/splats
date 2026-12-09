@@ -3,7 +3,7 @@ import { drawDuo } from "./research.js";
 import { recapButton } from "../recapimg.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { copyText, delta, L, num, pct, RANKED, resultPill, xpDelta } from "./common.js";
+import { delta, L, num, pct, RANKED, replayChip, resultPill, xpDelta } from "./common.js";
 import { seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { xpChart } from "./xpchart.js";
 import { drawMetaTab, drawRankingTab, drawTop500Tab, pastSeasonsTable, rulesTable, tabBar } from "./matchx.js";
@@ -77,7 +77,6 @@ export async function render(root, ctx) {
     ]);
     const current = ctx.seasons?.find((x) => x.current)?.id === ctx.season;
     const r = overview.rules.find((x) => x.rule === rule);
-    const toast = h("span", { class: "ok", role: "status", style: { fontSize: "12px" } });
     // Season recap image: X Power per rule now and the season's X record.
     const share = recapButton(async () => {
       const [sum, weapons] = await Promise.all([ctx.api.get("/api/mode-summary?group=x"), ctx.api.get("/api/weapons").catch(() => [])]);
@@ -117,7 +116,7 @@ export async function render(root, ctx) {
       current ? duoCard : null,
       current ? stakesCard : null,
       h("section", { class: "card" },
-        h("div", { class: "between" }, h("h2", {}, t("history.count", { n: list.total })), toast),
+        h("h2", {}, t("history.count", { n: list.total })),
         h("div", { class: "table-wrap" },
           h("table", { class: "data num" },
             h("thead", {}, h("tr", {}, [t("xp.when"), t("xp.map"), t("xp.result"), t("xp.xp"), t("xp.delta"), t("xp.replay")].map((c) => h("th", {}, c)))),
@@ -129,14 +128,7 @@ export async function render(root, ctx) {
                 h("td", {}, resultPill(m)),
                 h("td", {}, num(m.xpAfter ?? m.xpBefore, 1)),
                 h("td", {}, d == null ? "—" : h("span", { class: d >= 0 ? "pos" : "neg" }, delta(d))),
-                h("td", {}, m.replayCode
-                  ? h("span", { style: { display: "inline-flex", gap: "8px", alignItems: "center" } },
-                    h("code", {}, m.replayCode),
-                    h("button", { type: "button", class: "btn-small", onClick: async () => {
-                      await copyText(m.replayCode);
-                      toast.textContent = t("xp.copied");
-                    } }, t("xp.copy")))
-                  : h("span", { class: "dim" }, "—")));
+                h("td", {}, replayChip(m.replayCode) ?? h("span", { class: "dim" }, "—")));
             }))))));
   };
   await draw();

@@ -1,7 +1,7 @@
 import { img } from "../img.js";
 import { h } from "../dom.js";
 import { t, getLang } from "../i18n.js";
-import { fmtDateTime, fmtDelta, fmtNum, fmtPct, fmtTime } from "../format.js";
+import { fmtDateTime, fmtDelta, fmtNum, fmtPct, fmtReplay, fmtTime } from "../format.js";
 
 export const RANKED = ["zones", "tower", "rainmaker", "clams"];
 export const GROUPS = [
@@ -142,4 +142,25 @@ export function medalMarks(medals) {
   return h("span", { class: "medal-marks" },
     medals.firstKo ? h("span", { title: t("medals.firstKo") }, medalIcon("firstKo")) : null,
     medals.objective ? h("span", { title: t("medals.objective") }, medalIcon("objective")) : null);
+}
+
+/**
+ * A replay code as the game shows it (RRQA-2HTU-4QWC-73J0), copied on click. Inside a clickable row, neither the
+ * click nor Enter opens the match. Null when there is no code.
+ */
+export function replayChip(code) {
+  const shown = fmtReplay(code);
+  if (!shown) return null;
+  const btn = h("button", {
+    type: "button", class: "replay-chip", title: t("xp.copy"),
+    onKeydown: (e) => e.stopPropagation(),
+    onClick: async (e) => {
+      e.stopPropagation();
+      await copyText(shown);
+      btn.dataset.copied = "1";
+      btn.title = t("xp.copied");
+      setTimeout(() => { delete btn.dataset.copied; btn.title = t("xp.copy"); }, 1500);
+    },
+  }, h("code", {}, shown));
+  return btn;
 }
