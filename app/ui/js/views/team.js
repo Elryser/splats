@@ -7,8 +7,10 @@ import { weaponIcon } from "../img.js";
 import { heatGrid } from "./maps.js";
 
 let tab = "sets";
-/** Pages of the sets list and of the opponents (10, 20 or 50 a page). */
-let setsPage = 0, oppPage = 0;
+/** Pages of the sets list, the opponents and the compos (10, 20 or 50 a page). */
+let setsPage = 0, oppPage = 0, compsPage = 0;
+/** The mode the roster and the compos are narrowed to; null for all (1.3.8). */
+let rule = null;
 /** null: all private battles; else the id of one of your teams. */
 let teamId = null;
 /** The team form: null (closed), "new", or the team being edited. */
@@ -73,9 +75,18 @@ function setsTab(d, redraw) {
       : null);
 }
 
-function rosterTab(d) {
+/** All modes or one: narrows the roster and the compos. Hidden when the matches have a single mode. */
+function ruleChips(d, redraw) {
+  if (d.rules.length < 2) return null;
+  return h("div", { style: { margin: "0 0 12px" } },
+    chips([{ id: "all", label: t("team.allModes") }, ...d.rules.map((r) => ({ id: r, label: t(`rules.${r}`) }))],
+      d.rule ?? "all", (x) => { rule = x === "all" ? null : x; compsPage = 0; redraw(); }, t("common.rule")));
+}
+
+function rosterTab(d, redraw) {
   const per = (v, digits = 2) => (v == null ? "—" : num(v, digits));
   return h("section", { class: "card" },
+    ruleChips(d, redraw),
     h("p", { class: "muted set-help" }, d.team ? t("team.rosterHelpTeam") : t("team.rosterHelp")),
     h("div", { class: "table-wrap" }, h("table", { class: "data num" },
       h("thead", {}, h("tr", {}, [t("team.player"), t("team.matches"), t("analysis.wr"), t("analysis.kills"), t("analysis.assists"), t("analysis.deaths"), t("analysis.specials"), t("analysis.paint"), t("team.weapons")]
@@ -91,6 +102,27 @@ function rosterTab(d) {
           h("td", {}, per(p.perMin.specials)), h("td", {}, per(p.perMin.paint, 0)),
           h("td", {}, h("span", { class: "icon-row" }, p.weapons.map((w) => weaponIcon(w.weaponImg, w.weaponName, 26))))))))),
     h("p", { class: "dim", style: { fontSize: "12px", margin: 0 } }, t("team.perMinNote")));
+}
+
+/** Your side's 4 weapons per match and how those matches went (1.3.8). */
+function compsTab(d, redraw) {
+  const head = [ruleChips(d, redraw), h("p", { class: "muted set-help" }, t("team.compsHelp"))];
+  if (!d.comps.length) return h("section", { class: "card" }, ...head, h("p", { class: "muted" }, t("team.noComps")));
+  const { p, size, shown } = pageOf(d.comps, "teamComps", compsPage);
+  compsPage = p;
+  return h("section", { class: "card" }, ...head,
+    h("div", { class: "table-wrap" }, h("table", { class: "data num comps-table" },
+      h("thead", {}, h("tr", {}, [t("team.comp"), t("team.matches"), t("team.record"), t("analysis.wr")].map((c) => h("th", {}, c)))),
+      h("tbody", {}, shown.map((c) =>
+        h("tr", {},
+          h("td", { title: c.weapons.map((w) => w.weaponName).join(" · ") },
+            h("span", { class: "icon-row" }, c.weapons.map((w) => weaponIcon(w.weaponImg, w.weaponName, 28)))),
+          h("td", {}, c.matches),
+          h("td", {}, `${c.wr.wins} – ${c.wr.losses}`),
+          h("td", { class: c.low ? "dim" : "", title: t("common.ci", { lo: pct(c.wr.ci.lo), hi: pct(c.wr.ci.hi) }) }, c.wr.n ? pct(c.wr.rate) : "—")))))),
+    d.comps.length > 10
+      ? pager({ list: "teamComps", page: compsPage, size, total: d.comps.length, onPage: (x) => { compsPage = x; redraw(); }, onSize: () => { compsPage = 0; redraw(); } })
+      : null);
 }
 
 function opponentsTab(d, ctx, redraw) {
@@ -222,21 +254,29 @@ function teamBar(d, ctx, draw) {
 
 export async function render(root, ctx) {
   const draw = async () => {
+    const q = (id) => {
+      const ps = new URLSearchParams();
+      if (id != null) ps.set("team", String(id));
+      if (rule) ps.set("rule", rule);
+      const s = ps.toString();
+      return `/api/team${s ? `?${s}` : ""}`;
+    };
     let d;
     try {
-      d = await ctx.api.get(`/api/team${teamId == null ? "" : `?team=${teamId}`}`);
+      d = await ctx.api.get(q(teamId));
     } catch (e) {
       if (e.status !== 404) throw e;
       teamId = null; // deleted meanwhile
-      d = await ctx.api.get("/api/team");
+      d = await ctx.api.get(q(null));
     }
     let body;
-    if (tab === "roster") body = rosterTab(d);
+    if (tab === "roster") body = rosterTab(d, draw);
+    else if (tab === "comps") body = compsTab(d, draw);
     else if (tab === "opponents") body = opponentsTab(d, ctx, draw);
     else if (tab === "maps") {
       body = h("section", { class: "card" },
-        h("p", { class: "muted", style: { margin: 0, fontSize: "12px" } }, t(d.team ? "team.mapsHelpAll" : "team.mapsHelp")),
-        heatGrid(await ctx.api.get("/api/heatmap?group=private")));
+        h("p", { class: "muted", style: { margin: 0, fontSize: "12px" } }, t(d.team ? "team.mapsHelpTeam" : "team.mapsHelp")),
+        heatGrid(await ctx.api.get(`/api/heatmap?group=private${d.team ? `&team=${d.team.id}` : ""}`)));
     } else body = setsTab(d, draw);
     const ts = d.totals;
     mount(root,
@@ -252,7 +292,7 @@ export async function render(root, ctx) {
         : null,
       editing ? teamForm(d, ctx, draw) : null,
       h("div", { style: { marginBottom: "16px" } },
-        chips([{ id: "sets", label: t("team.tabSets") }, { id: "roster", label: t("team.tabRoster") }, { id: "opponents", label: t("team.tabOpponents") }, { id: "maps", label: t("team.tabMaps") }],
+        chips([{ id: "sets", label: t("team.tabSets") }, { id: "roster", label: t("team.tabRoster") }, { id: "comps", label: t("team.tabComps") }, { id: "opponents", label: t("team.tabOpponents") }, { id: "maps", label: t("team.tabMaps") }],
           tab, (x) => { tab = x; draw(); }, t("analysis.tabs"))),
       body);
   };

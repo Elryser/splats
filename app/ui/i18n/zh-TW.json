@@ -687,10 +687,19 @@
     "searchPh": "新增其他玩家…",
     "nameNeeded": "請為隊伍命名。",
     "cancel": "取消",
-    "mapsHelpAll": "私人比賽中你依場地和模式的勝率（所有私人比賽）。",
     "sub": "替補",
     "subHelp": "替補：排在主力之後。他和你一起打的對戰計入隊伍。",
-    "rosterHelpTeam": "你、主力，然後是替補，統計計入這支隊伍的對戰。"
+    "rosterHelpTeam": "你、主力，然後是替補，統計計入這支隊伍的對戰。",
+    "tabComps": "陣容",
+    "compsHelp": "每場比賽中你方的 4 把武器（不論誰拿哪把）以及這些比賽的勝率。少於 10 場的小樣本顯示為灰色。",
+    "noComps": "這些比賽中沒有完整陣容（4 把武器）。",
+    "comp": "陣容",
+    "record": "勝 – 負",
+    "allModes": "所有模式",
+    "mapsHelpTeam": "該隊伍自己的比賽中，按場地和模式的勝率。",
+    "replays": "回放",
+    "copyDiscord": "複製到 Discord",
+    "copiedDiscord": "已複製：貼到 Discord"
   },
   "backup": {
     "title": "備份與匯出",

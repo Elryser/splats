@@ -2,10 +2,12 @@
 import type { Repo, UserTeam } from "../db/repo.ts";
 import type { Localizer } from "../lexicon/localize.ts";
 import { localizeRow } from "../analyze/localize_payload.ts";
-import { buildRoster, buildSets, groupOpponents, matchOwners, nameOf, nameTeam, setReport, type TeamNames } from "./sets.ts";
+import { buildComps, buildRoster, buildSets, groupOpponents, matchOwners, nameOf, nameTeam, setReport, type TeamNames } from "./sets.ts";
+import { withReplay } from "../analyze/replay_status.ts";
+import type { Patch } from "../analyze/patches.ts";
 import { winRate } from "../analyze/stats.ts";
 import { MIN_DURATION_SEC, type TeamRow } from "../analyze/performance.ts";
-import type { Outcome } from "../types.ts";
+import type { Outcome, Rule } from "../types.ts";
 
 const namesKey = (acc: string) => `teamNames:${acc}`;
 
@@ -57,8 +59,22 @@ function teamRoster(rows: TeamRow[], team: UserTeam): RosterRow[] {
   return out.sort((a, b) => Number(b.isSelf) - Number(a.isSelf) || Number(a.sub) - Number(b.sub) || b.matches - a.matches || a.name.localeCompare(b.name));
 }
 
-/** All private battles, or only the matches of one of your teams (teamId). null when that team does not exist. */
-export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamId: number | null = null) {
+const RULE_ORDER: Rule[] = ["zones", "tower", "rainmaker", "clams", "turf", "tricolor"];
+
+/** The keys of the matches one of your teams played (its Maps tab); null when that team does not exist. */
+export function teamMatchKeys(repo: Repo, accountId: string, teamId: number): Set<string> | null {
+  const all = load(repo, accountId);
+  const teams = repo.teams(accountId);
+  if (!teams.some((t) => t.id === teamId)) return null;
+  const owners = matchOwners(all.rows, teams.map((t) => ({ id: t.id, members: t.members.map((m) => m.id) })));
+  return new Set(teamSets(all, owners, teamId).flatMap((s) => s.matches.map((m) => m.key)));
+}
+
+/**
+ * All private battles, or only the matches of one of your teams (teamId). null when that team does not exist.
+ * `rule` narrows the roster and the compos to one mode (1.3.8); the sets and totals stay whole.
+ */
+export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamId: number | null = null, rule: string | null = null) {
   const all = load(repo, accountId);
   const teams = repo.teams(accountId);
   const owners = matchOwners(all.rows, teams.map((t) => ({ id: t.id, members: t.members.map((m) => m.id) })));
@@ -67,6 +83,9 @@ export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamI
   if (team === undefined) return null;
   const sets = team ? teamSets(all, owners, team.id) : all.sets;
   const rows = team ? sets.flatMap((s) => s.rows) : all.rows;
+  const rules = RULE_ORDER.filter((r) => rows.some((x) => x.rule === r));
+  const only = rules.find((r) => r === rule) ?? null;
+  const shown = only ? rows.filter((r) => r.rule === only) : rows;
   const nm = names(repo, accountId);
   const oppOf = new Map<string, { id: string; name: string | null; lead: string }>();
   const opps = groupOpponents(sets).map((o) => {
@@ -95,7 +114,10 @@ export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamI
       ...s, opponent: oppOf.get(s.id)!, team: team ? team.id : owner.get(s.id) ?? null,
     })).reverse(),
     opponents: opps,
-    roster: (team ? teamRoster(rows, team) : buildRoster(rows)).map((p) => ({ ...p, weapons: p.weapons.map(weapon) })),
+    rules,
+    rule: only,
+    roster: (team ? teamRoster(shown, team) : buildRoster(shown)).map((p) => ({ ...p, weapons: p.weapons.map(weapon) })),
+    comps: buildComps(shown).map((c) => ({ ...c, weapons: c.weapons.map(weapon) })),
   };
 }
 
@@ -114,17 +136,24 @@ export function readTeam(repo: Repo, accountId: string, raw: Record<string, unkn
   return { name, event, members };
 }
 
-export function setPayload(repo: Repo, accountId: string, id: string, loc: Localizer) {
-  const { sets, opponents } = load(repo, accountId);
+export function setPayload(repo: Repo, accountId: string, id: string, loc: Localizer, patches: Patch[] = []) {
+  const all = load(repo, accountId);
+  const { sets, opponents } = all;
   const set = sets.find((s) => s.id === id);
   if (!set) return null;
   const opp = opponents.find((o) => o.sets.includes(id))!;
   const keys = new Set(set.matches.map((m) => m.key));
-  const rows = repo.allMatches({ accountId, modes: ["private"] }).filter((m) => keys.has(m.key)).map((m) => localizeRow(m, loc));
+  const rows = repo.allMatches({ accountId, modes: ["private"] }).filter((m) => keys.has(m.key))
+    .map((m) => withReplay(localizeRow(m, loc), patches));
   const { players } = setReport(set);
   const { rows: _rows, ...summary } = set;
+  const teams = repo.teams(accountId);
+  const owners = matchOwners(all.rows, teams.map((t) => ({ id: t.id, members: t.members.map((m) => m.id) })));
+  const mine = teams.find((t) => t.id === setOwner(set, owners));
   return {
     ...summary,
+    /** Your team that played it, when it is one of yours. */
+    team: mine ? { id: mine.id, name: mine.name } : null,
     opponent: { id: opp.id, name: nameOf(names(repo, accountId), opp), lead: opp.players[0]?.name ?? "?" },
     matches: rows,
     players: players.map((p) => ({

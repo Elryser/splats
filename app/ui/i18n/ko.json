@@ -687,10 +687,19 @@
     "searchPh": "다른 플레이어 추가…",
     "nameNeeded": "팀 이름을 입력하세요.",
     "cancel": "취소",
-    "mapsHelpAll": "스테이지·룰별 프라이빗 매치 승률(모든 프라이빗 매치).",
     "sub": "후보",
     "subHelp": "후보: 주전 다음에 표시됩니다. 당신과 함께 뛴 경기는 팀 경기로 집계됩니다.",
-    "rosterHelpTeam": "당신, 주전, 그다음 후보 순으로 이 팀 경기 기록을 보여줍니다."
+    "rosterHelpTeam": "당신, 주전, 그다음 후보 순으로 이 팀 경기 기록을 보여줍니다.",
+    "tabComps": "조합",
+    "compsHelp": "각 경기에서 우리 팀의 무기 4개(누가 무엇을 들었는지는 무관)와 그 경기들의 승률. 10경기 미만의 적은 표본은 회색으로 표시됩니다.",
+    "noComps": "이 경기들에는 완전한 조합(무기 4개)이 없습니다.",
+    "comp": "조합",
+    "record": "승 – 패",
+    "allModes": "모든 룰",
+    "mapsHelpTeam": "팀 경기만 기준으로 한 스테이지·룰별 승률.",
+    "replays": "리플레이",
+    "copyDiscord": "Discord용으로 복사",
+    "copiedDiscord": "복사됨: Discord에 붙여넣으세요"
   },
   "backup": {
     "title": "백업과 내보내기",

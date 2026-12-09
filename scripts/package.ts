@@ -84,6 +84,13 @@ NOUVEAU DANS LA 1.3.8
   récupéré, avec les noms officiels du jeu (63 médailles, toutes les langues). Correction en russe : la
   médaille de progression n° 1 et le record de progression ont un nom par mode ; SPLATS prend celui du mode
   du match.
+- Équipe, onglet Compos : les 4 armes de ton équipe à chaque match, peu importe qui tenait quoi, avec le
+  win % de ces matchs.
+- Équipe, Roster et Compos : un filtre par mode (Défense de zone, Expédition risquée, etc.) pour voir qui
+  joue le mieux où.
+- Équipe, Maps & modes : avec une équipe choisie, seulement ses matchs à elle (avant : tous tes privés).
+- Page d'un set : les codes replay de ses matchs, avec leur validité, et un bouton « Copier pour Discord »
+  (score, maps, stats de ton équipe, codes encore valables) à coller dans votre serveur.
 
 NOUVEAU DANS LA 1.3.7
 - Retrait : « Matchs punitifs ? » disparaît du détail des sessions. Comparer les stats de tes coéquipiers
