@@ -15,7 +15,7 @@ import { stageRecordsPayload } from "../analyze/stage_records.ts";
 import type { RankedRule, XRegion } from "../collect/records.ts";
 import { mergeCounts, placeIn, sharesFromCounts } from "../analyze/top500.ts";
 import { buildRecords } from "../analyze/personal_records.ts";
-import { buildWeek } from "../analyze/weekly.ts";
+import { buildPeriod, PERIODS } from "../analyze/weekly.ts";
 import { listSeasons, seasonById } from "../analyze/seasons.ts";
 import { buildModeSummary, type ModeGroupId } from "../analyze/mode_summary.ts";
 import { buildFatigue } from "../analyze/fatigue.ts";
@@ -37,6 +37,7 @@ import { DEFAULT_PORT, PORT_RANGE } from "../config.ts";
 import { buildOverview, currentX } from "../analyze/overview.ts";
 import { setStakes } from "../analyze/set_stakes.ts";
 import { withReplay } from "../analyze/replay_status.ts";
+import { rollingWinRate, TREND_GROUPS, TREND_WINDOWS } from "../analyze/trend.ts";
 import { buildHeatmap, heatmapOf } from "../analyze/heatmap.ts";
 import { buildXpSeries } from "../analyze/xpseries.ts";
 import { buildDiagnostics } from "../diag/diagnostics.ts";
@@ -514,7 +515,13 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/sessions") {
       const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit") ?? 30) || 30));
       const offset = Math.max(0, Math.floor(Number(url.searchParams.get("offset") ?? 0) || 0));
-      const all = sessionsOf(app, accountId).sessions;
+      // day=YYYY-MM-DD: the sessions started that day (local time), from the month's calendar (1.3.8).
+      const day = url.searchParams.get("day");
+      const onDay = (iso: string) => {
+        const d = new Date(iso);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` === day;
+      };
+      const all = sessionsOf(app, accountId).sessions.filter((x) => !day || onDay(x.start));
       const items = all.slice(offset, offset + limit);
       // total=1: one page and the count, for the Sessions page; otherwise the plain list as before.
       return json(url.searchParams.get("total") === "1" ? { items, total: all.length } : items);
@@ -567,10 +574,17 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "GET" && p === "/api/journal/summary") return json(journalSummary(app, accountId));
     if (req.method === "GET" && p === "/api/seasons") return json(listSeasons(app.repo, accountId));
+    if (req.method === "GET" && p === "/api/trend") {
+      const group = TREND_GROUPS.find((g) => g === url.searchParams.get("group")) ?? "x";
+      const window = TREND_WINDOWS.find((w) => String(w) === url.searchParams.get("window")) ?? TREND_WINDOWS[0];
+      const rule = (["turf", "zones", "tower", "rainmaker", "clams"] as Rule[]).find((r) => r === url.searchParams.get("rule")) ?? null;
+      return json(rollingWinRate(app.repo.allMatches({ accountId }), { group, rule, window, now: new Date() }));
+    }
     if (req.method === "GET" && p === "/api/week") {
-      const offset = Math.min(52, Math.max(0, Math.round(Number(url.searchParams.get("offset") ?? 0)) || 0));
+      const period = PERIODS.find((x) => x === url.searchParams.get("period")) ?? "week";
+      const offset = Math.min(period === "day" ? 366 : 52, Math.max(0, Math.round(Number(url.searchParams.get("offset") ?? 0)) || 0));
       const all = app.repo.allMatches({ accountId });
-      const w = buildWeek(all, app.settings().sessionGapMin, new Date(), offset, formScores(all));
+      const w = buildPeriod(all, app.settings().sessionGapMin, new Date(), period, offset, formScores(all));
       const records = buildRecords(all, app.settings().sessionGapMin).filter((r) => r.at >= w.from && r.at <= w.to);
       const stage = <T extends { stageId: string; stageName: string }>(m: T) => ({ ...m, stageName: loc.name("stage", m.stageId, m.stageName), stageImg: loc.img("stage", m.stageId) });
       return json({

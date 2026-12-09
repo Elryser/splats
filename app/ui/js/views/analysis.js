@@ -299,6 +299,62 @@ function labTab(lab, redraw) {
   ];
 }
 
+/** The rolling window and the rule of the trend card (1.3.8); its mode is the page's. */
+let trendWindow = 20, trendRule = null;
+
+/**
+ * Trend: the win % over the last 20 or 50 decided matches, match after match, with its 95 % band and the season's
+ * average as a dashed line. Only for X, Anarchy or Turf, which never mix. A view: no alert.
+ */
+function trendCard(ctx) {
+  const box = h("section", { class: "card" });
+  const draw = async () => {
+    const head = h("h2", {}, t("trend.title"));
+    if (!["x", "anarchy", "turf"].includes(group)) {
+      mount(box, head, h("p", { class: "muted" }, t("trend.pickMode", { x: t("modes.x"), a: t("modes.anarchy"), t: t("modes.turf") })));
+      return;
+    }
+    const d = await ctx.api.get(`/api/trend?group=${group}&window=${trendWindow}${trendRule ? `&rule=${trendRule}` : ""}`);
+    const controls = h("div", { class: "set-inline", style: { flexWrap: "wrap", marginBottom: "10px" } },
+      chips(d.rules.length > 1 ? [{ id: "all", label: t("team.allModes") }, ...d.rules.map((r) => ({ id: r, label: t(`rules.${r}`) }))] : [],
+        d.rule ?? "all", (x) => { trendRule = x === "all" ? null : x; draw(); }, t("common.rule")),
+      chips([20, 50].map((w) => ({ id: String(w), label: t("trend.window", { n: w }) })), String(d.window),
+        (x) => { trendWindow = Number(x); draw(); }, t("trend.windowLabel")));
+    if (!d.points.length) {
+      mount(box, head, controls, h("p", { class: "muted" }, t("trend.need", { n: d.need, w: d.window })));
+      return;
+    }
+    const w = 800, hgt = 220, pad = 16;
+    const xs = d.points.map((p) => p.i);
+    const x0 = xs[0], x1 = Math.max(x0 + 1, xs[xs.length - 1]);
+    const X = (i) => pad + ((i - x0) / (x1 - x0)) * (w - 2 * pad);
+    const Y = (r) => hgt - pad - r * (hgt - 2 * pad);
+    const line = d.points.map((p, k) => `${k ? "L" : "M"}${X(p.i).toFixed(1)},${Y(p.rate).toFixed(1)}`).join(" ");
+    const band = [...d.points.map((p) => `${X(p.i).toFixed(1)},${Y(p.hi).toFixed(1)}`), ...[...d.points].reverse().map((p) => `${X(p.i).toFixed(1)},${Y(p.lo).toFixed(1)}`)].join(" ");
+    const last = d.points[d.points.length - 1];
+    const svg = h("svg", { viewBox: `0 0 ${w} ${hgt}`, width: "100%", role: "img", "aria-label": t("trend.title"), style: { display: "block" } },
+      [0, 0.25, 0.5, 0.75, 1].map((r) => [
+        h("line", { x1: 0, x2: w, y1: Y(r), y2: Y(r), stroke: r === 0.5 ? "#3A3048" : "#2A2236" }),
+        h("text", { x: 4, y: Y(r) - 4, fill: "#9A90AB", "font-size": 11 }, `${r * 100} %`),
+      ]),
+      h("polygon", { points: band, fill: "#D6F53D", "fill-opacity": 0.12 }),
+      d.season ? h("line", { x1: pad, x2: w - pad, y1: Y(d.season.rate), y2: Y(d.season.rate), stroke: "#8FD3FF", "stroke-width": 1.5, "stroke-dasharray": "6 5" }) : null,
+      h("path", { d: line, fill: "none", stroke: "#D6F53D", "stroke-width": 2.5, "stroke-linejoin": "round" }),
+      h("circle", { cx: X(last.i), cy: Y(last.rate), r: 5, fill: "#D6F53D", stroke: "#1C1726", "stroke-width": 2 }));
+    mount(box, head, controls,
+      h("p", { class: "muted set-help" }, t("trend.help", { w: d.window })),
+      h("div", { class: "stat-row", style: { display: "flex", gap: "24px", flexWrap: "wrap", margin: "0 0 8px" } },
+        h("span", {}, t("trend.now", { w: d.window }), " ", h("strong", { class: "num" }, pct(last.rate)),
+          h("span", { class: "dim num" }, ` (${pct(last.lo)} – ${pct(last.hi)})`)),
+        d.season ? h("span", {}, h("span", { style: { color: "#8FD3FF" } }, "– – "), t("trend.season"), " ", h("strong", { class: "num" }, pct(d.season.rate)),
+          h("span", { class: "dim" }, ` · ${t("common.n", { n: d.season.n })}`)) : null),
+      svg,
+      h("p", { class: "muted small-note" }, t("trend.count", { n: d.n })));
+  };
+  draw();
+  return box;
+}
+
 export async function render(root, ctx) {
   const draw = async () => {
     const [seasons, picker, settings, patchSel] = await Promise.all([
@@ -307,7 +363,8 @@ export async function render(root, ctx) {
     const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${weaponQuery(ctx)}${patchQuery(ctx)}`;
     const body = tab === "lab"
       ? labTab(await ctx.api.get(`/api/lab?${q}`), draw)
-      : tab === "matchups" ? matchupsTab(await ctx.api.get(`/api/analysis?${q}`)) : perfTab(await ctx.api.get(`/api/analysis?${q}`), settings);
+      : tab === "matchups" ? matchupsTab(await ctx.api.get(`/api/analysis?${q}`))
+      : h("div", { class: "stack" }, trendCard(ctx), perfTab(await ctx.api.get(`/api/analysis?${q}`), settings));
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("analysis.title")),
         h("div", { class: "filters" },

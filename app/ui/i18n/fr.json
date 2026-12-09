@@ -492,7 +492,9 @@
     "bestHours": "Tes meilleures heures",
     "noBestHours": "Aucune heure ne sort du lot pour l'instant.",
     "idealDrop": "Ensuite, ton win % passe de {from} à {to}.",
-    "warmupUnlucky": "Tu gagnes un peu moins tes 2 premiers matchs, mais tu y joues aussi bien (forme au moins égale) : ce n'est pas un manque d'échauffement."
+    "warmupUnlucky": "Tu gagnes un peu moins tes 2 premiers matchs, mais tu y joues aussi bien (forme au moins égale) : ce n'est pas un manque d'échauffement.",
+    "ofDay": "Sessions du {day}",
+    "allDays": "Toutes les sessions"
   },
   "review": {
     "title": "À revoir",
@@ -957,7 +959,22 @@
     "empty": "Aucun match cette semaine.",
     "ready": "Ton bilan de la semaine est prêt",
     "readyBody": "Ce qui a marché, ce qui coince, et ta progression.",
-    "dismiss": "Masquer jusqu'au prochain bilan"
+    "dismiss": "Masquer jusqu'au prochain bilan",
+    "titleDay": "Bilan du jour",
+    "titleMonth": "Bilan du mois",
+    "reviews": "Bilans",
+    "day": "Jour",
+    "week": "Semaine",
+    "month": "Mois",
+    "vsPrevDay": "Par rapport à la veille",
+    "vsPrevMonth": "Par rapport au mois d'avant",
+    "prevFormDay": "la veille : {v}",
+    "prevFormMonth": "mois d'avant : {v}",
+    "emptyDay": "Aucun match ce jour-là.",
+    "emptyMonth": "Aucun match ce mois-ci.",
+    "calendar": "Calendrier",
+    "calendarHelp": "Une case par jour : nombre de matchs et win %. Clique sur un jour pour voir ses sessions.",
+    "calN": "{n} m."
   },
   "bench": {
     "title": "Toi contre les autres {weapon} de tes parties",
@@ -1592,5 +1609,16 @@
     "expired": "expiré : 30 jours passés sur les serveurs",
     "update": "illisible depuis la mise à jour {v}",
     "help": "Un code reste 30 jours sur les serveurs après sa mise en ligne, et ne se lit plus après une mise à jour du jeu (un petit correctif comme 12.0.1 les garde). SplatNet ne dit pas quand tu l'as mis en ligne : SPLATS compte à partir du moment où il voit le code."
+  },
+  "trend": {
+    "title": "Tendance",
+    "pickMode": "Choisis {x}, {a} ou {t} en haut : la tendance ne mélange pas les modes.",
+    "window": "{n} matchs",
+    "windowLabel": "Fenêtre",
+    "need": "Pas assez de matchs : il en manque {n} pour une courbe sur {w}.",
+    "help": "Ton win % sur les {w} derniers matchs, match après match. La bande montre l'incertitude (95 %) : sur 20 matchs, elle est large. Les défaites exemptées ne comptent pas.",
+    "now": "Sur les {w} derniers :",
+    "season": "Moyenne de la saison :",
+    "count": "{n} matchs dans ce mode."
   }
 }

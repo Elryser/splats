@@ -492,7 +492,9 @@
     "bestHours": "你的最佳時段",
     "noBestHours": "暫時沒有特別突出的時段。",
     "idealDrop": "之後，你的勝率從 {from} 降到 {to}。",
-    "warmupUnlucky": "前 2 場贏得少一點，但你發揮得一樣好（狀態不低於平時）：不是沒熱身的問題。"
+    "warmupUnlucky": "前 2 場贏得少一點，但你發揮得一樣好（狀態不低於平時）：不是沒熱身的問題。",
+    "ofDay": "{day}的遊戲時段",
+    "allDays": "所有遊戲時段"
   },
   "review": {
     "title": "待回顧",
@@ -957,7 +959,22 @@
     "empty": "本週沒有比賽。",
     "ready": "你的本週總結已生成",
     "readyBody": "哪些有效、哪些卡住，以及你的進步。",
-    "dismiss": "隱藏到下次總結"
+    "dismiss": "隱藏到下次總結",
+    "titleDay": "當日總結",
+    "titleMonth": "本月總結",
+    "reviews": "總結",
+    "day": "日",
+    "week": "週",
+    "month": "月",
+    "vsPrevDay": "與前一天相比",
+    "vsPrevMonth": "與上個月相比",
+    "prevFormDay": "前一天：{v}",
+    "prevFormMonth": "上個月：{v}",
+    "emptyDay": "當天沒有比賽。",
+    "emptyMonth": "本月沒有比賽。",
+    "calendar": "日曆",
+    "calendarHelp": "每天一格：比賽數和勝率。點擊某天查看當天的遊戲時段。",
+    "calN": "{n}場"
   },
   "bench": {
     "title": "你與對局中其他 {weapon} 玩家的對比",
@@ -1592,5 +1609,16 @@
     "expired": "已過期：伺服器上的 30 天已過",
     "update": "自 {v} 更新起無法播放",
     "help": "代碼在上傳後會在伺服器上保留 30 天，遊戲更新後便無法播放（12.0.1 這類修正更新會保留）。SplatNet 不提供上傳時間：SPLATS 從首次看到代碼時開始計算。"
+  },
+  "trend": {
+    "title": "趨勢",
+    "pickMode": "請在上方選擇{x}、{a}或{t}：趨勢不混合模式。",
+    "window": "{n}場",
+    "windowLabel": "區間",
+    "need": "比賽不足：還需要{n}場才能畫出{w}場的曲線。",
+    "help": "你最近{w}場的勝率，逐場顯示。色帶表示不確定性（95 %）：20場時它很寬。豁免的失敗不計入。",
+    "now": "最近{w}場：",
+    "season": "賽季平均：",
+    "count": "此模式共{n}場。"
   }
 }

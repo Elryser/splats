@@ -46,18 +46,25 @@ function fatigueCard(fat, lang) {
       bars(t("sessions.byHour"), fat.byHour, (l) => `${l} h`, overall)));
 }
 
-/** The list of sessions, 10, 20 or 50 a page; only this card redraws when the page changes. */
-function sessionsCard(ctx) {
+/**
+ * The list of sessions, 10, 20 or 50 a page; only this card redraws when the page changes. `day` (YYYY-MM-DD, from
+ * the month's calendar) keeps only the sessions started that day, with a way back to all of them.
+ */
+function sessionsCard(ctx, day = null) {
   const box = h("section", { class: "card" });
+  const q = (off, size) => `/api/sessions?limit=${size}&offset=${off}&total=1${day ? `&day=${day}` : ""}`;
+  const dayLabel = day ? new Date(`${day}T12:00:00`).toLocaleDateString(L(), { weekday: "long", day: "numeric", month: "long" }) : null;
   const draw = async () => {
     const size = pageSize("sessions");
-    let d = await ctx.api.get(`/api/sessions?limit=${size}&offset=${page * size}&total=1`);
+    let d = await ctx.api.get(q(page * size, size));
     if (!d.items.length && page > 0) {
       page = 0;
-      d = await ctx.api.get(`/api/sessions?limit=${size}&offset=0&total=1`);
+      d = await ctx.api.get(q(0, size));
     }
     mount(box,
-      h("h2", {}, t("sessions.list")),
+      h("div", { class: "between" },
+        h("h2", {}, day ? t("sessions.ofDay", { day: dayLabel }) : t("sessions.list")),
+        day ? h("a", { class: "btn-small", href: "#/sessions" }, t("sessions.allDays")) : null),
       d.items.length
         ? h("div", { class: "table-wrap" }, h("table", { class: "data num" },
           h("thead", {}, h("tr", {}, [t("sessions.start"), t("sessions.duration"), t("sessions.record"), "Win %", "XP"].map((c) => h("th", {}, c)))),
@@ -126,7 +133,9 @@ function journalBlock(journal) {
       .map((x) => h("div", { class: "between journal-row" }, h("span", {}, x.label), h("span", { class: "num" }, x.wr.n ? `${pct(x.wr.rate)} · n=${x.wr.n}` : "—"))));
 }
 
-export async function render(root, ctx) {
+export async function render(root, ctx, arg) {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(arg ?? "") ? arg : null;
+  if (day) page = 0;
   const [fat, journal, goal] = await Promise.all([
     ctx.api.get("/api/fatigue"),
     ctx.api.get("/api/journal/summary").catch(() => ({ feel: [], tags: [] })),
@@ -135,11 +144,11 @@ export async function render(root, ctx) {
   const lang = L();
   mount(root,
     h("div", { class: "between" }, h("h1", { class: "page-title" }, t("sessions.title")),
-      h("a", { class: "btn-small primary", href: "#/week/0" }, t("week.title"))),
+      h("a", { class: "btn-small primary", href: "#/week/week-0" }, t("week.reviews"))),
     h("div", { class: "row sessions-layout" },
-      h("div", { class: "grow stack" }, sessionsCard(ctx), fatigueCard(fat, lang)),
+      h("div", { class: "grow stack" }, sessionsCard(ctx, day), fatigueCard(fat, lang)),
       h("section", { class: "card side session-side" },
-        goal ? goalBlock(goal, ctx, () => render(root, ctx)) : null,
+        goal ? goalBlock(goal, ctx, () => render(root, ctx, arg)) : null,
         idealBlock(fat),
         warmupBlock(fat),
         hoursBlock(fat, lang),

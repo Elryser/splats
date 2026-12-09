@@ -1,5 +1,6 @@
-// The week's review (in the app): your record and its change from the week before, time played, X Power per rule,
-// best and worst maps, weapons, form, and the sessions that went into tilt.
+// The review of a day, a week or a month (1.3.8; the week's alone before): your record and its change from the
+// period before, time played, X Power per rule, best and worst maps, weapons, form, the sessions that went into
+// tilt, and for a month its calendar (matches and win % of each day).
 import type { MatchRow, Rule } from "../types.ts";
 import { buildSessions } from "./sessions.ts";
 import { type WinRate, winRate } from "./stats.ts";
@@ -13,11 +14,47 @@ export function weekStart(now: Date, offset = 0): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() - back - 7 * offset);
 }
 
+export type Period = "day" | "week" | "month";
+export const PERIODS: Period[] = ["day", "week", "month"];
+
+/** Local midnight starting the day, week (Monday) or month (the 1st) containing `now`, `offset` periods back. */
+export function periodStart(now: Date, period: Period, offset = 0): Date {
+  if (period === "week") return weekStart(now, offset);
+  if (period === "month") return new Date(now.getFullYear(), now.getMonth() - offset, 1);
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+}
+
+/** The local midnight after the period starting at `from`. */
+function periodEnd(from: Date, period: Period): Date {
+  if (period === "week") return new Date(from.getFullYear(), from.getMonth(), from.getDate() + 7);
+  if (period === "month") return new Date(from.getFullYear(), from.getMonth() + 1, 1);
+  return new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
+}
+
+const localDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** One cell per day of the month: matches played (exempted losses included) and the win % of the decided ones. */
+function calendarOf(ms: MatchRow[], from: Date, to: Date) {
+  const out = [];
+  for (let d = new Date(from); d < to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+    const key = localDay(d);
+    const day = ms.filter((r) => localDay(new Date(r.playedAt)) === key);
+    const wr = winRate(day);
+    out.push({ date: key, n: day.length, wins: wr.wins, losses: wr.losses, rate: wr.rate });
+  }
+  return out;
+}
+
 type MapLine = { stageId: string; stageName: string; rule: Rule; wr: WinRate };
 
 export function buildWeek(rows: MatchRow[], gapMin: number, now: Date, offset: number, scores: Map<string, number>) {
-  const from = weekStart(now, offset), to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 7);
-  const prevFrom = new Date(from.getFullYear(), from.getMonth(), from.getDate() - 7);
+  return buildPeriod(rows, gapMin, now, "week", offset, scores);
+}
+
+export function buildPeriod(rows: MatchRow[], gapMin: number, now: Date, period: Period, offset: number, scores: Map<string, number>) {
+  const from = periodStart(now, period, offset), to = periodEnd(from, period);
+  const prevFrom = periodStart(now, period, offset + 1);
   const inRange = (a: Date, b: Date) => rows.filter((r) => Date.parse(r.playedAt) >= a.getTime() && Date.parse(r.playedAt) < b.getTime());
   const ms = inRange(from, to).sort((a, b) => a.playedAt.localeCompare(b.playedAt));
   const prev = inRange(prevFrom, from);
@@ -51,6 +88,7 @@ export function buildWeek(rows: MatchRow[], gapMin: number, now: Date, offset: n
     return worst >= TILT_STREAK;
   }).length;
   return {
+    period,
     from: from.toISOString(),
     to: new Date(to.getTime() - 1).toISOString(),
     wr: winRate(ms),
@@ -68,5 +106,6 @@ export function buildWeek(rows: MatchRow[], gapMin: number, now: Date, offset: n
       .sort((a, b) => b.n - a.n).slice(0, 5),
     form: form(ms),
     tilts,
+    calendar: period === "month" ? calendarOf(ms, from, to) : null,
   };
 }

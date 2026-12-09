@@ -492,7 +492,9 @@
     "bestHours": "Your best hours",
     "noBestHours": "No hour stands out yet.",
     "idealDrop": "After that, your win % goes from {from} to {to}.",
-    "warmupUnlucky": "You win your first 2 matches a little less, but you play them just as well (form at least as high): it is not a lack of warm-up."
+    "warmupUnlucky": "You win your first 2 matches a little less, but you play them just as well (form at least as high): it is not a lack of warm-up.",
+    "ofDay": "Sessions of {day}",
+    "allDays": "All sessions"
   },
   "review": {
     "title": "To review",
@@ -957,7 +959,22 @@
     "empty": "No match this week.",
     "ready": "Your weekly review is ready",
     "readyBody": "What worked, what didn't, and how you progressed.",
-    "dismiss": "Hide until the next recap"
+    "dismiss": "Hide until the next recap",
+    "titleDay": "Day review",
+    "titleMonth": "Month review",
+    "reviews": "Reviews",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "vsPrevDay": "Against the day before",
+    "vsPrevMonth": "Against the month before",
+    "prevFormDay": "day before: {v}",
+    "prevFormMonth": "month before: {v}",
+    "emptyDay": "No matches that day.",
+    "emptyMonth": "No matches this month.",
+    "calendar": "Calendar",
+    "calendarHelp": "One square per day: matches and win %. Click a day to see its sessions.",
+    "calN": "{n} m."
   },
   "bench": {
     "title": "You against the other {weapon} players in your matches",
@@ -1592,5 +1609,16 @@
     "expired": "expired: its 30 days on the servers are over",
     "update": "unplayable since update {v}",
     "help": "A code stays 30 days on the servers after its upload, and stops playing after a game update (a fix release like 12.0.1 keeps it). SplatNet does not say when you uploaded it: SPLATS counts from when it first sees the code."
+  },
+  "trend": {
+    "title": "Trend",
+    "pickMode": "Pick {x}, {a} or {t} above: the trend never mixes modes.",
+    "window": "{n} matches",
+    "windowLabel": "Window",
+    "need": "Not enough matches: {n} more needed for a curve over {w}.",
+    "help": "Your win % over the last {w} matches, match after match. The band shows the uncertainty (95 %): over 20 matches it is wide. Exempted losses do not count.",
+    "now": "Last {w}:",
+    "season": "Season average:",
+    "count": "{n} matches in this mode."
   }
 }
