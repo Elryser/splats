@@ -23,6 +23,7 @@ export function luckLine(luck, held = null) {
   if (luck.carriedWins) parts.push(t("form.carried", { n: luck.carriedWins }));
   return h("div", { class: "luck-line" },
     h("p", { class: "muted num", title: t("form.help") }, parts.join(" · ")),
+    h("p", { class: "dim small-note" }, t("form.scope")),
     luck.verdict ? h("p", { class: ["luck-verdict", luck.verdict] }, t(`form.${luck.verdict}`)) : null,
     luck.verdict === "level" ? heldLine(held) : null);
 }
