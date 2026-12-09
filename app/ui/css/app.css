@@ -9,7 +9,9 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
 .muted { color: var(--muted); } .dim { color: var(--dim); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Header */
+/* Header: stays on screen while the page scrolls, above the page's own menus but under dialogs and toasts. Not on
+   a phone, where its rows would cover a fifth of the screen. */
+@media (min-width: 641px) { .top-sticky { position: sticky; top: 0; z-index: 40; } }
 .topbar { background: var(--bg-deep); border-bottom: 1px solid var(--border); }
 .topbar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding-top: 12px; padding-bottom: 12px; }
 .logo { display: flex; align-items: center; gap: 6px; color: #fff; font-weight: 900; font-size: 27px; letter-spacing: -0.02em; }

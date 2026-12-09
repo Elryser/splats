@@ -97,7 +97,8 @@ const icon = {
 ctx.icon = icon;
 
 const shell = {
-  header: h("div"),
+  // The menu stays at the top of the screen while the page scrolls (1.3.8); Deep Cut's banner scrolls away.
+  header: h("div", { class: "top-sticky" }),
   ticker: h("div"),
   banner: h("div"),
   main: h("main", { class: "page wrap", id: "main" }),
