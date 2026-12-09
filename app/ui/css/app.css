@@ -625,3 +625,6 @@ table.data.stakes-table td, table.data.stakes-table th { text-align: center; pad
 .replay-chip code { font-size: 12px; letter-spacing: 0.04em; }
 .replay-chip:hover { border-color: var(--accent, #D6F53D); }
 .replay-chip[data-copied]::after { content: "✓"; color: #D6F53D; font-weight: 900; }
+.replay-chip.dead { opacity: 0.55; }
+.replay-chip.dead code { text-decoration: line-through; }
+.replay-note { font-size: 12px; font-weight: 700; }

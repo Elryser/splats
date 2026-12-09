@@ -128,7 +128,7 @@ export async function render(root, ctx) {
                 h("td", {}, resultPill(m)),
                 h("td", {}, num(m.xpAfter ?? m.xpBefore, 1)),
                 h("td", {}, d == null ? "—" : h("span", { class: d >= 0 ? "pos" : "neg" }, delta(d))),
-                h("td", {}, replayChip(m.replayCode) ?? h("span", { class: "dim" }, "—")));
+                h("td", {}, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, "—")));
             }))))));
   };
   await draw();

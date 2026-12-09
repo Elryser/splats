@@ -293,3 +293,15 @@ Deno.test("history: only the matches with a replay code, to find them again (1.3
   assertEquals(r.items.every((m: { replayCode: string | null }) => !!m.replayCode), true);
   app.close();
 });
+
+Deno.test("replay codes come with how long they still work (1.3.7)", async () => {
+  const app = await demo();
+  const r = await (await handle(get("/api/matches?replay=1&limit=50"), app, PORT)).json();
+  assertEquals(r.items.length > 0, true);
+  for (const m of r.items) assertEquals([m.replay.state, typeof m.replay.until], ["ok", "string"]);
+  const one = await (await handle(get(`/api/matches/${r.items[0].key}`), app, PORT)).json();
+  assertEquals(one.replay.state, "ok");
+  const none = await (await handle(get("/api/matches?limit=50"), app, PORT)).json();
+  assertEquals(none.items.find((m: { replayCode: string | null }) => !m.replayCode).replay, null);
+  app.close();
+});

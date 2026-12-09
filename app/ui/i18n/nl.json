@@ -1576,5 +1576,12 @@
     "yours": "Deze sets: {won} gewonnen, {lost} verloren ({rate}).",
     "notEnough": "Nog niet genoeg afgeronde sets om het te schatten (minstens 3 gewonnen en 3 verloren).",
     "note": "* minder dan 3 sets met die stand op dit moment van het seizoen: al je sets met die stand. Plaatsingssets tellen niet mee."
+  },
+  "replay": {
+    "until": "geldig tot {date}",
+    "untilUpdate": "geldig tot {date} (update {v})",
+    "expired": "verlopen: 30 dagen op de servers voorbij",
+    "update": "niet meer af te spelen sinds update {v}",
+    "help": "Een code blijft 30 dagen op de servers na het uploaden en werkt niet meer na een game-update (een bugfix zoals 12.0.1 houdt hem). SplatNet zegt niet wanneer je hem uploadde: SPLATS telt vanaf het moment dat het de code ziet."
   }
 }

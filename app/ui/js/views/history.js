@@ -44,7 +44,7 @@ export async function render(root, ctx) {
                 h("td", {}, num(m.paint)),
                 h("td", {}, h("span", { class: "with-thumb" }, weaponIcon(m.weaponImg, m.weaponName, 26), m.weaponName)),
                 h("td", {}, d == null ? "" : h("span", { class: d >= 0 ? "pos" : "neg" }, delta(d))),
-                h("td", {}, replayChip(m.replayCode)));
+                h("td", {}, replayChip(m.replayCode, m.replay)));
             })))),
         pager({ list: "history", page, size, total: list.total, onPage: (p) => { page = p; draw(); }, onSize: () => { page = 0; draw(); } })));
   };

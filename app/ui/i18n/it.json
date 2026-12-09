@@ -1576,5 +1576,12 @@
     "yours": "Questi set: {won} vinti, {lost} persi ({rate}).",
     "notEnough": "Non ci sono ancora abbastanza set conclusi per stimarlo (almeno 3 vinti e 3 persi).",
     "note": "* meno di 3 set con quel punteggio in questo momento della stagione: tutti i tuoi set con quel punteggio. I set di piazzamento non contano."
+  },
+  "replay": {
+    "until": "valido fino al {date}",
+    "untilUpdate": "valido fino al {date} (aggiornamento {v})",
+    "expired": "scaduto: passati i 30 giorni sui server",
+    "update": "non riproducibile dall'aggiornamento {v}",
+    "help": "Un codice resta 30 giorni sui server dopo il caricamento e non si riproduce più dopo un aggiornamento del gioco (una correzione come la 12.0.1 lo mantiene). SplatNet non dice quando l'hai caricato: SPLATS conta da quando vede il codice."
   }
 }

@@ -4,6 +4,7 @@ import type { Localizer } from "../lexicon/localize.ts";
 import { buildSessions, type Session } from "../analyze/sessions.ts";
 import { winRate } from "../analyze/stats.ts";
 import { localizeRow } from "../analyze/localize_payload.ts";
+import { withReplay } from "../analyze/replay_status.ts";
 import { pickReviews } from "./review.ts";
 import type { MatchRow } from "../types.ts";
 import { formScores, formStreak, heldStat, luckOrLevel } from "../analyze/form.ts";
@@ -59,8 +60,9 @@ export function sessionDetail(app: App, accountId: string, id: string, loc: Loca
   if (!s) return null;
   for (const p of pickReviews(s, rows)) app.repo.upsertReview(accountId, p.key, s.id, p.reason);
   const keys = new Set(s.keys);
+  const patches = app.settings().patches;
   const matches = rows.filter((r) => keys.has(r.key)).sort((a, b) => a.playedAt.localeCompare(b.playedAt))
-    .map((r) => localizeRow(r, loc));
+    .map((r) => withReplay(localizeRow(r, loc), patches));
   const byKey = new Map(matches.map((m) => [m.key, m]));
   const journal = new Map(app.repo.journal(accountId).map((j) => [j.target, j]));
   const form = sessionForm(rows, s);

@@ -1576,5 +1576,12 @@
     "yours": "Estas series: {won} ganadas, {lost} perdidas ({rate}).",
     "notEnough": "Aún no hay suficientes series terminadas para estimarlo (al menos 3 ganadas y 3 perdidas).",
     "note": "* menos de 3 series con ese resultado en este momento de la temporada: todas tus series con ese resultado. Las series de clasificación no cuentan."
+  },
+  "replay": {
+    "until": "válido hasta el {date}",
+    "untilUpdate": "válido hasta el {date} (actualización {v})",
+    "expired": "caducado: pasaron sus 30 días en los servidores",
+    "update": "no se puede ver desde la actualización {v}",
+    "help": "Un código dura 30 días en los servidores tras subirlo y deja de verse tras una actualización del juego (una corrección como la 12.0.1 lo conserva). SplatNet no indica cuándo lo subiste: SPLATS cuenta desde que ve el código."
   }
 }

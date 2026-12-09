@@ -109,6 +109,8 @@ export type MatchRow = {
   /** Anarchy (Open) power after the match, from its details. */
   anarchyPower: number | null;
   replayCode: string | null;
+  /** When SPLATS first saw the replay code (1.3.7); null for codes stored before. */
+  replayAt: string | null;
   mmr: number | null;
   seriesPower: number | null;
   set: SetPosition | null;

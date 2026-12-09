@@ -36,6 +36,7 @@ import { checkRequest } from "./security.ts";
 import { DEFAULT_PORT, PORT_RANGE } from "../config.ts";
 import { buildOverview, currentX } from "../analyze/overview.ts";
 import { setStakes } from "../analyze/set_stakes.ts";
+import { withReplay } from "../analyze/replay_status.ts";
 import { buildHeatmap } from "../analyze/heatmap.ts";
 import { buildXpSeries } from "../analyze/xpseries.ts";
 import { buildDiagnostics } from "../diag/diagnostics.ts";
@@ -742,7 +743,11 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const f = parseFilters(url, accountId, app.settings().patches);
       const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit") ?? 50) || 50));
       const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0) || 0);
-      return json({ total: app.repo.countMatches(f), items: app.repo.listMatches(f, { limit, offset }).map((m) => localizeRow(m, loc)) });
+      const now = new Date(), patches = app.settings().patches;
+      return json({
+        total: app.repo.countMatches(f),
+        items: app.repo.listMatches(f, { limit, offset }).map((m) => withReplay(localizeRow(m, loc), patches, now)),
+      });
     }
     const mmr = /^\/api\/matches\/([\w-]+)\/mmr$/.exec(p);
     if (req.method === "POST" && mmr) {
@@ -760,7 +765,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const m = app.repo.getMatch(accountId, one[1]);
       if (!m) return json({ code: "not_found" }, 404);
       const journal = app.repo.journal(accountId).find((j) => j.target === `match:${m.key}`) ?? null;
-      return json({ ...localizeMatch(m, loc), journal });
+      return json({ ...withReplay(localizeMatch(m, loc), app.settings().patches), journal });
     }
     if (req.method === "GET" && p === "/api/diagnostics") {
       const zip = await buildDiagnostics({

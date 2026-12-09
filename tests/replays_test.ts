@@ -90,3 +90,14 @@ Deno.test("a miss reports the id shape and the distance to the nearest match", (
   assertEquals(r.unmatched[0].idShape, "Something-u-*:LIST:x_<uuid>");
   assertEquals(r.unmatched[0].nearestSec, 3 * 3600);
 });
+
+Deno.test("a code keeps the time SPLATS first saw it: the closest to its upload SplatNet lets us know", () => {
+  const repo = repoWith(3);
+  const key = matchKey(ids[1]);
+  const seen = (at: string, c: string) => attachReplays(repo, "acc", [{ code: c, battleId: ids[1], playedTime: null }], new Date(at));
+  seen("2026-12-04T08:00:00Z", "RAAAABBBBCCCCDDDD");
+  seen("2026-12-05T08:00:00Z", "RAAAABBBBCCCCDDDD");
+  assertEquals(repo.getMatch("acc", key)!.replayAt, "2026-12-04T08:00:00.000Z");
+  seen("2026-12-06T08:00:00Z", "RZZZZYYYYXXXXWWWW"); // uploaded again: a new code, a new date
+  assertEquals(repo.getMatch("acc", key)!.replayAt, "2026-12-06T08:00:00.000Z");
+});

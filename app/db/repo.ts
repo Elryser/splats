@@ -134,6 +134,7 @@ function toRow(r: Row): MatchRow {
     anarchyRank: (r.anarchy_rank as string) ?? null,
     anarchyPower: (r.anarchy_power as number) ?? null,
     replayCode: (r.replay_code as string) ?? null,
+    replayAt: (r.replay_at as string) ?? null,
     mmr: (r.mmr as number) ?? null,
     seriesPower: (r.series_power as number) ?? null,
     set: parseSet(r.set_json),
@@ -364,7 +365,7 @@ export class Repo {
     return rows.map(toRow);
   }
 
-  getMatch(accountId: string, key: string): (NormalizedMatch & { xpAfter: number | null; mmr: number | null }) | null {
+  getMatch(accountId: string, key: string): (NormalizedMatch & { xpAfter: number | null; mmr: number | null; replayAt: string | null }) | null {
     const r = this.db.prepare(
       `SELECT m.*, e.value AS mmr FROM matches m
        LEFT JOIN mmr_entries e ON e.account_id = m.account_id AND e.match_key = m.key
@@ -421,6 +422,7 @@ export class Repo {
       awards: parseAwards(r.awards_json),
       festPower: (r.fest_power as number) ?? null,
       replayCode: (r.replay_code as string) ?? null,
+      replayAt: (r.replay_at as string) ?? null,
       mmr: (r.mmr as number) ?? null,
       self: players.find((p) => p.isSelf)!,
       players,
@@ -648,8 +650,12 @@ export class Repo {
     return r.n;
   }
 
-  setReplay(accountId: string, key: string, code: string) {
-    this.db.prepare("UPDATE matches SET replay_code = ? WHERE account_id = ? AND key = ?").run(code, accountId, key);
+  /** A match's replay code; `at` is kept from the first time this code was seen (a new code starts again). */
+  setReplay(accountId: string, key: string, code: string, at = new Date()) {
+    this.db.prepare(
+      `UPDATE matches SET replay_at = CASE WHEN replay_code = ? AND replay_at IS NOT NULL THEN replay_at ELSE ? END,
+         replay_code = ? WHERE account_id = ? AND key = ?`,
+    ).run(code, at.toISOString(), code, accountId, key);
   }
 
   setMmr(accountId: string, key: string, value: number) {
