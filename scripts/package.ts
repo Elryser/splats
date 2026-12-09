@@ -91,6 +91,8 @@ NOUVEAU DANS LA 1.3.8
 - Équipe, Maps & modes : avec une équipe choisie, seulement ses matchs à elle (avant : tous tes privés).
 - Page d'un set : les codes replay de ses matchs, avec leur validité, et un bouton « Copier pour Discord »
   (score, maps, stats de ton équipe, codes encore valables) à coller dans votre serveur.
+- Le menu du haut reste visible quand tu fais défiler la page (sur ordinateur ; sur téléphone il défile, pour
+  ne pas cacher un cinquième de l'écran). Le bandeau de Deep Cut, lui, défile avec la page.
 
 NOUVEAU DANS LA 1.3.7
 - Retrait : « Matchs punitifs ? » disparaît du détail des sessions. Comparer les stats de tes coéquipiers
