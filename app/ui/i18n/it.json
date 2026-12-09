@@ -1506,14 +1506,6 @@
     "empty": "Nessuna partita X dall'inizio della prova del duo.",
     "help": "Dalla prova del duo in X (Stagione fredda 2026). SplatNet non dice se eri in duo: SPLATS lo riconosce quando lo stesso compagno è con te in partite X di fila. Un amico in squadra una volta è un caso."
   },
-  "lobby": {
-    "title": "Lobby punitive?",
-    "allies": "In queste sconfitte i tuoi compagni hanno fatto {n}/min in meno rispetto alle tue sconfitte abituali: non è tutta colpa tua.",
-    "enemies": "In queste sconfitte gli avversari hanno fatto {n}/min in più rispetto alle tue sconfitte abituali: lobby più dure del solito.",
-    "usual": "Niente di strano: compagni e avversari al loro livello abituale nelle tue sconfitte.",
-    "wait": "Lobby punitive? Servono almeno 3 sconfitte nella sessione per confrontare.",
-    "help": "(Splat + assist − morti) al minuto, confrontato con le tue altre sconfitte dello stesso tipo (classificata o Mischia mollusca). Una sconfitta abbassa sempre i numeri: il metro sono le tue sconfitte, non le vittorie."
-  },
   "friends": {
     "title": "Amici",
     "count": "{on} online su {all}",

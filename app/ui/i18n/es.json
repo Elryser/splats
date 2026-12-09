@@ -1506,14 +1506,6 @@
     "empty": "Ningún combate X desde que empezó la prueba del dúo.",
     "help": "Desde la prueba del dúo en X (Temporada fría 2026). SplatNet no dice si ibas en dúo: SPLATS lo reconoce cuando el mismo compañero está contigo en combates X seguidos. Un amigo en tu equipo una vez es casualidad."
   },
-  "lobby": {
-    "title": "¿Partidas castigo?",
-    "allies": "En estas derrotas tus compañeros hicieron {n}/min menos que en tus derrotas habituales: no todo es culpa tuya.",
-    "enemies": "En estas derrotas tus rivales hicieron {n}/min más que en tus derrotas habituales: salas más duras de lo normal.",
-    "usual": "Nada raro: compañeros y rivales a su nivel habitual en tus derrotas.",
-    "wait": "¿Partidas castigo? Hacen falta al menos 3 derrotas en la sesión para comparar.",
-    "help": "(Derribos + asistencias − muertes) por minuto, comparado con tus otras derrotas del mismo tipo (competitivo o Territorial). Una derrota siempre baja las cifras: la referencia son tus derrotas, no tus victorias."
-  },
   "friends": {
     "title": "Amigos",
     "count": "{on} en línea de {all}",

@@ -1,5 +1,4 @@
 import { assertEquals } from "./_assert.ts";
-import { lobbyCheck } from "../app/analyze/lobby.ts";
 import { addNineSnapshot, bestNine } from "../app/analyze/best_nine.ts";
 import { duoMatches, duoSplit } from "../app/analyze/duo.ts";
 import { parseFriends } from "../app/collect/records.ts";
@@ -20,18 +19,6 @@ function m(at: string, outcome: "win" | "loss", allies: [string, number, number]
   ];
 }
 const usual: [number, number][] = [[6, 4], [6, 4], [6, 4], [6, 4]];
-
-Deno.test("lobby check: teammates weaker than in your usual losses reads as 'allies'", () => {
-  const rows: TeamRow[] = [];
-  for (let i = 0; i < 12; i++) rows.push(...m(`2026-11-${10 + (i % 15)}T20:00:00Z`, "loss", [["A", 4, 5], ["B", 4, 5], ["C", 4, 5]], usual));
-  const streak = [0, 1, 2].map((i) => m(`2026-12-05T20:${i}0:00Z`, "loss", [["A", 1, 8], ["B", 1, 8], ["C", 2, 8]], usual)).flat();
-  const r = lobbyCheck([...rows, ...streak], new Set(streak.map((x) => x.key)));
-  assertEquals([r.losses, r.verdict], [3, "allies"]);
-  assertEquals(r.allies! < -0.5, true);
-  const ordinary = [0, 1, 2].map((i) => m(`2026-12-06T20:${i}0:00Z`, "loss", [["A", 4, 5], ["B", 4, 5], ["C", 4, 5]], usual)).flat();
-  assertEquals(lobbyCheck([...rows, ...ordinary], new Set(ordinary.map((x) => x.key))).verdict, "usual");
-  assertEquals(lobbyCheck(rows, new Set(["nope"])).verdict, null); // no loss in the session
-});
 
 Deno.test("Best Nine: the nine highest Series Weapon Powers, their total and the next in line", () => {
   const recs = Array.from({ length: 11 }, (_, i) => ({ id: `W${i}`, name: `W${i}`, power: 2000 - i * 10 }));

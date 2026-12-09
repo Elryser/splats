@@ -1506,14 +1506,6 @@
     "empty": "Aucun match X depuis l'essai du duo.",
     "help": "Depuis l'essai du duo en X (Saison du frimas 2026). SplatNet ne dit pas si tu étais en duo : SPLATS le reconnaît quand le même coéquipier est avec toi sur des matchs X qui s'enchaînent. Un ami tombé une fois dans ton équipe, c'est le hasard."
   },
-  "lobby": {
-    "title": "Matchs punitifs ?",
-    "allies": "Sur ces défaites, tes coéquipiers ont fait {n}/min de moins que sur tes défaites habituelles : pas tout sur toi.",
-    "enemies": "Sur ces défaites, tes adversaires ont fait {n}/min de plus que sur tes défaites habituelles : lobbies plus durs que d'habitude.",
-    "usual": "Rien d'anormal : coéquipiers et adversaires à leur niveau habituel dans tes défaites.",
-    "wait": "Matchs punitifs ? Il faut au moins 3 défaites classées ou Territoire dans la session pour comparer.",
-    "help": "(Éliminations + assistances − morts) par minute, comparé à tes autres défaites du même type (classé ou Territoire). Une défaite tire toujours les stats vers le bas : la référence, c'est tes défaites, pas tes victoires."
-  },
   "friends": {
     "title": "Amis",
     "count": "{on} en ligne sur {all}",

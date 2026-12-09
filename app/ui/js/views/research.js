@@ -65,11 +65,3 @@ export async function drawDuo(card, ctx) {
     h("p", { class: "muted small-note" }, t("duo.help")));
 }
 
-/** Session detail: on this session's losses, were your teammates weaker or your opponents stronger than usual? */
-export function lobbyLine(lobby) {
-  if (!lobby || !lobby.losses) return null;
-  if (!lobby.verdict) return h("p", { class: "lobby-line muted" }, t("lobby.wait"));
-  const n = num(Math.abs(lobby.verdict === "enemies" ? lobby.enemies : lobby.allies), 2);
-  return h("p", { class: ["lobby-line", lobby.verdict === "usual" ? "muted" : null], title: t("lobby.help") },
-    h("strong", {}, t("lobby.title")), " ", t(`lobby.${lobby.verdict}`, { n, losses: lobby.losses }));
-}
