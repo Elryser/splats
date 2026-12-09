@@ -687,10 +687,19 @@
     "searchPh": "Add another player…",
     "nameNeeded": "Give the team a name.",
     "cancel": "Cancel",
-    "mapsHelpAll": "Your private-battle win % by map and mode (all private battles).",
     "sub": "Sub",
     "subHelp": "Sub: listed after the starters. Matches they play with you count for the team.",
-    "rosterHelpTeam": "You, the team's starters, then its subs, over the matches counted for it."
+    "rosterHelpTeam": "You, the team's starters, then its subs, over the matches counted for it.",
+    "tabComps": "Comps",
+    "compsHelp": "Your side's 4 weapons in each match, whoever held which, and the win % of those matches. Small samples (under 10 matches) are greyed out.",
+    "noComps": "No full comp (4 weapons) in these matches.",
+    "comp": "Comp",
+    "record": "W – L",
+    "allModes": "All modes",
+    "mapsHelpTeam": "The team's win % by map and mode, over its own matches.",
+    "replays": "Replays",
+    "copyDiscord": "Copy for Discord",
+    "copiedDiscord": "Copied: paste it in Discord"
   },
   "backup": {
     "title": "Backup and export",

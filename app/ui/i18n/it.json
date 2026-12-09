@@ -687,10 +687,19 @@
     "searchPh": "Aggiungi un altro giocatore…",
     "nameNeeded": "Dai un nome alla squadra.",
     "cancel": "Annulla",
-    "mapsHelpAll": "La tua % di vittorie nelle partite private per scenario e modalità (tutte le partite private).",
     "sub": "Riserva",
     "subHelp": "Riserva: elencata dopo i titolari. Le partite che gioca con te contano per la squadra.",
-    "rosterHelpTeam": "Tu, i titolari e poi le riserve della squadra, sulle partite contate per essa."
+    "rosterHelpTeam": "Tu, i titolari e poi le riserve della squadra, sulle partite contate per essa.",
+    "tabComps": "Composizioni",
+    "compsHelp": "Le 4 armi della tua squadra in ogni partita, chiunque le usasse, e la % di vittorie di quelle partite. I campioni piccoli (meno di 10 partite) sono in grigio.",
+    "noComps": "Nessuna composizione completa (4 armi) in queste partite.",
+    "comp": "Composizione",
+    "record": "V – S",
+    "allModes": "Tutte le modalità",
+    "mapsHelpTeam": "La % di vittorie della squadra per scenario e modalità, sulle sue partite.",
+    "replays": "Replay",
+    "copyDiscord": "Copia per Discord",
+    "copiedDiscord": "Copiato: incollalo su Discord"
   },
   "backup": {
     "title": "Backup ed esportazione",

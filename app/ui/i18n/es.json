@@ -687,10 +687,19 @@
     "searchPh": "Añadir otro jugador…",
     "nameNeeded": "Ponle un nombre al equipo.",
     "cancel": "Cancelar",
-    "mapsHelpAll": "Tu % de victorias en combates privados por mapa y modo (todos los combates privados).",
     "sub": "Suplente",
     "subHelp": "Suplente: aparece tras los titulares. Los combates que juega contigo cuentan para el equipo.",
-    "rosterHelpTeam": "Tú, los titulares y luego los suplentes del equipo, en los combates que cuentan para él."
+    "rosterHelpTeam": "Tú, los titulares y luego los suplentes del equipo, en los combates que cuentan para él.",
+    "tabComps": "Composiciones",
+    "compsHelp": "Las 4 armas de tu equipo en cada combate, sin importar quién llevaba cuál, y el % de victorias de esos combates. Las muestras pequeñas (menos de 10 combates) aparecen en gris.",
+    "noComps": "Ninguna composición completa (4 armas) en estos combates.",
+    "comp": "Composición",
+    "record": "V – D",
+    "allModes": "Todos los modos",
+    "mapsHelpTeam": "El % de victorias del equipo por escenario y modo, en sus propios combates.",
+    "replays": "Repeticiones",
+    "copyDiscord": "Copiar para Discord",
+    "copiedDiscord": "Copiado: pégalo en Discord"
   },
   "backup": {
     "title": "Copia de seguridad y exportación",

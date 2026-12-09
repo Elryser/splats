@@ -1,5 +1,5 @@
 import type { Repo } from "../db/repo.ts";
-import type { Filters, Rule } from "../types.ts";
+import type { Filters, MatchRow, Rule } from "../types.ts";
 import { type WinRate, winRate } from "./stats.ts";
 import { SMALL_SAMPLE } from "../config.ts";
 
@@ -11,7 +11,11 @@ export type Heatmap = {
 const ORDER: Rule[] = ["zones", "tower", "rainmaker", "clams", "turf", "tricolor"];
 
 export function buildHeatmap(repo: Repo, f: Filters): Heatmap {
-  const ms = repo.allMatches(f);
+  return heatmapOf(repo.allMatches(f));
+}
+
+/** The grid of the given matches. */
+export function heatmapOf(ms: MatchRow[]): Heatmap {
   const rules = ORDER.filter((r) => ms.some((m) => m.rule === r));
   const stages = new Map<string, string>();
   for (const m of ms) stages.set(m.stageId, m.stageName);

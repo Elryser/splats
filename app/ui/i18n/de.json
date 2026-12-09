@@ -687,10 +687,19 @@
     "searchPh": "Weiteren Spieler hinzufügen…",
     "nameNeeded": "Gib dem Team einen Namen.",
     "cancel": "Abbrechen",
-    "mapsHelpAll": "Deine Siegquote in privaten Kämpfen nach Arena und Modus (alle privaten Kämpfe).",
     "sub": "Ersatz",
     "subHelp": "Ersatz: wird nach den Stammspielern gelistet. Kämpfe, die er mit dir spielt, zählen für das Team.",
-    "rosterHelpTeam": "Du, die Stammspieler, dann die Ersatzspieler des Teams, über die für es gezählten Kämpfe."
+    "rosterHelpTeam": "Du, die Stammspieler, dann die Ersatzspieler des Teams, über die für es gezählten Kämpfe.",
+    "tabComps": "Aufstellungen",
+    "compsHelp": "Die 4 Waffen deines Teams in jedem Kampf, egal wer welche spielte, und die Siegquote dieser Kämpfe. Kleine Stichproben (unter 10 Kämpfen) sind ausgegraut.",
+    "noComps": "Keine vollständige Aufstellung (4 Waffen) in diesen Kämpfen.",
+    "comp": "Aufstellung",
+    "record": "S – N",
+    "allModes": "Alle Modi",
+    "mapsHelpTeam": "Die Siegquote des Teams nach Arena und Modus, nur in seinen eigenen Kämpfen.",
+    "replays": "Wiederholungen",
+    "copyDiscord": "Für Discord kopieren",
+    "copiedDiscord": "Kopiert: in Discord einfügen"
   },
   "backup": {
     "title": "Sicherung und Export",

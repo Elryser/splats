@@ -1,8 +1,10 @@
-// One set of private battles: the result, each match, and the 8 players' totals over the set.
+// One set of private battles: the result, each match (with its replay code), the 8 players' totals over the set,
+// and the whole set as text to paste in Discord.
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { L, num, resultPill } from "./common.js";
+import { copyText, L, num, replayChip, resultPill } from "./common.js";
+import { setText } from "../set_text.js";
 import { img, weaponIcon } from "../img.js";
 import { oppName } from "./team.js";
 
@@ -21,6 +23,21 @@ function playersTable(title, players) {
           h("td", {}, per(p.perMin.kills)), h("td", {}, per(p.perMin.deaths))))))));
 }
 
+/** Copies the set for Discord; the button says so for 2 s. */
+function discordButton(s) {
+  const label = t("team.copyDiscord");
+  const btn = h("button", {
+    type: "button", class: "btn-small",
+    onClick: async () => {
+      const day = (iso) => new Date(iso).toLocaleDateString(L(), { day: "numeric", month: "long" });
+      await copyText(setText(s, { t, side: s.team?.name ?? t("team.yourTeam"), opp: oppName(s.opponent), date: (iso) => fmtDateTime(iso, L()), until: day }));
+      btn.textContent = t("team.copiedDiscord");
+      setTimeout(() => (btn.textContent = label), 2000);
+    },
+  }, label);
+  return btn;
+}
+
 export async function render(root, ctx, id) {
   const s = await ctx.api.get(`/api/team/sets/${encodeURIComponent(id ?? "")}`);
   mount(root,
@@ -30,11 +47,12 @@ export async function render(root, ctx, id) {
       h("div", { class: "stats-line num" },
         h("span", { class: `set-score big ${s.result}` }, `${s.wins} – ${s.losses}`),
         h("span", {}, s.format ?? t("team.scrim", { n: s.matches.length })),
-        h("span", { class: "muted" }, fmtDateTime(s.start, L())))),
+        h("span", { class: "muted" }, fmtDateTime(s.start, L())),
+        discordButton(s))),
     h("section", { class: "card" },
       h("h2", {}, t("team.matchesTitle")),
       h("div", { class: "table-wrap" }, h("table", { class: "data num" },
-        h("thead", {}, h("tr", {}, ["#", t("xp.map"), t("common.rule"), t("xp.result"), t("team.score"), t("team.duration")].map((c) => h("th", {}, c)))),
+        h("thead", {}, h("tr", {}, ["#", t("xp.map"), t("common.rule"), t("xp.result"), t("team.score"), t("team.duration"), t("xp.replay")].map((c) => h("th", {}, c)))),
         h("tbody", {}, s.matches.map((m, i) =>
           h("tr", { class: "clickable", onClick: () => (location.hash = `#/match/${encodeURIComponent(m.key)}`) },
             h("td", {}, i + 1),
@@ -42,7 +60,8 @@ export async function render(root, ctx, id) {
             h("td", {}, t(`rules.${m.rule}`)),
             h("td", {}, resultPill(m)),
             h("td", {}, m.myScore != null ? `${m.myScore} – ${m.theirScore}` : "—"),
-            h("td", {}, fmtDuration(m.durationSec)))))))),
+            h("td", {}, fmtDuration(m.durationSec)),
+            h("td", {}, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, "—")))))))),
     playersTable(t("team.yourTeam"), s.players.filter((p) => p.team === "mine")),
     playersTable(oppName(s.opponent), s.players.filter((p) => p.team === "theirs")));
 }

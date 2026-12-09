@@ -3,7 +3,7 @@ import { overlayPayload } from "../share/overlay.ts";
 import { postTest, publicDiscord, readDiscord, saveDiscord } from "../share/discord_service.ts";
 import { matchesCsv } from "../backup/csv.ts";
 import { BackupError, backupName, MAX_BACKUP_BYTES } from "../backup/backup.ts";
-import { nameOpponent, opponentSheet, readTeam, setPayload, teamPayload } from "../team/team_api.ts";
+import { nameOpponent, opponentSheet, readTeam, setPayload, teamMatchKeys, teamPayload } from "../team/team_api.ts";
 import { analysisPayload, goalsPayload, labPayload, saveGoals } from "../analyze/analysis_api.ts";
 import { type Patch, patchRange } from "../analyze/patches.ts";
 import { Localizer } from "../lexicon/localize.ts";
@@ -37,7 +37,7 @@ import { DEFAULT_PORT, PORT_RANGE } from "../config.ts";
 import { buildOverview, currentX } from "../analyze/overview.ts";
 import { setStakes } from "../analyze/set_stakes.ts";
 import { withReplay } from "../analyze/replay_status.ts";
-import { buildHeatmap } from "../analyze/heatmap.ts";
+import { buildHeatmap, heatmapOf } from "../analyze/heatmap.ts";
 import { buildXpSeries } from "../analyze/xpseries.ts";
 import { buildDiagnostics } from "../diag/diagnostics.ts";
 import type { Filters, Mode, Rule } from "../types.ts";
@@ -501,7 +501,11 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       return json({ ...o, lastMatches: o.lastMatches.map((m) => localizeRow(m, loc)) });
     }
     if (req.method === "GET" && p === "/api/heatmap") {
-      const hm = buildHeatmap(app.repo, parseFilters(url, accountId, app.settings().patches));
+      const f = parseFilters(url, accountId, app.settings().patches);
+      const tid = url.searchParams.get("team");
+      const keys = tid ? teamMatchKeys(app.repo, accountId, Number(tid) || -1) : null;
+      if (tid && !keys) return json({ code: "not_found" }, 404);
+      const hm = keys ? heatmapOf(app.repo.allMatches(f).filter((m) => keys.has(m.key))) : buildHeatmap(app.repo, f);
       return json({
         ...hm,
         rows: hm.rows.map((r) => ({ ...r, stageName: loc.name("stage", r.stageId, r.stageName), stageImg: loc.img("stage", r.stageId) })),
@@ -602,7 +606,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "GET" && p === "/api/team") {
       const tid = url.searchParams.get("team");
-      const d = teamPayload(app.repo, accountId, loc, tid ? Number(tid) || -1 : null);
+      const d = teamPayload(app.repo, accountId, loc, tid ? Number(tid) || -1 : null, url.searchParams.get("rule"));
       return d ? json(d) : json({ code: "not_found" }, 404);
     }
     const teamId = /^\/api\/teams(?:\/(\d+))?$/.exec(p);
@@ -621,7 +625,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       try {
         id = decodeURIComponent(teamSet[1]);
       } catch { /* bad escape: not found */ }
-      const d = id ? setPayload(app.repo, accountId, id, loc) : null;
+      const d = id ? setPayload(app.repo, accountId, id, loc, app.settings().patches) : null;
       return d ? json(d) : json({ code: "not_found" }, 404);
     }
     const oppSheet = /^\/api\/team\/opponents\/([^/]+)$/.exec(p);

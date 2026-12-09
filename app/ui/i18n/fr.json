@@ -687,10 +687,19 @@
     "searchPh": "Ajouter un autre joueur…",
     "nameNeeded": "Donne un nom à l'équipe.",
     "cancel": "Annuler",
-    "mapsHelpAll": "Ton win % en privé par map et par mode (tous les privés).",
     "sub": "Remplaçant",
     "subHelp": "Remplaçant : listé après les titulaires. Les matchs où il joue avec toi comptent pour l'équipe.",
-    "rosterHelpTeam": "Toi, les titulaires puis les remplaçants de l'équipe, sur les matchs comptés pour elle."
+    "rosterHelpTeam": "Toi, les titulaires puis les remplaçants de l'équipe, sur les matchs comptés pour elle.",
+    "tabComps": "Compos",
+    "compsHelp": "Les 4 armes de ton équipe à chaque match, peu importe qui tenait quoi, et le win % de ces matchs. Les petits échantillons (moins de 10 matchs) sont grisés.",
+    "noComps": "Aucune compo complète (4 armes) dans ces matchs.",
+    "comp": "Compo",
+    "record": "V – D",
+    "allModes": "Tous les modes",
+    "mapsHelpTeam": "Le win % de l'équipe par map et par mode, sur ses matchs à elle.",
+    "replays": "Replays",
+    "copyDiscord": "Copier pour Discord",
+    "copiedDiscord": "Copié : colle-le dans Discord"
   },
   "backup": {
     "title": "Sauvegarde et export",

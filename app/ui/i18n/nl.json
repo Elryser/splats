@@ -687,10 +687,19 @@
     "searchPh": "Nog een speler toevoegen…",
     "nameNeeded": "Geef het team een naam.",
     "cancel": "Annuleren",
-    "mapsHelpAll": "Je winst % in privégevechten per arena en modus (alle privégevechten).",
     "sub": "Wissel",
     "subHelp": "Wissel: staat na de vaste spelers. Gevechten die hij met jou speelt, tellen voor het team.",
-    "rosterHelpTeam": "Jij, de vaste spelers en dan de wissels van het team, over de gevechten die voor het team tellen."
+    "rosterHelpTeam": "Jij, de vaste spelers en dan de wissels van het team, over de gevechten die voor het team tellen.",
+    "tabComps": "Samenstellingen",
+    "compsHelp": "De 4 wapens van je team per wedstrijd, wie ook welk wapen had, en het winstpercentage van die wedstrijden. Kleine steekproeven (minder dan 10 wedstrijden) zijn grijs.",
+    "noComps": "Geen volledige samenstelling (4 wapens) in deze wedstrijden.",
+    "comp": "Samenstelling",
+    "record": "W – V",
+    "allModes": "Alle modi",
+    "mapsHelpTeam": "Het winstpercentage van het team per arena en modus, over zijn eigen wedstrijden.",
+    "replays": "Replays",
+    "copyDiscord": "Kopiëren voor Discord",
+    "copiedDiscord": "Gekopieerd: plak het in Discord"
   },
   "backup": {
     "title": "Back-up en export",

@@ -109,3 +109,60 @@ Deno.test("opponent sheet: their weapons, your maps against them and how each of
   assertEquals((await handle(get("/api/team/opponents/nobody"), app, PORT)).status, 404);
   app.close();
 });
+
+const cellsN = (hm: { rows: { cells: { wr: { n: number } }[] }[] }) => hm.rows.reduce((a, r) => a + r.cells.reduce((b, c) => b + c.wr.n, 0), 0);
+
+Deno.test("the Maps tab of a team counts only that team's matches", async () => {
+  const app = await demo();
+  const all = await (await handle(get("/api/team"), app, PORT)).json();
+  const regulars = all.roster.filter((p: { isSelf: boolean; matches: number }) => !p.isSelf && p.matches >= 11).map((p: { id: string }) => p.id);
+  const bh = await (await handle(post("/api/teams", { name: "BlackHole", members: regulars }), app, PORT)).json();
+  const mix = await (await handle(post("/api/teams", { name: "Mix", members: ["nobody-1"] }), app, PORT)).json();
+  const allMaps = await (await handle(get("/api/heatmap?group=private"), app, PORT)).json();
+  const bhMaps = await (await handle(get(`/api/heatmap?group=private&team=${bh.id}`), app, PORT)).json();
+  const mixMaps = await (await handle(get(`/api/heatmap?group=private&team=${mix.id}`), app, PORT)).json();
+  assertEquals([cellsN(bhMaps), cellsN(mixMaps)], [15, 0]); // the 3 demo sets: 7 + 3 + 5 matches
+  assertEquals(cellsN(allMaps) >= 15, true);
+  assertEquals((await handle(get("/api/heatmap?group=private&team=999"), app, PORT)).status, 404);
+  app.close();
+});
+
+Deno.test("a set's matches carry their replay code and how long it still works", async () => {
+  const app = await demo();
+  const t = await (await handle(get("/api/team"), app, PORT)).json();
+  const s = await (await handle(get(`/api/team/sets/${encodeURIComponent(t.sets[0].id)}`), app, PORT)).json();
+  assertEquals(s.matches[0].replay, null);
+  app.repo.setReplay(app.accountId!, s.matches[0].key, "RAAAABBBBCCCCDDDD", new Date());
+  const s2 = await (await handle(get(`/api/team/sets/${encodeURIComponent(t.sets[0].id)}`), app, PORT)).json();
+  assertEquals([s2.matches[0].replayCode, s2.matches[0].replay.state], ["RAAAABBBBCCCCDDDD", "ok"]);
+  app.close();
+});
+
+Deno.test("team compos and a per-mode roster: the mode filter narrows the roster and the compos, not the sets", async () => {
+  const app = await demo();
+  type C = { weapons: unknown[]; matches: number };
+  const t = await (await handle(get("/api/team"), app, PORT)).json();
+  assertEquals(t.comps.length > 0, true);
+  assertEquals(t.comps.every((c: C) => c.weapons.length === 4), true);
+  assertEquals(t.comps.reduce((a: number, c: C) => a + c.matches, 0) <= t.roster[0].matches, true);
+  assertEquals(t.rules.length > 1, true);
+  const rule = t.rules[0];
+  const r = await (await handle(get(`/api/team?rule=${rule}`), app, PORT)).json();
+  assertEquals(r.rule, rule);
+  assertEquals(r.sets.length, t.sets.length);
+  assertEquals(r.roster[0].matches < t.roster[0].matches, true);
+  assertEquals(r.comps.reduce((a: number, c: C) => a + c.matches, 0) <= r.roster[0].matches, true);
+  assertEquals((await (await handle(get("/api/team?rule=nope"), app, PORT)).json()).rule, null);
+  app.close();
+});
+
+Deno.test("a set's page names your team when the set is one of its sets", async () => {
+  const app = await demo();
+  const all = await (await handle(get("/api/team"), app, PORT)).json();
+  const setUrl = `/api/team/sets/${encodeURIComponent(all.sets[0].id)}`;
+  assertEquals((await (await handle(get(setUrl), app, PORT)).json()).team, null);
+  const regulars = all.roster.filter((p: { isSelf: boolean; matches: number }) => !p.isSelf && p.matches >= 11).map((p: { id: string }) => p.id);
+  const bh = await (await handle(post("/api/teams", { name: "BlackHole", members: regulars }), app, PORT)).json();
+  assertEquals((await (await handle(get(setUrl), app, PORT)).json()).team, { id: bh.id, name: "BlackHole" });
+  app.close();
+});

@@ -1,6 +1,7 @@
 // Captain mode (spec §4.2 screen 10): private battles grouped into sets, opposing teams recognised by
 // their players, and your roster's stats. Nothing is needed from your teammates.
 import { winRate, type WinRate } from "../analyze/stats.ts";
+import { SMALL_SAMPLE } from "../config.ts";
 import { MIN_DURATION_SEC, type TeamRow } from "../analyze/performance.ts";
 import type { Outcome, Rule } from "../types.ts";
 
@@ -166,6 +167,44 @@ export function buildRoster(rows: TeamRow[]) {
       last: last.playedAt,
     };
   }).sort((a, b) => Number(b.isSelf) - Number(a.isSelf) || b.matches - a.matches || a.name.localeCompare(b.name));
+}
+
+/** The game's weapon number in a SplatNet id (base64 of "Weapon-50"), for the game's order; else the id. */
+function weaponOrder(id: string): number | string {
+  try {
+    const m = /^Weapon-(\d+)$/.exec(atob(id));
+    if (m) return Number(m[1]);
+  } catch { /* not base64 */ }
+  return id;
+}
+
+const byWeapon = (a: { weaponId: string }, b: { weaponId: string }) => {
+  const x = weaponOrder(a.weaponId), y = weaponOrder(b.weaponId);
+  return typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "en", { numeric: true });
+};
+
+/**
+ * Your side's compositions (1.3.8): the 4 weapons of each match, whoever held them, with the win % of the
+ * matches played with them. A match where your side was not 4 (someone left) has no full comp and is skipped.
+ * Most played first.
+ */
+export function buildComps(rows: TeamRow[]) {
+  const byMatch = new Map<string, TeamRow[]>();
+  for (const r of rows) if (r.team === "mine") byMatch.set(r.key, [...(byMatch.get(r.key) ?? []), r]);
+  const comps = new Map<string, { weapons: { weaponId: string; weaponName: string }[]; games: TeamRow[] }>();
+  for (const side of byMatch.values()) {
+    if (side.length !== 4) continue;
+    const weapons = side.map((r) => ({ weaponId: r.weaponId, weaponName: r.weaponName })).sort(byWeapon);
+    const id = weapons.map((w) => w.weaponId).join(",");
+    const c = comps.get(id) ?? { weapons, games: [] };
+    c.games.push(side[0]);
+    comps.set(id, c);
+  }
+  return [...comps].map(([id, c]) => {
+    const wr = winRate(c.games) as WinRate;
+    return { id, weapons: c.weapons, matches: c.games.length, wr, low: wr.n < SMALL_SAMPLE };
+  })
+    .sort((a, b) => b.matches - a.matches || (b.wr.rate ?? 0) - (a.wr.rate ?? 0) || a.id.localeCompare(b.id));
 }
 
 /** Totals of each player of both teams over one set: your team first, you on top, then by kills. */
