@@ -644,8 +644,10 @@ table.data.stakes-table td, table.data.stakes-table th { text-align: center; pad
 .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 18px 32px; margin-bottom: 18px; }
 .comp-grid table.data { width: 100%; }
 @media (max-width: 640px) { .comp-grid { grid-template-columns: 1fr; } }
-/* 1.3.9: a card sized by its own content, not stretched to the tallest card of its row. */
-.row > .fit { align-self: flex-start; }
+/* 1.3.9: on a PC, a card sized by its own content, not stretched to the tallest card of its row. */
+@media (min-width: 721px) { .row > .fit { align-self: flex-start; } }
+/* A rotation card fills its row: the map tiles take the height left (no gap above the progress bar). */
+.card.rotation.fill .tiles { flex: 1 1 auto; min-height: 0; }
 .tiles.tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .rank-points { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
 .rank-points .progress { margin: 0; }
@@ -670,3 +672,52 @@ body.menu-open { overflow: hidden; }
 .menu-small { display: flex; flex-direction: column; gap: 10px; margin: 26px 0 0 14px; padding-top: 18px; border-top: 1px solid var(--border); }
 .menu-small a { font-size: 19px; font-weight: 800; color: var(--muted); }
 .menu-small a[aria-current="page"] { color: var(--led); }
+
+/* 1.3.9 polish ------------------------------------------------------------------------------------------- */
+/* Phone: a row's cards stack at their own height and the screen's width. On a PC a card's flex basis (600 px,
+   340 px) is a width; in a column it became a height (cards of 600 px with empty space), and the cards sized to
+   their content (sessions, .fit) took their table's width and pushed the page sideways. */
+@media (max-width: 720px) {
+  .row > * { flex: 0 0 auto; align-self: stretch; max-width: 100%; min-width: 0; }
+  .profile-id { flex: 1 1 100%; min-width: 0; }
+  .profile-id .plate-lg { width: 100%; }
+  .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .mode-btn { height: 60px; padding: 0 14px; gap: 10px; border-radius: 16px; }
+  .mode-btn .label { font-size: 15px; }
+}
+/* Long addresses (overlay, phone link) wrap instead of widening the page. */
+.url-box { word-break: break-all; white-space: normal; min-width: 0; }
+.patch-row { flex-wrap: wrap; }
+/* A table wider than its card shows it can scroll: a light edge on the side with more columns. */
+.table-wrap {
+  background:
+    linear-gradient(to right, var(--surface) 30%, rgba(0, 0, 0, 0)) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 30%, rgba(0, 0, 0, 0)) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0)) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0)) right center / 14px 100% no-repeat scroll;
+}
+/* History on a phone: a compact list instead of the 11-column table. */
+.hist-cards { display: none; list-style: none; margin: 0; padding: 0; }
+@media (max-width: 720px) {
+  .hist-table { display: none; }
+  .hist-cards { display: flex; flex-direction: column; }
+  .hist-cards li { border-top: 1px solid var(--border); padding: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+  .hist-cards a { display: flex; flex-direction: column; gap: 4px; color: inherit; }
+  .hc-top { display: flex; align-items: center; gap: 10px; }
+  .hc-map { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hc-sub { font-size: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+}
+/* Label-and-value lists stay within reach of the eye on a wide screen; records sit in columns. */
+.rank-list { max-width: 760px; }
+.rank-list.records { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); column-gap: 48px; row-gap: 12px; }
+/* X set stakes: the table and what it means side by side, stacked on a phone. */
+.stakes-body { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 28px; align-items: center; }
+.stakes-read p { margin: 0 0 10px; }
+@media (max-width: 720px) { .stakes-body { grid-template-columns: minmax(0, 1fr); } }
+/* Header on a laptop screen (1400 px and below): the account shows its picture only, the search is narrower. */
+@media (max-width: 1400px) {
+  .topbar .who { display: none; }
+  .search { flex-basis: 200px; min-width: 150px; }
+}
+/* In the demo, the badge takes the room of the account's name. */
+.topbar .wrap:has(.badge) .who { display: none; }
