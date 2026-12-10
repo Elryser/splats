@@ -15,7 +15,9 @@
     "rotations": "Rotations",
     "sessions": "Sessions",
     "analysis": "Analysis",
-    "team": "Team"
+    "team": "Team",
+    "menu": "Menu",
+    "close": "Close the menu"
   },
   "header": {
     "searchPlaceholder": "Search a player you met…",
@@ -233,7 +235,9 @@
     "lives": "Lives: {n}",
     "xSet": "X set in progress",
     "seriesPower": "Series weapon power",
-    "seriesPowerBest": "{w} · best {v}"
+    "seriesPowerBest": "{w} · best {v}",
+    "pointsSetup": "Points: enter them once to see your progress →",
+    "pointsMismatch": "SplatNet says {rank}: your value does not match, correct it →"
   },
   "xp": {
     "title": "X Battle",

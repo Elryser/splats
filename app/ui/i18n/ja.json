@@ -15,7 +15,9 @@
     "rotations": "スケジュール",
     "sessions": "セッション",
     "analysis": "分析",
-    "team": "チーム"
+    "team": "チーム",
+    "menu": "メニュー",
+    "close": "メニューを閉じる"
   },
   "header": {
     "searchPlaceholder": "対戦したプレイヤーを検索…",
@@ -233,7 +235,9 @@
     "lives": "ライフ：{n}",
     "xSet": "Xマッチ挑戦中",
     "seriesPower": "シリーズウェポンパワー",
-    "seriesPowerBest": "{w}・最高 {v}"
+    "seriesPowerBest": "{w}・最高 {v}",
+    "pointsSetup": "ポイント：一度入力すると進み具合が見られます →",
+    "pointsMismatch": "SplatNetでは{rank}です。入力値と合わないので修正してください →"
   },
   "xp": {
     "title": "Xマッチ",

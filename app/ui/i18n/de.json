@@ -15,7 +15,9 @@
     "rotations": "Rotationen",
     "sessions": "Sessions",
     "analysis": "Analyse",
-    "team": "Team"
+    "team": "Team",
+    "menu": "Menü",
+    "close": "Menü schließen"
   },
   "header": {
     "searchPlaceholder": "Einen Spieler suchen, den du getroffen hast…",
@@ -233,7 +235,9 @@
     "lives": "Leben: {n}",
     "xSet": "Laufende X-Serie",
     "seriesPower": "Serien-Waffenstärke",
-    "seriesPowerBest": "{w} · max. {v}"
+    "seriesPowerBest": "{w} · max. {v}",
+    "pointsSetup": "Punkte: einmal eingeben, um deinen Fortschritt zu sehen →",
+    "pointsMismatch": "SplatNet meldet {rank}: dein Wert passt nicht, korrigiere ihn →"
   },
   "xp": {
     "title": "X-Kampf",

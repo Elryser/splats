@@ -15,7 +15,9 @@
     "rotations": "Rotazioni",
     "sessions": "Sessioni",
     "analysis": "Analisi",
-    "team": "Squadra"
+    "team": "Squadra",
+    "menu": "Menu",
+    "close": "Chiudi il menu"
   },
   "header": {
     "searchPlaceholder": "Cerca un giocatore incontrato…",
@@ -233,7 +235,9 @@
     "lives": "Vite: {n}",
     "xSet": "Serie X in corso",
     "seriesPower": "Potenza arma (Serie)",
-    "seriesPowerBest": "{w} · max {v}"
+    "seriesPowerBest": "{w} · max {v}",
+    "pointsSetup": "Punti: inseriscili una volta per vedere i tuoi progressi →",
+    "pointsMismatch": "SplatNet indica {rank}: il tuo valore non corrisponde, correggilo →"
   },
   "xp": {
     "title": "Partita X",

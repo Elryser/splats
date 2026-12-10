@@ -38,7 +38,6 @@ const tile = (cls, kicker, name, st, sub, src) =>
     h("span", { class: "sub num" }, sub));
 
 const stageSub = (st) => (st && st.n ? `${t("common.matches", { n: st.n })}${st.n < 10 ? ` · ${t("common.lowSample")}` : ""}` : t("home.notPlayed"));
-const nextOf = (sch, mode) => (sch.slots ?? []).find((sl) => sl.mode === mode && Date.parse(sl.start) > Date.now());
 
 function progressFoot(slot) {
   const span = Date.parse(slot.end) - Date.parse(slot.start);
@@ -46,23 +45,6 @@ function progressFoot(slot) {
   return h("div", { class: "rotation-foot" },
     h("div", { class: "progress", role: "progressbar", "aria-valuenow": Math.round(done), "aria-valuemin": 0, "aria-valuemax": 100 }, h("div", { style: { width: `${done}%` } })),
     h("div", { class: "between muted", style: { fontSize: "12px", fontWeight: 600 } }, h("span", {}, t("home.inProgress")), h("span", { class: "num" }, t("home.remaining", { t: remaining(slot.end) }))));
-}
-
-/** The rotations after those on the tiles: they fill the card and show what comes for every mode. */
-function upcoming(sch, modes, skipFirst) {
-  const now = Date.now();
-  const future = (sch.slots ?? []).filter((sl) => modes.includes(sl.mode) && Date.parse(sl.start) > now)
-    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
-  const rows = (skipFirst ? future.slice(modes.length) : future).slice(0, modes.length > 1 ? 4 : 3);
-  if (!rows.length) return null;
-  const stage = (st) => h("span", { class: "up-stage" }, img(st.img, "", "", "up-thumb"), h("span", { class: "up-name" }, st.name),
-    h("span", { class: `up-wr num${st.n && st.n < 10 ? " low" : ""}` }, st.n ? pct(st.rate) : "—"));
-  return h("div", { class: "upcoming" },
-    h("div", { class: "up-title" }, t("home.later")),
-    rows.map((sl) => h("div", { class: "up-row" },
-      h("span", { class: "up-time num" }, `${fmtTime(sl.start, L())} – ${fmtTime(sl.end, L())}`),
-      h("span", { class: "up-rule" }, modes.length > 1 ? `${t(`modes.${sl.mode}`)} · ` : "", t(`rules.${sl.rule}`)),
-      sl.stages.slice(0, 2).map(stage))));
 }
 
 /** Your best weapons for a rotation (its rule and maps), estimated from your matches. */
@@ -76,7 +58,7 @@ function rotWeapons(sl, label) {
 
 const noRotation = () => h("section", { class: "card grow" }, h("h2", {}, t("home.inProgress")), h("p", { class: "muted" }, t("home.noRotation")));
 
-/** The rotation of the selected mode, 4 tiles: X or Turf (now and next), Anarchy (Series and Open side by side). */
+/** The current rotation of the selected mode: X or Turf (its 2 maps), Anarchy (Series and Open side by side). */
 function rotationCard(sch, group) {
   const cur = (mode) => sch.current.find((r) => r.mode === mode);
   if (group === "anarchy") {
@@ -88,34 +70,27 @@ function rotationCard(sch, group) {
       if (!sl) continue;
       sl.stages.slice(0, 2).forEach((st, i) => tiles.push(tile(cls[i], `${label} · ${t(`rulesShort.${sl.rule}`)}`, st.name, st, stageSub(st), st.img)));
     }
-    return h("section", { class: "card rotation grow" },
+    return h("section", { class: "card rotation grow fit" },
       h("div", { class: "rotation-head" },
         h("div", { class: "led num" }, t("home.anarchyNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
         h("h2", {}, t("home.anarchyTitle"))),
       h("div", { class: "tiles tiles-4" }, tiles),
       rotWeapons(series, series && open ? t("modes.anarchy_series") : null),
       rotWeapons(open, series && open ? t("modes.anarchy_open") : null),
-      upcoming(sch, ["anarchy_series", "anarchy_open"], false),
       progressFoot(slot));
   }
   const mode = group === "turf" ? "turf" : "x";
   const slot = cur(mode);
   if (!slot) return noRotation();
-  // Same size as the Anarchy tiles: the 2 maps now, then the 2 maps of the next rotation.
+  // The current rotation only (1.3.9): what comes next is on the Rotations page.
   const now = `${t("home.now")} · ${t(`rulesShort.${slot.rule}`)}`;
   const tiles = slot.stages.slice(0, 2).map((st, i) => tile(i ? "t2" : "t1", now, st.name, st, stageSub(st), st.img));
-  const next = nextOf(sch, mode);
-  if (next) {
-    const label = `${t("home.nextShort", { time: fmtTime(next.start, L()) })} · ${t(`rulesShort.${next.rule}`)}`;
-    next.stages.slice(0, 2).forEach((st, i) => tiles.push(tile(i ? "t4" : "t3", label, st.name, st, stageSub(st), st.img)));
-  }
-  return h("section", { class: "card rotation grow" },
+  return h("section", { class: "card rotation grow fit" },
     h("div", { class: "rotation-head" },
       h("div", { class: "led num" }, t(mode === "x" ? "home.rotationNow" : "home.turfNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
       h("h2", {}, mode === "x" ? t("home.rotationTitle", { rule: t(`rules.${slot.rule}`) }) : t("home.turfTitle"))),
-    h("div", { class: "tiles tiles-4" }, tiles),
+    h("div", { class: "tiles tiles-2" }, tiles),
     rotWeapons(slot, null),
-    upcoming(sch, [mode], true),
     progressFoot(slot));
 }
 
@@ -183,12 +158,28 @@ function seasonCard(overview, summary) {
       : h("p", { class: "muted" }, t("home.noMatchSeason")));
 }
 
-/** Anarchy: current and best rank, power, the Series in progress, Series vs Open this season. */
-function rankCard(s) {
+/**
+ * Anarchy: current and best rank, power, Series vs Open this season, your points (calculated) and how far the top
+ * of the rank is, the Series in progress and the link to their history. Its own height, not the matches' beside.
+ */
+function rankCard(s, p) {
   const wrStat = (label, wr) =>
     h("div", { class: "stat" }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, wr.n ? pct(wr.rate) : "—"),
       h("span", { class: "muted num" }, `${wr.wins} – ${wr.losses}`));
-  return h("section", { class: "card grow" },
+  const share = p ? Math.max(0, Math.min(1, (p.points - p.lo) / Math.max(1, p.hi - p.lo))) : 0;
+  const points = p
+    ? h("div", { class: "rank-points" },
+      h("div", { class: "between" },
+        h("span", { class: "stat-label" }, t("series.points"), " ", h("span", { class: "badge" }, t("series.calculated"))),
+        h("strong", { class: "num" }, `${p.rank} · ${t("series.pts", { n: num(p.points) })}`)),
+      h("div", { class: "progress", role: "img", "aria-label": `${num(p.points)} / ${num(p.hi)}` },
+        h("div", { style: { width: `${share * 100}%`, background: "var(--led)" } })),
+      h("span", { class: "muted num", style: { fontSize: "12px" } },
+        p.promoReady ? t("series.promoReady") : t("series.toNext", { n: num(Math.max(0, p.hi - p.points)), lo: num(p.lo), hi: num(p.hi) })),
+      // The total is calculated: when its rank is not the one SplatNet gives, the value you entered is off.
+      s.rank && p.rank !== s.rank ? h("a", { class: "neg", href: "#/series", style: { fontSize: "12px" } }, t("home.pointsMismatch", { rank: s.rank })) : null)
+    : h("a", { class: "muted", href: "#/series", style: { fontSize: "13px" } }, t("home.pointsSetup"));
+  return h("section", { class: "card grow fit" },
     h("h2", {}, t("home.rankTitle")),
     h("div", { class: "stat-grid" },
       h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.rankNow")), h("span", { class: "stat-value rank-big" }, s.rank ?? "—")),
@@ -201,12 +192,14 @@ function rankCard(s) {
           h("span", { class: "stat-value num" }, num(s.seriesPower.power, 1)),
           h("span", { class: "muted num" }, t("home.seriesPowerBest", { w: s.seriesPower.weaponName, v: num(s.seriesPower.best, 1) })))
         : null),
-    s.series
-      ? h("div", { class: "series" },
-        h("strong", {}, s.series.promo ? t("home.seriesPromo") : t("home.seriesNow")),
-        setDots(s.series))
-      : h("p", { class: "muted" }, t("home.noSeries")),
-    h("a", { href: "#/series", style: { fontWeight: 800 } }, t("series.link")));
+    points,
+    h("div", { class: "between", style: { alignItems: "center", marginTop: "12px" } },
+      s.series
+        ? h("div", { class: "series", style: { margin: 0 } },
+          h("strong", {}, s.series.promo ? t("home.seriesPromo") : t("home.seriesNow")),
+          setDots(s.series))
+        : h("span", { class: "muted" }, t("home.noSeries")),
+      h("a", { href: "#/series", style: { fontWeight: 800 } }, t("series.link"))));
 }
 
 /** Turf: turf inked in total, paint per match, this season's record. */
@@ -379,7 +372,8 @@ export async function render(root, ctx) {
     const top = g === "private"
       ? h("div", { class: "row" }, focus ? focusNote : seasonCard(overview, summary))
       : h("div", { class: "row" }, rotationCard(sch, g), focus ? focusNote : g === "x" ? rulesCard(overview) : seasonCard(overview, summary));
-    const below = focus ? null : g === "x" ? await xpCard(ctx) : g === "anarchy" ? rankCard(summary) : g === "turf" ? turfCard(summary) : null;
+    const anarchy = !focus && g === "anarchy" ? await ctx.api.get("/api/anarchy?limit=1").catch(() => null) : null;
+    const below = focus ? null : g === "x" ? await xpCard(ctx) : g === "anarchy" ? rankCard(summary, anarchy?.progress ?? null) : g === "turf" ? turfCard(summary) : null;
     const toggleFocus = async () => {
       await ctx.api.post("/api/settings", { focus: !settings?.focus });
       await draw();

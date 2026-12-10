@@ -289,6 +289,51 @@ async function followSync(started) {
 
 // The header is rebuilt only when the page or the account changes, so a status refresh (every 10 s)
 // never wipes what the player is typing in the search box or an open menu; it only updates the sync button.
+/**
+ * The phone menu (1.3.9): at 720 px and below the links leave the bar for a burger on the right, which opens them
+ * full screen, large, over the page. Closed by its cross, Escape, or going to a page. The PC bar is unchanged.
+ */
+let menuSheet = null;
+
+function closeMenu(focusBack = true) {
+  if (!menuSheet) return;
+  const btn = document.querySelector(".burger");
+  menuSheet.remove();
+  menuSheet = null;
+  document.body.classList.remove("menu-open");
+  btn?.setAttribute("aria-expanded", "false");
+  if (focusBack) btn?.focus();
+}
+
+function openMenu(current) {
+  closeMenu(false);
+  const here = NAV_OF[current] ?? current;
+  const link = (v, label) => h("a", { href: `#/${v}`, "aria-current": v === here ? "page" : null, onClick: () => closeMenu(false) }, label);
+  menuSheet = h("div", {
+    class: "menu-sheet", id: "menu-sheet", role: "dialog", "aria-modal": "true", "aria-label": t("nav.main"),
+    onKeydown: (e) => { if (e.key === "Escape") closeMenu(); },
+  },
+  h("button", { type: "button", class: "menu-close", "aria-label": t("nav.close"), onClick: () => closeMenu() },
+    h("svg", { width: 22, height: 22, viewBox: "0 0 16 16", "aria-hidden": "true" },
+      h("path", { d: "M3 3l10 10M13 3L3 13", stroke: "currentColor", "stroke-width": "2.4", "stroke-linecap": "round" }))),
+  h("nav", { class: "menu-big", "aria-label": t("nav.main") }, NAV.map((v) => link(v, t(`nav.${v}`)))),
+  ctx.status?.account
+    ? h("div", { class: "menu-small" }, link("profile", t("account.profile")), link("settings", t("account.settings")))
+    : null);
+  document.body.append(menuSheet);
+  document.body.classList.add("menu-open");
+  document.querySelector(".burger")?.setAttribute("aria-expanded", "true");
+  menuSheet.querySelector("a[aria-current='page']")?.focus() ?? menuSheet.querySelector("a")?.focus();
+}
+
+function burgerButton(current) {
+  return h("button", {
+    type: "button", class: "burger", "aria-label": t("nav.menu"), "aria-expanded": "false", "aria-controls": "menu-sheet",
+    onClick: () => openMenu(current),
+  }, h("svg", { width: 22, height: 22, viewBox: "0 0 22 22", "aria-hidden": "true" },
+    ["M3 5.5h16", "M3 11h16", "M3 16.5h16"].map((d) => h("path", { d, stroke: "currentColor", "stroke-width": "2.4", "stroke-linecap": "round" }))));
+}
+
 function renderHeader(current) {
   const s = ctx.status;
   const acc = s?.account;
@@ -312,7 +357,8 @@ function renderHeader(current) {
         search,
         resyncBtn,
         acc ? friendsMenu(s.accountId) : null,
-        acc ? accountMenu(acc) : null)));
+        acc ? accountMenu(acc) : null,
+        burgerButton(current))));
 }
 
 let tickerTimer = null;
@@ -501,6 +547,7 @@ function renderChrome() {
 
 let cleanup = null;
 async function route() {
+  closeMenu(false);
   const [, name = "home", arg] = location.hash.match(/^#\/(\w+)\/?([^/]*)?/) ?? [];
   let view = VIEWS[name] ? name : "home";
   if (!ctx.status) await ctx.refreshStatus();

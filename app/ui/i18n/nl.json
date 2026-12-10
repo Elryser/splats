@@ -15,7 +15,9 @@
     "rotations": "Rotaties",
     "sessions": "Sessies",
     "analysis": "Analyse",
-    "team": "Team"
+    "team": "Team",
+    "menu": "Menu",
+    "close": "Menu sluiten"
   },
   "header": {
     "searchPlaceholder": "Zoek een speler die je bent tegengekomen…",
@@ -233,7 +235,9 @@
     "lives": "Levens: {n}",
     "xSet": "Lopende X-reeks",
     "seriesPower": "Wapenkracht (Serie)",
-    "seriesPowerBest": "{w} · max {v}"
+    "seriesPowerBest": "{w} · max {v}",
+    "pointsSetup": "Punten: voer ze één keer in om je voortgang te zien →",
+    "pointsMismatch": "SplatNet geeft {rank}: je waarde klopt niet, pas hem aan →"
   },
   "xp": {
     "title": "X-gevecht",
