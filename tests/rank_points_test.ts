@@ -57,3 +57,32 @@ Deno.test("a new season resets ranks: an older value or promotion is not carried
   assertEquals(rankProgress([], start, now), null);
   assertEquals(rankProgress([], { ...start, at: new Date(Date.UTC(2026, 11, 2)).toISOString() }, now)?.points, 400);
 });
+
+// 1.3.10 fix: outside a promotion rank, reaching the top of the range moves you up at once (S+3 → S+4), with no
+// promotion series; SplatNet's rank on a match is the one before it, so the last match does not say so.
+Deno.test("reaching the top of a rank that needs no promotion moves you up at once, points kept (Open)", () => {
+  t = 0;
+  const start = { rank: "S+3", points: 1650, at: new Date(Date.UTC(2026, 11, 3) - 60_000).toISOString() };
+  const rows = [row(at(), "win", { mode: "anarchy_open", anarchyRank: "S+3", anarchyPointsDelta: 55 })];
+  const p = rankProgress(rows, start, now)!;
+  assertEquals([p.rank, p.points, p.lo, p.hi, p.promoReady], ["S+4", 1705, 1700, 2050, false]);
+});
+
+Deno.test("the same at the end of a Series that SplatNet reports with the rank it started at", () => {
+  t = 0;
+  const start = { rank: "S+3", points: 1600, at: new Date(Date.UTC(2026, 11, 3) - 60_000).toISOString() };
+  const rows = [
+    series(1, 0, { anarchyRank: "S+3" }), series(2, 0), series(3, 0), series(4, 0),
+    series(5, 0, { seriesEnd: end({ rankAfter: "S+3", points: 285 }) }),
+  ];
+  const p = rankProgress(rows, start, now)!;
+  assertEquals([p.rank, p.points], ["S+4", 1600 - 180 + 285]);
+});
+
+Deno.test("a promotion rank does not move up by points: S+9 at its top waits for its promotion series", () => {
+  t = 0;
+  const start = { rank: "S+9", points: 3700, at: new Date(Date.UTC(2026, 11, 3) - 60_000).toISOString() };
+  const rows = [row(at(), "win", { mode: "anarchy_open", anarchyRank: "S+9", anarchyPointsDelta: 150 })];
+  const p = rankProgress(rows, start, now)!;
+  assertEquals([p.rank, p.points, p.promoReady], ["S+9", 3850, true]);
+});

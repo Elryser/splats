@@ -2,6 +2,7 @@
 // match earned, but not the total. As s3si.ts does, the total starts from a value you give (or from a promotion
 // won, which puts you at the bottom of the new rank), takes each Series' entry cost at its first match and adds
 // what SplatNet says it earned. The rank table (ranges, entry costs, promotion ranks) is the one s3si.ts uses.
+// Outside a promotion rank, the top of the range moves you to the next rank at once (1.3.10 fix).
 // A match whose points SplatNet did not give stops the count there, and a new season (ranks reset) drops it.
 import type { MatchRow } from "../types.ts";
 import { seasonOf } from "./seasons.ts";
@@ -33,6 +34,13 @@ export function rankRange(rank: string): { lo: number; hi: number; charge: numbe
 }
 
 const nextRank = (rank: string) => RANKS[RANKS.findIndex((r) => r.rank === rank) + 1]?.rank ?? null;
+
+/** Outside a promotion rank, reaching the top of the range moves you up at once (S+3 → S+4), points kept: the next
+ * rank starts where this one ends. SplatNet's rank on a match is the one before it, so the last match cannot say so. */
+function climb(rank: string, points: number): string {
+  for (let r = rankRange(rank); r && !r.promo && points >= r.hi && nextRank(rank); r = rankRange(rank)) rank = nextRank(rank)!;
+  return rank;
+}
 
 export type RankStart = { rank: string; points: number; at: string };
 
@@ -94,6 +102,7 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
         }
       }
     }
+    rank = climb(rank, points);
     if (rank === "S+50") points = Math.min(points, 9999);
     asOf = m.playedAt;
   }
