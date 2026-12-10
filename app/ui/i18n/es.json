@@ -15,7 +15,9 @@
     "rotations": "Rotaciones",
     "sessions": "Sesiones",
     "analysis": "Análisis",
-    "team": "Equipo"
+    "team": "Equipo",
+    "menu": "Menú",
+    "close": "Cerrar el menú"
   },
   "header": {
     "searchPlaceholder": "Buscar un jugador con quien has jugado…",
@@ -233,7 +235,9 @@
     "lives": "Vidas: {n}",
     "xSet": "Serie X en curso",
     "seriesPower": "Poder de arma (Serie)",
-    "seriesPowerBest": "{w} · máx. {v}"
+    "seriesPowerBest": "{w} · máx. {v}",
+    "pointsSetup": "Puntos: introdúcelos una vez para ver tu progreso →",
+    "pointsMismatch": "SplatNet indica {rank}: tu valor no coincide, corrígelo →"
   },
   "xp": {
     "title": "Combate X",

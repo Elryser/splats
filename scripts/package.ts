@@ -79,6 +79,15 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.9
+- Accueil, carte Anarchie : tes points (calculés) et la barre de progression jusqu'au haut du rang ; si le rang
+  calculé ne correspond pas à celui de SplatNet, la carte te propose de corriger ta saisie. Carte moins haute.
+- Accueil : seulement la rotation en cours (la suite est dans l'onglet Rotations).
+- Profil : le bloc XP par règle n'a plus de partie vide.
+- Paramètres > Téléphone : plus de texte « null[object …] » quand l'accès est activé.
+- Sur téléphone (720 px et moins) : un menu burger à droite, qui ouvre les pages en plein écran ; la barre du
+  haut tient sur une ligne. Sur PC, le menu ne change pas.
+
 NOUVEAU DANS LA 1.3.8
 - Médailles : leurs noms suivent la langue de l'appli, quelle que soit la langue dans laquelle le match a été
   récupéré, avec les noms officiels du jeu (63 médailles, toutes les langues). Correction en russe : la

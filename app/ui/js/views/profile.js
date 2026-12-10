@@ -74,7 +74,7 @@ export async function render(root, ctx) {
         stat(t("profile.paint"), p.paint == null ? null : num(p.paint)),
         stat(t("profile.since"), dateOf(p.since, { year: "numeric", month: "long" })))),
     h("div", { class: "row" },
-      h("section", { class: "card grow" },
+      h("section", { class: "card grow fit" },
         h("div", { class: "between" }, h("h2", {}, t("profile.xpTitle")), divisionPicker(ctx)),
         rulesTable(p),
         p.wins == null ? h("p", { class: "muted" }, t("profile.waitingSync")) : null),

@@ -121,7 +121,8 @@ async function phoneCard(ctx) {
   const box = h("div", {});
   const draw = (p) => {
     const toggle = h("input", { type: "checkbox", checked: p.enabled, onChange: async () => draw(await ctx.api.post("/api/phone", { enabled: toggle.checked })) });
-    box.replaceChildren(
+    // mount, not replaceChildren: it skips the null and flattens the list (they showed as "null[object …]").
+    mount(box,
       h("label", { class: "check" }, toggle, t("phone.enable")),
       p.error ? h("p", { class: "error", style: { margin: 0 } }, p.error === "port_in_use" ? t("phone.portInUse") : t("common.error", { msg: p.error })) : null,
       p.enabled && p.running

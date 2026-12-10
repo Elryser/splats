@@ -15,7 +15,9 @@
     "rotations": "Ротации",
     "sessions": "Сессии",
     "analysis": "Анализ",
-    "team": "Команда"
+    "team": "Команда",
+    "menu": "Меню",
+    "close": "Закрыть меню"
   },
   "header": {
     "searchPlaceholder": "Найти игрока, с которым вы встречались…",
@@ -233,7 +235,9 @@
     "lives": "Жизни: {n}",
     "xSet": "Текущая серия X",
     "seriesPower": "Сила оружия (серия)",
-    "seriesPowerBest": "{w} · макс. {v}"
+    "seriesPowerBest": "{w} · макс. {v}",
+    "pointsSetup": "Очки: введи их один раз, чтобы видеть прогресс →",
+    "pointsMismatch": "SplatNet показывает {rank}: твоё значение не совпадает, исправь его →"
   },
   "xp": {
     "title": "Бой X",

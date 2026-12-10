@@ -15,7 +15,9 @@
     "rotations": "日程",
     "sessions": "时段",
     "analysis": "分析",
-    "team": "队伍"
+    "team": "队伍",
+    "menu": "菜单",
+    "close": "关闭菜单"
   },
   "header": {
     "searchPlaceholder": "搜索遇到过的玩家…",
@@ -233,7 +235,9 @@
     "lives": "剩余次数：{n}",
     "xSet": "X 系列赛进行中",
     "seriesPower": "系列赛武器实力",
-    "seriesPowerBest": "{w} · 最高 {v}"
+    "seriesPowerBest": "{w} · 最高 {v}",
+    "pointsSetup": "分数：输入一次即可查看进度 →",
+    "pointsMismatch": "SplatNet显示{rank}：你的输入不一致，请修正 →"
   },
   "xp": {
     "title": "X比赛",
