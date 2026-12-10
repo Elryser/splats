@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { L, medalIcon, num, replayChip, replayNote, resultPill } from "./common.js";
+import { L, medalIcon, modal, num, replayChip, replayNote, resultPill } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
@@ -17,10 +17,61 @@ function gearCell(p) {
       power(g.main, true), g.subs.map((s) => power(s, false)))));
 }
 
+const kad = (p) => (p.kills === null ? null : `${p.kills} / ${p.assists} / ${p.deaths}`);
+
+/** 1.3.10 phone: a player's weapon and gear in a card over a blurred page (opened by tapping the player). */
+function playerSheet(p, ctx) {
+  const open = p.isSelf || !p.uid ? null : `#/player/${encodeURIComponent(p.uid)}`;
+  const piece = (g) =>
+    h("li", { class: "sheet-gear" },
+      img(g.img, g.name, initials(g.name), "sheet-gear-img"),
+      h("div", { class: "sheet-gear-text" },
+        h("strong", {}, g.name),
+        g.brand ? h("span", { class: "muted" }, g.brand) : null,
+        h("div", { class: "gear-row" }, power(g.main, true), g.subs.map((x) => power(x, false)))));
+  const stat = (label, value) => h("div", { class: "stat" }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"));
+  modal((close) => [
+    nameplate(p, { size: "lg" }),
+    p.isSelf ? h("p", { class: "ok sheet-you" }, t("match.you")) : null,
+    h("div", { class: "stat-grid sheet-stats" },
+      stat(t("match.kam"), kad(p) ?? t("match.disconnected")),
+      stat(t("match.specials"), p.specials ?? "–"),
+      stat(t("match.paint"), num(p.paint))),
+    h("h3", { class: "sheet-title" }, t("match.weapon")),
+    h("div", { class: "kit sheet-kit" },
+      weaponIcon(p.weaponImg, p.weaponName, 64),
+      h("div", {}, h("strong", {}, p.weaponName),
+        h("div", { class: "kit-sub" },
+          h("span", { class: "with-thumb" }, img(p.subImg, "", "", "kit-icon"), p.subName),
+          p.specialName ? h("span", { class: "with-thumb" }, img(p.specialImg, "", "", "kit-icon"), p.specialName) : null))),
+    h("h3", { class: "sheet-title" }, t("match.equipment")),
+    h("ul", { class: "sheet-gears" }, [p.gear.head, p.gear.clothes, p.gear.shoes].map(piece)),
+    h("div", { class: "sheet-actions" },
+      open ? h("a", { class: "btn-small sheet-btn", href: open, onClick: () => close() }, t("match.seePlayer")) : null,
+      h("button", { type: "button", class: "btn-small sheet-btn sheet-close", onClick: close }, t("common.close"))),
+  ], { class: "modal-sheet", cross: false, label: p.name });
+}
+
+/** 1.3.10 phone: one compact row per player (no nameplate); a tap opens the player's card. */
+function playerRows(players, ctx) {
+  return h("ul", { class: "pl-cards" }, players.map((p) =>
+    h("li", {}, h("button", { type: "button", class: ["pl-card", p.isSelf ? "self" : null], "aria-haspopup": "dialog", onClick: () => playerSheet(p, ctx) },
+      weaponIcon(p.weaponImg, p.weaponName, 36),
+      h("span", { class: "pl-main" },
+        h("span", { class: "pl-line" }, h("strong", { class: "pl-name" }, p.name || "?"), p.isSelf ? h("span", { class: "ok pl-you" }, t("match.you")) : null),
+        h("span", { class: "pl-sub muted" }, p.weaponName)),
+      h("span", { class: "pl-stats num" },
+        kad(p) ? h("strong", {}, kad(p)) : h("span", { class: "dim" }, t("match.disconnected")),
+        h("span", { class: "muted" }, `${num(p.paint)}p`,
+          p.specials != null ? h("span", { class: "with-thumb pl-sp" }, img(p.specialImg, "", "", "kit-icon"), `×${p.specials}`) : null)),
+      h("span", { class: "pl-chev", "aria-hidden": "true" }, "›")))));
+}
+
 function teamTable(title, players, ctx) {
   return h("section", { class: "card" },
     h("h2", {}, title),
-    h("div", { class: "table-wrap" },
+    playerRows(players, ctx),
+    h("div", { class: "table-wrap pl-table" },
       h("table", { class: "data num match-table" },
         h("thead", {}, h("tr", {}, [t("match.player"), t("match.weapon"), t("match.kam"), t("match.specials"), t("match.paint"), t("match.gear")].map((c) => h("th", {}, c)))),
         h("tbody", {}, players.map((p) => {
@@ -33,7 +84,7 @@ function teamTable(title, players, ctx) {
                 h("div", { class: "kit-sub" },
                   h("span", { class: "with-thumb" }, img(p.subImg, "", "", "kit-icon"), p.subName),
                   p.specialName ? h("span", { class: "with-thumb" }, img(p.specialImg, "", "", "kit-icon"), p.specialName) : null)))),
-            h("td", {}, p.kills === null ? h("span", { class: "dim" }, t("match.disconnected")) : `${p.kills} / ${p.assists} / ${p.deaths}`),
+            h("td", {}, kad(p) ?? h("span", { class: "dim" }, t("match.disconnected"))),
             h("td", {}, p.specials ?? "–"),
             h("td", {}, num(p.paint)),
             h("td", {}, gearCell(p)));

@@ -74,21 +74,25 @@ export function when(iso) {
   return d.toDateString() === now.toDateString() ? fmtTime(iso, L()) : fmtDateTime(iso, L());
 }
 
-/** A dialog over the page; closes on Escape, on the backdrop and on its button. */
-export function modal(content) {
+/** A dialog over the page; closes on Escape, on the backdrop and on its button. `content` may be a function
+ * given `close` (1.3.10), for a dialog with its own close button; `opts.class` adds a class to the box and
+ * `opts.cross: false` leaves out the corner cross. */
+export function modal(content, opts = {}) {
   const close = () => {
     back.remove();
+    document.body.classList.remove("modal-open");
     document.removeEventListener("keydown", onKey);
   };
   const onKey = (e) => {
     if (e.key === "Escape") close();
   };
-  const box = h("div", { class: "modal", role: "dialog", "aria-modal": "true" },
-    h("button", { type: "button", class: "modal-close btn-small", onClick: close, "aria-label": t("common.close") }, "×"),
-    content);
+  const box = h("div", { class: ["modal", opts.class ?? null], role: "dialog", "aria-modal": "true", "aria-label": opts.label ?? null },
+    opts.cross === false ? null : h("button", { type: "button", class: "modal-close btn-small", onClick: close, "aria-label": t("common.close") }, "×"),
+    typeof content === "function" ? content(close) : content);
   const back = h("div", { class: "modal-back", onClick: (e) => { if (e.target === back) close(); } }, box);
   document.addEventListener("keydown", onKey);
   document.body.append(back);
+  document.body.classList.add("modal-open");
   box.querySelector("button")?.focus();
   return close;
 }

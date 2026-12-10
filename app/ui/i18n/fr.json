@@ -309,7 +309,9 @@
     "replayCode": "Code du replay",
     "noReplayCode": "Aucun replay publié pour ce match",
     "you": "toi",
-    "disconnected": "déconnecté"
+    "disconnected": "déconnecté",
+    "equipment": "Équipement",
+    "seePlayer": "Voir sa fiche"
   },
   "search": {
     "meta": "{n} matchs · avec {w} · contre {a}",

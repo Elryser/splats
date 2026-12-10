@@ -309,7 +309,9 @@
     "replayCode": "リプレイコード",
     "noReplayCode": "このバトルのリプレイはアップロードされていません",
     "you": "あなた",
-    "disconnected": "回線落ち"
+    "disconnected": "回線落ち",
+    "equipment": "ギア",
+    "seePlayer": "プレイヤーページを開く"
   },
   "search": {
     "meta": "{n}戦 · 味方{w} · 敵{a}",

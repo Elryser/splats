@@ -70,7 +70,7 @@ function rotationCard(sch, group) {
       if (!sl) continue;
       sl.stages.slice(0, 2).forEach((st, i) => tiles.push(tile(cls[i], `${label} · ${t(`rulesShort.${sl.rule}`)}`, st.name, st, stageSub(st), st.img)));
     }
-    return h("section", { class: "card rotation grow fill" },
+    return h("section", { class: "card rotation grow" },
       h("div", { class: "rotation-head" },
         h("div", { class: "led num" }, t("home.anarchyNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
         h("h2", {}, t("home.anarchyTitle"))),
@@ -85,7 +85,7 @@ function rotationCard(sch, group) {
   // The current rotation only (1.3.9): what comes next is on the Rotations page.
   const now = `${t("home.now")} · ${t(`rulesShort.${slot.rule}`)}`;
   const tiles = slot.stages.slice(0, 2).map((st, i) => tile(i ? "t2" : "t1", now, st.name, st, stageSub(st), st.img));
-  return h("section", { class: "card rotation grow fill" },
+  return h("section", { class: "card rotation grow" },
     h("div", { class: "rotation-head" },
       h("div", { class: "led num" }, t(mode === "x" ? "home.rotationNow" : "home.turfNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
       h("h2", {}, mode === "x" ? t("home.rotationTitle", { rule: t(`rules.${slot.rule}`) }) : t("home.turfTitle"))),
@@ -125,12 +125,13 @@ function rulesCard(overview) {
   return h("section", { class: "card side" },
     h("div", { class: "between" }, h("h2", {}, seasonTitle(overview)),
       h("span", { class: "muted", style: { fontSize: "12px", fontWeight: 700 } }, t("modes.x"))),
-    RANKED.map((rule) => {
+    // 1.3.10: the rows sit together (no card gap between them), so this card is no taller than the rotation beside it.
+    h("div", { class: "rule-rows" }, RANKED.map((rule) => {
       const r = overview.rules.find((x) => x.rule === rule);
       const sub = r.measuring
         ? t("home.measuring", { w: r.measuring.wins, l: r.measuring.losses, max: r.measuring.max })
         : r.wr.n ? `${pct(r.wr.rate)} · ${t("common.n", { n: r.wr.n })}` : t("home.noXMatchSeason");
-      return h("div", { style: { padding: "10px 0", borderTop: "1px solid var(--border)" } }, h("div", { class: "between" },
+      return h("div", {}, h("div", { class: "between" },
         h("span", { style: { display: "flex", flexDirection: "column" } },
           h("strong", {}, t(`rules.${rule}`)),
           h("span", { class: "muted num", style: { fontSize: "12px" } }, sub)),
@@ -141,7 +142,7 @@ function rulesCard(overview) {
               ? h("span", { class: "muted" }, r.lastSeasonXp != null ? t("home.lastSeason", { xp: num(r.lastSeasonXp, 1) }) : t("home.notMeasured"))
               : h("span", { class: r.delta7d > 0 ? "pos" : r.delta7d < 0 ? "neg" : "muted" }, delta(r.delta7d))))),
         r.set ? h("div", { title: t("home.xSet") }, setDots(r.set)) : null);
-    }));
+    })));
 }
 
 /** Anarchy, Turf, Private: this season's record per rule in that mode. */
@@ -333,10 +334,10 @@ function festCard(f) {
       : null);
 }
 
-/** Anarchy (1.3): copies of the Profile's Best Nine and Arsenal Power (Series), side by side. */
-function seriesRow(ctx) {
-  const nine = h("section", { class: "card grow" });
-  const arsenal = h("section", { class: "card side" }, h("h2", {}, t("profile.weaponPowerTitle")), h("p", { class: "muted" }, t("common.loading")));
+/** Anarchy (1.3): copies of the Profile's Best Nine and Arsenal Power (Series). 1.3.10: returned apart, one per column. */
+function seriesCards(ctx) {
+  const nine = h("section", { class: "card" });
+  const arsenal = h("section", { class: "card" }, h("h2", {}, t("profile.weaponPowerTitle")), h("p", { class: "muted" }, t("common.loading")));
   drawBestNine(nine, ctx);
   ctx.api.get("/api/profile").then((p) => {
     const stat = (label, value) => h("div", { class: "stat" }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"));
@@ -346,7 +347,18 @@ function seriesRow(ctx) {
         stat(t("profile.weaponPowerMeasured"), p.weaponPower?.measured == null ? null : num(p.weaponPower.measured)),
         stat(t("profile.weaponPowerMax"), p.weaponPower?.max == null ? null : num(p.weaponPower.max, 1))));
   }).catch(() => mount(arsenal, h("h2", {}, t("profile.weaponPowerTitle")), h("p", { class: "muted" }, "—")));
-  return h("div", { class: "row" }, nine, arsenal);
+  return { nine, arsenal };
+}
+
+/** Under the mode buttons. Anarchy (1.3.10): two independent columns, Rank then Best Nine | Last matches then
+ * Arsenal Power, so a short card never leaves a hole beside a tall one. Other modes: one row of two cards. */
+function bottomRow(below, last, series) {
+  if (!series) return h("div", { class: "row" }, below, last);
+  last.classList.remove("side");
+  below?.classList.remove("grow");
+  return h("div", { class: "row" },
+    h("div", { class: "stack grow" }, below, series.nine),
+    h("div", { class: "stack side" }, last, series.arsenal));
 }
 
 export async function render(root, ctx) {
@@ -406,8 +418,7 @@ export async function render(root, ctx) {
       festCard(sch.fest),
       top,
       modeButtons(overview, ctx, draw),
-      focus ? null : h("div", { class: "row" }, below, lastMatches(list.items)),
-      !focus && g === "anarchy" ? seriesRow(ctx) : null);
+      focus ? null : bottomRow(below, lastMatches(list.items), g === "anarchy" ? seriesCards(ctx) : null));
   };
   await draw();
   ctx.onNewData = draw;

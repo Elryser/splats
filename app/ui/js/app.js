@@ -6,6 +6,7 @@ import { img, initials } from "./img.js";
 import { createTicker } from "./ticker.js";
 import { updateBanner } from "./update.js";
 import { friendsMenu } from "./friends_menu.js";
+import { blurBehind } from "./backdrop.js";
 import { chatById, pickChat } from "./deepcut_chats.js";
 
 const VIEWS = {
@@ -176,6 +177,7 @@ function accountMenu(acc) {
     h("span", { class: "who" }, h("strong", {}, acc.name), h("span", {}, acc.nameId ? `#${acc.nameId}` : "")));
   const close = () => {
     menu.hidden = true;
+    blurBehind(false);
     button.setAttribute("aria-expanded", "false");
     document.removeEventListener("click", outside, true);
   };
@@ -226,6 +228,7 @@ function accountMenu(acc) {
         route();
       }, { class: "menu-item danger" }));
     menu.hidden = false;
+    blurBehind(true);
     button.setAttribute("aria-expanded", "true");
     document.addEventListener("click", outside, true);
   });
@@ -549,6 +552,7 @@ function renderChrome() {
 let cleanup = null;
 async function route() {
   closeMenu(false);
+  blurBehind(false);
   const [, name = "home", arg] = location.hash.match(/^#\/(\w+)\/?([^/]*)?/) ?? [];
   let view = VIEWS[name] ? name : "home";
   if (!ctx.status) await ctx.refreshStatus();

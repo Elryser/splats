@@ -4,6 +4,7 @@ import { api } from "./api.js";
 import { t } from "./i18n.js";
 import { h, mount } from "./dom.js";
 import { modeBadge, when } from "./views/common.js";
+import { blurBehind } from "./backdrop.js";
 
 const REFRESH_MS = 60_000;
 const STATE_CLASS = { playing: "pos", matching: "pos", coop: "", tableturf: "", online: "", offline: "dim" };
@@ -111,6 +112,7 @@ export function friendsMenu(accountId) {
 
   const close = () => {
     menu.hidden = true;
+    blurBehind(false);
     button.setAttribute("aria-expanded", "false");
     document.removeEventListener("click", outside, true);
     document.removeEventListener("keydown", esc);
@@ -123,7 +125,9 @@ export function friendsMenu(accountId) {
     if (!menu.hidden) return close();
     mount(menu, h("p", { class: "menu-label" }, t("friends.title")), h("p", { class: "friends-wait muted" }, t("common.loading")));
     menu.hidden = false;
+    blurBehind(true);
     // Opens to the left of the button; if that runs off the window (button on the left), it opens to the right.
+    // On a phone, app.css centres it under the bar whatever these say.
     menu.style.left = "";
     menu.style.right = "";
     if (menu.getBoundingClientRect().left < 8) {

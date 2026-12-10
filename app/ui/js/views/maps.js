@@ -48,9 +48,8 @@ export async function render(root, ctx) {
 /** Nintendo's lifetime win % per map and rule: no match counts, so no dashed "small sample" cells. */
 function nintendoGrid(d) {
   if (!d.rows.length) return h("p", { class: "muted" }, t("maps.nintendoEmpty"));
-  const cols = `minmax(170px, 1.5fr) repeat(${d.rules.length}, minmax(0, 1fr))`;
   return h("div", { class: "table-wrap" },
-    h("div", { class: "heat", style: { gridTemplateColumns: cols } },
+    h("div", { class: "heat", style: heatColumns(d.rules.length) },
       h("div", {}),
       d.rules.map((r) => h("div", { class: "hd" }, t(`rulesShort.${r}`))),
       d.rows.map((row) => [
@@ -66,12 +65,14 @@ function nintendoGrid(d) {
       ])));
 }
 
+/** The grid's columns: the map, then one per rule. `--n` lets a phone (app.css) fit every rule on screen. */
+const heatColumns = (n) => `grid-template-columns: minmax(170px, 1.5fr) repeat(${Math.max(1, n)}, minmax(0, 1fr)); --n: ${Math.max(1, n)}`;
+
 /** Win % per map (rows) and rule (columns), small samples dashed. Also used by the Team page. */
 export function heatGrid(heat) {
-  const cols = `minmax(170px, 1.5fr) repeat(${Math.max(1, heat.rules.length)}, minmax(0, 1fr))`;
   return heat.rows.length
     ? h("div", { class: "table-wrap" },
-      h("div", { class: "heat", style: { gridTemplateColumns: cols } },
+      h("div", { class: "heat", style: heatColumns(heat.rules.length) },
         h("div", {}),
         heat.rules.map((r) => h("div", { class: "hd" }, t(`rulesShort.${r}`))),
         heat.rows.map((row) => [
@@ -81,7 +82,8 @@ export function heatGrid(heat) {
             const col = heatColor(c.wr.rate);
             const tip = `${row.stageName} · ${t(`rules.${c.rule}`)} · ${t("common.wins", { w: c.wr.wins, l: c.wr.losses })} · ${t("common.ci", { lo: pct(c.wr.ci.lo), hi: pct(c.wr.ci.hi) })}`;
             return h("div", { class: `cell num${c.low ? " low" : ""}`, title: tip, "aria-label": tip, style: { background: col.bg, color: col.fg } },
-              h("span", { class: "p" }, pct(c.wr.rate)), h("span", { class: "n" }, c.low ? `${t("common.n", { n: c.wr.n })} · ${t("common.lowSample")}` : t("common.n", { n: c.wr.n })));
+              h("span", { class: "p" }, pct(c.wr.rate)),
+              h("span", { class: "n" }, t("common.n", { n: c.wr.n }), c.low ? h("span", { class: "n-low" }, ` · ${t("common.lowSample")}`) : null));
           }),
         ])))
     : h("p", { class: "muted" }, t("maps.empty"));

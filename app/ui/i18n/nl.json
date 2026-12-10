@@ -309,7 +309,9 @@
     "replayCode": "Replaycode",
     "noReplayCode": "Geen replay geüpload voor dit gevecht",
     "you": "jij",
-    "disconnected": "verbinding verbroken"
+    "disconnected": "verbinding verbroken",
+    "equipment": "Uitrusting",
+    "seePlayer": "Spelerspagina openen"
   },
   "search": {
     "meta": "{n} gevechten · met {w} · tegen {a}",

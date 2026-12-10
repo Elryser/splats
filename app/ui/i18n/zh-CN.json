@@ -309,7 +309,9 @@
     "replayCode": "回放代码",
     "noReplayCode": "此对战没有上传回放",
     "you": "你",
-    "disconnected": "已断线"
+    "disconnected": "已断线",
+    "equipment": "装备",
+    "seePlayer": "查看玩家页面"
   },
   "search": {
     "meta": "{n} 场 · 同队 {w} · 对阵 {a}",
