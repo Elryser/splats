@@ -143,16 +143,18 @@ async function drawStakes(box, ctx) {
   mount(box,
     h("h2", {}, t("stakes.title")),
     h("p", { class: "muted set-help" }, t("stakes.help", { week: s.week + 1 })),
+    h("div", { class: "stakes-body" },
     h("div", { class: "table-wrap" }, h("table", { class: "data num stakes-table" },
       h("thead", {}, h("tr", {}, [t("stakes.score"), t("stakes.xp"), t("stakes.sets")].map((c) => h("th", {}, c)))),
       h("tbody", {}, s.scores.map((x) => h("tr", {},
         h("td", {}, h("strong", { class: x.won ? "pos" : "neg" }, x.score)),
         h("td", {}, x.xp == null ? "—" : h("span", { class: x.xp >= 0 ? "pos" : "neg" }, sign(x.xp))),
         h("td", { class: "muted" }, x.n ? `${x.n}${x.from === "all" ? " *" : ""}` : "—")))))),
-    h("p", { class: "stakes-line" },
-      s.breakEven == null
-        ? h("span", { class: "muted" }, t("stakes.notEnough"))
-        : [t("stakes.breakEven", { p: pct(s.breakEven) }), " ",
-          h("span", { class: "muted" }, t("stakes.yours", { won: s.won, lost: s.lost, rate: pct(s.won / total) }))]),
-    h("p", { class: "dim small-note" }, t("stakes.note")));
+    h("div", { class: "stakes-read" },
+      h("p", { class: "stakes-line" },
+        s.breakEven == null
+          ? h("span", { class: "muted" }, t("stakes.notEnough"))
+          : [t("stakes.breakEven", { p: pct(s.breakEven) }), " ",
+            h("span", { class: "muted" }, t("stakes.yours", { won: s.won, lost: s.lost, rate: pct(s.won / total) }))]),
+      h("p", { class: "dim small-note" }, t("stakes.note")))));
 }

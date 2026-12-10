@@ -4,7 +4,8 @@
     "goSplatnet": "SplatNet 3を開く",
     "demoBadge": "デモ・サンプルデータ",
     "diagnostics": "診断ファイル",
-    "version": "バージョン {v}"
+    "version": "バージョン {v}",
+    "demoShort": "デモ"
   },
   "nav": {
     "home": "ホーム",

@@ -351,7 +351,8 @@ function renderHeader(current) {
     h("header", { class: "topbar" },
       h("div", { class: "wrap" },
         h("a", { class: "logo", href: "#/home", "aria-label": "SPLATS" }, "SPLATS", icon.drop(20)),
-        s?.demo ? h("span", { class: "badge" }, t("app.demoBadge")) : null,
+        // Short in the bar (its full wording on hover): the long one pushed the bar onto two lines.
+        s?.demo ? h("span", { class: "badge", title: t("app.demoBadge") }, t("app.demoShort")) : null,
         h("nav", { class: "nav", "aria-label": t("nav.main") },
           NAV.map((v) => h("a", { href: `#/${v}`, "aria-current": v === (NAV_OF[current] ?? current) ? "page" : null }, t(`nav.${v}`)))),
         search,

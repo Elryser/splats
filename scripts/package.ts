@@ -87,6 +87,13 @@ NOUVEAU DANS LA 1.3.9
 - Paramètres > Téléphone : plus de texte « null[object …] » quand l'accès est activé.
 - Sur téléphone (720 px et moins) : un menu burger à droite, qui ouvre les pages en plein écran ; la barre du
   haut tient sur une ligne. Sur PC, le menu ne change pas.
+- Finitions après une revue de toutes les pages :
+  - téléphone : plus aucune page ne glisse de côté (Sessions, Profil, Réglages), plus de cartes de 600 px avec
+    du vide, l'historique en liste compacte, une courbe de tendance lisible, les modes de l'accueil en 2 × 2, et
+    un bord éclairé sur les tableaux qui défilent ;
+  - PC : la barre du haut tient sur une ligne sur un écran de portable (1280 px) ; les listes libellé / valeur
+    ne traversent plus l'écran (Matchs décisifs, Médailles, Par patch ; Records en colonnes) ; la rotation de
+    l'accueil remplit sa carte ; « Ce que vaut un set X » met le tableau et sa lecture côte à côte.
 
 NOUVEAU DANS LA 1.3.8
 - Médailles : leurs noms suivent la langue de l'appli, quelle que soit la langue dans laquelle le match a été

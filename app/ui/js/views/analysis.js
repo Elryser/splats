@@ -347,7 +347,9 @@ function trendCard(ctx) {
       mount(box, head, controls, h("p", { class: "muted" }, t("trend.need", { n: d.need, w: d.window })));
       return;
     }
-    const w = 800, hgt = 220, pad = 16;
+    // On a phone the same 800×220 would shrink to some 70 px high: a narrower, taller drawing there.
+    const narrow = matchMedia("(max-width: 720px)").matches;
+    const w = narrow ? 400 : 800, hgt = narrow ? 260 : 220, pad = 16;
     const xs = d.points.map((p) => p.i);
     const x0 = xs[0], x1 = Math.max(x0 + 1, xs[xs.length - 1]);
     const X = (i) => pad + ((i - x0) / (x1 - x0)) * (w - 2 * pad);

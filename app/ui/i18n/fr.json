@@ -4,7 +4,8 @@
     "goSplatnet": "Aller sur SplatNet 3",
     "demoBadge": "Démo · données fictives",
     "diagnostics": "Fichier de diagnostic",
-    "version": "Version {v}"
+    "version": "Version {v}",
+    "demoShort": "Démo"
   },
   "nav": {
     "home": "Accueil",

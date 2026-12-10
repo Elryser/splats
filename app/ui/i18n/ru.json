@@ -4,7 +4,8 @@
     "goSplatnet": "Открыть SplatNet 3",
     "demoBadge": "Демо · пример данных",
     "diagnostics": "Файл диагностики",
-    "version": "Версия {v}"
+    "version": "Версия {v}",
+    "demoShort": "Демо"
   },
   "nav": {
     "home": "Главная",

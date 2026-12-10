@@ -27,7 +27,24 @@ export async function render(root, ctx) {
           group, (g) => { group = g; page = 0; draw(); }, t("common.mode")))),
       h("section", { class: "card" },
         h("div", { class: "muted num" }, t("history.count", { n: list.total })),
-        h("div", { class: "table-wrap" },
+        // On a phone (720 px and below) a compact list replaces the 11-column table.
+        h("ul", { class: "hist-cards" }, list.items.map((m) => {
+          const d = xpDelta(m);
+          return h("li", {},
+            h("a", { href: `#/match/${encodeURIComponent(m.key)}` },
+              h("span", { class: "hc-top" },
+                img(m.stageImg, "", "", "stage-thumb"),
+                h("strong", { class: "hc-map" }, m.stageName),
+                resultPill(m)),
+              h("span", { class: "hc-sub muted" },
+                modeBadge(m.mode, 16), `${t(`modes.${m.mode}`)} · ${t(`rulesShort.${m.rule}`)} · ${fmtDateTime(m.playedAt, L())}`),
+              h("span", { class: "hc-sub num" },
+                h("span", {}, `${m.kills ?? "–"} / ${m.assists ?? "–"} / ${m.deaths ?? "–"}`),
+                h("span", { class: "muted" }, ` · ${m.weaponName}`),
+                d == null ? null : h("span", { class: d >= 0 ? "pos" : "neg" }, ` · ${delta(d)}`))),
+            m.replayCode ? h("span", { class: "hc-replay" }, replayChip(m.replayCode, m.replay)) : null);
+        })),
+        h("div", { class: "table-wrap hist-table" },
           h("table", { class: "data num" },
             h("thead", {}, h("tr", {}, [t("history.date"), t("history.mode"), t("history.map"), t("history.result"), t("history.score"), t("history.kam"), t("history.specials"), t("history.paint"), t("history.weapon"), t("history.xp"), t("xp.replay")].map((c) => h("th", {}, c)))),
             h("tbody", {}, list.items.map((m) => {

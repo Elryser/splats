@@ -4,7 +4,8 @@
     "goSplatnet": "SplatNet 3 열기",
     "demoBadge": "데모 · 샘플 데이터",
     "diagnostics": "진단 파일",
-    "version": "버전 {v}"
+    "version": "버전 {v}",
+    "demoShort": "데모"
   },
   "nav": {
     "home": "홈",

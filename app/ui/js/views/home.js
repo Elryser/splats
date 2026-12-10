@@ -70,7 +70,7 @@ function rotationCard(sch, group) {
       if (!sl) continue;
       sl.stages.slice(0, 2).forEach((st, i) => tiles.push(tile(cls[i], `${label} · ${t(`rulesShort.${sl.rule}`)}`, st.name, st, stageSub(st), st.img)));
     }
-    return h("section", { class: "card rotation grow fit" },
+    return h("section", { class: "card rotation grow fill" },
       h("div", { class: "rotation-head" },
         h("div", { class: "led num" }, t("home.anarchyNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
         h("h2", {}, t("home.anarchyTitle"))),
@@ -85,7 +85,7 @@ function rotationCard(sch, group) {
   // The current rotation only (1.3.9): what comes next is on the Rotations page.
   const now = `${t("home.now")} · ${t(`rulesShort.${slot.rule}`)}`;
   const tiles = slot.stages.slice(0, 2).map((st, i) => tile(i ? "t2" : "t1", now, st.name, st, stageSub(st), st.img));
-  return h("section", { class: "card rotation grow fit" },
+  return h("section", { class: "card rotation grow fill" },
     h("div", { class: "rotation-head" },
       h("div", { class: "led num" }, t(mode === "x" ? "home.rotationNow" : "home.turfNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
       h("h2", {}, mode === "x" ? t("home.rotationTitle", { rule: t(`rules.${slot.rule}`) }) : t("home.turfTitle"))),
@@ -360,7 +360,7 @@ export async function render(root, ctx) {
       ctx.api.get("/api/overview"),
       ctx.api.get("/api/schedules").catch(() => ({ current: [], nextX: [], slots: [] })),
       ctx.api.get(`/api/mode-summary?group=${ctx.group}`),
-      ctx.api.get(`/api/matches?${q}&limit=8`),
+      ctx.api.get(`/api/matches?${q}&limit=6`),
     ]);
     ctx.currentSeason = `${overview.season.year}-${overview.season.name.toLowerCase()}`;
     const g = ctx.group;

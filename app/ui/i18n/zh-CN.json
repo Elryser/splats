@@ -4,7 +4,8 @@
     "goSplatnet": "打开 SplatNet 3",
     "demoBadge": "演示 · 示例数据",
     "diagnostics": "诊断文件",
-    "version": "版本 {v}"
+    "version": "版本 {v}",
+    "demoShort": "演示"
   },
   "nav": {
     "home": "首页",

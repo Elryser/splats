@@ -4,7 +4,8 @@
     "goSplatnet": "Apri SplatNet 3",
     "demoBadge": "Demo · dati di esempio",
     "diagnostics": "File di diagnostica",
-    "version": "Versione {v}"
+    "version": "Versione {v}",
+    "demoShort": "Demo"
   },
   "nav": {
     "home": "Home",
