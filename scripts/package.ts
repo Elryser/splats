@@ -79,6 +79,20 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.10
+- Accueil sur PC : les cartes de la rotation en cours ont la même hauteur dans tous les modes (Match X n'est
+  plus étiré) ; la carte Saison du Match X est plus compacte.
+- Profil et accueil Anarchie : deux colonnes indépendantes, plus de vide entre les blocs (Profil : XP par
+  règle puis Trophées | Tes armes puis Arsenal Power ; Anarchie : Rang puis Best Nine | Derniers matchs puis
+  Arsenal Power).
+- Téléphone, barre du haut : synchro, amis et compte sont à droite, juste avant le burger.
+- Téléphone, menus Amis et Compte : centrés sous la barre, la page derrière est floutée, plus rien de coupé.
+- Téléphone, page d'un match : une ligne compacte par joueur (sans bannière) ; toucher un joueur ouvre sa fiche
+  (bannière, arme avec secondaire et spéciale, ses 3 équipements avec leurs bonus) sur un fond flouté, avec
+  « Fermer » et « Voir sa fiche ». Sur PC, le tableau ne change pas.
+- Téléphone, Maps & modes : toutes les règles tiennent à l'écran, sans glisser de côté.
+- Les fenêtres (fiche joueur, détails) s'ouvrent sur un fond flouté, comme le menu burger.
+
 NOUVEAU DANS LA 1.3.9
 - Accueil, carte Anarchie : tes points (calculés) et la barre de progression jusqu'au haut du rang ; si le rang
   calculé ne correspond pas à celui de SplatNet, la carte te propose de corriger ta saisie. Carte moins haute.

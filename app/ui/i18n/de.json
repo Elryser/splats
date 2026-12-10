@@ -309,7 +309,9 @@
     "replayCode": "Replay-Code",
     "noReplayCode": "Kein Replay für diesen Kampf hochgeladen",
     "you": "du",
-    "disconnected": "Verbindung getrennt"
+    "disconnected": "Verbindung getrennt",
+    "equipment": "Ausrüstung",
+    "seePlayer": "Spielerseite öffnen"
   },
   "search": {
     "meta": "{n} Kämpfe · mit {w} · gegen {a}",

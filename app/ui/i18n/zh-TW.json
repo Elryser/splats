@@ -309,7 +309,9 @@
     "replayCode": "重播代碼",
     "noReplayCode": "此對戰沒有上傳重播",
     "you": "你",
-    "disconnected": "已斷線"
+    "disconnected": "已斷線",
+    "equipment": "裝備",
+    "seePlayer": "查看玩家頁面"
   },
   "search": {
     "meta": "{n} 場 · 同隊 {w} · 對陣 {a}",

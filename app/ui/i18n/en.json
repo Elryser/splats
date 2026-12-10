@@ -309,7 +309,9 @@
     "replayCode": "Replay code",
     "noReplayCode": "No replay uploaded for this match",
     "you": "you",
-    "disconnected": "disconnected"
+    "disconnected": "disconnected",
+    "equipment": "Gear",
+    "seePlayer": "Open their page"
   },
   "search": {
     "meta": "{n} matches · with {w} · against {a}",

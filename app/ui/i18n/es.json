@@ -309,7 +309,9 @@
     "replayCode": "Código de repetición",
     "noReplayCode": "No hay repetición subida para este combate",
     "you": "tú",
-    "disconnected": "desconectado"
+    "disconnected": "desconectado",
+    "equipment": "Equipamiento",
+    "seePlayer": "Ver su ficha"
   },
   "search": {
     "meta": "{n} combates · con {w} · contra {a}",

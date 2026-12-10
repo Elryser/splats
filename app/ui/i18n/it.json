@@ -309,7 +309,9 @@
     "replayCode": "Codice replay",
     "noReplayCode": "Nessun replay caricato per questa partita",
     "you": "tu",
-    "disconnected": "disconnesso"
+    "disconnected": "disconnesso",
+    "equipment": "Equipaggiamento",
+    "seePlayer": "Apri la sua scheda"
   },
   "search": {
     "meta": "{n} partite · con {w} · contro {a}",
