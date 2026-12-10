@@ -79,6 +79,11 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.11
+- Correction, points Anarchie calculés : arrivé en haut d'un rang sans match de promotion (S+3 à 1 700 pts),
+  SPLATS te passe au rang suivant (S+4) en gardant tes points, comme le jeu. Avant, il restait bloqué et
+  t'annonçait à tort que ta saisie ne correspondait pas.
+
 NOUVEAU DANS LA 1.3.10
 - Accueil sur PC : les cartes de la rotation en cours ont la même hauteur dans tous les modes (Match X n'est
   plus étiré) ; la carte Saison du Match X est plus compacte.
