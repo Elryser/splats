@@ -47,7 +47,8 @@ function rankCard(d, ctx, redraw) {
       h("div", { style: { width: `${share * 100}%`, background: "var(--led)" } })),
     h("p", { class: "muted num", style: { margin: 0 } },
       p.promoReady ? t("series.promoReady") : t("series.toNext", { n: num(Math.max(0, p.hi - p.points)), lo: num(p.lo), hi: num(p.hi) })),
-    h("p", { class: "muted small-note" }, p.from === "promotion" ? t("series.fromPromo", { date: day(p.since) }) : t("series.fromInput", { date: day(p.since) })),
+    h("p", { class: "muted small-note" },
+      t(p.from === "promotion" ? "series.fromPromo" : p.from === "reset" ? "series.fromReset" : "series.fromInput", { date: day(p.since) })),
     p.stopped ? h("p", { class: "neg small-note" }, t("series.stopped", { date: day(p.stopped.at) })) : null,
     h("p", { class: "muted small-note" }, t("series.explain")),
     form);

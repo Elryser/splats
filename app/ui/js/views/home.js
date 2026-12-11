@@ -177,8 +177,10 @@ function rankCard(s, p) {
         h("div", { style: { width: `${share * 100}%`, background: "var(--led)" } })),
       h("span", { class: "muted num", style: { fontSize: "12px" } },
         p.promoReady ? t("series.promoReady") : t("series.toNext", { n: num(Math.max(0, p.hi - p.points)), lo: num(p.lo), hi: num(p.hi) })),
-      // The total is calculated: when its rank is not the one SplatNet gives, the value you entered is off.
-      s.rank && p.rank !== s.rank ? h("a", { class: "neg", href: "#/series", style: { fontSize: "12px" } }, t("home.pointsMismatch", { rank: s.rank })) : null)
+      // The total is calculated: when its rank is not the one SplatNet gives, the value you entered is off. Not
+      // right after a season change (no match played since): SplatNet may still show last season's rank, and the
+      // season's first match sets the rank anyway.
+      s.rank && p.rank !== s.rank && !(p.from === "reset" && p.asOf === p.since) ? h("a", { class: "neg", href: "#/series", style: { fontSize: "12px" } }, t("home.pointsMismatch", { rank: s.rank })) : null)
     : h("a", { class: "muted", href: "#/series", style: { fontSize: "13px" } }, t("home.pointsSetup"));
   return h("section", { class: "card grow fit" },
     h("h2", {}, t("home.rankTitle")),

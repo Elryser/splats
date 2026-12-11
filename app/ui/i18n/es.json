@@ -1637,7 +1637,7 @@
     "fromInput": "Contado desde el valor que diste el {date}.",
     "fromPromo": "Contado desde tu serie de ascenso ganada el {date} (base del nuevo rango).",
     "stopped": "Cálculo detenido el {date}: SplatNet no dio los puntos de una serie. Introduce tu valor actual para seguir.",
-    "explain": "SplatNet da tu rango pero no tu total de puntos. Introdúcelos una vez, tal como los muestra el juego: SPLATS suma luego lo que gana cada serie, menos su coste de entrada. Una serie de ascenso ganada reajusta el total sola. Todo se reinicia cada temporada.",
+    "explain": "SplatNet da tu rango pero no tu total de puntos. Introdúcelos una vez, tal como los muestra el juego: SPLATS suma luego lo que gana cada serie, menos su coste de entrada. Una serie de ascenso ganada reajusta el total sola. Al cambiar de temporada, SPLATS aplica el reinicio solo: S+10 o más → S+0, S+0 a S+9 → S, por debajo dos rangos bajo tu mejor, y 300 pts para todos.",
     "rank": "Rango",
     "points": "Puntos",
     "save": "Guardar",
@@ -1658,7 +1658,8 @@
     "none": "Aún no hay series terminadas.",
     "link": "Historial de series →",
     "outOfRange": "{rank} va de {lo} a {hi} puntos: revisa tu valor en el juego.",
-    "badValue": "Valor rechazado: elige un rango y puntos entre 0 y 9.999."
+    "badValue": "Valor rechazado: elige un rango y puntos entre 0 y 9.999.",
+    "fromReset": "Contado desde el reinicio de temporada del {date} (rango según SplatNet, 300 pts)."
   },
   "comp": {
     "title": "Composición",

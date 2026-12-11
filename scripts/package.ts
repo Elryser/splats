@@ -80,6 +80,12 @@ CE QUE FAIT SPLATS
 - Mises à jour en un clic.
 
 NOUVEAU DANS LA 1.3.11
+- Points Anarchie calculés, changement de saison automatique : au 1er décembre, mars, juin et septembre
+  (1 h à Paris en hiver, 2 h en été), SPLATS applique le reset tout seul. S+10 et plus → S+0, S+0 à S+9 → S,
+  en dessous deux rangs sous ton meilleur rang, et 300 pts pour tous. Le rang que SplatNet affiche sur ton
+  premier match de la saison passe avant la règle (cas du top X renvoyé en S+0). Tu saisis tes points une
+  fois, SPLATS enchaîne les saisons ; un calcul arrêté faute de données repart aussi au reset suivant. Si des
+  matchs du début de saison manquent (premier match vu au-dessus de S+0), il s'arrête et le dit au lieu de deviner.
 - Correction, points Anarchie calculés : arrivé en haut d'un rang sans match de promotion (S+3 à 1 700 pts),
   SPLATS te passe au rang suivant (S+4) en gardant tes points, comme le jeu. Avant, il restait bloqué et
   t'annonçait à tort que ta saisie ne correspondait pas.

@@ -1637,7 +1637,7 @@
     "fromInput": "Counted from the value you gave on {date}.",
     "fromPromo": "Counted from your rank-up series won on {date} (bottom of the new rank).",
     "stopped": "Count stopped on {date}: SplatNet did not give a series' points. Enter your current value to restart.",
-    "explain": "SplatNet gives your rank but not your point total. Enter them once, as the game shows them: SPLATS then adds what each series earns, minus its entry cost. A rank-up series won resets the total by itself. Everything restarts each season.",
+    "explain": "SplatNet gives your rank but not your point total. Enter them once, as the game shows them: SPLATS then adds what each series earns, minus its entry cost. A rank-up series won resets the total by itself. At a new season, SPLATS applies the reset by itself: S+10 and up → S+0, S+0 to S+9 → S, below that two ranks under your best, and 300 pts for everyone.",
     "rank": "Rank",
     "points": "Points",
     "save": "Save",
@@ -1658,7 +1658,8 @@
     "none": "No finished series yet.",
     "link": "Series history →",
     "outOfRange": "{rank} runs from {lo} to {hi} points: check your value in the game.",
-    "badValue": "Value refused: pick a rank and points between 0 and 9,999."
+    "badValue": "Value refused: pick a rank and points between 0 and 9,999.",
+    "fromReset": "Counted from the season reset on {date} (rank from SplatNet, 300 pts)."
   },
   "comp": {
     "title": "Composition",

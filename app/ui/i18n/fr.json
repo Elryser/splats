@@ -1637,7 +1637,7 @@
     "fromInput": "Compté depuis ta saisie du {date}.",
     "fromPromo": "Compté depuis ta série de passage réussie du {date} (bas du nouveau rang).",
     "stopped": "Calcul arrêté au {date} : SplatNet n'a pas donné les points d'une série. Saisis ta valeur actuelle pour repartir.",
-    "explain": "SplatNet donne ton rang mais pas ton total de points. Saisis-les une fois, comme le jeu les affiche : SPLATS ajoute ensuite ce que chaque série rapporte, moins son coût d'entrée. Une série de passage réussie recale le total toute seule. Tout repart à zéro à chaque saison.",
+    "explain": "SplatNet donne ton rang mais pas ton total de points. Saisis-les une fois, comme le jeu les affiche : SPLATS ajoute ensuite ce que chaque série rapporte, moins son coût d'entrée. Une série de passage réussie recale le total toute seule. Au changement de saison, SPLATS applique le reset tout seul : S+10 et plus → S+0, S+0 à S+9 → S, en dessous deux rangs sous ton meilleur, et 300 pts pour tous.",
     "rank": "Rang",
     "points": "Points",
     "save": "Enregistrer",
@@ -1658,7 +1658,8 @@
     "none": "Aucune série terminée pour l'instant.",
     "link": "Historique des séries →",
     "outOfRange": "{rank} va de {lo} à {hi} points : vérifie ta valeur dans le jeu.",
-    "badValue": "Valeur refusée : choisis un rang et des points entre 0 et 9 999."
+    "badValue": "Valeur refusée : choisis un rang et des points entre 0 et 9 999.",
+    "fromReset": "Compté depuis le reset de saison du {date} (rang donné par SplatNet, 300 pts)."
   },
   "comp": {
     "title": "Composition",
