@@ -79,6 +79,8 @@ export type RankProgress = {
   stopped: { reason: "missing" | "mismatch" | "gap" | "manual"; at: string; seen: string | null } | null;
   /** SplatNet moved you up a rank the count had not reached: it went to the bottom of that rank, a few points off. */
   estimated: { at: string; rank: string } | null;
+  /** The count after each match of the current season, with its starting point and reset (the points curve). */
+  trail?: { at: string; points: number; rank: string }[];
 };
 
 type Anchor = { rank: string; points: number; at: string; from: RankProgress["from"] };
@@ -135,6 +137,7 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
 
   let rank = from.rank, points = from.points, asOf = from.at, since = from.at, kind = from.from;
   let season = seasonOf(new Date(from.at));
+  const trail: NonNullable<RankProgress["trail"]> = [{ at: from.at, points, rank }];
   // The best rank reached up to now, for a reset below S+ (the ranks SplatNet showed, and the counted one).
   let best = rank;
   const see = (r: string | null) => {
@@ -150,6 +153,7 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
       estimated = null;
       asOf = since = season.start.toISOString();
       kind = "reset";
+      trail.push({ at: asOf, points, rank });
     }
   };
 
@@ -240,6 +244,7 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
     see(rank);
     if (rank === "S+50") points = Math.min(points, 9999);
     asOf = m.playedAt;
+    trail.push({ at: asOf, points, rank });
   }
   // A season that started since the last match: its reset applies before you play in it.
   if (now.getTime() >= season.end.getTime()) {
@@ -248,7 +253,11 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
   }
   const out: Held = held ?? { rank, points, asOf, estimated };
   const r = rankRange(out.rank)!;
-  return { ...out, lo: r.lo, hi: r.hi, promoReady: r.promo && out.points >= r.hi, from: kind, since, stopped };
+  const thisSeason = seasonOf(now).id;
+  return {
+    ...out, lo: r.lo, hi: r.hi, promoReady: r.promo && out.points >= r.hi, from: kind, since, stopped,
+    trail: trail.filter((e) => seasonId(e.at) === thisSeason),
+  };
 }
 
 /** How many Series won, or Open wins, the rest of the rank takes (1.3.11). `target` is the next rank, or null on a
@@ -275,4 +284,66 @@ export function rankProjection(rows: MatchRow[], p: RankProgress | null): RankPr
   const open = openWin !== null ? Math.ceil(left / openWin) : null;
   if (series === null && open === null) return null;
   return { target: r.promo ? null : nextRank(p.rank), series, open, seriesNet, openWin };
+}
+
+/** Net Anarchy points over some matches, a session's (1.3.11): each Open match's points, each Series' entry cost at
+ * its first match and SplatNet's points at its end. Promotion series stay out (they reset the points). `complete`
+ * is false when a match lacks what the total needs. Null without Anarchy matches. */
+export function anarchyPointsOf(ms: MatchRow[]): { net: number; complete: boolean } | null {
+  const a = ms.filter((m) => m.mode === "anarchy_series" || m.mode === "anarchy_open");
+  if (!a.length) return null;
+  let net = 0, complete = true;
+  for (const m of a) {
+    if (m.mode === "anarchy_open") {
+      if (m.anarchyPointsDelta == null) complete = false;
+      else net += m.anarchyPointsDelta;
+      continue;
+    }
+    if (!m.set || m.set.placement || m.set.maxWins !== 5 || m.seriesEnd?.promo) continue;
+    if (m.set.wins + m.set.losses === 1) {
+      const r = m.anarchyRank ? rankRange(m.anarchyRank) : null;
+      if (r) net -= r.charge;
+      else complete = false;
+    }
+    if (closes(m)) {
+      const e = m.seriesEnd;
+      if (!e || e.state === "INPROGRESS" || e.points == null) complete = false;
+      else net += e.points;
+    }
+  }
+  return { net, complete };
+}
+
+export type GoalPlan = {
+  rank: string;
+  /** Points still to gain, ranks with a promotion series counted up to their top. */
+  points: number;
+  promotions: number;
+  /** Series to win (promotion series included), from what yours earn; null without enough history. */
+  series: number | null;
+  open: number | null;
+  /** Days left in the season, and Series to win per day. */
+  days: number;
+  perDay: number | null;
+};
+
+/** The way to a rank goal this season (1.3.11), or null when it is reached, unknown or the count waits. */
+export function goalPlan(p: RankProgress | null, pr: RankProjection | null, goal: string, now: Date): GoalPlan | null {
+  if (!p || p.stopped) return null;
+  const gi = rankIndex(goal);
+  if (gi < 0 || gi <= rankIndex(p.rank)) return null;
+  let rank = p.rank, points = p.points, total = 0, promotions = 0;
+  while (rankIndex(rank) < gi) {
+    const r = rankRange(rank)!, next = nextRank(rank)!;
+    total += Math.max(0, r.hi - points);
+    if (r.promo) {
+      promotions++;
+      points = rankRange(next)!.lo;
+    } else points = r.hi;
+    rank = next;
+  }
+  const days = Math.max(1, Math.ceil((seasonOf(now).end.getTime() - now.getTime()) / 86_400_000));
+  const series = pr?.seriesNet && pr.seriesNet > 0 ? Math.ceil(total / pr.seriesNet) + promotions : null;
+  const open = pr?.openWin ? Math.ceil(total / pr.openWin) : null;
+  return { rank: goal, points: total, promotions, series, open, days, perDay: series === null ? null : Math.round((series / days) * 10) / 10 };
 }

@@ -5,7 +5,7 @@ import { goalLine } from "./goal.js";
 import { drawBestNine } from "./research.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtTime } from "../format.js";
-import { delta, GROUPS, L, modeBadge, modeIcon, num, pct, projectionText, RANKED, resBox, when, xpDelta } from "./common.js";
+import { anarchyPointsChip, delta, GROUPS, L, modeBadge, modeIcon, num, pct, projectionText, RANKED, resBox, when, xpDelta } from "./common.js";
 import { xpChart } from "./xpchart.js";
 
 let homeRule = "zones";
@@ -306,9 +306,9 @@ function sessionCard(s, settings, toggleFocus) {
         h("h2", {}, h("span", { class: "pos" }, `${s.wins} ${t("common.winShort")}`), " – ", h("span", { class: "neg" }, `${s.losses} ${t("common.lossShort")}`),
           streak ? h("span", { class: "muted session-streak" }, ` · ${streak}`) : null)),
       h("div", { class: "set-inline" }, focusBtn, h("a", { class: "btn-small", href: `#/session/${s.id}` }, t("session.open")))),
-    xpRules.length
+    xpRules.length || s.anarchyPoints
       ? h("div", { class: "chip-group" }, xpRules.map(([rule, v]) =>
-        h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rulesShort.${rule}`)} ${delta(v)}`)))
+        h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rulesShort.${rule}`)} ${delta(v)}`)), anarchyPointsChip(s.anarchyPoints))
       : null,
     goalLine(s.goal),
     lowShown ? [h("p", { class: "stoploss-msg", role: "status" }, t("form.low", { n: s.formLow })), heldLine(s.held)] : null,

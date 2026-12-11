@@ -804,3 +804,23 @@ body.modal-open { overflow: hidden; }
   .heat .cell .p { font-size: 13px; }
   .heat .cell .n-low { display: none; }
 }
+
+/* 1.3.11 Rotations: a slot that suits you (or not), from your % on its maps against your usual % in its rule. */
+.badge.rot-advice.good { background: var(--win); }
+.badge.rot-advice.hard { background: var(--loss); }
+.rot-slot.good-slot { box-shadow: inset 0 0 0 1px var(--win); }
+/* 1.3.11 Series page: points by rule and weapon, promotions, goal. */
+.src-table td:first-child { white-space: nowrap; font-weight: 700; }
+.promo-list li { padding: 8px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.promo-list li:first-child { border-top: 0; }
+.goal-plan .rank-big { font-size: 34px; }
+/* 1.3.11 phone: a table of a few columns becomes one block per row, each value with its label (no sideways scroll). */
+@media (max-width: 720px) {
+  .stack-table thead { display: none; }
+  .stack-table, .stack-table tbody { display: block; width: 100%; min-width: 0; }
+  .stack-table tr { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .stack-table tr:first-child { border-top: 0; }
+  table.data.stack-table td { padding: 0; border: 0; background: none; }
+  .stack-table td:first-child { flex: 1 0 100%; font-weight: 800; }
+  .stack-table td[data-l]::before { content: attr(data-l) " "; color: var(--muted); font-weight: 600; font-size: 12px; }
+}

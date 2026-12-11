@@ -2,7 +2,7 @@
 import { h, mount } from "../dom.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtDateTime, fmtTime } from "../format.js";
-import { delta, L, medalIcon, medalMarks, modeBadge, replayChip, replayNote, resultPill, xpDelta } from "./common.js";
+import { anarchyPointsChip, delta, L, medalIcon, medalMarks, modeBadge, num, replayChip, replayNote, resultPill, xpDelta } from "./common.js";
 import { journalWidget } from "./journal.js";
 import { img, weaponIcon } from "../img.js";
 import { recapButton } from "../recapimg.js";
@@ -70,6 +70,9 @@ export async function render(root, ctx, id) {
       big: { left: s.wins, right: s.losses, caption: `${n} ${t("sessions.matches")} · ${n ? Math.round((s.wins / n) * 100) : 0} %` },
       lines: [
         ...Object.entries(s.xp).map(([rule, v]) => ({ label: `XP ${t(`rulesShort.${rule}`)}`, value: delta(v), tone: v > 0 ? "win" : v < 0 ? "loss" : null })),
+        s.anarchyPoints
+          ? { label: t("sessions.pointsLabel"), value: `${s.anarchyPoints.net >= 0 ? "+" : "−"}${num(Math.abs(s.anarchyPoints.net))}`, tone: s.anarchyPoints.net > 0 ? "win" : s.anarchyPoints.net < 0 ? "loss" : null }
+          : null,
         { label: t("share.duration"), value: fmtMinutes(s.minutes), tone: null },
         s.streak ? { label: t("share.end"), value: s.streak > 0 ? `+${s.streak}` : `${s.streak}`, tone: s.streak > 0 ? "win" : "loss" } : null,
       ].filter(Boolean),
@@ -85,8 +88,9 @@ export async function render(root, ctx, id) {
           h("h1", { class: "page-title" }, fmtDateTime(s.start, L())),
           h("div", { class: "muted" }, `${fmtMinutes(s.minutes)} · ${d.matches.length} ${t("sessions.matches")}`)),
         h("div", { class: "session-score" }, h("span", { class: "pos" }, s.wins), " – ", h("span", { class: "neg" }, s.losses))),
-      Object.keys(s.xp).length
-        ? h("div", { class: "chip-group" }, Object.entries(s.xp).map(([rule, v]) => h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rules.${rule}`)} ${delta(v)}`)))
+      Object.keys(s.xp).length || s.anarchyPoints
+        ? h("div", { class: "chip-group" }, Object.entries(s.xp).map(([rule, v]) => h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rules.${rule}`)} ${delta(v)}`)),
+          anarchyPointsChip(s.anarchyPoints))
         : null,
       goalLine(d.goal),
       luckLine(d.luck, d.held),

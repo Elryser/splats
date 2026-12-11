@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { type RankProgress, rankProgress, rankProjection, rankRange } from "../app/analyze/rank_points.ts";
+import { anarchyPointsOf, goalPlan, type RankProgress, rankProgress, rankProjection, rankRange } from "../app/analyze/rank_points.ts";
 import { row } from "./fixtures/rows.ts";
 import type { MatchRow, SeriesEnd } from "../app/types.ts";
 
@@ -252,3 +252,34 @@ Deno.test("projection: Series that earn less than they cost give no Series count
   const rows = [...wonSeries(150), ...wonSeries(160), ...wonSeries(170), ...openWins(5, 12)];
   assertEquals(rankProjection(rows, prog("S+4", 1990)), { target: "S+5", series: null, open: 5, seriesNet: -20, openWin: 12 });
 });
+
+// 1.3.11: the season's points curve, the points of a session, and the plan to a rank goal.
+Deno.test("trail: the count after each match, with the starting point and the season reset", () => {
+  const rows = [open(nov(21), "S+3", 50), open(dec(3), "S", 5), open(dec(4), "S", 7)];
+  const p = rankProgress(rows, { rank: "S+3", points: 1600, at: nov(20) }, now)!;
+  assertEquals(p.trail, [
+    { at: dec(1, 0), points: 300, rank: "S" }, { at: dec(3), points: 305, rank: "S" }, { at: dec(4), points: 312, rank: "S" },
+  ]);
+});
+
+Deno.test("session points: Open points, a Series' entry cost at its first match and SplatNet's points at its end", () => {
+  t = 0;
+  const s4 = (w: number, l: number, extra: Partial<MatchRow> = {}) => series(w, l, { anarchyRank: "S+4", ...extra });
+  const rows = [s4(1, 0), s4(2, 0), s4(3, 0), s4(4, 0), s4(5, 0, { seriesEnd: end({ rankAfter: "S+4", points: 300 }) }), open(dec(3), "S+4", 9)];
+  assertEquals(anarchyPointsOf(rows), { net: -180 + 300 + 9, complete: true });
+  // A Series begun before the session: only its end counts; a match without its points makes the total partial.
+  assertEquals(anarchyPointsOf(rows.slice(2, 5)), { net: 300, complete: true });
+  assertEquals(anarchyPointsOf([...rows, open(dec(4), "S+4", null as unknown as number)]), { net: 129, complete: false });
+  assertEquals(anarchyPointsOf([row(dec(3), "win")]), null);
+});
+
+Deno.test("goal plan: points to gain across ranks, promotions on the way, Series won needed and the pace to the season end", () => {
+  const p = prog("S+7", 2800); // S+7: 2750–3100; S+8: 3100–3450; S+9 (promotion): 3450–3800; then S+10 from 300
+  const pr = { target: "S+8", series: 3, open: 30, seriesNet: 120, openWin: 10 };
+  const g = goalPlan(p, pr, "S+11", now)!;
+  // 300 (to S+8) + 350 (S+8) + 350 (S+9, up to its promotion) + 350 (S+10) = 1350 points, 1 promotion.
+  assertEquals([g.points, g.promotions, g.series, g.open, g.days], [1350, 1, 12 + 1, 135, 82]); // 9 Dec → 1 Mar
+  assertEquals(goalPlan(p, pr, "S+7", now), null); // already there
+  assertEquals(goalPlan(p, null, "S+11", now)?.series, null); // no history: points and promotions only
+});
+

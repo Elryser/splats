@@ -1,5 +1,6 @@
 // Sessions: runs of matches separated by less than the session gap (spec §8, 20 minutes by default).
 import type { MatchRow, Rule } from "../types.ts";
+import { anarchyPointsOf } from "./rank_points.ts";
 
 export type Session = {
   /** Timestamp of the first match ("yyyymmddThhmmss"), stable while the matches do not change. */
@@ -14,6 +15,8 @@ export type Session = {
   streak: number;
   /** XP won or lost per rule (X matches with a known before and after). */
   xp: Partial<Record<Rule, number>>;
+  /** Net Anarchy points (1.3.11): null without Anarchy matches; `complete` false when one lacked its points. */
+  anarchyPoints: { net: number; complete: boolean } | null;
   minutes: number;
   /** The newest session while its last match ended less than the gap ago. */
   current: boolean;
@@ -47,6 +50,7 @@ function summarize(ms: MatchRow[], current: boolean): Session {
     losses,
     streak,
     xp,
+    anarchyPoints: anarchyPointsOf(ms),
     minutes: Math.round((Date.parse(end) - Date.parse(start)) / 60000),
     current,
   };

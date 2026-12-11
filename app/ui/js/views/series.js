@@ -6,6 +6,8 @@ import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
 import { L, num, pager, pageSize, projectionBasis, projectionText } from "./common.js";
 import { setDots } from "./home.js";
+import { linePath } from "../charts.js";
+import { weaponIcon } from "../img.js";
 
 let page = 0;
 
@@ -73,6 +75,117 @@ function stopText(st) {
   return t("series.stopped", { date });
 }
 
+/** 1.3.11: the season's points curve (the calculated total after each match), each rank change marked. */
+function curveCard(p) {
+  const tr = p?.trail ?? [];
+  const head = h("h2", {}, t("series.curveTitle"));
+  if (tr.length < 2) return h("section", { class: "card grow" }, head, h("p", { class: "muted" }, t("series.curveEmpty")));
+  // A narrower drawing on a phone, so its labels stay readable once scaled to the screen.
+  const phone = globalThis.matchMedia?.("(max-width: 720px)").matches;
+  const w = phone ? 400 : 800, hgt = phone ? 240 : 230;
+  const lp = linePath(tr.map((e, i) => ({ x: i, y: e.points })), { w, h: hgt, pad: 18 });
+  const marks = tr.flatMap((e, i) => (i && e.rank !== tr[i - 1].rank ? [{ x: lp.x(i), y: lp.y(e.points), rank: e.rank }] : []));
+  const last = tr[tr.length - 1];
+  return h("section", { class: "card grow" },
+    h("div", { class: "between" }, head, h("span", { class: "muted num" }, `${tr[0].rank} → ${last.rank}`)),
+    h("svg", { viewBox: `0 0 ${w} ${hgt + 4}`, width: "100%", role: "img", "aria-label": t("series.curveTitle"), style: { display: "block" } },
+      lp.yTicks.map((tk) => [
+        h("line", { x1: 0, x2: w, y1: tk.y, y2: tk.y, stroke: "#2A2236" }),
+        h("text", { x: 4, y: tk.y - 4, fill: "#9A90AB", "font-size": 11 }, num(tk.label)),
+      ]),
+      marks.map((m) => [
+        h("line", { x1: m.x, x2: m.x, y1: 0, y2: hgt, stroke: "#B794F6", "stroke-dasharray": "3 4", "stroke-opacity": 0.6 }),
+        h("text", { x: m.x + 4, y: 12, fill: "#B794F6", "font-size": 11, "font-weight": 800 }, m.rank),
+      ]),
+      h("path", { d: lp.d, fill: "none", stroke: "#D6F53D", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }),
+      h("circle", { cx: lp.x(tr.length - 1), cy: lp.y(last.points), r: 6, fill: "#D6F53D", stroke: "#1C1726", "stroke-width": 2.5 })),
+    h("p", { class: "muted small-note" }, t("series.curveHelp", { date: day(tr[0].at), n: tr.length - 1 })));
+}
+
+/** 1.3.11: a rank to reach this season, and the pace it takes from what your Series and Open wins earn. */
+function goalCard(d, ctx, redraw) {
+  const p = d.progress, g = d.insights?.goal ?? null, plan = d.insights?.plan ?? null;
+  const at = p ? d.ranks.indexOf(p.rank) : -1;
+  const above = d.ranks.filter((_, i) => i > at);
+  const pick = h("select", { class: "input small", "aria-label": t("series.goalPick") },
+    above.map((r, i) => h("option", { value: r, selected: (g ? r === g.rank : i === Math.min(4, above.length - 1)) ? true : null }, r)));
+  const form = above.length
+    ? h("div", { class: "set-inline", style: { flexWrap: "wrap", gap: "8px", marginTop: "10px" } },
+      pick,
+      h("button", { type: "button", class: "btn-small primary", onClick: async () => { await ctx.api.post("/api/anarchy/goal", { rank: pick.value }); redraw(); } }, t("series.goalSet")),
+      g ? h("button", { type: "button", class: "btn-small", onClick: async () => { await ctx.api.del("/api/anarchy/goal"); redraw(); } }, t("series.goalClear")) : null)
+    : null;
+  let body;
+  if (!g) body = h("p", { class: "muted" }, t("series.goalNone"));
+  else if (p && d.ranks.indexOf(p.rank) >= d.ranks.indexOf(g.rank)) body = h("p", { class: "pos", style: { fontWeight: 800 } }, t("series.goalReached"));
+  else if (!plan) body = h("p", { class: "muted" }, t("series.goalPaused"));
+  else {
+    const what = [
+      plan.series == null ? null : plan.series === 1 ? t("series.projSeriesOne") : t("series.projSeriesMany", { n: plan.series }),
+      plan.open == null ? null : plan.open === 1 ? t("series.projOpenOne") : t("series.projOpenMany", { n: plan.open }),
+    ].filter(Boolean).join(t("series.projOr"));
+    body = h("div", { class: "goal-plan" },
+      h("div", { class: "set-inline", style: { alignItems: "baseline", gap: "12px" } },
+        h("span", { class: "rank-big" }, g.rank),
+        h("strong", { class: "num" }, t("series.goalPoints", { n: num(plan.points) }),
+          plan.promotions ? ` ${plan.promotions === 1 ? t("series.goalPromoOne") : t("series.goalPromoMany", { n: plan.promotions })}` : "")),
+      what ? h("p", { class: "num", style: { margin: "8px 0 0", fontWeight: 700 } }, `≈ ${what}`) : h("p", { class: "muted" }, t("series.goalNoHistory")),
+      h("p", { class: "muted num", style: { margin: "4px 0 0" } },
+        t("series.goalDays", { n: plan.days }),
+        plan.perDay != null ? ` · ${t(plan.perDay < 2 ? "series.goalPaceOne" : "series.goalPaceMany", { n: num(plan.perDay, 1) })}` : ""));
+  }
+  return h("section", { class: "card side" }, h("h2", {}, t("series.goalTitle")), body, form);
+}
+
+/** 1.3.11: where your points come from this season, per rule or per weapon: Series (net, entry cost taken off) and
+ * Open, average per Series and per match, with how many. */
+function sourcesCard(title, lines, label, nameOf, help = true) {
+  const avg = (x) => (x.n ? signed(Math.round(x.net / x.n)) : "—");
+  return h("section", { class: "card grow" },
+    h("h2", {}, title),
+    lines.length
+      ? h("div", { class: "table-wrap" }, h("table", { class: "data num src-table stack-table" },
+        h("thead", {}, h("tr", {}, [label, t("series.srcSeries"), t("series.srcOpen"), t("series.srcNet")].map((c) => h("th", {}, c)))),
+        h("tbody", {}, lines.map((l) => {
+          const total = l.series.net + l.open.net;
+          return h("tr", {},
+            h("td", {}, nameOf(l)),
+            h("td", { "data-l": t("series.srcSeries") }, avg(l.series), l.series.n ? h("span", { class: "dim" }, ` · ${l.series.n}`) : null),
+            h("td", { "data-l": t("series.srcOpen") }, avg(l.open), l.open.n ? h("span", { class: "dim" }, ` · ${l.open.n}`) : null),
+            h("td", { "data-l": t("series.srcNet"), class: total >= 0 ? "pos" : "neg", style: { fontWeight: 800 } }, signed(total)));
+        }))))
+      : h("p", { class: "muted" }, t("series.srcNone")),
+    help ? h("p", { class: "muted small-note" }, t("series.srcHelp")) : null);
+}
+
+/** 1.3.11: promotion attempts, per season and rank, the latest first. */
+function promotionsCard(list) {
+  if (!list?.length) return null;
+  return h("section", { class: "card" },
+    h("h2", {}, t("series.promoTitle")),
+    h("ul", { class: "rank-list promo-list" }, list.map((x) =>
+      h("li", { class: "between" },
+        h("span", {}, h("strong", { class: "num" }, `${x.from} → ${x.to}`), h("span", { class: "muted" }, ` · ${day(x.last)}`)),
+        h("span", { class: "num" }, x.tries === 1 ? t("series.promoTriesOne") : t("series.promoTriesMany", { n: x.tries }), " ",
+          h("span", { class: ["pill", x.won ? "win" : "loss"] }, x.won ? t("series.promoUp") : t("series.promoFail")))))));
+}
+
+/** 1.3.11: past seasons, the latest first: best rank, net points, Series won, best rule. */
+function seasonsCard(list) {
+  if (!list?.length) return null;
+  return h("section", { class: "card" },
+    h("h2", {}, t("series.seasonsTitle")),
+    h("div", { class: "table-wrap" }, h("table", { class: "data num stack-table" },
+      h("thead", {}, h("tr", {}, [t("season.label"), t("series.seasonRank"), t("series.srcNet"), t("series.seasonSeries"), t("series.seasonBest")].map((c) => h("th", {}, c)))),
+      h("tbody", {}, list.map((x) => h("tr", {},
+        h("td", {}, `${t(`season.${x.name.toLowerCase()}`)} ${x.year}`),
+        h("td", { "data-l": t("series.seasonRank"), style: { fontWeight: 800 } }, x.rankMax ?? "—"),
+        h("td", { "data-l": t("series.srcNet"), class: x.net >= 0 ? "pos" : "neg" }, signed(x.net)),
+        h("td", { "data-l": t("series.seasonSeries") }, `${x.seriesWon} / ${x.seriesTotal}`),
+        h("td", { "data-l": t("series.seasonBest") }, x.bestRule ? `${t(`rulesShort.${x.bestRule.rule}`)} (${signed(x.bestRule.net)})` : "—")))))),
+    h("p", { class: "muted small-note" }, t("series.seasonsHelp")));
+}
+
 function historyCard(d, redraw) {
   const size = pageSize("series");
   return h("section", { class: "card" },
@@ -99,18 +212,26 @@ function historyCard(d, redraw) {
 export async function render(root, ctx) {
   const draw = async () => {
     const size = pageSize("series");
-    let d = await ctx.api.get(`/api/anarchy?limit=${size}&offset=${page * size}`);
+    let d = await ctx.api.get(`/api/anarchy?limit=${size}&offset=${page * size}&insights=1`);
     if (!d.items.length && page > 0) {
       page = 0;
-      d = await ctx.api.get(`/api/anarchy?limit=${size}&offset=0`);
+      d = await ctx.api.get(`/api/anarchy?limit=${size}&offset=0&insights=1`);
     }
+    const ins = d.insights ?? {};
     mount(root,
       h("a", { href: "#/home", style: { fontWeight: 800 } }, `← ${t("nav.home")}`),
       h("h1", { class: "page-title" }, t("modes.anarchy_series")),
       h("div", { class: "stack" },
         rankCard(d, ctx, draw),
+        h("div", { class: "row" }, curveCard(d.progress), goalCard(d, ctx, draw)),
+        h("div", { class: "row" },
+          sourcesCard(t("series.byRuleTitle"), ins.byRule ?? [], t("series.srcRule"), (l) => t(`rules.${l.id}`)),
+          sourcesCard(t("series.byWeaponTitle"), ins.byWeapon ?? [], t("series.srcWeapon"),
+            (l) => h("span", { class: "with-thumb" }, weaponIcon(l.img, l.name, 24), l.name), false)),
+        promotionsCard(ins.promotions),
         d.current ? h("section", { class: "card" }, h("h2", {}, t("series.current")), setDots(d.current)) : null,
-        historyCard(d, draw)));
+        historyCard(d, draw),
+        seasonsCard(ins.seasons)));
   };
   await draw();
 }
