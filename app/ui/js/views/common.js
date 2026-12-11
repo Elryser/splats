@@ -53,6 +53,22 @@ export function modeIcon(g, size = 30) {
     img(`/img/mode_icon/${file}.svg`, "", fallback));
 }
 
+/** 1.3.12: the page background takes the colour of the mode it shows (home: the chosen mode; the Match X and
+ * Series pages; a match: its mode), lighter at the top. Pages that mix the modes keep SPLATS' purple: the router
+ * clears it on every page change. Takes a mode group ("x") or a match mode ("anarchy_series"). */
+export function tintPage(mode) {
+  const main = document.getElementById("main");
+  if (!main) return;
+  const g = GROUPS.find((x) => x.id === (GROUP_OF[mode] ?? mode));
+  if (g) {
+    main.style.setProperty("--page-c", g.color);
+    main.dataset.tint = g.id;
+  } else {
+    main.style.removeProperty("--page-c");
+    delete main.dataset.tint;
+  }
+}
+
 /** Mode icon for one match ("anarchy_series", "challenge"…), with the mode name as tooltip. */
 export function modeBadge(mode, size = 22) {
   const id = GROUP_OF[mode] ?? "turf";

@@ -568,6 +568,9 @@ async function route() {
     return;
   }
   shell.main.className = "page wrap";
+  // Every page starts in SPLATS' purple; a page that shows one mode tints it (views/common.js tintPage).
+  shell.main.style.removeProperty("--page-c");
+  delete shell.main.dataset.tint;
   mount(root, shell.header, shell.ticker, shell.banner, shell.main, shell.footer);
   renderChrome();
   renderTicker();

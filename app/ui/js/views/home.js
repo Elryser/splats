@@ -5,7 +5,7 @@ import { goalLine } from "./goal.js";
 import { drawBestNine } from "./research.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtTime } from "../format.js";
-import { anarchyPointsChip, delta, GROUPS, L, modeBadge, modeIcon, num, pct, projectionText, RANKED, resBox, when, xpDelta } from "./common.js";
+import { anarchyPointsChip, delta, GROUPS, L, modeBadge, modeIcon, num, pct, projectionText, RANKED, resBox, tintPage, when, xpDelta } from "./common.js";
 import { xpChart } from "./xpchart.js";
 
 let homeRule = "zones";
@@ -372,6 +372,7 @@ function bottomRow(below, last, series) {
 
 export async function render(root, ctx) {
   const draw = async () => {
+    tintPage(ctx.group);
     const q = `group=${ctx.group}`;
     const [current, settings] = await Promise.all([
       ctx.api.get("/api/session/current").catch(() => null),

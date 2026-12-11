@@ -4,7 +4,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { L, num, pager, pageSize, projectionBasis, projectionText } from "./common.js";
+import { L, num, pager, pageSize, projectionBasis, projectionText, tintPage } from "./common.js";
 import { setDots } from "./home.js";
 import { linePath } from "../charts.js";
 import { weaponIcon } from "../img.js";
@@ -210,6 +210,7 @@ function historyCard(d, redraw) {
 }
 
 export async function render(root, ctx) {
+  tintPage("anarchy");
   const draw = async () => {
     const size = pageSize("series");
     let d = await ctx.api.get(`/api/anarchy?limit=${size}&offset=${page * size}&insights=1`);
