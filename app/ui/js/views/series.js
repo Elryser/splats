@@ -39,17 +39,25 @@ function rankCard(d, ctx, redraw) {
   }
   const share = Math.max(0, Math.min(1, (p.points - p.lo) / Math.max(1, p.hi - p.lo)));
   return h("section", { class: "card" },
-    h("div", { class: "between" }, h("h2", {}, t("series.rankTitle")), h("span", { class: "badge" }, t("series.calculated"))),
+    h("div", { class: "between" }, h("h2", {}, t("series.rankTitle")),
+      h("span", { class: "set-inline", style: { gap: "6px" } },
+        h("span", { class: "badge" }, t("series.calculated")),
+        p.estimated && !p.stopped ? h("span", { class: "badge" }, t("series.estimated")) : null)),
     h("div", { class: "set-inline", style: { alignItems: "baseline", gap: "14px" } },
       h("span", { class: "rank-big" }, p.rank),
       h("strong", { class: "num", style: { fontSize: "22px" } }, t("series.pts", { n: num(p.points) }))),
     h("div", { class: "progress", style: { margin: "10px 0 6px" }, role: "img", "aria-label": `${num(p.points)} / ${num(p.hi)}` },
       h("div", { style: { width: `${share * 100}%`, background: "var(--led)" } })),
-    h("p", { class: "muted num", style: { margin: 0 } },
+    p.stopped ? null : h("p", { class: "muted num", style: { margin: 0 } },
       p.promoReady ? t("series.promoReady") : t("series.toNext", { n: num(Math.max(0, p.hi - p.points)), lo: num(p.lo), hi: num(p.hi) })),
     h("p", { class: "muted small-note" },
       t(p.from === "promotion" ? "series.fromPromo" : p.from === "reset" ? "series.fromReset" : "series.fromInput", { date: day(p.since) })),
-    p.stopped ? h("p", { class: "neg small-note" }, t("series.stopped", { date: day(p.stopped.at) })) : null,
+    p.estimated && !p.stopped ? h("p", { class: "muted small-note" }, t("series.estimatedNote", { date: day(p.estimated.at), rank: p.estimated.rank })) : null,
+    p.stopped
+      ? h("p", { class: "neg small-note" }, p.stopped.reason === "mismatch"
+        ? t("series.mismatch", { date: day(p.stopped.at), rank: p.stopped.seen ?? "?" })
+        : t("series.stopped", { date: day(p.stopped.at) }))
+      : null,
     h("p", { class: "muted small-note" }, t("series.explain")),
     form);
 }

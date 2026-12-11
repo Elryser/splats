@@ -171,16 +171,21 @@ function rankCard(s, p) {
   const points = p
     ? h("div", { class: "rank-points" },
       h("div", { class: "between" },
-        h("span", { class: "stat-label" }, t("series.points"), " ", h("span", { class: "badge" }, t("series.calculated"))),
+        h("span", { class: "stat-label" }, t("series.points"), " ", h("span", { class: "badge" }, t("series.calculated")),
+          p.estimated && !p.stopped ? [" ", h("span", { class: "badge" }, t("series.estimated"))] : null),
         h("strong", { class: "num" }, `${p.rank} · ${t("series.pts", { n: num(p.points) })}`)),
       h("div", { class: "progress", role: "img", "aria-label": `${num(p.points)} / ${num(p.hi)}` },
         h("div", { style: { width: `${share * 100}%`, background: "var(--led)" } })),
-      h("span", { class: "muted num", style: { fontSize: "12px" } },
-        p.promoReady ? t("series.promoReady") : t("series.toNext", { n: num(Math.max(0, p.hi - p.points)), lo: num(p.lo), hi: num(p.hi) })),
+      // A count that waits (missing points, or a rank on SplatNet it cannot explain) says so instead of the distance.
+      p.stopped
+        ? h("a", { class: "neg", href: "#/series", style: { fontSize: "12px" } },
+          t("home.pointsStopped", { date: new Date(p.stopped.at).toLocaleDateString(L(), { day: "numeric", month: "long" }) }))
+        : h("span", { class: "muted num", style: { fontSize: "12px" } },
+          p.promoReady ? t("series.promoReady") : t("series.toNext", { n: num(Math.max(0, p.hi - p.points)), lo: num(p.lo), hi: num(p.hi) })),
       // The total is calculated: when its rank is not the one SplatNet gives, the value you entered is off. Not
       // right after a season change (no match played since): SplatNet may still show last season's rank, and the
       // season's first match sets the rank anyway.
-      s.rank && p.rank !== s.rank && !(p.from === "reset" && p.asOf === p.since) ? h("a", { class: "neg", href: "#/series", style: { fontSize: "12px" } }, t("home.pointsMismatch", { rank: s.rank })) : null)
+      !p.stopped && s.rank && p.rank !== s.rank && !(p.from === "reset" && p.asOf === p.since) ? h("a", { class: "neg", href: "#/series", style: { fontSize: "12px" } }, t("home.pointsMismatch", { rank: s.rank })) : null)
     : h("a", { class: "muted", href: "#/series", style: { fontSize: "13px" } }, t("home.pointsSetup"));
   return h("section", { class: "card grow fit" },
     h("h2", {}, t("home.rankTitle")),

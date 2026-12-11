@@ -238,7 +238,8 @@
     "seriesPower": "시리즈 웨폰 파워",
     "seriesPowerBest": "{w} · 최고 {v}",
     "pointsSetup": "포인트: 한 번 입력하면 진행 상황을 볼 수 있습니다 →",
-    "pointsMismatch": "SplatNet은 {rank}입니다. 입력값이 맞지 않으니 수정하세요 →"
+    "pointsMismatch": "SplatNet은 {rank}입니다. 입력값이 맞지 않으니 수정하세요 →",
+    "pointsStopped": "{date}부터 계산 일시 중지: 이유 보기 →"
   },
   "xp": {
     "title": "X 매치",
@@ -1636,7 +1637,7 @@
     "promoReady": "승급전 도전 가능",
     "fromInput": "{date}에 입력한 값부터 계산.",
     "fromPromo": "{date} 승급 성공부터 계산 (새 랭크의 하한).",
-    "stopped": "{date}에 계산 중단: SplatNet이 일부 포인트를 주지 않았습니다. 현재 값을 입력하면 다시 계산합니다.",
+    "stopped": "{date}에 계산 중지: SplatNet이 한 경기의 포인트를 주지 않았습니다. 현재 값을 입력하거나, 다음 승급 또는 다음 시즌 초기화 때 자동으로 다시 시작됩니다.",
     "explain": "SplatNet은 랭크는 주지만 포인트 합계는 주지 않습니다. 게임에 표시된 대로 한 번 입력하면 SPLATS가 각 챌린지의 증감(참가 포인트 차감)을 더합니다. 승급에 성공하면 합계가 자동으로 맞춰집니다. 시즌이 바뀌면 SPLATS가 초기화를 자동으로 적용합니다: S+10 이상 → S+0, S+0~S+9 → S, 그 아래는 최고 랭크의 두 단계 아래, 포인트는 모두 300.",
     "rank": "랭크",
     "points": "포인트",
@@ -1659,7 +1660,10 @@
     "link": "챌린지 기록 →",
     "outOfRange": "{rank}는 {lo}~{hi} 포인트입니다. 게임에서 값을 확인하세요.",
     "badValue": "입력할 수 없습니다. 랭크와 0~9,999 포인트를 고르세요.",
-    "fromReset": "{date} 시즌 초기화부터 계산 (랭크는 SplatNet 기준, 300포인트)."
+    "fromReset": "{date} 시즌 초기화부터 계산 (랭크는 SplatNet 기준, 300포인트).",
+    "estimated": "추정",
+    "estimatedNote": "{date}, 계산이 닿기 전에 SplatNet에서 {rank}(으)로 올라 그 랭크의 시작점으로 맞췄습니다 (몇 포인트 오차).",
+    "mismatch": "{date}에 계산 중지: SplatNet에서는 {rank}인데 계산으로는 설명할 수 없습니다 (누락된 경기 또는 잘못된 시작값). 값을 고치거나, 다음 승급 또는 다음 시즌 초기화 때 자동으로 다시 시작됩니다."
   },
   "comp": {
     "title": "조합",

@@ -36,8 +36,8 @@ Deno.test("a promotion won sets the value by itself: the bottom of the new rank,
   const rows = [
     series(1, 0, { anarchyRank: "S+9" }), series(2, 0), series(3, 0), series(4, 0),
     series(5, 0, { seriesEnd: end({ promo: true, rankUp: true, rankAfter: "S+10", points: 0 }) }),
-    series(0, 1, { anarchyRank: "S+10", outcome: "loss" }), series(0, 2, { outcome: "loss" }),
-    series(0, 3, { outcome: "loss", seriesEnd: end({ state: "FAILED", rankAfter: "S+10", points: -40 }) }),
+    series(0, 1, { anarchyRank: "S+10", outcome: "loss" }), series(0, 2, { anarchyRank: "S+10", outcome: "loss" }),
+    series(0, 3, { anarchyRank: "S+10", outcome: "loss", seriesEnd: end({ state: "FAILED", rankAfter: "S+10", points: -40 }) }),
   ];
   const p = rankProgress(rows, null, now)!;
   assertEquals([p.rank, p.points, p.from], ["S+10", 300 - 180 - 40, "promotion"]);
@@ -119,8 +119,8 @@ Deno.test("the same at the end of a Series that SplatNet reports with the rank i
   t = 0;
   const start = { rank: "S+3", points: 1600, at: new Date(Date.UTC(2026, 11, 3) - 60_000).toISOString() };
   const rows = [
-    series(1, 0, { anarchyRank: "S+3" }), series(2, 0), series(3, 0), series(4, 0),
-    series(5, 0, { seriesEnd: end({ rankAfter: "S+3", points: 285 }) }),
+    series(1, 0, { anarchyRank: "S+3" }), series(2, 0, { anarchyRank: "S+3" }), series(3, 0, { anarchyRank: "S+3" }),
+    series(4, 0, { anarchyRank: "S+3" }), series(5, 0, { anarchyRank: "S+3", seriesEnd: end({ rankAfter: "S+3", points: 285 }) }),
   ];
   const p = rankProgress(rows, start, now)!;
   assertEquals([p.rank, p.points], ["S+4", 1600 - 180 + 285]);
@@ -151,3 +151,41 @@ Deno.test("season reset: a first stored match above S+0 is not the season's firs
   const p = rankProgress(rows, { rank: "S+3", points: 1500, at: nov(20) }, now)!;
   assertEquals([p.rank, p.points, p.stopped?.at], ["S", 300, dec(5)]);
 });
+
+// 1.3.11: the count checks itself against the rank SplatNet shows on each match (the rank before it).
+Deno.test("SplatNet moves you up one rank the count had not reached: it resets to the bottom of that rank, estimated", () => {
+  const rows = [open(dec(3), "S+3", 10), open(dec(4), "S+4", 10)];
+  const p = rankProgress(rows, { rank: "S+3", points: 1400, at: dec(2) }, now)!;
+  assertEquals([p.rank, p.points, p.stopped, p.estimated], ["S+4", 1710, null, { at: dec(4), rank: "S+4" }]);
+});
+
+Deno.test("the same when a Series ends one rank above the count", () => {
+  const s3 = (w: number, extra: Partial<MatchRow> = {}) => series(w, 0, { anarchyRank: "S+3", ...extra });
+  t = 0;
+  const rows = [s3(1), s3(2), s3(3), s3(4), s3(5, { seriesEnd: end({ rankAfter: "S+4", points: 250 }) })];
+  const p = rankProgress(rows, { rank: "S+3", points: 1300, at: dec(2) }, now)!;
+  assertEquals([p.rank, p.points, p.estimated?.rank], ["S+4", 1700, "S+4"]);
+});
+
+Deno.test("SplatNet several ranks above the count (matches missed): it stops and says so, values from before", () => {
+  const rows = [open(dec(3), "S+2", 10), open(dec(4), "S+23", 10), open(dec(5), "S+23", 8)];
+  const p = rankProgress(rows, { rank: "S+2", points: 1100, at: dec(2) }, now)!;
+  assertEquals([p.rank, p.points, p.stopped], ["S+2", 1110, { reason: "mismatch", at: dec(4), seen: "S+23" }]);
+});
+
+Deno.test("SplatNet under the count (the value was too high): it stops and says so", () => {
+  const rows = [open(dec(3), "S+3", 60), open(dec(4), "S+3", 10)];
+  const p = rankProgress(rows, { rank: "S+3", points: 1680, at: dec(2) }, now)!;
+  assertEquals([p.rank, p.points, p.stopped?.reason, p.stopped?.seen], ["S+4", 1740, "mismatch", "S+3"]);
+});
+
+Deno.test("after a stop, the next promotion won starts the count again, exact", () => {
+  const rows = [open(dec(3), "S+2", 10), open(dec(4), "S+23", 10),
+    series(1, 0, { anarchyRank: "S+29", playedAt: dec(6, 10) }),
+    series(3, 0, { anarchyRank: "S+29", playedAt: dec(6, 11), set: { wins: 3, losses: 0, maxWins: 3, maxLosses: 3, placement: false },
+      seriesEnd: end({ promo: true, rankUp: true, rankAfter: "S+30", points: 0 }) }),
+    open(dec(7), "S+30", 12)];
+  const p = rankProgress(rows, { rank: "S+2", points: 1100, at: dec(2) }, now)!;
+  assertEquals([p.rank, p.points, p.from, p.stopped, p.estimated], ["S+30", 312, "promotion", null, null]);
+});
+

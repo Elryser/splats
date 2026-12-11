@@ -238,7 +238,8 @@
     "seriesPower": "Wapenkracht (Serie)",
     "seriesPowerBest": "{w} · max {v}",
     "pointsSetup": "Punten: voer ze één keer in om je voortgang te zien →",
-    "pointsMismatch": "SplatNet geeft {rank}: je waarde klopt niet, pas hem aan →"
+    "pointsMismatch": "SplatNet geeft {rank}: je waarde klopt niet, pas hem aan →",
+    "pointsStopped": "Telling gepauzeerd sinds {date}: bekijk waarom →"
   },
   "xp": {
     "title": "X-gevecht",
@@ -1636,7 +1637,7 @@
     "promoReady": "Promotieserie beschikbaar",
     "fromInput": "Geteld vanaf je invoer van {date}.",
     "fromPromo": "Geteld vanaf je gewonnen promotieserie van {date} (onderkant van de nieuwe rang).",
-    "stopped": "Telling gestopt op {date}: SplatNet gaf de punten van een serie niet. Voer je huidige waarde in om verder te gaan.",
+    "stopped": "Telling gestopt op {date}: SplatNet gaf de punten van een match niet. Vul je huidige waarde in om opnieuw te starten, anders start ze vanzelf bij je volgende promotie of de volgende seizoensreset.",
     "explain": "SplatNet geeft je rang maar niet je puntentotaal. Voer ze één keer in zoals de game ze toont: SPLATS telt daarna op wat elke serie oplevert, min de inleg. Een gewonnen promotieserie zet het totaal vanzelf goed. Bij een nieuw seizoen past SPLATS de reset zelf toe: S+10 en hoger → S+0, S+0 tot S+9 → S, daaronder twee rangen onder je beste, en 300 ptn voor iedereen.",
     "rank": "Rang",
     "points": "Punten",
@@ -1659,7 +1660,10 @@
     "link": "Seriegeschiedenis →",
     "outOfRange": "{rank} loopt van {lo} tot {hi} punten: controleer je waarde in de game.",
     "badValue": "Waarde geweigerd: kies een rang en punten tussen 0 en 9.999.",
-    "fromReset": "Geteld vanaf de seizoensreset van {date} (rang volgens SplatNet, 300 ptn)."
+    "fromReset": "Geteld vanaf de seizoensreset van {date} (rang volgens SplatNet, 300 ptn).",
+    "estimated": "geschat",
+    "estimatedNote": "Op {date} gezet op het begin van {rank}, toen SplatNet je liet stijgen voordat de telling er was: op een paar punten na juist.",
+    "mismatch": "Telling gestopt op {date}: SplatNet toont je op {rank}, wat de telling niet kan verklaren (gemiste matches of een verkeerde startwaarde). Corrigeer je waarde, anders start ze vanzelf opnieuw bij je volgende promotie of de volgende seizoensreset."
   },
   "comp": {
     "title": "Samenstelling",

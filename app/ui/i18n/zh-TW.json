@@ -238,7 +238,8 @@
     "seriesPower": "系列賽武器實力",
     "seriesPowerBest": "{w} · 最高 {v}",
     "pointsSetup": "分數：輸入一次即可查看進度 →",
-    "pointsMismatch": "SplatNet顯示{rank}：你的輸入不一致，請修正 →"
+    "pointsMismatch": "SplatNet顯示{rank}：你的輸入不一致，請修正 →",
+    "pointsStopped": "自{date}起暫停計算：查看原因 →"
   },
   "xp": {
     "title": "X比賽",
@@ -1636,7 +1637,7 @@
     "promoReady": "可以挑戰升段賽",
     "fromInput": "從你{date}輸入的數值開始計算。",
     "fromPromo": "從你{date}升段成功開始計算（新段位下限）。",
-    "stopped": "計算已於{date}停止：SplatNet未提供某次挑戰的分數。輸入你目前的數值即可繼續。",
+    "stopped": "{date}起停止計算：SplatNet未提供某場對戰的分數。輸入目前數值即可重新開始，否則會在下次升段或下次賽季重置時自動重新開始。",
     "explain": "SplatNet提供你的段位，但不提供分數總計。依遊戲顯示輸入一次：SPLATS之後會加上每次挑戰獲得的分數，並扣除參加費。升段成功會自動校準總分。賽季更替時，SPLATS會自動套用重置：S+10以上→S+0，S+0至S+9→S，更低則為最高段位下降兩級，所有人從300分開始。",
     "rank": "段位",
     "points": "分數",
@@ -1659,7 +1660,10 @@
     "link": "挑戰紀錄 →",
     "outOfRange": "{rank}的範圍是{lo}至{hi}分：請在遊戲中核對你的數值。",
     "badValue": "數值無效：請選擇段位並輸入0至9,999的分數。",
-    "fromReset": "從{date}的賽季重置開始計算（段位取自SplatNet，300分）。"
+    "fromReset": "從{date}的賽季重置開始計算（段位取自SplatNet，300分）。",
+    "estimated": "估算",
+    "estimatedNote": "{date}：計算尚未到達時SplatNet已將你升至{rank}，已校準到該段位的起點（誤差幾分）。",
+    "mismatch": "{date}起停止計算：SplatNet顯示你為{rank}，計算無法解釋（漏記的對戰或起始值有誤）。請修正數值，否則會在下次升段或下次賽季重置時自動重新開始。"
   },
   "comp": {
     "title": "陣容",
