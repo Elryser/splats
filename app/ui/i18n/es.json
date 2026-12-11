@@ -1663,7 +1663,9 @@
     "fromReset": "Contado desde el reinicio de temporada del {date} (rango según SplatNet, 300 pts).",
     "estimated": "estimado",
     "estimatedNote": "Reajustado el {date} al inicio de {rank}, cuando SplatNet te subió antes de que el cálculo llegara: exacto a pocos puntos.",
-    "mismatch": "Cálculo detenido el {date}: SplatNet te muestra en {rank}, algo que el cálculo no puede explicar (partidas perdidas o valor inicial erróneo). Corrige tu valor, o se reiniciará solo en tu próximo ascenso o en el próximo reinicio de temporada."
+    "mismatch": "Cálculo detenido el {date}: SplatNet te muestra en {rank}, algo que el cálculo no puede explicar (partidas perdidas o valor inicial erróneo). Corrige tu valor, o se reiniciará solo en tu próximo ascenso o en el próximo reinicio de temporada.",
+    "gap": "Cálculo detenido el {date}: no se recuperaron combates Caóticos entre dos sincronizaciones (SplatNet solo guarda los últimos). Corrige tu valor, o se reiniciará solo en tu próximo ascenso o en el próximo reinicio de temporada.",
+    "manualReset": "Cálculo detenido el {date}: SplatNet muestra tu rango bajado a {rank}, así que reiniciaste tu rango en el juego. Introduce tus nuevos puntos para continuar."
   },
   "comp": {
     "title": "Composición",

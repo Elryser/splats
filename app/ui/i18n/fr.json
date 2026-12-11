@@ -1663,7 +1663,9 @@
     "fromReset": "Compté depuis le reset de saison du {date} (rang donné par SplatNet, 300 pts).",
     "estimated": "estimé",
     "estimatedNote": "Recalé le {date} au bas de {rank}, quand SplatNet t'a fait monter alors que le calcul n'y était pas encore : juste à quelques points près.",
-    "mismatch": "Calcul arrêté au {date} : SplatNet te montre {rank}, ce que le calcul ne peut pas expliquer (matchs manqués ou valeur de départ fausse). Corrige ta valeur, sinon il repartira seul à ta prochaine promotion ou au prochain reset de saison."
+    "mismatch": "Calcul arrêté au {date} : SplatNet te montre {rank}, ce que le calcul ne peut pas expliquer (matchs manqués ou valeur de départ fausse). Corrige ta valeur, sinon il repartira seul à ta prochaine promotion ou au prochain reset de saison.",
+    "gap": "Calcul arrêté au {date} : des matchs Anarchie n'ont pas été récupérés entre deux synchros (SplatNet ne garde que les derniers). Corrige ta valeur, sinon il repartira seul à ta prochaine promotion ou au prochain reset de saison.",
+    "manualReset": "Calcul arrêté au {date} : ton rang est descendu à {rank} sur SplatNet, donc tu as réinitialisé ton rang dans le jeu. Saisis tes nouveaux points pour reprendre."
   },
   "comp": {
     "title": "Composition",

@@ -74,13 +74,28 @@ export type RankProgress = {
   from: "input" | "promotion" | "reset";
   since: string;
   asOf: string;
-  /** The count waits: a match without its points, or SplatNet showing a rank it cannot be at (`seen`). */
-  stopped: { reason: "missing" | "mismatch"; at: string; seen: string | null } | null;
+  /** The count waits: a match without its points, SplatNet showing a rank it cannot be at (`seen`), battles missed
+   * between two syncs, or a rank reset done in the game (SplatNet's rank lower than on the match before). */
+  stopped: { reason: "missing" | "mismatch" | "gap" | "manual"; at: string; seen: string | null } | null;
   /** SplatNet moved you up a rank the count had not reached: it went to the bottom of that rank, a few points off. */
   estimated: { at: string; rank: string } | null;
 };
 
 type Anchor = { rank: string; points: number; at: string; from: RankProgress["from"] };
+
+/** Anarchy battles missed between two syncs (SplatNet keeps only the latest): between `from` and `to`, the latest
+ * one stored before and the oldest one fetched after. Recorded by the sync. */
+export type AnarchyGap = { from: string; to: string };
+
+/** The gaps a sync recorded (meta `anarchyGaps:<account>`), or none. */
+export function readGaps(v: string | null): AnarchyGap[] {
+  try {
+    const a = JSON.parse(v ?? "[]");
+    return Array.isArray(a) ? a.filter((g) => typeof g?.from === "string" && typeof g?.to === "string") : [];
+  } catch {
+    return [];
+  }
+}
 
 /** A rank a season reset can give (S+0 at most). Higher on a season's first stored match: earlier ones were missed. */
 const afterReset = (rank: string | null): rank is string => !!rank && rankRange(rank) !== null && rankIndex(rank) <= rankIndex("S+0");
@@ -88,10 +103,12 @@ const afterReset = (rank: string | null): rank is string => !!rank && rankRange(
 const seasonId = (iso: string) => seasonOf(new Date(iso)).id;
 const later = (a: string, b: string) => Date.parse(a) >= Date.parse(b);
 
-export function rankProgress(rows: MatchRow[], start: RankStart | null, now = new Date()): RankProgress | null {
+export function rankProgress(rows: MatchRow[], start: RankStart | null, now = new Date(), gaps: AnarchyGap[] = []): RankProgress | null {
   const ms = rows.filter((r) => r.mode === "anarchy_series" || r.mode === "anarchy_open")
     .sort((a, b) => a.playedAt.localeCompare(b.playedAt));
   const closes = (m: MatchRow) => !!m.set && (m.set.wins >= m.set.maxWins || m.set.losses >= m.set.maxLosses);
+  /** Battles were missed after `a` and up to `b`. */
+  const missedBetween = (a: string, b: string) => gaps.some((g) => Date.parse(g.to) > Date.parse(a) && Date.parse(g.from) < Date.parse(b));
 
   // The latest starting point: your value, a promotion won (the bottom of the rank it reached) or, with an earlier
   // season stored, the start of a season (the rank SplatNet gives on its first match, 300 points).
@@ -105,7 +122,10 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
       const rank = e.rankAfter && rankRange(e.rankAfter) ? e.rankAfter : nextRank(m.anarchyRank ?? "");
       if (rank) take({ rank, points: rankRange(rank)!.lo, at: m.playedAt, from: "promotion" });
     }
-    if (i > 0 && seasonId(m.playedAt) !== seasonId(ms[i - 1].playedAt) && afterReset(m.anarchyRank)) {
+    if (
+      i > 0 && seasonId(m.playedAt) !== seasonId(ms[i - 1].playedAt) && afterReset(m.anarchyRank) &&
+      !missedBetween(ms[i - 1].playedAt, m.playedAt)
+    ) {
       take({ rank: m.anarchyRank, points: RESET_POINTS, at: seasonOf(new Date(m.playedAt)).start.toISOString(), from: "reset" });
     }
   }
@@ -139,7 +159,7 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
   let estimated: RankProgress["estimated"] = null;
   type Held = { rank: string; points: number; asOf: string; estimated: RankProgress["estimated"] };
   let held: Held | null = null;
-  const stop = (m: MatchRow, reason: "missing" | "mismatch" = "missing", seen: string | null = null) => {
+  const stop = (m: MatchRow, reason: NonNullable<RankProgress["stopped"]>["reason"] = "missing", seen: string | null = null) => {
     stopped = { reason, at: m.playedAt, seen };
     held = { rank, points, asOf, estimated };
   };
@@ -160,16 +180,31 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
     stop(m, "mismatch", seen);
     return false;
   };
+  // SplatNet's rank on the match before, in the same season: ranks never go down there, except by a rank reset
+  // done in the game (once a season), whose points SplatNet does not give.
+  let lastSeen: string | null = null;
+  for (const m of ms) {
+    if (!later(m.playedAt, from.at) && seasonId(m.playedAt) === season.id && m.anarchyRank && rankRange(m.anarchyRank)) {
+      lastSeen = m.anarchyRank;
+    }
+  }
+  let prevAt = from.at;
   for (const m of ms.filter((x) => Date.parse(x.playedAt) > Date.parse(from.at))) {
     if (Date.parse(m.playedAt) >= season.end.getTime()) {
       resetUpTo(m.playedAt);
       stopped = held = null;
+      lastSeen = null;
       // SplatNet's rank on the season's first match is the one after the reset; above S+0, matches were missed.
       if (afterReset(m.anarchyRank)) rank = m.anarchyRank;
       else if (m.anarchyRank && rankRange(m.anarchyRank)) stop(m, "mismatch", m.anarchyRank);
     }
     see(m.anarchyRank);
+    const seen = m.anarchyRank && rankRange(m.anarchyRank) ? m.anarchyRank : null;
+    if (!held && missedBetween(prevAt, m.playedAt)) stop(m, "gap");
+    if (!held && seen && lastSeen && rankIndex(seen) < rankIndex(lastSeen)) stop(m, "manual", seen);
     if (!held) sync(m.anarchyRank, m);
+    prevAt = m.playedAt;
+    if (seen) lastSeen = seen;
     if (held) {
       rank = m.seriesEnd?.rankAfter && rankRange(m.seriesEnd.rankAfter) ? m.seriesEnd.rankAfter
         : m.anarchyRank && rankRange(m.anarchyRank) ? m.anarchyRank : rank;

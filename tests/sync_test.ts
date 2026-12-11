@@ -205,3 +205,33 @@ Deno.test("records failing does not fail the sync", async () => {
   assertEquals(repo.getMeta("stageRecords:acc"), null);
   assertEquals(repo.getMeta("weaponRecords:acc") !== null, true);
 });
+
+// 1.3.11: SplatNet keeps only the latest Anarchy battles. When none of those it lists was stored before (and some
+// older ones were), battles were missed in between: the sync records the gap, so the points count can say so.
+Deno.test("a sync whose Anarchy list shares nothing with what was stored records the gap between them", async () => {
+  const { fx, repo, sync, advance } = await setup((f) => {
+    f.lists.latest = [];
+  });
+  const all = [...fx.lists.bankara]; // newest first
+  fx.lists.bankara = all.slice(40);
+  await sync.runOnce();
+  assertEquals(repo.getMeta("anarchyGaps:acc"), null);
+  fx.lists.bankara = all.slice(0, 40);
+  advance(10 * MIN);
+  await sync.runOnce();
+  const when = (id: string) => repo.allMatches({ accountId: "acc" }).find((m) => m.key === matchKey(id))!.playedAt;
+  assertEquals(JSON.parse(repo.getMeta("anarchyGaps:acc")!), [{ from: when(all[40]), to: when(all[39]) }]);
+});
+
+Deno.test("a sync whose Anarchy list overlaps what was stored records no gap", async () => {
+  const { fx, repo, sync, advance } = await setup((f) => {
+    f.lists.latest = [];
+  });
+  const all = [...fx.lists.bankara];
+  fx.lists.bankara = all.slice(40);
+  await sync.runOnce();
+  fx.lists.bankara = all.slice(0, 41);
+  advance(10 * MIN);
+  await sync.runOnce();
+  assertEquals(repo.getMeta("anarchyGaps:acc"), null);
+});
