@@ -9,6 +9,8 @@
 // reached; everyone restarts at 300 points. The rank SplatNet gives on the new season's first match (the rank before
 // that match, so the one after the reset) wins over the rule: it covers the X top players sent to S+0. With an
 // earlier season stored, that first match is a starting point by itself, so a value is entered once at most.
+// SplatNet's rank on each match also checks the count (1.3.11): one rank above it, the count goes to the bottom of
+// that rank (estimated); any other difference stops it until a promotion won or the next reset.
 import type { MatchRow } from "../types.ts";
 import { seasonOf } from "./seasons.ts";
 
@@ -72,7 +74,10 @@ export type RankProgress = {
   from: "input" | "promotion" | "reset";
   since: string;
   asOf: string;
-  stopped: { reason: "missing"; at: string } | null;
+  /** The count waits: a match without its points, or SplatNet showing a rank it cannot be at (`seen`). */
+  stopped: { reason: "missing" | "mismatch"; at: string; seen: string | null } | null;
+  /** SplatNet moved you up a rank the count had not reached: it went to the bottom of that rank, a few points off. */
+  estimated: { at: string; rank: string } | null;
 };
 
 type Anchor = { rank: string; points: number; at: string; from: RankProgress["from"] };
@@ -121,18 +126,39 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
       season = seasonOf(season.end);
       rank = resetRank(rank, best);
       points = RESET_POINTS;
+      estimated = null;
       asOf = since = season.start.toISOString();
       kind = "reset";
     }
   };
 
-  // A match without its points stops the count: the values stay as they were before it, while the rank keeps
-  // following SplatNet, until the next season's reset (300 points) starts it again.
+  // A match without its points, or a rank on SplatNet the count cannot explain, stops the count: the values stay
+  // as they were before it, while the rank keeps following SplatNet, until a promotion won (a later starting point)
+  // or the next season's reset (300 points) starts it again.
   let stopped: RankProgress["stopped"] = null;
-  let held: { rank: string; points: number; asOf: string } | null = null;
-  const stop = (m: MatchRow) => {
-    stopped = { reason: "missing", at: m.playedAt };
-    held = { rank, points, asOf };
+  let estimated: RankProgress["estimated"] = null;
+  type Held = { rank: string; points: number; asOf: string; estimated: RankProgress["estimated"] };
+  let held: Held | null = null;
+  const stop = (m: MatchRow, reason: "missing" | "mismatch" = "missing", seen: string | null = null) => {
+    stopped = { reason, at: m.playedAt, seen };
+    held = { rank, points, asOf, estimated };
+  };
+  // SplatNet's rank checks the count. One rank above it, with no promotion series between, is a move up the count
+  // had not reached (it was a little low): it goes to the bottom of that rank, estimated. Any other difference
+  // (several ranks above, or below) means missed matches or a wrong value: it stops and says so.
+  const sync = (seen: string | null, m: MatchRow) => {
+    if (!seen || !rankRange(seen) || seen === rank) return true;
+    if (rankIndex(seen) === rankIndex(rank) + 1 && !rankRange(rank)!.promo) {
+      rank = seen;
+      const lo = rankRange(seen)!.lo;
+      if (points < lo) {
+        points = lo;
+        estimated = { at: m.playedAt, rank: seen };
+      }
+      return true;
+    }
+    stop(m, "mismatch", seen);
+    return false;
   };
   for (const m of ms.filter((x) => Date.parse(x.playedAt) > Date.parse(from.at))) {
     if (Date.parse(m.playedAt) >= season.end.getTime()) {
@@ -140,12 +166,10 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
       stopped = held = null;
       // SplatNet's rank on the season's first match is the one after the reset; above S+0, matches were missed.
       if (afterReset(m.anarchyRank)) rank = m.anarchyRank;
-      else if (m.anarchyRank && rankRange(m.anarchyRank)) {
-        stop(m);
-        continue;
-      }
+      else if (m.anarchyRank && rankRange(m.anarchyRank)) stop(m, "mismatch", m.anarchyRank);
     }
     see(m.anarchyRank);
+    if (!held) sync(m.anarchyRank, m);
     if (held) {
       rank = m.seriesEnd?.rankAfter && rankRange(m.seriesEnd.rankAfter) ? m.seriesEnd.rankAfter
         : m.anarchyRank && rankRange(m.anarchyRank) ? m.anarchyRank : rank;
@@ -158,7 +182,6 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
         continue;
       }
       points += m.anarchyPointsDelta;
-      rank = m.anarchyRank && rankRange(m.anarchyRank) ? m.anarchyRank : rank;
     } else if (m.set) {
       if (m.set.wins + m.set.losses === 1) points -= rankRange(rank)!.charge;
       if (closes(m)) {
@@ -170,9 +193,10 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
         if (e.promo && e.rankUp) {
           rank = e.rankAfter && rankRange(e.rankAfter) ? e.rankAfter : nextRank(rank) ?? rank;
           points = rankRange(rank)!.lo;
+          estimated = null;
         } else {
           points += e.points;
-          rank = e.rankAfter && rankRange(e.rankAfter) ? e.rankAfter : rank;
+          if (!sync(e.rankAfter, m)) continue;
         }
       }
     }
@@ -186,7 +210,7 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
     resetUpTo(now.toISOString());
     stopped = held = null;
   }
-  const out: { rank: string; points: number; asOf: string } = held ?? { rank, points, asOf };
+  const out: Held = held ?? { rank, points, asOf, estimated };
   const r = rankRange(out.rank)!;
   return { ...out, lo: r.lo, hi: r.hi, promoReady: r.promo && out.points >= r.hi, from: kind, since, stopped };
 }

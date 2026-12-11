@@ -238,7 +238,8 @@
     "seriesPower": "Series weapon power",
     "seriesPowerBest": "{w} · best {v}",
     "pointsSetup": "Points: enter them once to see your progress →",
-    "pointsMismatch": "SplatNet says {rank}: your value does not match, correct it →"
+    "pointsMismatch": "SplatNet says {rank}: your value does not match, correct it →",
+    "pointsStopped": "Count paused since {date}: see why →"
   },
   "xp": {
     "title": "X Battle",
@@ -1636,7 +1637,7 @@
     "promoReady": "Rank-up series available",
     "fromInput": "Counted from the value you gave on {date}.",
     "fromPromo": "Counted from your rank-up series won on {date} (bottom of the new rank).",
-    "stopped": "Count stopped on {date}: SplatNet did not give a series' points. Enter your current value to restart.",
+    "stopped": "Count stopped on {date}: SplatNet did not give the points of a match. Enter your current value to start again, or it will start again by itself at your next promotion or the next season reset.",
     "explain": "SplatNet gives your rank but not your point total. Enter them once, as the game shows them: SPLATS then adds what each series earns, minus its entry cost. A rank-up series won resets the total by itself. At a new season, SPLATS applies the reset by itself: S+10 and up → S+0, S+0 to S+9 → S, below that two ranks under your best, and 300 pts for everyone.",
     "rank": "Rank",
     "points": "Points",
@@ -1659,7 +1660,10 @@
     "link": "Series history →",
     "outOfRange": "{rank} runs from {lo} to {hi} points: check your value in the game.",
     "badValue": "Value refused: pick a rank and points between 0 and 9,999.",
-    "fromReset": "Counted from the season reset on {date} (rank from SplatNet, 300 pts)."
+    "fromReset": "Counted from the season reset on {date} (rank from SplatNet, 300 pts).",
+    "estimated": "estimated",
+    "estimatedNote": "Reset on {date} to the bottom of {rank}, when SplatNet moved you up before the count got there: right to within a few points.",
+    "mismatch": "Count stopped on {date}: SplatNet shows you at {rank}, which the count cannot explain (missed matches or a wrong starting value). Correct your value, or it will start again by itself at your next promotion or the next season reset."
   },
   "comp": {
     "title": "Composition",

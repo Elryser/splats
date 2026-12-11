@@ -86,6 +86,11 @@ NOUVEAU DANS LA 1.3.11
   premier match de la saison passe avant la règle (cas du top X renvoyé en S+0). Tu saisis tes points une
   fois, SPLATS enchaîne les saisons ; un calcul arrêté faute de données repart aussi au reset suivant. Si des
   matchs du début de saison manquent (premier match vu au-dessus de S+0), il s'arrête et le dit au lieu de deviner.
+- Points Anarchie calculés, vérification sur SplatNet à chaque match : si SplatNet te fait monter d'un rang que
+  le calcul n'avait pas atteint, SPLATS se recale au bas de ce rang (badge « estimé », à quelques points près).
+  Si SplatNet montre plusieurs rangs d'écart, ou un rang plus bas, il met le calcul en pause et explique
+  pourquoi (matchs manqués ou valeur de départ fausse) au lieu d'afficher un faux total ; il repart seul à ta
+  prochaine promotion ou au prochain reset, ou dès que tu corriges ta valeur.
 - Correction, points Anarchie calculés : arrivé en haut d'un rang sans match de promotion (S+3 à 1 700 pts),
   SPLATS te passe au rang suivant (S+4) en gardant tes points, comme le jeu. Avant, il restait bloqué et
   t'annonçait à tort que ta saisie ne correspondait pas.

@@ -238,7 +238,8 @@
     "seriesPower": "Poder de arma (Serie)",
     "seriesPowerBest": "{w} · máx. {v}",
     "pointsSetup": "Puntos: introdúcelos una vez para ver tu progreso →",
-    "pointsMismatch": "SplatNet indica {rank}: tu valor no coincide, corrígelo →"
+    "pointsMismatch": "SplatNet indica {rank}: tu valor no coincide, corrígelo →",
+    "pointsStopped": "Cálculo en pausa desde el {date}: ver por qué →"
   },
   "xp": {
     "title": "Combate X",
@@ -1636,7 +1637,7 @@
     "promoReady": "Serie de ascenso disponible",
     "fromInput": "Contado desde el valor que diste el {date}.",
     "fromPromo": "Contado desde tu serie de ascenso ganada el {date} (base del nuevo rango).",
-    "stopped": "Cálculo detenido el {date}: SplatNet no dio los puntos de una serie. Introduce tu valor actual para seguir.",
+    "stopped": "Cálculo detenido el {date}: SplatNet no dio los puntos de una partida. Introduce tu valor actual para reiniciar, o se reiniciará solo en tu próximo ascenso o en el próximo reinicio de temporada.",
     "explain": "SplatNet da tu rango pero no tu total de puntos. Introdúcelos una vez, tal como los muestra el juego: SPLATS suma luego lo que gana cada serie, menos su coste de entrada. Una serie de ascenso ganada reajusta el total sola. Al cambiar de temporada, SPLATS aplica el reinicio solo: S+10 o más → S+0, S+0 a S+9 → S, por debajo dos rangos bajo tu mejor, y 300 pts para todos.",
     "rank": "Rango",
     "points": "Puntos",
@@ -1659,7 +1660,10 @@
     "link": "Historial de series →",
     "outOfRange": "{rank} va de {lo} a {hi} puntos: revisa tu valor en el juego.",
     "badValue": "Valor rechazado: elige un rango y puntos entre 0 y 9.999.",
-    "fromReset": "Contado desde el reinicio de temporada del {date} (rango según SplatNet, 300 pts)."
+    "fromReset": "Contado desde el reinicio de temporada del {date} (rango según SplatNet, 300 pts).",
+    "estimated": "estimado",
+    "estimatedNote": "Reajustado el {date} al inicio de {rank}, cuando SplatNet te subió antes de que el cálculo llegara: exacto a pocos puntos.",
+    "mismatch": "Cálculo detenido el {date}: SplatNet te muestra en {rank}, algo que el cálculo no puede explicar (partidas perdidas o valor inicial erróneo). Corrige tu valor, o se reiniciará solo en tu próximo ascenso o en el próximo reinicio de temporada."
   },
   "comp": {
     "title": "Composición",
