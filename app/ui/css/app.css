@@ -824,3 +824,5 @@ body.modal-open { overflow: hidden; }
   .stack-table td:first-child { flex: 1 0 100%; font-weight: 800; }
   .stack-table td[data-l]::before { content: attr(data-l) " "; color: var(--muted); font-weight: 600; font-size: 12px; }
 }
+/* 1.3.11 XP goal: the line in sets takes its own row. */
+.goal-row .goal-sets { flex-basis: 100%; font-size: 13px; font-weight: 700; }

@@ -265,7 +265,11 @@
     "goalEta": "≈ {n} matches at the current pace ({p} XP per match).",
     "goalFalling": "Your XP is not going up right now: no projection.",
     "goalNoData": "Not enough matches this season for a projection.",
-    "goalBad": "Between 500 and 5000."
+    "goalBad": "Between 500 and 5000.",
+    "goalSetsOne": "≈ 1 set won (+{g} per set won)",
+    "goalSetsMany": "≈ {n} sets won (+{g} per set won)",
+    "goalPace": "≈ {n} sets at your pace ({r} won), ≈ {d} a day to the season end ({days} days)",
+    "goalPaceNone": "at your current pace ({r} of sets won), your power does not climb"
   },
   "maps": {
     "title": "Maps & modes",

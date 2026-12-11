@@ -265,7 +265,11 @@
     "goalEta": "현재 페이스로 약 {n}판(판당 {p} XP).",
     "goalFalling": "지금은 XP가 오르지 않아 예측할 수 없습니다.",
     "goalNoData": "예측하기에는 이번 시즌 배틀이 부족합니다.",
-    "goalBad": "500~5000 사이."
+    "goalBad": "500~5000 사이.",
+    "goalSetsOne": "≈ 세트 승리 1회 (승리당 +{g})",
+    "goalSetsMany": "≈ 세트 승리 {n}회 (승리당 +{g})",
+    "goalPace": "지금 속도로 ≈ {n}세트 (승률 {r}), 시즌 종료까지 하루 ≈ {d} ({days}일)",
+    "goalPaceNone": "지금 속도(세트 승률 {r})로는 X파워가 오르지 않습니다"
   },
   "maps": {
     "title": "스테이지와 룰",

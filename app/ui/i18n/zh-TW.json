@@ -265,7 +265,11 @@
     "goalEta": "依目前節奏約 {n} 場（每場 {p} XP）。",
     "goalFalling": "你的 XP 目前沒有上升：無法預測。",
     "goalNoData": "本賽季對戰不足，無法預測。",
-    "goalBad": "500 到 5000 之間。"
+    "goalBad": "500 到 5000 之間。",
+    "goalSetsOne": "≈ 贏1組（每贏一組+{g}）",
+    "goalSetsMany": "≈ 贏{n}組（每贏一組+{g}）",
+    "goalPace": "按目前節奏≈{n}組（勝率{r}），至賽季結束每天≈{d}（{days}天）",
+    "goalPaceNone": "按目前節奏（組勝率{r}），X 戰力不會上升"
   },
   "maps": {
     "title": "場地與模式",

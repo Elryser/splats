@@ -12,7 +12,7 @@ const AROUND = 1;
 const MIN_SETS = 3;
 const SCORES = ["3-0", "3-1", "3-2", "2-3", "1-3", "0-3"] as const;
 
-type XSet = { score: string; won: boolean; xp: number; week: number };
+type XSet = { score: string; won: boolean; xp: number; week: number; rule: string; at: string };
 
 export type SetStakes = {
   /** Current week of the season, from 0. */
@@ -55,7 +55,10 @@ export function xSets(rows: MatchRow[]): XSet[] {
       const first = cur[0], last = m;
       const whole = first.set!.wins + first.set!.losses === 1 && cur.length === s.wins + s.losses;
       if (whole && first.xpBefore != null && last.xpAfter != null) {
-        out.push({ score: `${s.wins}-${s.losses}`, won: s.wins >= s.maxWins, xp: last.xpAfter - first.xpBefore, week: weekOf(last.playedAt) });
+        out.push({
+          score: `${s.wins}-${s.losses}`, won: s.wins >= s.maxWins, xp: last.xpAfter - first.xpBefore, week: weekOf(last.playedAt),
+          rule: last.rule, at: last.playedAt,
+        });
       }
       cur = [];
     }

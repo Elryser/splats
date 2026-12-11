@@ -10,7 +10,8 @@ import { SMALL_SAMPLE } from "../config.ts";
 import { buildDecisive } from "./decisive.ts";
 import { buildLab, tagLab } from "./lab.ts";
 import { byPatch, type Patch } from "./patches.ts";
-import { cleanGoals, type Goals, projectGoal } from "./goals.ts";
+import { cleanGoals, type Goals, projectGoal, setPlan } from "./goals.ts";
+import { xSets } from "./set_stakes.ts";
 import { buildOverview } from "./overview.ts";
 import { buildXpSeries } from "./xpseries.ts";
 import { seasonOf } from "./seasons.ts";
@@ -92,13 +93,20 @@ export function goalsPayload(repo: Repo, accountId: string, now = new Date()) {
   const ov = buildOverview(repo, { accountId, modes: ["x"] }, now);
   const season = seasonOf(now);
   const range = { from: season.start.toISOString(), to: season.end.toISOString() };
+  // The goal in sets (1.3.11): the rule's finished sets, oldest first (the latest are used, so early in a season
+  // the end of the last one still counts).
+  const sets = xSets(repo.allMatches({ accountId, modes: ["x"] })).sort((a, b) => a.at.localeCompare(b.at));
   const rules = Object.fromEntries(RULES.map((rule) => {
     const current = ov.rules.find((r) => r.rule === rule)?.xp ?? null;
     const goal = goals[rule] ?? null;
     const pts = buildXpSeries(repo, accountId, rule, range).points
       .map((p) => ({ xp: p.xpAfter ?? p.xpBefore }))
       .filter((p): p is { xp: number } => p.xp != null);
-    return [rule, { goal, current, projection: goal == null ? null : projectGoal(pts, current, goal) }];
+    return [rule, {
+      goal, current,
+      projection: goal == null ? null : projectGoal(pts, current, goal),
+      sets: goal == null ? null : setPlan(sets.filter((x) => x.rule === rule), current, goal, now),
+    }];
   }));
   return { goals, rules };
 }
