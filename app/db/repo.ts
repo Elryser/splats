@@ -601,6 +601,28 @@ export class Repo {
     ).all(accountId) as Row[]).map((r) => ({ weaponId: r.weapon_id as string, weaponName: r.weapon_name as string, n: Number(r.n) }));
   }
 
+  /** When the latest stored Anarchy match was played, or null. */
+  latestAnarchyAt(accountId: string): string | null {
+    const r = this.db.prepare(
+      "SELECT MAX(played_at) AS t FROM matches WHERE account_id = ? AND mode IN ('anarchy_series', 'anarchy_open')",
+    ).get(accountId) as Row | undefined;
+    return (r?.t as string | null | undefined) ?? null;
+  }
+
+  /** How many of these match keys are stored Anarchy matches. */
+  countAnarchy(accountId: string, keys: string[]): number {
+    let n = 0;
+    for (let i = 0; i < keys.length; i += 500) {
+      const part = keys.slice(i, i + 500);
+      const r = this.db.prepare(
+        `SELECT COUNT(*) AS n FROM matches WHERE account_id = ? AND mode IN ('anarchy_series', 'anarchy_open')
+         AND key IN (${part.map(() => "?").join(", ")})`,
+      ).get(accountId, ...part) as Row;
+      n += Number(r.n);
+    }
+    return n;
+  }
+
   /** When the latest stored match ended (start + duration), or null. */
   lastMatchEnd(accountId: string): string | null {
     const r = this.db.prepare(

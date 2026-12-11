@@ -1663,7 +1663,9 @@
     "fromReset": "Contato dal reset di stagione del {date} (grado da SplatNet, 300 pt).",
     "estimated": "stimato",
     "estimatedNote": "Riallineato il {date} all'inizio di {rank}, quando SplatNet ti ha fatto salire prima del calcolo: preciso a pochi punti.",
-    "mismatch": "Calcolo fermato il {date}: SplatNet ti mostra a {rank}, cosa che il calcolo non sa spiegare (partite mancanti o valore iniziale errato). Correggi il valore, altrimenti ripartirà da solo alla tua prossima promozione o al prossimo reset di stagione."
+    "mismatch": "Calcolo fermato il {date}: SplatNet ti mostra a {rank}, cosa che il calcolo non sa spiegare (partite mancanti o valore iniziale errato). Correggi il valore, altrimenti ripartirà da solo alla tua prossima promozione o al prossimo reset di stagione.",
+    "gap": "Calcolo fermato il {date}: alcune battaglie Anarchiche non sono state recuperate tra due sincronizzazioni (SplatNet tiene solo le ultime). Correggi il valore, altrimenti ripartirà da solo alla tua prossima promozione o al prossimo reset di stagione.",
+    "manualReset": "Calcolo fermato il {date}: SplatNet mostra il tuo grado sceso a {rank}, quindi hai azzerato il grado nel gioco. Inserisci i nuovi punti per riprendere."
   },
   "comp": {
     "title": "Composizione",

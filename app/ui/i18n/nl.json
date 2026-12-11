@@ -1663,7 +1663,9 @@
     "fromReset": "Geteld vanaf de seizoensreset van {date} (rang volgens SplatNet, 300 ptn).",
     "estimated": "geschat",
     "estimatedNote": "Op {date} gezet op het begin van {rank}, toen SplatNet je liet stijgen voordat de telling er was: op een paar punten na juist.",
-    "mismatch": "Telling gestopt op {date}: SplatNet toont je op {rank}, wat de telling niet kan verklaren (gemiste matches of een verkeerde startwaarde). Corrigeer je waarde, anders start ze vanzelf opnieuw bij je volgende promotie of de volgende seizoensreset."
+    "mismatch": "Telling gestopt op {date}: SplatNet toont je op {rank}, wat de telling niet kan verklaren (gemiste matches of een verkeerde startwaarde). Corrigeer je waarde, anders start ze vanzelf opnieuw bij je volgende promotie of de volgende seizoensreset.",
+    "gap": "Telling gestopt op {date}: tussen twee synchronisaties zijn Chaos-gevechten niet opgehaald (SplatNet bewaart alleen de laatste). Corrigeer je waarde, anders start ze vanzelf opnieuw bij je volgende promotie of de volgende seizoensreset.",
+    "manualReset": "Telling gestopt op {date}: SplatNet toont je rang gedaald naar {rank}, je hebt je rang dus in het spel gereset. Vul je nieuwe punten in om verder te gaan."
   },
   "comp": {
     "title": "Samenstelling",

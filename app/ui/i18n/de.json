@@ -1663,7 +1663,9 @@
     "fromReset": "Gezählt ab dem Saison-Reset vom {date} (Rang laut SplatNet, 300 Pkt.).",
     "estimated": "geschätzt",
     "estimatedNote": "Am {date} auf den Anfang von {rank} gesetzt, als SplatNet dich hochstufte, bevor die Zählung dort war: auf wenige Punkte genau.",
-    "mismatch": "Zählung am {date} angehalten: SplatNet zeigt dich auf {rank}, was die Zählung nicht erklären kann (verpasste Matches oder falscher Startwert). Korrigiere deinen Wert, sonst startet sie bei deinem nächsten Aufstieg oder dem nächsten Saison-Reset von selbst neu."
+    "mismatch": "Zählung am {date} angehalten: SplatNet zeigt dich auf {rank}, was die Zählung nicht erklären kann (verpasste Matches oder falscher Startwert). Korrigiere deinen Wert, sonst startet sie bei deinem nächsten Aufstieg oder dem nächsten Saison-Reset von selbst neu.",
+    "gap": "Zählung am {date} angehalten: Zwischen zwei Synchronisierungen wurden Anarchie-Kämpfe nicht abgerufen (SplatNet behält nur die letzten). Korrigiere deinen Wert, sonst startet sie bei deinem nächsten Aufstieg oder dem nächsten Saison-Reset von selbst neu.",
+    "manualReset": "Zählung am {date} angehalten: SplatNet zeigt deinen Rang gesunken auf {rank}, du hast ihn also im Spiel zurückgesetzt. Gib deine neuen Punkte ein, um weiterzumachen."
   },
   "comp": {
     "title": "Zusammensetzung",

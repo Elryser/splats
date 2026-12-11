@@ -54,12 +54,19 @@ function rankCard(d, ctx, redraw) {
       t(p.from === "promotion" ? "series.fromPromo" : p.from === "reset" ? "series.fromReset" : "series.fromInput", { date: day(p.since) })),
     p.estimated && !p.stopped ? h("p", { class: "muted small-note" }, t("series.estimatedNote", { date: day(p.estimated.at), rank: p.estimated.rank })) : null,
     p.stopped
-      ? h("p", { class: "neg small-note" }, p.stopped.reason === "mismatch"
-        ? t("series.mismatch", { date: day(p.stopped.at), rank: p.stopped.seen ?? "?" })
-        : t("series.stopped", { date: day(p.stopped.at) }))
+      ? h("p", { class: "neg small-note" }, stopText(p.stopped))
       : null,
     h("p", { class: "muted small-note" }, t("series.explain")),
     form);
+}
+
+/** Why the count waits, and how it starts again. */
+function stopText(st) {
+  const date = day(st.at);
+  if (st.reason === "mismatch") return t("series.mismatch", { date, rank: st.seen ?? "?" });
+  if (st.reason === "gap") return t("series.gap", { date });
+  if (st.reason === "manual") return t("series.manualReset", { date, rank: st.seen ?? "?" });
+  return t("series.stopped", { date });
 }
 
 function historyCard(d, redraw) {

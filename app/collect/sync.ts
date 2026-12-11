@@ -9,6 +9,7 @@ import { normalizeVs } from "./normalize.ts";
 import { recomputeXp } from "./xp.ts";
 import { learn } from "../lexicon/learn.ts";
 import type { ImageCache } from "../images/cache.ts";
+import { type AnarchyGap, readGaps } from "../analyze/rank_points.ts";
 import type { AppLang } from "../lang.ts";
 
 export type SyncState = "idle" | "syncing" | "ok" | "auth_broken" | "network_error" | "paused";
@@ -193,6 +194,12 @@ export class SyncService {
         }
         return true;
       });
+      // SplatNet lists only the latest Anarchy battles: if none of those it lists was stored before (and older
+      // ones were), battles were missed in between. The points count needs to know (1.3.11).
+      const anarchyBefore = repo.latestAnarchyAt(accountId);
+      const todoKeys = new Set(todo.map(([key]) => key));
+      const anarchyKnown = anarchyBefore ? repo.countAnarchy(accountId, [...unique.keys()].filter((k) => !todoKeys.has(k))) : 0;
+      const anarchyNew: string[] = [];
       this.progress = { done: 0, total: todo.length };
       for (const [key, id] of todo) {
         try {
@@ -203,6 +210,7 @@ export class SyncService {
           if (repo.insertMatch(m)) {
             result.fetched++;
             result.newKeys.push(key);
+            if (m.mode === "anarchy_series" || m.mode === "anarchy_open") anarchyNew.push(m.playedAt);
           }
           this.failedKeys.delete(key);
         } catch (e) {
@@ -212,6 +220,12 @@ export class SyncService {
           log.error(`match ${key} skipped`, e);
         }
         this.progress = { done: this.progress.done + 1, total: todo.length };
+      }
+      if (anarchyBefore && anarchyNew.length && anarchyKnown === 0) {
+        const gap: AnarchyGap = { from: anarchyBefore, to: anarchyNew.reduce((a, b) => (a < b ? a : b)) };
+        const k = `anarchyGaps:${accountId}`;
+        repo.setMeta(k, JSON.stringify([...readGaps(repo.getMeta(k)), gap].slice(-20)));
+        log.warn("anarchy battles missed between two syncs", gap);
       }
       if (result.fetched > 0) await recomputeXp(repo, archive, accountId);
 

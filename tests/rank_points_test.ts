@@ -189,3 +189,28 @@ Deno.test("after a stop, the next promotion won starts the count again, exact", 
   assertEquals([p.rank, p.points, p.from, p.stopped, p.estimated], ["S+30", 312, "promotion", null, null]);
 });
 
+// 1.3.11: battles missed between two syncs (recorded by the sync) and a rank reset done in the game.
+Deno.test("battles missed between two syncs stop the count where they were missed", () => {
+  const rows = [open(dec(3), "S+3", 10), open(dec(6), "S+3", 5)];
+  const gaps = [{ from: dec(3), to: dec(6) }];
+  const p = rankProgress(rows, { rank: "S+3", points: 1400, at: dec(2) }, now, gaps)!;
+  assertEquals([p.points, p.stopped], [1410, { reason: "gap", at: dec(6), seen: null }]);
+});
+
+Deno.test("a gap before the starting point does not matter", () => {
+  const rows = [open(dec(3), "S+3", 10), open(dec(6), "S+3", 5), open(dec(8), "S+3", 7)];
+  const p = rankProgress(rows, { rank: "S+3", points: 1400, at: dec(7) }, now, [{ from: dec(3), to: dec(6) }])!;
+  assertEquals([p.points, p.stopped], [1407, null]);
+});
+
+Deno.test("a gap across a season change: the new season's first stored match is not a starting point", () => {
+  const rows = [open(nov(21), "S+3", 10), open(dec(3), "S", 5)];
+  assertEquals(rankProgress(rows, null, now, [{ from: nov(21), to: dec(3) }]), null);
+});
+
+Deno.test("a rank lower on SplatNet than on the match before, in the same season: a rank reset done in the game", () => {
+  const rows = [open(dec(3), "S+5", 10), open(dec(4), "S+1", 5)];
+  const p = rankProgress(rows, { rank: "S+5", points: 2100, at: dec(2) }, now)!;
+  assertEquals([p.rank, p.points, p.stopped], ["S+5", 2110, { reason: "manual", at: dec(4), seen: "S+1" }]);
+});
+

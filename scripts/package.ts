@@ -91,6 +91,11 @@ NOUVEAU DANS LA 1.3.11
   Si SplatNet montre plusieurs rangs d'écart, ou un rang plus bas, il met le calcul en pause et explique
   pourquoi (matchs manqués ou valeur de départ fausse) au lieu d'afficher un faux total ; il repart seul à ta
   prochaine promotion ou au prochain reset, ou dès que tu corriges ta valeur.
+- Points Anarchie calculés, matchs manqués : SplatNet ne garde que tes derniers matchs Anarchie. Si une synchro
+  n'en retrouve aucun déjà connu, des matchs ont été perdus entre deux synchros : SPLATS le note et met le calcul
+  en pause à cet endroit au lieu de dériver sans rien dire.
+- Points Anarchie calculés, réinitialisation de rang du jeu : si ton rang baisse sur SplatNet en pleine saison,
+  SPLATS comprend que tu as utilisé la réinitialisation et te demande tes nouveaux points.
 - Correction, points Anarchie calculés : arrivé en haut d'un rang sans match de promotion (S+3 à 1 700 pts),
   SPLATS te passe au rang suivant (S+4) en gardant tes points, comme le jeu. Avant, il restait bloqué et
   t'annonçait à tort que ta saisie ne correspondait pas.
