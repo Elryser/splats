@@ -79,6 +79,10 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.12
+- Accueil : le bouton du mode choisi (Match X, Anarchie, Territoire, Privées) a enfin son cadre à la couleur du
+  mode avec un léger halo néon, au lieu d'un cadre blanc. La couleur prévue n'arrivait pas jusqu'au bouton.
+
 NOUVEAU DANS LA 1.3.11
 - Points Anarchie calculés, changement de saison automatique : au 1er décembre, mars, juin et septembre
   (1 h à Paris en hiver, 2 h en été), SPLATS applique le reset tout seul. S+10 et plus → S+0, S+0 à S+9 → S,
