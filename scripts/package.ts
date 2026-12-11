@@ -79,6 +79,11 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.13
+- Fond aux couleurs du mode : l'accueil prend la couleur du mode choisi (plus claire en haut, la couleur du
+  mode plus bas), la page Match X celle du X, la page Séries celle de l'Anarchie, et la page d'un match celle de
+  son mode. Les pages qui mélangent les modes (Historique, Rotations, Analyse…) gardent le violet de SPLATS.
+
 NOUVEAU DANS LA 1.3.12
 - Accueil : le bouton du mode choisi (Match X, Anarchie, Territoire, Privées) a enfin son cadre à la couleur du
   mode avec un léger halo néon, au lieu d'un cadre blanc. La couleur prévue n'arrivait pas jusqu'au bouton.

@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { L, medalIcon, modal, num, replayChip, replayNote, resultPill } from "./common.js";
+import { L, medalIcon, modal, num, replayChip, replayNote, resultPill, tintPage } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
@@ -93,6 +93,7 @@ function teamTable(title, players, ctx) {
 
 export async function render(root, ctx, key) {
   const m = await ctx.api.get(`/api/matches/${encodeURIComponent(key ?? "")}`);
+  tintPage(m.mode);
   const teams = [["mine", t("match.myTeam")], ["other1", t("match.enemy")], ["other2", t("match.enemy2")]];
   mount(root,
     h("a", { href: "#/history", style: { fontWeight: 800 } }, t("match.back")),

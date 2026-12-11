@@ -3,7 +3,7 @@ import { drawDuo } from "./research.js";
 import { recapButton } from "../recapimg.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { delta, L, num, pct, RANKED, replayChip, resultPill, xpDelta } from "./common.js";
+import { delta, L, num, pct, RANKED, replayChip, resultPill, tintPage, xpDelta } from "./common.js";
 import { seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { xpChart } from "./xpchart.js";
 import { drawMetaTab, drawRankingTab, drawTop500Tab, pastSeasonsTable, rulesTable, tabBar } from "./matchx.js";
@@ -59,6 +59,7 @@ function goalBlock(ctx, goals, redraw) {
 }
 
 export async function render(root, ctx) {
+  tintPage("x");
   const draw = async () => {
     const ruleChips = h("div", { class: "chip-group", role: "group", "aria-label": t("common.rule") },
       RANKED.map((x) => h("button", { type: "button", class: "btn-small", "aria-pressed": x === rule ? "true" : "false", onClick: () => { rule = x; draw(); } }, t(`rules.${x}`))));
