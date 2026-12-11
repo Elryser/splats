@@ -7,12 +7,22 @@ export function h(tag, props, ...children) {
   for (const [k, v] of Object.entries(props ?? {})) {
     if (v === null || v === undefined || v === false) continue;
     if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
-    else if (k === "style" && typeof v === "object") Object.assign(el.style, v);
+    else if (k === "style" && typeof v === "object") setStyle(el, v);
     else if (k === "class") el.setAttribute("class", Array.isArray(v) ? v.filter(Boolean).join(" ") : v);
     else el.setAttribute(k, v === true ? "" : String(v));
   }
   append(el, children);
   return el;
+}
+
+/** Inline styles. A CSS variable ("--c") needs setProperty: assigning it like a property is silently dropped
+ * (1.3.12: the home mode buttons never got their colour, so the chosen one kept a white frame and no glow). */
+function setStyle(el, style) {
+  for (const [k, v] of Object.entries(style)) {
+    if (v === null || v === undefined) continue;
+    if (k.startsWith("--")) el.style.setProperty(k, String(v));
+    else el.style[k] = v;
+  }
 }
 
 function append(el, children) {
