@@ -39,9 +39,23 @@ import { setStakes } from "../analyze/set_stakes.ts";
 import { withReplay } from "../analyze/replay_status.ts";
 import { rollingWinRate, TREND_GROUPS, TREND_WINDOWS } from "../analyze/trend.ts";
 import { anarchySeries } from "../analyze/anarchy_series.ts";
-import { RANK_NAMES, rankProgress, rankProjection, rankRange, type RankStart, readGaps } from "../analyze/rank_points.ts";
+import { goalPlan, RANK_NAMES, rankProgress, rankProjection, rankRange, type RankStart, readGaps } from "../analyze/rank_points.ts";
+import { pointsBy, promotions, seasonSummaries } from "../analyze/anarchy_insights.ts";
+import { rotationAdvice } from "../analyze/rotation_advice.ts";
+import { seasonOf } from "../analyze/seasons.ts";
 
 /** Your rank and points as you gave them, for one account; null when none or unreadable. */
+/** The rank goal you set (1.3.11), kept for the season it was set in. */
+function readRankGoal(raw: string | null, now: Date): { rank: string; at: string } | null {
+  try {
+    const v = raw ? JSON.parse(raw) : null;
+    const ok = v && typeof v.rank === "string" && RANK_NAMES.includes(v.rank) && typeof v.at === "string";
+    return ok && seasonOf(new Date(v.at)).id === seasonOf(now).id ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 function readRankStart(raw: string | null): RankStart | null {
   try {
     const v = raw ? JSON.parse(raw) : null;
@@ -229,11 +243,20 @@ function schedulesPayload(app: App, now: Date) {
     sl.mode === "fest" ? [] : weaponsForRotation(rows, sl.rule, sl.stages.map((st) => st.id)).map((w) => ({
       ...w, weaponName: loc.name("weapon", w.weaponId, w.weaponName), weaponImg: loc.img("weapon", w.weaponId),
     }));
+  // Your record per rule, all maps (1.3.11): what a rotation's maps are compared with.
+  const ruleRec = new Map<string, { w: number; l: number }>();
+  for (const [k, r] of rec) {
+    const rule = k.split("|")[1];
+    const t = ruleRec.get(rule) ?? { w: 0, l: 0 };
+    ruleRec.set(rule, { w: t.w + r.w, l: t.l + r.l });
+  }
   const decorate = (sl: RotationSlot) => ({
     ...sl,
     event: sl.event ?? null,
     variant: sl.variant ?? null,
     weapons: weapons(sl),
+    advice: sl.mode === "fest" || !app.accountId ? null
+      : rotationAdvice(sl.stages.map((st) => rec.get(`${st.id}|${sl.rule}`) ?? { w: 0, l: 0 }), ruleRec.get(sl.rule) ?? { w: 0, l: 0 }),
     stages: sl.stages.map((st) => {
       const r = rec.get(`${st.id}|${sl.rule}`) ?? { w: 0, l: 0 };
       const n = r.w + r.l;
@@ -593,11 +616,36 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const rows = app.repo.allMatches({ accountId });
       const { items, current } = anarchySeries(rows);
       const start = readRankStart(app.repo.getMeta(`anarchyStart:${accountId}`));
-      const progress = rankProgress(rows, start, new Date(), readGaps(app.repo.getMeta(`anarchyGaps:${accountId}`)));
+      const now = new Date();
+      const progress = rankProgress(rows, start, now, readGaps(app.repo.getMeta(`anarchyGaps:${accountId}`)));
+      const projection = rankProjection(rows, progress);
+      // insights=1 (the Series page, 1.3.11): where points come from, promotions, past seasons and the rank goal.
+      const goal = readRankGoal(app.repo.getMeta(`anarchyGoal:${accountId}`), now);
+      const weapon = (l: ReturnType<typeof pointsBy>[number]) => ({ ...l, name: loc.name("weapon", l.id, l.name), img: loc.img("weapon", l.id) });
+      const insights = url.searchParams.get("insights") === "1"
+        ? {
+          byRule: pointsBy(rows, "rule", now),
+          byWeapon: pointsBy(rows, "weapon", now).slice(0, 8).map(weapon),
+          promotions: promotions(rows).slice(0, 12),
+          seasons: seasonSummaries(rows, now),
+          goal,
+          plan: goal ? goalPlan(progress, projection, goal.rank, now) : null,
+        }
+        : null;
       return json({
         total: items.length, items: items.slice(offset, offset + limit), current,
-        start, progress, projection: rankProjection(rows, progress), ranks: RANK_NAMES,
+        start, progress, projection, insights, ranks: RANK_NAMES,
       });
+    }
+    if (p === "/api/anarchy/goal" && (req.method === "POST" || req.method === "DELETE")) {
+      if (req.method === "DELETE") {
+        app.repo.setMeta(`anarchyGoal:${accountId}`, "");
+        return json({ ok: true });
+      }
+      const b = await body(req);
+      if (typeof b.rank !== "string" || !RANK_NAMES.includes(b.rank)) return json({ code: "bad_request" }, 400);
+      app.repo.setMeta(`anarchyGoal:${accountId}`, JSON.stringify({ rank: b.rank, at: new Date().toISOString() }));
+      return json({ ok: true });
     }
     if (p === "/api/anarchy/start" && (req.method === "POST" || req.method === "DELETE")) {
       if (req.method === "DELETE") {

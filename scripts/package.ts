@@ -99,6 +99,15 @@ NOUVEAU DANS LA 1.3.11
 - Points Anarchie calculés, projection : « ≈ 3 séries gagnées ou 25 victoires en Open pour S+5 », d'après ce que
   te rapportent tes 10 dernières séries gagnées (coût d'entrée déduit) et tes 30 dernières victoires en Open. Sur
   un rang à promotion, la cible est la série de promotion. Sur l'accueil Anarchie et la page Séries.
+- Page Séries (depuis « Historique des séries » de l'accueil Anarchie), nouvelles cartes : courbe des points de
+  la saison (changements de rang marqués), objectif de rang (points à prendre, promotions sur le chemin, séries
+  gagnées et rythme par jour d'ici la fin de saison), points nets par règle et par arme sur la saison, séries de
+  promotion (essais et réussite par rang), saisons passées (rang max, points nets, séries réussies, meilleure
+  règle). Sur téléphone, les tableaux passent en blocs, sans glisser de côté.
+- Sessions : points Anarchie nets de la session à côté de l'XP (page de la session, bloc session de l'accueil,
+  image à partager), marqués « partiel » si SplatNet n'a pas donné les points d'un match.
+- Rotations : « Bon créneau pour toi » ou « Créneau difficile pour toi » quand ton % sur les maps de la rotation,
+  dans sa règle, s'écarte de ta moyenne dans cette règle (assez de matchs requis), avec le détail sous les maps.
 - Correction, points Anarchie calculés : arrivé en haut d'un rang sans match de promotion (S+3 à 1 700 pts),
   SPLATS te passe au rang suivant (S+4) en gardant tes points, comme le jeu. Avant, il restait bloqué et
   t'annonçait à tort que ta saisie ne correspondait pas.

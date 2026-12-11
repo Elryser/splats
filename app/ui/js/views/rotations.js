@@ -24,17 +24,34 @@ function stageTile(st, i) {
     h("span", { class: "sub num" }, st.n ? t("rotations.record", { w: st.w, l: st.l }) : t("home.notPlayed")));
 }
 
+/** 1.3.11: a good or hard slot for you, from your % on its maps in its rule against your usual % in that rule. */
+function adviceBadge(a) {
+  if (!a || (a.verdict !== "good" && a.verdict !== "hard")) return null;
+  return h("span", { class: ["badge", "rot-advice", a.verdict] }, t(a.verdict === "good" ? "rotations.adviceGood" : "rotations.adviceHard"));
+}
+
+function adviceLine(a, rule) {
+  if (!a) return null;
+  if (a.verdict === "few") return h("p", { class: "dim small-note", style: { margin: 0 } }, t("rotations.adviceFew"));
+  return h("p", { class: "muted num small-note", style: { margin: 0 } },
+    t("rotations.adviceLine", { rate: pct(a.rate), n: a.n, rule: t(`rulesShort.${rule}`), ruleRate: pct(a.ruleRate) }),
+    a.verdict === "even" ? ` · ${t("rotations.adviceEven")}` : "");
+}
+
 function slotCard(sl, now) {
   const live = Date.parse(sl.start) <= now && now < Date.parse(sl.end);
   const label = sl.event?.name ?? (sl.variant ? t(`rotations.fest_${sl.variant}`) : null);
-  return h("section", { class: `card rot-slot${live ? " live" : ""}` },
+  return h("section", { class: `card rot-slot${live ? " live" : ""}${sl.advice?.verdict === "good" ? " good-slot" : ""}` },
     h("div", { class: "between" },
       h("div", {},
         h("div", { class: "led num" }, live ? t("rotations.now", { end: fmtTime(sl.end, L()) }) : `${day(sl.start)} · ${fmtTime(sl.start, L())} → ${fmtTime(sl.end, L())}`),
         h("h2", {}, t(`rules.${sl.rule}`), label ? h("span", { class: "muted rot-label" }, ` · ${label}`) : null)),
-      live ? h("span", { class: "badge live-badge" }, t("rotations.live")) : null),
+      h("div", { class: "set-inline", style: { gap: "6px" } },
+        adviceBadge(sl.advice),
+        live ? h("span", { class: "badge live-badge" }, t("rotations.live")) : null)),
     sl.event?.desc ? h("p", { class: "muted", style: { margin: 0, fontSize: "13px" } }, sl.event.desc) : null,
-    h("div", { class: "tiles rot-tiles" }, sl.stages.map(stageTile)));
+    h("div", { class: "tiles rot-tiles" }, sl.stages.map(stageTile)),
+    adviceLine(sl.advice, sl.rule));
 }
 
 export async function render(root, ctx) {

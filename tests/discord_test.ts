@@ -4,7 +4,7 @@ import type { Session } from "../app/analyze/sessions.ts";
 
 const session = (over: Partial<Session> = {}): Session => ({
   id: "20261204T200000", start: "2026-12-04T20:00:00Z", end: "2026-12-04T21:30:00Z", keys: ["a", "b", "c"],
-  wins: 8, losses: 4, streak: 2, xp: { zones: 24.5, tower: -12 }, minutes: 90, current: false, ...over,
+  wins: 8, losses: 4, streak: 2, xp: { zones: 24.5, tower: -12 }, anarchyPoints: null, minutes: 90, current: false, ...over,
 });
 
 Deno.test("only Discord webhook addresses are accepted", () => {

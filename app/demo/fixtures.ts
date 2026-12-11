@@ -381,7 +381,7 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     if (c.state !== "INPROGRESS") {
       c.isUdemaeUp = false;
       c.udemaeAfter = DEMO_RANK;
-      c.earnedUdemaePoint = c.state === "SUCCEEDED" ? 120 + 20 * (3 - s.l) : -(20 + 10 * s.w);
+      c.earnedUdemaePoint = c.state === "SUCCEEDED" ? 200 + 40 * (3 - s.l) : 10 * s.w;
     }
     for (const id of s.ids) {
       const b = battles.get(id)!;

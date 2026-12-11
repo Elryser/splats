@@ -203,3 +203,11 @@ export function projectionBasis(pr) {
     pr.openWin == null ? null : t("series.projOpenWin", { b: num(pr.openWin) }),
   ].filter(Boolean).join(" · ");
 }
+
+/** 1.3.11: a session's net Anarchy points as a chip ("Anarchie +129 pts"), marked partial when a match lacked them. */
+export function anarchyPointsChip(ap) {
+  if (!ap) return null;
+  const v = `${ap.net >= 0 ? "+" : "−"}${num(Math.abs(ap.net))}`;
+  return h("span", { class: ["xp-chip", ap.net >= 0 ? "pos" : "neg"], title: ap.complete ? null : t("sessions.pointsPartialHelp") },
+    t(ap.complete ? "sessions.points" : "sessions.pointsPartial", { v }));
+}
