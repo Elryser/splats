@@ -265,7 +265,11 @@
     "goalEta": "≈ {n} combates al ritmo actual ({p} XP por combate).",
     "goalFalling": "Tu XP no está subiendo ahora mismo: sin proyección.",
     "goalNoData": "No hay suficientes combates esta temporada para una proyección.",
-    "goalBad": "Entre 500 y 5000."
+    "goalBad": "Entre 500 y 5000.",
+    "goalSetsOne": "≈ 1 set ganado (+{g} por set ganado)",
+    "goalSetsMany": "≈ {n} sets ganados (+{g} por set ganado)",
+    "goalPace": "≈ {n} sets a tu ritmo ({r} ganados), ≈ {d} al día hasta el fin de temporada ({days} d)",
+    "goalPaceNone": "a tu ritmo actual ({r} de sets ganados), tu poder no sube"
   },
   "maps": {
     "title": "Mapas y modos",

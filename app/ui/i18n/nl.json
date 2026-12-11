@@ -265,7 +265,11 @@
     "goalEta": "≈ {n} gevechten in het huidige tempo ({p} XP per gevecht).",
     "goalFalling": "Je XP stijgt nu niet: geen prognose.",
     "goalNoData": "Te weinig gevechten dit seizoen voor een prognose.",
-    "goalBad": "Tussen 500 en 5000."
+    "goalBad": "Tussen 500 en 5000.",
+    "goalSetsOne": "≈ 1 gewonnen set (+{g} per gewonnen set)",
+    "goalSetsMany": "≈ {n} gewonnen sets (+{g} per gewonnen set)",
+    "goalPace": "≈ {n} sets in jouw tempo ({r} gewonnen), ≈ {d} per dag tot het seizoenseinde ({days} d)",
+    "goalPaceNone": "in je huidige tempo ({r} gewonnen sets) stijgt je kracht niet"
   },
   "maps": {
     "title": "Arena's & modi",

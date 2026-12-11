@@ -38,13 +38,24 @@ function goalBlock(ctx, goals, redraw) {
       : p.perMatch == null ? h("span", { class: "muted" }, t("xp.goalNoData"))
       : h("span", { class: "muted" }, t("xp.goalFalling"));
   }
+  // 1.3.11: the same goal in sets: sets won it takes, sets at your current set win rate and the pace per day.
+  const sp = g.goal != null ? g.sets : null;
+  const setsLine = sp
+    ? h("span", { class: "num goal-sets" },
+      t(sp.setsWon === 1 ? "xp.goalSetsOne" : "xp.goalSetsMany", { n: sp.setsWon, g: num(sp.gain, 1) }),
+      sp.winRate == null || sp.loss == null ? "" : sp.atPace != null
+        ? ` · ${t("xp.goalPace", { n: sp.atPace, r: pct(sp.winRate), d: num(sp.perDay, 1), days: sp.days })}`
+        : ` · ${t("xp.goalPaceNone", { r: pct(sp.winRate) })}`)
+    : null;
   const ratio = g.goal && g.current ? Math.max(0, Math.min(1, g.current / g.goal)) : 0;
   return h("div", { class: "goal-row" },
     h("strong", {}, t("xp.goal")), input,
     g.goal != null ? h("button", { type: "button", class: "btn-small", onClick: () => save(null) }, t("xp.goalClear")) : h("span", { class: "dim", style: { fontSize: "12px" } }, t("xp.goalHelp")),
     g.goal != null ? h("div", { class: "goal-track", role: "img", "aria-label": `${num(g.current, 1)} / ${g.goal}` }, h("div", { class: "goal-fill", style: { width: `${ratio * 100}%` } })) : null,
     g.goal != null ? h("span", { class: "num", style: { fontWeight: 800 } }, `${num(g.current, 1)} / ${num(g.goal)}`) : null,
-    line, msg);
+    // The sets line replaces the per-match one when there is enough to compute it: two paces side by side (the
+    // XP curve's recent slope and your set win rate) disagreed and read as a contradiction.
+    sp && !p?.reached ? setsLine : line, msg);
 }
 
 export async function render(root, ctx) {

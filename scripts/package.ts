@@ -108,6 +108,9 @@ NOUVEAU DANS LA 1.3.11
   image à partager), marqués « partiel » si SplatNet n'a pas donné les points d'un match.
 - Rotations : « Bon créneau pour toi » ou « Créneau difficile pour toi » quand ton % sur les maps de la rotation,
   dans sa règle, s'écarte de ta moyenne dans cette règle (assez de matchs requis), avec le détail sous les maps.
+- Objectif de cote X (page XP) : en plus de la barre, « ≈ 4 sets gagnés (+24,8 par set gagné) · ≈ 28 sets à ton
+  rythme (56 % gagnés), ≈ 0,4 par jour d'ici la fin de saison », d'après tes derniers sets de la règle. Remplace
+  l'estimation en matchs, qui partait d'une autre mesure et pouvait la contredire.
 - Correction, points Anarchie calculés : arrivé en haut d'un rang sans match de promotion (S+3 à 1 700 pts),
   SPLATS te passe au rang suivant (S+4) en gardant tes points, comme le jeu. Avant, il restait bloqué et
   t'annonçait à tort que ta saisie ne correspondait pas.

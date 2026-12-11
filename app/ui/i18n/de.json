@@ -265,7 +265,11 @@
     "goalEta": "≈ {n} Kämpfe beim aktuellen Tempo ({p} XP pro Kampf).",
     "goalFalling": "Deine XP steigt gerade nicht: keine Prognose.",
     "goalNoData": "Nicht genug Kämpfe diese Saison für eine Prognose.",
-    "goalBad": "Zwischen 500 und 5000."
+    "goalBad": "Zwischen 500 und 5000.",
+    "goalSetsOne": "≈ 1 gewonnener Satz (+{g} pro gewonnenem Satz)",
+    "goalSetsMany": "≈ {n} gewonnene Sätze (+{g} pro gewonnenem Satz)",
+    "goalPace": "≈ {n} Sätze in deinem Tempo ({r} gewonnen), ≈ {d} pro Tag bis Saisonende ({days} T.)",
+    "goalPaceNone": "in deinem aktuellen Tempo ({r} gewonnene Sätze) steigt deine X-Macht nicht"
   },
   "maps": {
     "title": "Arenen & Modi",

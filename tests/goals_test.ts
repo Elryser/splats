@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { cleanGoals, projectGoal } from "../app/analyze/goals.ts";
+import { cleanGoals, projectGoal, setPlan } from "../app/analyze/goals.ts";
 import { byPatch, cleanPatches, patchRange } from "../app/analyze/patches.ts";
 import { parseFilters } from "../app/server/server.ts";
 
@@ -39,4 +39,20 @@ Deno.test("a reached goal gives one alert per rule and target", async () => {
   const a = goalAlerts(rules, "fr-FR");
   assertEquals(a.map((x) => x.key), ["goal:zones:2400"]);
   assertEquals(a[0].title, "Objectif atteint : 2400 en Défense de zone");
+});
+
+// 1.3.11: the same goal in sets: sets won it takes (what yours earn), sets at your current set win rate, and the
+// pace per day to the season end.
+Deno.test("set plan: sets won needed, sets at your pace and per day, from this rule's sets", () => {
+  const won = (xp: number) => ({ won: true, xp }), lost = (xp: number) => ({ won: false, xp: -xp });
+  const sets = [won(20), won(24), won(22), lost(18), lost(20), lost(16), won(22)]; // 4 won (avg 22), 3 lost (avg 18)
+  const now = new Date(Date.UTC(2026, 11, 20)); // 71 days to 1 March
+  // 100 XP to go: 5 sets won; at 4/7 won, a set is worth 4/7·22 − 3/7·18 ≈ 4.86 → 21 sets, 0.3 a day.
+  assertEquals(setPlan(sets, 2400, 2500, now), { gain: 22, loss: 18, winRate: 4 / 7, setsWon: 5, atPace: 21, days: 71, perDay: 0.3 });
+  assertEquals(setPlan(sets, 2500, 2500, now), null); // reached
+  assertEquals(setPlan(sets.slice(3), 2400, 2500, now), null); // not enough sets won
+  // Losing more than winning: no pace, sets won still given.
+  const down = [won(10), won(10), won(10), lost(30), lost(30), lost(30), lost(30)];
+  assertEquals(setPlan(down, 2400, 2500, now)?.atPace, null);
+  assertEquals(setPlan(down, 2400, 2500, now)?.setsWon, 10);
 });

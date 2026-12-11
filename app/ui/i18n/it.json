@@ -265,7 +265,11 @@
     "goalEta": "≈ {n} partite al ritmo attuale ({p} XP per partita).",
     "goalFalling": "La tua XP non sta salendo ora: nessuna proiezione.",
     "goalNoData": "Partite insufficienti questa stagione per una proiezione.",
-    "goalBad": "Tra 500 e 5000."
+    "goalBad": "Tra 500 e 5000.",
+    "goalSetsOne": "≈ 1 set vinto (+{g} per set vinto)",
+    "goalSetsMany": "≈ {n} set vinti (+{g} per set vinto)",
+    "goalPace": "≈ {n} set al tuo ritmo ({r} vinti), ≈ {d} al giorno fino a fine stagione ({days} g)",
+    "goalPaceNone": "al tuo ritmo attuale ({r} di set vinti), il tuo potere non sale"
   },
   "maps": {
     "title": "Scenari e modalità",
