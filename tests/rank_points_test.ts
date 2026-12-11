@@ -51,11 +51,58 @@ Deno.test("a Series whose points SplatNet did not give stops the count there: it
   assertEquals([p.points, p.stopped?.reason], [400 - 180, "missing"]);
 });
 
-Deno.test("a new season resets ranks: an older value or promotion is not carried over", () => {
-  t = 0;
-  const start = { rank: "S+0", points: 400, at: new Date(Date.UTC(2026, 10, 20)).toISOString() }; // Drizzle season
-  assertEquals(rankProgress([], start, now), null);
-  assertEquals(rankProgress([], { ...start, at: new Date(Date.UTC(2026, 11, 2)).toISOString() }, now)?.points, 400);
+// 1.3.11: a new season resets the rank, and SPLATS applies it itself (S+10 and up → S+0, S+0 to S+9 → S, below S+
+// two ranks under the best one reached), at 300 points, so a value entered once carries from season to season.
+const nov = (d: number, h = 12) => new Date(Date.UTC(2026, 10, d, h)).toISOString(); // Drizzle 2026 (Sept–Nov)
+const dec = (d: number, h = 12) => new Date(Date.UTC(2026, 11, d, h)).toISOString(); // Chill 2026 (Dec–Feb)
+const open = (iso: string, rank: string | null, delta: number) =>
+  row(iso, "win", { mode: "anarchy_open", anarchyRank: rank, anarchyPointsDelta: delta });
+
+Deno.test("season reset: S+12 at the end of a season is S+0 at 300 points in the next, with no new input", () => {
+  const p = rankProgress([], { rank: "S+12", points: 1100, at: nov(20) }, now)!;
+  assertEquals([p.rank, p.points, p.from, p.since], ["S+0", 300, "reset", dec(1, 0)]);
+});
+
+Deno.test("season reset: under S+10 you go back to S at 300 points", () => {
+  const p = rankProgress([open(nov(21), "S+4", 30)], { rank: "S+4", points: 1800, at: nov(20) }, now)!;
+  assertEquals([p.rank, p.points, p.from], ["S", 300, "reset"]);
+});
+
+Deno.test("season reset: below S+, two ranks under the best rank reached (A+ → A-)", () => {
+  const p = rankProgress([], { rank: "A+", points: 900, at: nov(20) }, now)!;
+  assertEquals([p.rank, p.points], ["A-", 300]);
+});
+
+Deno.test("season reset: the rank SplatNet gives on the season's first match wins over the rule (X top players → S+0)", () => {
+  const rows = [open(nov(21), "S+4", 10), open(dec(3), "S+0", 8)];
+  const p = rankProgress(rows, { rank: "S+4", points: 1800, at: nov(20) }, now)!;
+  assertEquals([p.rank, p.points, p.from], ["S+0", 308, "reset"]);
+});
+
+Deno.test("season reset: with a previous season stored, the new season's first match is a starting point by itself", () => {
+  const rows = [open(nov(21), "S+3", 10), open(dec(3), "S", 5), open(dec(4), "S", 7)];
+  const p = rankProgress(rows, null, now)!;
+  assertEquals([p.rank, p.points, p.from, p.since], ["S", 312, "reset", dec(1, 0)]);
+});
+
+Deno.test("season reset: without the rank on the first match, the rule applies in the middle of the count", () => {
+  const rows = [open(nov(21), "S+3", 50), open(dec(2), null, 10)];
+  const p = rankProgress(rows, { rank: "S+3", points: 1600, at: nov(20) }, now)!;
+  assertEquals([p.rank, p.points], ["S", 310]);
+});
+
+Deno.test("season reset: two seasons in a row (S+12 → S+0 → S)", () => {
+  const p = rankProgress([], { rank: "S+12", points: 1100, at: new Date(Date.UTC(2026, 6, 10)).toISOString() }, now)!; // Sizzle
+  assertEquals([p.rank, p.points], ["S", 300]);
+});
+
+Deno.test("season reset: a value you enter after the reset wins", () => {
+  const p = rankProgress([], { rank: "S+1", points: 700, at: dec(2) }, now)!;
+  assertEquals([p.rank, p.points, p.from], ["S+1", 700, "input"]);
+});
+
+Deno.test("no value, no promotion and no earlier season stored: nothing to count from", () => {
+  assertEquals(rankProgress([open(dec(3), "S+3", 5)], null, now), null);
 });
 
 // 1.3.10 fix: outside a promotion rank, reaching the top of the range moves you up at once (S+3 → S+4), with no
@@ -85,4 +132,22 @@ Deno.test("a promotion rank does not move up by points: S+9 at its top waits for
   const rows = [row(at(), "win", { mode: "anarchy_open", anarchyRank: "S+9", anarchyPointsDelta: 150 })];
   const p = rankProgress(rows, start, now)!;
   assertEquals([p.rank, p.points, p.promoReady], ["S+9", 3850, true]);
+});
+
+Deno.test("season reset: a count stopped by a missing match starts again at the next season (300 points)", () => {
+  const rows = [open(nov(21), "S+11", 10), row(nov(22), "win", { mode: "anarchy_open", anarchyRank: "S+11", anarchyPointsDelta: null }),
+    open(nov(23), "S+12", 6)];
+  const p = rankProgress(rows, { rank: "S+11", points: 700, at: nov(20) }, now)!;
+  assertEquals([p.rank, p.points, p.from, p.stopped], ["S+0", 300, "reset", null]);
+  // In the same season, it still says where it stopped, with the values from before.
+  const q = rankProgress(rows, { rank: "S+11", points: 700, at: nov(20) }, new Date(Date.UTC(2026, 10, 25)))!;
+  assertEquals([q.rank, q.points, q.stopped?.at], ["S+11", 710, nov(22)]);
+});
+
+Deno.test("season reset: a first stored match above S+0 is not the season's first (a reset never gives more)", () => {
+  const rows = [open(nov(21), "S+3", 10), open(dec(5), "S+3", 5)];
+  assertEquals(rankProgress(rows, null, now), null);
+  // With a count running, matches were missed since the reset: it stops there and says so, instead of guessing.
+  const p = rankProgress(rows, { rank: "S+3", points: 1500, at: nov(20) }, now)!;
+  assertEquals([p.rank, p.points, p.stopped?.at], ["S", 300, dec(5)]);
 });

@@ -3,7 +3,12 @@
 // won, which puts you at the bottom of the new rank), takes each Series' entry cost at its first match and adds
 // what SplatNet says it earned. The rank table (ranges, entry costs, promotion ranks) is the one s3si.ts uses.
 // Outside a promotion rank, the top of the range moves you to the next rank at once (1.3.10 fix).
-// A match whose points SplatNet did not give stops the count there, and a new season (ranks reset) drops it.
+// A match whose points SplatNet did not give stops the count there.
+// A new season resets the rank (1.3.11), and SPLATS applies it itself at the season change (the 1st of December,
+// March, June and September, 00:00 UTC): S+10 and up → S+0, S+0 to S+9 → S, below S+ two ranks under the best rank
+// reached; everyone restarts at 300 points. The rank SplatNet gives on the new season's first match (the rank before
+// that match, so the one after the reset) wins over the rule: it covers the X top players sent to S+0. With an
+// earlier season stored, that first match is a starting point by itself, so a value is entered once at most.
 import type { MatchRow } from "../types.ts";
 import { seasonOf } from "./seasons.ts";
 
@@ -33,7 +38,19 @@ export function rankRange(rank: string): { lo: number; hi: number; charge: numbe
   return r ? { lo: r.lo, hi: r.hi, charge: r.charge, promo: r.promo } : null;
 }
 
-const nextRank = (rank: string) => RANKS[RANKS.findIndex((r) => r.rank === rank) + 1]?.rank ?? null;
+const rankIndex = (rank: string | null) => (rank ? RANKS.findIndex((r) => r.rank === rank) : -1);
+const nextRank = (rank: string) => RANKS[rankIndex(rank) + 1]?.rank ?? null;
+
+/** Points everyone restarts from at a new season, whatever the rank. */
+export const RESET_POINTS = 300;
+
+/** The rank after a season reset: from the rank you end on if it is an S+ one, else from the best rank reached. */
+export function resetRank(rank: string, best: string): string {
+  const i = rankIndex(rank), b = Math.max(i, rankIndex(best)), s0 = rankIndex("S+0"), s10 = rankIndex("S+10");
+  if (i >= s10) return "S+0";
+  if (i >= s0 || b >= s0) return "S";
+  return RANKS[Math.max(0, b - 2)].rank;
+}
 
 /** Outside a promotion rank, reaching the top of the range moves you up at once (S+3 → S+4), points kept: the next
  * rank starts where this one ends. SplatNet's rank on a match is the one before it, so the last match cannot say so. */
@@ -51,37 +68,94 @@ export type RankProgress = {
   hi: number;
   /** A promotion rank whose top is reached: a promotion series can be played. */
   promoReady: boolean;
-  from: "input" | "promotion";
+  /** Where the count starts: your value, a promotion won, or a season reset (the start of a season). */
+  from: "input" | "promotion" | "reset";
   since: string;
   asOf: string;
   stopped: { reason: "missing"; at: string } | null;
 };
 
+type Anchor = { rank: string; points: number; at: string; from: RankProgress["from"] };
+
+/** A rank a season reset can give (S+0 at most). Higher on a season's first stored match: earlier ones were missed. */
+const afterReset = (rank: string | null): rank is string => !!rank && rankRange(rank) !== null && rankIndex(rank) <= rankIndex("S+0");
+
+const seasonId = (iso: string) => seasonOf(new Date(iso)).id;
+const later = (a: string, b: string) => Date.parse(a) >= Date.parse(b);
+
 export function rankProgress(rows: MatchRow[], start: RankStart | null, now = new Date()): RankProgress | null {
-  const season = seasonOf(now);
-  const inSeason = (iso: string) => Date.parse(iso) >= season.start.getTime() && Date.parse(iso) < season.end.getTime();
-  const ms = rows.filter((r) => (r.mode === "anarchy_series" || r.mode === "anarchy_open") && inSeason(r.playedAt))
+  const ms = rows.filter((r) => r.mode === "anarchy_series" || r.mode === "anarchy_open")
     .sort((a, b) => a.playedAt.localeCompare(b.playedAt));
   const closes = (m: MatchRow) => !!m.set && (m.set.wins >= m.set.maxWins || m.set.losses >= m.set.maxLosses);
 
-  // The latest anchor of the season: your value, or a promotion won (the bottom of the rank it reached).
-  let anchor: { rank: string; points: number; at: string; from: "input" | "promotion" } | null =
-    start && inSeason(start.at) && rankRange(start.rank) ? { ...start, from: "input" } : null;
-  for (const m of ms) {
+  // The latest starting point: your value, a promotion won (the bottom of the rank it reached) or, with an earlier
+  // season stored, the start of a season (the rank SplatNet gives on its first match, 300 points).
+  let anchor: Anchor | null = start && rankRange(start.rank) ? { ...start, from: "input" } : null;
+  const take = (a: Anchor) => {
+    if (!anchor || later(a.at, anchor.at)) anchor = a;
+  };
+  for (const [i, m] of ms.entries()) {
     const e = m.seriesEnd;
-    if (m.mode !== "anarchy_series" || !closes(m) || !e || e.state !== "SUCCEEDED" || !e.promo || !e.rankUp) continue;
-    const rank = e.rankAfter && rankRange(e.rankAfter) ? e.rankAfter : nextRank(m.anarchyRank ?? "");
-    if (rank && (!anchor || m.playedAt >= anchor.at)) anchor = { rank, points: rankRange(rank)!.lo, at: m.playedAt, from: "promotion" };
+    if (m.mode === "anarchy_series" && closes(m) && e && e.state === "SUCCEEDED" && e.promo && e.rankUp) {
+      const rank = e.rankAfter && rankRange(e.rankAfter) ? e.rankAfter : nextRank(m.anarchyRank ?? "");
+      if (rank) take({ rank, points: rankRange(rank)!.lo, at: m.playedAt, from: "promotion" });
+    }
+    if (i > 0 && seasonId(m.playedAt) !== seasonId(ms[i - 1].playedAt) && afterReset(m.anarchyRank)) {
+      take({ rank: m.anarchyRank, points: RESET_POINTS, at: seasonOf(new Date(m.playedAt)).start.toISOString(), from: "reset" });
+    }
   }
   if (!anchor) return null;
+  const from: Anchor = anchor;
 
-  let rank = anchor.rank, points = anchor.points, asOf = anchor.at;
+  let rank = from.rank, points = from.points, asOf = from.at, since = from.at, kind = from.from;
+  let season = seasonOf(new Date(from.at));
+  // The best rank reached up to now, for a reset below S+ (the ranks SplatNet showed, and the counted one).
+  let best = rank;
+  const see = (r: string | null) => {
+    if (r && rankIndex(r) > rankIndex(best)) best = r;
+  };
+  for (const m of ms) if (!later(m.playedAt, from.at)) see(m.anarchyRank);
+  // Every season change between the last one counted and `iso` resets the rank, at 300 points.
+  const resetUpTo = (iso: string) => {
+    while (Date.parse(iso) >= season.end.getTime()) {
+      season = seasonOf(season.end);
+      rank = resetRank(rank, best);
+      points = RESET_POINTS;
+      asOf = since = season.start.toISOString();
+      kind = "reset";
+    }
+  };
+
+  // A match without its points stops the count: the values stay as they were before it, while the rank keeps
+  // following SplatNet, until the next season's reset (300 points) starts it again.
   let stopped: RankProgress["stopped"] = null;
-  for (const m of ms.filter((x) => x.playedAt > anchor!.at)) {
+  let held: { rank: string; points: number; asOf: string } | null = null;
+  const stop = (m: MatchRow) => {
+    stopped = { reason: "missing", at: m.playedAt };
+    held = { rank, points, asOf };
+  };
+  for (const m of ms.filter((x) => Date.parse(x.playedAt) > Date.parse(from.at))) {
+    if (Date.parse(m.playedAt) >= season.end.getTime()) {
+      resetUpTo(m.playedAt);
+      stopped = held = null;
+      // SplatNet's rank on the season's first match is the one after the reset; above S+0, matches were missed.
+      if (afterReset(m.anarchyRank)) rank = m.anarchyRank;
+      else if (m.anarchyRank && rankRange(m.anarchyRank)) {
+        stop(m);
+        continue;
+      }
+    }
+    see(m.anarchyRank);
+    if (held) {
+      rank = m.seriesEnd?.rankAfter && rankRange(m.seriesEnd.rankAfter) ? m.seriesEnd.rankAfter
+        : m.anarchyRank && rankRange(m.anarchyRank) ? m.anarchyRank : rank;
+      see(rank);
+      continue;
+    }
     if (m.mode === "anarchy_open") {
       if (m.anarchyPointsDelta == null) {
-        stopped = { reason: "missing", at: m.playedAt };
-        break;
+        stop(m);
+        continue;
       }
       points += m.anarchyPointsDelta;
       rank = m.anarchyRank && rankRange(m.anarchyRank) ? m.anarchyRank : rank;
@@ -90,8 +164,8 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
       if (closes(m)) {
         const e = m.seriesEnd;
         if (!e || e.state === "INPROGRESS" || e.points == null) {
-          stopped = { reason: "missing", at: m.playedAt };
-          break;
+          stop(m);
+          continue;
         }
         if (e.promo && e.rankUp) {
           rank = e.rankAfter && rankRange(e.rankAfter) ? e.rankAfter : nextRank(rank) ?? rank;
@@ -103,9 +177,16 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
       }
     }
     rank = climb(rank, points);
+    see(rank);
     if (rank === "S+50") points = Math.min(points, 9999);
     asOf = m.playedAt;
   }
-  const r = rankRange(rank)!;
-  return { rank, points, lo: r.lo, hi: r.hi, promoReady: r.promo && points >= r.hi, from: anchor.from, since: anchor.at, asOf, stopped };
+  // A season that started since the last match: its reset applies before you play in it.
+  if (now.getTime() >= season.end.getTime()) {
+    resetUpTo(now.toISOString());
+    stopped = held = null;
+  }
+  const out: { rank: string; points: number; asOf: string } = held ?? { rank, points, asOf };
+  const r = rankRange(out.rank)!;
+  return { ...out, lo: r.lo, hi: r.hi, promoReady: r.promo && out.points >= r.hi, from: kind, since, stopped };
 }
