@@ -184,3 +184,22 @@ export function replayChip(code, status = null) {
   }, h("code", {}, shown));
   return btn;
 }
+
+/** 1.3.11: "≈ 3 Series won or 25 Open wins for S+5", from the projection the server gives, or null. */
+export function projectionText(pr) {
+  if (!pr) return null;
+  const parts = [
+    pr.series == null ? null : pr.series === 1 ? t("series.projSeriesOne") : t("series.projSeriesMany", { n: pr.series }),
+    pr.open == null ? null : pr.open === 1 ? t("series.projOpenOne") : t("series.projOpenMany", { n: pr.open }),
+  ].filter(Boolean);
+  return t("series.projLine", { what: parts.join(t("series.projOr")), target: pr.target ?? t("series.projPromo") });
+}
+
+/** What one Series won and one Open win earn on average, for the projection. */
+export function projectionBasis(pr) {
+  if (!pr) return null;
+  return [
+    pr.seriesNet == null ? null : t("series.projSeriesNet", { a: num(pr.seriesNet) }),
+    pr.openWin == null ? null : t("series.projOpenWin", { b: num(pr.openWin) }),
+  ].filter(Boolean).join(" · ");
+}

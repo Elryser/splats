@@ -1665,7 +1665,16 @@
     "estimatedNote": "Reset on {date} to the bottom of {rank}, when SplatNet moved you up before the count got there: right to within a few points.",
     "mismatch": "Count stopped on {date}: SplatNet shows you at {rank}, which the count cannot explain (missed matches or a wrong starting value). Correct your value, or it will start again by itself at your next promotion or the next season reset.",
     "gap": "Count stopped on {date}: some Anarchy battles were not fetched between two syncs (SplatNet keeps only the latest). Correct your value, or it will start again by itself at your next promotion or the next season reset.",
-    "manualReset": "Count stopped on {date}: SplatNet shows your rank down to {rank}, so you reset your rank in the game. Enter your new points to resume."
+    "manualReset": "Count stopped on {date}: SplatNet shows your rank down to {rank}, so you reset your rank in the game. Enter your new points to resume.",
+    "projLine": "≈ {what} for {target}",
+    "projPromo": "the promotion series",
+    "projOr": " or ",
+    "projSeriesOne": "1 Series won",
+    "projSeriesMany": "{n} Series won",
+    "projOpenOne": "1 Open win",
+    "projOpenMany": "{n} Open wins",
+    "projSeriesNet": "Series won: ≈ {a} pts net, entry cost taken off",
+    "projOpenWin": "Open win: ≈ {b} pts"
   },
   "comp": {
     "title": "Composition",

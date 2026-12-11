@@ -4,7 +4,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { L, num, pager, pageSize } from "./common.js";
+import { L, num, pager, pageSize, projectionBasis, projectionText } from "./common.js";
 import { setDots } from "./home.js";
 
 let page = 0;
@@ -50,6 +50,10 @@ function rankCard(d, ctx, redraw) {
       h("div", { style: { width: `${share * 100}%`, background: "var(--led)" } })),
     p.stopped ? null : h("p", { class: "muted num", style: { margin: 0 } },
       p.promoReady ? t("series.promoReady") : t("series.toNext", { n: num(Math.max(0, p.hi - p.points)), lo: num(p.lo), hi: num(p.hi) })),
+    !p.stopped && d.projection
+      ? h("p", { class: "num", style: { margin: "6px 0 0", fontWeight: 700 } }, projectionText(d.projection),
+        h("span", { class: "muted small-note", style: { display: "block", fontWeight: 400 } }, projectionBasis(d.projection)))
+      : null,
     h("p", { class: "muted small-note" },
       t(p.from === "promotion" ? "series.fromPromo" : p.from === "reset" ? "series.fromReset" : "series.fromInput", { date: day(p.since) })),
     p.estimated && !p.stopped ? h("p", { class: "muted small-note" }, t("series.estimatedNote", { date: day(p.estimated.at), rank: p.estimated.rank })) : null,
