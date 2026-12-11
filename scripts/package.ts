@@ -96,6 +96,9 @@ NOUVEAU DANS LA 1.3.11
   en pause à cet endroit au lieu de dériver sans rien dire.
 - Points Anarchie calculés, réinitialisation de rang du jeu : si ton rang baisse sur SplatNet en pleine saison,
   SPLATS comprend que tu as utilisé la réinitialisation et te demande tes nouveaux points.
+- Points Anarchie calculés, projection : « ≈ 3 séries gagnées ou 25 victoires en Open pour S+5 », d'après ce que
+  te rapportent tes 10 dernières séries gagnées (coût d'entrée déduit) et tes 30 dernières victoires en Open. Sur
+  un rang à promotion, la cible est la série de promotion. Sur l'accueil Anarchie et la page Séries.
 - Correction, points Anarchie calculés : arrivé en haut d'un rang sans match de promotion (S+3 à 1 700 pts),
   SPLATS te passe au rang suivant (S+4) en gardant tes points, comme le jeu. Avant, il restait bloqué et
   t'annonçait à tort que ta saisie ne correspondait pas.

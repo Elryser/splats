@@ -1665,7 +1665,16 @@
     "estimatedNote": "{date}, 계산이 닿기 전에 SplatNet에서 {rank}(으)로 올라 그 랭크의 시작점으로 맞췄습니다 (몇 포인트 오차).",
     "mismatch": "{date}에 계산 중지: SplatNet에서는 {rank}인데 계산으로는 설명할 수 없습니다 (누락된 경기 또는 잘못된 시작값). 값을 고치거나, 다음 승급 또는 다음 시즌 초기화 때 자동으로 다시 시작됩니다.",
     "gap": "{date}에 계산 중지: 두 번의 동기화 사이에 일부 카오폴리스 매치를 가져오지 못했습니다 (SplatNet은 최근 것만 보관). 값을 고치거나, 다음 승급 또는 다음 시즌 초기화 때 자동으로 다시 시작됩니다.",
-    "manualReset": "{date}에 계산 중지: SplatNet에서 랭크가 {rank}(으)로 내려가 게임에서 랭크를 초기화한 것으로 보입니다. 새 포인트를 입력하면 다시 시작합니다."
+    "manualReset": "{date}에 계산 중지: SplatNet에서 랭크가 {rank}(으)로 내려가 게임에서 랭크를 초기화한 것으로 보입니다. 새 포인트를 입력하면 다시 시작합니다.",
+    "projLine": "{target}까지 ≈ {what}",
+    "projPromo": "승급전",
+    "projOr": " 또는 ",
+    "projSeriesOne": "챌린지 성공 1회",
+    "projSeriesMany": "챌린지 성공 {n}회",
+    "projOpenOne": "오픈 승리 1회",
+    "projOpenMany": "오픈 승리 {n}회",
+    "projSeriesNet": "챌린지 성공: 참가 포인트 제외 ≈ {a}",
+    "projOpenWin": "오픈 승리: ≈ {b}"
   },
   "comp": {
     "title": "조합",

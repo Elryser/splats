@@ -1665,7 +1665,16 @@
     "estimatedNote": "Recalé le {date} au bas de {rank}, quand SplatNet t'a fait monter alors que le calcul n'y était pas encore : juste à quelques points près.",
     "mismatch": "Calcul arrêté au {date} : SplatNet te montre {rank}, ce que le calcul ne peut pas expliquer (matchs manqués ou valeur de départ fausse). Corrige ta valeur, sinon il repartira seul à ta prochaine promotion ou au prochain reset de saison.",
     "gap": "Calcul arrêté au {date} : des matchs Anarchie n'ont pas été récupérés entre deux synchros (SplatNet ne garde que les derniers). Corrige ta valeur, sinon il repartira seul à ta prochaine promotion ou au prochain reset de saison.",
-    "manualReset": "Calcul arrêté au {date} : ton rang est descendu à {rank} sur SplatNet, donc tu as réinitialisé ton rang dans le jeu. Saisis tes nouveaux points pour reprendre."
+    "manualReset": "Calcul arrêté au {date} : ton rang est descendu à {rank} sur SplatNet, donc tu as réinitialisé ton rang dans le jeu. Saisis tes nouveaux points pour reprendre.",
+    "projLine": "≈ {what} pour {target}",
+    "projPromo": "tenter la promotion",
+    "projOr": " ou ",
+    "projSeriesOne": "1 série gagnée",
+    "projSeriesMany": "{n} séries gagnées",
+    "projOpenOne": "1 victoire en Open",
+    "projOpenMany": "{n} victoires en Open",
+    "projSeriesNet": "Série gagnée : ≈ {a} pts net, coût d'entrée déduit",
+    "projOpenWin": "Victoire en Open : ≈ {b} pts"
   },
   "comp": {
     "title": "Composition",

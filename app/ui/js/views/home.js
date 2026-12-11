@@ -5,7 +5,7 @@ import { goalLine } from "./goal.js";
 import { drawBestNine } from "./research.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtTime } from "../format.js";
-import { delta, GROUPS, L, modeBadge, modeIcon, num, pct, RANKED, resBox, when, xpDelta } from "./common.js";
+import { delta, GROUPS, L, modeBadge, modeIcon, num, pct, projectionText, RANKED, resBox, when, xpDelta } from "./common.js";
 import { xpChart } from "./xpchart.js";
 
 let homeRule = "zones";
@@ -163,7 +163,7 @@ function seasonCard(overview, summary) {
  * Anarchy: current and best rank, power, Series vs Open this season, your points (calculated) and how far the top
  * of the rank is, the Series in progress and the link to their history. Its own height, not the matches' beside.
  */
-function rankCard(s, p) {
+function rankCard(s, p, pr = null) {
   const wrStat = (label, wr) =>
     h("div", { class: "stat" }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, wr.n ? pct(wr.rate) : "—"),
       h("span", { class: "muted num" }, `${wr.wins} – ${wr.losses}`));
@@ -182,6 +182,8 @@ function rankCard(s, p) {
           t("home.pointsStopped", { date: new Date(p.stopped.at).toLocaleDateString(L(), { day: "numeric", month: "long" }) }))
         : h("span", { class: "muted num", style: { fontSize: "12px" } },
           p.promoReady ? t("series.promoReady") : t("series.toNext", { n: num(Math.max(0, p.hi - p.points)), lo: num(p.lo), hi: num(p.hi) })),
+      // 1.3.11: how many Series won or Open wins the rest of the rank takes, from what yours earn.
+      !p.stopped && pr ? h("span", { class: "num", style: { fontSize: "12px", fontWeight: 700 } }, projectionText(pr)) : null,
       // The total is calculated: when its rank is not the one SplatNet gives, the value you entered is off. Not
       // right after a season change (no match played since): SplatNet may still show last season's rank, and the
       // season's first match sets the rank anyway.
@@ -392,7 +394,7 @@ export async function render(root, ctx) {
       ? h("div", { class: "row" }, focus ? focusNote : seasonCard(overview, summary))
       : h("div", { class: "row" }, rotationCard(sch, g), focus ? focusNote : g === "x" ? rulesCard(overview) : seasonCard(overview, summary));
     const anarchy = !focus && g === "anarchy" ? await ctx.api.get("/api/anarchy?limit=1").catch(() => null) : null;
-    const below = focus ? null : g === "x" ? await xpCard(ctx) : g === "anarchy" ? rankCard(summary, anarchy?.progress ?? null) : g === "turf" ? turfCard(summary) : null;
+    const below = focus ? null : g === "x" ? await xpCard(ctx) : g === "anarchy" ? rankCard(summary, anarchy?.progress ?? null, anarchy?.projection ?? null) : g === "turf" ? turfCard(summary) : null;
     const toggleFocus = async () => {
       await ctx.api.post("/api/settings", { focus: !settings?.focus });
       await draw();

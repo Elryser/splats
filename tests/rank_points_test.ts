@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { rankProgress, rankRange } from "../app/analyze/rank_points.ts";
+import { type RankProgress, rankProgress, rankProjection, rankRange } from "../app/analyze/rank_points.ts";
 import { row } from "./fixtures/rows.ts";
 import type { MatchRow, SeriesEnd } from "../app/types.ts";
 
@@ -214,3 +214,41 @@ Deno.test("a rank lower on SplatNet than on the match before, in the same season
   assertEquals([p.rank, p.points, p.stopped], ["S+5", 2110, { reason: "manual", at: dec(4), seen: "S+1" }]);
 });
 
+
+// 1.3.11: how many Series won (or Open wins) the rest of the rank takes, from what yours earn.
+const prog = (rank: string, points: number, extra: Partial<RankProgress> = {}): RankProgress => {
+  const r = rankRange(rank)!;
+  return { rank, points, lo: r.lo, hi: r.hi, promoReady: false, from: "input", since: dec(1), asOf: dec(9), stopped: null, estimated: null, ...extra };
+};
+const wonSeries = (pts: number) => {
+  const rows = [1, 2, 3, 4].map((w) => series(w, 0, { anarchyRank: "S+4" }));
+  return [...rows, series(5, 0, { anarchyRank: "S+4", seriesEnd: end({ rankAfter: "S+4", points: pts }) })];
+};
+const openWins = (n: number, d: number) => Array.from({ length: n }, () => row(at(), "win", { mode: "anarchy_open", anarchyRank: "S+4", anarchyPointsDelta: d }));
+
+Deno.test("projection: Series won needed (their average earnings minus the entry cost) and Open wins needed", () => {
+  t = 0;
+  const rows = [...wonSeries(280), ...wonSeries(300), ...wonSeries(320), ...openWins(5, 10)];
+  assertEquals(rankProjection(rows, prog("S+4", 1800)), { target: "S+5", series: 3, open: 25, seriesNet: 120, openWin: 10 });
+});
+
+Deno.test("projection: on a promotion rank the target is the promotion series", () => {
+  t = 0;
+  const rows = [...wonSeries(300), ...wonSeries(300), ...wonSeries(300)];
+  assertEquals(rankProjection(rows, prog("S+9", 3700))?.target, null);
+});
+
+Deno.test("projection: none without enough history, while the count waits, or once the promotion can be played", () => {
+  t = 0;
+  const rows = [...wonSeries(300), ...openWins(4, 10)];
+  assertEquals(rankProjection(rows, prog("S+4", 1800)), null);
+  const enough = [...wonSeries(300), ...wonSeries(300), ...wonSeries(300)];
+  assertEquals(rankProjection(enough, prog("S+4", 1800, { stopped: { reason: "gap", at: dec(5), seen: null } })), null);
+  assertEquals(rankProjection(enough, prog("S+9", 3800, { promoReady: true })), null);
+});
+
+Deno.test("projection: Series that earn less than they cost give no Series count", () => {
+  t = 0;
+  const rows = [...wonSeries(150), ...wonSeries(160), ...wonSeries(170), ...openWins(5, 12)];
+  assertEquals(rankProjection(rows, prog("S+4", 1990)), { target: "S+5", series: null, open: 5, seriesNet: -20, openWin: 12 });
+});

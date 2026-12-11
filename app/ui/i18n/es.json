@@ -1665,7 +1665,16 @@
     "estimatedNote": "Reajustado el {date} al inicio de {rank}, cuando SplatNet te subió antes de que el cálculo llegara: exacto a pocos puntos.",
     "mismatch": "Cálculo detenido el {date}: SplatNet te muestra en {rank}, algo que el cálculo no puede explicar (partidas perdidas o valor inicial erróneo). Corrige tu valor, o se reiniciará solo en tu próximo ascenso o en el próximo reinicio de temporada.",
     "gap": "Cálculo detenido el {date}: no se recuperaron combates Caóticos entre dos sincronizaciones (SplatNet solo guarda los últimos). Corrige tu valor, o se reiniciará solo en tu próximo ascenso o en el próximo reinicio de temporada.",
-    "manualReset": "Cálculo detenido el {date}: SplatNet muestra tu rango bajado a {rank}, así que reiniciaste tu rango en el juego. Introduce tus nuevos puntos para continuar."
+    "manualReset": "Cálculo detenido el {date}: SplatNet muestra tu rango bajado a {rank}, así que reiniciaste tu rango en el juego. Introduce tus nuevos puntos para continuar.",
+    "projLine": "≈ {what} para {target}",
+    "projPromo": "la serie de ascenso",
+    "projOr": " o ",
+    "projSeriesOne": "1 serie ganada",
+    "projSeriesMany": "{n} series ganadas",
+    "projOpenOne": "1 victoria en informal",
+    "projOpenMany": "{n} victorias en informal",
+    "projSeriesNet": "Serie ganada: ≈ {a} pts netos, coste de entrada descontado",
+    "projOpenWin": "Victoria en informal: ≈ {b} pts"
   },
   "comp": {
     "title": "Composición",

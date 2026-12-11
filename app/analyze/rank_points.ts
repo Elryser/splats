@@ -101,12 +101,13 @@ export function readGaps(v: string | null): AnarchyGap[] {
 const afterReset = (rank: string | null): rank is string => !!rank && rankRange(rank) !== null && rankIndex(rank) <= rankIndex("S+0");
 
 const seasonId = (iso: string) => seasonOf(new Date(iso)).id;
+/** The match that ends its set (Series: 5 wins or 3 losses; promotion: 3 and 3). */
+const closes = (m: MatchRow) => !!m.set && (m.set.wins >= m.set.maxWins || m.set.losses >= m.set.maxLosses);
 const later = (a: string, b: string) => Date.parse(a) >= Date.parse(b);
 
 export function rankProgress(rows: MatchRow[], start: RankStart | null, now = new Date(), gaps: AnarchyGap[] = []): RankProgress | null {
   const ms = rows.filter((r) => r.mode === "anarchy_series" || r.mode === "anarchy_open")
     .sort((a, b) => a.playedAt.localeCompare(b.playedAt));
-  const closes = (m: MatchRow) => !!m.set && (m.set.wins >= m.set.maxWins || m.set.losses >= m.set.maxLosses);
   /** Battles were missed after `a` and up to `b`. */
   const missedBetween = (a: string, b: string) => gaps.some((g) => Date.parse(g.to) > Date.parse(a) && Date.parse(g.from) < Date.parse(b));
 
@@ -248,4 +249,30 @@ export function rankProgress(rows: MatchRow[], start: RankStart | null, now = ne
   const out: Held = held ?? { rank, points, asOf, estimated };
   const r = rankRange(out.rank)!;
   return { ...out, lo: r.lo, hi: r.hi, promoReady: r.promo && out.points >= r.hi, from: kind, since, stopped };
+}
+
+/** How many Series won, or Open wins, the rest of the rank takes (1.3.11). `target` is the next rank, or null on a
+ * promotion rank (its top lets you play the promotion series). */
+export type RankProjection = { target: string | null; series: number | null; open: number | null; seriesNet: number | null; openWin: number | null };
+
+/** From your latest 10 Series won (what SplatNet says they earned, minus the entry cost) and latest 30 Open wins;
+ * none with fewer than 3 Series and 5 Open wins, while the count waits, or once the promotion can be played. */
+export function rankProjection(rows: MatchRow[], p: RankProgress | null): RankProjection | null {
+  if (!p || p.stopped || p.promoReady || p.rank === "S+50") return null;
+  const left = p.hi - p.points;
+  const r = rankRange(p.rank);
+  if (!r || left <= 0) return null;
+  const latest = (a: MatchRow, b: MatchRow) => b.playedAt.localeCompare(a.playedAt);
+  const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const won = rows.filter((m) =>
+    m.mode === "anarchy_series" && closes(m) && m.seriesEnd?.state === "SUCCEEDED" && !m.seriesEnd.promo && m.seriesEnd.points != null
+  ).sort(latest).slice(0, 10).map((m) => m.seriesEnd!.points!);
+  const openWins = rows.filter((m) => m.mode === "anarchy_open" && m.outcome === "win" && (m.anarchyPointsDelta ?? 0) > 0)
+    .sort(latest).slice(0, 30).map((m) => m.anarchyPointsDelta!);
+  const seriesNet = won.length >= 3 ? Math.round(avg(won) - r.charge) : null;
+  const openWin = openWins.length >= 5 ? Math.round(avg(openWins)) : null;
+  const series = seriesNet !== null && seriesNet > 0 ? Math.ceil(left / seriesNet) : null;
+  const open = openWin !== null ? Math.ceil(left / openWin) : null;
+  if (series === null && open === null) return null;
+  return { target: r.promo ? null : nextRank(p.rank), series, open, seriesNet, openWin };
 }

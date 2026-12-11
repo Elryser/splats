@@ -1665,7 +1665,16 @@
     "estimatedNote": "{date}、計算が届く前にSplatNetで{rank}に上がったため、その下限に合わせました（数ポイントの誤差）。",
     "mismatch": "{date}に計算を停止：SplatNetでは{rank}ですが、計算では説明できません（記録漏れの試合か、開始値の誤り）。値を直すか、次の昇格または次のシーズンリセットで自動的に再開します。",
     "gap": "{date}に計算を停止：2回の同期の間にバンカラマッチの一部を取得できませんでした（SplatNetは最新分のみ保持）。値を直すか、次の昇格または次のシーズンリセットで自動的に再開します。",
-    "manualReset": "{date}に計算を停止：SplatNetでウデマエが{rank}に下がっているため、ゲーム内でウデマエをリセットしたようです。新しいポイントを入力すると再開します。"
+    "manualReset": "{date}に計算を停止：SplatNetでウデマエが{rank}に下がっているため、ゲーム内でウデマエをリセットしたようです。新しいポイントを入力すると再開します。",
+    "projLine": "{target}まで ≈ {what}",
+    "projPromo": "昇格戦",
+    "projOr": "、または",
+    "projSeriesOne": "チャレンジ成功1回",
+    "projSeriesMany": "チャレンジ成功{n}回",
+    "projOpenOne": "オープン勝利1回",
+    "projOpenMany": "オープン勝利{n}回",
+    "projSeriesNet": "チャレンジ成功：参加ポイントを引いて ≈ {a}",
+    "projOpenWin": "オープン勝利：≈ {b}"
   },
   "comp": {
     "title": "編成",

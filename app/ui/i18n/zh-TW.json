@@ -1665,7 +1665,16 @@
     "estimatedNote": "{date}：計算尚未到達時SplatNet已將你升至{rank}，已校準到該段位的起點（誤差幾分）。",
     "mismatch": "{date}起停止計算：SplatNet顯示你為{rank}，計算無法解釋（漏記的對戰或起始值有誤）。請修正數值，否則會在下次升段或下次賽季重置時自動重新開始。",
     "gap": "{date}起停止計算：兩次同步之間有部分蠻頹比賽未能取得（SplatNet只保留最近的對戰）。請修正數值，否則會在下次升段或下次賽季重置時自動重新開始。",
-    "manualReset": "{date}起停止計算：SplatNet顯示你的段位降到了{rank}，表示你在遊戲中重置了段位。輸入新的分數即可繼續。"
+    "manualReset": "{date}起停止計算：SplatNet顯示你的段位降到了{rank}，表示你在遊戲中重置了段位。輸入新的分數即可繼續。",
+    "projLine": "距{target}≈{what}",
+    "projPromo": "升段挑戰",
+    "projOr": "或",
+    "projSeriesOne": "挑戰成功1次",
+    "projSeriesMany": "挑戰成功{n}次",
+    "projOpenOne": "開放勝利1次",
+    "projOpenMany": "開放勝利{n}次",
+    "projSeriesNet": "挑戰成功：扣除參加費後≈{a}分",
+    "projOpenWin": "開放勝利：≈{b}分"
   },
   "comp": {
     "title": "陣容",

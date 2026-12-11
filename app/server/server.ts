@@ -39,7 +39,7 @@ import { setStakes } from "../analyze/set_stakes.ts";
 import { withReplay } from "../analyze/replay_status.ts";
 import { rollingWinRate, TREND_GROUPS, TREND_WINDOWS } from "../analyze/trend.ts";
 import { anarchySeries } from "../analyze/anarchy_series.ts";
-import { RANK_NAMES, rankProgress, rankRange, type RankStart, readGaps } from "../analyze/rank_points.ts";
+import { RANK_NAMES, rankProgress, rankProjection, rankRange, type RankStart, readGaps } from "../analyze/rank_points.ts";
 
 /** Your rank and points as you gave them, for one account; null when none or unreadable. */
 function readRankStart(raw: string | null): RankStart | null {
@@ -593,9 +593,10 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const rows = app.repo.allMatches({ accountId });
       const { items, current } = anarchySeries(rows);
       const start = readRankStart(app.repo.getMeta(`anarchyStart:${accountId}`));
+      const progress = rankProgress(rows, start, new Date(), readGaps(app.repo.getMeta(`anarchyGaps:${accountId}`)));
       return json({
         total: items.length, items: items.slice(offset, offset + limit), current,
-        start, progress: rankProgress(rows, start, new Date(), readGaps(app.repo.getMeta(`anarchyGaps:${accountId}`))), ranks: RANK_NAMES,
+        start, progress, projection: rankProjection(rows, progress), ranks: RANK_NAMES,
       });
     }
     if (p === "/api/anarchy/start" && (req.method === "POST" || req.method === "DELETE")) {
