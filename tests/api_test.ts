@@ -80,6 +80,28 @@ Deno.test("settings persist and write the autostart flag", async () => {
   assertEquals((await Deno.readTextFile(`${app.paths.run}/autostart`)).trim(), "1");
 });
 
+// 1.3.14: the launcher and the installer share two choices with the engine through files in the run folder:
+// start with Windows (run/autostart) and how SPLATS opens (run/window: its own window, or the browser).
+Deno.test("settings read the launcher's files: start with Windows and how SPLATS opens", async () => {
+  const app = await demo();
+  let s = await (await handle(get("/api/settings"), app, PORT)).json();
+  assertEquals([s.autostart, s.autostartChosen, s.window], [false, false, "app"]); // nothing chosen yet: its own window
+  await Deno.writeTextFile(`${app.paths.run}/autostart`, "1\n"); // the installer, or the tray menu
+  await Deno.writeTextFile(`${app.paths.run}/window`, "browser\n");
+  s = await (await handle(get("/api/settings"), app, PORT)).json();
+  assertEquals([s.autostart, s.autostartChosen, s.window], [true, true, "browser"]);
+});
+
+Deno.test("saving how SPLATS opens writes the launcher's file", async () => {
+  const app = await demo();
+  assertEquals((await handle(post("/api/settings", { window: "browser" }), app, PORT)).status, 200);
+  assertEquals((await Deno.readTextFile(`${app.paths.run}/window`)).trim(), "browser");
+  await handle(post("/api/settings", { window: "nonsense" }), app, PORT);
+  assertEquals((await Deno.readTextFile(`${app.paths.run}/window`)).trim(), "browser"); // unknown values keep the choice
+  await handle(post("/api/settings", { window: "app" }), app, PORT);
+  assertEquals((await (await handle(get("/api/settings"), app, PORT)).json()).window, "app");
+});
+
 Deno.test("static UI and path traversal", async () => {
   const app = await demo();
   const r = await handle(get("/"), app, PORT);

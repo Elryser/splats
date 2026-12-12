@@ -573,7 +573,11 @@
     "soundTested": "전송됨: 곧 PC에서 재생됩니다.",
     "soundSaved": "소리를 저장했습니다.",
     "soundInvalid": "WAV 또는 MP3 파일이 아닙니다.",
-    "soundTooBig": "파일이 너무 큽니다 (최대 2MB)."
+    "soundTooBig": "파일이 너무 큽니다 (최대 2MB).",
+    "window": "SPLATS 열기",
+    "window_app": "전용 창에서",
+    "window_browser": "브라우저에서",
+    "windowHelp": "전용 창: 탭이나 주소창 없이 (앱 모드의 Edge, Edge가 없으면 브라우저). 다음에 SPLATS를 열 때부터 적용됩니다."
   },
   "season": {
     "pick": "시즌",

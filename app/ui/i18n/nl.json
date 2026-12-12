@@ -573,7 +573,11 @@
     "soundTested": "Verstuurd: het speelt zo op de pc.",
     "soundSaved": "Geluid opgeslagen.",
     "soundInvalid": "Dit bestand is geen WAV of MP3.",
-    "soundTooBig": "Bestand te groot (maximaal 2 MB)."
+    "soundTooBig": "Bestand te groot (maximaal 2 MB).",
+    "window": "SPLATS openen",
+    "window_app": "In een eigen venster",
+    "window_browser": "In de browser",
+    "windowHelp": "Eigen venster: zonder tabbladen of adresbalk (Edge in app-modus, of je browser als Edge ontbreekt). Geldt vanaf de volgende keer dat je SPLATS opent."
   },
   "season": {
     "pick": "Seizoen",

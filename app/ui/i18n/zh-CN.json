@@ -573,7 +573,11 @@
     "soundTested": "已发送：电脑马上播放。",
     "soundSaved": "声音已保存。",
     "soundInvalid": "该文件不是 WAV 或 MP3。",
-    "soundTooBig": "文件过大（最多 2 MB）。"
+    "soundTooBig": "文件过大（最多 2 MB）。",
+    "window": "打开SPLATS",
+    "window_app": "在独立窗口中",
+    "window_browser": "在浏览器中",
+    "windowHelp": "独立窗口：没有标签页和地址栏（应用模式的Edge，没有Edge时用你的浏览器）。下次打开SPLATS时生效。"
   },
   "season": {
     "pick": "赛季",

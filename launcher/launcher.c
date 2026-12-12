@@ -22,6 +22,8 @@
 #define ID_QUIT 1003
 #define TIMER_RESTART 1
 #define TIMER_AUTOSTART_SYNC 2
+#define TIMER_OPEN 3 /* first start: open SPLATS once the engine has written its port */
+#define OPEN_WAIT_TICKS 200 /* 200 × 300 ms: give up after a minute */
 #define MAX_CRASHES 5
 #define CRASH_WINDOW_MS (10 * 60 * 1000)
 #define EXIT_UPDATE 75 /* the engine staged an update and wants it applied (app/update/updater.ts) */
@@ -38,6 +40,9 @@ static BOOL g_quitting = FALSE, g_firstStart = TRUE, g_fr = TRUE;
 static DWORD g_crashTimes[MAX_CRASHES];
 static int g_crashCount = 0, g_restartIndex = 0;
 static DWORD g_startTick = 0;
+static int g_openTicks = 0;
+/* The installer's key (Inno Setup: AppId + "_is1"), whose version Windows shows in Settings > Apps. */
+static const wchar_t *UNINSTALL_KEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{B6F1F3A2-5C4D-4E8B-9A71-53504C415453}_is1";
 static const UINT RESTART_DELAYS_S[] = {2, 5, 15, 30, 60};
 
 static const wchar_t *T(const wchar_t *fr, const wchar_t *en) { return g_fr ? fr : en; }
@@ -79,12 +84,36 @@ static int enginePort(void) {
   return (port > 0 && port < 65536) ? port : 0;
 }
 
+/* 1.3.14: SPLATS opens in its own window, Microsoft Edge in app mode (no tabs, no address bar), with a profile of its
+   own in <data>\window (its size and zoom are kept, nothing mixes with the user's browsing). <data>\run\window holds
+   "browser" when the settings page or the installer chose a browser tab instead; without Edge, the default browser. */
 static void openUi(void) {
   int port = enginePort();
   if (!port) port = 47321;
-  wchar_t url[64];
+  wchar_t url[64], p[MAX_PATH];
   swprintf(url, 64, L"http://127.0.0.1:%d/", port);
+  char buf[16];
+  joinPath(p, MAX_PATH, g_runDir, L"window");
+  BOOL browser = readSmallFile(p, buf, sizeof buf) > 0 && !strncmp(buf, "browser", 7);
+  if (!browser) {
+    wchar_t profile[MAX_PATH];
+    static wchar_t args[2 * MAX_PATH];
+    joinPath(profile, MAX_PATH, g_data, L"window");
+    swprintf(args, sizeof args / sizeof args[0], L"--app=%ls --user-data-dir=\"%ls\" --no-first-run --no-default-browser-check", url, profile);
+    /* "msedge.exe" alone: Windows finds Edge through its App Paths entry, wherever it is installed. */
+    if ((INT_PTR)ShellExecuteW(NULL, L"open", L"msedge.exe", args, NULL, SW_SHOWNORMAL) > 32) return;
+  }
   ShellExecuteW(NULL, L"open", url, NULL, NULL, SW_SHOWNORMAL);
+}
+
+/* After an update, the version Windows shows for an installed SPLATS (Settings > Apps) follows the new one. */
+static void updateInstalledVersion(const char *version) {
+  HKEY k;
+  if (RegOpenKeyExW(HKEY_CURRENT_USER, UNINSTALL_KEY, 0, KEY_SET_VALUE, &k) != ERROR_SUCCESS) return; /* not installed */
+  wchar_t v[32];
+  int n = MultiByteToWideChar(CP_UTF8, 0, version, -1, v, 32);
+  if (n > 1) RegSetValueExW(k, L"DisplayVersion", 0, REG_SZ, (const BYTE *)v, (DWORD)(n * sizeof(wchar_t)));
+  RegCloseKey(k);
 }
 
 static void balloonFlags(const wchar_t *title, const wchar_t *text, DWORD flags) {
@@ -187,6 +216,8 @@ static BOOL applyUpdate(void) {
     return FALSE;
   }
   joinPath(probe, MAX_PATH, g_upd, L"ready");
+  char version[32];
+  if (readSmallFile(probe, version, sizeof version) > 0) updateInstalledVersion(version);
   DeleteFileW(probe);
   RemoveDirectoryW(staged);
   return TRUE;
@@ -319,6 +350,20 @@ static BOOL autostartEnabled(void) {
   return r == ERROR_SUCCESS;
 }
 
+/* The Run entry starts this SPLATS.exe (and not one left in another folder, e.g. the zip's before the installer). */
+static BOOL autostartIsThisExe(void) {
+  HKEY k;
+  if (RegOpenKeyExW(HKEY_CURRENT_USER, RUN_KEY, 0, KEY_QUERY_VALUE, &k) != ERROR_SUCCESS) return FALSE;
+  wchar_t v[MAX_PATH + 4], want[MAX_PATH + 4];
+  DWORD size = sizeof v, type = 0;
+  LONG r = RegQueryValueExW(k, L"SPLATS", NULL, &type, (BYTE *)v, &size);
+  RegCloseKey(k);
+  if (r != ERROR_SUCCESS || type != REG_SZ) return FALSE;
+  v[(sizeof v / sizeof v[0]) - 1] = 0;
+  swprintf(want, MAX_PATH + 4, L"\"%ls\"", g_exe);
+  return !_wcsicmp(v, want);
+}
+
 static void setAutostart(BOOL on) {
   HKEY k;
   if (RegCreateKeyExW(HKEY_CURRENT_USER, RUN_KEY, 0, NULL, 0, KEY_SET_VALUE, NULL, &k, NULL) != ERROR_SUCCESS) return;
@@ -339,7 +384,7 @@ static void syncAutostartFromFile(void) {
   joinPath(p, MAX_PATH, g_runDir, L"autostart");
   if (readSmallFile(p, buf, sizeof buf) <= 0) return;
   BOOL want = buf[0] == '1';
-  if (want != autostartEnabled()) setAutostart(want);
+  if (want != autostartEnabled() || (want && !autostartIsThisExe())) setAutostart(want);
 }
 
 /* ---------- engine process ---------- */
@@ -368,8 +413,17 @@ static BOOL startEngine(void) {
   static wchar_t cmd[4 * MAX_PATH + 512];
   swprintf(cmd, sizeof cmd / sizeof cmd[0],
            L"\"%ls\" run --cached-only --no-prompt --allow-net --allow-read --allow-write --allow-env --allow-sys "
-           L"--allow-run=explorer.exe \"%ls\" --data \"%ls\"%ls",
-           deno, mainTs, g_data, g_firstStart ? L" --open" : L"");
+           L"--allow-run=explorer.exe \"%ls\" --data \"%ls\"",
+           deno, mainTs, g_data);
+  /* First start: SPLATS.exe opens SPLATS itself once the engine listens (it writes its port then), in its own
+     window or the browser. A port file left by an earlier run must not open a dead address. */
+  if (g_firstStart) {
+    wchar_t portFile[MAX_PATH];
+    joinPath(portFile, MAX_PATH, g_runDir, L"port");
+    DeleteFileW(portFile);
+    g_openTicks = 0;
+    SetTimer(g_hwnd, TIMER_OPEN, 300, NULL);
+  }
 
   STARTUPINFOW si;
   ZeroMemory(&si, sizeof si);
@@ -502,6 +556,13 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     if (wp == TIMER_RESTART) {
       KillTimer(h, TIMER_RESTART);
       if (!g_quitting) startEngine();
+    } else if (wp == TIMER_OPEN) {
+      if (enginePort()) {
+        KillTimer(h, TIMER_OPEN);
+        openUi();
+      } else if (++g_openTicks >= OPEN_WAIT_TICKS) {
+        KillTimer(h, TIMER_OPEN);
+      }
     } else if (wp == TIMER_AUTOSTART_SYNC) {
       syncAutostartFromFile();
       showEngineNotification();

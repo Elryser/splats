@@ -79,6 +79,14 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.14
+- Installateur : SPLATS-1.3.14-Setup.exe installe SPLATS comme un vrai logiciel, sans droits administrateur
+  (menu Démarrer, désinstallation depuis les Paramètres Windows), dans la langue de ton PC. Tes données et ta
+  connexion sont gardées ; le zip reste disponible en version portable. Tu viens du zip : installe, puis
+  supprime l'ancien dossier, SPLATS reprend tout seul « Lancer avec Windows ».
+- Sa propre fenêtre : SPLATS s'ouvre dans une fenêtre à lui, sans onglets ni barre d'adresse (Edge en mode
+  application). Réglages > « Ouvrir SPLATS » pour revenir à un onglet du navigateur.
+
 NOUVEAU DANS LA 1.3.13
 - Fond aux couleurs du mode : l'accueil prend la couleur du mode choisi (plus claire en haut, la couleur du
   mode plus bas), la page Match X celle du X, la page Séries celle de l'Anarchie, et la page d'un match celle de
@@ -308,12 +316,18 @@ NOUVEAU DANS LA 1.0.0
 - Rien ne change dans tes données ni dans ta connexion Nintendo.
 
 INSTALLATION
-1. Décompresse tout le dossier SPLATS où tu veux (par exemple dans Documents).
-2. Double-clique sur SPLATS.exe.
+Avec l'installateur (SPLATS-x.y.z-Setup.exe) :
+1. Double-clique dessus. Pas de droits administrateur : SPLATS s'installe pour toi seul, dans
+   %LOCALAPPDATA%\\Programs\\SPLATS, avec son raccourci dans le menu Démarrer.
    Windows peut afficher « Windows a protégé votre ordinateur » : clique sur « Informations
    complémentaires », puis « Exécuter quand même ». Il le fait pour les applications qui ne sont pas
    signées numériquement ; les mises à jour faites par SPLATS ne le déclenchent pas.
-3. Ton navigateur s'ouvre sur l'assistant : langue, accord nxapi, connexion Nintendo, première synchro.
+2. Choisis tes préférences (fenêtre à part, lancement avec Windows, raccourci sur le bureau), puis Installer.
+3. SPLATS s'ouvre sur l'assistant : langue, accord nxapi, connexion Nintendo, première synchro.
+Pour le désinstaller : Paramètres Windows > Applications. Tes données restent dans %LOCALAPPDATA%\\SPLATS.
+
+Sans installer (le zip, version portable) : décompresse tout le dossier SPLATS où tu veux, puis
+double-clique sur SPLATS.exe.
 
 MISES À JOUR
 SPLATS regarde au lancement, puis toutes les 6 heures, s'il existe une nouvelle version et te la propose
@@ -324,6 +338,8 @@ Quitter), remplace l'ancien dossier SPLATS par celui-ci, puis relance SPLATS.exe
 AU QUOTIDIEN
 - L'icône SPLATS est près de l'horloge (clic : ouvrir ; clic droit : menu).
 - Coche « Lancer avec Windows » pour ne jamais perdre de match.
+- SPLATS s'ouvre dans sa propre fenêtre, sans onglets ni barre d'adresse (Edge en mode application).
+  Réglages > « Ouvrir SPLATS » pour l'avoir plutôt dans un onglet de ton navigateur.
 - Tes données sont dans %LOCALAPPDATA%\\SPLATS.
 
 UN PROBLÈME ?
@@ -360,7 +376,7 @@ if (notesFile) {
   await Deno.writeTextFile(
     resolve(notesFile),
     `${block}\n\nMise à jour : depuis la 0.9, SPLATS propose la nouvelle version tout seul (bandeau, ou Réglages > Mises à jour).\n` +
-      `Sinon : quitte SPLATS, télécharge le zip ci-dessous et remplace l'ancien dossier SPLATS (tes données restent dans %LOCALAPPDATA%\\SPLATS).\n`,
+      `Sinon : installe SPLATS avec le Setup ci-dessous, ou prends le zip (version portable) et remplace l'ancien dossier SPLATS (tes données restent dans %LOCALAPPDATA%\\SPLATS).\n`,
   );
 }
 console.log(`packaged SPLATS ${APP_VERSION} in ${out}`);

@@ -168,11 +168,94 @@ jobs:
           $h = (Get-FileHash "dist\SPLATS-$v-win64.zip" -Algorithm SHA256).Hash.ToLower()
           "$h  SPLATS-$v-win64.zip" | Out-File -FilePath "dist\SPLATS-$v-win64.zip.sha256" -Encoding ascii -NoNewline
 
+      - name: Install Inno Setup 7.1.1
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP "innosetup-7.1.1-x64.exe"
+          Invoke-WebRequest "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe" -OutFile $exe
+          # Downloaded from the official repository over HTTPS; a signature that does not match its file stops the build.
+          $sig = Get-AuthenticodeSignature $exe
+          if ($sig.Status -eq "HashMismatch") { throw "Inno Setup installer altered (signature does not match)" }
+          if ($sig.Status -ne "Valid") { Write-Host "::warning::Inno Setup installer signature: $($sig.Status)" }
+          $dir = Join-Path $env:RUNNER_TEMP "InnoSetup7"
+          $p = Start-Process $exe -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=`"$dir`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Inno Setup did not install ($($p.ExitCode))" }
+          $iscc = Get-ChildItem $dir -Filter "ISCC.exe" -Recurse | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found in $dir" }
+          "ISCC=$($iscc.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "INNO_LANGUAGES=$(Join-Path $iscc.DirectoryName 'Languages')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Installer
+        shell: pwsh
+        run: |
+          $out = & $env:ISCC "/DAppVersion=$env:SPLATS_VERSION" "/DLangDir=$env:INNO_LANGUAGES" installer\splats.iss 2>&1
+          $code = $LASTEXITCODE
+          $out | Select-Object -Last 15
+          if ($code -ne 0) { $out; throw "ISCC failed ($code)" }
+          $out | Where-Object { "$_" -match "falls back to English" } | ForEach-Object { Write-Host "::warning::$_" }
+          if (-not (Test-Path "dist\SPLATS-$env:SPLATS_VERSION-Setup.exe")) { throw "the setup was not built" }
+
+      - name: Smoke test the installer (choices, start, uninstall while running)
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:LOCALAPPDATA "Programs\SPLATS"
+          $run = Join-Path $env:LOCALAPPDATA "SPLATS\run"
+          $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{B6F1F3A2-5C4D-4E8B-9A71-53504C415453}_is1"
+          $runKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+          $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "SPLATS.lnk"
+          $log = Join-Path $env:RUNNER_TEMP "setup.log"
+          $p = Start-Process "dist\SPLATS-$env:SPLATS_VERSION-Setup.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/TASKS=`"window,desktopicon`"", "/LOG=`"$log`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content $log -Tail 40; throw "setup failed ($($p.ExitCode))" }
+          foreach ($f in "SPLATS.exe", "app\main.ts", "runtime\deno.exe", "unins000.exe") {
+            if (-not (Test-Path (Join-Path $app $f))) { throw "missing after install: $f" }
+          }
+          if ((Get-Content (Join-Path $run "window")).Trim() -ne "app") { throw "run\window: expected app" }
+          if ((Get-Content (Join-Path $run "autostart")).Trim() -ne "0") { throw "run\autostart: expected 0" }
+          if (-not (Test-Path $desktop)) { throw "no desktop shortcut" }
+          if ((Get-ItemProperty $key).DisplayVersion -ne $env:SPLATS_VERSION) { throw "uninstall entry missing or wrong version" }
+          # The installed copy starts and serves the app; "Start with Windows" points at it. (A browser tab here, not
+          # the app window: nothing to look at on a build machine.)
+          Set-Content (Join-Path $run "window") "browser" -Encoding ascii
+          Set-Content (Join-Path $run "autostart") "1" -Encoding ascii
+          Start-Process (Join-Path $app "SPLATS.exe")
+          $portFile = Join-Path $run "port"
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            try {
+              $port = (Get-Content $portFile -ErrorAction Stop).Trim()
+              $s = Invoke-RestMethod "http://127.0.0.1:$port/api/status"
+              $auto = (Get-ItemProperty $runKey -ErrorAction SilentlyContinue).SPLATS
+              if ($s.version -eq $env:SPLATS_VERSION -and $auto -eq "`"$app\SPLATS.exe`"") { $ok = $true; break }
+            } catch {}
+            Start-Sleep -Seconds 1
+          }
+          if (-not $ok) { Get-Content (Join-Path $env:LOCALAPPDATA "SPLATS\logs\engine.log") -Tail 20 -ErrorAction SilentlyContinue; throw "the installed SPLATS did not start, or Start with Windows does not point at it" }
+          # Uninstalled while running: the uninstaller quits SPLATS, removes the whole folder and Start with Windows,
+          # and keeps the data.
+          Start-Process (Join-Path $app "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"
+          for ($i = 0; $i -lt 60; $i++) {
+            if (-not (Test-Path $app) -and -not (Test-Path $key)) { break }
+            Start-Sleep -Seconds 1
+          }
+          if (Test-Path $app) { Get-ChildItem -Recurse $app | Select-Object -First 20 FullName; throw "files left after uninstall" }
+          if (Test-Path $key) { throw "uninstall entry left" }
+          if ((Get-ItemProperty $runKey -ErrorAction SilentlyContinue).SPLATS) { throw "Start with Windows left after uninstall" }
+          if (Test-Path $desktop) { throw "desktop shortcut left" }
+          if (Get-Process -Name SPLATS -ErrorAction SilentlyContinue) { throw "SPLATS still running after uninstall" }
+          if (-not (Test-Path (Join-Path $run "window"))) { throw "the uninstall removed the data" }
+          Write-Host "installer smoke test passed"
+
       # The artifact is the app folder itself: downloading it from the Actions page gives one zip to extract.
       - uses: actions/upload-artifact@v4
         with:
           name: SPLATS-${{ env.SPLATS_VERSION }}-win64
           path: dist/SPLATS
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPLATS-${{ env.SPLATS_VERSION }}-Setup
+          path: dist/SPLATS-*-Setup.exe
           retention-days: 30
 
       # Builds are published to the public repository the app updates from; the code stays in this one.
@@ -197,6 +280,7 @@ jobs:
           name: SPLATS ${{ env.SPLATS_VERSION }}
           body_path: dist/RELEASE_NOTES.md
           files: |
+            dist/SPLATS-*-Setup.exe
             dist/SPLATS-*-win64.zip
             dist/SPLATS-*-win64.zip.sha256
           prerelease: false
@@ -207,6 +291,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.SPLATS_VERSION }}
-          files: dist/SPLATS-*-win64.zip
+          files: |
+            dist/SPLATS-*-Setup.exe
+            dist/SPLATS-*-win64.zip
           body_path: dist/RELEASE_NOTES.md
           prerelease: true

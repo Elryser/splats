@@ -63,6 +63,12 @@ export async function render(root, ctx) {
     el.addEventListener("change", () => onChange(Number(el.value)));
     return el;
   };
+  const windowSelect = (value, onChange) => {
+    const el = h("select", { class: "input small", "aria-label": t("settings.window") },
+      ["app", "browser"].map((v) => h("option", { value: v, selected: v === value ? true : null }, t(`settings.window_${v}`))));
+    el.addEventListener("change", () => onChange(el.value));
+    return el;
+  };
   const check = (checked, onChange, label) => {
     const el = h("input", { type: "checkbox", checked });
     el.addEventListener("change", () => onChange(el.checked));
@@ -80,7 +86,9 @@ export async function render(root, ctx) {
         ctx.setLang(l);
       }), t("settings.langHelp")),
       row(t("settings.syncInterval"), num(s.syncIntervalMin, 3, 15, (v) => save({ syncIntervalMin: v }), t("settings.syncInterval")), t("settings.syncIntervalHelp")),
-      row(t("settings.autostart"), check(s.autostart, (v) => save({ autostart: v }), t("settings.on")))),
+      row(t("settings.autostart"), check(s.autostart, (v) => save({ autostart: v }), t("settings.on"))),
+      // 1.3.14: how the launcher opens SPLATS (its own window, or a tab of the browser).
+      row(t("settings.window"), windowSelect(s.window, (v) => save({ window: v })), t("settings.windowHelp"))),
     await updateCard(ctx),
     h("section", { class: "card" },
       h("h2", {}, t("settings.sessions")),

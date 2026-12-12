@@ -121,12 +121,14 @@ export async function render(root, ctx, arg) {
         errorBox));
   }
 
-  function syncStep() {
+  async function syncStep() {
     const bar = h("div", { style: { width: "0%" } });
     const label = h("p", { class: "num", role: "status" }, t("common.loading"));
-    const autostart = h("input", { type: "checkbox", id: "autostart", checked: true });
+    // 1.3.14: the installer (or the tray menu) already asked about starting with Windows: no second question.
+    const chosen = (await ctx.api.get("/api/settings").catch(() => null))?.autostartChosen === true;
+    const autostart = chosen ? null : h("input", { type: "checkbox", id: "autostart", checked: true });
     const finish = h("button", { type: "button", class: "btn-glow", disabled: true, onClick: async () => {
-      await ctx.api.post("/api/settings", { autostart: autostart.checked });
+      if (autostart) await ctx.api.post("/api/settings", { autostart: autostart.checked });
       ctx.navigate("#/home");
     } }, t("welcome.finish"));
     show(logo(), stepper(3),
@@ -135,7 +137,7 @@ export async function render(root, ctx, arg) {
         h("p", { class: "muted" }, t("welcome.syncBody")),
         h("div", { class: "progress" }, bar),
         label,
-        h("label", { for: "autostart", style: { display: "flex", gap: "10px", alignItems: "center", fontWeight: 600 } }, autostart, t("welcome.autostart")),
+        autostart ? h("label", { for: "autostart", style: { display: "flex", gap: "10px", alignItems: "center", fontWeight: 600 } }, autostart, t("welcome.autostart")) : null,
         finish, errorBox));
     const tick = async () => {
       const s = await ctx.refreshStatus().catch(() => null);

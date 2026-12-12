@@ -54,7 +54,12 @@ export type StopLoss = {
 };
 export type Settings = {
   syncIntervalMin: number;
+  /** Start with Windows. The launcher's own file (run/autostart) wins: the tray menu and the installer write it. */
   autostart: boolean;
+  /** That file exists: the choice was made (installer, tray menu or settings), the welcome wizard does not ask. */
+  autostartChosen: boolean;
+  /** How the launcher opens SPLATS (1.3.14, run/window): its own window (Edge in app mode) or the browser. */
+  window: "app" | "browser";
   lang: AppLang;
   /** Minutes without playing that end a session. */
   sessionGapMin: number;
@@ -261,9 +266,19 @@ export async function createApp(
   const firstId = demo ? DEMO_ACCOUNT : FIRST_ACCOUNT;
   const stateFileOf = (id: string) => join(paths.accounts, id, "s3si-state.json");
 
+  // The launcher's files in run/ (shared with SPLATS.exe and the installer); null when absent or unreadable.
+  const runFile = (name: string): string | null => {
+    try {
+      return Deno.readTextFileSync(join(paths.run, name)).trim();
+    } catch {
+      return null;
+    }
+  };
   const settings = (): Settings => ({
     syncIntervalMin: Math.min(SYNC_MAX, Math.max(SYNC_MIN, Number(repo.getMeta("syncIntervalMin") ?? SYNC_DEFAULT_MIN))),
-    autostart: repo.getMeta("autostart") === "1",
+    autostart: (runFile("autostart") ?? repo.getMeta("autostart")) === "1",
+    autostartChosen: runFile("autostart") !== null,
+    window: runFile("window") === "browser" ? "browser" : "app",
     lang: appLangOf(repo.getMeta("lang") ?? "fr-FR"),
     sessionGapMin: clamp(repo.getMeta("sessionGapMin") ?? 20, 10, 60, 20),
     stopLoss: cleanStopLoss(readJson(repo.getMeta("stopLoss"), DEFAULT_STOP_LOSS), DEFAULT_STOP_LOSS),
@@ -438,6 +453,8 @@ export async function createApp(
       const next: Settings = {
         syncIntervalMin: Math.min(SYNC_MAX, Math.max(SYNC_MIN, Math.round(Number(s.syncIntervalMin ?? cur.syncIntervalMin)))),
         autostart: typeof s.autostart === "boolean" ? s.autostart : cur.autostart,
+        autostartChosen: typeof s.autostart === "boolean" || cur.autostartChosen,
+        window: s.window === "app" || s.window === "browser" ? s.window : cur.window,
         lang: isAppLang(s.lang) ? s.lang : s.lang === "fr" || s.lang === "en" ? appLangOf(s.lang) : cur.lang,
         sessionGapMin: s.sessionGapMin === undefined ? cur.sessionGapMin : clamp(s.sessionGapMin, 10, 60, cur.sessionGapMin),
         stopLoss: s.stopLoss === undefined ? cur.stopLoss : cleanStopLoss(s.stopLoss, cur.stopLoss),
@@ -466,6 +483,7 @@ export async function createApp(
       repo.setMeta("focus", next.focus ? "1" : "0");
       repo.setMeta("lossSound", next.lossSound ? "1" : "0");
       await Deno.writeTextFile(join(paths.run, "autostart"), next.autostart ? "1\n" : "0\n");
+      await Deno.writeTextFile(join(paths.run, "window"), `${next.window}\n`);
       for (const sync of syncs.values()) {
         sync.setInterval(next.syncIntervalMin);
         sync.setLang(next.lang);

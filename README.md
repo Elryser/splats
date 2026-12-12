@@ -9,12 +9,13 @@ Application non affiliée à Nintendo. Licence GPL-3.0 (elle embarque [s3si.ts](
 
 - Runtime : Deno 2.9.6. Tests : `deno task test`. Démo sans compte Nintendo : `deno task demo`.
 - Conception : `docs/superpowers/specs/`. Plans : `docs/superpowers/plans/`.
+- Images de l'installateur : `installer/art/art.html`, rendues en PNG par `python3 scripts/installer_art.py` (Playwright + Chrome).
 
 ## Publier une version
 
 1. Monter `APP_VERSION` dans `app/config.ts` (et `tests/config_test.ts`), écrire son bloc « NOUVEAU DANS LA x » dans `scripts/package.ts` : c'est le texte que l'appli affiche dans sa mise à jour.
 2. Pousser sur `main`, puis Actions > build > Run workflow > main, case « Publier » cochée.
-3. La compilation publie le zip et son `.sha256` sur [Elryser/splats-releases](https://github.com/Elryser/splats-releases) (secret `RELEASES_TOKEN`) ; les appli installées la proposent dans les 6 heures. Une version déjà publiée est refusée.
+3. La compilation publie l'installateur (`SPLATS-x.y.z-Setup.exe`, Inno Setup 7, source dans `installer/`), le zip et son `.sha256` sur [Elryser/splats-releases](https://github.com/Elryser/splats-releases) (secret `RELEASES_TOKEN`) ; les appli installées la proposent dans les 6 heures. Une version déjà publiée est refusée.
 
 ## Avant de rendre le dépôt public
 
