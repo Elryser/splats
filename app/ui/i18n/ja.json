@@ -573,7 +573,11 @@
     "soundTested": "送信しました。まもなくPCで鳴ります。",
     "soundSaved": "音を保存しました。",
     "soundInvalid": "WAVまたはMP3ファイルではありません。",
-    "soundTooBig": "ファイルが大きすぎます（最大2MB）。"
+    "soundTooBig": "ファイルが大きすぎます（最大2MB）。",
+    "window": "SPLATSを開く",
+    "window_app": "専用ウィンドウで",
+    "window_browser": "ブラウザで",
+    "windowHelp": "専用ウィンドウ：タブやアドレスバーなし（アプリモードのEdge、Edgeがなければブラウザ）。次にSPLATSを開いたときから有効。"
   },
   "season": {
     "pick": "シーズン",

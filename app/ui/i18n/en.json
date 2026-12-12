@@ -573,7 +573,11 @@
     "soundTested": "Sent: it plays on the PC in a second.",
     "soundSaved": "Sound saved.",
     "soundInvalid": "This file is not a WAV or an MP3.",
-    "soundTooBig": "File too big (2 MB at most)."
+    "soundTooBig": "File too big (2 MB at most).",
+    "window": "Open SPLATS",
+    "window_app": "In its own window",
+    "window_browser": "In the browser",
+    "windowHelp": "Its own window: no tabs or address bar (Edge in app mode, or your browser when Edge is missing). Takes effect the next time you open SPLATS."
   },
   "season": {
     "pick": "Season",

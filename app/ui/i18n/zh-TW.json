@@ -573,7 +573,11 @@
     "soundTested": "已送出：電腦馬上播放。",
     "soundSaved": "聲音已儲存。",
     "soundInvalid": "該檔案不是 WAV 或 MP3。",
-    "soundTooBig": "檔案過大（最多 2 MB）。"
+    "soundTooBig": "檔案過大（最多 2 MB）。",
+    "window": "開啟SPLATS",
+    "window_app": "在獨立視窗中",
+    "window_browser": "在瀏覽器中",
+    "windowHelp": "獨立視窗：沒有分頁和網址列（應用程式模式的Edge，沒有Edge時用你的瀏覽器）。下次開啟SPLATS時生效。"
   },
   "season": {
     "pick": "賽季",

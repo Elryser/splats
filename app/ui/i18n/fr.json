@@ -573,7 +573,11 @@
     "soundTested": "Envoyé : il se joue sur le PC dans une seconde.",
     "soundSaved": "Son enregistré.",
     "soundInvalid": "Ce fichier n'est pas un WAV ou un MP3.",
-    "soundTooBig": "Fichier trop lourd (2 Mo maximum)."
+    "soundTooBig": "Fichier trop lourd (2 Mo maximum).",
+    "window": "Ouvrir SPLATS",
+    "window_app": "Dans sa propre fenêtre",
+    "window_browser": "Dans le navigateur",
+    "windowHelp": "Sa propre fenêtre : sans onglets ni barre d'adresse (Edge en mode application, ou ton navigateur si Edge manque). Prend effet la prochaine fois que tu ouvres SPLATS."
   },
   "season": {
     "pick": "Saison",
