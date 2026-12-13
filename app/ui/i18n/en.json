@@ -1758,5 +1758,32 @@
       "shorter": "Shorter than theirs",
       "longer": "Longer than theirs"
     }
+  },
+  "crowns": {
+    "title": "Top 500 crowns",
+    "help": "In the game, X Ranking top 500 players wear a crown, and SplatNet marks it in every match. Your results by the crowns against you and on your team (yours doesn't count).",
+    "none": "No crowned player met in these matches yet.",
+    "share": "Matches with at least one crown: {n} of {total}.",
+    "against": "Crowns against you",
+    "with": "Crowns on your team",
+    "bucket": {
+      "0": "None",
+      "1": "1",
+      "2+": "2 or more",
+      "1+": "At least 1"
+    },
+    "players": "Crowned players met",
+    "division": "Division and rank",
+    "last": "Last match",
+    "rank": "#{rank}",
+    "top500": "Top 500",
+    "label": "Top 500 crown",
+    "unknownTip": "Top 500 crown: division not found yet (rankings being read, or a changed name)",
+    "previousSeason": "Top 500 of the season before ({season})",
+    "lastSeen": "Crowned in the match of {date}",
+    "div": {
+      "ATLANTIC": "Tentatek",
+      "PACIFIC": "Takoroka"
+    }
   }
 }

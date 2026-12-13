@@ -22,6 +22,8 @@ export type TeamRow = {
   deaths: number | null;
   specials: number | null;
   paint: number;
+  /** Wore the top 500 crown in this match (1.3.15). */
+  crown?: boolean;
 };
 
 export const MIN_DURATION_SEC = 60;

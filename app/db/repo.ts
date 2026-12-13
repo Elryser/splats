@@ -234,15 +234,15 @@ export class Repo {
     const ins = this.db.prepare(
       `INSERT INTO players (account_id, match_key, ord, team, is_self, uid, name, name_id, weapon_id, weapon_name,
         sub_name, special_name, kills, assists, deaths, specials, paint, gear_json, sub_id, special_id, byname,
-        nameplate_json)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        nameplate_json, crown)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     );
     m.players.forEach((p, i) => {
       if (typeof p.weaponId !== "string") throw new TypeError(`player ${i} has no weapon id`);
       ins.run(
         m.accountId, m.key, i, p.team, p.isSelf ? 1 : 0, p.uid, p.name, p.nameId, p.weaponId, p.weaponName,
         p.subName, p.specialName, p.kills, p.assists, p.deaths, p.specials, p.paint, JSON.stringify(p.gear),
-        p.subId, p.specialId, p.byname, p.nameplate ? JSON.stringify(p.nameplate) : null,
+        p.subId, p.specialId, p.byname, p.nameplate ? JSON.stringify(p.nameplate) : null, p.crown ? 1 : 0,
       );
     });
   }
@@ -334,7 +334,7 @@ export class Repo {
     const w = where(f);
     const rows = this.db.prepare(
       `SELECT p.match_key, p.team, p.is_self, p.uid, p.name, p.name_id, p.weapon_id, p.weapon_name, p.special_id, p.special_name, p.kills, p.assists,
-         p.deaths, p.specials, p.paint, m.outcome, m.rule, m.mode, m.duration_sec, m.played_at
+         p.deaths, p.specials, p.paint, p.crown, m.outcome, m.rule, m.mode, m.duration_sec, m.played_at
        FROM matches m JOIN players p ON p.account_id = m.account_id AND p.match_key = m.key
        WHERE ${w.sql} ORDER BY m.played_at ASC, p.ord ASC`,
     ).all(...w.args) as Row[];
@@ -359,6 +359,23 @@ export class Repo {
       deaths: r.deaths as number | null,
       specials: r.specials as number | null,
       paint: Number(r.paint ?? 0),
+      crown: r.crown === 1,
+    }));
+  }
+
+  /** Every crowned appearance (1.3.15), oldest first; since: an ISO date. */
+  crownedPlayers(accountId: string, since?: string): { matchKey: string; name: string; nameId: string | null; uid: string | null; playedAt: string; isSelf: boolean }[] {
+    return (this.db.prepare(
+      `SELECT p.match_key, p.name, p.name_id, p.uid, p.is_self, m.played_at FROM players p
+       JOIN matches m ON m.account_id = p.account_id AND m.key = p.match_key
+       WHERE p.account_id = ? AND p.crown = 1 AND m.played_at >= ? ORDER BY m.played_at ASC, p.ord ASC`,
+    ).all(accountId, since ?? "") as Row[]).map((r) => ({
+      matchKey: r.match_key as string,
+      name: r.name as string,
+      nameId: (r.name_id as string) ?? null,
+      uid: (r.uid as string) ?? null,
+      playedAt: r.played_at as string,
+      isSelf: r.is_self === 1,
     }));
   }
 
@@ -418,6 +435,7 @@ export class Repo {
       paint: p.paint as number,
       gear: parseGear(p.gear_json as string),
       nameplate: p.nameplate_json ? JSON.parse(p.nameplate_json as string) : null,
+      crown: p.crown === 1,
     }));
     return {
       accountId,
@@ -524,12 +542,12 @@ export class Repo {
   }
 
   /** Every appearance of one player: id is their uid, or "n:<name>#<tag>" when SplatNet gave no uid. */
-  playerRows(accountId: string, id: string): (PlayerHit & { matchKey: string; weaponId: string; weaponName: string; outcome: string })[] {
+  playerRows(accountId: string, id: string): (PlayerHit & { matchKey: string; weaponId: string; weaponName: string; outcome: string; crown: boolean })[] {
     const byName = id.startsWith("n:");
     const [name, nameId] = byName ? splitTag(id.slice(2)) : ["", ""];
     const rows = this.db.prepare(
       `SELECT p.uid, p.name, p.name_id, p.byname, p.team, p.nameplate_json, p.match_key, p.weapon_id, p.weapon_name,
-         m.played_at, m.outcome FROM players p
+         p.crown, m.played_at, m.outcome FROM players p
        JOIN matches m ON m.account_id = p.account_id AND m.key = p.match_key
        WHERE p.account_id = ? AND p.is_self = 0 AND ${byName ? "p.name = ? AND COALESCE(p.name_id, '') = ?" : "p.uid = ?"}
        ORDER BY m.played_at DESC`,
@@ -540,6 +558,7 @@ export class Repo {
       weaponId: r.weapon_id as string,
       weaponName: r.weapon_name as string,
       outcome: r.outcome as string,
+      crown: r.crown === 1,
     }));
   }
 

@@ -47,6 +47,7 @@ export type PlayerDetail = Omit<PlayerSummary, "with" | "against"> & {
   against: WinRate;
   weapons: { id: string; name: string; img: string | null; n: number }[];
   matches: (ReturnType<typeof localizeRow> & { side: "with" | "against"; theirWeapon: string })[];
+  lastCrown: { at: string; name: string; nameId: string | null } | null;
 };
 
 export function playerDetail(repo: Repo, accountId: string, id: string, loc: Localizer): PlayerDetail | null {
@@ -63,6 +64,7 @@ export function playerDetail(repo: Repo, accountId: string, id: string, loc: Loc
     weapons.set(r.weaponId, w);
   }
   const recent = rows.slice(0, 20);
+  const crowned = rows.find((r) => r.crown); // newest first
   const byKey = new Map(recent.map((r) => [r.matchKey, r]));
   return {
     id,
@@ -75,6 +77,8 @@ export function playerDetail(repo: Repo, accountId: string, id: string, loc: Loc
     with: winRate(rows.filter((r) => r.team === "mine").map(asOutcome)),
     against: winRate(rows.filter((r) => r.team !== "mine").map(asOutcome)),
     weapons: [...weapons.values()].sort((a, b) => b.n - a.n),
+    /** Their latest match with the top 500 crown (1.3.15). */
+    lastCrown: crowned ? { at: crowned.playedAt, name: crowned.name, nameId: crowned.nameId } : null,
     matches: repo.matchRows(accountId, [...byKey.keys()]).map((m) => {
       const r = byKey.get(m.key)!;
       return { ...localizeRow(m, loc), side: side(r.team), theirWeapon: loc.name("weapon", r.weaponId, r.weaponName) };

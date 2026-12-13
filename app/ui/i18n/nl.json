@@ -1758,5 +1758,32 @@
       "shorter": "Korter dan die van hen",
       "longer": "Langer dan die van hen"
     }
+  },
+  "crowns": {
+    "title": "Top 500-kronen",
+    "help": "In de game dragen de top 500-spelers van de X-ranglijst een kroon, en SplatNet geeft die bij elke match aan. Je resultaten volgens de kronen bij de tegenstander en in je team (die van jou telt niet).",
+    "none": "Nog geen speler met kroon tegengekomen in deze matches.",
+    "share": "Matches met minstens één kroon: {n} van {total}.",
+    "against": "Kronen bij de tegenstander",
+    "with": "Kronen in je team",
+    "bucket": {
+      "0": "Geen",
+      "1": "1",
+      "2+": "2 of meer",
+      "1+": "Minstens 1"
+    },
+    "players": "Spelers met kroon die je tegenkwam",
+    "division": "Competitie en plaats",
+    "last": "Laatste match",
+    "rank": "#{rank}",
+    "top500": "Top 500",
+    "label": "Top 500-kroon",
+    "unknownTip": "Top 500-kroon: competitie nog niet gevonden (ranglijsten worden gelezen, of naam veranderd)",
+    "previousSeason": "Top 500 van het seizoen ervoor ({season})",
+    "lastSeen": "Met kroon in de match van {date}",
+    "div": {
+      "ATLANTIC": "Tentatek",
+      "PACIFIC": "Takoroka"
+    }
   }
 }

@@ -42,6 +42,8 @@ export type NormalizedPlayer = {
   paint: number;
   gear: { head: GearPiece; clothes: GearPiece; shoes: GearPiece };
   nameplate: Nameplate | null;
+  /** The crown of the X Ranking's top 500, as SplatNet marks it for this match (1.3.15). */
+  crown: boolean;
 };
 
 export type NormalizedMatch = {

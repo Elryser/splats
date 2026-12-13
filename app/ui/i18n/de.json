@@ -1758,5 +1758,32 @@
       "shorter": "Kürzer als ihre",
       "longer": "Länger als ihre"
     }
+  },
+  "crowns": {
+    "title": "Top-500-Kronen",
+    "help": "Im Spiel tragen die Top 500 der X-Rangliste eine Krone, und SplatNet vermerkt sie in jedem Match. Deine Ergebnisse nach Kronen im Gegnerteam und in deinem Team (deine eigene zählt nicht).",
+    "none": "In diesen Matches noch keinen Spieler mit Krone getroffen.",
+    "share": "Matches mit mindestens einer Krone: {n} von {total}.",
+    "against": "Kronen im Gegnerteam",
+    "with": "Kronen in deinem Team",
+    "bucket": {
+      "0": "Keine",
+      "1": "1",
+      "2+": "2 oder mehr",
+      "1+": "Mindestens 1"
+    },
+    "players": "Getroffene Spieler mit Krone",
+    "division": "Gruppe und Rang",
+    "last": "Letztes Match",
+    "rank": "Nr. {rank}",
+    "top500": "Top 500",
+    "label": "Top-500-Krone",
+    "unknownTip": "Top-500-Krone: Gruppe noch nicht gefunden (Ranglisten werden gelesen, oder Name geändert)",
+    "previousSeason": "Top 500 der Saison davor ({season})",
+    "lastSeen": "Mit Krone im Match vom {date}",
+    "div": {
+      "ATLANTIC": "Tentatek",
+      "PACIFIC": "Kalamati"
+    }
   }
 }

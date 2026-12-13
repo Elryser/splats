@@ -698,7 +698,13 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     const patches = app.settings().patches;
     if (req.method === "GET" && p === "/api/analysis") {
-      return json(analysisPayload(app.repo, parseFilters(url, accountId, patches), loc, patches, parseFilters(url, accountId)));
+      const a = analysisPayload(app.repo, parseFilters(url, accountId, patches), loc, patches, parseFilters(url, accountId));
+      const crowns = {
+        ...a.crowns,
+        players: a.crowns.players.slice(0, 20).map((c) => ({ ...c, info: app.crownOf(c.name, c.nameId, c.last) })),
+        divisionLogos: divisionLogos(app),
+      };
+      return json({ ...a, crowns });
     }
     if (req.method === "GET" && p === "/api/lab") return json(labPayload(app.repo, parseFilters(url, accountId, patches), loc));
     if (req.method === "GET" && p === "/api/goals") return json(goalsPayload(app.repo, accountId));
@@ -833,7 +839,11 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         id = decodeURIComponent(player[1]);
       } catch { /* bad escape: not found */ }
       const d = id ? playerDetail(app.repo, accountId, id, loc) : null;
-      return d ? json(d) : json({ code: "not_found" }, 404);
+      if (!d) return json({ code: "not_found" }, 404);
+      const c = d.lastCrown;
+      const info = c ? app.crownOf(c.name, c.nameId, c.at) : null;
+      if (c && !info) app.ensureCrowns([{ name: c.name, nameId: c.nameId, playedAt: c.at }]).catch(() => {});
+      return json({ ...d, crown: c ? { at: c.at, info } : null, divisionLogos: divisionLogos(app) });
     }
     if (req.method === "GET" && p === "/api/xp") {
       const rule = url.searchParams.get("rule") as Rule;
@@ -871,7 +881,12 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const m = app.repo.getMatch(accountId, one[1]);
       if (!m) return json({ code: "not_found" }, 404);
       const journal = app.repo.journal(accountId).find((j) => j.target === `match:${m.key}`) ?? null;
-      return json({ ...withReplay(localizeMatch(m, loc), app.settings().patches), journal });
+      const lm = localizeMatch(m, loc);
+      // Crowned players (1.3.15): their division and rank; one not found yet sends SPLATS to read the top 500.
+      const players = lm.players.map((p) => ({ ...p, crownInfo: p.crown ? app.crownOf(p.name, p.nameId, m.playedAt) : null }));
+      const unknown = players.filter((p) => p.crown && !p.crownInfo).map((p) => ({ name: p.name, nameId: p.nameId, playedAt: m.playedAt }));
+      if (unknown.length) app.ensureCrowns(unknown).catch(() => {});
+      return json({ ...withReplay({ ...lm, players }, app.settings().patches), journal, divisionLogos: divisionLogos(app) });
     }
     if (req.method === "GET" && p === "/api/diagnostics") {
       const zip = await buildDiagnostics({
@@ -891,6 +906,12 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     app.log.error(`API ${req.method} ${p} failed`, e);
     return json({ code: "internal" }, 500);
   }
+}
+
+/** The two division logos, when SPLATS has them (official brand icons, downloaded once). */
+function divisionLogos(app: App) {
+  const l = app.divisionLogos();
+  return { ATLANTIC: l.ATLANTIC ? `/img/${l.ATLANTIC}` : null, PACIFIC: l.PACIFIC ? `/img/${l.PACIFIC}` : null };
 }
 
 export async function startServer(opts: { app: App; basePort?: number }): Promise<{ port: number; close(): Promise<void> }> {

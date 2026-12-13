@@ -79,6 +79,13 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.15
+- Couronnes du Top 500 : les joueurs qui portent la couronne dans le jeu l'ont aussi dans SPLATS, sur le match et
+  sur leur fiche, avec leur division (OculR ou Cubic, avec son logo) et leur meilleur rang, par exemple
+  « Cubic · n°37 Zones ». SplatNet indique la couronne pour chaque match : tes anciens matchs sont couverts aussi.
+- Analyse > Matchups : tes résultats selon le nombre de couronnes en face et dans ton équipe, et les joueurs
+  couronnés que tu croises.
+
 NOUVEAU DANS LA 1.3.14
 - Installateur : SPLATS-1.3.14-Setup.exe installe SPLATS comme un vrai logiciel, sans droits administrateur
   (menu Démarrer, désinstallation depuis les Paramètres Windows), dans la langue de ton PC. Tes données et ta
