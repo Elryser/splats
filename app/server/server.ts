@@ -13,7 +13,10 @@ import { deepCutTalks } from "../news/deepcut.ts";
 import { weaponDetail, weaponRows } from "../analyze/weapon_records.ts";
 import { stageRecordsPayload } from "../analyze/stage_records.ts";
 import type { RankedRule, XRegion } from "../collect/records.ts";
-import { mergeCounts, placeIn, sharesFromCounts } from "../analyze/top500.ts";
+import { type MetaState, mergeCounts, placeIn, sharesFromCounts } from "../analyze/top500.ts";
+import { matchStory } from "../analyze/match_story.ts";
+import { risingWeapons } from "../analyze/rising.ts";
+import { readMissed } from "../collect/sync.ts";
 import { buildRecords } from "../analyze/personal_records.ts";
 import { buildPeriod, PERIODS } from "../analyze/weekly.ts";
 import { listSeasons, seasonById } from "../analyze/seasons.ts";
@@ -699,12 +702,25 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     const patches = app.settings().patches;
     if (req.method === "GET" && p === "/api/analysis") {
       const a = analysisPayload(app.repo, parseFilters(url, accountId, patches), loc, patches, parseFilters(url, accountId));
+      // Weapons on the rise in your division's Top 500 (1.3.15), from the stored daily counts, next to your record.
+      const region = app.settings().xRegion;
+      const rise = risingWeapons(
+        (["zones", "tower", "rainmaker", "clams"] as const).map((rule) => ({
+          rule, state: readJsonSafe<MetaState>(app.repo.getMeta(`top500meta:${region}:${rule}`)),
+        })),
+        a.matchups.enemies,
+        a.matchups.overall?.rate ?? null,
+      );
+      const rising = {
+        region, since: rise.since,
+        list: rise.list.slice(0, 8).map((w) => ({ ...w, weaponName: loc.name("weapon", w.weaponId, w.weaponName), weaponImg: loc.img("weapon", w.weaponId) })),
+      };
       const crowns = {
         ...a.crowns,
         players: a.crowns.players.slice(0, 20).map((c) => ({ ...c, info: app.crownOf(c.name, c.nameId, c.last) })),
         divisionLogos: divisionLogos(app),
       };
-      return json({ ...a, crowns });
+      return json({ ...a, crowns, rising });
     }
     if (req.method === "GET" && p === "/api/lab") return json(labPayload(app.repo, parseFilters(url, accountId, patches), loc));
     if (req.method === "GET" && p === "/api/goals") return json(goalsPayload(app.repo, accountId));
@@ -790,6 +806,22 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
           "cache-control": "no-store",
         },
       });
+    }
+    // 1.3.15: matches missed between two syncs (each SplatNet list keeps its latest 50), the last 90 days.
+    if (req.method === "GET" && p === "/api/missed") {
+      const since = new Date(Date.now() - 90 * 86_400_000).toISOString();
+      return json({ items: readMissed(app.repo.getMeta(`missed:${accountId}`)).filter((g) => g.to >= since).reverse() });
+    }
+    // 1.3.15: the copy of the weekly backup off the PC (OneDrive, a USB key).
+    if (req.method === "GET" && p === "/api/backup/copy") return json(app.backupCopy());
+    if (req.method === "POST" && p === "/api/backup/copy") {
+      const b = await body(req);
+      const r = await app.setBackupCopyDir(typeof b.dir === "string" ? b.dir : null);
+      return r.error ? json({ code: r.error }, 400) : json({ ...app.backupCopy() });
+    }
+    if (req.method === "POST" && p === "/api/backup/copy/now") {
+      const r = await app.copyBackupNow();
+      return json({ ...r, ...app.backupCopy() }, r.ok ? 200 : 500);
     }
     if (req.method === "GET" && p === "/api/backup") {
       return new Response(await app.backup() as Uint8Array<ArrayBuffer>, {
@@ -886,7 +918,10 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const players = lm.players.map((p) => ({ ...p, crownInfo: p.crown ? app.crownOf(p.name, p.nameId, m.playedAt) : null }));
       const unknown = players.filter((p) => p.crown && !p.crownInfo).map((p) => ({ name: p.name, nameId: p.nameId, playedAt: m.playedAt }));
       if (unknown.length) app.ensureCrowns(unknown).catch(() => {});
-      return json({ ...withReplay({ ...lm, players }, app.settings().patches), journal, divisionLogos: divisionLogos(app) });
+      // "Why this match" (1.3.15): against your usual with the weapon on the rule, its mark from the form score.
+      const history = app.repo.allMatches({ accountId });
+      const story = matchStory(m, history, formScores(history).get(m.key) ?? null);
+      return json({ ...withReplay({ ...lm, players }, app.settings().patches), journal, divisionLogos: divisionLogos(app), story });
     }
     if (req.method === "GET" && p === "/api/diagnostics") {
       const zip = await buildDiagnostics({
@@ -905,6 +940,14 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     app.log.error(`API ${req.method} ${p} failed`, e);
     return json({ code: "internal" }, 500);
+  }
+}
+
+function readJsonSafe<T>(raw: string | null): T | null {
+  try {
+    return raw ? JSON.parse(raw) as T : null;
+  } catch {
+    return null;
   }
 }
 

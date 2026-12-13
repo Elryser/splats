@@ -10,7 +10,7 @@ import { tarPack, tarUnpack } from "./tar.ts";
 export const BACKUP_FORMAT = "splats-backup";
 /** Settings that are secrets of this PC (Discord webhook, phone key): never written to a backup, kept on restore. */
 /** Kept out of backups and left as they are by a restore: secrets, and facts about this PC's install. */
-const LOCAL_META = ["discord", "phone", "lastRunVersion", "updatedFrom"];
+export const LOCAL_META = ["discord", "phone", "lastRunVersion", "updatedFrom", "backupCopyDir", "backupCopyAt", "backupCopyError"];
 export const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
 const AUTO_DAYS = 7, AUTO_KEEP = 4;
 
@@ -195,3 +195,74 @@ export async function autoBackup(repo: Repo, paths: Paths, version: string, now 
 }
 
 export const backupName = (d = new Date()) => `SPLATS-sauvegarde-${d.toISOString().slice(0, 10)}.splats`;
+
+/** A backup now in <data>/backups (today's file replaced), the 4 most recent kept. */
+export async function writeLocalBackup(repo: Repo, paths: Paths, version: string, now = new Date()): Promise<string> {
+  const dir = join(paths.data, "backups");
+  await Deno.mkdir(dir, { recursive: true });
+  const file = join(dir, backupName(now));
+  await Deno.writeFile(file, await makeBackup(repo, paths, version));
+  await keepNewest(dir, AUTO_KEEP);
+  return file;
+}
+
+async function keepNewest(dir: string, keep: number) {
+  const names = (await Array.fromAsync(Deno.readDir(dir))).filter((e) => e.isFile && /^SPLATS-sauvegarde-.*\.splats$/.test(e.name)).map((e) => e.name).sort();
+  for (const name of names.slice(0, Math.max(0, names.length - keep))) await Deno.remove(join(dir, name)).catch(() => {});
+}
+
+export type CopyDirError = "notAbsolute" | "notFound" | "notWritable" | "insideData";
+const isAbsolute = (p: string) => /^([a-zA-Z]:[\\/]|\\\\|\/)/.test(p);
+
+/**
+ * 1.3.15: checks a folder for the copies off the PC (OneDrive, a USB key): an absolute path, an existing folder or
+ * one whose parent exists (then created), that SPLATS can write to, not inside its own data folder.
+ */
+export async function checkCopyDir(dir: string, paths: Paths): Promise<CopyDirError | null> {
+  if (!isAbsolute(dir)) return "notAbsolute";
+  const norm = (p: string) => p.replace(/[\\/]+$/, "").replace(/\\/g, "/").toLowerCase();
+  if (norm(dir) === norm(paths.data) || norm(dir).startsWith(`${norm(paths.data)}/`)) return "insideData";
+  try {
+    if (!(await Deno.stat(dir)).isDirectory) return "notFound";
+  } catch {
+    try {
+      await Deno.mkdir(dir); // the parent must exist: a missing drive or a mistyped path stays an error
+    } catch {
+      return "notFound";
+    }
+  }
+  try {
+    const probe = join(dir, ".splats-test");
+    await Deno.writeTextFile(probe, "ok");
+    await Deno.remove(probe);
+  } catch {
+    return "notWritable";
+  }
+  return null;
+}
+
+/**
+ * The newest local backup copied to the folder chosen off the PC, 4 kept there. Once a week, or now when forced
+ * (after a failure, the next try is at the next check: a USB key plugged back in is caught up).
+ */
+export async function copyBackup(repo: Repo, paths: Paths, now = new Date(), force = false): Promise<{ ok: boolean; file?: string; error?: string } | null> {
+  const dir = repo.getMeta("backupCopyDir");
+  if (!dir) return null;
+  const last = Date.parse(repo.getMeta("backupCopyAt") ?? "");
+  if (!force && Number.isFinite(last) && now.getTime() - last < AUTO_DAYS * 86400000) return null;
+  const local = join(paths.data, "backups");
+  const names = (await Array.fromAsync(Deno.readDir(local)).catch(() => [])).filter((e) => e.isFile && e.name.endsWith(".splats")).map((e) => e.name).sort();
+  const newest = names.at(-1);
+  if (!newest) return null;
+  try {
+    await Deno.copyFile(join(local, newest), join(dir, newest));
+    await keepNewest(dir, AUTO_KEEP);
+    repo.setMeta("backupCopyAt", now.toISOString());
+    repo.setMeta("backupCopyError", "");
+    return { ok: true, file: join(dir, newest) };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    repo.setMeta("backupCopyError", JSON.stringify({ at: now.toISOString(), message }));
+    return { ok: false, error: message };
+  }
+}

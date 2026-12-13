@@ -515,7 +515,16 @@
     "points": "카오폴리스 {v}",
     "pointsPartial": "카오폴리스 {v} (일부)",
     "pointsPartialHelp": "SplatNet이 세션 경기의 포인트를 주지 않아 합계가 불완전합니다.",
-    "pointsLabel": "카오폴리스 포인트"
+    "pointsLabel": "카오폴리스 포인트",
+    "afterLossPause": "패배 후",
+    "pause": {
+      "direct": "바로 다음 판",
+      "pause": "{min}분+ 휴식",
+      "few": "휴식 효과: 양쪽 모두 최소 {n}경기가 필요합니다.",
+      "helps": "패배 후 휴식이 효과가 있습니다: 휴식 후 {pause}({np}경기), 바로 다음 판 {direct}({nd}경기).",
+      "hurts": "패배 후에는 바로 다음 판이 더 좋습니다: 바로 다음 판 {direct}({nd}경기), 휴식 후 {pause}({np}경기).",
+      "same": "패배 후 휴식해도 큰 차이가 없습니다: {pause} 대 {direct}."
+    }
   },
   "review": {
     "title": "다시 보기",
@@ -740,7 +749,27 @@
     "restored": "복원 완료: {n}판.",
     "restoredLogin": "복원 완료. 동기화를 다시 하려면 닌텐도 어카운트를 연결하세요.",
     "bad": "이 파일은 SPLATS 백업이 아닙니다.",
-    "tooBig": "파일이 너무 큽니다(최대 512 MB)."
+    "tooBig": "파일이 너무 큽니다(최대 512 MB).",
+    "copyTitle": "PC 밖에 복사",
+    "copyHelp": "매주 백업을 이 폴더(OneDrive, USB 메모리 등)에도 복사하며 4개를 보관합니다. 디스크가 고장 나거나 Windows를 다시 설치해도 기록이 남습니다. SplatNet은 종류별로 최근 {n}경기만 보관합니다.",
+    "copyDir": "복사 폴더",
+    "copySave": "저장",
+    "copyOneDrive": "OneDrive 사용",
+    "copyNow": "지금 복사",
+    "copyRemove": "복사 중지",
+    "copySaved": "폴더를 저장했습니다. 다음 확인 때(6시간마다) 또는 ‘지금 복사’로 바로 복사합니다.",
+    "copyRemoved": "PC 밖 복사를 중지했습니다.",
+    "copyDone": "복사했습니다.",
+    "copyFailedNow": "복사에 실패했습니다. 폴더가 아직 있나요(USB 메모리가 꽂혀 있나요)?",
+    "copyLast": "마지막 복사: {date}",
+    "copyFailed": "마지막 복사가 실패했습니다({date}). SPLATS가 6시간마다 다시 시도합니다.",
+    "copyPending": "아직 복사본이 없습니다. 다음 확인 때 복사합니다.",
+    "copyErr": {
+      "notAbsolute": "폴더의 전체 경로를 입력하세요(예: D:\\SPLATS).",
+      "notFound": "폴더를 찾을 수 없습니다. 경로를 확인하세요(또는 USB 메모리를 꽂으세요).",
+      "notWritable": "SPLATS가 이 폴더에 쓸 수 없습니다.",
+      "insideData": "SPLATS 데이터 폴더 밖의 폴더를 고르세요. 바로 그 폴더를 보호하려는 것입니다."
+    }
   },
   "discord": {
     "title": "Discord",
@@ -823,7 +852,8 @@
       "bestMapsTitle": "{mode} {rule}: 잘하는 스테이지",
       "recordTitle": "새 기록: {what}",
       "recordBody": "{value}(이전 기록: {old})",
-      "friendTitle": "{name} 님이 온라인입니다"
+      "friendTitle": "{name} 님이 온라인입니다",
+      "pauseBody": "내 경우 패배 후 5분 이상 쉬면 승률 {pause}%, 바로 다음 판은 {direct}%입니다."
     },
     "csv": {
       "date": "날짜",
@@ -1785,5 +1815,68 @@
       "ATLANTIC": "아로메",
       "PACIFIC": "라이즈"
     }
+  },
+  "story": {
+    "title": "이 경기의 이유",
+    "koWin": "{at}에 녹아웃 승리",
+    "koLoss": "{at}에 녹아웃 패배",
+    "timeWin": "시간 종료 승리, {my} 대 {their}",
+    "timeLoss": "시간 종료 패배, {my} 대 {their}",
+    "win": "승리",
+    "loss": "패배",
+    "carried": "팀 덕분의 승리",
+    "unlucky": "좋은 경기였는데 패배",
+    "gradeHelp": "경기 평점: 5 = 이 무기, 이 룰에서의 평소 실력. 높으면 평소보다 좋고, 낮으면 나쁩니다.",
+    "you": {
+      "ka": "처치 + 어시스트 {v}(평소 {usual})",
+      "deaths": "당한 횟수 {v}(평소 {usual})",
+      "specials": "스페셜 {v}회(평소 {usual})",
+      "paint": "칠한 포인트 {v}p(평소 {usual})"
+    },
+    "team": {
+      "deaths": "우리 팀: 당한 횟수 {mine}, 상대 {theirs}",
+      "ka": "우리 팀: 처치 + 어시스트 {mine}, 상대 {theirs}"
+    },
+    "crownsAgainst": "상대 팀의 Top 500 왕관: {n}",
+    "crownsWith": "우리 팀의 Top 500 왕관: {n}",
+    "crownsBoth": "Top 500 왕관: 상대 {a}, 우리 팀 {w}",
+    "disconnected": "연결이 끊긴 플레이어: {n}",
+    "baseRule": "{weapon}·{rule}에서의 {n}경기와 같은 경기 시간으로 비교합니다.",
+    "baseWeapon": "{weapon}로 치른 {n}경기(모든 룰)와 같은 경기 시간으로 비교합니다.",
+    "noBase": "이 무기로 아직 {n}경기가 안 되어 비교할 수 없습니다.",
+    "objective": "목표 플레이는 측정되지 않습니다(SplatNet이 제공하지 않음)."
+  },
+  "loss": {
+    "title": "패배 유형",
+    "help": "랭크 룰(영역 배틀 제외)에서의 패배를 네 가지로 나눴습니다.",
+    "none": "아직 분류할 패배가 없습니다.",
+    "koFast": "빠른 녹아웃",
+    "koLate": "늦은 녹아웃",
+    "timeClose": "시간 종료 근소한 차",
+    "timeWide": "시간 종료 큰 차",
+    "n": "{n}패",
+    "byRule": "룰별",
+    "byStage": "스테이지별",
+    "headline": {
+      "koFast": "{rule}: {of}패 중 {n}패가 3분 안의 녹아웃. 초반이 문제입니다.",
+      "koLate": "{rule}: {of}패 중 {n}패가 3분 이후의 녹아웃. 초반은 버티다가 무너집니다.",
+      "timeClose": "{rule}: {of}패 중 {n}패가 시간 종료 근소한 차. 종반이 승부를 가릅니다.",
+      "timeWide": "{rule}: {of}패 중 {n}패가 시간 종료 큰 차. 상대가 끝내지 않고 장악합니다."
+    },
+    "note": "빠른 녹아웃: {min}분 이내. 근소한 차: 카운트 차이 {gap} 이하."
+  },
+  "rising": {
+    "title": "Top 500에서 늘고 있는 무기",
+    "help": "{since} 이후 내 그룹({division})의 Top 500에서 늘고 있는 무기와, 그 무기 상대 내 승률(페이지 필터 기준).",
+    "wait": "SPLATS는 매일 내 그룹의 Top 500을 읽습니다. 첫 비교는 일주일 뒤에 나옵니다.",
+    "rise": "{rule}에서 +{pts}pt({share}%)",
+    "notMet": "아직 만나지 않음",
+    "watch": "대비 필요",
+    "none": "지난 비교 이후 뚜렷하게 늘어난 무기가 없습니다."
+  },
+  "missed": {
+    "title": "놓친 경기",
+    "line": "{mode}: {from} ~ {to}",
+    "help": "SplatNet은 종류별로 최근 {n}경기만 보관합니다. SPLATS를 자주 실행하지 않으면 오래된 경기는 사라집니다. 이 기간의 통계는 불완전합니다."
   }
 }

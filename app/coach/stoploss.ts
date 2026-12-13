@@ -12,7 +12,13 @@ export type Alert = { key: string; title: string; body: string; sound?: "loss" }
  * formLow: latest matches in a row under the usual level; held: the stat still at the usual level meanwhile;
  * ideal: the ideal session length in matches.
  */
-export type StopLossContext = { formLow?: number; held?: FormStat | null; ideal?: number | null };
+export type StopLossContext = {
+  formLow?: number;
+  held?: FormStat | null;
+  ideal?: number | null;
+  /** 1.3.15: your win % after a loss when you requeue at once and after a break (when the break helps). */
+  pause?: { direct: number; pause: number; nDirect: number; nPause: number } | null;
+};
 
 export function stopLossAlerts(s: Session, rules: StopLoss, lang: AppLang, ctx: StopLossContext = {}): Alert[] {
   if (!s.current) return [];
@@ -20,7 +26,9 @@ export function stopLossAlerts(s: Session, rules: StopLoss, lang: AppLang, ctx: 
   const out: Alert[] = [];
   if (rules.lossStreakOn && s.streak <= -rules.lossStreak) {
     // One per losing streak (keyed by the match it starts at): a new streak later in the session is told again.
-    out.push({ key: `stoploss:${s.id}:streak:${s.keys.length + s.streak}`, title: msg(lang, "streakTitle", { n: -s.streak }), body, sound: "loss" });
+    const p = ctx.pause;
+    const told = p ? `${body} ${msg(lang, "pauseBody", { pause: Math.round(p.pause * 100), direct: Math.round(p.direct * 100) })}` : body;
+    out.push({ key: `stoploss:${s.id}:streak:${s.keys.length + s.streak}`, title: msg(lang, "streakTitle", { n: -s.streak }), body: told, sound: "loss" });
   }
   if (rules.xpDropOn) {
     for (const [rule, xp] of Object.entries(s.xp)) {

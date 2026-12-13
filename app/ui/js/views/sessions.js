@@ -43,7 +43,19 @@ function fatigueCard(fat, lang) {
       bars(t("sessions.afterLosses"), fat.afterLosses, (l) => t("sessions.lossesN", { n: l }), overall),
       bars(t("sessions.byRest"), fat.byRest, (l) => t("sessions.daysOff", { n: l }), overall),
       bars(t("sessions.byWeekday"), fat.byWeekday, (l) => weekday(Number(l), lang), overall),
-      bars(t("sessions.byHour"), fat.byHour, (l) => `${l} h`, overall)));
+      bars(t("sessions.byHour"), fat.byHour, (l) => `${l} h`, overall),
+      bars(t("sessions.afterLossPause"), fat.afterLossPause ?? [], (l) => t(`sessions.pause.${l}`, { min: 5 }), overall)),
+    pauseLine(fat.afterLossPause ?? []));
+}
+
+/** 1.3.15: what a break after a loss does for you, in one sentence, once both sides have enough matches. */
+function pauseLine(list) {
+  const d = list.find((b) => b.label === "direct"), p = list.find((b) => b.label === "pause");
+  if (!d || !p || d.small || p.small || d.wr.rate == null || p.wr.rate == null) {
+    return h("p", { class: "muted small-note" }, t("sessions.pause.few", { n: 10 }));
+  }
+  const key = p.wr.rate >= d.wr.rate + 0.05 ? "helps" : p.wr.rate <= d.wr.rate - 0.05 ? "hurts" : "same";
+  return h("p", { class: ["pause-line", key] }, t(`sessions.pause.${key}`, { pause: pct(p.wr.rate), direct: pct(d.wr.rate), np: p.wr.n, nd: d.wr.n }));
 }
 
 /**

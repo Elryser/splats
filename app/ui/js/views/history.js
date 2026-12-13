@@ -11,6 +11,19 @@ let page = 0;
 /** Only the matches with a replay code (1.3.7), to find a code again. */
 let replayOnly = false;
 
+/**
+ * 1.3.15: matches SplatNet no longer had at the next sync (each of its lists keeps the latest 50): the stats over
+ * those stretches are incomplete. The last 90 days.
+ */
+function missedNote(items) {
+  if (!items?.length) return null;
+  const when = (iso) => fmtDateTime(iso, L());
+  return h("section", { class: "card missed-note", role: "note" },
+    h("strong", {}, t("missed.title")),
+    h("ul", {}, items.slice(0, 5).map((g) => h("li", {}, t("missed.line", { mode: t(`modes.${g.group}`), from: when(g.from), to: when(g.to) })))),
+    h("p", { class: "muted small-note" }, t("missed.help", { n: 50 })));
+}
+
 export async function render(root, ctx) {
   const draw = async () => {
     const size = pageSize("history");
@@ -19,12 +32,14 @@ export async function render(root, ctx) {
     const patches = await patchPicker(ctx, () => { page = 0; draw(); });
     const picker = await weaponPicker(ctx, () => { page = 0; draw(); });
     const list = await ctx.api.get(`/api/matches?${q}`);
+    const missed = (await ctx.api.get("/api/missed").catch(() => ({ items: [] }))).items;
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("history.title")),
         h("div", { class: "filters" }, seasons, patches, picker,
           h("button", { type: "button", class: "btn-small", "aria-pressed": replayOnly ? "true" : "false", onClick: () => { replayOnly = !replayOnly; page = 0; draw(); } }, t("history.withReplay")),
           chips([{ id: "all", label: t("common.all") }, { id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }],
           group, (g) => { group = g; page = 0; draw(); }, t("common.mode")))),
+      missedNote(missed),
       h("section", { class: "card" },
         h("div", { class: "muted num" }, t("history.count", { n: list.total })),
         // On a phone (720 px and below) a compact list replaces the 11-column table.

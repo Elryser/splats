@@ -26,6 +26,11 @@ export type Fatigue = {
   byHour: Bucket[];
   byWeekday: Bucket[];
   byRest: Bucket[];
+  /**
+   * 1.3.15: the match after a loss, in the same session: "direct" when you requeued at once (less than
+   * PAUSE_MIN minutes after the loss ended), "pause" after a break of PAUSE_MIN minutes or more.
+   */
+  afterLossPause: Bucket[];
   overall: WinRate;
   /** Matches per session after which the win % drops; null when unknown. */
   idealLength: number | null;
@@ -39,6 +44,8 @@ export type Fatigue = {
 };
 
 export const WARMUP = 2;
+/** Minutes between the end of a lost match and the start of the next one that make a break. */
+export const PAUSE_MIN = 5;
 const HOUR_MARGIN = 0.05;
 
 const MARGIN = 0.05;
@@ -94,6 +101,7 @@ export function buildFatigue(rows: MatchRow[], gapMin: number, scores: Map<strin
   const idx = new Map<string, MatchRow[]>(), after = new Map<string, MatchRow[]>();
   const hour = new Map<string, MatchRow[]>(), day = new Map<string, MatchRow[]>(), rest = new Map<string, MatchRow[]>();
   const warm: MatchRow[] = [], later: MatchRow[] = [];
+  const pause = new Map<string, MatchRow[]>();
   let prevEnd: number | null = null;
   for (const s of sessions) {
     const ms = s.keys.map((k) => byKey.get(k)!);
@@ -104,6 +112,11 @@ export function buildFatigue(rows: MatchRow[], gapMin: number, scores: Map<strin
     }
     let lossesBefore = 0;
     ms.forEach((m, i) => {
+      const prev = ms[i - 1];
+      if (prev?.outcome === "loss") {
+        const gapMin = (Date.parse(m.playedAt) - (Date.parse(prev.playedAt) + prev.durationSec * 1000)) / 60_000;
+        push(pause, gapMin < PAUSE_MIN ? "direct" : "pause", m);
+      }
       push(idx, i + 1 > 10 ? "10+" : String(i + 1), m);
       (i < WARMUP ? warm : later).push(m);
       push(after, lossesBefore >= 3 ? "3+" : String(lossesBefore), m);
@@ -133,6 +146,7 @@ export function buildFatigue(rows: MatchRow[], gapMin: number, scores: Map<strin
     byHour,
     byWeekday: buckets(day, ["1", "2", "3", "4", "5", "6", "0"], scores),
     byRest: buckets(rest, ["0", "1", "2-3", "4+"], scores),
+    afterLossPause: buckets(pause, ["direct", "pause"], scores),
     overall,
     idealLength: ideal?.length ?? null,
     ideal,
@@ -142,4 +156,12 @@ export function buildFatigue(rows: MatchRow[], gapMin: number, scores: Map<strin
       : null,
     bestHours,
   };
+}
+
+/** What a break after a loss does for you: both sides with enough matches, and the break clearly better. */
+export function pauseGain(f: Fatigue): { direct: number; pause: number; nDirect: number; nPause: number } | null {
+  const d = f.afterLossPause.find((b) => b.label === "direct"), p = f.afterLossPause.find((b) => b.label === "pause");
+  if (!d || !p || d.small || p.small || d.wr.rate == null || p.wr.rate == null) return null;
+  if (p.wr.rate < d.wr.rate + MARGIN) return null;
+  return { direct: d.wr.rate, pause: p.wr.rate, nDirect: d.wr.n, nPause: p.wr.n };
 }

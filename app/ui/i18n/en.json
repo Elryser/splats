@@ -515,7 +515,16 @@
     "points": "Anarchy {v} pts",
     "pointsPartial": "Anarchy {v} pts (partial)",
     "pointsPartialHelp": "SplatNet did not give the points of a match of the session: the total is incomplete.",
-    "pointsLabel": "Anarchy points"
+    "pointsLabel": "Anarchy points",
+    "afterLossPause": "After a loss",
+    "pause": {
+      "direct": "Requeue at once",
+      "pause": "Break {min}+ min",
+      "few": "Effect of a break: at least {n} matches are needed on each side.",
+      "helps": "After a loss, a break works for you: {pause} ({np} m.) against {direct} when you requeue at once ({nd} m.).",
+      "hurts": "After a loss, requeuing at once works better for you: {direct} ({nd} m.) against {pause} after a break ({np} m.).",
+      "same": "After a loss, a break changes little: {pause} against {direct}."
+    }
   },
   "review": {
     "title": "To review",
@@ -740,7 +749,27 @@
     "restored": "Backup restored: {n} matches.",
     "restoredLogin": "Backup restored. Now connect your Nintendo account to resume syncing.",
     "bad": "This file is not a SPLATS backup.",
-    "tooBig": "File too big (512 MB maximum)."
+    "tooBig": "File too big (512 MB maximum).",
+    "copyTitle": "Copy off the PC",
+    "copyHelp": "Every week, the backup is also copied to this folder (OneDrive, a USB key…), 4 kept. If the disk fails or you reinstall Windows, your history stays: SplatNet only keeps the latest {n} matches of each kind.",
+    "copyDir": "Copy folder",
+    "copySave": "Save",
+    "copyOneDrive": "Use OneDrive",
+    "copyNow": "Copy now",
+    "copyRemove": "Stop copying",
+    "copySaved": "Folder saved: the copy happens at the next check (every 6 h), or right away with \"Copy now\".",
+    "copyRemoved": "Copy off the PC stopped.",
+    "copyDone": "Copied.",
+    "copyFailedNow": "The copy failed: is the folder still there (USB key plugged in)?",
+    "copyLast": "Last copy: {date}.",
+    "copyFailed": "The last copy failed ({date}): SPLATS tries again every 6 h.",
+    "copyPending": "No copy yet: it happens at the next check.",
+    "copyErr": {
+      "notAbsolute": "Give the folder's full path, for example D:\\SPLATS.",
+      "notFound": "Folder not found: check the path (or plug in the USB key).",
+      "notWritable": "SPLATS can't write to this folder.",
+      "insideData": "Pick a folder outside SPLATS' data folder: that's the very one being protected."
+    }
   },
   "discord": {
     "title": "Discord",
@@ -823,7 +852,8 @@
       "bestMapsTitle": "{mode} {rule} on your best maps",
       "recordTitle": "New record: {what}",
       "recordBody": "{value} (previous record: {old})",
-      "friendTitle": "{name} is online"
+      "friendTitle": "{name} is online",
+      "pauseBody": "For you, after a loss, a break of 5 min or more: {pause}% wins, against {direct}% when you requeue at once."
     },
     "csv": {
       "date": "Date",
@@ -1785,5 +1815,68 @@
       "ATLANTIC": "Tentatek",
       "PACIFIC": "Takoroka"
     }
+  },
+  "story": {
+    "title": "Why this match",
+    "koWin": "Knockout win at {at}",
+    "koLoss": "Knocked out at {at}",
+    "timeWin": "Won on time, {my} to {their}",
+    "timeLoss": "Lost on time, {my} to {their}",
+    "win": "Win",
+    "loss": "Loss",
+    "carried": "won thanks to the team",
+    "unlucky": "lost despite a good game",
+    "gradeHelp": "Match mark: 5 = your usual level with this weapon on this rule. Above, better than usual; below, worse.",
+    "you": {
+      "ka": "{v} splats + assists (usually {usual})",
+      "deaths": "{v} deaths (usually {usual})",
+      "specials": "{v} specials (usually {usual})",
+      "paint": "{v}p inked (usually {usual})"
+    },
+    "team": {
+      "deaths": "Your team: {mine} deaths against {theirs}",
+      "ka": "Your team: {mine} splats + assists against {theirs}"
+    },
+    "crownsAgainst": "Top 500 crowns against you: {n}",
+    "crownsWith": "Top 500 crowns on your team: {n}",
+    "crownsBoth": "Top 500 crowns: {a} against you, {w} on your team",
+    "disconnected": "Players disconnected: {n}",
+    "baseRule": "Compared with your {n} matches with the {weapon} in {rule}, at equal duration.",
+    "baseWeapon": "Compared with your {n} matches with the {weapon} (every rule), at equal duration.",
+    "noBase": "Fewer than {n} matches with this weapon: nothing to compare with yet.",
+    "objective": "Objective play is not measured (SplatNet doesn't give it)."
+  },
+  "loss": {
+    "title": "How you lose",
+    "help": "Your losses on the ranked rules (not Turf War), in four kinds.",
+    "none": "No loss to sort in these matches yet.",
+    "koFast": "Fast knockout",
+    "koLate": "Late knockout",
+    "timeClose": "Close on time",
+    "timeWide": "Wide on time",
+    "n": "{n} losses",
+    "byRule": "By rule",
+    "byStage": "By map",
+    "headline": {
+      "koFast": "{rule}: {n} of {of} losses are knockouts before 3 minutes. The opening is the problem.",
+      "koLate": "{rule}: {n} of {of} losses are knockouts after 3 minutes. You hold the opening, then it breaks.",
+      "timeClose": "{rule}: {n} of {of} losses are close ones on time. The end of the match decides.",
+      "timeWide": "{rule}: {n} of {of} losses are wide ones on time. The other team controls without finishing."
+    },
+    "note": "Fast knockout: before {min} minutes. Close: {gap} points or less apart on the counter."
+  },
+  "rising": {
+    "title": "Weapons on the rise in the Top 500",
+    "help": "Weapons gaining ground in your division's Top 500 ({division}) since {since}, with your win % against them (the page's filters).",
+    "wait": "SPLATS reads your division's Top 500 every day: the first comparison comes a week later.",
+    "rise": "+{pts} pt in {rule} ({share}%)",
+    "notMet": "not met yet",
+    "watch": "to work on",
+    "none": "No weapon clearly gained ground since the last comparison."
+  },
+  "missed": {
+    "title": "Missed matches",
+    "line": "{mode}: between {from} and {to}",
+    "help": "SplatNet only keeps the latest {n} matches of each kind: when SPLATS doesn't run often enough, the oldest are gone. The stats of those stretches are incomplete."
   }
 }

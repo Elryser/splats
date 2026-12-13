@@ -100,7 +100,8 @@ Deno.test("top 500: the 500th player's power, your gap, a daily history, and the
     const m = await (await handle(get("/api/top500/meta?rule=zones"), app, 47321)).json();
     assertEquals(m.total, 500);
     assertEquals(m.weapons[0].n >= m.weapons[1].n, true);
-    assertEquals(m.previous, null);
+    // The demo carries a count a week older (1.3.15: weapons on the rise), from the same season.
+    assertEquals(m.previous?.sameSeason, true);
     assertEquals((await handle(get("/api/top500?rule=bogus"), app, 47321)).status, 400);
   } finally {
     app.close();

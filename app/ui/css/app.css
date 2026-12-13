@@ -859,3 +859,50 @@ main.page[data-tint] {
 .crown-buckets { display: flex; flex-wrap: wrap; gap: 28px; }
 .crown-buckets .stat { min-width: 96px; }
 .crown-buckets .wr-cell { align-items: flex-start; }
+
+/* 1.3.15: "why this match" on the match page. */
+.story-head { display: flex; align-items: center; gap: 16px; }
+.story-head h2 { margin: 0 0 2px; }
+.story-finish { margin: 0; font-weight: 700; }
+.story-grade { flex: none; display: flex; align-items: baseline; gap: 2px; padding: 8px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.story-grade strong { font-size: 30px; line-height: 1; }
+.story-grade span { color: var(--muted); font-weight: 700; }
+.story-grade.low strong { color: #FF7A59; }
+.story-grade.mid strong { color: var(--text); }
+.story-grade.high strong { color: #D6F53D; }
+.story-verdict.carried { color: var(--muted); }
+.story-verdict.unlucky { color: #D6F53D; }
+.story-lines { list-style: none; margin: 14px 0 8px; padding: 0; display: grid; gap: 7px; }
+.story-lines li { display: flex; align-items: center; gap: 10px; }
+.story-lines li.bad .story-mark { color: #FF7A59; }
+.story-lines li.good .story-mark { color: #D6F53D; }
+.story-mark { width: 16px; display: inline-flex; justify-content: center; font-size: 12px; flex: none; }
+
+/* 1.3.15: how you lose. */
+.loss-headline { font-weight: 800; margin: 4px 0 10px; }
+.loss-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.loss-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.loss-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.loss-list li { display: grid; grid-template-columns: minmax(90px, 140px) 1fr auto; gap: 10px; align-items: center; }
+.loss-label { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loss-bar { display: flex; height: 18px; border-radius: 6px; overflow: hidden; background: rgba(255, 255, 255, 0.05); }
+.loss-bar span { display: flex; align-items: center; justify-content: center; min-width: 16px; font-size: 11px; font-weight: 800; color: #120E18; }
+.loss-koFast { background: #FF7A59; }
+.loss-koLate { background: #FFB547; }
+.loss-timeClose { background: #B49CFF; }
+.loss-timeWide { background: #6F6585; color: var(--text) !important; }
+
+/* 1.3.15: weapons on the rise in the Top 500. */
+.rising-list li { gap: 12px; }
+.rising-rules { display: block; font-size: 12px; margin-top: 2px; }
+.rising-flag { font-size: 11px; font-weight: 800; color: #FF7A59; border: 1px solid rgba(255, 122, 89, 0.45); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+
+/* 1.3.15: the effect of a break after a loss; missed matches; the copy off the PC. */
+.pause-line { margin: 12px 0 0; font-weight: 700; }
+.pause-line.helps { color: #D6F53D; }
+.missed-note { border: 1px solid rgba(255, 181, 71, 0.45); }
+.missed-note ul { margin: 6px 0; padding-left: 18px; }
+.copy-box { margin-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 14px; }
+.copy-box h3 { margin: 0 0 4px; font-size: 15px; }
+.copy-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.copy-row .input { flex: 1 1 260px; min-width: 0; }

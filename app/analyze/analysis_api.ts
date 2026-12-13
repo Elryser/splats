@@ -17,6 +17,7 @@ import { buildXpSeries } from "./xpseries.ts";
 import { seasonOf } from "./seasons.ts";
 import { medalSummary } from "./medals.ts";
 import { crownStats } from "./crowns.ts";
+import { lossProfile } from "./loss_profile.ts";
 
 const RULES: Rule[] = ["zones", "tower", "rainmaker", "clams"];
 
@@ -57,6 +58,7 @@ export function analysisPayload(repo: Repo, f: Filters, loc: Localizer, patches:
     teammates: teammates(rows, 5).slice(0, 30).map((r) => ({ ...r, weapons: r.weapons.map(weapon) })),
     crowns: crownStats(rows),
     decisive: buildDecisive(repo.allMatches(f)),
+    lossProfile: lossProfile(repo.allMatches(f)),
     medals: medalSummary(repo.allMatches(f), loc.awardDict()),
     patches: byPatch(repo.allMatches(noPatch), patches),
   };

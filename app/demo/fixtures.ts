@@ -611,3 +611,27 @@ export function demoFestivalsJson(now = new Date()): unknown {
     },
   };
 }
+
+/**
+ * The demo's Top 500 meta (1.3.15), counted from its rankings, with a count a week older where a few weapons had
+ * fewer players: so "weapons on the rise" has something to show.
+ */
+export function demoMetaState(region: XRegion, rule: RankedRule, now = new Date()) {
+  const pages = [1, 2, 3, 4, 5].map((p) => demoXRanking(region, rule, p));
+  const counts = new Map<string, { weaponId: string; weaponName: string; n: number }>();
+  for (const e of pages.flatMap((p) => p.entries)) {
+    if (!e.weaponId) continue;
+    const c = counts.get(e.weaponId) ?? { weaponId: e.weaponId, weaponName: e.weaponName ?? "?", n: 0 };
+    c.n++;
+    counts.set(e.weaponId, c);
+  }
+  const weapons = [...counts.values()].sort((a, b) => b.n - a.n);
+  // A week ago: Range Blaster, Jet Squelcher and Splattershot Pro had 14, 9 and 7 players less (on every rule).
+  const less: Record<string, number> = { [btoa("Weapon-210")]: 14, [btoa("Weapon-90")]: 9, [btoa("Weapon-70")]: 7 };
+  const moved = Object.values(less).reduce((a, b) => a + b, 0);
+  const before = weapons.map((w, i) => ({ ...w, n: Math.max(0, w.n - (less[w.weaponId] ?? 0) + (i === weapons.length - 1 ? moved : 0)) }));
+  const total = 500;
+  const at = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
+  const count = (when: string, ws: typeof weapons) => ({ at: when, seasonId: pages[0].id, seasonName: pages[0].name, total, weapons: ws });
+  return { current: count(at(0), weapons), reference: count(at(0), weapons), previous: count(at(8), before) };
+}

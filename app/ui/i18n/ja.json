@@ -515,7 +515,16 @@
     "points": "バンカラ {v}",
     "pointsPartial": "バンカラ {v}（一部）",
     "pointsPartialHelp": "SplatNetがセッションの試合のポイントを返さなかったため、合計は不完全です。",
-    "pointsLabel": "バンカラポイント"
+    "pointsLabel": "バンカラポイント",
+    "afterLossPause": "負けたあと",
+    "pause": {
+      "direct": "すぐに次へ",
+      "pause": "{min}分以上休憩",
+      "few": "休憩の効果：それぞれ{n}試合以上必要です。",
+      "helps": "負けたあとは休憩が効いています：休憩後{pause}（{np}試合）、すぐ次へ{direct}（{nd}試合）。",
+      "hurts": "負けたあとは、すぐ次へのほうが良い結果です：すぐ次へ{direct}（{nd}試合）、休憩後{pause}（{np}試合）。",
+      "same": "負けたあと、休憩してもあまり変わりません：{pause}対{direct}。"
+    }
   },
   "review": {
     "title": "振り返り",
@@ -740,7 +749,27 @@
     "restored": "復元しました：{n}戦。",
     "restoredLogin": "復元しました。同期を再開するにはニンテンドーアカウントを連携してください。",
     "bad": "このファイルはSPLATSのバックアップではありません。",
-    "tooBig": "ファイルが大きすぎます（最大512 MB）。"
+    "tooBig": "ファイルが大きすぎます（最大512 MB）。",
+    "copyTitle": "PCの外にコピー",
+    "copyHelp": "毎週、バックアップをこのフォルダー（OneDrive、USBメモリーなど）にもコピーし、4つまで残します。ディスクが壊れたりWindowsを入れ直したりしても履歴は残ります。SplatNetは種類ごとに直近{n}試合しか残しません。",
+    "copyDir": "コピー先フォルダー",
+    "copySave": "保存",
+    "copyOneDrive": "OneDriveを使う",
+    "copyNow": "今すぐコピー",
+    "copyRemove": "コピーをやめる",
+    "copySaved": "フォルダーを保存しました。次の確認時（6時間ごと）、または「今すぐコピー」ですぐにコピーします。",
+    "copyRemoved": "PCの外へのコピーを止めました。",
+    "copyDone": "コピーしました。",
+    "copyFailedNow": "コピーに失敗しました。フォルダーはありますか（USBメモリーは挿さっていますか）？",
+    "copyLast": "最後のコピー：{date}",
+    "copyFailed": "前回のコピーに失敗しました（{date}）。SPLATSは6時間ごとに再試行します。",
+    "copyPending": "まだコピーはありません。次の確認時にコピーします。",
+    "copyErr": {
+      "notAbsolute": "フォルダーのフルパスを入力してください（例：D:\\SPLATS）。",
+      "notFound": "フォルダーが見つかりません。パスを確認してください（またはUSBメモリーを挿してください）。",
+      "notWritable": "SPLATSはこのフォルダーに書き込めません。",
+      "insideData": "SPLATSのデータフォルダー以外を選んでください。守りたいのはそのフォルダーです。"
+    }
   },
   "discord": {
     "title": "Discord",
@@ -823,7 +852,8 @@
       "bestMapsTitle": "{mode} {rule}：得意なステージ",
       "recordTitle": "自己ベスト更新：{what}",
       "recordBody": "{value}（これまで：{old}）",
-      "friendTitle": "{name} がオンラインになりました"
+      "friendTitle": "{name} がオンラインになりました",
+      "pauseBody": "あなたの場合、負けたあと5分以上休憩すると勝率{pause}%、すぐ次へは{direct}%です。"
     },
     "csv": {
       "date": "日付",
@@ -1785,5 +1815,68 @@
       "ATLANTIC": "アロメ",
       "PACIFIC": "ヤコ"
     }
+  },
+  "story": {
+    "title": "この試合のポイント",
+    "koWin": "{at}でノックアウト勝ち",
+    "koLoss": "{at}でノックアウト負け",
+    "timeWin": "時間切れで勝ち（{my}対{their}）",
+    "timeLoss": "時間切れで負け（{my}対{their}）",
+    "win": "勝ち",
+    "loss": "負け",
+    "carried": "チームのおかげの勝ち",
+    "unlucky": "いい内容だったのに負け",
+    "gradeHelp": "試合の評価：5＝このブキ・このルールでのいつもの実力。上ならいつもより良く、下なら悪い。",
+    "you": {
+      "ka": "たおした数＋アシスト {v}（いつもは{usual}）",
+      "deaths": "やられた数 {v}（いつもは{usual}）",
+      "specials": "スペシャル {v}回（いつもは{usual}）",
+      "paint": "塗りポイント {v}p（いつもは{usual}）"
+    },
+    "team": {
+      "deaths": "味方チーム：やられた数 {mine}、相手は{theirs}",
+      "ka": "味方チーム：たおした数＋アシスト {mine}、相手は{theirs}"
+    },
+    "crownsAgainst": "相手チームの500位以内の王冠：{n}",
+    "crownsWith": "味方チームの500位以内の王冠：{n}",
+    "crownsBoth": "500位以内の王冠：相手{a}、味方{w}",
+    "disconnected": "回線落ちしたプレイヤー：{n}",
+    "baseRule": "{weapon}・{rule}での{n}試合と、同じ試合時間で比べています。",
+    "baseWeapon": "{weapon}での{n}試合（全ルール）と、同じ試合時間で比べています。",
+    "noBase": "このブキでまだ{n}試合ないため、比較はありません。",
+    "objective": "ルールへの貢献は測れません（SplatNetにデータがないため）。"
+  },
+  "loss": {
+    "title": "負け方",
+    "help": "ガチルール（ナワバリ以外）での負けを4種類に分けています。",
+    "none": "まだ分類できる負けがありません。",
+    "koFast": "早いノックアウト",
+    "koLate": "遅いノックアウト",
+    "timeClose": "時間切れで僅差",
+    "timeWide": "時間切れで大差",
+    "n": "{n}敗",
+    "byRule": "ルール別",
+    "byStage": "ステージ別",
+    "headline": {
+      "koFast": "{rule}：{of}敗中{n}敗が3分以内のノックアウト。序盤が課題です。",
+      "koLate": "{rule}：{of}敗中{n}敗が3分以降のノックアウト。序盤はもつが、その後崩れます。",
+      "timeClose": "{rule}：{of}敗中{n}敗が時間切れの僅差。終盤が勝負を分けています。",
+      "timeWide": "{rule}：{of}敗中{n}敗が時間切れの大差。相手に押さえ込まれています。"
+    },
+    "note": "早いノックアウト：{min}分以内。僅差：カウントの差が{gap}以下。"
+  },
+  "rising": {
+    "title": "500位以内で増えているブキ",
+    "help": "{since}以降、あなたのグループ（{division}）の500位以内で増えているブキと、それに対するあなたの勝率（ページの絞り込み）。",
+    "wait": "SPLATSは毎日あなたのグループの500位以内を読み込みます。最初の比較は1週間後です。",
+    "rise": "{rule}で+{pts}pt（{share}%）",
+    "notMet": "まだ対戦なし",
+    "watch": "対策したい",
+    "none": "前回の比較から、はっきり増えたブキはありません。"
+  },
+  "missed": {
+    "title": "取りこぼした試合",
+    "line": "{mode}：{from}〜{to}",
+    "help": "SplatNetは種類ごとに直近{n}試合しか残しません。SPLATSを起動する間隔が空くと、古い試合は消えてしまいます。この期間の統計は不完全です。"
   }
 }

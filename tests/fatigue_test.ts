@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { buildFatigue } from "../app/analyze/fatigue.ts";
+import { buildFatigue, pauseGain } from "../app/analyze/fatigue.ts";
 import { row } from "./fixtures/rows.ts";
 
 const short = [
@@ -102,4 +102,29 @@ Deno.test("warm-up verdict: cold when you lose more and play worse, unlucky when
   assertEquals(buildFatigue(rows, 20, formOf(44, 50)).warmup!.verdict, "cold");
   assertEquals(buildFatigue(rows, 20, formOf(52, 50)).warmup!.verdict, "unlucky");
   assertEquals(buildFatigue(sessionsOf(["win", "win", "win", "loss", "win"]), 20).warmup!.verdict, "fine");
+});
+
+// 1.3.15: after a loss, the next match of the session when you requeue at once or after a break of 5 minutes or more.
+Deno.test("after a loss: requeuing at once against a break of 5 minutes or more", () => {
+  const rows = [
+    row("2026-12-03T20:00:00Z", "loss"), // 5 min long: ends 20:05
+    row("2026-12-03T20:06:00Z", "loss"), // 1 min after a loss: at once
+    row("2026-12-03T20:20:00Z", "win"), // 9 min after a loss: a break
+    row("2026-12-03T20:26:00Z", "loss"), // after a win: not counted
+    row("2026-12-03T20:32:00Z", "win"), // 1 min after a loss: at once
+  ];
+  const f = buildFatigue(rows, 20);
+  assertEquals(f.afterLossPause.map((b) => [b.label, b.wr.wins, b.wr.losses]), [["direct", 1, 1], ["pause", 1, 0]]);
+  assertEquals(pauseGain(f), null); // too few matches to say
+});
+
+Deno.test("the gain of a break is given once both sides have enough matches and the break helps", () => {
+  const rows = [];
+  for (let d = 1; d <= 20; d++) {
+    const day = (h: number, m: number) => new Date(Date.UTC(2026, 10, d, h, m)).toISOString();
+    rows.push(row(day(18, 0), "loss"), row(day(18, 6), d % 3 ? "loss" : "win")); // at once: wins 1 in 3
+    rows.push(row(day(20, 0), "loss"), row(day(20, 15), d % 3 ? "win" : "loss")); // after 10 min: wins 2 in 3
+  }
+  const g = pauseGain(buildFatigue(rows, 20));
+  assertEquals(g != null && g.pause > g.direct && g.nDirect >= 10 && g.nPause >= 10, true);
 });
