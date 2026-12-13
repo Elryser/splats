@@ -3,6 +3,8 @@ import { h, mount } from "../dom.js";
 import { restoreButton } from "./backupui.js";
 import { getLang, t, langSelect } from "../i18n.js";
 import { updateCard } from "../update.js";
+import { fmtDateTime } from "../format.js";
+import { L } from "./common.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams"];
 const MODES = ["x", "anarchy_series"];
@@ -210,7 +212,59 @@ function backupCard(ctx) {
     h("div", { class: "patch-row" },
       h("a", { class: "btn-small primary", href: "/api/backup", download: "" }, t("backup.download")),
       h("a", { class: "btn-small", href: "/api/export.csv", download: "" }, t("backup.csv"))),
-    restoreButton(ctx, () => ctx.refreshStatus?.()));
+    restoreButton(ctx, () => ctx.refreshStatus?.()),
+    copyBox(ctx));
+}
+
+/**
+ * 1.3.15: the weekly backup also copied off the PC (OneDrive, a USB key): if the disk dies or Windows is
+ * reinstalled, the history is still there (SplatNet only keeps the latest 50 matches of each kind).
+ */
+function copyBox(ctx) {
+  const box = h("div", { class: "copy-box" });
+  const draw = async (note = null, bad = false) => {
+    const c = await ctx.api.get("/api/backup/copy").catch(() => null);
+    if (!c) return;
+    const input = h("input", { class: "input", value: c.dir ?? "", placeholder: c.suggest ?? "D:\\SPLATS", "aria-label": t("backup.copyDir"), spellcheck: "false" });
+    const save = async (dir) => {
+      try {
+        await ctx.api.post("/api/backup/copy", { dir });
+        draw(dir ? t("backup.copySaved") : t("backup.copyRemoved"));
+      } catch (e) {
+        const known = ["notAbsolute", "notFound", "notWritable", "insideData"].includes(e.code);
+        draw(t(`backup.copyErr.${known ? e.code : "notFound"}`), true);
+      }
+    };
+    const status = c.error
+      ? h("p", { class: "neg small-note" }, t("backup.copyFailed", { date: fmtDateTime(c.error.at, L()) }))
+      : c.at
+      ? h("p", { class: "ok small-note" }, t("backup.copyLast", { date: fmtDateTime(c.at, L()) }))
+      : c.dir
+      ? h("p", { class: "muted small-note" }, t("backup.copyPending"))
+      : null;
+    mount(box,
+      h("h3", {}, t("backup.copyTitle")),
+      h("p", { class: "muted set-help" }, t("backup.copyHelp", { n: 50 })),
+      h("div", { class: "copy-row" },
+        input,
+        h("button", { type: "button", class: "btn-small primary", onClick: () => save(input.value.trim() || null) }, t("backup.copySave")),
+        c.suggest && c.dir !== c.suggest
+          ? h("button", { type: "button", class: "btn-small", onClick: () => { input.value = c.suggest; save(c.suggest); } }, t("backup.copyOneDrive"))
+          : null),
+      c.dir
+        ? h("div", { class: "patch-row" },
+          h("button", { type: "button", class: "btn-small", onClick: async (ev) => {
+            ev.currentTarget.disabled = true;
+            const r = await ctx.api.post("/api/backup/copy/now").catch((e) => e.data);
+            draw(r?.ok ? t("backup.copyDone") : t("backup.copyFailedNow"), !r?.ok);
+          } }, t("backup.copyNow")),
+          h("button", { type: "button", class: "btn-small", onClick: () => save(null) }, t("backup.copyRemove")))
+        : null,
+      status,
+      note ? h("p", { class: [bad ? "neg" : "ok", "small-note"], role: "status" }, note) : null);
+  };
+  draw();
+  return box;
 }
 
 function patchesCard(s, save, msg) {

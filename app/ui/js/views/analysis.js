@@ -86,6 +86,7 @@ function perfTab(a, settings) {
         ? [factorsPlot(a.factors), h("p", { class: "dim", style: { fontSize: "12px", margin: 0 } }, t("analysis.factorsN", { n: a.factors.n }))]
         : h("p", { class: "muted" }, t("analysis.factorsLocked", { n: a.factors.n }))),
     decisiveCard(a.decisive),
+    lossCard(a.lossProfile),
     medalsCard(a.medals),
     h("section", { class: "card" },
       h("h2", {}, t("analysis.byPatch")),
@@ -195,6 +196,7 @@ function compsCard(c) {
 function matchupsTab(a) {
   if (!a.performance.n) return h("section", { class: "card" }, h("p", { class: "muted" }, t("analysis.empty")));
   return [
+    risingCard(a.rising, a.matchups.overall?.rate ?? null),
     h("div", { class: "grid-2" }, matchupCard("enemies", a.matchups), matchupCard("allies", a.matchups)),
     compsCard(a.comps),
     crownsCard(a.crowns),
@@ -226,6 +228,47 @@ function matchupsTab(a) {
             h("td", {}, h("span", { class: "icon-row" }, r.weapons.map((w) => weaponIcon(w.weaponImg, w.weaponName, 26)))))))))
         : h("p", { class: "muted" }, t("analysis.noTeammates"))),
   ];
+}
+
+const LOSS_KINDS = ["koFast", "koLate", "timeClose", "timeWide"];
+
+/** 1.3.15: how you lose on the ranked rules (fast or late knockouts, close or wide on time), by rule and by map. */
+function lossCard(p) {
+  const head = [h("h2", {}, t("loss.title")), h("p", { class: "muted set-help" }, t("loss.help"))];
+  if (!p?.total.n) return h("section", { class: "card" }, head, h("p", { class: "muted" }, t("loss.none")));
+  const bar = (c) => h("div", { class: "loss-bar", role: "img", "aria-label": LOSS_KINDS.map((k) => `${t(`loss.${k}`)} ${c[k]}`).join(", ") },
+    LOSS_KINDS.map((k) => c[k] ? h("span", { class: `loss-${k}`, style: { flexGrow: String(c[k]) }, title: `${t(`loss.${k}`)} : ${c[k]}` }, String(c[k])) : null));
+  const row = (label, c) => h("li", {}, h("span", { class: "loss-label" }, label), bar(c), h("span", { class: "dim num" }, t("loss.n", { n: c.n })));
+  const hl = p.headline;
+  return h("section", { class: "card" }, head,
+    hl ? h("p", { class: "loss-headline" }, t(`loss.headline.${hl.kind}`, { rule: t(`rules.${hl.rule}`), n: hl.n, of: hl.of })) : null,
+    h("div", { class: "loss-legend" }, LOSS_KINDS.map((k) => h("span", {}, h("i", { class: `loss-${k}` }), t(`loss.${k}`)))),
+    h("div", { class: "grid-2" },
+      h("div", {}, h("h3", {}, t("loss.byRule")), h("ul", { class: "loss-list" }, p.byRule.map((r) => row(t(`rules.${r.rule}`), r)))),
+      h("div", {}, h("h3", {}, t("loss.byStage")), h("ul", { class: "loss-list" }, p.byStage.slice(0, 8).map((s) => row(s.stageName, s))))),
+    h("p", { class: "muted small-note" }, t("loss.note", { min: 3, gap: 15 })));
+}
+
+/** 1.3.15: the weapons gaining ground in your division's Top 500 this week, next to your win % against them. */
+function risingCard(r, overall) {
+  const head = h("h2", {}, t("rising.title"));
+  if (!r?.since) return h("section", { class: "card" }, head, h("p", { class: "muted" }, t("rising.wait")));
+  const since = new Date(r.since).toLocaleDateString(L(), { day: "numeric", month: "long" });
+  return h("section", { class: "card" }, head,
+    h("p", { class: "muted set-help" }, t("rising.help", { division: t(`crowns.div.${r.region}`), since })),
+    r.list.length
+      ? h("ul", { class: "weapon-list rising-list" }, r.list.map((w) =>
+        h("li", {},
+          weaponIcon(w.weaponImg, w.weaponName, 30),
+          h("span", { class: "grow-text" }, h("strong", {}, w.weaponName),
+            h("span", { class: "dim rising-rules" }, w.rises.map((x) => t("rising.rise", { pts: num(x.delta * 100, 1), rule: t(`rulesShort.${x.rule}`), share: num(x.share * 100, 1) })).join(" · "))),
+          w.against
+            ? h("span", { class: "mu-cell num" },
+              h("strong", { class: overall == null || w.against.rate == null ? "" : w.against.rate >= overall ? "pos" : "neg" }, pct(w.against.rate)),
+              h("span", { class: "dim" }, t("common.matches", { n: w.against.n })))
+            : h("span", { class: "dim small-note" }, t("rising.notMet")),
+          w.worse ? h("span", { class: "rising-flag" }, t("rising.watch")) : null)))
+      : h("p", { class: "muted" }, t("rising.none")));
 }
 
 /** 1.3.15: your results against and with players wearing the top 500 crown, and the crowned players you met. */

@@ -69,7 +69,7 @@ export function lanHandler(app: App, mainPort: number, settings: () => PhoneSett
     const cookie = (req.headers.get("cookie") ?? "").split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) ?? "";
     if (!same(cookie, ph.key)) return new Response("Open the link shown in SPLATS > Settings > Phone.", { status: 401 });
     if (req.method !== "GET" && req.method !== "HEAD") return new Response(JSON.stringify({ code: "read_only" }), { status: 403 });
-    if (BLOCKED.some((b) => url.pathname === b)) return new Response(JSON.stringify({ code: "read_only" }), { status: 403 });
+    if (BLOCKED.some((b) => url.pathname === b || url.pathname.startsWith(`${b}/`))) return new Response(JSON.stringify({ code: "read_only" }), { status: 403 });
     // Same answers as the PC app, seen as if asked locally (the host check is for other websites, not the phone).
     const local = new Request(`http://127.0.0.1:${mainPort}${url.pathname}${url.search}`, { headers: { host: `127.0.0.1:${mainPort}` } });
     const res = await handle(local, app, mainPort, { readOnly: true });

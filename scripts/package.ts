@@ -85,6 +85,17 @@ NOUVEAU DANS LA 1.3.15
   « Cubic · n°37 Zones ». SplatNet indique la couronne pour chaque match : tes anciens matchs sont couverts aussi.
 - Analyse > Matchups : tes résultats selon le nombre de couronnes en face et dans ton équipe, et les joueurs
   couronnés que tu croises.
+- Pourquoi ce match : sur chaque match, une note sur 10 (5 = ton niveau habituel avec cette arme sur cette règle)
+  et ce qui l'explique, à durée égale : tes morts, tes spéciaux, l'écart entre les équipes, les couronnes en face.
+- Comment tu perds (Analyse) : tes défaites en KO rapide (avant 3 min), KO tardif, serrées ou larges au temps,
+  par règle et par map, avec la règle où un type domine.
+- Armes en hausse (Analyse > Matchups) : les armes qui gagnent du terrain dans le Top 500 de ta division depuis
+  une semaine, avec ton win % contre elles. SPLATS relit ce Top 500 une fois par jour.
+- L'effet des pauses (Sessions) : après une défaite, ton win % en relançant direct ou après 5 min de pause ;
+  l'alerte stop-loss donne ton chiffre quand la pause t'aide.
+- Matchs manqués (Historique) : quand plus de 50 matchs d'un type passent sans synchro, SPLATS le signale.
+- Copie hors du PC (Réglages > Sauvegarde) : la sauvegarde de la semaine copiée aussi dans un dossier au choix
+  (OneDrive, clé USB), 4 gardées.
 
 NOUVEAU DANS LA 1.3.14
 - Installateur : SPLATS-1.3.14-Setup.exe installe SPLATS comme un vrai logiciel, sans droits administrateur

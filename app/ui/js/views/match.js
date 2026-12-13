@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { crownChip, L, medalIcon, modal, num, replayChip, replayNote, resultPill, tintPage } from "./common.js";
+import { crownChip, crownIcon, L, medalIcon, modal, num, replayChip, replayNote, resultPill, tintPage } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
@@ -99,6 +99,51 @@ function teamTable(title, players, ctx) {
         })))));
 }
 
+/**
+ * 1.3.15: "Why this match": its mark out of 10 (5 = your usual) and what explains it, each against your usual with
+ * the same weapon on the same rule, at equal duration.
+ */
+function storyCard(m) {
+  const s = m.story;
+  if (!s || m.outcome === "excluded") return null;
+  const f = s.finish;
+  const at = fmtDuration(f.atSec);
+  const finish = f.ko === "win" ? t("story.koWin", { at }) : f.ko === "loss" ? t("story.koLoss", { at })
+    : f.my != null && f.their != null ? t(f.outcome === "win" ? "story.timeWin" : "story.timeLoss", { my: f.my, their: f.their })
+    : t(f.outcome === "win" ? "story.win" : "story.loss");
+  const n1 = (v) => num(v, Number.isInteger(v) ? 0 : 1);
+  const line = (l) => {
+    if (l.kind === "you") {
+      return h("li", { class: l.good ? "good" : "bad" }, h("span", { class: "story-mark", "aria-hidden": "true" }, l.good ? "▲" : "▼"),
+        t(`story.you.${l.stat}`, { v: n1(l.value), usual: n1(l.usual) }));
+    }
+    if (l.kind === "team") {
+      return h("li", { class: l.good ? "good" : "bad" }, h("span", { class: "story-mark", "aria-hidden": "true" }, l.good ? "▲" : "▼"),
+        t(`story.team.${l.stat}`, { mine: l.mine, theirs: l.theirs }));
+    }
+    if (l.kind === "crowns") {
+      return h("li", {}, h("span", { class: "story-mark" }, crownIcon(14)),
+        l.against && l.with ? t("story.crownsBoth", { a: l.against, w: l.with }) : l.against ? t("story.crownsAgainst", { n: l.against }) : t("story.crownsWith", { n: l.with }));
+    }
+    return h("li", {}, h("span", { class: "story-mark", "aria-hidden": "true" }, "•"), t("story.disconnected", { n: l.n }));
+  };
+  const band = s.grade == null ? null : s.grade < 4 ? "low" : s.grade >= 6 ? "high" : "mid";
+  return h("section", { class: "card story" },
+    h("div", { class: "story-head" },
+      s.grade != null
+        ? h("div", { class: ["story-grade", band], title: t("story.gradeHelp") }, h("strong", { class: "num" }, num(s.grade, 1)), h("span", {}, "/10"))
+        : null,
+      h("div", {},
+        h("h2", {}, t("story.title")),
+        h("p", { class: "story-finish" }, finish, s.verdict ? h("span", { class: ["story-verdict", s.verdict] }, ` · ${t(`story.${s.verdict}`)}`) : null))),
+    s.lines.length ? h("ul", { class: "story-lines" }, s.lines.map(line)) : null,
+    h("p", { class: "muted small-note" },
+      s.base
+        ? t(s.base.sameRule ? "story.baseRule" : "story.baseWeapon", { n: s.base.n, weapon: m.self?.weaponName ?? "", rule: t(`rules.${m.rule}`) })
+        : t("story.noBase", { n: 10 }),
+      " ", t("story.objective")));
+}
+
 export async function render(root, ctx, key) {
   const m = await ctx.api.get(`/api/matches/${encodeURIComponent(key ?? "")}`);
   tintPage(m.mode);
@@ -126,6 +171,7 @@ export async function render(root, ctx, key) {
       h("div", { class: "between" },
         h("span", {}, `${t("match.replayCode")} : `, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, t("match.noReplayCode")), " ", replayNote(m.replay))),
       journalWidget(ctx, `match:${m.key}`, m.journal)),
+    storyCard(m),
     teams.map(([id, title]) => {
       const ps = m.players.filter((p) => p.team === id);
       return ps.length ? teamTable(title, ps, ctx) : null;

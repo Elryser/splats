@@ -2,7 +2,7 @@
 import { checkNewPatch } from "./coach/patch_watch.ts";
 import { Localizer } from "./lexicon/localize.ts";
 import { postDueRecaps } from "./share/discord_service.ts";
-import { autoBackup, makeBackup, restoreBackup } from "./backup/backup.ts";
+import { autoBackup, checkCopyDir, copyBackup, type CopyDirError, makeBackup, restoreBackup, writeLocalBackup } from "./backup/backup.ts";
 import { refreshDatamine, refreshTitles } from "./lexicon/datamine.ts";
 import { type AppLang, appLangOf, isAppLang } from "./lang.ts";
 import { goalAlerts } from "./coach/goal_alerts.ts";
@@ -17,7 +17,7 @@ import { stopLossAlerts } from "./coach/stoploss.ts";
 import { bestMapAlerts, bestStages, dueRotationAlerts } from "./coach/rotation_alerts.ts";
 import { buildSessions } from "./analyze/sessions.ts";
 import { sessionForm } from "./coach/coach_api.ts";
-import { buildFatigue } from "./analyze/fatigue.ts";
+import { buildFatigue, pauseGain } from "./analyze/fatigue.ts";
 import { buildRecords, newRecords } from "./analyze/personal_records.ts";
 import { join } from "node:path";
 import { APP_VERSION, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN, UPDATE_REPO, USER_AGENT } from "./config.ts";
@@ -33,7 +33,7 @@ import { Repo } from "./db/repo.ts";
 import { Archive } from "./collect/archive.ts";
 import { SyncService } from "./collect/sync.ts";
 import { FakeSource } from "./collect/fake_source.ts";
-import { DEFAULT_START, DEMO_AWARD_NAMES, DEMO_WEAPON_INFO, demoFestivalsJson, demoSchedulesJson, generateFixtures } from "./demo/fixtures.ts";
+import { DEFAULT_START, DEMO_AWARD_NAMES, DEMO_WEAPON_INFO, demoFestivalsJson, demoMetaState, demoSchedulesJson, generateFixtures } from "./demo/fixtures.ts";
 import { Schedules } from "./schedules/schedules.ts";
 import { SourceError, type SplatnetSource } from "./collect/source.ts";
 import type { RankedRule, RawFriend, RawXRanking, XRegion } from "./collect/records.ts";
@@ -186,6 +186,14 @@ export type App = {
   phone?: { apply(): Promise<void>; stop(): Promise<void>; readonly running: boolean };
   /** A .splats file with the database and the raw archive (no Nintendo tokens). */
   backup(): Promise<Uint8Array>;
+  /** 1.3.15: the folder off the PC (OneDrive, a USB key) the weekly backup is copied to; null: none. */
+  setBackupCopyDir(dir: string | null): Promise<{ dir?: string | null; error?: CopyDirError }>;
+  /** A backup now, copied to that folder. */
+  copyBackupNow(now?: Date): Promise<{ ok: boolean; file?: string; error?: string }>;
+  /** The weekly copy, when a week has passed since the last one (or the last one failed). */
+  weeklyCopy(now?: Date): Promise<{ ok: boolean; file?: string; error?: string } | null>;
+  /** The folder, the last copy and its failure, and the OneDrive folder to suggest. */
+  backupCopy(): { dir: string | null; at: string | null; error: { at: string; message: string } | null; suggest: string | null };
   /** Replaces all data with a backup's; syncing stops during the restore and starts again after. */
   restore(bytes: Uint8Array): Promise<{ matches: number }>;
   /** One page (100 players) of the current X Ranking of the chosen division; cached for an hour. */
@@ -270,6 +278,11 @@ export async function createApp(
   // The demo runs offline: its medal names come with it instead of the game text.
   if (demo) for (const [lang, names] of Object.entries(DEMO_AWARD_NAMES)) repo.setMeta(`awards:${lang}`, JSON.stringify({ at: "2026-12-09T00:00:00Z", names }));
   if (demo) repo.setMeta("weaponInfo", JSON.stringify({ at: "2026-12-09T00:00:00Z", weapons: DEMO_WEAPON_INFO }));
+  if (demo) {
+    for (const region of ["ATLANTIC", "PACIFIC"] as XRegion[]) {
+      for (const rule of RANKED_RULES as RankedRule[]) repo.setMeta(`top500meta:${region}:${rule}`, JSON.stringify(demoMetaState(region, rule)));
+    }
+  }
   const startTimers = opts.startTimers ?? true;
   const firstId = demo ? DEMO_ACCOUNT : FIRST_ACCOUNT;
   const stateFileOf = (id: string) => join(paths.accounts, id, "s3si-state.json");
@@ -392,7 +405,8 @@ export async function createApp(
     const [cur] = buildSessions(rows, st.sessionGapMin, new Date());
     if (!cur) return;
     const form = sessionForm(rows, cur);
-    const extra = { formLow: form.formLow, held: form.held, ideal: buildFatigue(rows, st.sessionGapMin).idealLength };
+    const fat = buildFatigue(rows, st.sessionGapMin);
+    const extra = { formLow: form.formLow, held: form.held, ideal: fat.idealLength, pause: pauseGain(fat) };
     for (const a of stopLossAlerts(cur, st.stopLoss, st.lang, extra)) {
       const sound = a.sound === "loss" && st.lossSound && !demo ? await lossSoundFile(paths.data).catch(() => null) : null;
       await notifier.send(id, a, st.notify, sound);
@@ -438,6 +452,22 @@ export async function createApp(
     app.sync = syncs.get(id) ?? null;
   }
 
+  /** A rule's meta count from its 500 entries, rolled into the stored state (a week-old count kept to compare). */
+  const rollTop500 = (
+    st: MetaState | null,
+    season: { id: string; name: string },
+    entries: { weaponId: string | null; weaponName: string | null; weaponImg: string | null; power: number | null }[],
+  ) => {
+    const counted = weaponShares(entries, null);
+    return rollMeta(st, {
+      at: new Date().toISOString(),
+      seasonId: season.id,
+      seasonName: season.name,
+      total: counted.reduce((a, w) => a + w.n, 0),
+      weapons: counted.map((w) => ({ weaponId: w.weaponId, weaponName: w.weaponName, n: w.n })),
+      powers: entries.map((e) => e.power).filter((v): v is number => v != null).sort((a, b) => b - a),
+    });
+  };
   let crownCache: CrownIndex[] | null = null;
   let crownJob: Promise<void> | null = null;
   let friendCache: { accountId: string; at: string; friends: RawFriend[] } | null = null;
@@ -567,6 +597,49 @@ export async function createApp(
       }
     },
     backup: () => makeBackup(repo, paths, APP_VERSION),
+    async setBackupCopyDir(dir) {
+      const d = dir?.trim() || null;
+      if (!d) {
+        for (const k of ["backupCopyDir", "backupCopyAt", "backupCopyError"]) repo.setMeta(k, "");
+        return { dir: null };
+      }
+      const error = await checkCopyDir(d, paths);
+      if (error) return { error };
+      repo.setMeta("backupCopyDir", d);
+      repo.setMeta("backupCopyAt", ""); // a new folder gets its copy at the next check
+      repo.setMeta("backupCopyError", "");
+      return { dir: d };
+    },
+    async copyBackupNow(now = new Date()) {
+      if (!repo.getMeta("backupCopyDir")) return { ok: false, error: "no folder" };
+      await writeLocalBackup(repo, paths, APP_VERSION, now);
+      return (await copyBackup(repo, paths, now, true)) ?? { ok: false, error: "no backup" };
+    },
+    async weeklyCopy(now = new Date()) {
+      // A failed copy (unplugged key) is tried again at each check until it works.
+      const failed = !!repo.getMeta("backupCopyError");
+      return await copyBackup(repo, paths, now, failed);
+    },
+    backupCopy() {
+      let err: { at: string; message: string } | null = null;
+      try {
+        const v = JSON.parse(repo.getMeta("backupCopyError") || "null");
+        if (v && typeof v.at === "string") err = { at: v.at, message: String(v.message ?? "") };
+      } catch { /* none */ }
+      const one = ["OneDrive", "OneDriveConsumer", "OneDriveCommercial"].map((k) => {
+        try {
+          return Deno.env.get(k);
+        } catch {
+          return undefined;
+        }
+      }).find((v) => v);
+      return {
+        dir: repo.getMeta("backupCopyDir") || null,
+        at: repo.getMeta("backupCopyAt") || null,
+        error: err,
+        suggest: one ? join(one, "SPLATS") : null,
+      };
+    },
     async top500(rule, region = settings().xRegion) {
       const r = await app.xRanking(rule, 5, region);
       const p = power500(r.entries);
@@ -675,16 +748,7 @@ export async function createApp(
       if (!st || Date.now() - Date.parse(st.current.at) > 86_400_000 || !st.current.powers) {
         const pages = [];
         for (let pg = 1; pg <= 5; pg++) pages.push(await app.xRanking(rule, pg, region));
-        const entries = pages.flatMap((x) => x.entries);
-        const counted = weaponShares(entries, null);
-        st = rollMeta(st, {
-          at: new Date().toISOString(),
-          seasonId: pages[0].id,
-          seasonName: pages[0].name,
-          total: counted.reduce((a, w) => a + w.n, 0),
-          weapons: counted.map((w) => ({ weaponId: w.weaponId, weaponName: w.weaponName, n: w.n })),
-          powers: entries.map((e) => e.power).filter((v): v is number => v != null).sort((a, b) => b - a),
-        });
+        st = rollTop500(st, pages[0], pages.flatMap((x) => x.entries));
         repo.setMeta(k, JSON.stringify(st));
       }
       return { ...st, region };
@@ -859,7 +923,11 @@ export async function createApp(
     if (!startTimers || demo) return;
     autoBackup(repo, paths, APP_VERSION)
       .then((f) => f && log.info(`backup written: ${f}`))
-      .catch((e) => log.warn("weekly backup failed", e));
+      .catch((e) => log.warn("weekly backup failed", e))
+      // Then the copy off the PC, when a folder is chosen (1.3.15).
+      .then(() => app.weeklyCopy())
+      .then((r) => r && (r.ok ? log.info(`backup copied: ${r.file}`) : log.warn(`backup copy failed: ${r.error}`)))
+      .catch((e) => log.warn("backup copy failed", e));
   };
   weekly();
   // A new game version: added to the balance patches and announced (checked at most once a day).
@@ -904,6 +972,40 @@ export async function createApp(
       await app.top500(rule).catch((e) => log.debug("top500 snapshot failed", e));
     }
   };
+  /**
+   * 1.3.15: your division's Top 500 once a day (every rule, read straight from SplatNet, without its pictures),
+   * for a player of X or Anarchy in the last two weeks: the meta's weekly comparison ("weapons on the rise"), and
+   * the crowns' list of the season in progress.
+   */
+  const metaDaily = async () => {
+    const id = app.accountId, src = app.sync?.source;
+    if (!id || !src?.getXRanking || demo) return;
+    const recent = repo.latestAt(id, ["x", "anarchy_series", "anarchy_open"]);
+    if (!recent || Date.now() - Date.parse(recent) > 14 * 86_400_000) return;
+    const region = settings().xRegion;
+    const read: { rule: RankedRule; entries: RawXRanking["entries"] }[] = [];
+    let season: RawXRanking | null = null;
+    for (const rule of RANKED_RULES as RankedRule[]) {
+      const k = `top500meta:${region}:${rule}`;
+      const st = readJson<MetaState | null>(repo.getMeta(k), null);
+      if (st && Date.now() - Date.parse(st.current.at) < 86_400_000 && st.current.powers) continue;
+      try {
+        const pages: RawXRanking[] = [];
+        for (let pg = 1; pg <= 5; pg++) pages.push(await src.getXRanking(region, rule, pg));
+        const entries = pages.flatMap((x) => x.entries);
+        repo.setMeta(k, JSON.stringify(rollTop500(st, pages[0], entries)));
+        read.push({ rule, entries });
+        season = pages[0];
+      } catch (e) {
+        log.debug(`top 500 of ${rule} unavailable`, e);
+      }
+    }
+    if (season && read.length === RANKED_RULES.length) {
+      const idx = buildCrownIndex({ region, id: season.id, name: season.name, start: season.start, end: season.end }, read, new Date());
+      repo.setMeta(`crowns:${region}:${season.id}`, JSON.stringify(idx));
+      crownCache = null;
+    }
+  };
   /** Best Nine total of the day, so its history fills even on days the window stays closed. */
   const nineDaily = () => {
     const id = app.accountId;
@@ -915,8 +1017,10 @@ export async function createApp(
     }
   };
   const namesTimer = startTimers && !demo
-    ? setInterval(() => (names(), weekly(), patchWatch(), top500Daily(), nineDaily(), app.ensureCrowns().catch(() => {})), 6 * 3600_000)
+    ? setInterval(() => (names(), weekly(), patchWatch(), top500Daily(), nineDaily(), metaDaily().catch(() => {}), app.ensureCrowns().catch(() => {})), 6 * 3600_000)
     : null;
+  // The first daily read of the Top 500 a few minutes after the start, once the first sync is done.
+  const metaStart = startTimers && !demo ? setTimeout(() => metaDaily().catch(() => {}), 3 * 60_000) : null;
   app.refreshNames = names;
   // Once per version, two minutes after start: asks the Series Weapon Power ranking queries (not documented
   // anywhere) and writes Nintendo's answer in the log, so the next diagnostics show what they expect.
@@ -983,6 +1087,7 @@ export async function createApp(
     if (rotationTimer) clearInterval(rotationTimer);
     if (friendTimer) clearInterval(friendTimer);
     if (namesTimer) clearInterval(namesTimer);
+    if (metaStart) clearTimeout(metaStart);
     if (probeTimer) clearTimeout(probeTimer);
     for (const t of updateTimers) clearTimeout(t);
     close();

@@ -628,6 +628,28 @@ export class Repo {
     return (r?.t as string | null | undefined) ?? null;
   }
 
+  /** Latest stored match among these modes (1.3.15: missed matches, for every SplatNet list). */
+  latestAt(accountId: string, modes: string[]): string | null {
+    const r = this.db.prepare(
+      `SELECT MAX(played_at) AS t FROM matches WHERE account_id = ? AND mode IN (${modes.map(() => "?").join(", ")})`,
+    ).get(accountId, ...modes) as Row | undefined;
+    return (r?.t as string | null | undefined) ?? null;
+  }
+
+  /** How many of these match keys are stored matches of these modes. */
+  countIn(accountId: string, keys: string[], modes: string[]): number {
+    let n = 0;
+    for (let i = 0; i < keys.length; i += 500) {
+      const part = keys.slice(i, i + 500);
+      const r = this.db.prepare(
+        `SELECT COUNT(*) AS n FROM matches WHERE account_id = ? AND mode IN (${modes.map(() => "?").join(", ")})
+         AND key IN (${part.map(() => "?").join(", ")})`,
+      ).get(accountId, ...modes, ...part) as Row;
+      n += Number(r.n);
+    }
+    return n;
+  }
+
   /** How many of these match keys are stored Anarchy matches. */
   countAnarchy(accountId: string, keys: string[]): number {
     let n = 0;

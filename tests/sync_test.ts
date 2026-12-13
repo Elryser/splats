@@ -235,3 +235,26 @@ Deno.test("a sync whose Anarchy list overlaps what was stored records no gap", a
   await sync.runOnce();
   assertEquals(repo.getMeta("anarchyGaps:acc"), null);
 });
+
+// 1.3.15: the same check for every SplatNet list (X, Turf War, Private battles, Challenges, Anarchy), kept for the
+// history page: stats over that stretch are incomplete.
+Deno.test("missed matches are recorded for every list, X included, and not when the lists overlap", async () => {
+  const { fx, repo, sync, advance } = await setup((f) => {
+    f.lists.latest = [];
+  });
+  const all = [...fx.lists.x]; // newest first
+  fx.lists.x = all.slice(40);
+  await sync.runOnce();
+  assertEquals(repo.getMeta("missed:acc"), null);
+  fx.lists.x = all.slice(0, 40);
+  advance(10 * MIN);
+  await sync.runOnce();
+  const when = (id: string) => repo.allMatches({ accountId: "acc" }).find((m) => m.key === matchKey(id))!.playedAt;
+  const missed = JSON.parse(repo.getMeta("missed:acc")!);
+  assertEquals(missed.map((g: { group: string; from: string; to: string }) => [g.group, g.from, g.to]), [["x", when(all[40]), when(all[39])]]);
+  // Overlapping lists the next time: nothing new.
+  fx.lists.x = all.slice(0, 41);
+  advance(10 * MIN);
+  await sync.runOnce();
+  assertEquals(JSON.parse(repo.getMeta("missed:acc")!).length, 1);
+});

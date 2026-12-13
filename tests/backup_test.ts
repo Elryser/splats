@@ -2,6 +2,7 @@ import { assertEquals } from "./_assert.ts";
 import { tarPack, tarUnpack } from "../app/backup/tar.ts";
 import { createApp } from "../app/app.ts";
 import { handle } from "../app/server/server.ts";
+import { LOCAL_META } from "../app/backup/backup.ts";
 
 const PORT = 47321;
 const H = { host: `127.0.0.1:${PORT}`, origin: `http://127.0.0.1:${PORT}`, "x-splats": "1" };
@@ -117,4 +118,32 @@ Deno.test({
     assertEquals(b.repo.getMeta("discord"), null);
     b.close();
   },
+});
+
+// 1.3.15: the weekly copy also goes to a folder off the PC's disk (OneDrive, a USB key), 4 kept there.
+Deno.test("the weekly backup is copied to the chosen folder, at most once a week unless asked, 4 kept", async () => {
+  const data = await Deno.makeTempDir(), away = await Deno.makeTempDir();
+  const a = await createApp({ dataDir: data, demo: true, startTimers: false });
+  await a.sync!.runOnce();
+  assertEquals((await a.setBackupCopyDir(`${away}/nope/deeper`)).error, "notFound");
+  assertEquals((await a.setBackupCopyDir("relative/path")).error, "notAbsolute");
+  assertEquals((await a.setBackupCopyDir(away)).dir, away);
+  const day = (d: number) => new Date(Date.UTC(2026, 11, d, 12));
+  assertEquals(a.backupCopy().error, null);
+  assertEquals((await a.copyBackupNow(day(1))).ok, true);
+  assertEquals([a.backupCopy().error, a.backupCopy().at], [null, day(1).toISOString()]);
+  const names = async () => (await Array.fromAsync(Deno.readDir(away))).map((e) => e.name).sort();
+  assertEquals(await names(), ["SPLATS-sauvegarde-2026-12-01.splats"]);
+  assertEquals(await a.weeklyCopy(day(3)), null); // copied 2 days ago
+  for (const d of [8, 15, 22, 29]) assertEquals((await a.copyBackupNow(day(d))).ok, true);
+  assertEquals((await names()).length, 4);
+  assertEquals((await names())[0], "SPLATS-sauvegarde-2026-12-08.splats");
+  // The folder gone (a USB key unplugged): the failure is kept for the settings page, the next try goes on.
+  await Deno.remove(away, { recursive: true });
+  const r = await a.copyBackupNow(day(30));
+  assertEquals(r.ok, false);
+  assertEquals(a.backupCopy().error != null, true);
+  // The setting travels with neither a backup nor a restore (it is this PC's folder).
+  assertEquals(LOCAL_META.includes("backupCopyDir"), true);
+  a.close();
 });

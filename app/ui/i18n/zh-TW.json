@@ -515,7 +515,16 @@
     "points": "蠻頹 {v}分",
     "pointsPartial": "蠻頹 {v}分（部分）",
     "pointsPartialHelp": "SplatNet未提供本場次某場對戰的分數，總數不完整。",
-    "pointsLabel": "蠻頹分數"
+    "pointsLabel": "蠻頹分數",
+    "afterLossPause": "輸了之後",
+    "pause": {
+      "direct": "馬上繼續",
+      "pause": "休息{min}分鐘+",
+      "few": "休息的效果：兩邊都至少需要{n}場。",
+      "helps": "輸了之後休息對你有用：休息後{pause}（{np}場），馬上繼續{direct}（{nd}場）。",
+      "hurts": "輸了之後馬上繼續對你更好：馬上繼續{direct}（{nd}場），休息後{pause}（{np}場）。",
+      "same": "輸了之後休不休息差別不大：{pause}對{direct}。"
+    }
   },
   "review": {
     "title": "待回顧",
@@ -740,7 +749,27 @@
     "restored": "備份已還原：{n} 場。",
     "restoredLogin": "備份已還原。請連結你的任天堂帳號以繼續同步。",
     "bad": "此檔案不是 SPLATS 備份。",
-    "tooBig": "檔案過大（最大 512 MB）。"
+    "tooBig": "檔案過大（最大 512 MB）。",
+    "copyTitle": "複製到電腦之外",
+    "copyHelp": "每週也會把備份複製到這個資料夾（OneDrive、隨身碟等），保留4份。即使硬碟壞了或重灌Windows，你的紀錄也還在：SplatNet每種只保留最近{n}場。",
+    "copyDir": "複製到的資料夾",
+    "copySave": "儲存",
+    "copyOneDrive": "使用 OneDrive",
+    "copyNow": "立即複製",
+    "copyRemove": "停止複製",
+    "copySaved": "資料夾已儲存：下次檢查時（每6小時）複製，或點「立即複製」馬上複製。",
+    "copyRemoved": "已停止複製到電腦之外。",
+    "copyDone": "已複製。",
+    "copyFailedNow": "複製失敗：資料夾還在嗎（隨身碟插著嗎）？",
+    "copyLast": "最近一次複製：{date}",
+    "copyFailed": "上次複製失敗（{date}）：SPLATS每6小時重試一次。",
+    "copyPending": "還沒有複製：下次檢查時會複製。",
+    "copyErr": {
+      "notAbsolute": "請填寫資料夾的完整路徑，例如 D:\\SPLATS。",
+      "notFound": "找不到資料夾：請檢查路徑（或插上隨身碟）。",
+      "notWritable": "SPLATS無法寫入這個資料夾。",
+      "insideData": "請選擇SPLATS資料夾之外的資料夾：要保護的正是它。"
+    }
   },
   "discord": {
     "title": "Discord",
@@ -823,7 +852,8 @@
       "bestMapsTitle": "{mode} {rule}：你最拿手的場地",
       "recordTitle": "新紀錄：{what}",
       "recordBody": "{value}（原紀錄：{old}）",
-      "friendTitle": "{name} 上線了"
+      "friendTitle": "{name} 上線了",
+      "pauseBody": "你輸了之後休息5分鐘以上，勝率{pause}%；馬上繼續則是{direct}%。"
     },
     "csv": {
       "date": "日期",
@@ -1785,5 +1815,68 @@
       "ATLANTIC": "艾洛眼",
       "PACIFIC": "暇古"
     }
+  },
+  "story": {
+    "title": "這場對戰的原因",
+    "koWin": "{at}擊倒獲勝",
+    "koLoss": "{at}被擊倒落敗",
+    "timeWin": "時間到獲勝，{my}比{their}",
+    "timeLoss": "時間到落敗，{my}比{their}",
+    "win": "獲勝",
+    "loss": "落敗",
+    "carried": "靠隊友贏下",
+    "unlucky": "打得不錯卻輸了",
+    "gradeHelp": "本場評分：5＝你用這把武器在這個規則下的平常水準。高於5表示比平常好，低於5表示比平常差。",
+    "you": {
+      "ka": "擊倒＋助攻 {v}（平常 {usual}）",
+      "deaths": "被擊倒 {v}（平常 {usual}）",
+      "specials": "特殊武器 {v}次（平常 {usual}）",
+      "paint": "塗地 {v}p（平常 {usual}）"
+    },
+    "team": {
+      "deaths": "己方：被擊倒 {mine} 次，對方 {theirs} 次",
+      "ka": "己方：擊倒＋助攻 {mine}，對方 {theirs}"
+    },
+    "crownsAgainst": "對方的前500名王冠：{n}",
+    "crownsWith": "己方的前500名王冠：{n}",
+    "crownsBoth": "前500名王冠：對方{a}，己方{w}",
+    "disconnected": "斷線的玩家：{n}",
+    "baseRule": "與你用{weapon}在{rule}的{n}場對戰比較，按相同時長換算。",
+    "baseWeapon": "與你用{weapon}的{n}場對戰（所有規則）比較，按相同時長換算。",
+    "noBase": "這把武器還不到{n}場，暫無比較。",
+    "objective": "目標相關的表現無法衡量（SplatNet不提供）。"
+  },
+  "loss": {
+    "title": "你是怎麼輸的",
+    "help": "你在排位規則（不含占地）中的落敗，分為四種。",
+    "none": "這些對戰中還沒有可分類的落敗。",
+    "koFast": "快速被擊倒",
+    "koLate": "較晚被擊倒",
+    "timeClose": "時間到小比分",
+    "timeWide": "時間到大比分",
+    "n": "{n}敗",
+    "byRule": "按規則",
+    "byStage": "按場地",
+    "headline": {
+      "koFast": "{rule}：{of}場落敗中有{n}場是3分鐘內被擊倒。問題在開局。",
+      "koLate": "{rule}：{of}場落敗中有{n}場是3分鐘後被擊倒。開局守得住，之後崩盤。",
+      "timeClose": "{rule}：{of}場落敗中有{n}場是時間到小比分。決定勝負的是終盤。",
+      "timeWide": "{rule}：{of}場落敗中有{n}場是時間到大比分。對方壓制但沒收尾。"
+    },
+    "note": "快速被擊倒：{min}分鐘內。小比分：計數相差{gap}以內。"
+  },
+  "rising": {
+    "title": "前500名中增多的武器",
+    "help": "自{since}以來在你所在組別（{division}）前500名中增多的武器，以及你對它們的勝率（依本頁篩選）。",
+    "wait": "SPLATS每天讀取你所在組別的前500名：第一次比較在一週後。",
+    "rise": "{rule} +{pts}個百分點（{share}%）",
+    "notMet": "還沒遇到",
+    "watch": "需要應對",
+    "none": "自上次比較以來，沒有武器明顯增多。"
+  },
+  "missed": {
+    "title": "漏掉的對戰",
+    "line": "{mode}：{from}至{to}之間",
+    "help": "SplatNet每種只保留最近{n}場：SPLATS執行得不夠勤時，較早的對戰就沒了。這些時段的統計不完整。"
   }
 }

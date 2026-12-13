@@ -119,3 +119,11 @@ Deno.test("the form alert names what still holds, when something does", () => {
   const [b] = stopLossAlerts(s, off, "fr-FR", { formLow: 4, held: null });
   assertEquals(b.body.includes("Ce qui tient"), false);
 });
+
+Deno.test("the losing streak alert gives what a break did for you, when it helped", () => {
+  const [s] = buildSessions(losing, 20, NOW);
+  const plain = stopLossAlerts(s, { ...RULES, xpDropOn: false }, "fr-FR")[0].body;
+  const a = stopLossAlerts(s, { ...RULES, xpDropOn: false }, "fr-FR", { pause: { direct: 0.41, pause: 0.54, nDirect: 38, nPause: 21 } })[0];
+  assertEquals(a.body.startsWith(plain), true);
+  assertEquals(a.body.includes("54") && a.body.includes("41"), true);
+});

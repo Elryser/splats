@@ -515,7 +515,16 @@
     "points": "Caótico {v} pts",
     "pointsPartial": "Caótico {v} pts (parcial)",
     "pointsPartialHelp": "SplatNet no dio los puntos de una partida de la sesión: el total está incompleto.",
-    "pointsLabel": "Puntos Caótico"
+    "pointsLabel": "Puntos Caótico",
+    "afterLossPause": "Tras una derrota",
+    "pause": {
+      "direct": "Seguir al momento",
+      "pause": "Pausa {min} min +",
+      "few": "Efecto de una pausa: hacen falta al menos {n} combates de cada lado.",
+      "helps": "Tras una derrota, una pausa te sienta bien: {pause} ({np} c.) contra {direct} si sigues al momento ({nd} c.).",
+      "hurts": "Tras una derrota, te va mejor seguir al momento: {direct} ({nd} c.) contra {pause} tras una pausa ({np} c.).",
+      "same": "Tras una derrota, la pausa cambia poco: {pause} contra {direct}."
+    }
   },
   "review": {
     "title": "Para revisar",
@@ -740,7 +749,27 @@
     "restored": "Copia restaurada: {n} combates.",
     "restoredLogin": "Copia restaurada. Ahora conecta tu cuenta Nintendo para volver a sincronizar.",
     "bad": "Este archivo no es una copia de SPLATS.",
-    "tooBig": "Archivo demasiado grande (512 MB como máximo)."
+    "tooBig": "Archivo demasiado grande (512 MB como máximo).",
+    "copyTitle": "Copia fuera del PC",
+    "copyHelp": "Cada semana, la copia de seguridad también se guarda en esta carpeta (OneDrive, memoria USB…), se conservan 4. Si el disco falla o reinstalas Windows, tu historial sigue ahí: SplatNet solo guarda los {n} últimos combates de cada tipo.",
+    "copyDir": "Carpeta de la copia",
+    "copySave": "Guardar",
+    "copyOneDrive": "Usar OneDrive",
+    "copyNow": "Copiar ahora",
+    "copyRemove": "Dejar de copiar",
+    "copySaved": "Carpeta guardada: la copia se hará en la próxima comprobación (cada 6 h), o ya con «Copiar ahora».",
+    "copyRemoved": "Copia fuera del PC detenida.",
+    "copyDone": "Copia hecha.",
+    "copyFailedNow": "La copia ha fallado: ¿sigue ahí la carpeta (memoria USB conectada)?",
+    "copyLast": "Última copia: {date}.",
+    "copyFailed": "La última copia falló ({date}): SPLATS lo reintenta cada 6 h.",
+    "copyPending": "Aún no hay copia: se hará en la próxima comprobación.",
+    "copyErr": {
+      "notAbsolute": "Indica la ruta completa de la carpeta, por ejemplo D:\\SPLATS.",
+      "notFound": "Carpeta no encontrada: revisa la ruta (o conecta la memoria USB).",
+      "notWritable": "SPLATS no puede escribir en esta carpeta.",
+      "insideData": "Elige una carpeta fuera de la carpeta de datos de SPLATS: es justo la que se protege."
+    }
   },
   "discord": {
     "title": "Discord",
@@ -823,7 +852,8 @@
       "bestMapsTitle": "{mode} {rule} en tus mejores escenarios",
       "recordTitle": "Nuevo récord: {what}",
       "recordBody": "{value} (récord anterior: {old})",
-      "friendTitle": "{name} está en línea"
+      "friendTitle": "{name} está en línea",
+      "pauseBody": "En tu caso, tras una derrota, una pausa de 5 min o más: {pause} % de victorias, contra {direct} % si sigues al momento."
     },
     "csv": {
       "date": "Fecha",
@@ -1785,5 +1815,68 @@
       "ATLANTIC": "Arome",
       "PACIFIC": "Sepioca"
     }
+  },
+  "story": {
+    "title": "Por qué este combate",
+    "koWin": "Victoria por KO a los {at}",
+    "koLoss": "Derrota por KO a los {at}",
+    "timeWin": "Victoria al tiempo, {my} a {their}",
+    "timeLoss": "Derrota al tiempo, {my} a {their}",
+    "win": "Victoria",
+    "loss": "Derrota",
+    "carried": "ganado gracias al equipo",
+    "unlucky": "perdido pese a un buen combate",
+    "gradeHelp": "Nota del combate: 5 = tu nivel habitual con esta arma en esta modalidad. Por encima, mejor que de costumbre; por debajo, peor.",
+    "you": {
+      "ka": "{v} derribos + asistencias (lo habitual: {usual})",
+      "deaths": "{v} muertes (lo habitual: {usual})",
+      "specials": "{v} especiales (lo habitual: {usual})",
+      "paint": "{v} p entintados (lo habitual: {usual})"
+    },
+    "team": {
+      "deaths": "Tu equipo: {mine} muertes contra {theirs}",
+      "ka": "Tu equipo: {mine} derribos + asistencias contra {theirs}"
+    },
+    "crownsAgainst": "Coronas del Top 500 rivales: {n}",
+    "crownsWith": "Coronas del Top 500 en tu equipo: {n}",
+    "crownsBoth": "Coronas del Top 500: {a} rivales, {w} en tu equipo",
+    "disconnected": "Jugadores desconectados: {n}",
+    "baseRule": "Comparado con tus {n} combates con {weapon} en {rule}, a igual duración.",
+    "baseWeapon": "Comparado con tus {n} combates con {weapon} (todas las modalidades), a igual duración.",
+    "noBase": "Aún no hay {n} combates con esta arma: no hay comparación.",
+    "objective": "El juego de objetivo no se mide (SplatNet no lo da)."
+  },
+  "loss": {
+    "title": "Cómo pierdes",
+    "help": "Tus derrotas en las modalidades competitivas (sin Territorial), en cuatro tipos.",
+    "none": "Aún no hay derrotas que clasificar en estos combates.",
+    "koFast": "KO rápido",
+    "koLate": "KO tardío",
+    "timeClose": "Ajustada al tiempo",
+    "timeWide": "Amplia al tiempo",
+    "n": "{n} derr.",
+    "byRule": "Por modalidad",
+    "byStage": "Por escenario",
+    "headline": {
+      "koFast": "{rule}: {n} de {of} derrotas son KO antes de 3 minutos. El problema es el inicio.",
+      "koLate": "{rule}: {n} de {of} derrotas son KO después de 3 minutos. Aguantas el inicio y luego se rompe.",
+      "timeClose": "{rule}: {n} de {of} derrotas son ajustadas al tiempo. Decide el final.",
+      "timeWide": "{rule}: {n} de {of} derrotas son amplias al tiempo. El rival controla sin rematar."
+    },
+    "note": "KO rápido: antes de {min} minutos. Ajustada: {gap} puntos de diferencia o menos."
+  },
+  "rising": {
+    "title": "Armas en alza en el Top 500",
+    "help": "Armas que ganan terreno en el Top 500 de tu división ({division}) desde el {since}, con tu % de victorias contra ellas (filtros de la página).",
+    "wait": "SPLATS lee el Top 500 de tu división cada día: la primera comparación llega una semana después.",
+    "rise": "+{pts} pt en {rule} ({share} %)",
+    "notMet": "aún no te la has cruzado",
+    "watch": "a trabajar",
+    "none": "Ninguna arma gana terreno claramente desde la última comparación."
+  },
+  "missed": {
+    "title": "Combates perdidos",
+    "line": "{mode}: entre el {from} y el {to}",
+    "help": "SplatNet solo guarda los {n} últimos combates de cada tipo: si SPLATS no se abre lo bastante a menudo, los más antiguos ya no están. Las estadísticas de esos periodos están incompletas."
   }
 }

@@ -515,7 +515,16 @@
     "points": "Chaos {v} ptn",
     "pointsPartial": "Chaos {v} ptn (gedeeltelijk)",
     "pointsPartialHelp": "SplatNet gaf de punten van een match van de sessie niet: het totaal is onvolledig.",
-    "pointsLabel": "Chaos-punten"
+    "pointsLabel": "Chaos-punten",
+    "afterLossPause": "Na een verliespartij",
+    "pause": {
+      "direct": "Meteen verder",
+      "pause": "Pauze {min}+ min",
+      "few": "Effect van een pauze: minstens {n} matches aan elke kant nodig.",
+      "helps": "Na een verliespartij helpt een pauze je: {pause} ({np} m.) tegen {direct} als je meteen verdergaat ({nd} m.).",
+      "hurts": "Na een verliespartij gaat meteen verder je beter af: {direct} ({nd} m.) tegen {pause} na een pauze ({np} m.).",
+      "same": "Na een verliespartij maakt een pauze weinig uit: {pause} tegen {direct}."
+    }
   },
   "review": {
     "title": "Terugkijken",
@@ -740,7 +749,27 @@
     "restored": "Back-up teruggezet: {n} gevechten.",
     "restoredLogin": "Back-up teruggezet. Koppel nu je Nintendo-account om verder te synchroniseren.",
     "bad": "Dit bestand is geen SPLATS-back-up.",
-    "tooBig": "Bestand te groot (maximaal 512 MB)."
+    "tooBig": "Bestand te groot (maximaal 512 MB).",
+    "copyTitle": "Kopie buiten de pc",
+    "copyHelp": "Elke week wordt de back-up ook naar deze map gekopieerd (OneDrive, usb-stick…), er blijven er 4. Gaat de schijf stuk of installeer je Windows opnieuw, dan blijft je geschiedenis: SplatNet bewaart alleen de laatste {n} matches van elke soort.",
+    "copyDir": "Map voor de kopie",
+    "copySave": "Opslaan",
+    "copyOneDrive": "OneDrive gebruiken",
+    "copyNow": "Nu kopiëren",
+    "copyRemove": "Stoppen met kopiëren",
+    "copySaved": "Map opgeslagen: de kopie gebeurt bij de volgende controle (elke 6 u), of meteen met ‘Nu kopiëren’.",
+    "copyRemoved": "Kopie buiten de pc gestopt.",
+    "copyDone": "Gekopieerd.",
+    "copyFailedNow": "Kopiëren mislukt: is de map er nog (usb-stick aangesloten)?",
+    "copyLast": "Laatste kopie: {date}.",
+    "copyFailed": "De laatste kopie is mislukt ({date}): SPLATS probeert het elke 6 u opnieuw.",
+    "copyPending": "Nog geen kopie: die gebeurt bij de volgende controle.",
+    "copyErr": {
+      "notAbsolute": "Geef het volledige pad van de map, bijvoorbeeld D:\\SPLATS.",
+      "notFound": "Map niet gevonden: controleer het pad (of sluit de usb-stick aan).",
+      "notWritable": "SPLATS kan niet in deze map schrijven.",
+      "insideData": "Kies een map buiten de gegevensmap van SPLATS: die wil je juist beschermen."
+    }
   },
   "discord": {
     "title": "Discord",
@@ -823,7 +852,8 @@
       "bestMapsTitle": "{mode} {rule} op je beste arena's",
       "recordTitle": "Nieuw record: {what}",
       "recordBody": "{value} (vorig record: {old})",
-      "friendTitle": "{name} is online"
+      "friendTitle": "{name} is online",
+      "pauseBody": "Bij jou na een verliespartij met een pauze van 5 min of meer: {pause}% winst, tegen {direct}% als je meteen verdergaat."
     },
     "csv": {
       "date": "Datum",
@@ -1785,5 +1815,68 @@
       "ATLANTIC": "Tentatek",
       "PACIFIC": "Takoroka"
     }
+  },
+  "story": {
+    "title": "Waarom deze match",
+    "koWin": "Gewonnen met knock-out na {at}",
+    "koLoss": "Verloren door knock-out na {at}",
+    "timeWin": "Gewonnen op tijd, {my} tegen {their}",
+    "timeLoss": "Verloren op tijd, {my} tegen {their}",
+    "win": "Gewonnen",
+    "loss": "Verloren",
+    "carried": "gewonnen dankzij het team",
+    "unlucky": "verloren ondanks een goede match",
+    "gradeHelp": "Cijfer van de match: 5 = je gewone niveau met dit wapen in deze modus. Hoger is beter dan normaal, lager slechter.",
+    "you": {
+      "ka": "{v} uitschakelingen + assists (normaal {usual})",
+      "deaths": "{v} keer uitgeschakeld (normaal {usual})",
+      "specials": "{v} specials (normaal {usual})",
+      "paint": "{v} p geïnkt (normaal {usual})"
+    },
+    "team": {
+      "deaths": "Je team: {mine} keer uitgeschakeld tegen {theirs}",
+      "ka": "Je team: {mine} uitschakelingen + assists tegen {theirs}"
+    },
+    "crownsAgainst": "Top 500-kronen bij de tegenstander: {n}",
+    "crownsWith": "Top 500-kronen in je team: {n}",
+    "crownsBoth": "Top 500-kronen: {a} bij de tegenstander, {w} in je team",
+    "disconnected": "Spelers met verbroken verbinding: {n}",
+    "baseRule": "Vergeleken met je {n} matches met {weapon} in {rule}, bij gelijke duur.",
+    "baseWeapon": "Vergeleken met je {n} matches met {weapon} (alle modi), bij gelijke duur.",
+    "noBase": "Nog geen {n} matches met dit wapen: geen vergelijking.",
+    "objective": "Spel op het doel wordt niet gemeten (SplatNet geeft het niet)."
+  },
+  "loss": {
+    "title": "Hoe je verliest",
+    "help": "Je verliespartijen in de rankedmodi (zonder Grondoorlog), in vier soorten.",
+    "none": "Nog geen verliespartijen om in te delen.",
+    "koFast": "Snelle knock-out",
+    "koLate": "Late knock-out",
+    "timeClose": "Nipt op tijd",
+    "timeWide": "Ruim op tijd",
+    "n": "{n} verl.",
+    "byRule": "Per modus",
+    "byStage": "Per arena",
+    "headline": {
+      "koFast": "{rule}: {n} van de {of} verliespartijen zijn knock-outs binnen 3 minuten. De opening is het probleem.",
+      "koLate": "{rule}: {n} van de {of} verliespartijen zijn knock-outs na 3 minuten. De opening houdt, daarna breekt het.",
+      "timeClose": "{rule}: {n} van de {of} verliespartijen zijn nipt op tijd. Het einde beslist.",
+      "timeWide": "{rule}: {n} van de {of} verliespartijen zijn ruim op tijd. De tegenstander controleert zonder af te maken."
+    },
+    "note": "Snelle knock-out: binnen {min} minuten. Nipt: {gap} punten verschil of minder."
+  },
+  "rising": {
+    "title": "Wapens in opmars in de Top 500",
+    "help": "Wapens die sinds {since} terrein winnen in de Top 500 van je competitie ({division}), met je winst-% tegen ze (filters van de pagina).",
+    "wait": "SPLATS leest elke dag de Top 500 van je competitie: de eerste vergelijking komt een week later.",
+    "rise": "+{pts} pt in {rule} ({share}%)",
+    "notMet": "nog niet tegengekomen",
+    "watch": "om aan te werken",
+    "none": "Geen wapen won duidelijk terrein sinds de laatste vergelijking."
+  },
+  "missed": {
+    "title": "Gemiste matches",
+    "line": "{mode}: tussen {from} en {to}",
+    "help": "SplatNet bewaart alleen de laatste {n} matches van elke soort: draait SPLATS niet vaak genoeg, dan zijn de oudste weg. De statistieken van die periodes zijn onvolledig."
   }
 }

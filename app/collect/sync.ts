@@ -45,6 +45,28 @@ export type SyncDeps = {
   images?: ImageCache | null;
 };
 
+/** SplatNet's lists (each keeps its latest 50 matches) and the modes they hold (1.3.15). Splatfest battles are left
+ *  out: they are listed with the others, so a gap there cannot be told. */
+export const MISSED_GROUPS: { group: MissedGroup; modes: string[] }[] = [
+  { group: "x", modes: ["x"] },
+  { group: "anarchy", modes: ["anarchy_series", "anarchy_open"] },
+  { group: "turf", modes: ["turf"] },
+  { group: "private", modes: ["private"] },
+  { group: "challenge", modes: ["challenge"] },
+];
+export type MissedGroup = "x" | "anarchy" | "turf" | "private" | "challenge";
+/** Matches missed between two syncs in one list: after `from` (the last one stored), before `to`. */
+export type Missed = { group: MissedGroup; from: string; to: string; at: string };
+
+export function readMissed(raw: string | null): Missed[] {
+  try {
+    const v = JSON.parse(raw ?? "[]");
+    return Array.isArray(v) ? v.filter((g) => g && typeof g.from === "string" && typeof g.to === "string" && typeof g.group === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 export class SyncService {
   private state: SyncState = "idle";
   private lastSyncAt: string | null = null;
@@ -200,6 +222,10 @@ export class SyncService {
       const todoKeys = new Set(todo.map(([key]) => key));
       const anarchyKnown = anarchyBefore ? repo.countAnarchy(accountId, [...unique.keys()].filter((k) => !todoKeys.has(k))) : 0;
       const anarchyNew: string[] = [];
+      // 1.3.15: the same for every SplatNet list (each keeps its latest 50): stats over a missed stretch are incomplete.
+      const known = [...unique.keys()].filter((k) => !todoKeys.has(k));
+      const groups = MISSED_GROUPS.map((g) => ({ ...g, before: repo.latestAt(accountId, g.modes), fresh: [] as string[] }))
+        .map((g) => ({ ...g, known: g.before ? repo.countIn(accountId, known, g.modes) : 0 }));
       this.progress = { done: 0, total: todo.length };
       for (const [key, id] of todo) {
         try {
@@ -211,6 +237,7 @@ export class SyncService {
             result.fetched++;
             result.newKeys.push(key);
             if (m.mode === "anarchy_series" || m.mode === "anarchy_open") anarchyNew.push(m.playedAt);
+            groups.find((g) => g.modes.includes(m.mode))?.fresh.push(m.playedAt);
           }
           this.failedKeys.delete(key);
         } catch (e) {
@@ -226,6 +253,13 @@ export class SyncService {
         const k = `anarchyGaps:${accountId}`;
         repo.setMeta(k, JSON.stringify([...readGaps(repo.getMeta(k)), gap].slice(-20)));
         log.warn("anarchy battles missed between two syncs", gap);
+      }
+      const missed = groups.filter((g) => g.before && g.fresh.length && g.known === 0)
+        .map((g) => ({ group: g.group, from: g.before!, to: g.fresh.reduce((a, b) => (a < b ? a : b)), at: new Date(this.now()).toISOString() }));
+      if (missed.length) {
+        const k = `missed:${accountId}`;
+        repo.setMeta(k, JSON.stringify([...readMissed(repo.getMeta(k)), ...missed].slice(-30)));
+        log.warn("matches missed between two syncs", missed);
       }
       if (result.fetched > 0) await recomputeXp(repo, archive, accountId);
 
