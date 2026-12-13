@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { L, pct, resultPill } from "./common.js";
+import { crownChip, L, pct, resultPill } from "./common.js";
 import { nameplate } from "./nameplate.js";
 import { weaponIcon } from "../img.js";
 
@@ -20,7 +20,12 @@ export async function render(root, ctx, id) {
   mount(root,
     h("a", { href: "javascript:history.back()", class: "muted" }, t("match.back")),
     h("section", { class: "card profile-head" },
-      nameplate(p, { size: "lg" }),
+      h("div", {},
+        nameplate(p, { size: "lg" }),
+        p.crown
+          ? h("div", { class: "player-crown" }, crownChip(p.crown.info, p.divisionLogos),
+            h("span", { class: "muted" }, t("crowns.lastSeen", { date: fmtDateTime(p.crown.at, L()) })))
+          : null),
       h("div", { class: "stat-grid" },
         h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("player.encounters")), h("span", { class: "stat-value num" }, p.encounters)),
         record(t("player.with"), p.with),

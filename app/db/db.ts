@@ -95,6 +95,10 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE matches ADD COLUMN series_json TEXT;
   `,
+  // 11: the top 500 crown of each player (1.3.15), filled from the archive by reindex.
+  `
+  ALTER TABLE players ADD COLUMN crown INTEGER;
+  `,
 ];
 
 export function openDb(path: string): Db {

@@ -120,6 +120,7 @@ function player(p: VsPlayer, team: NormalizedPlayer["team"]): NormalizedPlayer {
     paint: p.paint ?? 0,
     gear: { head: gearOf(p.headGear), clothes: gearOf(p.clothingGear), shoes: gearOf(p.shoesGear) },
     nameplate: nameplateOf((p as { nameplate?: RawNameplate }).nameplate),
+    crown: p.crown === true,
   };
 }
 

@@ -1758,5 +1758,32 @@
       "shorter": "Más corto que el suyo",
       "longer": "Más largo que el suyo"
     }
+  },
+  "crowns": {
+    "title": "Coronas del Top 500",
+    "help": "En el juego, los jugadores del Top 500 de la clasificación X llevan una corona, y SplatNet la indica en cada combate. Tus resultados según las coronas rivales y las de tu equipo (la tuya no cuenta).",
+    "none": "Aún no te has cruzado con ningún jugador con corona en estos combates.",
+    "share": "Combates con al menos una corona: {n} de {total}.",
+    "against": "Coronas rivales",
+    "with": "Coronas en tu equipo",
+    "bucket": {
+      "0": "Ninguna",
+      "1": "1",
+      "2+": "2 o más",
+      "1+": "Al menos 1"
+    },
+    "players": "Jugadores con corona que te has cruzado",
+    "division": "División y puesto",
+    "last": "Último combate",
+    "rank": "n.º {rank}",
+    "top500": "Top 500",
+    "label": "Corona del Top 500",
+    "unknownTip": "Corona del Top 500: división aún no encontrada (leyendo las clasificaciones, o nombre cambiado)",
+    "previousSeason": "Top 500 de la temporada anterior ({season})",
+    "lastSeen": "Con corona en el combate del {date}",
+    "div": {
+      "ATLANTIC": "Arome",
+      "PACIFIC": "Sepioca"
+    }
   }
 }

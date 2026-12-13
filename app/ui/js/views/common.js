@@ -156,6 +156,40 @@ export function medalIcon(kind) {
   return h("svg", { class: ["medal-icon", kind], width: 14, height: 14, viewBox: "0 0 16 16", "aria-hidden": "true" }, h("path", { d }));
 }
 
+/** 1.3.15: SPLATS' own crown (not the game's drawing) for the players SplatNet marks with the top 500 crown. */
+export function crownIcon(size = 16) {
+  return h("svg", { class: "crown-icon", width: size, height: Math.round(size * 0.78), viewBox: "0 0 24 19", "aria-hidden": "true" },
+    h("path", { class: "crown-body", d: "M2.2 14.2 3.6 4.6l5.1 4.9L12 2.4l3.3 7.1 5.1-4.9 1.4 9.6z" }),
+    h("rect", { class: "crown-band", x: 2.2, y: 14.8, width: 19.6, height: 3.4, rx: 1.4 }),
+    h("circle", { class: "crown-gem", cx: 12, cy: 16.5, r: 1.2 }));
+}
+
+/** A division: its logo when SPLATS has it, else its first letter. */
+export function divisionMark(region, logos) {
+  const src = logos?.[region] ?? null;
+  const letter = h("span", { class: "crown-div-letter" }, region === "ATLANTIC" ? "T" : "K");
+  return src ? img(src, "", letter, "crown-div-logo") : letter;
+}
+
+/**
+ * A crowned player's mark: the crown, then their division and best rank when SPLATS found them in a top 500
+ * (`info` from the API), else "Top 500". `compact`: the crown and the division's logo only (phone rows).
+ */
+export function crownChip(info, logos, { compact = false } = {}) {
+  const rank = (r) => t("crowns.rank", { rank: r.rank });
+  const tip = info
+    ? [t(`profile.division.${info.region}`),
+      ...info.ranks.map((r) => `${t(`rulesShort.${r.rule}`)} ${rank(r)}${r.power != null ? ` (${num(r.power, 1)})` : ""}`),
+      info.previous ? t("crowns.previousSeason", { season: info.seasonName }) : info.seasonName].join(" · ")
+    : t("crowns.unknownTip");
+  const best = info?.ranks[0];
+  return h("span", { class: ["crown-chip", info ? `div-${info.region}` : "unknown", compact ? "compact" : null], title: tip, "aria-label": `${t("crowns.label")} · ${tip}`, role: "img" },
+    crownIcon(compact ? 14 : 15),
+    compact ? (info ? divisionMark(info.region, logos) : null) : info
+      ? [divisionMark(info.region, logos), h("span", { class: "crown-text" }, `${t(`crowns.div.${info.region}`)} · ${rank(best)} ${t(`rulesShort.${best.rule}`)}`)]
+      : h("span", { class: "crown-text" }, t("crowns.top500")));
+}
+
 /** The medals of a match that matter, as marks with their names on hover; nothing when it has none. */
 export function medalMarks(medals) {
   if (!medals || (!medals.firstKo && !medals.objective)) return null;

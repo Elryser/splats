@@ -1758,5 +1758,32 @@
       "shorter": "Più corta della loro",
       "longer": "Più lunga della loro"
     }
+  },
+  "crowns": {
+    "title": "Corone del Top 500",
+    "help": "Nel gioco i giocatori del Top 500 della classifica X portano una corona, e SplatNet la segna in ogni partita. I tuoi risultati secondo le corone avversarie e quelle della tua squadra (la tua non conta).",
+    "none": "Nessun giocatore con la corona incontrato finora in queste partite.",
+    "share": "Partite con almeno una corona: {n} su {total}.",
+    "against": "Corone avversarie",
+    "with": "Corone nella tua squadra",
+    "bucket": {
+      "0": "Nessuna",
+      "1": "1",
+      "2+": "2 o più",
+      "1+": "Almeno 1"
+    },
+    "players": "Giocatori con la corona incontrati",
+    "division": "Gruppo e posizione",
+    "last": "Ultima partita",
+    "rank": "n. {rank}",
+    "top500": "Top 500",
+    "label": "Corona del Top 500",
+    "unknownTip": "Corona del Top 500: gruppo non ancora trovato (classifiche in lettura, o nome cambiato)",
+    "previousSeason": "Top 500 della stagione precedente ({season})",
+    "lastSeen": "Con la corona nella partita del {date}",
+    "div": {
+      "ATLANTIC": "Arome",
+      "PACIFIC": "Sepia"
+    }
   }
 }

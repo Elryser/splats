@@ -1,7 +1,8 @@
 // Advanced analysis: performance (per minute, team share, win factors, patches), matchups and comps, build lab.
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
-import { chips, L, medalIcon, num, PAGE_SIZES, pager, pageSize, pct } from "./common.js";
+import { chips, crownChip, crownIcon, L, medalIcon, num, PAGE_SIZES, pager, pageSize, pct } from "./common.js";
+import { fmtDateTime } from "../format.js";
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
 import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img, initials, weaponIcon } from "../img.js";
@@ -196,6 +197,7 @@ function matchupsTab(a) {
   return [
     h("div", { class: "grid-2" }, matchupCard("enemies", a.matchups), matchupCard("allies", a.matchups)),
     compsCard(a.comps),
+    crownsCard(a.crowns),
     h("section", { class: "card" },
       h("h2", {}, t("analysis.recurring")),
       h("p", { class: "muted set-help" }, t("analysis.recurringHelp")),
@@ -224,6 +226,32 @@ function matchupsTab(a) {
             h("td", {}, h("span", { class: "icon-row" }, r.weapons.map((w) => weaponIcon(w.weaponImg, w.weaponName, 26)))))))))
         : h("p", { class: "muted" }, t("analysis.noTeammates"))),
   ];
+}
+
+/** 1.3.15: your results against and with players wearing the top 500 crown, and the crowned players you met. */
+function crownsCard(c) {
+  const head = h("h2", { class: "with-icon" }, crownIcon(20), t("crowns.title"));
+  if (!c?.withCrowns) return h("section", { class: "card" }, head, h("p", { class: "muted" }, t("crowns.none")));
+  const side = (title, buckets) =>
+    h("div", { class: "crown-group" },
+      h("h3", {}, title),
+      h("div", { class: "crown-buckets" }, buckets.map((b) =>
+        h("div", { class: "stat" }, h("span", { class: "stat-label" }, t(`crowns.bucket.${b.id}`)), wrCell(b)))));
+  return h("section", { class: "card" },
+    head,
+    h("p", { class: "muted set-help" }, t("crowns.help")),
+    h("p", {}, t("crowns.share", { n: c.withCrowns, total: c.matches })),
+    h("div", { class: "grid-2" }, side(t("crowns.against"), c.against), side(t("crowns.with"), c.with)),
+    h("h3", {}, t("crowns.players")),
+    h("div", { class: "table-wrap" }, h("table", { class: "data" },
+      h("thead", {}, h("tr", {}, [t("analysis.player"), t("crowns.division"), t("analysis.against"), t("analysis.with"), t("crowns.last")].map((x) => h("th", {}, x)))),
+      h("tbody", {}, c.players.map((p) => h("tr", {},
+        h("td", {}, h("a", { href: `#/player/${encodeURIComponent(p.id)}`, style: { color: "var(--text)", fontWeight: 800 } }, p.name),
+          p.nameId ? h("span", { class: "dim" }, ` #${p.nameId}`) : null),
+        h("td", {}, crownChip(p.info, c.divisionLogos)),
+        h("td", {}, p.against.n ? wrCell(p.against) : h("span", { class: "dim" }, "—")),
+        h("td", {}, p.with.n ? wrCell(p.with) : h("span", { class: "dim" }, "—")),
+        h("td", { class: "num muted" }, fmtDateTime(p.last, L()))))))));
 }
 
 /** X and Series: win % when the next result decides the set, and how the sets ended. */

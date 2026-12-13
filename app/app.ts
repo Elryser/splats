@@ -24,6 +24,7 @@ import { APP_VERSION, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC
 import { Updater } from "./update/updater.ts";
 import { RANKED_RULES } from "./types.ts";
 import { addSnapshot, type MetaState, power500, rollMeta, type Snapshot, weaponShares } from "./analyze/top500.ts";
+import { buildCrownIndex, type CrownIndex, type CrownInfo, findCrown, seasonsAround } from "./analyze/crowns.ts";
 import { compareVersions } from "./update/version.ts";
 import { dict, fill } from "./i18n_server.ts";
 import { createLogger, type Logger } from "./log.ts";
@@ -198,6 +199,13 @@ export type App = {
   top500(rule: RankedRule, region?: XRegion): Promise<{ region: XRegion; season: { id: string; name: string }; power500: number | null; at: string; history: Snapshot[] }>;
   /** Weapons of the whole top 500 (5 pages, counted at most once a day), with the count of a week before. */
   top500Meta(rule: RankedRule, region?: XRegion): Promise<MetaState & { region: XRegion }>;
+  /** Division and ranks of a crowned player at the time of a match, from the top 500 lists SPLATS read (1.3.15). */
+  crownOf(name: string, nameId: string | null, playedAt: string): CrownInfo | null;
+  /**
+   * Reads the top 500 lists (both divisions) that crowned players met are still missing from: their match's season,
+   * then the one before. The season in progress is read again at most once a day, and only for a player met since.
+   */
+  ensureCrowns(wanted?: { name: string; nameId: string | null; playedAt: string }[]): Promise<void>;
   /** The Nintendo account's friends and what they play now; cached a minute, names kept for duo detection. */
   friends(): Promise<{ at: string; friends: RawFriend[] }>;
   /** The stop-loss sound (1.3.3): the player's own file (its kind and name) or SPLATS's chime. */
@@ -366,6 +374,8 @@ export async function createApp(
       onNewMatches: () => {
         if (demo) seedDemoMmr(repo, id);
         coach(id).catch((e) => log.warn("coach check failed", e));
+        // Crowned players in the new matches: their division and rank (reads a top 500 only when needed).
+        if (id === app.accountId) app.ensureCrowns().catch(() => {});
       },
     });
     syncs.set(id, sync);
@@ -428,6 +438,8 @@ export async function createApp(
     app.sync = syncs.get(id) ?? null;
   }
 
+  let crownCache: CrownIndex[] | null = null;
+  let crownJob: Promise<void> | null = null;
   let friendCache: { accountId: string; at: string; friends: RawFriend[] } | null = null;
   const pastCutJobs = new Set<string>();
   const app: App = {
@@ -610,6 +622,52 @@ export async function createApp(
       const next = [...new Set([...app.friendWatch().filter((x) => x !== friendId), ...(on ? [friendId] : [])])].slice(0, 50);
       repo.setMeta(`friendWatch:${id}`, JSON.stringify(next));
       return next;
+    },
+    crownOf(name, nameId, playedAt) {
+      crownCache ??= [...repo.metaByPrefix("crowns:").values()].map((v) => readJson<CrownIndex | null>(v, null))
+        .filter((i): i is CrownIndex => !!i?.players);
+      return findCrown(crownCache, name, nameId, playedAt);
+    },
+    ensureCrowns(wanted) {
+      if (crownJob) return crownJob;
+      const id = app.accountId, src = app.sync?.source;
+      if (!id || !src?.getXSeasons || !src.getXRanking) return Promise.resolve();
+      const list = wanted ?? repo.crownedPlayers(id, new Date(Date.now() - 120 * 86_400_000).toISOString());
+      const missing = () => list.filter((w) => !app.crownOf(w.name, w.nameId, w.playedAt));
+      if (!missing().length) return Promise.resolve();
+      const mine = settings().xRegion;
+      const regions: XRegion[] = [mine, mine === "PACIFIC" ? "ATLANTIC" : "PACIFIC"];
+      crownJob = (async () => {
+        const seasonsOf = new Map<XRegion, Awaited<ReturnType<NonNullable<typeof src.getXSeasons>>>>();
+        // The match's own season in both divisions first, then the season before it.
+        for (const phase of ["own", "before"] as const) {
+          for (const region of regions) {
+            const left = missing();
+            if (!left.length) return;
+            if (!seasonsOf.has(region)) seasonsOf.set(region, await src.getXSeasons!(region));
+            const seasons = seasonsOf.get(region)!;
+            const need = new Map<string, (typeof seasons)[number]>();
+            for (const w of left) for (const s of seasonsAround(seasons, w.playedAt)[phase]) need.set(s.id, s);
+            for (const s of need.values()) {
+              const k = `crowns:${region}:${s.id}`;
+              const old = readJson<CrownIndex | null>(repo.getMeta(k), null);
+              const ended = s.end != null && Date.parse(s.end) <= Date.now();
+              const metSince = missing().some((w) => w.playedAt > (old?.at ?? "") && seasonsAround([s], w.playedAt)[phase].length);
+              if (old && (old.final || (!ended && (Date.now() - Date.parse(old.at) < 86_400_000 || !metSince)))) continue;
+              const pages: { rule: RankedRule; entries: RawXRanking["entries"] }[] = [];
+              for (const rule of RANKED_RULES as RankedRule[]) {
+                for (let pg = 1; pg <= 5; pg++) pages.push({ rule, entries: (await src.getXRanking!(region, rule, pg, s.id)).entries });
+              }
+              repo.setMeta(k, JSON.stringify(buildCrownIndex({ region, id: s.id, name: s.name, start: s.start, end: s.end }, pages, new Date())));
+              crownCache = null;
+              if (!missing().length) return;
+            }
+          }
+        }
+      })().catch((e) => log.warn("top 500 lists for crowns unavailable", e)).finally(() => {
+        crownJob = null;
+      });
+      return crownJob;
     },
     async top500Meta(rule, region = settings().xRegion) {
       const k = `top500meta:${region}:${rule}`;
@@ -857,7 +915,7 @@ export async function createApp(
     }
   };
   const namesTimer = startTimers && !demo
-    ? setInterval(() => (names(), weekly(), patchWatch(), top500Daily(), nineDaily()), 6 * 3600_000)
+    ? setInterval(() => (names(), weekly(), patchWatch(), top500Daily(), nineDaily(), app.ensureCrowns().catch(() => {})), 6 * 3600_000)
     : null;
   app.refreshNames = names;
   // Once per version, two minutes after start: asks the Series Weapon Power ranking queries (not documented

@@ -1758,5 +1758,32 @@
       "shorter": "Plus courte qu'eux",
       "longer": "Plus longue qu'eux"
     }
+  },
+  "crowns": {
+    "title": "Couronnes du Top 500",
+    "help": "Dans le jeu, les joueurs du Top 500 X portent une couronne, et SplatNet l'indique pour chaque match. Tes résultats selon les couronnes en face et dans ton équipe (la tienne ne compte pas).",
+    "none": "Aucun joueur couronné croisé pour l'instant dans ces matchs.",
+    "share": "Matchs avec au moins une couronne : {n} sur {total}.",
+    "against": "Couronnes en face",
+    "with": "Couronnes dans ton équipe",
+    "bucket": {
+      "0": "Aucune",
+      "1": "1",
+      "2+": "2 ou plus",
+      "1+": "Au moins 1"
+    },
+    "players": "Joueurs couronnés croisés",
+    "division": "Division et rang",
+    "last": "Dernier match",
+    "rank": "n°{rank}",
+    "top500": "Top 500",
+    "label": "Couronne du Top 500",
+    "unknownTip": "Couronne du Top 500 : division pas encore trouvée (classements en cours de lecture, ou pseudo changé)",
+    "previousSeason": "Top 500 de la saison d'avant ({season})",
+    "lastSeen": "Couronné au match du {date}",
+    "div": {
+      "ATLANTIC": "OculR",
+      "PACIFIC": "Cubic"
+    }
   }
 }

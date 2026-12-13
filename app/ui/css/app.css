@@ -837,3 +837,25 @@ main.page[data-tint] {
     color-mix(in srgb, var(--page-c) 24%, transparent) 42%,
     transparent 80%);
 }
+
+/* 1.3.15: the top 500 crown (SPLATS' own drawing), the player's division and best rank. */
+.crown-icon { flex: none; vertical-align: -2px; }
+.crown-icon .crown-body { fill: #FFC83D; }
+.crown-icon .crown-band { fill: #E5A21A; }
+.crown-icon .crown-gem { fill: #D6F53D; }
+.crown-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 6px; border-radius: 999px; background: rgba(255, 200, 61, 0.12);
+  border: 1px solid rgba(255, 200, 61, 0.38); color: #FFE3A3; font-size: 12px; font-weight: 800; line-height: 1.45; white-space: nowrap; vertical-align: middle; }
+.crown-chip.compact { padding: 1px 5px; gap: 3px; }
+.crown-chip.unknown { color: var(--muted); }
+.crown-div-logo, .crown-div-letter { width: 17px; height: 17px; border-radius: 50%; object-fit: contain; flex: none; }
+.crown-div-letter { display: inline-grid; place-items: center; font-size: 10px; font-weight: 900; color: #120E18; }
+.crown-chip.div-ATLANTIC .crown-div-letter { background: #FF9A4D; }
+.crown-chip.div-PACIFIC .crown-div-letter { background: #6FD8FF; }
+.pl-crown { margin-top: 5px; }
+.sheet-crown { display: flex; justify-content: center; margin: 8px 0 2px; }
+.player-crown { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 13px; }
+.with-icon { display: flex; align-items: center; gap: 8px; }
+.crown-group h3 { margin: 0 0 8px; font-size: 14px; }
+.crown-buckets { display: flex; flex-wrap: wrap; gap: 28px; }
+.crown-buckets .stat { min-width: 96px; }
+.crown-buckets .wr-cell { align-items: flex-start; }

@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { L, medalIcon, modal, num, replayChip, replayNote, resultPill, tintPage } from "./common.js";
+import { crownChip, L, medalIcon, modal, num, replayChip, replayNote, resultPill, tintPage } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
@@ -16,6 +16,9 @@ function gearCell(p) {
     h("div", { class: "gear-row", title: [g.name, g.brand].filter(Boolean).join(" · ") },
       power(g.main, true), g.subs.map((s) => power(s, false)))));
 }
+
+/** The two division logos of the match on screen (for the crowns). */
+let logos = null;
 
 const kad = (p) => (p.kills === null ? null : `${p.kills} / ${p.assists} / ${p.deaths}`);
 
@@ -32,6 +35,7 @@ function playerSheet(p, ctx) {
   const stat = (label, value) => h("div", { class: "stat" }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"));
   modal((close) => [
     nameplate(p, { size: "lg" }),
+    p.crown ? h("div", { class: "sheet-crown" }, crownChip(p.crownInfo, logos)) : null,
     p.isSelf ? h("p", { class: "ok sheet-you" }, t("match.you")) : null,
     h("div", { class: "stat-grid sheet-stats" },
       stat(t("match.kam"), kad(p) ?? t("match.disconnected")),
@@ -58,7 +62,9 @@ function playerRows(players, ctx) {
     h("li", {}, h("button", { type: "button", class: ["pl-card", p.isSelf ? "self" : null], "aria-haspopup": "dialog", onClick: () => playerSheet(p, ctx) },
       weaponIcon(p.weaponImg, p.weaponName, 36),
       h("span", { class: "pl-main" },
-        h("span", { class: "pl-line" }, h("strong", { class: "pl-name" }, p.name || "?"), p.isSelf ? h("span", { class: "ok pl-you" }, t("match.you")) : null),
+        h("span", { class: "pl-line" }, h("strong", { class: "pl-name" }, p.name || "?"),
+          p.crown ? crownChip(p.crownInfo, logos, { compact: true }) : null,
+          p.isSelf ? h("span", { class: "ok pl-you" }, t("match.you")) : null),
         h("span", { class: "pl-sub muted" }, p.weaponName)),
       h("span", { class: "pl-stats num" },
         kad(p) ? h("strong", {}, kad(p)) : h("span", { class: "dim" }, t("match.disconnected")),
@@ -77,7 +83,9 @@ function teamTable(title, players, ctx) {
         h("tbody", {}, players.map((p) => {
           const open = p.isSelf || !p.uid ? null : () => ctx.navigate(`#/player/${encodeURIComponent(p.uid)}`);
           return h("tr", { class: [p.isSelf ? "self" : null, open ? "clickable" : null], onClick: open, tabindex: open ? "0" : null, onKeydown: open ? (e) => e.key === "Enter" && open() : null },
-            h("td", {}, nameplate(p, { size: "sm" }), p.isSelf ? h("div", { class: "ok", style: { fontSize: "11px", marginTop: "4px" } }, t("match.you")) : null),
+            h("td", {}, nameplate(p, { size: "sm" }),
+              p.crown ? h("div", { class: "pl-crown" }, crownChip(p.crownInfo, logos)) : null,
+              p.isSelf ? h("div", { class: "ok", style: { fontSize: "11px", marginTop: "4px" } }, t("match.you")) : null),
             h("td", {}, h("div", { class: "kit" },
               weaponIcon(p.weaponImg, p.weaponName, 40),
               h("div", {}, h("strong", {}, p.weaponName),
@@ -94,6 +102,7 @@ function teamTable(title, players, ctx) {
 export async function render(root, ctx, key) {
   const m = await ctx.api.get(`/api/matches/${encodeURIComponent(key ?? "")}`);
   tintPage(m.mode);
+  logos = m.divisionLogos;
   const teams = [["mine", t("match.myTeam")], ["other1", t("match.enemy")], ["other2", t("match.enemy2")]];
   mount(root,
     h("a", { href: "#/history", style: { fontWeight: 800 } }, t("match.back")),
