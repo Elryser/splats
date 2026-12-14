@@ -61,9 +61,11 @@ export function lanHandler(app: App, mainPort: number, settings: () => PhoneSett
     const k = url.searchParams.get("k");
     if (k !== null) {
       if (!same(k, ph.key)) return new Response("Bad key", { status: 401 });
+      // SameSite=Lax (1.3.16): the link is often opened from another app (the camera reading the QR code), and Chrome
+      // does not send a Strict cookie on the redirect that follows. Lax is enough: the phone can only read.
       return new Response(null, {
         status: 302,
-        headers: { location: "/", "set-cookie": `${COOKIE}=${ph.key}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000` },
+        headers: { location: "/", "set-cookie": `${COOKIE}=${ph.key}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000` },
       });
     }
     const cookie = (req.headers.get("cookie") ?? "").split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) ?? "";
