@@ -2,7 +2,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { chips, crownChip, crownIcon, L, medalIcon, num, PAGE_SIZES, pager, pageSize, pct } from "./common.js";
-import { fmtDateTime } from "../format.js";
+import { fmtDateTime, splitColumns } from "../format.js";
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
 import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img, initials, weaponIcon } from "../img.js";
@@ -151,9 +151,22 @@ function matchupCard(side, m) {
   return box;
 }
 
-/** A composition bucket: its win % when it has enough matches, otherwise how many it has (never a verdict). */
+/** A composition bucket: its win % when it has enough matches, otherwise a dash and how many it has (never a
+ *  verdict; the card's help says where the line is). */
 function compCell(b) {
-  return b.enough ? wrCell(b.wr) : h("span", { class: "dim", title: t("comp.fewHelp") }, t("comp.few", { n: b.wr.n }));
+  return b.enough ? wrCell(b.wr)
+    : h("span", { class: "wr-cell num few", title: `${t("comp.few", { n: b.wr.n })} · ${t("comp.fewHelp")}` },
+      h("strong", {}, "—"), h("span", { class: "dim" }, t("common.n", { n: b.wr.n })));
+}
+
+/** The specials: you and the other side, one table per column (1.3.16: two columns, not one long table). */
+function specialsTable(list) {
+  return h("div", { class: "table-wrap" }, h("table", { class: "data num" },
+    h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, t("comp.you")), h("th", {}, t("comp.them")))),
+    h("tbody", {}, list.map((s) => h("tr", {},
+      h("td", {}, h("span", { class: "with-thumb" }, h("span", { class: "ability main" }, img(s.specialImg, s.specialName, initials(s.specialName))), s.specialName)),
+      h("td", {}, compCell({ wr: s.mine, enough: s.enoughMine })),
+      h("td", {}, compCell({ wr: s.theirs, enough: s.enoughTheirs })))))));
 }
 
 /** One descriptor: a row per bucket, your side and the other side (or one column). */
@@ -167,7 +180,7 @@ function compTable(title, mine, theirs = null) {
 
 /** Composition by descriptors (1.3.8): the game's ranges, never exact lineups. */
 function compsCard(c) {
-  return h("section", { class: "card" },
+  return h("section", { class: "card comp-card" },
     h("h2", {}, t("comp.title")),
     h("p", { class: "muted set-help" }, t("comp.help", { min: c.min, n: c.n })),
     group === "x" ? h("p", { class: "muted small-note" }, t("comp.xNote")) : null,
@@ -182,12 +195,7 @@ function compsCard(c) {
           compTable(t("comp.paint"), c.paint.mine, c.paint.theirs)),
         h("h3", {}, t("comp.specials")),
         c.specials.length
-          ? h("div", { class: "table-wrap" }, h("table", { class: "data num" },
-            h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, t("comp.you")), h("th", {}, t("comp.them")))),
-            h("tbody", {}, c.specials.map((s) => h("tr", {},
-              h("td", {}, h("span", { class: "with-thumb" }, h("span", { class: "ability main" }, img(s.specialImg, s.specialName, initials(s.specialName))), s.specialName)),
-              h("td", {}, compCell({ wr: s.mine, enough: s.enoughMine })),
-              h("td", {}, compCell({ wr: s.theirs, enough: s.enoughTheirs })))))))
+          ? h("div", { class: "comp-specials" }, splitColumns(c.specials, 2).map(specialsTable))
           : h("p", { class: "muted" }, t("analysis.noneYet")),
       ]
       : h("p", { class: "muted" }, t("comp.noData")));

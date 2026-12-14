@@ -386,6 +386,8 @@ select.input.small { width: auto; flex: none; }
 .up-wr { font-weight: 800; flex: none; }
 .up-wr.low { color: var(--muted); }
 .rotation .rotation-foot { margin-top: auto; }
+/* 1.3.16: when the card beside it is taller, the map tiles take the extra height (no empty band above the bar). */
+.rotation > .tiles { flex: 1 1 auto; }
 
 /* 0.5.1 teams you make */
 .team-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
@@ -651,9 +653,18 @@ table.data.stakes-table td, table.data.stakes-table th { text-align: center; pad
 .cal-wr { font-size: 14px; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .cal-cell { min-height: 48px; padding: 4px; } .cal-n { display: none; } }
 /* Composition descriptors (1.3.8): two tables a row on a wide screen, one on a narrow one. */
-.comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 18px 32px; margin-bottom: 18px; }
-.comp-grid table.data { width: 100%; }
-@media (max-width: 640px) { .comp-grid { grid-template-columns: 1fr; } }
+/* 1.3.16: tighter: three tables a row, one line per figure, the specials in two columns. */
+.comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 28px; margin: 4px 0 18px; }
+.comp-card h3 { margin: 0 0 4px; font-size: 15px; font-weight: 900; }
+.comp-card table.data { width: 100%; table-layout: fixed; }
+.comp-card table.data th { padding: 4px 8px; }
+.comp-card table.data td { padding: 7px 8px; }
+.comp-card table.data :is(th, td):first-child { width: 42%; white-space: normal; }
+.comp-card .wr-cell { flex-direction: row; align-items: baseline; gap: 6px; min-width: 0; }
+.comp-card .wr-cell.few strong { color: var(--dim); }
+.comp-specials { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 0 28px; }
+.comp-specials table.data :is(th, td):first-child { width: 48%; }
+@media (max-width: 640px) { .comp-grid, .comp-specials { grid-template-columns: 1fr; } }
 /* 1.3.9: on a PC, a card sized by its own content, not stretched to the tallest card of its row. */
 @media (min-width: 721px) { .row > .fit { align-self: flex-start; } }
 .tiles.tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

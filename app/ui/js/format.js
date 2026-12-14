@@ -44,3 +44,11 @@ export function fmtReplay(code) {
   const c = String(code ?? "").replace(/[^0-9a-z]/gi, "").toUpperCase();
   return c ? c.match(/.{1,4}/g).join("-") : null;
 }
+
+/** A list read in columns, top to bottom then the next column; the first columns take the extra item (1.3.16). */
+export function splitColumns(list, n) {
+  const per = Math.ceil(list.length / n);
+  const out = [];
+  for (let i = 0; i < list.length; i += per) out.push(list.slice(i, i + per));
+  return out;
+}
