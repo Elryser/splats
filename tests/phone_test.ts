@@ -17,7 +17,9 @@ Deno.test("phone access needs the key, sets a cookie and is read-only", async ()
   const first = await at(`/?k=${ph.key}`);
   assertEquals(first.status, 302);
   const cookie = first.headers.get("set-cookie")!;
-  assertEquals(cookie.includes("HttpOnly") && cookie.includes("SameSite=Strict"), true);
+  // 1.3.16: Lax, not Strict. The link opens from another app (the camera reading the QR code): Chrome did not send a
+  // Strict cookie on the redirect that follows, so the page refused the phone it had just let in.
+  assertEquals(cookie.includes("HttpOnly") && cookie.includes("SameSite=Lax"), true);
   const c = { cookie: cookie.split(";")[0] };
   assertEquals((await at("/api/status", { headers: c })).status, 200);
   assertEquals((await at("/api/overview", { headers: c })).status, 200);

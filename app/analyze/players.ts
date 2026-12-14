@@ -63,9 +63,9 @@ export function playerDetail(repo: Repo, accountId: string, id: string, loc: Loc
     w.n++;
     weapons.set(r.weaponId, w);
   }
-  const recent = rows.slice(0, 20);
+  // 1.3.16: every match met together (the page shows them in pages), newest first.
   const crowned = rows.find((r) => r.crown); // newest first
-  const byKey = new Map(recent.map((r) => [r.matchKey, r]));
+  const byKey = new Map(rows.map((r) => [r.matchKey, r]));
   return {
     id,
     name: latest.name,

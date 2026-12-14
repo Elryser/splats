@@ -82,12 +82,18 @@ CE QUE FAIT SPLATS
 NOUVEAU DANS LA 1.3.16
 - Téléphone : dans Réglages > Téléphone, le lien s'affiche aussi en QR code. Scanne-le avec l'appareil photo du
   téléphone (même wifi que le PC) : plus besoin de t'envoyer le lien.
+- Téléphone : le lien ouvert depuis l'appareil photo (QR code) ou une autre appli ouvre bien SPLATS. Avant, la page
+  refusait l'accès juste après (il fallait recharger).
 - Nouveau logo : dans la barre du haut, à l'accueil, sur les images de récap, l'icône de SPLATS (barre des tâches,
   près de l'horloge) et l'installateur. Et un nouveau visuel sur l'écran de bienvenue.
 - Connexion : un bouton « Retour » à chaque étape. En ajoutant un compte, il te ramène dans SPLATS (avant, il
   fallait quitter).
 - Couronnes du Top 500 : un badge par division (orange pour OculR, vert pour Cubic) à la place de la couronne et
   du logo du jeu, sur les matchs, les fiches joueur et dans Analyse.
+- Fiche joueur : la bannière reprend sa taille (elle était réduite à presque rien depuis la 1.3.15), et tous vos
+  matchs ensemble, par pages de 10, 20 ou 50.
+- Réglages : sur deux colonnes sur PC (près de deux fois moins à faire défiler), et des interrupteurs pour ce qui
+  s'active ou se coupe.
 - Analyse > Matchups > Composition : deux fois moins haute (trois tableaux par ligne, un chiffre par ligne, les
   spéciales sur deux colonnes). Accueil : plus de bande vide dans la carte de la rotation.
 

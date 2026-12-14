@@ -38,9 +38,20 @@ Deno.test("player detail splits with and against", () => {
   assertEquals(d.with.n + d.against.n <= hit.encounters, true);
   assertEquals(d.with.wins + d.with.losses, d.with.n);
   assertEquals(d.weapons.reduce((s, w) => s + w.n, 0), hit.encounters);
-  assertEquals(d.matches.length, Math.min(20, hit.encounters));
+  assertEquals(d.matches.length, hit.encounters);
   assertEquals(["with", "against"].includes(d.matches[0].side), true);
   assertEquals(playerDetail(repo, "acc", "nobody", en), null);
+});
+
+// 1.3.16: the player page shows your matches together in pages (10, 20 or 50): all of them, newest first.
+Deno.test("player detail lists every match met together, newest first", () => {
+  const names = new Set([...fx.battles.values()].flatMap((v) => [...v.detail.myTeam.players, ...v.detail.otherTeams.flatMap((t) => t.players)])
+    .filter((p) => !p.isMyself).map((p) => p.name));
+  const most = [...names].flatMap((n) => searchPlayers(repo, "acc", n)).sort((a, b) => b.encounters - a.encounters)[0];
+  assertEquals(most.encounters > 20, true, `${most.encounters}`);
+  const d = playerDetail(repo, "acc", most.id, en)!;
+  assertEquals(d.matches.length, most.encounters);
+  assertEquals(d.matches.every((m, i) => i === 0 || d.matches[i - 1].playedAt >= m.playedAt), true);
 });
 
 Deno.test("weapon list counts my matches per weapon", () => {

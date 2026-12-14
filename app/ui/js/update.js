@@ -158,7 +158,7 @@ export async function updateCard(ctx) {
       s.latest?.page && canInstall ? h("a", { href: s.latest.page, target: "_blank", rel: "noopener" }, t("update.page")) : null,
       h("div", { class: "set-row" },
         h("div", {}, h("strong", {}, t("update.auto")), h("p", { class: "muted set-help" }, t("update.autoHelp"))),
-        h("label", { class: "set-check" }, auto, t("settings.on"))));
+        h("label", { class: "set-check switch" }, auto, h("span", { class: "sr-only" }, t("settings.on")))));
   };
   draw();
   return card;

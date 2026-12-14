@@ -72,17 +72,18 @@ export async function render(root, ctx) {
     el.addEventListener("change", () => onChange(el.value));
     return el;
   };
+  // 1.3.16: an on/off setting is a switch (the row's title says what it turns on); a box with its own text stays a box.
   const check = (checked, onChange, label) => {
     const el = h("input", { type: "checkbox", checked });
     el.addEventListener("change", () => onChange(el.checked));
-    return h("label", { class: "set-check" }, el, label);
+    return label === t("settings.on")
+      ? h("label", { class: "set-check switch" }, el, h("span", { class: "sr-only" }, label))
+      : h("label", { class: "set-check" }, el, label);
   };
   const row = (label, control, help) =>
     h("div", { class: "set-row" }, h("div", {}, h("strong", {}, label), help ? h("p", { class: "muted set-help" }, help) : null), control);
   const sl = () => ({ ...s.stopLoss });
-  mount(root,
-    h("div", { class: "between" }, h("h1", { class: "page-title" }, t("settings.title")), msg),
-    h("section", { class: "card" },
+  const general = h("section", { class: "card" },
       h("h2", {}, t("settings.general")),
       row(t("settings.lang"), langSelect(h, getLang(), async (l) => {
         await ctx.api.post("/api/settings", { lang: l }).catch(() => {});
@@ -91,9 +92,8 @@ export async function render(root, ctx) {
       row(t("settings.syncInterval"), num(s.syncIntervalMin, 3, 15, (v) => save({ syncIntervalMin: v }), t("settings.syncInterval")), t("settings.syncIntervalHelp")),
       row(t("settings.autostart"), check(s.autostart, (v) => save({ autostart: v }), t("settings.on"))),
       // 1.3.14: how the launcher opens SPLATS (its own window, or a tab of the browser).
-      row(t("settings.window"), windowSelect(s.window, (v) => save({ window: v })), t("settings.windowHelp"))),
-    await updateCard(ctx),
-    h("section", { class: "card" },
+      row(t("settings.window"), windowSelect(s.window, (v) => save({ window: v })), t("settings.windowHelp")));
+  const sessions = h("section", { class: "card" },
       h("h2", {}, t("settings.sessions")),
       row(t("settings.gap"), num(s.sessionGapMin, 10, 60, (v) => save({ sessionGapMin: v }), t("settings.gap")), t("settings.gapHelp")),
       row(t("settings.lossStreak"), h("div", { class: "set-inline" },
@@ -110,8 +110,8 @@ export async function render(root, ctx) {
         t("settings.lossSoundHelp")),
       row(t("settings.focus"), check(s.focus, (v) => save({ focus: v }), t("settings.on")), t("settings.focusHelp")),
       row(t("settings.bestMapAlerts"), check(s.bestMapAlerts, (v) => save({ bestMapAlerts: v }), t("settings.on")), t("settings.bestMapAlertsHelp")),
-      row(t("settings.notify"), check(s.notify, (v) => save({ notify: v }), t("settings.on")), t("settings.notifyHelp"))),
-    h("section", { class: "card" },
+      row(t("settings.notify"), check(s.notify, (v) => save({ notify: v }), t("settings.on")), t("settings.notifyHelp")));
+  const alerts = h("section", { class: "card" },
       h("h2", {}, t("settings.rotationAlerts")),
       h("p", { class: "muted set-help" }, t("settings.rotationAlertsHelp")),
       h("div", { class: "set-grid" }, MODES.map((m) =>
@@ -120,12 +120,13 @@ export async function render(root, ctx) {
             const key = `${m}:${r}`;
             const next = v ? [...new Set([...s.rotationAlerts, key])] : s.rotationAlerts.filter((x) => x !== key);
             save({ rotationAlerts: next });
-          }, t(`rules.${r}`))))))),
-    patchesCard(s, save, msg),
-    await discordCard(ctx),
-    overlayCard(),
-    await phoneCard(ctx),
-    backupCard(ctx));
+          }, t(`rules.${r}`)))))));
+  // 1.3.16: two columns on a PC (what you play with on the left; updates, data and sharing on the right), one on a phone.
+  mount(root,
+    h("div", { class: "between" }, h("h1", { class: "page-title" }, t("settings.title")), msg),
+    h("div", { class: "settings-cols" },
+      h("div", { class: "settings-col" }, general, sessions, alerts, patchesCard(s, save, msg)),
+      h("div", { class: "settings-col" }, await updateCard(ctx), backupCard(ctx), await phoneCard(ctx), await discordCard(ctx), overlayCard())));
 }
 
 async function phoneCard(ctx) {
