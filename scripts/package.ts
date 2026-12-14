@@ -84,6 +84,8 @@ NOUVEAU DANS LA 1.3.16
   téléphone (même wifi que le PC) : plus besoin de t'envoyer le lien.
 - Nouveau logo : dans la barre du haut, à l'accueil, sur les images de récap, l'icône de SPLATS (barre des tâches,
   près de l'horloge) et l'installateur. Et un nouveau visuel sur l'écran de bienvenue.
+- Connexion : un bouton « Retour » à chaque étape. En ajoutant un compte, il te ramène dans SPLATS (avant, il
+  fallait quitter).
 
 NOUVEAU DANS LA 1.3.15
 - Couronnes du Top 500 : les joueurs qui portent la couronne dans le jeu l'ont aussi dans SPLATS, sur le match et

@@ -131,6 +131,8 @@ table.data tr.self td { background: rgba(214, 245, 61, 0.06); }
 .welcome-chars { position: absolute; left: 0; bottom: 0; height: 92%; width: auto; max-width: 100%; object-fit: contain; object-position: left bottom;
   filter: drop-shadow(0 18px 30px rgba(18, 14, 24, 0.45)); }
 .welcome-panel { flex: 1; display: flex; flex-direction: column; padding: 40px 64px 32px; gap: 18px; }
+.welcome-back { align-self: flex-start; margin: -12px 0 0 -2px; padding: 8px 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.welcome-back:hover { color: var(--text); }
 .welcome-logo img { display: block; width: clamp(190px, 20vw, 260px); height: auto; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 600px; }
 .steps li { display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
