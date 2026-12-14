@@ -4,17 +4,10 @@ import { getLang, t, langSelect } from "../i18n.js";
 
 const STEPS = ["stepLang", "stepConsent", "stepLogin", "stepSync"];
 
+// 1.3.16: the art (app/ui/art): a colour background (CSS) and the characters on top, framed by the CSS per screen size.
 function art() {
   return h("div", { class: "welcome-art", "aria-hidden": "true" },
-    h("svg", { viewBox: "0 0 760 900", preserveAspectRatio: "xMidYMid slice" },
-      h("path", { d: "M380 150c120-40 250 30 270 150s-50 230-170 260-260-10-300-130 80-240 200-280z", fill: "#D6F53D", "fill-opacity": "0.92" }),
-      h("path", { d: "M200 470c90-30 190 20 200 110s-40 170-130 180-190-30-200-120 40-140 130-170z", fill: "#E5338C" }),
-      h("path", { d: "M520 560c70-20 150 20 160 90s-30 130-100 140-150-20-160-90 30-120 100-140z", fill: "#5B3BE8" }),
-      h("circle", { cx: 640, cy: 160, r: 26, fill: "#E5338C" }), h("circle", { cx: 150, cy: 300, r: 18, fill: "#D6F53D" }),
-      h("circle", { cx: 420, cy: 800, r: 34, fill: "#22C46E" }), h("circle", { cx: 110, cy: 760, r: 12, fill: "#5B3BE8" }),
-      h("path", { d: "M470 560c0 40 10 70 10 110", stroke: "#D6F53D", "stroke-width": 18, "stroke-linecap": "round", fill: "none" }),
-      h("circle", { cx: 480, cy: 700, r: 14, fill: "#D6F53D" })),
-    h("div", { class: "led" }, "XP · RANGS · WIN% · MAPS · MATCHUPS"));
+    h("img", { class: "welcome-chars", src: "art/welcome-chars.webp", alt: "" }));
 }
 
 function stepper(i) {
