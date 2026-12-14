@@ -14,8 +14,9 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
 @media (min-width: 641px) { .top-sticky { position: sticky; top: 0; z-index: 40; } }
 .topbar { background: var(--bg-deep); border-bottom: 1px solid var(--border); }
 .topbar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding-top: 12px; padding-bottom: 12px; }
-.logo { display: flex; align-items: center; gap: 6px; color: #fff; font-weight: 900; font-size: 27px; letter-spacing: -0.02em; }
-.logo:hover { color: #fff; }
+/* 1.3.16: the new logo (app/ui/brand), white on the dark bar. */
+.logo { display: flex; align-items: center; flex: none; }
+.logo img { display: block; height: 30px; width: auto; }
 .nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto; }
 .nav a { padding: 9px 14px; border-radius: 999px; color: var(--muted); font-weight: 700; font-size: 13px; }
 .nav a[aria-current="page"] { background: #fff; color: var(--bg); font-weight: 800; }
@@ -129,7 +130,7 @@ table.data tr.self td { background: rgba(214, 245, 61, 0.06); }
 .welcome-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .welcome-art .led { position: absolute; left: 48px; bottom: 44px; font-family: var(--font-led); font-size: 20px; color: var(--led); text-shadow: 0 0 8px rgba(230, 245, 58, 0.55); }
 .welcome-panel { flex: 1; display: flex; flex-direction: column; padding: 40px 64px 32px; gap: 18px; }
-.welcome-logo { display: flex; align-items: flex-end; gap: 10px; font-weight: 900; font-size: clamp(64px, 8vw, 100px); line-height: 0.9; letter-spacing: -0.03em; }
+.welcome-logo img { display: block; width: clamp(190px, 20vw, 260px); height: auto; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 600px; }
 .steps li { display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .steps li span { height: 6px; border-radius: 3px; background: var(--border-strong); }
@@ -681,6 +682,7 @@ body.menu-open { overflow: hidden; }
 /* 1.3.10 phone: the bar's icons (sync, friends, account) sit on the right, just before the burger. */
 @media (max-width: 720px) {
   .topbar .logo { margin-right: auto; }
+  .topbar .logo img { height: 24px; }
   .burger { margin-left: 0; }
 }
 /* 1.3.10: a popup's backdrop is blurred, as behind the burger menu. On a phone, the friends and account menus

@@ -43,8 +43,13 @@ export async function drawRecap(card, hideName) {
   blob(120, 640, 380, "rgba(198, 244, 50, 0.16)");
   g.fillStyle = "#fff";
   g.textBaseline = "alphabetic";
-  g.font = `900 34px ${font}`;
-  g.fillText("SPLATS", 60, 86);
+  // The logo (white, 604 × 130); the typed name only if the file cannot be read.
+  const logo = await loadImg("brand/logo.svg");
+  if (logo) g.drawImage(logo, 60, 52, 186, 40);
+  else {
+    g.font = `900 34px ${font}`;
+    g.fillText("SPLATS", 60, 86);
+  }
   g.fillStyle = "rgba(255,255,255,0.6)";
   g.font = `800 20px ${body}`;
   g.fillText(card.kicker.toUpperCase(), 60, 140);

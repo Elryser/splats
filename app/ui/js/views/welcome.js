@@ -29,7 +29,7 @@ export async function render(root, ctx, arg) {
   const panel = h("div", { class: "welcome-panel" });
   mount(root, h("div", { class: "welcome" }, art(), panel));
 
-  const logo = () => h("div", { class: "welcome-logo" }, "SPLATS", ctx.icon.drop(44));
+  const logo = () => h("div", { class: "welcome-logo" }, h("img", { src: "brand/logo-v.svg", alt: "SPLATS", width: 240, height: 173 }));
   const errorBox = h("p", { class: "error", role: "alert" });
 
   const show = (...content) => mount(panel, ...content);
