@@ -173,10 +173,11 @@ const crownBadge = (region, compact) =>
  * A crowned player's mark: their division's Top 500 badge and best rank when SPLATS found them in a top 500 (`info`
  * from the API), else the crown and "Top 500" (division unknown). `compact`: the badge only (phone rows).
  */
-export function crownChip(info, { compact = false } = {}) {
+export function crownChip(info, { compact = false, listed = false } = {}) {
   const rank = (r) => t("crowns.rank", { rank: r.rank });
+  // listed (1.3.16): in the season's top 500 SPLATS read, without the game's crown in that match.
   const tip = info
-    ? [t(`profile.division.${info.region}`),
+    ? [...(listed ? [t("crowns.listedTip")] : []), t(`profile.division.${info.region}`),
       ...info.ranks.map((r) => `${t(`rulesShort.${r.rule}`)} ${rank(r)}${r.power != null ? ` (${num(r.power, 1)})` : ""}`),
       info.previous ? t("crowns.previousSeason", { season: info.seasonName }) : info.seasonName].join(" · ")
     : t("crowns.unknownTip");

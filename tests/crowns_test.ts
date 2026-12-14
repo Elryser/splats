@@ -49,6 +49,13 @@ Deno.test("not in this season's top 500: the previous season's, marked as such",
   assertEquals([r?.seasonId, r?.previous, r?.ranks[0].rank], ["drizzle-p", true, 8]);
 });
 
+// 1.3.16: a player the game showed without a crown, but in the top 500 SPLATS read: only the match's own season counts
+// (last season's list says nothing about this one).
+Deno.test("without the game's crown: only the match's own season", () => {
+  assertEquals(findCrown(all, "Vex", "7310", "2026-12-10T20:00:00Z", { ownSeason: true })?.ranks[0].rank, 37);
+  assertEquals(findCrown(all, "Old", "2222", "2026-12-10T20:00:00Z", { ownSeason: true }), null);
+});
+
 Deno.test("another tag, or nobody's list: no division", () => {
   assertEquals(findCrown(all, "Vex", "7311", "2026-12-10T20:00:00Z"), null);
   assertEquals(findCrown(all, "Nobody", "1", "2026-12-10T20:00:00Z"), null);
@@ -121,4 +128,25 @@ Deno.test("demo: the division and rank of crowned players, on the match and in t
   assertEquals(a.crowns.players.some((x: { name: string; info: { region: string } | null }) => x.name === "Oboro" && x.info?.region === "PACIFIC"), true);
   const pl = await (await handle(req(`/api/players/${encodeURIComponent(p.uid)}`), app, 47391)).json();
   assertEquals(pl.crown.info.region, "PACIFIC");
+});
+
+// 1.3.16: a player in the top 500 SPLATS read (here #8 of the user's division) shows it on the match and on their
+// page even when SplatNet gave them no crown in that match.
+Deno.test("in the top 500 without the game's crown: the rank shows on the match and the player page", async () => {
+  const dataDir = await Deno.makeTempDir();
+  const first = await createApp({ dataDir, demo: true, startTimers: false });
+  await first.sync!.runOnce();
+  const req = (p: string) => new Request(`http://127.0.0.1:47391${p}`, { headers: { host: "127.0.0.1:47391" } });
+  const kaito = (await (await handle(req("/api/players?q=Kaito"), first, 47391)).json())[0];
+  // The list as SPLATS keeps it after reading the division's top 500 (opened again, as after a restart).
+  const season = { id: "now-a", name: "Season now", start: "2020-01-01T00:00:00Z", end: "2099-01-01T00:00:00Z", region: "ATLANTIC" as const };
+  first.repo.setMeta("crowns:ATLANTIC:now-a", JSON.stringify(buildCrownIndex(season, [{ rule: "zones", entries: [entry(8, "Kaito", kaito.nameId)] }], new Date())));
+  first.close();
+  const app = await createApp({ dataDir, demo: true, startTimers: false });
+  const pl = await (await handle(req(`/api/players/${encodeURIComponent(kaito.id)}`), app, 47391)).json();
+  assertEquals([pl.crown?.at, pl.crown?.info?.region, pl.crown?.info?.ranks[0].rank], [null, "ATLANTIC", 8]);
+  const m = await (await handle(req(`/api/matches/${pl.matches[0].key}`), app, 47391)).json();
+  const k = m.players.find((x: { name: string }) => x.name === "Kaito");
+  assertEquals([k.crown, k.crownInfo?.region, k.crownInfo?.ranks[0].rank], [false, "ATLANTIC", 8]);
+  app.close();
 });

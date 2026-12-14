@@ -875,7 +875,9 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const c = d.lastCrown;
       const info = c ? app.crownOf(c.name, c.nameId, c.at) : null;
       if (c && !info) app.ensureCrowns([{ name: c.name, nameId: c.nameId, playedAt: c.at }]).catch(() => {});
-      return json({ ...d, crown: c ? { at: c.at, info } : null });
+      // 1.3.16: never crowned in your matches, but in this season's top 500 SPLATS read: that rank (no date).
+      const now = c ? null : app.crownOf(d.name, d.nameId, new Date().toISOString(), { ownSeason: true });
+      return json({ ...d, crown: c ? { at: c.at, info } : now ? { at: null, info: now } : null });
     }
     if (req.method === "GET" && p === "/api/xp") {
       const rule = url.searchParams.get("rule") as Rule;
@@ -915,7 +917,8 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const journal = app.repo.journal(accountId).find((j) => j.target === `match:${m.key}`) ?? null;
       const lm = localizeMatch(m, loc);
       // Crowned players (1.3.15): their division and rank; one not found yet sends SPLATS to read the top 500.
-      const players = lm.players.map((p) => ({ ...p, crownInfo: p.crown ? app.crownOf(p.name, p.nameId, m.playedAt) : null }));
+      // 1.3.16: also a player the game showed without a crown but who is in the top 500 of the match's season.
+      const players = lm.players.map((p) => ({ ...p, crownInfo: app.crownOf(p.name, p.nameId, m.playedAt, { ownSeason: !p.crown }) }));
       const unknown = players.filter((p) => p.crown && !p.crownInfo).map((p) => ({ name: p.name, nameId: p.nameId, playedAt: m.playedAt }));
       if (unknown.length) app.ensureCrowns(unknown).catch(() => {});
       // "Why this match" (1.3.15): against your usual with the weapon on the rule, its mark from the form score.
