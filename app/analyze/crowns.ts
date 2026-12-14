@@ -84,14 +84,19 @@ function hit(indexes: CrownIndex[], key: string, previous: boolean): CrownInfo |
   return best;
 }
 
-/** Division and ranks of a crowned player at the time of a match, or null when no list SPLATS has holds them. */
-export function findCrown(indexes: CrownIndex[], name: string, nameId: string | null, playedAt: string): CrownInfo | null {
+/**
+ * Division and ranks of a crowned player at the time of a match, or null when no list SPLATS has holds them.
+ * `ownSeason` (1.3.16): for a player the game showed without a crown, only the match's own season counts.
+ */
+export function findCrown(indexes: CrownIndex[], name: string, nameId: string | null, playedAt: string, opts: { ownSeason?: boolean } = {}): CrownInfo | null {
   const key = crownKey(name, nameId);
   const t = Date.parse(playedAt);
   const own = indexes.filter((i) => startOf(i) <= t && t < endOf(i));
+  const found = hit(own, key, false);
+  if (found || opts.ownSeason) return found;
   const ended = indexes.filter((i) => endOf(i) <= t);
   const lastEnd = Math.max(...ended.map(endOf));
-  return hit(own, key, false) ?? hit(ended.filter((i) => endOf(i) === lastEnd), key, true);
+  return hit(ended.filter((i) => endOf(i) === lastEnd), key, true);
 }
 
 export type CrownBucket = WinRate & { id: string };

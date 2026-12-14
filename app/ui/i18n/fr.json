@@ -1816,7 +1816,8 @@
     "div": {
       "ATLANTIC": "OculR",
       "PACIFIC": "Cubic"
-    }
+    },
+    "listedTip": "Dans le Top 500 de la saison (classement lu par SPLATS) ; le jeu n'affichait pas sa couronne dans ce match"
   },
   "story": {
     "title": "Pourquoi ce match",

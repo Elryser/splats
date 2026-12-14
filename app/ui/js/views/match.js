@@ -33,7 +33,7 @@ function playerSheet(p, ctx) {
   const stat = (label, value) => h("div", { class: "stat" }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"));
   modal((close) => [
     nameplate(p, { size: "lg" }),
-    p.crown ? h("div", { class: "sheet-crown" }, crownChip(p.crownInfo)) : null,
+    p.crown || p.crownInfo ? h("div", { class: "sheet-crown" }, crownChip(p.crownInfo, { listed: !p.crown })) : null,
     p.isSelf ? h("p", { class: "ok sheet-you" }, t("match.you")) : null,
     h("div", { class: "stat-grid sheet-stats" },
       stat(t("match.kam"), kad(p) ?? t("match.disconnected")),
@@ -61,7 +61,7 @@ function playerRows(players, ctx) {
       weaponIcon(p.weaponImg, p.weaponName, 36),
       h("span", { class: "pl-main" },
         h("span", { class: "pl-line" }, h("strong", { class: "pl-name" }, p.name || "?"),
-          p.crown ? crownChip(p.crownInfo, { compact: true }) : null,
+          p.crown || p.crownInfo ? crownChip(p.crownInfo, { compact: true, listed: !p.crown }) : null,
           p.isSelf ? h("span", { class: "ok pl-you" }, t("match.you")) : null),
         h("span", { class: "pl-sub muted" }, p.weaponName)),
       h("span", { class: "pl-stats num" },
@@ -82,7 +82,7 @@ function teamTable(title, players, ctx) {
           const open = p.isSelf || !p.uid ? null : () => ctx.navigate(`#/player/${encodeURIComponent(p.uid)}`);
           return h("tr", { class: [p.isSelf ? "self" : null, open ? "clickable" : null], onClick: open, tabindex: open ? "0" : null, onKeydown: open ? (e) => e.key === "Enter" && open() : null },
             h("td", {}, nameplate(p, { size: "sm" }),
-              p.crown ? h("div", { class: "pl-crown" }, crownChip(p.crownInfo)) : null,
+              p.crown || p.crownInfo ? h("div", { class: "pl-crown" }, crownChip(p.crownInfo, { listed: !p.crown })) : null,
               p.isSelf ? h("div", { class: "ok", style: { fontSize: "11px", marginTop: "4px" } }, t("match.you")) : null),
             h("td", {}, h("div", { class: "kit" },
               weaponIcon(p.weaponImg, p.weaponName, 40),

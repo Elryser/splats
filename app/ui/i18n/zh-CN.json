@@ -1816,7 +1816,8 @@
     "div": {
       "ATLANTIC": "艾洛眼",
       "PACIFIC": "暇古"
-    }
+    },
+    "listedTip": "本赛季前500名（SPLATS读取的排名）；本场对战中游戏未显示其王冠"
   },
   "story": {
     "title": "这场对战的原因",

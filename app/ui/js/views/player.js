@@ -24,8 +24,8 @@ export async function render(root, ctx, id) {
       h("div", { class: "player-id" },
         nameplate(p, { size: "lg" }),
         p.crown
-          ? h("div", { class: "player-crown" }, crownChip(p.crown.info),
-            h("span", { class: "muted" }, t("crowns.lastSeen", { date: fmtDateTime(p.crown.at, L()) })))
+          ? h("div", { class: "player-crown" }, crownChip(p.crown.info, { listed: !p.crown.at }),
+            p.crown.at ? h("span", { class: "muted" }, t("crowns.lastSeen", { date: fmtDateTime(p.crown.at, L()) })) : null)
           : null),
       h("div", { class: "stat-grid" },
         h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("player.encounters")), h("span", { class: "stat-value num" }, p.encounters)),

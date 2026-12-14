@@ -208,7 +208,7 @@ export type App = {
   /** Weapons of the whole top 500 (5 pages, counted at most once a day), with the count of a week before. */
   top500Meta(rule: RankedRule, region?: XRegion): Promise<MetaState & { region: XRegion }>;
   /** Division and ranks of a crowned player at the time of a match, from the top 500 lists SPLATS read (1.3.15). */
-  crownOf(name: string, nameId: string | null, playedAt: string): CrownInfo | null;
+  crownOf(name: string, nameId: string | null, playedAt: string, opts?: { ownSeason?: boolean }): CrownInfo | null;
   /**
    * Reads the top 500 lists (both divisions) that crowned players met are still missing from: their match's season,
    * then the one before. The season in progress is read again at most once a day, and only for a player met since.
@@ -696,10 +696,10 @@ export async function createApp(
       repo.setMeta(`friendWatch:${id}`, JSON.stringify(next));
       return next;
     },
-    crownOf(name, nameId, playedAt) {
+    crownOf(name, nameId, playedAt, opts) {
       crownCache ??= [...repo.metaByPrefix("crowns:").values()].map((v) => readJson<CrownIndex | null>(v, null))
         .filter((i): i is CrownIndex => !!i?.players);
-      return findCrown(crownCache, name, nameId, playedAt);
+      return findCrown(crownCache, name, nameId, playedAt, opts);
     },
     ensureCrowns(wanted) {
       if (crownJob) return crownJob;
