@@ -5,6 +5,7 @@ import { getLang, t, langSelect } from "../i18n.js";
 import { updateCard } from "../update.js";
 import { fmtDateTime } from "../format.js";
 import { L } from "./common.js";
+import { qrSvg } from "../qr.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams"];
 const MODES = ["x", "anarchy_series"];
@@ -138,8 +139,12 @@ async function phoneCard(ctx) {
       p.enabled && p.running
         ? [
           h("p", { class: "muted set-help" }, p.links.length ? t("phone.open") : t("phone.noNetwork")),
-          p.links.map((l) => h("div", { class: "patch-row" }, h("code", { class: "url-box" }, l),
-            h("button", { type: "button", class: "btn-small", onClick: (e) => navigator.clipboard?.writeText(l).then(() => (e.target.textContent = t("overlay.copied"))) }, t("overlay.copy")))),
+          p.links.map((l) => [
+            h("div", { class: "patch-row" }, h("code", { class: "url-box" }, l),
+              h("button", { type: "button", class: "btn-small", onClick: (e) => navigator.clipboard?.writeText(l).then(() => (e.target.textContent = t("overlay.copied"))) }, t("overlay.copy"))),
+            // 1.3.15: the same link as a QR code, for the phone's camera.
+            h("div", { class: "qr-row" }, qrSvg(h, l, 132, t("phone.qrLabel")), h("p", { class: "muted small-note" }, t("phone.qr"))),
+          ]),
           h("button", { type: "button", class: "btn-small", onClick: async () => draw(await ctx.api.post("/api/phone", { newKey: true })) }, t("phone.newKey")),
         ]
         : null);

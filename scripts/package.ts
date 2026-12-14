@@ -79,6 +79,10 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.16
+- Téléphone : dans Réglages > Téléphone, le lien s'affiche aussi en QR code. Scanne-le avec l'appareil photo du
+  téléphone (même wifi que le PC) : plus besoin de t'envoyer le lien.
+
 NOUVEAU DANS LA 1.3.15
 - Couronnes du Top 500 : les joueurs qui portent la couronne dans le jeu l'ont aussi dans SPLATS, sur le match et
   sur leur fiche, avec leur division (OculR ou Cubic, avec son logo) et leur meilleur rang, par exemple
@@ -377,7 +381,8 @@ VERSIONS
 0.2    images, profil, plusieurs comptes, page Rotations, codes replay.
 0.1    première version : synchro SplatNet, XP, win % par map et par mode.
 
-Licence GPL-3.0. Embarque s3si.ts (GPL-3.0), Deno (MIT), Montserrat et DotGothic16 (SIL OFL 1.1).
+Licence GPL-3.0. Embarque s3si.ts (GPL-3.0), Deno (MIT), qrcode-generator de Kazuhiko Arase (MIT), Montserrat et
+DotGothic16 (SIL OFL 1.1).
 Le code source est dans ce dossier (app, vendor, et source pour le lanceur SPLATS.exe).
 `;
 await Deno.writeTextFile(join(out, "LISEZMOI.txt"), readme);

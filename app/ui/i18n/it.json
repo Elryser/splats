@@ -821,7 +821,9 @@
     "noNetwork": "Nessuna rete locale trovata: il PC è collegato al wifi o al router?",
     "newKey": "Cambia la chiave (il vecchio link smette di funzionare)",
     "portInUse": "La porta 47322 è già usata da un altro programma.",
-    "banner": "Dal telefono: sola lettura."
+    "banner": "Dal telefono: sola lettura.",
+    "qr": "Oppure inquadra questo codice con la fotocamera del telefono (stesso Wi-Fi del PC).",
+    "qrLabel": "Codice QR del link per il telefono"
   },
   "fest": {
     "endsIn": "Festival in corso · termina tra {t}",

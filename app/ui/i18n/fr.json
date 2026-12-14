@@ -821,7 +821,9 @@
     "noNetwork": "Aucun réseau local trouvé : ton PC est-il connecté au wifi ou à la box ?",
     "newKey": "Changer la clé (l'ancien lien ne marchera plus)",
     "portInUse": "Le port 47322 est déjà utilisé par un autre programme.",
-    "banner": "Depuis le téléphone : lecture seule."
+    "banner": "Depuis le téléphone : lecture seule.",
+    "qr": "Ou scanne ce code avec l'appareil photo du téléphone (même wifi que le PC).",
+    "qrLabel": "QR code du lien téléphone"
   },
   "fest": {
     "endsIn": "Festival en cours · se termine dans {t}",

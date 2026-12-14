@@ -821,7 +821,9 @@
     "noNetwork": "Kein lokales Netzwerk gefunden: Ist dein PC mit dem WLAN oder dem Router verbunden?",
     "newKey": "Schlüssel ändern (der alte Link funktioniert nicht mehr)",
     "portInUse": "Port 47322 wird bereits von einem anderen Programm verwendet.",
-    "banner": "Vom Handy aus: nur lesen."
+    "banner": "Vom Handy aus: nur lesen.",
+    "qr": "Oder scanne diesen Code mit der Kamera des Handys (dasselbe WLAN wie der PC).",
+    "qrLabel": "QR-Code des Handy-Links"
   },
   "fest": {
     "endsIn": "Splatfest läuft · endet in {t}",
