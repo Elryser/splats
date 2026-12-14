@@ -23,7 +23,7 @@ export async function render(root, ctx, id) {
       h("div", {},
         nameplate(p, { size: "lg" }),
         p.crown
-          ? h("div", { class: "player-crown" }, crownChip(p.crown.info, p.divisionLogos),
+          ? h("div", { class: "player-crown" }, crownChip(p.crown.info),
             h("span", { class: "muted" }, t("crowns.lastSeen", { date: fmtDateTime(p.crown.at, L()) })))
           : null),
       h("div", { class: "stat-grid" },

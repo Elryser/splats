@@ -299,7 +299,7 @@ function crownsCard(c) {
       h("tbody", {}, c.players.map((p) => h("tr", {},
         h("td", {}, h("a", { href: `#/player/${encodeURIComponent(p.id)}`, style: { color: "var(--text)", fontWeight: 800 } }, p.name),
           p.nameId ? h("span", { class: "dim" }, ` #${p.nameId}`) : null),
-        h("td", {}, crownChip(p.info, c.divisionLogos)),
+        h("td", {}, crownChip(p.info)),
         h("td", {}, p.against.n ? wrCell(p.against) : h("span", { class: "dim" }, "—")),
         h("td", {}, p.with.n ? wrCell(p.with) : h("span", { class: "dim" }, "—")),
         h("td", { class: "num muted" }, fmtDateTime(p.last, L()))))))));
