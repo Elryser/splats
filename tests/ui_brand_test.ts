@@ -36,3 +36,15 @@ Deno.test("the app shows the logo files: top bar, welcome, recap image, installe
   assertEquals(art.includes("../../app/ui/brand/logo-v.svg") && art.includes("../../app/ui/brand/icon.svg"), true);
   assertEquals(read("launcher/make_icon.py").includes("brand/icon.svg"), true);
 });
+
+// 1.3.16: the Top 500 badges (one per division, drawn for SPLATS) replace the crown and the game's division logo in
+// the crown chip. Tentatek = ATLANTIC (Americas, Europe), Takoroka = PACIFIC.
+Deno.test("the Top 500 badges: one per division, plain shapes, used by the crown chip", () => {
+  for (const f of ["top500-tentatek.svg", "top500-takoroka.svg"]) {
+    const svg = read(`app/ui/brand/${f}`);
+    assertEquals(/^<svg [^>]*viewBox="[\d. -]+" width="\d+" height="\d+"/.test(svg), true, f);
+    assertEquals(/<script|<style|href=|url\(|<image|<foreignObject|class=/i.test(svg), false, f);
+  }
+  const common = read("app/ui/js/views/common.js");
+  assertEquals(/ATLANTIC: "brand\/top500-tentatek\.svg"/.test(common) && /PACIFIC: "brand\/top500-takoroka\.svg"/.test(common), true);
+});

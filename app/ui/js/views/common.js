@@ -164,18 +164,16 @@ export function crownIcon(size = 16) {
     h("circle", { class: "crown-gem", cx: 12, cy: 16.5, r: 1.2 }));
 }
 
-/** A division: its logo when SPLATS has it, else its first letter. */
-export function divisionMark(region, logos) {
-  const src = logos?.[region] ?? null;
-  const letter = h("span", { class: "crown-div-letter" }, region === "ATLANTIC" ? "T" : "K");
-  return src ? img(src, "", letter, "crown-div-logo") : letter;
-}
+/** 1.3.16: the Top 500 badge of each division, drawn for SPLATS (app/ui/brand). */
+const BADGES = { ATLANTIC: "brand/top500-tentatek.svg", PACIFIC: "brand/top500-takoroka.svg" };
+const crownBadge = (region, compact) =>
+  h("img", { class: ["crown-badge", compact ? "compact" : null], src: BADGES[region], alt: "", width: 549, height: 352 });
 
 /**
- * A crowned player's mark: the crown, then their division and best rank when SPLATS found them in a top 500
- * (`info` from the API), else "Top 500". `compact`: the crown and the division's logo only (phone rows).
+ * A crowned player's mark: their division's Top 500 badge and best rank when SPLATS found them in a top 500 (`info`
+ * from the API), else the crown and "Top 500" (division unknown). `compact`: the badge only (phone rows).
  */
-export function crownChip(info, logos, { compact = false } = {}) {
+export function crownChip(info, { compact = false } = {}) {
   const rank = (r) => t("crowns.rank", { rank: r.rank });
   const tip = info
     ? [t(`profile.division.${info.region}`),
@@ -184,10 +182,9 @@ export function crownChip(info, logos, { compact = false } = {}) {
     : t("crowns.unknownTip");
   const best = info?.ranks[0];
   return h("span", { class: ["crown-chip", info ? `div-${info.region}` : "unknown", compact ? "compact" : null], title: tip, "aria-label": `${t("crowns.label")} · ${tip}`, role: "img" },
-    crownIcon(compact ? 14 : 15),
-    compact ? (info ? divisionMark(info.region, logos) : null) : info
-      ? [divisionMark(info.region, logos), h("span", { class: "crown-text" }, `${t(`crowns.div.${info.region}`)} · ${rank(best)} ${t(`rulesShort.${best.rule}`)}`)]
-      : h("span", { class: "crown-text" }, t("crowns.top500")));
+    info ? crownBadge(info.region, compact) : crownIcon(compact ? 14 : 15),
+    compact ? null : h("span", { class: "crown-text" },
+      info ? `${t(`crowns.div.${info.region}`)} · ${rank(best)} ${t(`rulesShort.${best.rule}`)}` : t("crowns.top500")));
 }
 
 /** The medals of a match that matter, as marks with their names on hover; nothing when it has none. */

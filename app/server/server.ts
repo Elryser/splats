@@ -719,7 +719,6 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const crowns = {
         ...a.crowns,
         players: a.crowns.players.slice(0, 20).map((c) => ({ ...c, info: app.crownOf(c.name, c.nameId, c.last) })),
-        divisionLogos: divisionLogos(app),
       };
       return json({ ...a, crowns, rising });
     }
@@ -876,7 +875,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const c = d.lastCrown;
       const info = c ? app.crownOf(c.name, c.nameId, c.at) : null;
       if (c && !info) app.ensureCrowns([{ name: c.name, nameId: c.nameId, playedAt: c.at }]).catch(() => {});
-      return json({ ...d, crown: c ? { at: c.at, info } : null, divisionLogos: divisionLogos(app) });
+      return json({ ...d, crown: c ? { at: c.at, info } : null });
     }
     if (req.method === "GET" && p === "/api/xp") {
       const rule = url.searchParams.get("rule") as Rule;
@@ -922,7 +921,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       // "Why this match" (1.3.15): against your usual with the weapon on the rule, its mark from the form score.
       const history = app.repo.allMatches({ accountId });
       const story = matchStory(m, history, formScores(history).get(m.key) ?? null);
-      return json({ ...withReplay({ ...lm, players }, app.settings().patches), journal, divisionLogos: divisionLogos(app), story });
+      return json({ ...withReplay({ ...lm, players }, app.settings().patches), journal, story });
     }
     if (req.method === "GET" && p === "/api/diagnostics") {
       const zip = await buildDiagnostics({
@@ -950,12 +949,6 @@ function readJsonSafe<T>(raw: string | null): T | null {
   } catch {
     return null;
   }
-}
-
-/** The two division logos, when SPLATS has them (official brand icons, downloaded once). */
-function divisionLogos(app: App) {
-  const l = app.divisionLogos();
-  return { ATLANTIC: l.ATLANTIC ? `/img/${l.ATLANTIC}` : null, PACIFIC: l.PACIFIC ? `/img/${l.PACIFIC}` : null };
 }
 
 export async function startServer(opts: { app: App; basePort?: number }): Promise<{ port: number; close(): Promise<void> }> {
