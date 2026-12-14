@@ -1,6 +1,7 @@
 import { h, mount } from "../dom.js";
 import { restoreButton } from "./backupui.js";
 import { getLang, t, langSelect } from "../i18n.js";
+import { stepTrail } from "../welcomeflow.js";
 
 const STEPS = ["stepLang", "stepConsent", "stepLogin", "stepSync"];
 
@@ -25,7 +26,20 @@ export async function render(root, ctx, arg) {
   const logo = () => h("div", { class: "welcome-logo" }, h("img", { src: "brand/logo-v.svg", alt: "SPLATS", width: 240, height: 173 }));
   const errorBox = h("p", { class: "error", role: "alert" });
 
-  const show = (...content) => mount(panel, ...content);
+  // 1.3.16: a way back on every step but the first sync (adding an account used to leave no way out but quitting).
+  const trail = stepTrail(() => ctx.status?.loggedIn === true);
+  const leave = () => {
+    if (history.length > 1) history.back();
+    else ctx.navigate("#/home");
+  };
+  const backButton = () => trail.canBack(step)
+    ? h("button", { type: "button", class: "welcome-back", onClick: () => {
+      const to = trail.back();
+      if (to === "leave") leave();
+      else if (to !== null) go(to, true);
+    } }, t("match.back"))
+    : null;
+  const show = (...content) => mount(panel, backButton(), ...content);
 
   const restoredNote = h("p", { class: "ok", role: "status", style: { margin: 0 } });
   function landing() {
@@ -74,7 +88,7 @@ export async function render(root, ctx, arg) {
             await ctx.refreshStatus();
             go(2);
           } }, t("welcome.accept")),
-          h("button", { type: "button", class: "btn-small", style: { height: "56px" }, onClick: () => go(-1) }, t("welcome.decline")))));
+          h("button", { type: "button", class: "btn-small", style: { height: "56px" }, onClick: () => (adding && ctx.status?.loggedIn ? leave() : go(-1)) }, t("welcome.decline")))));
   }
 
   function loginStep() {
@@ -155,7 +169,8 @@ export async function render(root, ctx, arg) {
     tick();
   }
 
-  function go(i) {
+  function go(i, back = false, first = false) {
+    if (!back && !first) trail.forward(step, i);
     step = i;
     clearTimeout(pollTimer);
     [landing, langStep, consentStep, loginStep, syncStep][step + 1]();
@@ -165,6 +180,6 @@ export async function render(root, ctx, arg) {
     const { setLang } = await import("../i18n.js");
     await setLang(l);
   };
-  go(adding ? (ctx.status?.consent ? 2 : 1) : -1);
+  go(adding ? (ctx.status?.consent ? 2 : 1) : -1, false, true);
   return () => clearTimeout(pollTimer);
 }
