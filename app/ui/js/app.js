@@ -82,8 +82,6 @@ export function ago(iso) {
 }
 
 const icon = {
-  drop: (size = 20, color = "#D6F53D") =>
-    h("svg", { width: size * 0.6, height: size, viewBox: "0 0 12 20", "aria-hidden": "true" }, h("path", { d: "M6 0c3 5 6 8 6 12a6 6 0 0 1-12 0c0-4 3-7 6-12z", fill: color })),
   bell: () =>
     h("svg", { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.2", "aria-hidden": "true" },
       h("path", { d: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" }), h("path", { d: "M10 21h4" })),
@@ -353,7 +351,7 @@ function renderHeader(current) {
   mount(shell.header,
     h("header", { class: "topbar" },
       h("div", { class: "wrap" },
-        h("a", { class: "logo", href: "#/home", "aria-label": "SPLATS" }, "SPLATS", icon.drop(20)),
+        h("a", { class: "logo", href: "#/home", "aria-label": "SPLATS" }, h("img", { src: "brand/logo.svg", alt: "SPLATS", width: 604, height: 130 })),
         // Short in the bar (its full wording on hover): the long one pushed the bar onto two lines.
         s?.demo ? h("span", { class: "badge", title: t("app.demoBadge") }, t("app.demoShort")) : null,
         h("nav", { class: "nav", "aria-label": t("nav.main") },
