@@ -821,7 +821,9 @@
     "noNetwork": "No se encuentra ninguna red local: ¿está tu PC conectado a la wifi o al router?",
     "newKey": "Cambiar la clave (el enlace antiguo deja de funcionar)",
     "portInUse": "El puerto 47322 ya lo usa otro programa.",
-    "banner": "Desde el teléfono: solo lectura."
+    "banner": "Desde el teléfono: solo lectura.",
+    "qr": "O escanea este código con la cámara del móvil (misma wifi que el PC).",
+    "qrLabel": "Código QR del enlace para el móvil"
   },
   "fest": {
     "endsIn": "Festival en curso · termina en {t}",

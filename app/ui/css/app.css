@@ -906,3 +906,8 @@ main.page[data-tint] {
 .copy-box h3 { margin: 0 0 4px; font-size: 15px; }
 .copy-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .copy-row .input { flex: 1 1 260px; min-width: 0; }
+
+/* 1.3.15: the phone link as a QR code, small, dark on light (what phone cameras read best). */
+.qr-row { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; }
+.qr-row .qr { flex: none; border-radius: 10px; }
+.qr-row p { margin: 0; max-width: 240px; }

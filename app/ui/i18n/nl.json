@@ -821,7 +821,9 @@
     "noNetwork": "Geen lokaal netwerk gevonden: is je pc verbonden met de wifi of de router?",
     "newKey": "Sleutel wijzigen (de oude link werkt niet meer)",
     "portInUse": "Poort 47322 wordt al door een ander programma gebruikt.",
-    "banner": "Vanaf de telefoon: alleen-lezen."
+    "banner": "Vanaf de telefoon: alleen-lezen.",
+    "qr": "Of scan deze code met de camera van je telefoon (zelfde wifi als de pc).",
+    "qrLabel": "QR-code van de telefoonlink"
   },
   "fest": {
     "endsIn": "Splatfest bezig · eindigt over {t}",

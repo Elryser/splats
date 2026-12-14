@@ -3,7 +3,7 @@
 Tracker de stats Splatoon 3 pour PC (Windows) : XP, win% par map et par mode, sessions, analyse, mode capitaine.
 Les matchs sont récupérés automatiquement depuis SplatNet 3 et restent sur le PC du joueur.
 
-Application non affiliée à Nintendo. Licence GPL-3.0 (elle embarque [s3si.ts](https://github.com/spacemeowx2/s3si.ts), GPL-3.0).
+Application non affiliée à Nintendo. Licence GPL-3.0 (elle embarque [s3si.ts](https://github.com/spacemeowx2/s3si.ts), GPL-3.0, et qrcode-generator de Kazuhiko Arase, MIT, dans `app/ui/js/vendor/`).
 
 ## Développement
 

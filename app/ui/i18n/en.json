@@ -821,7 +821,9 @@
     "noNetwork": "No local network found: is your PC connected to the wifi or the router?",
     "newKey": "Change the key (the old link stops working)",
     "portInUse": "Port 47322 is already used by another program.",
-    "banner": "From the phone: read-only."
+    "banner": "From the phone: read-only.",
+    "qr": "Or scan this code with the phone's camera (same Wi-Fi as the PC).",
+    "qrLabel": "QR code of the phone link"
   },
   "fest": {
     "endsIn": "Splatfest on · ends in {t}",
