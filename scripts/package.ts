@@ -86,6 +86,8 @@ NOUVEAU DANS LA 1.3.16
   près de l'horloge) et l'installateur. Et un nouveau visuel sur l'écran de bienvenue.
 - Connexion : un bouton « Retour » à chaque étape. En ajoutant un compte, il te ramène dans SPLATS (avant, il
   fallait quitter).
+- Analyse > Matchups > Composition : deux fois moins haute (trois tableaux par ligne, un chiffre par ligne, les
+  spéciales sur deux colonnes). Accueil : plus de bande vide dans la carte de la rotation.
 
 NOUVEAU DANS LA 1.3.15
 - Couronnes du Top 500 : les joueurs qui portent la couronne dans le jeu l'ont aussi dans SPLATS, sur le match et

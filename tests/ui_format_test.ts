@@ -46,3 +46,12 @@ Deno.test("replay codes read as the game shows them: four groups of four", () =>
   assertEquals(fmtReplay(null), null);
   assertEquals(fmtReplay(""), null);
 });
+
+// 1.3.16: a long list read in columns (Analysis > Composition, the specials): top to bottom, then the next column.
+Deno.test("a list split into columns keeps its order, the first columns taking the extra item", async () => {
+  const { splitColumns } = await import("../app/ui/js/format.js");
+  assertEquals(splitColumns([1, 2, 3, 4, 5], 2), [[1, 2, 3], [4, 5]]);
+  assertEquals(splitColumns([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);
+  assertEquals(splitColumns([1], 2), [[1]]);
+  assertEquals(splitColumns([], 2), []);
+});
