@@ -239,7 +239,8 @@
     "seriesPowerBest": "{w} · best {v}",
     "pointsSetup": "Points: enter them once to see your progress →",
     "pointsMismatch": "SplatNet says {rank}: your value does not match, correct it →",
-    "pointsStopped": "Count paused since {date}: see why →"
+    "pointsStopped": "Count paused since {date}: see why →",
+    "next": "Next · {start} → {end}"
   },
   "xp": {
     "title": "X Battle",
@@ -586,7 +587,11 @@
     "window": "Open SPLATS",
     "window_app": "In its own window",
     "window_browser": "In the browser",
-    "windowHelp": "Its own window: no tabs or address bar (Edge in app mode, or your browser when Edge is missing). Takes effect the next time you open SPLATS."
+    "windowHelp": "Its own window: no tabs or address bar (Edge in app mode, or your browser when Edge is missing). Takes effect the next time you open SPLATS.",
+    "theme": "Theme",
+    "themeHelp": "SPLATS' colours: black brings out the mode colours, purple is the original theme.",
+    "theme_black": "Black",
+    "theme_purple": "Purple"
   },
   "season": {
     "pick": "Season",

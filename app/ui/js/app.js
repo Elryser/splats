@@ -8,6 +8,9 @@ import { updateBanner } from "./update.js";
 import { friendsMenu } from "./friends_menu.js";
 import { blurBehind } from "./backdrop.js";
 import { chatById, pickChat } from "./deepcut_chats.js";
+import { applyTheme, earlyTheme } from "./theme.js";
+
+earlyTheme();
 
 const VIEWS = {
   welcome: () => import("./views/welcome.js"),
@@ -586,6 +589,7 @@ async function start() {
   try {
     const s = await api.get("/api/status");
     ctx.status = s;
+    if (s.settings?.theme) applyTheme(s.settings.theme);
     if (s.settings?.lang && localStorage.getItem("splats.langChosen")) lang = s.settings.lang;
   } catch { /* engine starting */ }
   await setLang(lang);

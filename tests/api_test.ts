@@ -80,6 +80,16 @@ Deno.test("settings persist and write the autostart flag", async () => {
   assertEquals((await Deno.readTextFile(`${app.paths.run}/autostart`)).trim(), "1");
 });
 
+// 1.3.18: the colours of SPLATS: black by default, the former purple on request; unknown values keep the choice.
+Deno.test("the theme: black by default, purple on request", async () => {
+  const app = await demo();
+  assertEquals((await (await handle(get("/api/settings"), app, PORT)).json()).theme, "black");
+  assertEquals((await handle(post("/api/settings", { theme: "purple" }), app, PORT)).status, 200);
+  assertEquals((await (await handle(get("/api/settings"), app, PORT)).json()).theme, "purple");
+  await handle(post("/api/settings", { theme: "rainbow" }), app, PORT);
+  assertEquals((await (await handle(get("/api/settings"), app, PORT)).json()).theme, "purple");
+});
+
 // 1.3.14: the launcher and the installer share two choices with the engine through files in the run folder:
 // start with Windows (run/autostart) and how SPLATS opens (run/window: its own window, or the browser).
 Deno.test("settings read the launcher's files: start with Windows and how SPLATS opens", async () => {

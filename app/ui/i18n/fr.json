@@ -239,7 +239,8 @@
     "seriesPowerBest": "{w} · max {v}",
     "pointsSetup": "Points : saisis-les une fois pour voir ta progression →",
     "pointsMismatch": "SplatNet te donne {rank} : ta saisie ne correspond pas, corrige-la →",
-    "pointsStopped": "Calcul en pause depuis le {date} : voir pourquoi →"
+    "pointsStopped": "Calcul en pause depuis le {date} : voir pourquoi →",
+    "next": "À suivre · {start} → {end}"
   },
   "xp": {
     "title": "Match X",
@@ -586,7 +587,11 @@
     "window": "Ouvrir SPLATS",
     "window_app": "Dans sa propre fenêtre",
     "window_browser": "Dans le navigateur",
-    "windowHelp": "Sa propre fenêtre : sans onglets ni barre d'adresse (Edge en mode application, ou ton navigateur si Edge manque). Prend effet la prochaine fois que tu ouvres SPLATS."
+    "windowHelp": "Sa propre fenêtre : sans onglets ni barre d'adresse (Edge en mode application, ou ton navigateur si Edge manque). Prend effet la prochaine fois que tu ouvres SPLATS.",
+    "theme": "Thème",
+    "themeHelp": "Les couleurs de SPLATS : le noir fait ressortir les couleurs des modes, le violet est le thème d'origine.",
+    "theme_black": "Noir",
+    "theme_purple": "Violet"
   },
   "season": {
     "pick": "Saison",

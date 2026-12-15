@@ -239,7 +239,8 @@
     "seriesPowerBest": "{w} · max {v}",
     "pointsSetup": "Punti: inseriscili una volta per vedere i tuoi progressi →",
     "pointsMismatch": "SplatNet indica {rank}: il tuo valore non corrisponde, correggilo →",
-    "pointsStopped": "Calcolo in pausa dal {date}: vedi perché →"
+    "pointsStopped": "Calcolo in pausa dal {date}: vedi perché →",
+    "next": "A seguire · {start} → {end}"
   },
   "xp": {
     "title": "Partita X",
@@ -586,7 +587,11 @@
     "window": "Apri SPLATS",
     "window_app": "Nella sua finestra",
     "window_browser": "Nel browser",
-    "windowHelp": "Finestra propria: senza schede né barra degli indirizzi (Edge in modalità app, o il tuo browser se manca Edge). Vale dalla prossima apertura di SPLATS."
+    "windowHelp": "Finestra propria: senza schede né barra degli indirizzi (Edge in modalità app, o il tuo browser se manca Edge). Vale dalla prossima apertura di SPLATS.",
+    "theme": "Tema",
+    "themeHelp": "I colori di SPLATS: il nero mette in risalto i colori delle modalità, il viola è il tema originale.",
+    "theme_black": "Nero",
+    "theme_purple": "Viola"
   },
   "season": {
     "pick": "Stagione",

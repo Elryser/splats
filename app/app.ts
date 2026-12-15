@@ -81,6 +81,8 @@ export type Settings = {
   focus: boolean;
   /** A sound with the losing streak alert, played by the PC (1.3.3). */
   lossSound: boolean;
+  /** 1.3.18: SPLATS' colours: black (default) or the former purple. */
+  theme: "black" | "purple";
 };
 
 const DEFAULT_STOP_LOSS: StopLoss = {
@@ -311,6 +313,7 @@ export async function createApp(
     bestMapAlerts: repo.getMeta("bestMapAlerts") !== "0",
     focus: repo.getMeta("focus") === "1",
     lossSound: repo.getMeta("lossSound") !== "0",
+    theme: repo.getMeta("theme") === "purple" ? "purple" : "black",
   });
   // After a self-update (or any newer version), remember where we came from until the user saw the notice.
   const lastRun = repo.getMeta("lastRunVersion");
@@ -510,6 +513,7 @@ export async function createApp(
         bestMapAlerts: typeof s.bestMapAlerts === "boolean" ? s.bestMapAlerts : cur.bestMapAlerts,
         focus: typeof s.focus === "boolean" ? s.focus : cur.focus,
         lossSound: typeof s.lossSound === "boolean" ? s.lossSound : cur.lossSound,
+        theme: s.theme === "black" || s.theme === "purple" ? s.theme : cur.theme,
       };
       repo.setMeta("syncIntervalMin", String(next.syncIntervalMin));
       repo.setMeta("autostart", next.autostart ? "1" : "0");
@@ -524,6 +528,7 @@ export async function createApp(
       repo.setMeta("bestMapAlerts", next.bestMapAlerts ? "1" : "0");
       repo.setMeta("focus", next.focus ? "1" : "0");
       repo.setMeta("lossSound", next.lossSound ? "1" : "0");
+      repo.setMeta("theme", next.theme);
       await Deno.writeTextFile(join(paths.run, "autostart"), next.autostart ? "1\n" : "0\n");
       await Deno.writeTextFile(join(paths.run, "window"), `${next.window}\n`);
       for (const sync of syncs.values()) {
