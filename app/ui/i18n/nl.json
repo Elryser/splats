@@ -239,7 +239,8 @@
     "seriesPowerBest": "{w} · max {v}",
     "pointsSetup": "Punten: voer ze één keer in om je voortgang te zien →",
     "pointsMismatch": "SplatNet geeft {rank}: je waarde klopt niet, pas hem aan →",
-    "pointsStopped": "Telling gepauzeerd sinds {date}: bekijk waarom →"
+    "pointsStopped": "Telling gepauzeerd sinds {date}: bekijk waarom →",
+    "next": "Hierna · {start} → {end}"
   },
   "xp": {
     "title": "X-gevecht",
@@ -586,7 +587,11 @@
     "window": "SPLATS openen",
     "window_app": "In een eigen venster",
     "window_browser": "In de browser",
-    "windowHelp": "Eigen venster: zonder tabbladen of adresbalk (Edge in app-modus, of je browser als Edge ontbreekt). Geldt vanaf de volgende keer dat je SPLATS opent."
+    "windowHelp": "Eigen venster: zonder tabbladen of adresbalk (Edge in app-modus, of je browser als Edge ontbreekt). Geldt vanaf de volgende keer dat je SPLATS opent.",
+    "theme": "Thema",
+    "themeHelp": "De kleuren van SPLATS: zwart laat de moduskleuren uitkomen, paars is het oorspronkelijke thema.",
+    "theme_black": "Zwart",
+    "theme_purple": "Paars"
   },
   "season": {
     "pick": "Seizoen",

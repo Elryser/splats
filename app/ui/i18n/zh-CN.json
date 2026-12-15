@@ -239,7 +239,8 @@
     "seriesPowerBest": "{w} · 最高 {v}",
     "pointsSetup": "分数：输入一次即可查看进度 →",
     "pointsMismatch": "SplatNet显示{rank}：你的输入不一致，请修正 →",
-    "pointsStopped": "自{date}起暂停计算：查看原因 →"
+    "pointsStopped": "自{date}起暂停计算：查看原因 →",
+    "next": "接下来 · {start} → {end}"
   },
   "xp": {
     "title": "X比赛",
@@ -586,7 +587,11 @@
     "window": "打开SPLATS",
     "window_app": "在独立窗口中",
     "window_browser": "在浏览器中",
-    "windowHelp": "独立窗口：没有标签页和地址栏（应用模式的Edge，没有Edge时用你的浏览器）。下次打开SPLATS时生效。"
+    "windowHelp": "独立窗口：没有标签页和地址栏（应用模式的Edge，没有Edge时用你的浏览器）。下次打开SPLATS时生效。",
+    "theme": "主题",
+    "themeHelp": "SPLATS 的配色：黑色更能突出模式颜色，紫色是最初的主题。",
+    "theme_black": "黑色",
+    "theme_purple": "紫色"
   },
   "season": {
     "pick": "赛季",

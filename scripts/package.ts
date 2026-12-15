@@ -79,6 +79,15 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.18
+- Nouveau thème noir par défaut : il fait ressortir les couleurs des modes. Le violet d'avant reste disponible dans
+  Réglages > Général > Thème.
+- Accueil : les modes deviennent des cartes avec leurs nouveaux logos. L'encre de la couleur du mode monte quand tu
+  passes dessus et remplit la carte choisie. Le mode Privées quitte l'accueil (il reste dans Équipe, l'historique
+  et l'analyse).
+- Accueil : à côté des modes, la prochaine rotation du mode choisi, avec ton win % sur ses maps. La ligne des
+  horaires de la rotation passe dans la police de SPLATS, à la couleur du mode.
+
 NOUVEAU DANS LA 1.3.17
 - Couronnes du Top 500 : un badge par division (orange pour OculR, vert pour Cubic) à la place de la couronne et
   du logo du jeu, sur les matchs, les fiches joueur et dans Analyse.

@@ -239,7 +239,8 @@
     "seriesPowerBest": "{w} · máx. {v}",
     "pointsSetup": "Puntos: introdúcelos una vez para ver tu progreso →",
     "pointsMismatch": "SplatNet indica {rank}: tu valor no coincide, corrígelo →",
-    "pointsStopped": "Cálculo en pausa desde el {date}: ver por qué →"
+    "pointsStopped": "Cálculo en pausa desde el {date}: ver por qué →",
+    "next": "A continuación · {start} → {end}"
   },
   "xp": {
     "title": "Combate X",
@@ -586,7 +587,11 @@
     "window": "Abrir SPLATS",
     "window_app": "En su propia ventana",
     "window_browser": "En el navegador",
-    "windowHelp": "Ventana propia: sin pestañas ni barra de direcciones (Edge en modo aplicación, o tu navegador si falta Edge). Se aplica la próxima vez que abras SPLATS."
+    "windowHelp": "Ventana propia: sin pestañas ni barra de direcciones (Edge en modo aplicación, o tu navegador si falta Edge). Se aplica la próxima vez que abras SPLATS.",
+    "theme": "Tema",
+    "themeHelp": "Los colores de SPLATS: el negro resalta los colores de los modos, el morado es el tema original.",
+    "theme_black": "Negro",
+    "theme_purple": "Morado"
   },
   "season": {
     "pick": "Temporada",

@@ -1,9 +1,17 @@
 :root {
-  --bg: #120E18; --bg-deep: #0E0B13; --surface: #1C1726; --surface-2: #262035; --border: #2A2236; --border-strong: #352C45;
-  --text: #F4F1F8; --muted: #B8AFC8; --dim: #9A90AB;
+  /* 1.3.18: black by default; the former purple is the "purple" theme (below). */
+  --bg: #0D0D0F; --bg-deep: #08080A; --surface: #18181B; --surface-2: #222226; --border: #29292E; --border-strong: #34343A;
+  --text: #F4F4F6; --muted: #B6B6BE; --dim: #96969F;
+  --ink: #08080A; --text-soft: #E6E6EA; --dim-2: #6C6C74; --glow: rgba(255, 255, 255, 0.045);
   --win: #D6F53D; --loss: #FF8A4C; --mmr: #B49CFF; --level: #4DFF5F; --led: #E6F53A; --danger: #FF3B4E;
   --mode-x: #22E0B0; --mode-anarchy: #FF8A1F; --mode-turf: #4DF05A; --mode-private: #B49CFF;
   --tile-1: #E5338C; --tile-2: #22C46E; --tile-2-text: #0B2416; --tile-3: #5B3BE8;
   --radius: 24px; --radius-s: 14px;
   --font: "Montserrat", system-ui, sans-serif; --font-led: "DotGothic16", ui-monospace, monospace;
+}
+/* 1.3.18: SPLATS' former colours, kept as a theme (Settings > General). */
+:root[data-theme="purple"] {
+  --bg: #120E18; --bg-deep: #0E0B13; --surface: #1C1726; --surface-2: #262035; --border: #2A2236; --border-strong: #352C45;
+  --text: #F4F1F8; --muted: #B8AFC8; --dim: #9A90AB;
+  --ink: #0B080F; --text-soft: #E8E2F2; --dim-2: #6E6580; --glow: rgba(91, 59, 232, 0.2);
 }

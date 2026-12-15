@@ -48,3 +48,16 @@ Deno.test("the Top 500 badges: one per division, plain shapes, used by the crown
   const common = read("app/ui/js/views/common.js");
   assertEquals(/ATLANTIC: "brand\/top500-tentatek\.svg"/.test(common) && /PACIFIC: "brand\/top500-takoroka\.svg"/.test(common), true);
 });
+
+// 1.3.18: the home mode cards: the captain's icons (drawn for SPLATS) and the wave of the ink that fills a card.
+Deno.test("the mode icons and the ink wave: plain shapes, used by the home page", () => {
+  for (const f of ["mode-x.svg", "mode-anarchy.svg", "mode-turf.svg", "ink-wave.svg"]) {
+    const svg = read(`app/ui/brand/${f}`);
+    assertEquals(/^<svg [^>]*viewBox="[\d. -]+"/.test(svg), true, f);
+    assertEquals(/<script|<style|href=|url\(|<image|<foreignObject|class=/i.test(svg), false, f);
+  }
+  const css = read("app/ui/css/app.css");
+  for (const m of ["x", "anarchy", "turf"]) assertEquals(css.includes(`url(../brand/mode-${m}.svg)`), true, m);
+  assertEquals(css.includes("url(../brand/ink-wave.svg)"), true);
+  assertEquals(read("app/ui/js/views/home.js").includes("nextRotations("), true);
+});

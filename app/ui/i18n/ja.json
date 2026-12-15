@@ -239,7 +239,8 @@
     "seriesPowerBest": "{w}・最高 {v}",
     "pointsSetup": "ポイント：一度入力すると進み具合が見られます →",
     "pointsMismatch": "SplatNetでは{rank}です。入力値と合わないので修正してください →",
-    "pointsStopped": "{date}から計算を一時停止：理由を見る →"
+    "pointsStopped": "{date}から計算を一時停止：理由を見る →",
+    "next": "次 · {start} → {end}"
   },
   "xp": {
     "title": "Xマッチ",
@@ -586,7 +587,11 @@
     "window": "SPLATSを開く",
     "window_app": "専用ウィンドウで",
     "window_browser": "ブラウザで",
-    "windowHelp": "専用ウィンドウ：タブやアドレスバーなし（アプリモードのEdge、Edgeがなければブラウザ）。次にSPLATSを開いたときから有効。"
+    "windowHelp": "専用ウィンドウ：タブやアドレスバーなし（アプリモードのEdge、Edgeがなければブラウザ）。次にSPLATSを開いたときから有効。",
+    "theme": "テーマ",
+    "themeHelp": "SPLATSの配色：ブラックはモードの色が映え、パープルは最初のテーマです。",
+    "theme_black": "ブラック",
+    "theme_purple": "パープル"
   },
   "season": {
     "pick": "シーズン",

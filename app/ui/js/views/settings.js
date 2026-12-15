@@ -6,6 +6,7 @@ import { updateCard } from "../update.js";
 import { fmtDateTime } from "../format.js";
 import { L } from "./common.js";
 import { qrSvg } from "../qr.js";
+import { applyTheme, THEMES } from "../theme.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams"];
 const MODES = ["x", "anarchy_series"];
@@ -83,8 +84,25 @@ export async function render(root, ctx) {
   const row = (label, control, help) =>
     h("div", { class: "set-row" }, h("div", {}, h("strong", {}, label), help ? h("p", { class: "muted set-help" }, help) : null), control);
   const sl = () => ({ ...s.stopLoss });
+  // 1.3.18: the colours, first of the card and shown as small samples (black by default, the former purple).
+  const themePicker = () => {
+    const box = h("div", { class: "theme-pick", role: "radiogroup", "aria-label": t("settings.theme") });
+    const draw = () => mount(box, ...THEMES.map((v) =>
+      h("button", { type: "button", class: "theme-opt", role: "radio", "aria-checked": String(s.theme === v), "data-swatch": v,
+        onClick: () => {
+          if (s.theme === v) return;
+          s.theme = applyTheme(v);
+          draw();
+          save({ theme: v });
+        } },
+        h("span", { class: "theme-sw", "aria-hidden": "true" }, h("span", { class: "sw-bar" }), h("span", { class: "sw-bar short" }), h("span", { class: "sw-dot" })),
+        h("span", { class: "theme-name" }, t(`settings.theme_${v}`)))));
+    draw();
+    return box;
+  };
   const general = h("section", { class: "card" },
       h("h2", {}, t("settings.general")),
+      row(t("settings.theme"), themePicker(), t("settings.themeHelp")),
       row(t("settings.lang"), langSelect(h, getLang(), async (l) => {
         await ctx.api.post("/api/settings", { lang: l }).catch(() => {});
         ctx.setLang(l);

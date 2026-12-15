@@ -5,7 +5,8 @@ import { goalLine } from "./goal.js";
 import { drawBestNine } from "./research.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtTime } from "../format.js";
-import { anarchyPointsChip, delta, GROUPS, L, modeBadge, modeIcon, num, pct, projectionText, RANKED, resBox, tintPage, when, xpDelta } from "./common.js";
+import { anarchyPointsChip, delta, GROUPS, L, modeBadge, num, pct, projectionText, RANKED, resBox, tintPage, when, xpDelta } from "./common.js";
+import { nextRotations } from "../nextrot.js";
 import { xpChart } from "./xpchart.js";
 
 let homeRule = "zones";
@@ -224,15 +225,49 @@ function turfCard(s) {
       h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.tracked")), h("span", { class: "stat-value num" }, num(s.matches)))));
 }
 
-function modeButtons(overview, ctx, rerender) {
+/** 1.3.18: the modes of the home page: no Private (the Team page covers it). */
+const HOME_GROUPS = GROUPS.filter((g) => g.id !== "private");
+
+/**
+ * 1.3.18: one card per mode, the captain's icon above its name. Ink of the mode's colour rises a third under the
+ * pointer and fills the chosen card; the icon and the text darken where it passes (a second, inked copy of the
+ * face, uncovered by a wave-shaped mask). Then the next rotation of the chosen mode.
+ */
+function modeButtons(overview, sch, ctx, rerender, focus) {
+  const face = (g, wr) => [
+    h("span", { class: `mc-icon mc-${g.id}`, "aria-hidden": "true" }),
+    h("span", { class: "mc-name" }, t(`modes.${g.id}`)),
+    focus ? null : h("span", { class: "mc-stat num" }, wr?.n ? `${pct(wr.rate)} · ${t("common.n", { n: wr.n })}` : t("common.noData")),
+  ];
   return h("section", { class: "modes", "aria-label": t("common.mode") },
-    GROUPS.map((g) => {
+    HOME_GROUPS.map((g) => {
       const wr = overview.modes.find((m) => m.mode === g.id)?.wr;
       return h("button", { type: "button", class: "mode-btn", style: { "--c": g.color }, "aria-pressed": ctx.group === g.id ? "true" : "false", onClick: () => { ctx.setGroup(g.id); rerender(); } },
-        modeIcon(g),
-        h("span", {}, h("span", { class: "label", style: { color: g.color } }, t(`modes.${g.id}`)),
-          h("span", { class: "stat num" }, wr?.n ? `${pct(wr.rate)} · ${t("common.matches", { n: wr.n })}` : t("common.noData"))));
-    }));
+        h("span", { class: "mc-layer" }, face(g, wr)),
+        h("span", { class: "mc-layer mc-ink", "aria-hidden": "true" }, face(g, wr)));
+    }),
+    nextCard(sch, ctx.group, focus));
+}
+
+/** 1.3.18: what comes after the current rotation of the chosen mode: the rule and its maps, with your win % there. */
+function nextCard(sch, group, focus) {
+  const list = nextRotations(sch.slots ?? [], group);
+  if (!list.length) return null;
+  const head = t("home.next", { start: fmtTime(list[0].start, L()), end: fmtTime(list[0].end, L()) });
+  const map = (st) => h("div", { class: "next-map", style: st.img ? { "--bgimg": `url("${st.img}")` } : {} },
+    h("span", { class: "mn" }, st.name),
+    focus ? null : h("span", { class: "mw num" }, st.n ? `${pct(st.rate)} · ${t("common.n", { n: st.n })}` : t("home.notPlayed")));
+  if (group === "anarchy") {
+    return h("section", { class: "next-card" },
+      h("div", { class: "nk" }, head),
+      h("div", { class: "next-rows" }, list.map((s) =>
+        h("div", { class: "next-row" }, h("span", { class: "rl" }, t(`modes.${s.mode}`), h("b", {}, t(`rules.${s.rule}`))), s.stages.slice(0, 2).map(map)))));
+  }
+  const s = list[0];
+  return h("section", { class: "next-card" },
+    h("div", { class: "nk" }, head),
+    h("div", { class: "nt" }, t(`rules.${s.rule}`)),
+    h("div", { class: "next-maps" }, s.stages.slice(0, 2).map(map)));
 }
 
 function lastMatches(items) {
@@ -372,6 +407,7 @@ function bottomRow(below, last, series) {
 
 export async function render(root, ctx) {
   const draw = async () => {
+    if (!HOME_GROUPS.some((x) => x.id === ctx.group)) ctx.setGroup("x"); // 1.3.18: Private left the home page
     tintPage(ctx.group);
     const q = `group=${ctx.group}`;
     const [current, settings] = await Promise.all([
@@ -391,9 +427,7 @@ export async function render(root, ctx) {
     const focusNote = focus
       ? h("section", { class: "card side focus-note" }, h("h2", {}, t("focus.title")), h("p", { class: "muted" }, t("focus.hidden")))
       : null;
-    const top = g === "private"
-      ? h("div", { class: "row" }, focus ? focusNote : seasonCard(overview, summary))
-      : h("div", { class: "row" }, rotationCard(sch, g), focus ? focusNote : g === "x" ? rulesCard(overview) : seasonCard(overview, summary));
+    const top = h("div", { class: "row" }, rotationCard(sch, g), focus ? focusNote : g === "x" ? rulesCard(overview) : seasonCard(overview, summary));
     const anarchy = !focus && g === "anarchy" ? await ctx.api.get("/api/anarchy?limit=1").catch(() => null) : null;
     const below = focus ? null : g === "x" ? await xpCard(ctx) : g === "anarchy" ? rankCard(summary, anarchy?.progress ?? null, anarchy?.projection ?? null) : g === "turf" ? turfCard(summary) : null;
     const toggleFocus = async () => {
@@ -427,7 +461,7 @@ export async function render(root, ctx) {
       monday && !focus && !weekHidden ? weekBanner() : null,
       festCard(sch.fest),
       top,
-      modeButtons(overview, ctx, draw),
+      modeButtons(overview, sch, ctx, draw, focus),
       focus ? null : bottomRow(below, lastMatches(list.items), g === "anarchy" ? seriesCards(ctx) : null));
   };
   await draw();
