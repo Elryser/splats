@@ -79,6 +79,12 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.19
+- Accueil : au clic sur un mode, l'encre monte jusqu'en haut de la carte (et l'ancienne se vide) avant que la page
+  change, et la couleur du fond glisse vers celle du nouveau mode. Avant, la page changeait d'un coup.
+- Accueil : les maps de la prochaine rotation ont le même filtre que celles de la rotation en cours (floutées sous
+  un voile sombre).
+
 NOUVEAU DANS LA 1.3.18
 - Nouveau thème noir par défaut : il fait ressortir les couleurs des modes. Le violet d'avant reste disponible dans
   Réglages > Général > Thème.
