@@ -227,6 +227,8 @@ function turfCard(s) {
 
 /** 1.3.18: the modes of the home page: no Private (the Team page covers it). */
 const HOME_GROUPS = GROUPS.filter((g) => g.id !== "private");
+/** How long the ink takes to fill a card (app.css: .mode-btn[aria-pressed="true"] .mc-ink): the page waits for it. */
+const INK_MS = 650;
 
 /**
  * 1.3.18: one card per mode, the captain's icon above its name. Ink of the mode's colour rises a third under the
@@ -242,7 +244,14 @@ function modeButtons(overview, sch, ctx, rerender, focus) {
   return h("section", { class: "modes", "aria-label": t("common.mode") },
     HOME_GROUPS.map((g) => {
       const wr = overview.modes.find((m) => m.mode === g.id)?.wr;
-      return h("button", { type: "button", class: "mode-btn", style: { "--c": g.color }, "aria-pressed": ctx.group === g.id ? "true" : "false", onClick: () => { ctx.setGroup(g.id); rerender(); } },
+      // The click fills this card and drains the other one first; the page is redrawn once the ink is up.
+      const choose = (ev) => {
+        if (ctx.group === g.id) return;
+        for (const b of ev.currentTarget.parentElement.querySelectorAll(".mode-btn")) b.setAttribute("aria-pressed", b === ev.currentTarget ? "true" : "false");
+        ctx.setGroup(g.id);
+        rerender({ settle: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : INK_MS });
+      };
+      return h("button", { type: "button", class: "mode-btn", style: { "--c": g.color }, "aria-pressed": ctx.group === g.id ? "true" : "false", onClick: choose },
         h("span", { class: "mc-layer" }, face(g, wr)),
         h("span", { class: "mc-layer mc-ink", "aria-hidden": "true" }, face(g, wr)));
     }),
@@ -254,7 +263,9 @@ function nextCard(sch, group, focus) {
   const list = nextRotations(sch.slots ?? [], group);
   if (!list.length) return null;
   const head = t("home.next", { start: fmtTime(list[0].start, L()), end: fmtTime(list[0].end, L()) });
-  const map = (st) => h("div", { class: "next-map", style: st.img ? { "--bgimg": `url("${st.img}")` } : {} },
+  // The same picture as the current rotation's tiles: slightly blurred under a dark veil.
+  const map = (st) => h("div", { class: `next-map${st.img ? " has-img" : ""}` },
+    st.img ? stageBg(st.img) : null,
     h("span", { class: "mn" }, st.name),
     focus ? null : h("span", { class: "mw num" }, st.n ? `${pct(st.rate)} · ${t("common.n", { n: st.n })}` : t("home.notPlayed")));
   if (group === "anarchy") {
@@ -406,7 +417,9 @@ function bottomRow(below, last, series) {
 }
 
 export async function render(root, ctx) {
-  const draw = async () => {
+  // settle (1.3.18): the least time before the page is replaced (a mode card's ink rising).
+  const draw = async ({ settle = 0 } = {}) => {
+    const settled = settle ? new Promise((r) => setTimeout(r, settle)) : null;
     if (!HOME_GROUPS.some((x) => x.id === ctx.group)) ctx.setGroup("x"); // 1.3.18: Private left the home page
     tintPage(ctx.group);
     const q = `group=${ctx.group}`;
@@ -456,6 +469,7 @@ export async function render(root, ctx) {
           h("path", { d: "M3.5 3.5l9 9M12.5 3.5l-9 9", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }))));
       return wrap;
     };
+    if (settled) await settled;
     mount(root,
       sessionCard(current, settings, toggleFocus),
       monday && !focus && !weekHidden ? weekBanner() : null,
@@ -465,6 +479,6 @@ export async function render(root, ctx) {
       focus ? null : bottomRow(below, lastMatches(list.items), g === "anarchy" ? seriesCards(ctx) : null));
   };
   await draw();
-  ctx.onNewData = draw;
+  ctx.onNewData = () => draw();
   return () => (ctx.onNewData = null);
 }
