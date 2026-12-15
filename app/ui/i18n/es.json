@@ -591,7 +591,9 @@
     "theme": "Tema",
     "themeHelp": "Los colores de SPLATS: el negro resalta los colores de los modos, el morado es el tema original.",
     "theme_black": "Negro",
-    "theme_purple": "Morado"
+    "theme_purple": "Morado",
+    "events": "Temas de eventos",
+    "eventsHelp": "Navidad, Año Nuevo, Halloween… y los Splatfests: una decoración ligera la semana anterior, según el país de tu PC."
   },
   "season": {
     "pick": "Temporada",
@@ -1886,5 +1888,21 @@
     "title": "Combates perdidos",
     "line": "{mode}: entre el {from} y el {to}",
     "help": "SplatNet solo guarda los {n} últimos combates de cada tipo: si SPLATS no se abre lo bastante a menudo, los más antiguos ya no están. Las estadísticas de esos periodos están incompletas."
+  },
+  "events": {
+    "christmas": "Navidad",
+    "newyear": "Año Nuevo",
+    "lunar": "Año Nuevo Lunar",
+    "halloween": "Halloween",
+    "valentine": "San Valentín",
+    "fest": "Festival",
+    "christmasDay": "¡Feliz Navidad!",
+    "newyearDay": "¡Feliz Año Nuevo!",
+    "lunarDay": "¡Feliz Año Nuevo Lunar!",
+    "halloweenDay": "¡Feliz Halloween!",
+    "valentineDay": "¡Feliz San Valentín!",
+    "festDay": "Festival en curso",
+    "daysLeft": "faltan {n} días",
+    "dayLeft": "falta 1 día"
   }
 }

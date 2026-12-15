@@ -591,7 +591,9 @@
     "theme": "Design",
     "themeHelp": "Die Farben von SPLATS: Schwarz hebt die Modusfarben hervor, Lila ist das ursprüngliche Design.",
     "theme_black": "Schwarz",
-    "theme_purple": "Lila"
+    "theme_purple": "Lila",
+    "events": "Event-Designs",
+    "eventsHelp": "Weihnachten, Neujahr, Halloween … und Splatfeste: eine dezente Deko in der Woche davor, passend zum Land deines PCs."
   },
   "season": {
     "pick": "Saison",
@@ -1886,5 +1888,21 @@
     "title": "Verpasste Matches",
     "line": "{mode}: zwischen {from} und {to}",
     "help": "SplatNet behält nur die letzten {n} Matches jeder Art: läuft SPLATS nicht oft genug, sind die ältesten weg. Die Statistiken dieser Zeiträume sind unvollständig."
+  },
+  "events": {
+    "christmas": "Weihnachten",
+    "newyear": "Neujahr",
+    "lunar": "Mondneujahr",
+    "halloween": "Halloween",
+    "valentine": "Valentinstag",
+    "fest": "Splatfest",
+    "christmasDay": "Frohe Weihnachten!",
+    "newyearDay": "Frohes neues Jahr!",
+    "lunarDay": "Frohes Mondneujahr!",
+    "halloweenDay": "Fröhliches Halloween!",
+    "valentineDay": "Schönen Valentinstag!",
+    "festDay": "Splatfest läuft",
+    "daysLeft": "noch {n} Tage",
+    "dayLeft": "noch 1 Tag"
   }
 }

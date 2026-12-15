@@ -103,6 +103,11 @@ export async function render(root, ctx) {
   const general = h("section", { class: "card" },
       h("h2", {}, t("settings.general")),
       row(t("settings.theme"), themePicker(), t("settings.themeHelp")),
+      row(t("settings.events"), check(s.eventThemes, async (v) => {
+        await save({ eventThemes: v });
+        if (ctx.status?.settings) ctx.status.settings.eventThemes = v;
+        ctx.refreshEvent?.();
+      }, t("settings.on")), t("settings.eventsHelp")),
       row(t("settings.lang"), langSelect(h, getLang(), async (l) => {
         await ctx.api.post("/api/settings", { lang: l }).catch(() => {});
         ctx.setLang(l);

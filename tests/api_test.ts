@@ -213,3 +213,11 @@ Deno.test("api schedules suggests your weapons for the current rotations", async
   assertEquals("weaponImg" in x.weapons[0], true);
   app.close();
 });
+
+// 1.3.18: event themes can be turned off; on by default.
+Deno.test("event themes: on by default, can be turned off", async () => {
+  const app = await demo();
+  assertEquals((await (await handle(get("/api/settings"), app, PORT)).json()).eventThemes, true);
+  await handle(post("/api/settings", { eventThemes: false }), app, PORT);
+  assertEquals((await (await handle(get("/api/settings"), app, PORT)).json()).eventThemes, false);
+});

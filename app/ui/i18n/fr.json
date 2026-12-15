@@ -591,7 +591,9 @@
     "theme": "Thème",
     "themeHelp": "Les couleurs de SPLATS : le noir fait ressortir les couleurs des modes, le violet est le thème d'origine.",
     "theme_black": "Noir",
-    "theme_purple": "Violet"
+    "theme_purple": "Violet",
+    "events": "Thèmes d'événement",
+    "eventsHelp": "Noël, Nouvel An, Halloween… et les festivals : un décor léger la semaine qui précède, selon le pays de ton PC."
   },
   "season": {
     "pick": "Saison",
@@ -1886,5 +1888,21 @@
     "title": "Matchs manqués",
     "line": "{mode} : entre le {from} et le {to}",
     "help": "SplatNet ne garde que les {n} derniers matchs de chaque type : quand SPLATS ne tourne pas assez souvent, les plus anciens ne sont plus là. Les stats de ces périodes sont incomplètes."
+  },
+  "events": {
+    "christmas": "Noël",
+    "newyear": "Nouvel An",
+    "lunar": "Nouvel An lunaire",
+    "halloween": "Halloween",
+    "valentine": "Saint-Valentin",
+    "fest": "Festival",
+    "christmasDay": "Joyeux Noël !",
+    "newyearDay": "Bonne année !",
+    "lunarDay": "Bonne année lunaire !",
+    "halloweenDay": "Joyeux Halloween !",
+    "valentineDay": "Joyeuse Saint-Valentin !",
+    "festDay": "Festival en cours",
+    "daysLeft": "J-{n}",
+    "dayLeft": "J-1"
   }
 }
