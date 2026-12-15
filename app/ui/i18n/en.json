@@ -591,7 +591,9 @@
     "theme": "Theme",
     "themeHelp": "SPLATS' colours: black brings out the mode colours, purple is the original theme.",
     "theme_black": "Black",
-    "theme_purple": "Purple"
+    "theme_purple": "Purple",
+    "events": "Event themes",
+    "eventsHelp": "Christmas, New Year, Halloween… and Splatfests: a light decoration the week before, for your PC's country."
   },
   "season": {
     "pick": "Season",
@@ -1886,5 +1888,21 @@
     "title": "Missed matches",
     "line": "{mode}: between {from} and {to}",
     "help": "SplatNet only keeps the latest {n} matches of each kind: when SPLATS doesn't run often enough, the oldest are gone. The stats of those stretches are incomplete."
+  },
+  "events": {
+    "christmas": "Christmas",
+    "newyear": "New Year",
+    "lunar": "Lunar New Year",
+    "halloween": "Halloween",
+    "valentine": "Valentine's Day",
+    "fest": "Splatfest",
+    "christmasDay": "Merry Christmas!",
+    "newyearDay": "Happy New Year!",
+    "lunarDay": "Happy Lunar New Year!",
+    "halloweenDay": "Happy Halloween!",
+    "valentineDay": "Happy Valentine's Day!",
+    "festDay": "Splatfest on now",
+    "daysLeft": "{n} days to go",
+    "dayLeft": "1 day to go"
   }
 }

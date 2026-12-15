@@ -591,7 +591,9 @@
     "theme": "Thema",
     "themeHelp": "De kleuren van SPLATS: zwart laat de moduskleuren uitkomen, paars is het oorspronkelijke thema.",
     "theme_black": "Zwart",
-    "theme_purple": "Paars"
+    "theme_purple": "Paars",
+    "events": "Evenementthema's",
+    "eventsHelp": "Kerst, Nieuwjaar, Halloween… en Splatfests: een lichte versiering in de week ervoor, volgens het land van je pc."
   },
   "season": {
     "pick": "Seizoen",
@@ -1886,5 +1888,21 @@
     "title": "Gemiste matches",
     "line": "{mode}: tussen {from} en {to}",
     "help": "SplatNet bewaart alleen de laatste {n} matches van elke soort: draait SPLATS niet vaak genoeg, dan zijn de oudste weg. De statistieken van die periodes zijn onvolledig."
+  },
+  "events": {
+    "christmas": "Kerst",
+    "newyear": "Nieuwjaar",
+    "lunar": "Maannieuwjaar",
+    "halloween": "Halloween",
+    "valentine": "Valentijnsdag",
+    "fest": "Splatfest",
+    "christmasDay": "Vrolijk kerstfeest!",
+    "newyearDay": "Gelukkig nieuwjaar!",
+    "lunarDay": "Gelukkig maannieuwjaar!",
+    "halloweenDay": "Fijne Halloween!",
+    "valentineDay": "Fijne Valentijnsdag!",
+    "festDay": "Splatfest bezig",
+    "daysLeft": "nog {n} dagen",
+    "dayLeft": "nog 1 dag"
   }
 }

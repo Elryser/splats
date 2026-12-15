@@ -591,7 +591,9 @@
     "theme": "主題",
     "themeHelp": "SPLATS 的配色：黑色更能突顯模式顏色，紫色是最初的主題。",
     "theme_black": "黑色",
-    "theme_purple": "紫色"
+    "theme_purple": "紫色",
+    "events": "節日主題",
+    "eventsHelp": "聖誕節、新年、萬聖節……以及祭典：依電腦所在國家，在節日前一週顯示簡單裝飾。"
   },
   "season": {
     "pick": "賽季",
@@ -1886,5 +1888,21 @@
     "title": "漏掉的對戰",
     "line": "{mode}：{from}至{to}之間",
     "help": "SplatNet每種只保留最近{n}場：SPLATS執行得不夠勤時，較早的對戰就沒了。這些時段的統計不完整。"
+  },
+  "events": {
+    "christmas": "聖誕節",
+    "newyear": "新年",
+    "lunar": "春節",
+    "halloween": "萬聖節",
+    "valentine": "情人節",
+    "fest": "祭典",
+    "christmasDay": "聖誕快樂！",
+    "newyearDay": "新年快樂！",
+    "lunarDay": "新春快樂！",
+    "halloweenDay": "萬聖節快樂！",
+    "valentineDay": "情人節快樂！",
+    "festDay": "祭典進行中",
+    "daysLeft": "還有{n}天",
+    "dayLeft": "還有1天"
   }
 }

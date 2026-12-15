@@ -591,7 +591,9 @@
     "theme": "테마",
     "themeHelp": "SPLATS 색상: 블랙은 모드 색이 돋보이고, 퍼플은 원래 테마입니다.",
     "theme_black": "블랙",
-    "theme_purple": "퍼플"
+    "theme_purple": "퍼플",
+    "events": "이벤트 테마",
+    "eventsHelp": "크리스마스, 새해, 핼러윈… 그리고 페스티벌: PC 국가에 맞춰 일주일 전부터 가벼운 장식."
   },
   "season": {
     "pick": "시즌",
@@ -1886,5 +1888,21 @@
     "title": "놓친 경기",
     "line": "{mode}: {from} ~ {to}",
     "help": "SplatNet은 종류별로 최근 {n}경기만 보관합니다. SPLATS를 자주 실행하지 않으면 오래된 경기는 사라집니다. 이 기간의 통계는 불완전합니다."
+  },
+  "events": {
+    "christmas": "크리스마스",
+    "newyear": "새해",
+    "lunar": "설날",
+    "halloween": "핼러윈",
+    "valentine": "밸런타인데이",
+    "fest": "페스티벌",
+    "christmasDay": "메리 크리스마스!",
+    "newyearDay": "새해 복 많이 받으세요!",
+    "lunarDay": "새해 복 많이 받으세요!",
+    "halloweenDay": "해피 핼러윈!",
+    "valentineDay": "해피 밸런타인데이!",
+    "festDay": "페스티벌 진행 중",
+    "daysLeft": "D-{n}",
+    "dayLeft": "D-1"
   }
 }

@@ -9,6 +9,7 @@ import { friendsMenu } from "./friends_menu.js";
 import { blurBehind } from "./backdrop.js";
 import { chatById, pickChat } from "./deepcut_chats.js";
 import { applyTheme, earlyTheme } from "./theme.js";
+import { activeEvent, countryOf } from "./events.js";
 
 earlyTheme();
 
@@ -102,7 +103,7 @@ ctx.icon = icon;
 const shell = {
   // The menu stays at the top of the screen while the page scrolls (1.3.8); Deep Cut's banner scrolls away.
   header: h("div", { class: "top-sticky" }),
-  ticker: h("div"),
+  ticker: h("div", { class: "ticker-host" }),
   banner: h("div"),
   main: h("main", { class: "page wrap", id: "main" }),
   footer: h("div"),
@@ -402,9 +403,13 @@ const stagesSaid = (sl) => {
 };
 
 async function renderTicker() {
-  ticker ??= createTicker(shell.ticker);
+  if (!ticker) {
+    ticker = createTicker(shell.ticker);
+    placeEventChip(); // createTicker empties its host
+  }
   const s = ctx.status;
   const parts = [];
+  if (currentEvent?.daysLeft === 0 && currentEvent.id !== "fest") parts.push(t(`events.${currentEvent.id}Day`)); // 1.3.18: the day itself
   try {
     const midnight = new Date();
     midnight.setHours(0, 0, 0, 0);
@@ -584,6 +589,54 @@ async function route() {
   window.scrollTo(0, 0);
 }
 
+// 1.3.18: event themes (events.js): Christmas, New Year, Halloween, Lunar New Year, Valentine's Day for the PC's
+// country, and Splatfests. A chip by the logo with the countdown, and the colours for the stripe and the decoration.
+let currentEvent = null;
+
+// The chip sits at the left of the LED ribbon, on every page (the top bar has no room left for it).
+function eventChip() {
+  const e = currentEvent;
+  if (!e) return null;
+  const name = t(`events.${e.id}`);
+  const label = e.daysLeft > 0 ? `${name} · ${t(e.daysLeft === 1 ? "events.dayLeft" : "events.daysLeft", { n: e.daysLeft })}` : t(`events.${e.id}Day`);
+  return h("div", { class: "wrap ev-row" },
+    h("span", { class: `ev-chip ev-${e.id}`, title: label, role: "note" },
+      h("span", { class: "ev-dots", "aria-hidden": "true" }, e.colors.map((c) => h("i", { style: { background: c } }))),
+      h("span", { class: "ev-label" }, label)));
+}
+
+// The ribbon's text fades out before the chip (--ev-cut: where the chip ends).
+const cutTicker = () => {
+  const chip = shell.ticker.querySelector(".ev-chip");
+  if (chip) shell.ticker.style.setProperty("--ev-cut", `${Math.ceil(chip.getBoundingClientRect().right - shell.ticker.getBoundingClientRect().left)}px`);
+};
+const placeEventChip = () => {
+  shell.ticker.querySelector(".ev-row")?.remove();
+  const chip = eventChip();
+  if (chip) {
+    shell.ticker.append(chip);
+    requestAnimationFrame(cutTicker);
+  }
+};
+addEventListener("resize", cutTicker);
+
+async function updateEvent() {
+  let e = null;
+  const st = ctx.status?.settings;
+  if (st?.eventThemes !== false) {
+    const sch = await api.get("/api/schedules").catch(() => null);
+    e = activeEvent(new Date(), countryOf(navigator.languages, st?.lang ?? getLang()), sch?.fest ?? null);
+  }
+  currentEvent = e;
+  const root = document.documentElement;
+  if (e) {
+    root.dataset.event = e.id;
+    e.colors.forEach((c, i) => root.style.setProperty(`--ev${i + 1}`, c));
+  } else delete root.dataset.event;
+  placeEventChip();
+}
+ctx.refreshEvent = updateEvent;
+
 async function start() {
   let lang = defaultLang();
   try {
@@ -595,6 +648,8 @@ async function start() {
   await setLang(lang);
   window.addEventListener("hashchange", route);
   await route();
+  await updateEvent().catch(() => {});
+  setInterval(() => updateEvent().catch(() => {}), 30 * 60_000);
   setInterval(async () => {
     const prev = ctx.status?.sync?.lastSyncAt;
     await ctx.refreshStatus().catch(() => {});

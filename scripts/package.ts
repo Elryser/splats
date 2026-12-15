@@ -87,6 +87,9 @@ NOUVEAU DANS LA 1.3.18
   et l'analyse).
 - Accueil : à côté des modes, la prochaine rotation du mode choisi, avec ton win % sur ses maps. La ligne des
   horaires de la rotation passe dans la police de SPLATS, à la couleur du mode.
+- Thèmes d'événement : la semaine avant Noël, le Nouvel An, Halloween, le Nouvel An lunaire et la Saint-Valentin
+  (selon le pays de ton PC), et pendant les festivals aux couleurs des équipes : un liseré, un petit décor en haut
+  des pages et un compte à rebours dans le bandeau. Désactivable dans Réglages > Général.
 
 NOUVEAU DANS LA 1.3.17
 - Couronnes du Top 500 : un badge par division (orange pour OculR, vert pour Cubic) à la place de la couronne et

@@ -1006,3 +1006,34 @@ main.page[data-tint] {
 .qr-row { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; }
 .qr-row .qr { flex: none; border-radius: 10px; }
 .qr-row p { margin: 0; max-width: 240px; }
+
+/* 1.3.18: event themes (js/events.js): a stripe under the top bar, a chip by the logo with the countdown, a light
+   decoration at the top of the page, under the cards. The data colours (wins, losses, modes) never change. */
+.ev-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  border: 1.5px solid var(--ev1); background: color-mix(in srgb, var(--ev1) 16%, var(--bg-deep)); color: var(--text); font-weight: 900; font-size: 12px; }
+.ticker-host { position: relative; }
+.ev-row { position: absolute; inset: 0; display: flex; align-items: center; pointer-events: none; }
+.ev-row .ev-chip { pointer-events: auto; }
+.ticker-host:has(.ev-row) .ticker { -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--ev-cut, 200px) + 8px), #000 calc(var(--ev-cut, 200px) + 56px));
+  mask-image: linear-gradient(90deg, transparent calc(var(--ev-cut, 200px) + 8px), #000 calc(var(--ev-cut, 200px) + 56px)); }
+.ev-dots { display: inline-flex; gap: 3px; }
+.ev-dots i { width: 7px; height: 7px; border-radius: 50%; }
+
+:root[data-event] .topbar { position: relative; }
+:root[data-event] .topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none;
+  background: linear-gradient(90deg, var(--ev1) 0 33.4%, var(--ev2) 33.4% 66.7%, var(--ev3) 66.7%); }
+:root[data-event="christmas"] .topbar::after { background: repeating-linear-gradient(135deg, var(--ev1) 0 14px, var(--ev2) 14px 28px); }
+:root[data-event] main.page { position: relative; isolation: isolate; }
+:root[data-event] main.page::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 460px; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 520px 300px at 12% 0%, color-mix(in srgb, var(--ev1) 28%, transparent), transparent 70%),
+    radial-gradient(ellipse 520px 300px at 50% 0%, color-mix(in srgb, var(--ev2) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 520px 300px at 88% 0%, color-mix(in srgb, var(--ev3) 24%, transparent), transparent 70%); }
+/* Snow (Christmas) and sparkles (New Year) fade out before the cards' content. */
+:root[data-event="christmas"] main.page::before, :root[data-event="newyear"] main.page::before {
+  -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+:root[data-event="christmas"] main.page::before { background-image: radial-gradient(3px 3px at 20px 30px, rgba(255, 255, 255, 0.9), transparent),radial-gradient(2px 2px at 80px 120px, rgba(255, 255, 255, 0.7), transparent),radial-gradient(3px 3px at 150px 60px, rgba(255, 255, 255, 0.8), transparent),radial-gradient(2px 2px at 210px 170px, rgba(255, 255, 255, 0.6), transparent),radial-gradient(4px 4px at 260px 20px, rgba(255, 255, 255, 0.9), transparent),radial-gradient(2px 2px at 40px 200px, rgba(255, 255, 255, 0.6), transparent),radial-gradient(3px 3px at 120px 240px, rgba(255, 255, 255, 0.8), transparent),radial-gradient(2px 2px at 300px 110px, rgba(255, 255, 255, 0.7), transparent),radial-gradient(3px 3px at 180px 280px, rgba(255, 255, 255, 0.6), transparent),radial-gradient(2px 2px at 330px 250px, rgba(255, 255, 255, 0.8), transparent), radial-gradient(3px 3px at 20px 30px, rgba(255, 255, 255, 0.9), transparent),radial-gradient(2px 2px at 80px 120px, rgba(255, 255, 255, 0.7), transparent),radial-gradient(3px 3px at 150px 60px, rgba(255, 255, 255, 0.8), transparent),radial-gradient(2px 2px at 210px 170px, rgba(255, 255, 255, 0.6), transparent),radial-gradient(4px 4px at 260px 20px, rgba(255, 255, 255, 0.9), transparent),radial-gradient(2px 2px at 40px 200px, rgba(255, 255, 255, 0.6), transparent),radial-gradient(3px 3px at 120px 240px, rgba(255, 255, 255, 0.8), transparent),radial-gradient(2px 2px at 300px 110px, rgba(255, 255, 255, 0.7), transparent),radial-gradient(3px 3px at 180px 280px, rgba(255, 255, 255, 0.6), transparent),radial-gradient(2px 2px at 330px 250px, rgba(255, 255, 255, 0.8), transparent);
+  background-size: 360px 300px, 250px 210px; background-position: 0 0, 120px 40px; opacity: 0.55; animation: ev-snow 16s linear infinite; }
+@keyframes ev-snow { to { background-position: 30px 300px, 150px 250px; } }
+:root[data-event="newyear"] main.page::before { background-image: radial-gradient(3px 3px at 30px 40px, var(--ev1), transparent),radial-gradient(2px 2px at 90px 140px, var(--ev2), transparent),radial-gradient(3px 3px at 170px 70px, var(--ev1), transparent),radial-gradient(2px 2px at 230px 190px, var(--ev2), transparent),radial-gradient(3px 3px at 280px 30px, var(--ev1), transparent),radial-gradient(2px 2px at 50px 230px, var(--ev2), transparent),radial-gradient(3px 3px at 140px 260px, var(--ev1), transparent),radial-gradient(2px 2px at 320px 120px, var(--ev2), transparent); background-size: 360px 300px; opacity: 0.7; animation: ev-twinkle 3.2s ease-in-out infinite alternate; }
+@keyframes ev-twinkle { from { opacity: 0.35; } to { opacity: 0.8; } }
+@media (prefers-reduced-motion: reduce) { :root[data-event] main.page::before { animation: none; } }
