@@ -62,7 +62,7 @@ CE QUE FAIT SPLATS
   filtres par arme et par patch.
 - Sessions : bilan de chaque session, fatigue et tilt, durée idéale, matchs à revoir, journal.
 - Analyse : stats à la minute, facteurs de victoire, matchups, compos, adversaires récurrents,
-  Labo (builds, comparaison A/B).
+  Builds (ce que ton stuff change, essai de build en cours, A/B, arme contre arme).
 - Équipe (mode capitaine) : parties privées regroupées en sets, rapports de set, roster, adversaires.
 - Profil : trophées, badges, Arsenal Power, toutes tes armes avec leur fiche, joueurs croisés.
 - Partage : récap Discord, image récap, overlay OBS, accès depuis ton téléphone, export CSV.
@@ -78,6 +78,24 @@ CE QUE FAIT SPLATS
 - Page Match X : top 500 et méta des deux divisions, place théorique, meilleur joueur par arme.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
+
+NOUVEAU DANS LA 1.3.20
+- Analyse : le Labo devient « Builds », centré sur une arme (tes 3 armes les plus jouées en un clic, les autres
+  par la recherche). Chaque build a ses spéciaux, morts et encrage à la minute comparés à ta moyenne avec
+  l'arme, et son win % avec sa marge : « pas encore sûr » tant que l'écart peut venir du hasard. Les builds qui
+  ne diffèrent que d'un bonus secondaire sont regroupés, et « Voir les matchs » ouvre leurs dernières parties.
+- Builds, A contre B : seuls les bonus qui changent, l'effet sur chaque stat (« sûr » ou « pas de différence »),
+  le win %, le détail par règle et une phrase de lecture.
+- Builds, essai en cours : quand tu portes un nouveau build, SPLATS le suit contre ton build habituel jusqu'à
+  30 matchs (« déjà visible », « à confirmer », « trop tôt pour juger »). Rappel dans la carte de session de
+  l'accueil et sur la page de la session où il a commencé.
+- Builds, les autres joueurs de ton arme dans tes lobbys : leurs builds les plus portés, le tien encadré, et
+  tes stats face au plus porté. L'effet de chaque bonus chez toi (+10 points), quand tu l'as assez fait varier.
+- Builds, courbe d'XP : une bande sous la courbe montre le build porté (5 couleurs au plus, les essais de moins
+  de 5 matchs fondus), survol pour le détail, clic dans la légende pour isoler un build, par saison, mois ou
+  100 derniers matchs.
+- Builds, Arme contre arme : tes armes comparées de la même façon (le Calibre 2000 contre le chic, par exemple).
+- Accès directs : « Voir ce build » sur ta ligne d'un match, « Tes builds avec cette arme » sur la fiche d'arme.
 
 NOUVEAU DANS LA 1.3.19
 - Accueil : au clic sur un mode, l'encre monte jusqu'en haut de la carte (et l'ancienne se vide) avant que la page

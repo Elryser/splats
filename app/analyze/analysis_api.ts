@@ -1,4 +1,4 @@
-// What the Analysis, Lab and Goals screens receive, names in the app language.
+// What the Analysis and Goals screens receive (Builds: builds_api.ts), names in the app language.
 import type { Repo } from "../db/repo.ts";
 import type { Localizer } from "../lexicon/localize.ts";
 import type { Filters, Rule } from "../types.ts";
@@ -8,7 +8,6 @@ import { buildMatchups, recurring, teammates } from "./matchups.ts";
 import { compositions, paintHeavy } from "./composition.ts";
 import { SMALL_SAMPLE } from "../config.ts";
 import { buildDecisive } from "./decisive.ts";
-import { buildLab, tagLab } from "./lab.ts";
 import { byPatch, type Patch } from "./patches.ts";
 import { cleanGoals, type Goals, projectGoal, setPlan } from "./goals.ts";
 import { xSets } from "./set_stakes.ts";
@@ -61,20 +60,6 @@ export function analysisPayload(repo: Repo, f: Filters, loc: Localizer, patches:
     lossProfile: lossProfile(repo.allMatches(f)),
     medals: medalSummary(repo.allMatches(f), loc.awardDict()),
     patches: byPatch(repo.allMatches(noPatch), patches),
-  };
-}
-
-export function labPayload(repo: Repo, f: Filters, loc: Localizer) {
-  const rows = repo.selfGearRows(f);
-  const lab = buildLab(rows);
-  return {
-    builds: lab.builds.slice(0, 40).map((b) => ({
-      ...b,
-      weaponName: loc.name("weapon", b.weaponId, b.weaponName),
-      weaponImg: loc.img("weapon", b.weaponId),
-      abilities: b.abilities.map((a) => ({ ...a, name: loc.name("power", a.key, a.name), img: loc.img("power", a.key) })),
-    })),
-    tags: tagLab(rows, repo.journal(f.accountId)),
   };
 }
 

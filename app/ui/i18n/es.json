@@ -610,7 +610,6 @@
     "tabs": "Pestañas",
     "tabPerf": "Rendimiento",
     "tabMatchups": "Enfrentamientos",
-    "tabLab": "Laboratorio",
     "patch": "Parche",
     "allPatches": "Todos los parches",
     "empty": "Aún no hay combates para estos filtros.",
@@ -681,7 +680,8 @@
     "sortWorst": "Peores",
     "sortBest": "Mejores",
     "sortMost": "Más vistas",
-    "sortBy": "Ordenar"
+    "sortBy": "Ordenar",
+    "tabBuilds": "Builds"
   },
   "team": {
     "title": "Mi equipo",
@@ -1904,5 +1904,137 @@
     "festDay": "Festival en curso",
     "daysLeft": "faltan {n} días",
     "dayLeft": "falta 1 día"
+  },
+  "builds": {
+    "weapon": "Arma",
+    "more": "+{n}",
+    "help": {
+      "greenW": "Verde",
+      "green": ": mejor de lo habitual con esta arma",
+      "orangeW": "Naranja",
+      "orange": ": peor",
+      "barW": "Barra del % de victorias",
+      "bar": ": dónde puede estar de verdad, según el número de combates",
+      "sureW": "Seguro",
+      "sure": ": la diferencia no se debe al azar"
+    },
+    "title": "Tus builds",
+    "lead": "Cada build y lo que cambia en tus estadísticas. «Ver combates» abre sus últimas partidas.",
+    "col": {
+      "build": "Build",
+      "matches": "Combates",
+      "wr": "% victorias"
+    },
+    "stat": {
+      "specials": "Especiales / min",
+      "deaths": "Derrotas / min",
+      "paint": "Entintado / min",
+      "few": "pocos combates",
+      "same": "≈ tu media",
+      "vs": "{d} vs tu media",
+      "noRef": "ningún otro build para comparar"
+    },
+    "statShort": {
+      "specials": "de especiales",
+      "deaths": "de derrotas",
+      "paint": "de entintado"
+    },
+    "wr": {
+      "tooFew": "pocos combates ({n} mín.)",
+      "few": "aún no es seguro",
+      "same": "como los demás",
+      "better": "mejor, seguro",
+      "worse": "peor, seguro"
+    },
+    "pickA": "Build A",
+    "pickB": "Build B",
+    "variants": "{n} variantes agrupadas",
+    "seeMatches": "Ver combates →",
+    "hideMatches": "Ocultar combates",
+    "lastOnly": "Los {n} últimos.",
+    "mergedNote": "Los builds que solo difieren en una habilidad secundaria (3 puntos) se agrupan.",
+    "pickTwo": "Marca un build A y un build B para compararlos.",
+    "trial": {
+      "title": "Prueba en curso · nuevo build",
+      "vsUsual": "respecto a tu build habitual",
+      "progress": "{n} de {target} combates para una opinión segura · desde el {date}",
+      "visible": "ya se nota",
+      "confirm": "por confirmar",
+      "early": "demasiado pronto"
+    },
+    "cmp": {
+      "title": "A contra B",
+      "diff": "Solo las habilidades que cambian de A a B:",
+      "effect": "Efecto medido",
+      "verdict": "Veredicto",
+      "better": "B mejor, seguro",
+      "worse": "B peor, seguro",
+      "same": "sin diferencia",
+      "few": "pocos combates",
+      "sureDelta": "B {d}, seguro",
+      "withB": "Con B:",
+      "noStat": "Con B, ninguna estadística cambia con seguridad.",
+      "wr": {
+        "better": "Y B gana más a menudo, seguro.",
+        "worse": "Y B gana menos a menudo, seguro.",
+        "same": "El % de victorias no cambia con seguridad.",
+        "few": "Aún faltan combates para juzgar el % de victorias."
+      },
+      "rule": {
+        "better": "B gana de verdad más aquí",
+        "worse": "B gana de verdad menos aquí"
+      },
+      "rulesNote": "Por modo, para comparar en igualdad de condiciones. «—»: menos de {n} combates."
+    },
+    "weapons": {
+      "toggle": "Arma contra arma",
+      "title": "Tus armas",
+      "lead": "Cada arma comparada con tus otras armas. Marca un arma A y un arma B para compararlas.",
+      "col": "Arma",
+      "pickTwo": "Marca un arma A y un arma B para compararlas."
+    },
+    "others": {
+      "title": "Los demás {weapon} de tus salas",
+      "lead": "{n} jugadores con tu arma, agrupados por sus dos habilidades principales:",
+      "share": "Jugadores",
+      "you": "TÚ",
+      "vs": "Frente al build más usado, tú:",
+      "same": "Frente al build más usado, tus estadísticas no difieren con seguridad.",
+      "none": "Aún no hay otro jugador con tu arma en tus combates.",
+      "note": "Sacado del equipo de los 8 jugadores de cada combate."
+    },
+    "effects": {
+      "title": "El efecto de cada habilidad, en tu caso",
+      "lead": "Calculado sobre todos tus builds del arma ({n} combates).",
+      "per": "+10 de {name}",
+      "flat": "poco variada para medirla",
+      "none": "sin efecto visible",
+      "note": "Una habilidad que nunca cambiaste no se puede medir, y dos habilidades cambiadas a la vez se mezclan.",
+      "unit": {
+        "specials": "especial / min",
+        "deaths": "derrota / min",
+        "paint": "entintado / min"
+      }
+    },
+    "curve": {
+      "title": "Tus builds en tu curva de poder X",
+      "lead": "Tus combates X con esta arma. La banda muestra el build que llevabas: pasa el ratón por un tramo.",
+      "period": {
+        "season": "Temporada",
+        "month": "Mes",
+        "last": "Últimos 100"
+      },
+      "periodLabel": "Periodo",
+      "none": "Aún no hay bastantes combates X con poder para esta arma.",
+      "tipHead": "{from} → {to} · {n} combates",
+      "xp": "Poder X en el periodo",
+      "see": "Ver este build →",
+      "others": "Otros ({n} builds)",
+      "note": "Las pruebas de menos de 5 combates se funden con el build anterior. Haz clic en un build para aislarlo y otra vez para ver todo. Una subida tras un cambio no demuestra que el build sea la causa."
+    },
+    "open": "Tus builds con esta arma →",
+    "matchLink": "Ver este build en Builds →",
+    "trialHome": "Prueba de build con {weapon}: {n} de {target} combates",
+    "sessionNew": "Nuevo build probado con {weapon}: {n} combates por ahora."
   }
 }

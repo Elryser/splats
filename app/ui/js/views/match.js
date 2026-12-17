@@ -1,4 +1,5 @@
 import { h, mount } from "../dom.js";
+import { buildsLink } from "./builds.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
 import { crownChip, crownIcon, L, medalIcon, modal, num, replayChip, replayNote, resultPill, tintPage } from "./common.js";
@@ -48,6 +49,7 @@ function playerSheet(p, ctx) {
           p.specialName ? h("span", { class: "with-thumb" }, img(p.specialImg, "", "", "kit-icon"), p.specialName) : null))),
     h("h3", { class: "sheet-title" }, t("match.equipment")),
     h("ul", { class: "sheet-gears" }, [p.gear.head, p.gear.clothes, p.gear.shoes].map(piece)),
+    p.isSelf ? buildsLink(ctx, p.weaponId, t("builds.matchLink")) : null,
     h("div", { class: "sheet-actions" },
       open ? h("a", { class: "btn-small sheet-btn", href: open, onClick: () => close() }, t("match.seePlayer")) : null,
       h("button", { type: "button", class: "btn-small sheet-btn sheet-close", onClick: close }, t("common.close"))),
@@ -93,7 +95,7 @@ function teamTable(title, players, ctx) {
             h("td", {}, kad(p) ?? h("span", { class: "dim" }, t("match.disconnected"))),
             h("td", {}, p.specials ?? "–"),
             h("td", {}, num(p.paint)),
-            h("td", {}, gearCell(p)));
+            h("td", {}, gearCell(p), p.isSelf ? buildsLink(ctx, p.weaponId, t("builds.matchLink")) : null));
         })))));
 }
 

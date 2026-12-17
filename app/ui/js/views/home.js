@@ -1,6 +1,7 @@
 import { img, weaponIcon } from "../img.js";
 import { h, mount } from "../dom.js";
 import { heldLine, luckLine } from "./session.js";
+import { trialLine } from "./builds.js";
 import { goalLine } from "./goal.js";
 import { drawBestNine } from "./research.js";
 import { t, fmtMinutes } from "../i18n.js";
@@ -324,7 +325,7 @@ async function xpCard(ctx) {
 }
 
 /** The session in progress, with the stop-loss state. Hidden when no session is running. */
-function sessionCard(s, settings, toggleFocus) {
+function sessionCard(s, settings, toggleFocus, trial = null) {
   if (!s) return null;
   const focusBtn = h("button", { type: "button", class: "btn-small", "aria-pressed": settings?.focus ? "true" : "false", onClick: toggleFocus },
     settings?.focus ? t("focus.off") : t("focus.on"));
@@ -359,6 +360,7 @@ function sessionCard(s, settings, toggleFocus) {
     goalLine(s.goal),
     lowShown ? [h("p", { class: "stoploss-msg", role: "status" }, t("form.low", { n: s.formLow })), heldLine(s.held)] : null,
     luckLine(s.luck, lowShown ? null : s.held), // the stat that holds, once
+    trial, // 1.3.20: a build being tried, with its link to Builds
     tripped ? h("p", { class: "stoploss-msg", role: "status" }, t("session.stopLoss")) : null);
 }
 
@@ -423,9 +425,10 @@ export async function render(root, ctx) {
     if (!HOME_GROUPS.some((x) => x.id === ctx.group)) ctx.setGroup("x"); // 1.3.18: Private left the home page
     tintPage(ctx.group);
     const q = `group=${ctx.group}`;
-    const [current, settings] = await Promise.all([
+    const [current, settings, trial] = await Promise.all([
       ctx.api.get("/api/session/current").catch(() => null),
       ctx.api.get("/api/settings").catch(() => null),
+      ctx.api.get("/api/builds/trial").then((x) => x.trial).catch(() => null),
     ]);
     const [overview, sch, summary, list] = await Promise.all([
       ctx.api.get("/api/overview"),
@@ -471,7 +474,7 @@ export async function render(root, ctx) {
     };
     if (settled) await settled;
     mount(root,
-      sessionCard(current, settings, toggleFocus),
+      sessionCard(current, settings, toggleFocus, current ? trialLine(ctx, trial) : null),
       monday && !focus && !weekHidden ? weekBanner() : null,
       festCard(sch.fest),
       top,

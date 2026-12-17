@@ -610,7 +610,6 @@
     "tabs": "Tabbladen",
     "tabPerf": "Prestaties",
     "tabMatchups": "Matchups",
-    "tabLab": "Lab",
     "patch": "Patch",
     "allPatches": "Alle patches",
     "empty": "Nog geen gevechten voor deze filters.",
@@ -681,7 +680,8 @@
     "sortWorst": "Slechtste",
     "sortBest": "Beste",
     "sortMost": "Vaakst gezien",
-    "sortBy": "Sorteren"
+    "sortBy": "Sorteren",
+    "tabBuilds": "Builds"
   },
   "team": {
     "title": "Mijn team",
@@ -1904,5 +1904,137 @@
     "festDay": "Splatfest bezig",
     "daysLeft": "nog {n} dagen",
     "dayLeft": "nog 1 dag"
+  },
+  "builds": {
+    "weapon": "Wapen",
+    "more": "+{n}",
+    "help": {
+      "greenW": "Groen",
+      "green": ": beter dan normaal met dit wapen",
+      "orangeW": "Oranje",
+      "orange": ": slechter",
+      "barW": "Winstbalk",
+      "bar": ": waar het percentage echt kan liggen, gezien het aantal potjes",
+      "sureW": "Zeker",
+      "sure": ": het verschil is geen toeval"
+    },
+    "title": "Je builds",
+    "lead": "Elke build en wat die verandert in je statistieken. 'Potjes bekijken' opent de laatste potjes.",
+    "col": {
+      "build": "Build",
+      "matches": "Potjes",
+      "wr": "Win %"
+    },
+    "stat": {
+      "specials": "Specials / min",
+      "deaths": "Gesplat / min",
+      "paint": "Inkt / min",
+      "few": "weinig potjes",
+      "same": "≈ je gemiddelde",
+      "vs": "{d} vs je gemiddelde",
+      "noRef": "geen andere build om te vergelijken"
+    },
+    "statShort": {
+      "specials": "specials",
+      "deaths": "keer gesplat",
+      "paint": "inkt"
+    },
+    "wr": {
+      "tooFew": "te weinig potjes (min. {n})",
+      "few": "nog niet zeker",
+      "same": "zoals je andere",
+      "better": "beter, zeker",
+      "worse": "slechter, zeker"
+    },
+    "pickA": "Build A",
+    "pickB": "Build B",
+    "variants": "{n} varianten samengevoegd",
+    "seeMatches": "Potjes bekijken →",
+    "hideMatches": "Potjes verbergen",
+    "lastOnly": "De laatste {n}.",
+    "mergedNote": "Builds die maar één bijvaardigheid (3 punten) verschillen, worden samengevoegd.",
+    "pickTwo": "Vink een build A en een build B aan om ze te vergelijken.",
+    "trial": {
+      "title": "Test bezig · nieuwe build",
+      "vsUsual": "vergeleken met je gewone build",
+      "progress": "{n} van {target} potjes voor een zeker oordeel · sinds {date}",
+      "visible": "al zichtbaar",
+      "confirm": "nog te bevestigen",
+      "early": "te vroeg om te oordelen"
+    },
+    "cmp": {
+      "title": "A tegen B",
+      "diff": "Alleen de vaardigheden die van A naar B veranderen:",
+      "effect": "Gemeten effect",
+      "verdict": "Oordeel",
+      "better": "B beter, zeker",
+      "worse": "B slechter, zeker",
+      "same": "geen verschil",
+      "few": "te weinig potjes",
+      "sureDelta": "B {d}, zeker",
+      "withB": "Met B:",
+      "noStat": "Met B verandert geen enkele statistiek zeker.",
+      "wr": {
+        "better": "En B wint zeker vaker.",
+        "worse": "En B wint zeker minder vaak.",
+        "same": "Het winstpercentage verandert niet zeker.",
+        "few": "Nog te weinig potjes om het winstpercentage te beoordelen."
+      },
+      "rule": {
+        "better": "B wint hier echt vaker",
+        "worse": "B wint hier echt minder"
+      },
+      "rulesNote": "Per spelregel, om onder gelijke omstandigheden te vergelijken. '—': minder dan {n} potjes."
+    },
+    "weapons": {
+      "toggle": "Wapen tegen wapen",
+      "title": "Je wapens",
+      "lead": "Elk wapen vergeleken met je andere wapens. Vink een wapen A en een wapen B aan om ze te vergelijken.",
+      "col": "Wapen",
+      "pickTwo": "Vink een wapen A en een wapen B aan om ze te vergelijken."
+    },
+    "others": {
+      "title": "De andere {weapon}-spelers in je lobby's",
+      "lead": "{n} spelers met jouw wapen, gegroepeerd per hun twee hoofdvaardigheden:",
+      "share": "Spelers",
+      "you": "JIJ",
+      "vs": "Tegenover de meest gedragen build heb jij:",
+      "same": "Tegenover de meest gedragen build verschillen je statistieken niet zeker.",
+      "none": "Nog geen andere speler met jouw wapen in je potjes.",
+      "note": "Uit de uitrusting van de 8 spelers van elk potje."
+    },
+    "effects": {
+      "title": "Wat elke vaardigheid bij jou doet",
+      "lead": "Berekend over al je builds van het wapen ({n} potjes).",
+      "per": "+10 {name}",
+      "flat": "te weinig gevarieerd om te meten",
+      "none": "geen zichtbaar effect",
+      "note": "Een vaardigheid die je nooit veranderde, is niet te meten, en twee tegelijk veranderde vaardigheden lopen door elkaar.",
+      "unit": {
+        "specials": "special / min",
+        "deaths": "keer gesplat / min",
+        "paint": "inkt / min"
+      }
+    },
+    "curve": {
+      "title": "Je builds op je X-curve",
+      "lead": "Je X-potjes met dit wapen. De band toont de gedragen build: ga met de muis over een stuk.",
+      "period": {
+        "season": "Seizoen",
+        "month": "Maand",
+        "last": "Laatste 100"
+      },
+      "periodLabel": "Periode",
+      "none": "Nog niet genoeg X-potjes met kracht voor dit wapen.",
+      "tipHead": "{from} → {to} · {n} potjes",
+      "xp": "X-kracht in de periode",
+      "see": "Deze build bekijken →",
+      "others": "Andere ({n} builds)",
+      "note": "Tests onder 5 potjes gaan op in de build ervoor. Klik een build om hem apart te zien, nog eens voor alles. Een stijging na een wissel bewijst niet dat de build de oorzaak is."
+    },
+    "open": "Je builds met dit wapen →",
+    "matchLink": "Deze build bekijken in Builds →",
+    "trialHome": "Buildtest met {weapon}: {n} van {target} potjes",
+    "sessionNew": "Nieuwe build getest met {weapon}: tot nu {n} potjes."
   }
 }

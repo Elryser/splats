@@ -31,14 +31,26 @@ Deno.test("analysis endpoint answers with every block", async () => {
   app.close();
 });
 
-Deno.test("lab endpoint lists builds and tags", async () => {
+Deno.test("builds endpoint lists the weapon's builds, the others, the effects, the curve and the tags", async () => {
   const app = await demo();
   const m = await (await handle(get("/api/matches?limit=1"), app, PORT)).json();
   await handle(post("/api/journal", { target: `match:${m.items[0].key}`, tag: "drop zone" }), app, PORT);
-  const lab = await (await handle(get("/api/lab"), app, PORT)).json();
-  assertEquals(lab.builds.length > 0, true);
-  assertEquals(typeof lab.builds[0].abilities[0].ap, "number");
-  assertEquals(lab.tags.map((t: { tag: string }) => t.tag), ["drop zone"]);
+  const d = await (await handle(get("/api/builds"), app, PORT)).json();
+  assertEquals(d.view, "builds");
+  assertEquals(d.weapon.id, d.weapons[0].id, "the most played weapon by default");
+  assertEquals(d.builds.length > 0 && typeof d.builds[0].abilities[0].ap === "number", true);
+  assertEquals(typeof d.builds[0].stats.specials.verdict, "string");
+  assertEquals(d.others.n > 0 && d.others.groups.length > 0, true);
+  assertEquals(Array.isArray(d.effects) && d.effects.length > 0, true);
+  assertEquals(d.curve.points.length > 0 && typeof d.curve.points[0].xp === "number", true);
+  assertEquals(d.tags.map((t: { tag: string }) => t.tag), ["drop zone"]);
+  const [a, b] = d.builds;
+  const c = await (await handle(get(`/api/builds?a=${encodeURIComponent(a.id)}&b=${encodeURIComponent(b.id)}`), app, PORT)).json();
+  assertEquals(c.compare.diff.length > 0 && typeof c.compare.stats.deaths.verdict === "string", true);
+  const w = await (await handle(get("/api/builds?view=weapons"), app, PORT)).json();
+  assertEquals(w.view === "weapons" && w.rows.length === w.weapons.length, true);
+  const t = await (await handle(get("/api/builds/trial"), app, PORT)).json();
+  assertEquals("trial" in t, true);
   app.close();
 });
 

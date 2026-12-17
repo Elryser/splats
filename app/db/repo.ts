@@ -6,6 +6,7 @@ import type { TitleTable } from "../lexicon/titles.ts";
 import type { RawProfile } from "../collect/source.ts";
 import type { TeamRow } from "../analyze/performance.ts";
 import type { LabRow } from "../analyze/lab.ts";
+import type { BuildMatch, OtherRow } from "../analyze/builds.ts";
 
 export type UserTeam = {
   id: number;
@@ -394,6 +395,53 @@ export class Repo {
       weaponName: r.weapon_name as string,
       gear: parseGear(r.gear_json as string),
     }));
+  }
+
+  /** Your gear, stats and XP in every match matching the filters, oldest first (Builds, 1.3.20). */
+  buildMatches(f: Filters): (BuildMatch & { weaponId: string; weaponName: string })[] {
+    const w = where(f);
+    return (this.db.prepare(
+      `SELECT m.key, m.played_at, m.mode, m.rule, m.outcome, m.duration_sec, m.xp_before, m.xp_after,
+         p.weapon_id, p.weapon_name, p.kills, p.deaths, p.specials, p.paint, p.gear_json
+       FROM matches m JOIN players p ON p.account_id = m.account_id AND p.match_key = m.key AND p.is_self = 1
+       WHERE ${w.sql} ORDER BY m.played_at ASC`,
+    ).all(...w.args) as Row[]).map((r) => ({
+      key: r.key as string,
+      playedAt: r.played_at as string,
+      mode: r.mode as BuildMatch["mode"],
+      rule: r.rule as BuildMatch["rule"],
+      outcome: r.outcome as BuildMatch["outcome"],
+      durationSec: Number(r.duration_sec),
+      xpBefore: (r.xp_before as number) ?? null,
+      xpAfter: (r.xp_after as number) ?? null,
+      weaponId: r.weapon_id as string,
+      weaponName: r.weapon_name as string,
+      kills: (r.kills as number) ?? null,
+      deaths: (r.deaths as number) ?? null,
+      specials: (r.specials as number) ?? null,
+      paint: (r.paint as number) ?? null,
+      gear: parseGear(r.gear_json as string),
+    }));
+  }
+
+  /** The other players with this weapon in your matches (Builds, 1.3.20); outcome from their side, tricolor left out. */
+  weaponOthers(f: Filters, weaponId: string): OtherRow[] {
+    const w = where(f);
+    return (this.db.prepare(
+      `SELECT p.team, p.kills, p.deaths, p.specials, p.paint, p.gear_json, m.outcome, m.duration_sec, m.rule
+       FROM matches m JOIN players p ON p.account_id = m.account_id AND p.match_key = m.key AND p.is_self = 0
+       WHERE ${w.sql} AND p.weapon_id = ? AND m.rule != 'tricolor'`,
+    ).all(...w.args, weaponId) as Row[]).map((r) => {
+      const o = r.outcome as OtherRow["outcome"];
+      return {
+        outcome: r.team === "mine" || o === "excluded" ? o : o === "win" ? "loss" : "win",
+        durationSec: Number(r.duration_sec),
+        deaths: (r.deaths as number) ?? null,
+        specials: (r.specials as number) ?? null,
+        paint: (r.paint as number) ?? null,
+        gear: parseGear(r.gear_json as string),
+      };
+    });
   }
 
   allMatches(f: Filters): MatchRow[] {

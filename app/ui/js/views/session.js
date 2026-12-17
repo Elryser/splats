@@ -7,6 +7,7 @@ import { journalWidget } from "./journal.js";
 import { img, weaponIcon } from "../img.js";
 import { recapButton } from "../recapimg.js";
 import { goalLine } from "./goal.js";
+import { trialLine } from "./builds.js";
 
 const HELD = { ka: "form.heldKa", deaths: "form.heldDeaths", specials: "form.heldSpecials", paint: "form.heldPaint" };
 
@@ -45,6 +46,10 @@ export async function render(root, ctx, id) {
     return;
   }
   const s = d.session;
+  // 1.3.20: a build tried for the first time during this session, with its link to Builds.
+  const trial = await ctx.api.get("/api/builds/trial").then((x) => x.trial).catch(() => null);
+  const keys = new Set(d.matches.map((m) => m.key));
+  const newBuild = trial && d.matches.some((m) => m.playedAt === trial.since) && keys.size ? trial : null;
   const review = (r) => {
     const note = h("input", { class: "input small", value: r.note ?? "", maxlength: "500", placeholder: t("review.notePlaceholder"), "aria-label": t("review.note") });
     const done = h("input", { type: "checkbox", checked: r.done, "aria-label": t("review.done") });
@@ -94,6 +99,7 @@ export async function render(root, ctx, id) {
         : null,
       goalLine(d.goal),
       luckLine(d.luck, d.held),
+      trialLine(ctx, newBuild, "builds.sessionNew"),
       medalsLine(d.medals),
       journalWidget(ctx, `session:${s.id}`, d.journal)),
     h("div", { class: "row" },

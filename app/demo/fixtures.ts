@@ -101,6 +101,18 @@ const ABILITIES = [
   "Special Charge Up", "Special Saver", "Special Power Up", "Quick Respawn", "Quick Super Jump",
   "Sub Power Up", "Ink Resistance Up", "Sub Resistance Up", "Intensify Action",
 ];
+/** The demo account's builds (1.3.20): a usual one, a stretch on another, a variant one sub apart, and a trial at the end. */
+const BUILDS: [string, string[]][][] = [
+  [["Opening Gambit", ["Special Charge Up", "Special Charge Up", "Special Charge Up"]], ["Special Charge Up", ["Swim Speed Up", "Swim Speed Up", "Ink Saver (Main)"]], ["Stealth Jump", ["Special Charge Up", "Quick Super Jump", "Swim Speed Up"]]],
+  [["Opening Gambit", ["Swim Speed Up", "Swim Speed Up", "Swim Speed Up"]], ["Swim Speed Up", ["Special Charge Up", "Special Charge Up", "Ink Saver (Main)"]], ["Stealth Jump", ["Special Charge Up", "Quick Super Jump", "Ink Resistance Up"]]],
+  [["Opening Gambit", ["Special Charge Up", "Special Charge Up", "Swim Speed Up"]], ["Special Charge Up", ["Swim Speed Up", "Swim Speed Up", "Ink Saver (Main)"]], ["Stealth Jump", ["Special Charge Up", "Quick Super Jump", "Swim Speed Up"]]],
+  [["Opening Gambit", ["Special Charge Up", "Special Charge Up", "Special Charge Up"]], ["Ink Resistance Up", ["Swim Speed Up", "Swim Speed Up", "Ink Saver (Main)"]], ["Stealth Jump", ["Special Charge Up", "Quick Super Jump", "Ink Resistance Up"]]],
+];
+function selfGear(i: number): { headGear: PlayerGear; clothingGear: PlayerGear; shoesGear: PlayerGear } {
+  const b = BUILDS[i >= 248 ? 3 : (i >= 90 && i < 120) || (i >= 175 && i < 210) ? 1 : i >= 150 && i < 165 ? 2 : 0];
+  const g = ([main, subs]: [string, string[]]): PlayerGear => ({ name: "Gear", primaryGearPower: { name: main }, additionalGearPowers: subs.map((name) => ({ name })) });
+  return { headGear: g(b[0]), clothingGear: g(b[1]), shoesGear: g(b[2]) };
+}
 const MAINS_HEAD = ["Opening Gambit", "Last-Ditch Effort", "Tenacity", "Comeback"];
 const MAINS_SHOES = ["Stealth Jump", "Object Shredder", "Drop Roller"];
 const MAINS_CLOTHES = ["Ninja Squid", "Haunt", "Thermal Ink", "Respawn Punisher"];
@@ -242,7 +254,10 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
       additionalGearPowers: [pick(ABILITIES), pick(ABILITIES), pick(ABILITIES)].map((name) => ({ name })),
     });
     const mkPlayer = (isSelf: boolean, k: number): VsPlayer => {
-      const w = isSelf ? WEAPONS[0] : pick(WEAPONS.slice(1));
+      const drawn = isSelf ? WEAPONS[0] : pick(WEAPONS.slice(1));
+      // Some other players carry the demo's weapon (Builds: "the other players of your weapon"), without
+      // drawing anything more from the random stream.
+      const w = !isSelf && (i + k) % 9 === 0 ? WEAPONS[0] : drawn;
       // Since the X duo trial, on even days the demo account queues X with Kaito (a friend in the demo).
       const duo = slot.mode === "X_MATCH" && k === 1 && t >= DUO_DEMO_FROM && new Date(t).getUTCDate() % 2 === 0;
       const crowned = (slot.mode === "X_MATCH" || slot.mode === "BANKARA") && !isSelf
@@ -274,9 +289,10 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
         result: { kill: kills + assists, death: int(1, 10), assist: assists, special: int(0, 5), noroshiTry: null },
         paint: int(400, 1400),
         crown: !!crowned,
-        headGear: isSelf ? { ...gear(MAINS_HEAD), primaryGearPower: { name: "Opening Gambit" } } : gear(MAINS_HEAD),
-        clothingGear: gear(MAINS_CLOTHES),
-        shoesGear: isSelf ? { ...gear(MAINS_SHOES), primaryGearPower: { name: "Stealth Jump" } } : gear(MAINS_SHOES),
+        ...(() => {
+          const head = gear(MAINS_HEAD), clothing = gear(MAINS_CLOTHES), shoes = gear(MAINS_SHOES);
+          return isSelf ? selfGear(i) : { headGear: head, clothingGear: clothing, shoesGear: shoes };
+        })(),
       };
     };
     const scoreMine = ranked ? (ko ? (won ? 100 : int(0, 60)) : int(20, 99)) : null;

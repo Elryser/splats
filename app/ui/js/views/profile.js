@@ -1,4 +1,5 @@
 import { h, mount } from "../dom.js";
+import { buildsLink } from "./builds.js";
 import { drawBestNine } from "./research.js";
 import { rulesTable } from "./matchx.js";
 import { t } from "../i18n.js";
@@ -270,7 +271,8 @@ async function weaponModal(ctx, id) {
         stageList(t("profile.bestStages"), tr.best),
         stageList(t("profile.worstStages"), tr.worst)),
       tr.best.length ? h("p", { class: "muted small-note" }, t("profile.stagesHelp", { n: tr.minStageMatches })) : null,
-      benchTable(d)),
+      benchTable(d),
+      tr.matches ? h("p", {}, buildsLink(ctx, id, t("builds.open"))) : null),
   );
 }
 

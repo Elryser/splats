@@ -1,4 +1,4 @@
-// Advanced analysis: performance (per minute, team share, win factors, patches), matchups and comps, build lab.
+// Advanced analysis: performance (per minute, team share, win factors, patches), matchups and comps, builds.
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { chips, crownChip, crownIcon, L, medalIcon, num, PAGE_SIZES, pager, pageSize, pct } from "./common.js";
@@ -6,11 +6,11 @@ import { fmtDateTime, splitColumns } from "../format.js";
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
 import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img, initials, weaponIcon } from "../img.js";
+import { buildsTab } from "./builds.js";
 
 const MIN_N = 10;
 let tab = "perf";
 let group = "x";
-let pickA = null, pickB = null;
 
 const STATS = ["kills", "assists", "deaths", "specials", "paint"];
 const wrText = (wr) => wr.n ? `${pct(wr.rate)} · ${t("common.n", { n: wr.n })}` : "—";
@@ -348,59 +348,6 @@ function verdictText(v) {
   return v.significant ? t("analysis.verdictYes", { d }) : t("analysis.verdictNone", { d });
 }
 
-/** Same test as the server's compare(): two-proportion z-test, 20 matches on each side. */
-function compareWr(a, b) {
-  const diff = a.rate != null && b.rate != null ? a.rate - b.rate : null;
-  const enough = a.n >= 20 && b.n >= 20;
-  let z = null;
-  if (diff != null) {
-    const p = (a.wins + b.wins) / (a.n + b.n);
-    const se = Math.sqrt(p * (1 - p) * (1 / a.n + 1 / b.n));
-    z = se ? diff / se : 0;
-  }
-  return { diff, enough, significant: enough && z != null && Math.abs(z) >= 1.96 };
-}
-
-function labTab(lab, redraw) {
-  const A = lab.builds.find((b) => b.id === pickA), B = lab.builds.find((b) => b.id === pickB);
-  const pick = (id, which) => {
-    if (which === "A") pickA = pickA === id ? null : id;
-    else pickB = pickB === id ? null : id;
-    redraw();
-  };
-  return [
-    h("section", { class: "card" },
-      h("h2", {}, t("analysis.builds")),
-      h("p", { class: "muted set-help" }, t("analysis.buildsHelp")),
-      h("p", { class: "verdict", "aria-live": "polite" },
-        A && B ? [h("strong", {}, "A "), wrText(A.wr), h("strong", {}, " · B "), wrText(B.wr), " — ", verdictText(compareWr(A.wr, B.wr))] : t("analysis.pickTwo")),
-      lab.builds.length
-        ? h("div", { class: "table-wrap" }, h("table", { class: "data" },
-          h("thead", {}, h("tr", {}, ["A", "B", t("analysis.weapon"), t("analysis.build"), t("analysis.wr")].map((c) => h("th", {}, c)))),
-          h("tbody", {}, lab.builds.map((b) => h("tr", {},
-            h("td", {}, h("input", { type: "checkbox", checked: b.id === pickA, "aria-label": `A : ${b.weaponName}`, onChange: () => pick(b.id, "A") })),
-            h("td", {}, h("input", { type: "checkbox", checked: b.id === pickB, "aria-label": `B : ${b.weaponName}`, onChange: () => pick(b.id, "B") })),
-            h("td", {}, h("span", { class: "icon-row" }, weaponIcon(b.weaponImg, b.weaponName, 28), b.weaponName)),
-            h("td", {}, h("span", { class: "ability-row" }, b.abilities.map((ab) =>
-              h("span", { class: "ab-ap", title: `${ab.name} · ${ab.ap}` },
-                h("span", { class: "ability main" }, img(ab.img, ab.name, initials(ab.name))), h("span", { class: "num" }, ab.ap))))),
-            h("td", {}, wrCell(b.wr)))))))
-        : h("p", { class: "muted" }, t("analysis.empty"))),
-    h("section", { class: "card" },
-      h("h2", {}, t("analysis.tags")),
-      h("p", { class: "muted set-help" }, t("analysis.tagsHelp")),
-      lab.tags.length
-        ? h("div", { class: "table-wrap" }, h("table", { class: "data" },
-          h("thead", {}, h("tr", {}, ["", t("analysis.withTag"), t("analysis.withoutTag"), ""].map((c) => h("th", {}, c)))),
-          h("tbody", {}, lab.tags.map((x) => h("tr", {},
-            h("td", {}, h("strong", {}, x.tag)),
-            h("td", {}, wrCell(x.with)),
-            h("td", {}, wrCell(x.without)),
-            h("td", { class: "muted" }, verdictText(x.verdict)))))))
-        : h("p", { class: "muted" }, t("analysis.noTags"))),
-  ];
-}
-
 /** The rolling window and the rule of the trend card (1.3.8); its mode is the page's. */
 let trendWindow = 20, trendRule = null;
 
@@ -459,24 +406,25 @@ function trendCard(ctx) {
   return box;
 }
 
-export async function render(root, ctx) {
+export async function render(root, ctx, arg) {
+  if (arg === "builds") tab = "builds";
   const draw = async () => {
     const [seasons, picker, settings, patchSel] = await Promise.all([
       seasonPicker(ctx, draw), weaponPicker(ctx, draw), ctx.api.get("/api/settings"), patchPicker(ctx, draw),
     ]);
     const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${weaponQuery(ctx)}${patchQuery(ctx)}`;
-    const body = tab === "lab"
-      ? labTab(await ctx.api.get(`/api/lab?${q}`), draw)
+    const body = tab === "builds"
+      ? h("div", { class: "stack" }, await buildsTab(ctx, q, draw, { wrCell, verdictText }, picker))
       : tab === "matchups" ? matchupsTab(await ctx.api.get(`/api/analysis?${q}`))
       : h("div", { class: "stack" }, trendCard(ctx), perfTab(await ctx.api.get(`/api/analysis?${q}`), settings));
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("analysis.title")),
         h("div", { class: "filters" },
-          seasons, patchSel, picker,
+          seasons, patchSel, tab === "builds" ? null : picker,
           chips([{ id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }, { id: "all", label: t("common.all") }],
             group, (g) => { group = g; draw(); }, t("common.mode")))),
       h("div", { style: { marginBottom: "16px" } },
-        chips([{ id: "perf", label: t("analysis.tabPerf") }, { id: "matchups", label: t("analysis.tabMatchups") }, { id: "lab", label: t("analysis.tabLab") }],
+        chips([{ id: "perf", label: t("analysis.tabPerf") }, { id: "matchups", label: t("analysis.tabMatchups") }, { id: "builds", label: t("analysis.tabBuilds") }],
           tab, (x) => { tab = x; draw(); }, t("analysis.tabs"))),
       body);
   };

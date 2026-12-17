@@ -610,7 +610,6 @@
     "tabs": "Schede",
     "tabPerf": "Prestazioni",
     "tabMatchups": "Matchup",
-    "tabLab": "Laboratorio",
     "patch": "Patch",
     "allPatches": "Tutte le patch",
     "empty": "Ancora nessuna partita per questi filtri.",
@@ -681,7 +680,8 @@
     "sortWorst": "Peggiori",
     "sortBest": "Migliori",
     "sortMost": "Più incontrate",
-    "sortBy": "Ordina"
+    "sortBy": "Ordina",
+    "tabBuilds": "Build"
   },
   "team": {
     "title": "La mia squadra",
@@ -1904,5 +1904,137 @@
     "festDay": "Festival in corso",
     "daysLeft": "mancano {n} giorni",
     "dayLeft": "manca 1 giorno"
+  },
+  "builds": {
+    "weapon": "Arma",
+    "more": "+{n}",
+    "help": {
+      "greenW": "Verde",
+      "green": ": meglio del solito con quest'arma",
+      "orangeW": "Arancione",
+      "orange": ": peggio",
+      "barW": "Barra della % vittorie",
+      "bar": ": dove può davvero trovarsi, in base al numero di partite",
+      "sureW": "Sicuro",
+      "sure": ": la differenza non è dovuta al caso"
+    },
+    "title": "Le tue build",
+    "lead": "Ogni build e cosa cambia nelle tue statistiche. «Vedi partite» apre le sue ultime partite.",
+    "col": {
+      "build": "Build",
+      "matches": "Partite",
+      "wr": "% vittorie"
+    },
+    "stat": {
+      "specials": "Speciali / min",
+      "deaths": "Splat subiti / min",
+      "paint": "Inchiostro / min",
+      "few": "poche partite",
+      "same": "≈ la tua media",
+      "vs": "{d} vs la tua media",
+      "noRef": "nessun'altra build da confrontare"
+    },
+    "statShort": {
+      "specials": "di speciali",
+      "deaths": "di splat subiti",
+      "paint": "di inchiostro"
+    },
+    "wr": {
+      "tooFew": "poche partite (min. {n})",
+      "few": "non ancora sicuro",
+      "same": "come le altre",
+      "better": "meglio, sicuro",
+      "worse": "peggio, sicuro"
+    },
+    "pickA": "Build A",
+    "pickB": "Build B",
+    "variants": "{n} varianti raggruppate",
+    "seeMatches": "Vedi partite →",
+    "hideMatches": "Nascondi partite",
+    "lastOnly": "Le ultime {n}.",
+    "mergedNote": "Le build che differiscono solo per un'abilità secondaria (3 punti) sono raggruppate.",
+    "pickTwo": "Spunta una build A e una build B per confrontarle.",
+    "trial": {
+      "title": "Prova in corso · nuova build",
+      "vsUsual": "rispetto alla tua build abituale",
+      "progress": "{n} partite su {target} per un giudizio sicuro · dal {date}",
+      "visible": "già visibile",
+      "confirm": "da confermare",
+      "early": "troppo presto"
+    },
+    "cmp": {
+      "title": "A contro B",
+      "diff": "Solo le abilità che cambiano da A a B:",
+      "effect": "Effetto misurato",
+      "verdict": "Verdetto",
+      "better": "B meglio, sicuro",
+      "worse": "B peggio, sicuro",
+      "same": "nessuna differenza",
+      "few": "poche partite",
+      "sureDelta": "B {d}, sicuro",
+      "withB": "Con B:",
+      "noStat": "Con B, nessuna statistica cambia con sicurezza.",
+      "wr": {
+        "better": "E B vince più spesso, sicuro.",
+        "worse": "E B vince meno spesso, sicuro.",
+        "same": "La % vittorie non cambia con sicurezza.",
+        "few": "Ancora poche partite per giudicare la % vittorie."
+      },
+      "rule": {
+        "better": "B vince davvero di più qui",
+        "worse": "B vince davvero di meno qui"
+      },
+      "rulesNote": "Per modalità, per confrontare a parità di condizioni. «—»: meno di {n} partite."
+    },
+    "weapons": {
+      "toggle": "Arma contro arma",
+      "title": "Le tue armi",
+      "lead": "Ogni arma confrontata con le tue altre armi. Spunta un'arma A e un'arma B per confrontarle.",
+      "col": "Arma",
+      "pickTwo": "Spunta un'arma A e un'arma B per confrontarle."
+    },
+    "others": {
+      "title": "Gli altri {weapon} delle tue partite",
+      "lead": "{n} giocatori incontrati con la tua arma, raggruppati per le loro due abilità principali:",
+      "share": "Giocatori",
+      "you": "TU",
+      "vs": "Rispetto alla build più usata, tu:",
+      "same": "Rispetto alla build più usata, le tue statistiche non differiscono con sicurezza.",
+      "none": "Ancora nessun altro giocatore con la tua arma nelle tue partite.",
+      "note": "Ricavato dall'equipaggiamento degli 8 giocatori di ogni partita."
+    },
+    "effects": {
+      "title": "L'effetto di ogni abilità, per te",
+      "lead": "Calcolato su tutte le tue build dell'arma ({n} partite).",
+      "per": "+10 di {name}",
+      "flat": "troppo poco variata per misurarla",
+      "none": "nessun effetto visibile",
+      "note": "Un'abilità mai cambiata non si può misurare, e due abilità cambiate insieme si mescolano.",
+      "unit": {
+        "specials": "speciale / min",
+        "deaths": "splat subito / min",
+        "paint": "inchiostro / min"
+      }
+    },
+    "curve": {
+      "title": "Le tue build sulla curva del potere X",
+      "lead": "Le tue partite X con quest'arma. La banda mostra la build indossata: passa il mouse su un tratto.",
+      "period": {
+        "season": "Stagione",
+        "month": "Mese",
+        "last": "Ultime 100"
+      },
+      "periodLabel": "Periodo",
+      "none": "Non ci sono ancora abbastanza partite X con potere per quest'arma.",
+      "tipHead": "{from} → {to} · {n} partite",
+      "xp": "Potere X nel periodo",
+      "see": "Vedi questa build →",
+      "others": "Altre ({n} build)",
+      "note": "Le prove sotto le 5 partite si fondono nella build precedente. Clicca una build per isolarla, di nuovo per vedere tutto. Un aumento dopo un cambio non prova che la causa sia la build."
+    },
+    "open": "Le tue build con quest'arma →",
+    "matchLink": "Vedi questa build in Build →",
+    "trialHome": "Prova di build con {weapon}: {n} partite su {target}",
+    "sessionNew": "Nuova build provata con {weapon}: {n} partite finora."
   }
 }
