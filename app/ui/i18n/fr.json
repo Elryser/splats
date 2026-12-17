@@ -2043,6 +2043,7 @@
     "open": "Tes builds avec cette arme →",
     "matchLink": "Voir ce build dans Builds →",
     "trialHome": "Essai de build avec {weapon} : {n} matchs sur {target}",
-    "sessionNew": "Nouveau build testé avec {weapon} : {n} matchs pour l'instant."
+    "sessionNew": "Nouveau build testé avec {weapon} : {n} matchs pour l'instant.",
+    "missing": "Aucun match avec {weapon} pour ce mode, cette saison et ce patch. Change les filtres en haut (Tout, Toutes les saisons) pour le voir."
   }
 }

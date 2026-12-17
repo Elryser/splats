@@ -323,6 +323,10 @@ export async function buildsTab(ctx, q, redraw, helpers, search) {
   // A pick left over from another weapon is dropped.
   if (st.a && !d.builds.some((b) => b.id === st.a)) st.a = null;
   if (st.b && !d.builds.some((b) => b.id === st.b)) st.b = null;
+  if (d.missing) {
+    return [weaponBar(ctx, d, redraw, search),
+      h("section", { class: "card" }, h("h2", {}, t("builds.title")), h("p", { class: "muted" }, t("builds.missing", { weapon: d.weapon.name })))];
+  }
   return [
     weaponBar(ctx, d, redraw, search),
     legendHelp(),

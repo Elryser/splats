@@ -2043,6 +2043,7 @@
     "open": "Je builds met dit wapen →",
     "matchLink": "Deze build bekijken in Builds →",
     "trialHome": "Buildtest met {weapon}: {n} van {target} potjes",
-    "sessionNew": "Nieuwe build getest met {weapon}: tot nu {n} potjes."
+    "sessionNew": "Nieuwe build getest met {weapon}: tot nu {n} potjes.",
+    "missing": "Geen potje met {weapon} voor deze modus, dit seizoen en deze patch. Pas de filters bovenaan aan (Alles, Alle seizoenen) om het te zien."
   }
 }
