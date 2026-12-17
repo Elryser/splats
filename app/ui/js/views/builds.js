@@ -8,12 +8,12 @@ import { BAND_COLORS, BAND_GREY, bandColors, bandPeriod, bandSegments, runXp } f
 const el = (tag, attrs, ...kids) => {
   const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [k, v] of Object.entries(attrs ?? {})) if (v != null) e.setAttribute(k, String(v));
-  for (const k of kids.flat()) if (k != null) e.append(k);
+  for (const k of kids.flat(Infinity)) if (k != null) e.append(k);
   return e;
 };
 
 /** The page's own state: view, the two picks, the curve's period, rule and highlighted build, opened builds. */
-const st = { view: "builds", a: null, b: null, period: "season", rule: null, focus: null, open: new Set() };
+const st = { view: "builds", a: null, b: null, period: "season", rule: null, curve: null, focus: null, open: new Set() };
 const STAT_KEYS = ["specials", "deaths", "paint"];
 const MIN_WR = 10;
 
@@ -179,13 +179,19 @@ function effectsCard(d) {
 /** The XP curve of one rule with the band of builds under it; hover a run for its build, click a build to isolate it. */
 function curveCard(d, redraw) {
   const box = h("section", { class: "card bd-curve" });
+  const c = d.curve;
   const head = h("div", { class: "between" },
-    h("div", {}, h("h2", {}, t("builds.curve.title")), h("p", { class: "muted set-help" }, t("builds.curve.lead"))),
+    h("div", {}, h("h2", {}, t("builds.curve.title")),
+      c.metric ? h("p", { class: "bd-metric" }, t(`builds.curve.metric.${c.metric}`)) : null,
+      h("p", { class: "muted set-help" }, t("builds.curve.lead"))),
     h("div", { class: "filters bd-curve-filters" },
-      d.curve.rules.length > 1 ? chips(d.curve.rules.map((r) => ({ id: r, label: t(`rules.${r}`) })), d.curve.rule, (r) => { st.rule = r; redraw(); }, t("common.rule")) : null,
+      c.choices.length ? chips(c.choices.map((x) => ({ id: x, label: t(`builds.curve.metric.${x}`) })), c.metric, (x) => { st.curve = x; redraw(); }, t("builds.curve.metricLabel")) : null,
+      c.rules.length > 1 ? chips(c.rules.map((r) => ({ id: r, label: t(`rules.${r}`) })), c.rule, (r) => { st.rule = r; redraw(); }, t("common.rule")) : null,
       chips(["season", "month", "last"].map((p) => ({ id: p, label: t(`builds.curve.period.${p}`) })), st.period, (p) => { st.period = p; redraw(); }, t("builds.curve.periodLabel"))));
   const points = bandPeriod(d.curve.points, st.period);
+  if (!c.metric) return mount(box, head, h("p", { class: "muted" }, t("builds.curve.noMode"))), box;
   if (points.length < 2) return mount(box, head, h("p", { class: "muted" }, t("builds.curve.none"))), box;
+  const fmtV = (v) => c.metric === "net" ? `${v > 0 ? "+" : ""}${num(v)}` : num(v, 1);
   const runs = bandSegments(points);
   // Colours and legend follow the band as drawn: a try melted into a run is not listed.
   const shown = runs.flatMap((r) => Array.from({ length: r.to - r.from }, () => ({ build: r.build })));
@@ -207,14 +213,14 @@ function curveCard(d, redraw) {
     mount(tip,
       h("div", { class: "dim" }, t("builds.curve.tipHead", { from: day(points[run.from].at), to: day(points[run.to - 1].at), n: run.to - run.from })),
       b ? abilityRow(b.abilities, 3) : h("span", { class: "dim" }, "—"),
-      h("div", { class: "between" }, h("span", {}, t("builds.curve.xp")), h("strong", { class: `num ${xp > 0 ? "pos" : xp < 0 ? "neg" : ""}` }, `${xp > 0 ? "+" : ""}${num(xp, 1)}`)),
+      h("div", { class: "between" }, h("span", {}, t(`builds.curve.delta.${c.metric}`)), h("strong", { class: `num ${xp > 0 ? "pos" : xp < 0 ? "neg" : ""}` }, `${xp > 0 ? "+" : ""}${c.metric === "net" ? num(xp) : num(xp, 1)}`)),
       b ? h("a", { href: `#build-${b.id}`, class: "link-btn", onClick: (e) => { e.preventDefault(); document.getElementById(`build-${b.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); } }, t("builds.curve.see")) : null);
     tip.hidden = false;
     tip.style.left = `${Math.min(70, Math.max(0, (x / W) * 100 - 15))}%`;
   };
   const svg = el("svg", { viewBox: `0 0 ${W} ${bandY + 22}`, width: "100%", role: "img", "aria-label": t("builds.curve.title") },
     [hi - 5, lo + 5].map((v) => [el("line", { x1: pad, x2: W - pad, y1: Y(v), y2: Y(v), stroke: "var(--border)" }),
-      el("text", { x: pad, y: Y(v) - 5, fill: "var(--dim)", "font-size": 11 }, num(v, 1))]),
+      el("text", { x: pad, y: Y(v) - 6, fill: "var(--muted)", "font-size": 14, "font-weight": 700 }, fmtV(c.metric === "net" ? Math.round(v) : v))]),
     el("path", { d: path(0, points.length), fill: "none", stroke: "var(--text)", "stroke-opacity": focus ? 0.3 : 1, "stroke-width": 2.5, "stroke-linejoin": "round" }),
     focus ? runs.filter((r) => r.build === focus).map((r) => el("path", { d: path(Math.max(0, r.from - 1), r.to), fill: "none", stroke: colorOf(focus), "stroke-width": 4.5, "stroke-linejoin": "round", "stroke-linecap": "round" })) : null,
     runs.map((r) => {
@@ -279,7 +285,7 @@ function tagsCard(tags, wrCell, verdictText) {
 function weaponBar(ctx, d, redraw, search) {
   const top = d.weapons.slice(0, 3);
   const cur = st.view === "weapons" ? null : d.weapon?.id;
-  const set = (id) => { st.view = "builds"; st.a = st.b = null; st.focus = null; st.rule = null; ctx.setWeapon(id); redraw(); };
+  const set = (id) => { st.view = "builds"; st.a = st.b = null; st.focus = null; st.rule = null; ctx.setWeapon(id); redraw(); }; // st.curve stays: a choice of measure
   return h("div", { class: "bd-weapons" },
     h("div", { class: "chip-group", role: "group", "aria-label": t("builds.weapon") },
       top.map((w) => h("button", { type: "button", class: "btn-small bd-wbtn", "aria-pressed": String(cur === w.id), onClick: () => set(w.id) },
@@ -296,6 +302,7 @@ export async function buildsTab(ctx, q, redraw, helpers, search) {
   if (st.a) params.set("a", st.a);
   if (st.b) params.set("b", st.b);
   if (st.rule) params.set("rule", st.rule);
+  if (st.curve) params.set("curve", st.curve);
   const d = await ctx.api.get(`/api/builds?${params}`);
   if (d.view === "weapons") return [weaponBar(ctx, d, redraw, search), legendHelp(), ...weaponsView(d, redraw), tagsCard(d.tags, helpers.wrCell, helpers.verdictText)];
   // A pick left over from another weapon is dropped.

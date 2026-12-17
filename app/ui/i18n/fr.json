@@ -2017,20 +2017,33 @@
       }
     },
     "curve": {
-      "title": "Tes builds sur ta courbe d'XP",
-      "lead": "Tes matchs X avec cette arme. La bande montre le build porté : passe la souris sur un morceau.",
+      "title": "Tes builds sur ta progression",
+      "lead": "La bande sous la courbe montre le build porté : passe la souris sur un morceau. La mesure suit le mode choisi en haut.",
       "period": {
         "season": "Saison",
         "month": "Mois",
         "last": "100 derniers"
       },
       "periodLabel": "Période",
-      "none": "Pas encore assez de matchs X avec XP pour cette arme.",
+      "none": "Pas encore assez de matchs avec cette mesure pour cette arme.",
       "tipHead": "{from} → {to} · {n} matchs",
-      "xp": "XP sur la période",
       "see": "Voir ce build →",
       "others": "Autres ({n} builds)",
-      "note": "Les essais de moins de 5 matchs se fondent dans le build d'avant. Clique un build pour l'isoler, reclique pour tout revoir. Une montée après un changement ne prouve pas que le build en est la cause."
+      "note": "Les essais de moins de 5 matchs se fondent dans le build d'avant. Clique un build pour l'isoler, reclique pour tout revoir. Une montée après un changement ne prouve pas que le build en est la cause.",
+      "metricLabel": "Mesure",
+      "noMode": "La courbe ne couvre pas le Territoire ni les Privées : choisis Match X, Anarchie ou Tout.",
+      "metric": {
+        "xp": "XP de la règle",
+        "series": "Puissance Série",
+        "open": "Puissance Open",
+        "net": "Bilan cumulé (victoires − défaites)"
+      },
+      "delta": {
+        "xp": "XP sur la période",
+        "series": "Puissance Série sur la période",
+        "open": "Puissance Open sur la période",
+        "net": "Bilan sur la période"
+      }
     },
     "open": "Tes builds avec cette arme →",
     "matchLink": "Voir ce build dans Builds →",

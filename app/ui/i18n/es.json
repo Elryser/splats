@@ -2017,20 +2017,33 @@
       }
     },
     "curve": {
-      "title": "Tus builds en tu curva de poder X",
-      "lead": "Tus combates X con esta arma. La banda muestra el build que llevabas: pasa el ratón por un tramo.",
+      "title": "Tus builds en tu progreso",
+      "lead": "La banda bajo la curva muestra el build que llevabas: pasa el ratón por un tramo. La medida sigue el modo elegido arriba.",
       "period": {
         "season": "Temporada",
         "month": "Mes",
         "last": "Últimos 100"
       },
       "periodLabel": "Periodo",
-      "none": "Aún no hay bastantes combates X con poder para esta arma.",
+      "none": "Aún no hay bastantes combates con esta medida para esta arma.",
       "tipHead": "{from} → {to} · {n} combates",
-      "xp": "Poder X en el periodo",
       "see": "Ver este build →",
       "others": "Otros ({n} builds)",
-      "note": "Las pruebas de menos de 5 combates se funden con el build anterior. Haz clic en un build para aislarlo y otra vez para ver todo. Una subida tras un cambio no demuestra que el build sea la causa."
+      "note": "Las pruebas de menos de 5 combates se funden con el build anterior. Haz clic en un build para aislarlo y otra vez para ver todo. Una subida tras un cambio no demuestra que el build sea la causa.",
+      "metricLabel": "Medida",
+      "noMode": "La curva no cubre Territorial ni combates privados: elige Combate X, Anárquico o Todo.",
+      "metric": {
+        "xp": "Poder X del modo",
+        "series": "Poder de serie",
+        "open": "Poder abierto",
+        "net": "Balance acumulado (victorias − derrotas)"
+      },
+      "delta": {
+        "xp": "Poder X en el periodo",
+        "series": "Poder de serie en el periodo",
+        "open": "Poder abierto en el periodo",
+        "net": "Balance en el periodo"
+      }
     },
     "open": "Tus builds con esta arma →",
     "matchLink": "Ver este build en Builds →",

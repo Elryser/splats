@@ -1,11 +1,12 @@
 // What the Builds tab receives (1.3.20, ex-Lab), names in the app language.
 import type { Repo } from "../db/repo.ts";
 import type { Localizer } from "../lexicon/localize.ts";
-import type { Filters, Rule } from "../types.ts";
+import type { Filters } from "../types.ts";
 import {
   abilityEffects,
   type Ability,
   type BuildMatch,
+  buildCurve,
   buildRows,
   clusterBuilds,
   compareBuilds,
@@ -20,8 +21,7 @@ import {
 import { tagLab } from "./lab.ts";
 import { winRate } from "./stats.ts";
 
-export type BuildsQuery = { weaponId?: string | null; view?: string | null; a?: string | null; b?: string | null; rule?: string | null };
-const X_RULES: Rule[] = ["zones", "tower", "rainmaker", "clams"];
+export type BuildsQuery = { weaponId?: string | null; view?: string | null; a?: string | null; b?: string | null; rule?: string | null; group?: string | null; curve?: string | null };
 
 export function buildsPayload(repo: Repo, f: Filters, loc: Localizer, q: BuildsQuery) {
   const all = repo.buildMatches({ ...f, weaponId: undefined });
@@ -70,15 +70,8 @@ export function buildsPayload(repo: Repo, f: Filters, loc: Localizer, q: BuildsQ
     you: Object.fromEntries(STATS.map((s) => [s, perMin(rows, s)])),
   };
 
-  // The XP curve: this weapon's X matches of one rule, each with its build.
-  const xRows = rows.filter((r) => r.mode === "x" && (r.xpAfter ?? r.xpBefore) != null);
-  const rules = X_RULES.filter((r) => xRows.some((x) => x.rule === r));
-  const counts = (r: Rule) => xRows.filter((x) => x.rule === r).length;
-  const rule = rules.includes(q.rule as Rule) ? q.rule as Rule : [...rules].sort((a, b) => counts(b) - counts(a))[0] ?? null;
-  const curve = {
-    rules, rule,
-    points: rule ? xRows.filter((r) => r.rule === rule).map((r) => ({ key: r.key, at: r.playedAt, xp: (r.xpAfter ?? r.xpBefore)!, build: byKey.get(r.key) ?? null })) : [],
-  };
+  // The curve under the band of builds: the page's mode decides what it measures (1.3.21).
+  const curve = buildCurve(rows, byKey, { group: q.group, curve: q.curve, rule: q.rule });
 
   return {
     view: "builds",

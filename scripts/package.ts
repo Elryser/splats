@@ -79,6 +79,11 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.21
+- Builds, la courbe sous la bande des builds suit le mode choisi en haut de l'Analyse : en Match X l'XP de la
+  règle, en Anarchie ta puissance d'arme Série ou ta puissance Open (au choix dans la carte), et sur Tout ton
+  bilan cumulé (+1 par victoire, −1 par défaite) sur le Match X et l'Anarchie, sans Territoire ni Privées.
+
 NOUVEAU DANS LA 1.3.20
 - Analyse : le Labo devient « Builds », centré sur une arme (tes 3 armes les plus jouées en un clic, les autres
   par la recherche). Chaque build a ses spéciaux, morts et encrage à la minute comparés à ta moyenne avec
