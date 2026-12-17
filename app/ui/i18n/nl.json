@@ -1907,19 +1907,17 @@
   },
   "builds": {
     "weapon": "Wapen",
-    "more": "+{n}",
     "help": {
       "greenW": "Groen",
-      "green": ": beter dan normaal met dit wapen",
+      "green": ": beter dan je andere builds (of andere wapens), en dat is zeker.",
       "orangeW": "Oranje",
-      "orange": ": slechter",
+      "orange": ": slechter, en dat is zeker.",
       "barW": "Winstbalk",
-      "bar": ": waar het percentage echt kan liggen, gezien het aantal potjes",
+      "bar": ": waar het echt ligt; hij wordt smaller met meer potjes.",
       "sureW": "Zeker",
-      "sure": ": het verschil is geen toeval"
+      "sure": ": het verschil heeft minder dan 5 % kans om toeval te zijn. Zonder kleur is nog niets zeker."
     },
-    "title": "Je builds",
-    "lead": "Elke build en wat die verandert in je statistieken. 'Potjes bekijken' opent de laatste potjes.",
+    "lead": "Kies A en B om twee builds te vergelijken. 'Potjes bekijken' klapt hun laatste potjes open.",
     "col": {
       "build": "Build",
       "matches": "Potjes",
@@ -1929,10 +1927,7 @@
       "specials": "Specials / min",
       "deaths": "Gesplat / min",
       "paint": "Inkt / min",
-      "few": "weinig potjes",
-      "same": "≈ je gemiddelde",
-      "vs": "{d} vs je gemiddelde",
-      "noRef": "geen andere build om te vergelijken"
+      "vs": "{d} vs je andere builds"
     },
     "statShort": {
       "specials": "specials",
@@ -1942,25 +1937,26 @@
     "wr": {
       "tooFew": "te weinig potjes (min. {n})",
       "few": "nog niet zeker",
-      "same": "zoals je andere",
+      "same": "zoals je andere builds",
       "better": "beter, zeker",
-      "worse": "slechter, zeker"
+      "worse": "slechter, zeker",
+      "noRef": "niets om te vergelijken"
     },
-    "pickA": "Build A",
-    "pickB": "Build B",
     "variants": "{n} varianten samengevoegd",
-    "seeMatches": "Potjes bekijken →",
-    "hideMatches": "Potjes verbergen",
+    "seeMatches": "Potjes bekijken",
+    "hideMatches": "Verbergen",
     "lastOnly": "De laatste {n}.",
     "mergedNote": "Builds die maar één bijvaardigheid (3 punten) verschillen, worden samengevoegd.",
-    "pickTwo": "Vink een build A en een build B aan om ze te vergelijken.",
+    "pickTwo": "Kies met de knoppen A en B een build A en een build B om ze te vergelijken.",
     "trial": {
       "title": "Test bezig · nieuwe build",
       "vsUsual": "vergeleken met je gewone build",
       "progress": "{n} van {target} potjes voor een zeker oordeel · sinds {date}",
       "visible": "al zichtbaar",
       "confirm": "nog te bevestigen",
-      "early": "te vroeg om te oordelen"
+      "early": "te vroeg om te oordelen",
+      "compare": "Vergelijken met je gewone build",
+      "record": "Saldo"
     },
     "cmp": {
       "title": "A tegen B",
@@ -1984,24 +1980,29 @@
         "better": "B wint hier echt vaker",
         "worse": "B wint hier echt minder"
       },
-      "rulesNote": "Per spelregel, om onder gelijke omstandigheden te vergelijken. '—': minder dan {n} potjes."
+      "rulesNote": "Per spelregel, om onder gelijke omstandigheden te vergelijken. '—': minder dan {n} potjes.",
+      "swap": "Omwisselen",
+      "onlyOne": "Nog maar één build met dit wapen: wissel een paar potjes van uitrusting om te kunnen vergelijken."
     },
     "weapons": {
       "toggle": "Wapen tegen wapen",
       "title": "Je wapens",
-      "lead": "Elk wapen vergeleken met je andere wapens. Vink een wapen A en een wapen B aan om ze te vergelijken.",
+      "lead": "Elk wapen vergeleken met je andere wapens. Kies A en B om er twee te vergelijken.",
       "col": "Wapen",
-      "pickTwo": "Vink een wapen A en een wapen B aan om ze te vergelijken."
+      "pickTwo": "Kies met de knoppen A en B een wapen A en een wapen B om ze te vergelijken.",
+      "onlyOne": "Maar één wapen gespeeld met deze filters: er zijn er twee nodig om te vergelijken."
     },
     "others": {
       "title": "De andere {weapon}-spelers in je lobby's",
       "lead": "{n} spelers met jouw wapen, gegroepeerd per hun twee hoofdvaardigheden:",
-      "share": "Spelers",
-      "you": "JIJ",
+      "share": "Aandeel",
       "vs": "Tegenover de meest gedragen build heb jij:",
       "same": "Tegenover de meest gedragen build verschillen je statistieken niet zeker.",
       "none": "Nog geen andere speler met jouw wapen in je potjes.",
-      "note": "Uit de uitrusting van de 8 spelers van elk potje."
+      "note": "Uit de uitrusting van de 8 spelers van elk potje.",
+      "youRow": "Jij (al je potjes)",
+      "mine": "jouw build",
+      "players": "{n} spelers"
     },
     "effects": {
       "title": "Wat elke vaardigheid bij jou doet",
@@ -2014,10 +2015,12 @@
         "specials": "special / min",
         "deaths": "keer gesplat / min",
         "paint": "inkt / min"
-      }
+      },
+      "flatLine": "Te weinig gevarieerd om te meten:",
+      "noneYet": "Verander een vaardigheid een paar potjes lang om het effect te meten."
     },
     "curve": {
-      "title": "Je builds op je verloop",
+      "title": "Je verloop met elke build",
       "lead": "De band onder de curve toont de gedragen build: ga met de muis over een stuk. De maat volgt de modus die bovenaan gekozen is.",
       "period": {
         "season": "Seizoen",
@@ -2038,12 +2041,27 @@
       "delta": {
         "xp": "X-kracht in de periode",
         "net": "Saldo in de periode"
-      }
+      },
+      "legend": "Builds van de band"
     },
     "open": "Je builds met dit wapen →",
     "matchLink": "Deze build bekijken in Builds →",
     "trialHome": "Buildtest met {weapon}: {n} van {target} potjes",
     "sessionNew": "Nieuwe build getest met {weapon}: tot nu {n} potjes.",
-    "missing": "Geen potje met {weapon} voor deze modus, dit seizoen en deze patch. Pas de filters bovenaan aan (Alles, Alle seizoenen) om het te zien."
+    "missing": "Geen potje met {weapon} voor deze filters (modus, seizoen, patch).",
+    "viewLabel": "Weergave",
+    "viewBuilds": "Per build",
+    "howTo": "Hoe lezen?",
+    "otherWeapon": "Ander wapen…",
+    "titleWeapon": "Je builds met {weapon}",
+    "colCompare": "Vergelijken",
+    "setA": "Als A zetten: {build}",
+    "setB": "Als B zetten: {build}",
+    "tag": {
+      "current": "Nu",
+      "usual": "Gewoonlijk"
+    },
+    "widen": "Alle modi en seizoenen bekijken",
+    "thisWeapon": "dit wapen"
   }
 }

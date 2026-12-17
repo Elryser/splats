@@ -1907,19 +1907,17 @@
   },
   "builds": {
     "weapon": "Waffe",
-    "more": "+{n}",
     "help": {
       "greenW": "Grün",
-      "green": ": besser als sonst mit dieser Waffe",
+      "green": ": besser als deine anderen Builds (oder anderen Waffen), und zwar sicher.",
       "orangeW": "Orange",
-      "orange": ": schlechter",
+      "orange": ": schlechter, und zwar sicher.",
       "barW": "Siegquoten-Balken",
-      "bar": ": wo sie wirklich liegen kann, je nach Anzahl der Matches",
+      "bar": ": wo sie wirklich liegt; er wird mit mehr Matches schmaler.",
       "sureW": "Sicher",
-      "sure": ": der Unterschied ist kein Zufall"
+      "sure": ": der Abstand ist mit weniger als 5 % Wahrscheinlichkeit Zufall. Ohne Farbe ist noch nichts sicher."
     },
-    "title": "Deine Builds",
-    "lead": "Jeder Build und was er an deinen Werten ändert. „Matches ansehen“ öffnet seine letzten Spiele.",
+    "lead": "Wähle A und B, um zwei Builds zu vergleichen. „Matches ansehen“ klappt ihre letzten Spiele auf.",
     "col": {
       "build": "Build",
       "matches": "Matches",
@@ -1929,10 +1927,7 @@
       "specials": "Spezial / Min.",
       "deaths": "Erledigt / Min.",
       "paint": "Farbe / Min.",
-      "few": "wenige Matches",
-      "same": "≈ dein Schnitt",
-      "vs": "{d} ggü. deinem Schnitt",
-      "noRef": "kein anderer Build zum Vergleich"
+      "vs": "{d} ggü. deinen anderen Builds"
     },
     "statShort": {
       "specials": "Spezial",
@@ -1942,25 +1937,26 @@
     "wr": {
       "tooFew": "zu wenige Matches (min. {n})",
       "few": "noch nicht sicher",
-      "same": "wie deine anderen",
+      "same": "wie deine anderen Builds",
       "better": "besser, sicher",
-      "worse": "schlechter, sicher"
+      "worse": "schlechter, sicher",
+      "noRef": "nichts zu vergleichen"
     },
-    "pickA": "Build A",
-    "pickB": "Build B",
     "variants": "{n} Varianten zusammengefasst",
-    "seeMatches": "Matches ansehen →",
-    "hideMatches": "Matches ausblenden",
+    "seeMatches": "Matches ansehen",
+    "hideMatches": "Ausblenden",
     "lastOnly": "Die letzten {n}.",
     "mergedNote": "Builds, die sich nur in einer Nebenfähigkeit (3 Punkte) unterscheiden, werden zusammengefasst.",
-    "pickTwo": "Hake einen Build A und einen Build B an, um sie zu vergleichen.",
+    "pickTwo": "Wähle mit den Knöpfen A und B einen Build A und einen Build B, um sie zu vergleichen.",
     "trial": {
       "title": "Laufender Test · neuer Build",
       "vsUsual": "im Vergleich zu deinem üblichen Build",
       "progress": "{n} von {target} Matches für ein sicheres Urteil · seit {date}",
       "visible": "schon sichtbar",
       "confirm": "noch zu bestätigen",
-      "early": "zu früh für ein Urteil"
+      "early": "zu früh für ein Urteil",
+      "compare": "Mit deinem üblichen Build vergleichen",
+      "record": "Bilanz"
     },
     "cmp": {
       "title": "A gegen B",
@@ -1984,24 +1980,29 @@
         "better": "B gewinnt hier wirklich öfter",
         "worse": "B gewinnt hier wirklich seltener"
       },
-      "rulesNote": "Nach Modus, um gleiche Bedingungen zu vergleichen. „—“: weniger als {n} Matches."
+      "rulesNote": "Nach Modus, um gleiche Bedingungen zu vergleichen. „—“: weniger als {n} Matches.",
+      "swap": "Tauschen",
+      "onlyOne": "Bisher nur ein Build mit dieser Waffe: wechsle für ein paar Matches die Ausrüstung, um zu vergleichen."
     },
     "weapons": {
       "toggle": "Waffe gegen Waffe",
       "title": "Deine Waffen",
-      "lead": "Jede Waffe im Vergleich zu deinen anderen Waffen. Hake eine Waffe A und eine Waffe B an, um sie zu vergleichen.",
+      "lead": "Jede Waffe im Vergleich zu deinen anderen Waffen. Wähle A und B, um zwei zu vergleichen.",
       "col": "Waffe",
-      "pickTwo": "Hake eine Waffe A und eine Waffe B an, um sie zu vergleichen."
+      "pickTwo": "Wähle mit den Knöpfen A und B eine Waffe A und eine Waffe B, um sie zu vergleichen.",
+      "onlyOne": "Mit diesen Filtern nur eine Waffe gespielt: zum Vergleichen braucht es zwei."
     },
     "others": {
       "title": "Die anderen {weapon}-Spieler in deinen Lobbys",
       "lead": "{n} Spieler mit deiner Waffe getroffen, gruppiert nach ihren zwei Hauptfähigkeiten:",
-      "share": "Spieler",
-      "you": "DU",
+      "share": "Anteil",
       "vs": "Gegenüber dem häufigsten Build hast du:",
       "same": "Gegenüber dem häufigsten Build unterscheiden sich deine Werte nicht sicher.",
       "none": "Noch kein anderer Spieler deiner Waffe in deinen Matches.",
-      "note": "Aus der Ausrüstung der 8 Spieler jedes Matches."
+      "note": "Aus der Ausrüstung der 8 Spieler jedes Matches.",
+      "youRow": "Du (alle deine Matches)",
+      "mine": "dein Build",
+      "players": "{n} Spieler"
     },
     "effects": {
       "title": "Was jede Fähigkeit bei dir bewirkt",
@@ -2014,10 +2015,12 @@
         "specials": "Spezial / Min.",
         "deaths": "Erledigt / Min.",
         "paint": "Farbe / Min."
-      }
+      },
+      "flatLine": "Zu wenig variiert zum Messen:",
+      "noneYet": "Ändere eine Fähigkeit für ein paar Matches, um ihre Wirkung zu messen."
     },
     "curve": {
-      "title": "Deine Builds auf deinem Verlauf",
+      "title": "Dein Verlauf mit jedem Build",
       "lead": "Das Band unter der Kurve zeigt den getragenen Build: fahr mit der Maus über ein Stück. Die Messgröße folgt dem oben gewählten Modus.",
       "period": {
         "season": "Saison",
@@ -2038,12 +2041,27 @@
       "delta": {
         "xp": "X-Wert im Zeitraum",
         "net": "Bilanz im Zeitraum"
-      }
+      },
+      "legend": "Builds im Band"
     },
     "open": "Deine Builds mit dieser Waffe →",
     "matchLink": "Diesen Build in Builds ansehen →",
     "trialHome": "Build-Test mit {weapon}: {n} von {target} Matches",
     "sessionNew": "Neuer Build getestet mit {weapon}: bisher {n} Matches.",
-    "missing": "Kein Match mit {weapon} für diesen Modus, diese Saison und diesen Patch. Ändere die Filter oben (Alle, Alle Saisons), um es zu sehen."
+    "missing": "Kein Match mit {weapon} für diese Filter (Modus, Saison, Patch).",
+    "viewLabel": "Ansicht",
+    "viewBuilds": "Nach Build",
+    "howTo": "Wie lesen?",
+    "otherWeapon": "Andere Waffe…",
+    "titleWeapon": "Deine Builds mit {weapon}",
+    "colCompare": "Vergleichen",
+    "setA": "Als A setzen: {build}",
+    "setB": "Als B setzen: {build}",
+    "tag": {
+      "current": "Gerade",
+      "usual": "Üblich"
+    },
+    "widen": "Alle Modi und Saisons anzeigen",
+    "thisWeapon": "diese Waffe"
   }
 }

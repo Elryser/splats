@@ -401,7 +401,7 @@ export class Repo {
   buildMatches(f: Filters): (BuildMatch & { weaponId: string; weaponName: string })[] {
     const w = where(f);
     return (this.db.prepare(
-      `SELECT m.key, m.played_at, m.mode, m.rule, m.outcome, m.duration_sec, m.xp_before, m.xp_after, m.anarchy_power, m.series_power,
+      `SELECT m.key, m.played_at, m.mode, m.rule, m.stage_id, m.stage_name, m.outcome, m.duration_sec, m.xp_before, m.xp_after, m.anarchy_power, m.series_power,
          p.weapon_id, p.weapon_name, p.kills, p.deaths, p.specials, p.paint, p.gear_json
        FROM matches m JOIN players p ON p.account_id = m.account_id AND p.match_key = m.key AND p.is_self = 1
        WHERE ${w.sql} ORDER BY m.played_at ASC`,
@@ -410,6 +410,8 @@ export class Repo {
       playedAt: r.played_at as string,
       mode: r.mode as BuildMatch["mode"],
       rule: r.rule as BuildMatch["rule"],
+      stageId: r.stage_id as string,
+      stageName: r.stage_name as string,
       outcome: r.outcome as BuildMatch["outcome"],
       durationSec: Number(r.duration_sec),
       xpBefore: (r.xp_before as number) ?? null,

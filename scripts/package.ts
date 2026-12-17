@@ -62,7 +62,7 @@ CE QUE FAIT SPLATS
   filtres par arme et par patch.
 - Sessions : bilan de chaque session, fatigue et tilt, durée idéale, matchs à revoir, journal.
 - Analyse : stats à la minute, facteurs de victoire, matchups, compos, adversaires récurrents,
-  Builds (ce que ton stuff change, essai de build en cours, A/B, arme contre arme).
+  Builds (ce que ton stuff change, essai de build en cours, A contre B, arme contre arme).
 - Équipe (mode capitaine) : parties privées regroupées en sets, rapports de set, roster, adversaires.
 - Profil : trophées, badges, Arsenal Power, toutes tes armes avec leur fiche, joueurs croisés.
 - Partage : récap Discord, image récap, overlay OBS, accès depuis ton téléphone, export CSV.
@@ -78,6 +78,24 @@ CE QUE FAIT SPLATS
 - Page Match X : top 500 et méta des deux divisions, place théorique, meilleur joueur par arme.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
+
+NOUVEAU DANS LA 1.3.24
+- Builds revu de A à Z : « Par build » ou « Arme contre arme » en haut, puis tes armes avec leur nombre de
+  matchs (une recherche pour les autres, limitée aux armes qui ont des matchs avec ces filtres). Une seule arme
+  apparaît choisie (avant, deux pouvaient l'être).
+- Builds, A contre B prêt tout de suite : ton build habituel contre celui que tu portes en ce moment (ou le
+  suivant), avec des boutons A et B colorés sur chaque ligne et « Inverser ». Repères « Habituel » et « En ce
+  moment » sur les builds ; tous les bonus visibles (plus de « +1 »), les secondaires en plus petit.
+- Builds, des chiffres plus lisibles : une stat n'est colorée, avec son écart, que quand la différence est sûre
+  (fini les « ≈ ta moyenne » partout) ; « rien à comparer » au lieu de « pas encore sûr » pour un build qui n'a
+  rien en face ; les matchs dépliés donnent la map.
+- Builds, essai en cours : les trois stats et le bilan, et un bouton « Comparer avec ton build habituel ».
+- Builds, courbe en pleine largeur avec les dates et la ligne zéro ; « Voir ce build » fait clignoter sa ligne ;
+  la bande se parcourt aussi au clavier.
+- Builds, autres joueurs de ton arme : ta ligne « Toi » en premier, « ton build » pour le groupe qui porte le
+  tien, et la colonne « Part ». Les bonus impossibles à mesurer tiennent en une ligne.
+- Builds : « Comment lire ? » se replie (et reste replié) ; un clic ne recharge plus toute la page ; pour une
+  arme sans match avec ces filtres, un bouton ouvre tous les modes et toutes les saisons.
 
 NOUVEAU DANS LA 1.3.23
 - Correction, Builds : une arme choisie par la recherche sans match pour le mode, la saison ou le patch choisis

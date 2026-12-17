@@ -1907,19 +1907,17 @@
   },
   "builds": {
     "weapon": "Weapon",
-    "more": "+{n}",
     "help": {
       "greenW": "Green",
-      "green": ": better than usual with this weapon",
+      "green": ": better than your other builds (or other weapons), for sure.",
       "orangeW": "Orange",
-      "orange": ": worse",
+      "orange": ": worse, for sure.",
       "barW": "Win % bar",
-      "bar": ": where it can really be, given the number of matches",
+      "bar": ": where it really is; it narrows as matches add up.",
       "sureW": "Sure",
-      "sure": ": the difference is not down to chance"
+      "sure": ": the gap has less than a 5 % chance of being luck. No colour means nothing is sure yet."
     },
-    "title": "Your builds",
-    "lead": "Each build and what it changes in your stats. \"See matches\" opens its latest games.",
+    "lead": "Pick A and B to compare two builds. \"See matches\" unfolds their latest games.",
     "col": {
       "build": "Build",
       "matches": "Matches",
@@ -1929,10 +1927,7 @@
       "specials": "Specials / min",
       "deaths": "Deaths / min",
       "paint": "Paint / min",
-      "few": "few matches",
-      "same": "≈ your average",
-      "vs": "{d} vs your average",
-      "noRef": "no other build to compare"
+      "vs": "{d} vs your other builds"
     },
     "statShort": {
       "specials": "specials",
@@ -1942,25 +1937,26 @@
     "wr": {
       "tooFew": "not enough matches ({n} min.)",
       "few": "not sure yet",
-      "same": "like your others",
+      "same": "like your other builds",
       "better": "better, sure",
-      "worse": "worse, sure"
+      "worse": "worse, sure",
+      "noRef": "nothing to compare"
     },
-    "pickA": "Build A",
-    "pickB": "Build B",
     "variants": "{n} variants grouped",
-    "seeMatches": "See matches →",
-    "hideMatches": "Hide matches",
+    "seeMatches": "See matches",
+    "hideMatches": "Hide",
     "lastOnly": "The latest {n}.",
     "mergedNote": "Builds that differ by a single sub ability (3 points) are grouped.",
-    "pickTwo": "Tick a build A and a build B to compare them.",
+    "pickTwo": "Pick a build A and a build B with the A and B buttons to compare them.",
     "trial": {
       "title": "Trial in progress · new build",
       "vsUsual": "compared with your usual build",
       "progress": "{n} of {target} matches for a sure answer · started {date}",
       "visible": "already visible",
       "confirm": "to confirm",
-      "early": "too early to tell"
+      "early": "too early to tell",
+      "compare": "Compare with your usual build",
+      "record": "Record"
     },
     "cmp": {
       "title": "A vs B",
@@ -1984,24 +1980,29 @@
         "better": "B really wins more here",
         "worse": "B really wins less here"
       },
-      "rulesNote": "By rule, to compare on equal terms. \"—\": fewer than {n} matches."
+      "rulesNote": "By rule, to compare on equal terms. \"—\": fewer than {n} matches.",
+      "swap": "Swap",
+      "onlyOne": "Only one build with this weapon so far: change your gear for a few matches to compare."
     },
     "weapons": {
       "toggle": "Weapon vs weapon",
       "title": "Your weapons",
-      "lead": "Each weapon against your other weapons. Tick a weapon A and a weapon B to compare them.",
+      "lead": "Each weapon against your other weapons. Pick A and B to compare two.",
       "col": "Weapon",
-      "pickTwo": "Tick a weapon A and a weapon B to compare them."
+      "pickTwo": "Pick a weapon A and a weapon B with the A and B buttons to compare them.",
+      "onlyOne": "Only one weapon played with these filters: two are needed to compare."
     },
     "others": {
       "title": "The other {weapon} players in your lobbies",
       "lead": "{n} players met with your weapon, grouped by their two main abilities:",
-      "share": "Players",
-      "you": "YOU",
+      "share": "Share",
       "vs": "Against the most worn build, you have:",
       "same": "Against the most worn build, your stats do not differ for sure.",
       "none": "No other player of your weapon in your matches yet.",
-      "note": "Taken from the gear of the 8 players of every match."
+      "note": "Taken from the gear of the 8 players of every match.",
+      "youRow": "You (all your matches)",
+      "mine": "your build",
+      "players": "{n} players"
     },
     "effects": {
       "title": "What each ability does, for you",
@@ -2014,10 +2015,12 @@
         "specials": "special / min",
         "deaths": "death / min",
         "paint": "paint / min"
-      }
+      },
+      "flatLine": "Not varied enough to measure:",
+      "noneYet": "Change an ability for a few matches to measure its effect."
     },
     "curve": {
-      "title": "Your builds on your progress",
+      "title": "Your progress with each build",
       "lead": "The band under the curve shows the build you wore: hover a piece. The measure follows the mode picked at the top.",
       "period": {
         "season": "Season",
@@ -2038,12 +2041,27 @@
       "delta": {
         "xp": "X Power over the period",
         "net": "Record over the period"
-      }
+      },
+      "legend": "Builds of the band"
     },
     "open": "Your builds with this weapon →",
     "matchLink": "See this build in Builds →",
     "trialHome": "Build trial with {weapon}: {n} of {target} matches",
     "sessionNew": "New build tried with {weapon}: {n} matches so far.",
-    "missing": "No match with {weapon} for this mode, season and patch. Change the filters at the top (All, All seasons) to see it."
+    "missing": "No match with {weapon} for these filters (mode, season, patch).",
+    "viewLabel": "View",
+    "viewBuilds": "By build",
+    "howTo": "How to read",
+    "otherWeapon": "Other weapon…",
+    "titleWeapon": "Your builds with {weapon}",
+    "colCompare": "Compare",
+    "setA": "Set as A: {build}",
+    "setB": "Set as B: {build}",
+    "tag": {
+      "current": "Right now",
+      "usual": "Usual"
+    },
+    "widen": "See every mode and season",
+    "thisWeapon": "this weapon"
   }
 }

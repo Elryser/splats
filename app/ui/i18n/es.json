@@ -1907,19 +1907,17 @@
   },
   "builds": {
     "weapon": "Arma",
-    "more": "+{n}",
     "help": {
       "greenW": "Verde",
-      "green": ": mejor de lo habitual con esta arma",
+      "green": ": mejor que tus otros builds (u otras armas), y es seguro.",
       "orangeW": "Naranja",
-      "orange": ": peor",
+      "orange": ": peor, y es seguro.",
       "barW": "Barra del % de victorias",
-      "bar": ": dónde puede estar de verdad, según el número de combates",
+      "bar": ": dónde está de verdad; se estrecha con más combates.",
       "sureW": "Seguro",
-      "sure": ": la diferencia no se debe al azar"
+      "sure": ": la diferencia tiene menos de un 5 % de probabilidad de ser azar. Sin color, aún no hay nada seguro."
     },
-    "title": "Tus builds",
-    "lead": "Cada build y lo que cambia en tus estadísticas. «Ver combates» abre sus últimas partidas.",
+    "lead": "Elige A y B para comparar dos builds. «Ver combates» despliega sus últimas partidas.",
     "col": {
       "build": "Build",
       "matches": "Combates",
@@ -1929,10 +1927,7 @@
       "specials": "Especiales / min",
       "deaths": "Derrotas / min",
       "paint": "Entintado / min",
-      "few": "pocos combates",
-      "same": "≈ tu media",
-      "vs": "{d} vs tu media",
-      "noRef": "ningún otro build para comparar"
+      "vs": "{d} vs tus otros builds"
     },
     "statShort": {
       "specials": "de especiales",
@@ -1942,25 +1937,26 @@
     "wr": {
       "tooFew": "pocos combates ({n} mín.)",
       "few": "aún no es seguro",
-      "same": "como los demás",
+      "same": "como tus otros builds",
       "better": "mejor, seguro",
-      "worse": "peor, seguro"
+      "worse": "peor, seguro",
+      "noRef": "nada que comparar"
     },
-    "pickA": "Build A",
-    "pickB": "Build B",
     "variants": "{n} variantes agrupadas",
-    "seeMatches": "Ver combates →",
-    "hideMatches": "Ocultar combates",
+    "seeMatches": "Ver combates",
+    "hideMatches": "Ocultar",
     "lastOnly": "Los {n} últimos.",
     "mergedNote": "Los builds que solo difieren en una habilidad secundaria (3 puntos) se agrupan.",
-    "pickTwo": "Marca un build A y un build B para compararlos.",
+    "pickTwo": "Elige un build A y un build B con los botones A y B para compararlos.",
     "trial": {
       "title": "Prueba en curso · nuevo build",
       "vsUsual": "respecto a tu build habitual",
       "progress": "{n} de {target} combates para una opinión segura · desde el {date}",
       "visible": "ya se nota",
       "confirm": "por confirmar",
-      "early": "demasiado pronto"
+      "early": "demasiado pronto",
+      "compare": "Comparar con tu build habitual",
+      "record": "Balance"
     },
     "cmp": {
       "title": "A contra B",
@@ -1984,24 +1980,29 @@
         "better": "B gana de verdad más aquí",
         "worse": "B gana de verdad menos aquí"
       },
-      "rulesNote": "Por modo, para comparar en igualdad de condiciones. «—»: menos de {n} combates."
+      "rulesNote": "Por modo, para comparar en igualdad de condiciones. «—»: menos de {n} combates.",
+      "swap": "Invertir",
+      "onlyOne": "De momento solo un build con esta arma: cambia de equipo unos combates para poder comparar."
     },
     "weapons": {
       "toggle": "Arma contra arma",
       "title": "Tus armas",
-      "lead": "Cada arma comparada con tus otras armas. Marca un arma A y un arma B para compararlas.",
+      "lead": "Cada arma comparada con tus otras armas. Elige A y B para comparar dos.",
       "col": "Arma",
-      "pickTwo": "Marca un arma A y un arma B para compararlas."
+      "pickTwo": "Elige un arma A y un arma B con los botones A y B para compararlas.",
+      "onlyOne": "Solo un arma jugada con estos filtros: hacen falta dos para comparar."
     },
     "others": {
       "title": "Los demás {weapon} de tus salas",
       "lead": "{n} jugadores con tu arma, agrupados por sus dos habilidades principales:",
-      "share": "Jugadores",
-      "you": "TÚ",
+      "share": "Parte",
       "vs": "Frente al build más usado, tú:",
       "same": "Frente al build más usado, tus estadísticas no difieren con seguridad.",
       "none": "Aún no hay otro jugador con tu arma en tus combates.",
-      "note": "Sacado del equipo de los 8 jugadores de cada combate."
+      "note": "Sacado del equipo de los 8 jugadores de cada combate.",
+      "youRow": "Tú (todos tus combates)",
+      "mine": "tu build",
+      "players": "{n} jugadores"
     },
     "effects": {
       "title": "El efecto de cada habilidad, en tu caso",
@@ -2014,10 +2015,12 @@
         "specials": "especial / min",
         "deaths": "derrota / min",
         "paint": "entintado / min"
-      }
+      },
+      "flatLine": "Poco variadas para medirlas:",
+      "noneYet": "Cambia una habilidad durante unos combates para medir su efecto."
     },
     "curve": {
-      "title": "Tus builds en tu progreso",
+      "title": "Tu progreso con cada build",
       "lead": "La banda bajo la curva muestra el build que llevabas: pasa el ratón por un tramo. La medida sigue el modo elegido arriba.",
       "period": {
         "season": "Temporada",
@@ -2038,12 +2041,27 @@
       "delta": {
         "xp": "Poder X en el periodo",
         "net": "Balance en el periodo"
-      }
+      },
+      "legend": "Builds de la banda"
     },
     "open": "Tus builds con esta arma →",
     "matchLink": "Ver este build en Builds →",
     "trialHome": "Prueba de build con {weapon}: {n} de {target} combates",
     "sessionNew": "Nuevo build probado con {weapon}: {n} combates por ahora.",
-    "missing": "Ningún combate con {weapon} para este modo, temporada y parche. Cambia los filtros de arriba (Todo, Todas las temporadas) para verlo."
+    "missing": "Ningún combate con {weapon} para estos filtros (modo, temporada, parche).",
+    "viewLabel": "Vista",
+    "viewBuilds": "Por build",
+    "howTo": "¿Cómo se lee?",
+    "otherWeapon": "Otra arma…",
+    "titleWeapon": "Tus builds con {weapon}",
+    "colCompare": "Comparar",
+    "setA": "Poner en A: {build}",
+    "setB": "Poner en B: {build}",
+    "tag": {
+      "current": "Ahora mismo",
+      "usual": "Habitual"
+    },
+    "widen": "Ver todos los modos y temporadas",
+    "thisWeapon": "esta arma"
   }
 }
