@@ -44,11 +44,22 @@ Deno.test("builds endpoint lists the weapon's builds, the others, the effects, t
   assertEquals(Array.isArray(d.effects) && d.effects.length > 0, true);
   assertEquals(d.curve.points.length > 0 && typeof d.curve.points[0].xp === "number", true);
   assertEquals(d.tags.map((t: { tag: string }) => t.tag), ["drop zone"]);
+  // 1.3.24: A and B come pre-filled (the usual build against the one being tried, else the next most worn).
+  assertEquals(d.usualId, d.builds[0].id);
+  assertEquals(typeof d.currentId, "string");
+  assertEquals([d.picked.a, d.picked.b], [d.usualId, d.trial ? d.trial.id : d.builds[1].id]);
+  assertEquals(d.compare.diff.length > 0, true);
+  assertEquals(typeof d.builds[0].recent[0].stageName, "string", "the matches of a build name their stage");
+  assertEquals(typeof d.others.you.wr.n, "number", "your own line among the other players");
   const [a, b] = d.builds;
-  const c = await (await handle(get(`/api/builds?a=${encodeURIComponent(a.id)}&b=${encodeURIComponent(b.id)}`), app, PORT)).json();
+  const c = await (await handle(get(`/api/builds?a=${encodeURIComponent(b.id)}&b=${encodeURIComponent(a.id)}`), app, PORT)).json();
+  assertEquals([c.picked.a, c.picked.b], [b.id, a.id]);
   assertEquals(c.compare.diff.length > 0 && typeof c.compare.stats.deaths.verdict === "string", true);
+  const none = await (await handle(get("/api/builds?a=&b="), app, PORT)).json();
+  assertEquals([none.picked.a, none.picked.b, none.compare], [null, null, null], "a choice cleared stays cleared");
   const w = await (await handle(get("/api/builds?view=weapons"), app, PORT)).json();
   assertEquals(w.view === "weapons" && w.rows.length === w.weapons.length, true);
+  assertEquals(w.picked.a, w.weapons[0].id, "weapon vs weapon starts on your most played weapon");
   // A weapon with no match under the page's filters is shown as such, not swapped for the most played one.
   const other = await (await handle(get("/api/builds?group=x&weaponId=V2VhcG9uLTQwMDA%3D"), app, PORT)).json();
   assertEquals([other.weapon.id, other.missing, other.builds.length], ["V2VhcG9uLTQwMDA=", true, 0]);

@@ -10,6 +10,8 @@ export type BuildMatch = {
   playedAt: string;
   mode: Mode;
   rule: Rule;
+  stageId: string;
+  stageName: string;
   outcome: Outcome;
   durationSec: number;
   kills: number | null;
@@ -145,7 +147,7 @@ export function buildRows(rows: BuildMatch[]) {
       stats: statsOf(c.rows, rest),
       first: c.rows[0]?.playedAt ?? null,
       last: c.rows.at(-1)?.playedAt ?? null,
-      recent: c.rows.slice(-10).reverse().map((r) => ({ key: r.key, playedAt: r.playedAt, outcome: r.outcome, rule: r.rule, mode: r.mode })),
+      recent: c.rows.slice(-10).reverse().map((r) => ({ key: r.key, playedAt: r.playedAt, outcome: r.outcome, rule: r.rule, mode: r.mode, stageId: r.stageId, stageName: r.stageName })),
     };
   });
 }

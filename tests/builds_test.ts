@@ -26,7 +26,7 @@ let n = 0;
 function m(gear: Gear, outcome: Outcome = "win", o: Partial<BuildMatch> = {}): BuildMatch {
   n++;
   return {
-    key: `k${n}`, playedAt: new Date(Date.UTC(2026, 11, 1) + n * 600_000).toISOString(), mode: "x", rule: "zones", outcome,
+    key: `k${n}`, playedAt: new Date(Date.UTC(2026, 11, 1) + n * 600_000).toISOString(), mode: "x", rule: "zones", stageId: "s1", stageName: "Stage", outcome,
     durationSec: 300, kills: 5, deaths: 5, specials: 5, paint: 1000, gear, xpBefore: null, xpAfter: null, anarchyPower: null, seriesPower: null, ...o,
   };
 }

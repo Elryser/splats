@@ -44,7 +44,9 @@ Deno.test("filters by mode, rule and dates", () => {
   assertEquals(page.length, 10);
   assertEquals(page[0].playedAt >= page[9].playedAt, true);
   assertEquals(page[0].weaponName, ".52 Gal");
-  assertEquals(repo.countMatches({ accountId: "acc", weaponId: matches[0].self.weaponId }), 260);
+  const own = matches.filter((m) => m.self.weaponId === matches[0].self.weaponId).length;
+  assertEquals(own > 200, true, "the demo plays its main weapon most of the time");
+  assertEquals(repo.countMatches({ accountId: "acc", weaponId: matches[0].self.weaponId }), own);
 });
 
 Deno.test("getMatch round-trips players and gear", () => {

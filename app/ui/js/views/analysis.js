@@ -414,7 +414,16 @@ export async function render(root, ctx, arg) {
     ]);
     const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${weaponQuery(ctx)}${patchQuery(ctx)}`;
     const body = tab === "builds"
-      ? h("div", { class: "stack" }, await buildsTab(ctx, q, draw, { wrCell, verdictText }, picker))
+      ? await buildsTab(ctx, q, {
+        wrCell, verdictText,
+        // "No match with this weapon": open the filters to every mode, season and patch.
+        widen: () => {
+          group = "all";
+          ctx.season = "all";
+          ctx.patch = "";
+          draw();
+        },
+      })
       : tab === "matchups" ? matchupsTab(await ctx.api.get(`/api/analysis?${q}`))
       : h("div", { class: "stack" }, trendCard(ctx), perfTab(await ctx.api.get(`/api/analysis?${q}`), settings));
     mount(root,

@@ -255,9 +255,11 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     });
     const mkPlayer = (isSelf: boolean, k: number): VsPlayer => {
       const drawn = isSelf ? WEAPONS[0] : pick(WEAPONS.slice(1));
+      // 1.3.24: an evening on the Splattershot Pro now and then (Builds: weapon vs weapon), drawing nothing more.
+      const own = isSelf && slot.mode !== "PRIVATE" && i % 10 === 3 ? WEAPONS[3] : drawn;
       // Some other players carry the demo's weapon (Builds: "the other players of your weapon"), without
       // drawing anything more from the random stream.
-      const w = !isSelf && (i + k) % 9 === 0 ? WEAPONS[0] : drawn;
+      const w = !isSelf && (i + k) % 9 === 0 ? WEAPONS[0] : own;
       // Since the X duo trial, on even days the demo account queues X with Kaito (a friend in the demo).
       const duo = slot.mode === "X_MATCH" && k === 1 && t >= DUO_DEMO_FROM && new Date(t).getUTCDate() % 2 === 0;
       const crowned = (slot.mode === "X_MATCH" || slot.mode === "BANKARA") && !isSelf
