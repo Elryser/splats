@@ -610,7 +610,6 @@
     "tabs": "Onglets",
     "tabPerf": "Performance",
     "tabMatchups": "Matchups",
-    "tabLab": "Labo",
     "patch": "Patch",
     "allPatches": "Tous les patchs",
     "empty": "Pas encore de matchs pour ces filtres.",
@@ -681,7 +680,8 @@
     "sortWorst": "Pires",
     "sortBest": "Meilleures",
     "sortMost": "Plus croisées",
-    "sortBy": "Trier"
+    "sortBy": "Trier",
+    "tabBuilds": "Builds"
   },
   "team": {
     "title": "Mon équipe",
@@ -1904,5 +1904,137 @@
     "festDay": "Festival en cours",
     "daysLeft": "J-{n}",
     "dayLeft": "J-1"
+  },
+  "builds": {
+    "weapon": "Arme",
+    "more": "+{n}",
+    "help": {
+      "greenW": "Vert",
+      "green": ": mieux que d'habitude avec cette arme",
+      "orangeW": "Orange",
+      "orange": ": moins bien",
+      "barW": "Barre du win %",
+      "bar": ": où il peut vraiment se situer, selon le nombre de matchs",
+      "sureW": "Sûr",
+      "sure": ": la différence n'est pas due au hasard"
+    },
+    "title": "Tes builds",
+    "lead": "Chaque build et ce qu'il change dans tes stats. « Voir les matchs » ouvre ses dernières parties.",
+    "col": {
+      "build": "Build",
+      "matches": "Matchs",
+      "wr": "Win %"
+    },
+    "stat": {
+      "specials": "Spéciaux / min",
+      "deaths": "Morts / min",
+      "paint": "Encrage / min",
+      "few": "peu de matchs",
+      "same": "≈ ta moyenne",
+      "vs": "{d} vs ta moyenne",
+      "noRef": "pas d'autre build à comparer"
+    },
+    "statShort": {
+      "specials": "de spéciaux",
+      "deaths": "de morts",
+      "paint": "d'encrage"
+    },
+    "wr": {
+      "tooFew": "pas assez de matchs ({n} min.)",
+      "few": "pas encore sûr",
+      "same": "comme tes autres",
+      "better": "mieux, sûr",
+      "worse": "moins bien, sûr"
+    },
+    "pickA": "Build A",
+    "pickB": "Build B",
+    "variants": "{n} variantes regroupées",
+    "seeMatches": "Voir les matchs →",
+    "hideMatches": "Masquer les matchs",
+    "lastOnly": "Les {n} derniers.",
+    "mergedNote": "Les builds qui ne diffèrent que d'un bonus secondaire (3 points) sont regroupés.",
+    "pickTwo": "Coche un build A et un build B pour les comparer.",
+    "trial": {
+      "title": "Essai en cours · nouveau build",
+      "vsUsual": "par rapport à ton build habituel",
+      "progress": "{n} matchs sur {target} pour un avis sûr · commencé le {date}",
+      "visible": "déjà visible",
+      "confirm": "à confirmer",
+      "early": "trop tôt pour juger"
+    },
+    "cmp": {
+      "title": "A contre B",
+      "diff": "Seuls les bonus qui changent de A à B :",
+      "effect": "Effet mesuré",
+      "verdict": "Verdict",
+      "better": "B mieux, sûr",
+      "worse": "B moins bien, sûr",
+      "same": "pas de différence",
+      "few": "pas assez de matchs",
+      "sureDelta": "B {d}, sûr",
+      "withB": "Avec B :",
+      "noStat": "Avec B, aucune stat ne change de façon sûre.",
+      "wr": {
+        "better": "Et B gagne plus souvent, c'est sûr.",
+        "worse": "Et B gagne moins souvent, c'est sûr.",
+        "same": "Le win % ne change pas de façon sûre.",
+        "few": "Pas encore assez de matchs pour juger le win %."
+      },
+      "rule": {
+        "better": "B gagne vraiment plus ici",
+        "worse": "B gagne vraiment moins ici"
+      },
+      "rulesNote": "Par règle, pour comparer à conditions égales. « — » : moins de {n} matchs."
+    },
+    "weapons": {
+      "toggle": "Arme contre arme",
+      "title": "Tes armes",
+      "lead": "Chaque arme comparée à tes autres armes. Coche une arme A et une arme B pour les comparer.",
+      "col": "Arme",
+      "pickTwo": "Coche une arme A et une arme B pour les comparer."
+    },
+    "others": {
+      "title": "Les autres {weapon} de tes lobbys",
+      "lead": "{n} joueurs croisés avec ton arme, regroupés par leurs deux bonus principaux :",
+      "share": "Joueurs",
+      "you": "TOI",
+      "vs": "Face au build le plus porté, toi :",
+      "same": "Face au build le plus porté, tes stats ne diffèrent pas de façon sûre.",
+      "none": "Pas encore d'autre joueur de ton arme dans tes matchs.",
+      "note": "Tirés du stuff des 8 joueurs de chaque match."
+    },
+    "effects": {
+      "title": "L'effet de chaque bonus, chez toi",
+      "lead": "Calculé sur tous tes builds de l'arme ({n} matchs).",
+      "per": "+10 en {name}",
+      "flat": "pas assez varié pour mesurer",
+      "none": "pas d'effet visible",
+      "note": "Un bonus que tu n'as jamais changé ne peut pas être mesuré, et deux bonus changés en même temps se mélangent.",
+      "unit": {
+        "specials": "spécial / min",
+        "deaths": "mort / min",
+        "paint": "encrage / min"
+      }
+    },
+    "curve": {
+      "title": "Tes builds sur ta courbe d'XP",
+      "lead": "Tes matchs X avec cette arme. La bande montre le build porté : passe la souris sur un morceau.",
+      "period": {
+        "season": "Saison",
+        "month": "Mois",
+        "last": "100 derniers"
+      },
+      "periodLabel": "Période",
+      "none": "Pas encore assez de matchs X avec XP pour cette arme.",
+      "tipHead": "{from} → {to} · {n} matchs",
+      "xp": "XP sur la période",
+      "see": "Voir ce build →",
+      "others": "Autres ({n} builds)",
+      "note": "Les essais de moins de 5 matchs se fondent dans le build d'avant. Clique un build pour l'isoler, reclique pour tout revoir. Une montée après un changement ne prouve pas que le build en est la cause."
+    },
+    "open": "Tes builds avec cette arme →",
+    "matchLink": "Voir ce build dans Builds →",
+    "trialHome": "Essai de build avec {weapon} : {n} matchs sur {target}",
+    "sessionNew": "Nouveau build testé avec {weapon} : {n} matchs pour l'instant."
   }
 }

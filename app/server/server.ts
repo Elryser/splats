@@ -4,7 +4,7 @@ import { postTest, publicDiscord, readDiscord, saveDiscord } from "../share/disc
 import { matchesCsv } from "../backup/csv.ts";
 import { BackupError, backupName, MAX_BACKUP_BYTES } from "../backup/backup.ts";
 import { nameOpponent, opponentSheet, readTeam, setPayload, teamMatchKeys, teamPayload } from "../team/team_api.ts";
-import { analysisPayload, goalsPayload, labPayload, saveGoals } from "../analyze/analysis_api.ts";
+import { analysisPayload, goalsPayload, saveGoals } from "../analyze/analysis_api.ts";
 import { type Patch, patchRange } from "../analyze/patches.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { buildProfile } from "../analyze/profile.ts";
@@ -45,6 +45,7 @@ import { anarchySeries } from "../analyze/anarchy_series.ts";
 import { goalPlan, RANK_NAMES, rankProgress, rankProjection, rankRange, type RankStart, readGaps } from "../analyze/rank_points.ts";
 import { pointsBy, promotions, seasonSummaries } from "../analyze/anarchy_insights.ts";
 import { rotationAdvice } from "../analyze/rotation_advice.ts";
+import { buildsPayload, trialNow } from "../analyze/builds_api.ts";
 import { seasonOf } from "../analyze/seasons.ts";
 
 /** Your rank and points as you gave them, for one account; null when none or unreadable. */
@@ -722,7 +723,11 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       };
       return json({ ...a, crowns, rising });
     }
-    if (req.method === "GET" && p === "/api/lab") return json(labPayload(app.repo, parseFilters(url, accountId, patches), loc));
+    if (req.method === "GET" && p === "/api/builds") {
+      const g = (k: string) => url.searchParams.get(k);
+      return json(buildsPayload(app.repo, parseFilters(url, accountId, patches), loc, { weaponId: g("weaponId"), view: g("view"), a: g("a"), b: g("b"), rule: g("rule") }));
+    }
+    if (req.method === "GET" && p === "/api/builds/trial") return json({ trial: trialNow(app.repo, accountId, loc) });
     if (req.method === "GET" && p === "/api/goals") return json(goalsPayload(app.repo, accountId));
     if (req.method === "POST" && p === "/api/goals") {
       saveGoals(app.repo, accountId, await body(req));

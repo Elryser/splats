@@ -610,7 +610,6 @@
     "tabs": "Tabs",
     "tabPerf": "Leistung",
     "tabMatchups": "Matchups",
-    "tabLab": "Labor",
     "patch": "Patch",
     "allPatches": "Alle Patches",
     "empty": "Noch keine Kämpfe für diese Filter.",
@@ -681,7 +680,8 @@
     "sortWorst": "Schlechteste",
     "sortBest": "Beste",
     "sortMost": "Am häufigsten",
-    "sortBy": "Sortieren"
+    "sortBy": "Sortieren",
+    "tabBuilds": "Builds"
   },
   "team": {
     "title": "Mein Team",
@@ -1904,5 +1904,137 @@
     "festDay": "Splatfest läuft",
     "daysLeft": "noch {n} Tage",
     "dayLeft": "noch 1 Tag"
+  },
+  "builds": {
+    "weapon": "Waffe",
+    "more": "+{n}",
+    "help": {
+      "greenW": "Grün",
+      "green": ": besser als sonst mit dieser Waffe",
+      "orangeW": "Orange",
+      "orange": ": schlechter",
+      "barW": "Siegquoten-Balken",
+      "bar": ": wo sie wirklich liegen kann, je nach Anzahl der Matches",
+      "sureW": "Sicher",
+      "sure": ": der Unterschied ist kein Zufall"
+    },
+    "title": "Deine Builds",
+    "lead": "Jeder Build und was er an deinen Werten ändert. „Matches ansehen“ öffnet seine letzten Spiele.",
+    "col": {
+      "build": "Build",
+      "matches": "Matches",
+      "wr": "Siegquote"
+    },
+    "stat": {
+      "specials": "Spezial / Min.",
+      "deaths": "Erledigt / Min.",
+      "paint": "Farbe / Min.",
+      "few": "wenige Matches",
+      "same": "≈ dein Schnitt",
+      "vs": "{d} ggü. deinem Schnitt",
+      "noRef": "kein anderer Build zum Vergleich"
+    },
+    "statShort": {
+      "specials": "Spezial",
+      "deaths": "Erledigt",
+      "paint": "Farbe"
+    },
+    "wr": {
+      "tooFew": "zu wenige Matches (min. {n})",
+      "few": "noch nicht sicher",
+      "same": "wie deine anderen",
+      "better": "besser, sicher",
+      "worse": "schlechter, sicher"
+    },
+    "pickA": "Build A",
+    "pickB": "Build B",
+    "variants": "{n} Varianten zusammengefasst",
+    "seeMatches": "Matches ansehen →",
+    "hideMatches": "Matches ausblenden",
+    "lastOnly": "Die letzten {n}.",
+    "mergedNote": "Builds, die sich nur in einer Nebenfähigkeit (3 Punkte) unterscheiden, werden zusammengefasst.",
+    "pickTwo": "Hake einen Build A und einen Build B an, um sie zu vergleichen.",
+    "trial": {
+      "title": "Laufender Test · neuer Build",
+      "vsUsual": "im Vergleich zu deinem üblichen Build",
+      "progress": "{n} von {target} Matches für ein sicheres Urteil · seit {date}",
+      "visible": "schon sichtbar",
+      "confirm": "noch zu bestätigen",
+      "early": "zu früh für ein Urteil"
+    },
+    "cmp": {
+      "title": "A gegen B",
+      "diff": "Nur die Fähigkeiten, die sich von A zu B ändern:",
+      "effect": "Gemessene Wirkung",
+      "verdict": "Urteil",
+      "better": "B besser, sicher",
+      "worse": "B schlechter, sicher",
+      "same": "kein Unterschied",
+      "few": "zu wenige Matches",
+      "sureDelta": "B {d}, sicher",
+      "withB": "Mit B:",
+      "noStat": "Mit B ändert sich kein Wert sicher.",
+      "wr": {
+        "better": "Und B gewinnt sicher öfter.",
+        "worse": "Und B gewinnt sicher seltener.",
+        "same": "Die Siegquote ändert sich nicht sicher.",
+        "few": "Noch zu wenige Matches, um die Siegquote zu beurteilen."
+      },
+      "rule": {
+        "better": "B gewinnt hier wirklich öfter",
+        "worse": "B gewinnt hier wirklich seltener"
+      },
+      "rulesNote": "Nach Modus, um gleiche Bedingungen zu vergleichen. „—“: weniger als {n} Matches."
+    },
+    "weapons": {
+      "toggle": "Waffe gegen Waffe",
+      "title": "Deine Waffen",
+      "lead": "Jede Waffe im Vergleich zu deinen anderen Waffen. Hake eine Waffe A und eine Waffe B an, um sie zu vergleichen.",
+      "col": "Waffe",
+      "pickTwo": "Hake eine Waffe A und eine Waffe B an, um sie zu vergleichen."
+    },
+    "others": {
+      "title": "Die anderen {weapon}-Spieler in deinen Lobbys",
+      "lead": "{n} Spieler mit deiner Waffe getroffen, gruppiert nach ihren zwei Hauptfähigkeiten:",
+      "share": "Spieler",
+      "you": "DU",
+      "vs": "Gegenüber dem häufigsten Build hast du:",
+      "same": "Gegenüber dem häufigsten Build unterscheiden sich deine Werte nicht sicher.",
+      "none": "Noch kein anderer Spieler deiner Waffe in deinen Matches.",
+      "note": "Aus der Ausrüstung der 8 Spieler jedes Matches."
+    },
+    "effects": {
+      "title": "Was jede Fähigkeit bei dir bewirkt",
+      "lead": "Berechnet über alle deine Builds der Waffe ({n} Matches).",
+      "per": "+10 {name}",
+      "flat": "zu wenig variiert zum Messen",
+      "none": "keine sichtbare Wirkung",
+      "note": "Eine nie geänderte Fähigkeit lässt sich nicht messen, und zwei gleichzeitig geänderte Fähigkeiten vermischen sich.",
+      "unit": {
+        "specials": "Spezial / Min.",
+        "deaths": "Erledigt / Min.",
+        "paint": "Farbe / Min."
+      }
+    },
+    "curve": {
+      "title": "Deine Builds auf deiner X-Kurve",
+      "lead": "Deine X-Matches mit dieser Waffe. Das Band zeigt den getragenen Build: fahr mit der Maus über ein Stück.",
+      "period": {
+        "season": "Saison",
+        "month": "Monat",
+        "last": "Letzte 100"
+      },
+      "periodLabel": "Zeitraum",
+      "none": "Noch nicht genug X-Matches mit Wert für diese Waffe.",
+      "tipHead": "{from} → {to} · {n} Matches",
+      "xp": "X-Wert im Zeitraum",
+      "see": "Diesen Build ansehen →",
+      "others": "Andere ({n} Builds)",
+      "note": "Tests unter 5 Matches gehen im vorherigen Build auf. Klicke einen Build, um ihn hervorzuheben, erneut für alle. Ein Anstieg nach einem Wechsel beweist nicht, dass der Build die Ursache ist."
+    },
+    "open": "Deine Builds mit dieser Waffe →",
+    "matchLink": "Diesen Build in Builds ansehen →",
+    "trialHome": "Build-Test mit {weapon}: {n} von {target} Matches",
+    "sessionNew": "Neuer Build getestet mit {weapon}: bisher {n} Matches."
   }
 }
