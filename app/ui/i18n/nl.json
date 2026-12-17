@@ -2030,18 +2030,13 @@
       "see": "Deze build bekijken →",
       "others": "Andere ({n} builds)",
       "note": "Tests onder 5 potjes gaan op in de build ervoor. Klik een build om hem apart te zien, nog eens voor alles. Een stijging na een wissel bewijst niet dat de build de oorzaak is.",
-      "metricLabel": "Maat",
       "noMode": "De curve dekt Grondoorlog en privégevechten niet: kies X-gevecht, Anarchie of Alles.",
       "metric": {
         "xp": "X-kracht van de spelregel",
-        "series": "Serie-kracht",
-        "open": "Open-kracht",
         "net": "Lopend saldo (winst − verlies)"
       },
       "delta": {
         "xp": "X-kracht in de periode",
-        "series": "Serie-kracht in de periode",
-        "open": "Open-kracht in de periode",
         "net": "Saldo in de periode"
       }
     },

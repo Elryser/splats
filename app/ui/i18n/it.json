@@ -2030,18 +2030,13 @@
       "see": "Vedi questa build →",
       "others": "Altre ({n} build)",
       "note": "Le prove sotto le 5 partite si fondono nella build precedente. Clicca una build per isolarla, di nuovo per vedere tutto. Un aumento dopo un cambio non prova che la causa sia la build.",
-      "metricLabel": "Misura",
       "noMode": "La curva non copre Mischie mollusche e partite private: scegli Partita X, Anarchia o Tutto.",
       "metric": {
         "xp": "Potere X della modalità",
-        "series": "Potere serie",
-        "open": "Potere aperto",
         "net": "Bilancio progressivo (vittorie − sconfitte)"
       },
       "delta": {
         "xp": "Potere X nel periodo",
-        "series": "Potere serie nel periodo",
-        "open": "Potere aperto nel periodo",
         "net": "Bilancio nel periodo"
       }
     },

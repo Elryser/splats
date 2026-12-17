@@ -21,7 +21,7 @@ import {
 import { tagLab } from "./lab.ts";
 import { winRate } from "./stats.ts";
 
-export type BuildsQuery = { weaponId?: string | null; view?: string | null; a?: string | null; b?: string | null; rule?: string | null; group?: string | null; curve?: string | null };
+export type BuildsQuery = { weaponId?: string | null; view?: string | null; a?: string | null; b?: string | null; rule?: string | null; group?: string | null };
 
 export function buildsPayload(repo: Repo, f: Filters, loc: Localizer, q: BuildsQuery) {
   const all = repo.buildMatches({ ...f, weaponId: undefined });
@@ -71,7 +71,7 @@ export function buildsPayload(repo: Repo, f: Filters, loc: Localizer, q: BuildsQ
   };
 
   // The curve under the band of builds: the page's mode decides what it measures (1.3.21).
-  const curve = buildCurve(rows, byKey, { group: q.group, curve: q.curve, rule: q.rule });
+  const curve = buildCurve(rows, byKey, { group: q.group, rule: q.rule });
 
   return {
     view: "builds",
