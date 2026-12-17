@@ -48,9 +48,13 @@ export function buildsPayload(repo: Repo, f: Filters, loc: Localizer, q: BuildsQ
     return { view: "weapons", weapons, rows, compare: A && B ? { ...compareBuilds(A, B, [], []), diff: [] } : null, tags };
   }
 
-  const weaponId = q.weaponId && byWeapon.has(q.weaponId) ? q.weaponId : weapons[0]?.id ?? null;
-  const rows: BuildMatch[] = weaponId ? byWeapon.get(weaponId)! : [];
-  const weapon = weapons.find((w) => w.id === weaponId) ?? null;
+  // The weapon asked for, even with no match under these filters (then shown as such, never swapped for another).
+  const weaponId = q.weaponId || weapons[0]?.id || null;
+  const rows: BuildMatch[] = weaponId ? byWeapon.get(weaponId) ?? [] : [];
+  const known = repo.weaponCounts(f.accountId).find((w) => w.weaponId === weaponId);
+  const weapon = weapons.find((w) => w.id === weaponId) ??
+    (weaponId ? { id: weaponId, name: loc.name("weapon", weaponId, known?.weaponName ?? ""), img: loc.img("weapon", weaponId), n: 0 } : null);
+  const missing = !!weaponId && rows.length === 0;
   const builds = buildRows(rows);
   const A = builds.find((b) => b.id === q.a), B = builds.find((b) => b.id === q.b);
   const { clusters, byKey } = clusterBuilds(rows);
@@ -75,7 +79,7 @@ export function buildsPayload(repo: Repo, f: Filters, loc: Localizer, q: BuildsQ
 
   return {
     view: "builds",
-    weapons, weapon, n: rows.length,
+    weapons, weapon, n: rows.length, missing,
     builds: builds.slice(0, 40).map((b) => ({ ...b, abilities: abs(b.abilities) })),
     legend: clusters.map((c) => ({ id: c.id, n: c.n, abilities: abs(c.abilities) })),
     compare: compare ? { ...compare, diff: abs(compare.diff) } : null,

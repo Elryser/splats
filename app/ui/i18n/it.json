@@ -2043,6 +2043,7 @@
     "open": "Le tue build con quest'arma →",
     "matchLink": "Vedi questa build in Build →",
     "trialHome": "Prova di build con {weapon}: {n} partite su {target}",
-    "sessionNew": "Nuova build provata con {weapon}: {n} partite finora."
+    "sessionNew": "Nuova build provata con {weapon}: {n} partite finora.",
+    "missing": "Nessuna partita con {weapon} per questa modalità, stagione e patch. Cambia i filtri in alto (Tutto, Tutte le stagioni) per vederla."
   }
 }

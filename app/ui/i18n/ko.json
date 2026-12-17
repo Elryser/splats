@@ -2043,6 +2043,7 @@
     "open": "이 무기의 기어 세팅 →",
     "matchLink": "이 세팅을 '기어 세팅'에서 보기 →",
     "trialHome": "{weapon} 세팅 테스트: {n} / {target}경기",
-    "sessionNew": "{weapon}로 새 세팅 테스트 중: 지금까지 {n}경기."
+    "sessionNew": "{weapon}로 새 세팅 테스트 중: 지금까지 {n}경기.",
+    "missing": "이 모드·시즌·패치에서 {weapon} 경기가 없습니다. 위의 필터(전체, 모든 시즌)를 바꿔 보세요."
   }
 }

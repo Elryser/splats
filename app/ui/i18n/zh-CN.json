@@ -2043,6 +2043,7 @@
     "open": "这把武器的配装 →",
     "matchLink": "在“配装”中查看这套 →",
     "trialHome": "{weapon}配装试用：{n} / {target}场",
-    "sessionNew": "用{weapon}试了新配装：目前{n}场。"
+    "sessionNew": "用{weapon}试了新配装：目前{n}场。",
+    "missing": "在此模式、赛季和版本下没有使用{weapon}的对战。请修改上方筛选（全部、所有赛季）。"
   }
 }

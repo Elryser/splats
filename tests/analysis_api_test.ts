@@ -49,6 +49,9 @@ Deno.test("builds endpoint lists the weapon's builds, the others, the effects, t
   assertEquals(c.compare.diff.length > 0 && typeof c.compare.stats.deaths.verdict === "string", true);
   const w = await (await handle(get("/api/builds?view=weapons"), app, PORT)).json();
   assertEquals(w.view === "weapons" && w.rows.length === w.weapons.length, true);
+  // A weapon with no match under the page's filters is shown as such, not swapped for the most played one.
+  const other = await (await handle(get("/api/builds?group=x&weaponId=V2VhcG9uLTQwMDA%3D"), app, PORT)).json();
+  assertEquals([other.weapon.id, other.missing, other.builds.length], ["V2VhcG9uLTQwMDA=", true, 0]);
   const t = await (await handle(get("/api/builds/trial"), app, PORT)).json();
   assertEquals("trial" in t, true);
   app.close();

@@ -84,6 +84,9 @@ NOUVEAU DANS LA 1.3.22
   ensemble) au lieu des puissances Série et Open.
 - Builds, survol de la bande : la fiche du build reste affichée quand tu vas dessus, pour cliquer sur « Voir ce
   build ». Un clic sur un morceau l'épingle (re-clic ou Échap pour la fermer).
+- Correction, Builds : une arme choisie par la recherche sans match pour le mode, la saison ou le patch choisis
+  restait remplacée par ton arme la plus jouée (les stats ne changeaient pas). Builds le dit maintenant, et
+  propose d'élargir les filtres.
 
 NOUVEAU DANS LA 1.3.21
 - Builds, la courbe sous la bande des builds suit le mode choisi en haut de l'Analyse : en Match X l'XP de la

@@ -2043,6 +2043,7 @@
     "open": "Tus builds con esta arma →",
     "matchLink": "Ver este build en Builds →",
     "trialHome": "Prueba de build con {weapon}: {n} de {target} combates",
-    "sessionNew": "Nuevo build probado con {weapon}: {n} combates por ahora."
+    "sessionNew": "Nuevo build probado con {weapon}: {n} combates por ahora.",
+    "missing": "Ningún combate con {weapon} para este modo, temporada y parche. Cambia los filtros de arriba (Todo, Todas las temporadas) para verlo."
   }
 }
