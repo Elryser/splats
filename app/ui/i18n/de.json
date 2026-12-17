@@ -2030,18 +2030,13 @@
       "see": "Diesen Build ansehen →",
       "others": "Andere ({n} Builds)",
       "note": "Tests unter 5 Matches gehen im vorherigen Build auf. Klicke einen Build, um ihn hervorzuheben, erneut für alle. Ein Anstieg nach einem Wechsel beweist nicht, dass der Build die Ursache ist.",
-      "metricLabel": "Messgröße",
       "noMode": "Die Kurve deckt Revierkampf und Privatkämpfe nicht ab: wähle X-Kampf, Anarchie oder Alle.",
       "metric": {
         "xp": "X-Wert des Modus",
-        "series": "Serien-Stärke",
-        "open": "Offen-Stärke",
         "net": "Laufende Bilanz (Siege − Niederlagen)"
       },
       "delta": {
         "xp": "X-Wert im Zeitraum",
-        "series": "Serien-Stärke im Zeitraum",
-        "open": "Offen-Stärke im Zeitraum",
         "net": "Bilanz im Zeitraum"
       }
     },

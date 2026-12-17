@@ -2030,18 +2030,13 @@
       "see": "Ver este build →",
       "others": "Otros ({n} builds)",
       "note": "Las pruebas de menos de 5 combates se funden con el build anterior. Haz clic en un build para aislarlo y otra vez para ver todo. Una subida tras un cambio no demuestra que el build sea la causa.",
-      "metricLabel": "Medida",
       "noMode": "La curva no cubre Territorial ni combates privados: elige Combate X, Anárquico o Todo.",
       "metric": {
         "xp": "Poder X del modo",
-        "series": "Poder de serie",
-        "open": "Poder abierto",
         "net": "Balance acumulado (victorias − derrotas)"
       },
       "delta": {
         "xp": "Poder X en el periodo",
-        "series": "Poder de serie en el periodo",
-        "open": "Poder abierto en el periodo",
         "net": "Balance en el periodo"
       }
     },

@@ -2030,18 +2030,13 @@
       "see": "Voir ce build →",
       "others": "Autres ({n} builds)",
       "note": "Les essais de moins de 5 matchs se fondent dans le build d'avant. Clique un build pour l'isoler, reclique pour tout revoir. Une montée après un changement ne prouve pas que le build en est la cause.",
-      "metricLabel": "Mesure",
       "noMode": "La courbe ne couvre pas le Territoire ni les Privées : choisis Match X, Anarchie ou Tout.",
       "metric": {
         "xp": "XP de la règle",
-        "series": "Puissance Série",
-        "open": "Puissance Open",
         "net": "Bilan cumulé (victoires − défaites)"
       },
       "delta": {
         "xp": "XP sur la période",
-        "series": "Puissance Série sur la période",
-        "open": "Puissance Open sur la période",
         "net": "Bilan sur la période"
       }
     },

@@ -13,7 +13,7 @@ const el = (tag, attrs, ...kids) => {
 };
 
 /** The page's own state: view, the two picks, the curve's period, rule and highlighted build, opened builds. */
-const st = { view: "builds", a: null, b: null, period: "season", rule: null, curve: null, focus: null, open: new Set() };
+const st = { view: "builds", a: null, b: null, period: "season", rule: null, focus: null, open: new Set() };
 const STAT_KEYS = ["specials", "deaths", "paint"];
 const MIN_WR = 10;
 
@@ -185,7 +185,6 @@ function curveCard(d, redraw) {
       c.metric ? h("p", { class: "bd-metric" }, t(`builds.curve.metric.${c.metric}`)) : null,
       h("p", { class: "muted set-help" }, t("builds.curve.lead"))),
     h("div", { class: "filters bd-curve-filters" },
-      c.choices.length ? chips(c.choices.map((x) => ({ id: x, label: t(`builds.curve.metric.${x}`) })), c.metric, (x) => { st.curve = x; redraw(); }, t("builds.curve.metricLabel")) : null,
       c.rules.length > 1 ? chips(c.rules.map((r) => ({ id: r, label: t(`rules.${r}`) })), c.rule, (r) => { st.rule = r; redraw(); }, t("common.rule")) : null,
       chips(["season", "month", "last"].map((p) => ({ id: p, label: t(`builds.curve.period.${p}`) })), st.period, (p) => { st.period = p; redraw(); }, t("builds.curve.periodLabel"))));
   const points = bandPeriod(d.curve.points, st.period);
@@ -206,8 +205,20 @@ function curveCard(d, redraw) {
   const Y = (v) => 8 + ((hi - v) / (hi - lo)) * (H - 16);
   const path = (from, to) => points.slice(from, to).map((p, k) => `${k ? "L" : "M"}${X(from + k).toFixed(1)},${Y(p.xp).toFixed(1)}`).join(" ");
   const focus = st.focus;
+  // The card stays while the mouse goes from the band to it (its link can be clicked), and a click pins it.
   const tip = h("div", { class: "bd-tip", hidden: true });
+  let hideTimer = null, pinned = null;
+  const hideSoon = () => {
+    clearTimeout(hideTimer);
+    if (!pinned) hideTimer = setTimeout(() => (tip.hidden = true), 400);
+  };
+  const keep = () => clearTimeout(hideTimer);
+  tip.addEventListener("mouseenter", keep);
+  tip.addEventListener("mouseleave", hideSoon);
+  tip.addEventListener("focusin", keep);
+  tip.addEventListener("focusout", hideSoon);
   const showTip = (run, x) => {
+    keep();
     const b = legendOf.get(run.build);
     const xp = runXp(points, run);
     mount(tip,
@@ -226,11 +237,16 @@ function curveCard(d, redraw) {
     runs.map((r) => {
       const x0 = X(r.from) - (r.from ? (X(1) - X(0)) / 2 : 0), x1 = X(r.to - 1) + (r.to < points.length ? (X(1) - X(0)) / 2 : 0);
       const rect = el("rect", { x: x0 + 1, y: bandY, width: Math.max(2, x1 - x0 - 2), height: 14, rx: 4, fill: colorOf(r.build), opacity: !focus || r.build === focus ? 1 : 0.18, tabindex: 0, class: "bd-run" });
-      rect.addEventListener("mouseenter", () => showTip(r, (x0 + x1) / 2));
+      rect.addEventListener("mouseenter", () => { if (!pinned || pinned === r) showTip(r, (x0 + x1) / 2); });
       rect.addEventListener("focus", () => showTip(r, (x0 + x1) / 2));
-      rect.addEventListener("click", () => showTip(r, (x0 + x1) / 2));
-      rect.addEventListener("mouseleave", () => (tip.hidden = true));
-      rect.addEventListener("blur", () => (tip.hidden = true));
+      rect.addEventListener("click", () => {
+        pinned = pinned === r ? null : r;
+        showTip(r, (x0 + x1) / 2);
+        if (!pinned) hideSoon();
+      });
+      rect.addEventListener("keydown", (e) => { if (e.key === "Escape") { pinned = null; tip.hidden = true; } });
+      rect.addEventListener("mouseleave", hideSoon);
+      rect.addEventListener("blur", hideSoon);
       return rect;
     }));
   const greyIds = [...new Set(runs.map((r) => r.build))].filter((id) => id && !colors.has(id));
@@ -285,7 +301,7 @@ function tagsCard(tags, wrCell, verdictText) {
 function weaponBar(ctx, d, redraw, search) {
   const top = d.weapons.slice(0, 3);
   const cur = st.view === "weapons" ? null : d.weapon?.id;
-  const set = (id) => { st.view = "builds"; st.a = st.b = null; st.focus = null; st.rule = null; ctx.setWeapon(id); redraw(); }; // st.curve stays: a choice of measure
+  const set = (id) => { st.view = "builds"; st.a = st.b = null; st.focus = null; st.rule = null; ctx.setWeapon(id); redraw(); };
   return h("div", { class: "bd-weapons" },
     h("div", { class: "chip-group", role: "group", "aria-label": t("builds.weapon") },
       top.map((w) => h("button", { type: "button", class: "btn-small bd-wbtn", "aria-pressed": String(cur === w.id), onClick: () => set(w.id) },
@@ -302,7 +318,6 @@ export async function buildsTab(ctx, q, redraw, helpers, search) {
   if (st.a) params.set("a", st.a);
   if (st.b) params.set("b", st.b);
   if (st.rule) params.set("rule", st.rule);
-  if (st.curve) params.set("curve", st.curve);
   const d = await ctx.api.get(`/api/builds?${params}`);
   if (d.view === "weapons") return [weaponBar(ctx, d, redraw, search), legendHelp(), ...weaponsView(d, redraw), tagsCard(d.tags, helpers.wrCell, helpers.verdictText)];
   // A pick left over from another weapon is dropped.

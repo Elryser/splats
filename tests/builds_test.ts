@@ -91,7 +91,7 @@ Deno.test("an ability's effect needs it to have varied", () => {
   assertEquals(ink.verdict, "flat", "9 ink in every build: nothing to measure");
 });
 
-Deno.test("the curve follows the page's mode: XP, Series power, Open power, or the running win-loss", () => {
+Deno.test("the curve follows the page's mode: XP in X, else the running win-loss of the history", () => {
   const rows = [
     m(SPC, "win", { mode: "x", rule: "zones", xpAfter: 2010 }),
     m(SPC, "loss", { mode: "anarchy_series", seriesPower: 1900 }),
@@ -105,8 +105,7 @@ Deno.test("the curve follows the page's mode: XP, Series power, Open power, or t
   assertEquals(buildCurve(rows, by, { group: "x" }).points.map((p) => p.xp), [2010], "the most played rule first");
   assertEquals(buildCurve(rows, by, { group: "x", rule: "tower" }).points.map((p) => p.xp), [1950]);
   const an = buildCurve(rows, by, { group: "anarchy" });
-  assertEquals([an.metric, an.choices, an.points.map((p) => p.xp)], ["series", ["series", "open"], [1900]]);
-  assertEquals(buildCurve(rows, by, { group: "anarchy", curve: "open" }).points.map((p) => p.xp), [1700]);
+  assertEquals([an.metric, an.points.map((p) => p.xp)], ["net", [-1, 0]], "Anarchy (Series and Open): the running win-loss of the history");
   const all = buildCurve(rows, by, { group: "all" });
   assertEquals([all.metric, all.points.map((p) => p.xp)], ["net", [1, 0, 1, 0]], "X and Anarchy only, +1 a win, −1 a loss");
   assertEquals(buildCurve(rows, by, { group: "turf" }).metric, null);
