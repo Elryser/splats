@@ -725,7 +725,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "GET" && p === "/api/builds") {
       const g = (k: string) => url.searchParams.get(k);
-      return json(buildsPayload(app.repo, parseFilters(url, accountId, patches), loc, { weaponId: g("weaponId"), view: g("view"), a: g("a"), b: g("b"), rule: g("rule") }));
+      return json(buildsPayload(app.repo, parseFilters(url, accountId, patches), loc, { weaponId: g("weaponId"), view: g("view"), a: g("a"), b: g("b"), rule: g("rule"), group: g("group") ?? "all", curve: g("curve") }));
     }
     if (req.method === "GET" && p === "/api/builds/trial") return json({ trial: trialNow(app.repo, accountId, loc) });
     if (req.method === "GET" && p === "/api/goals") return json(goalsPayload(app.repo, accountId));

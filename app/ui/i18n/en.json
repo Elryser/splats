@@ -2017,20 +2017,33 @@
       }
     },
     "curve": {
-      "title": "Your builds on your XP curve",
-      "lead": "Your X matches with this weapon. The band shows the build you wore: hover a piece.",
+      "title": "Your builds on your progress",
+      "lead": "The band under the curve shows the build you wore: hover a piece. The measure follows the mode picked at the top.",
       "period": {
         "season": "Season",
         "month": "Month",
         "last": "Last 100"
       },
       "periodLabel": "Period",
-      "none": "Not enough X matches with XP for this weapon yet.",
+      "none": "Not enough matches with this measure for this weapon yet.",
       "tipHead": "{from} → {to} · {n} matches",
-      "xp": "XP over the period",
       "see": "See this build →",
       "others": "Others ({n} builds)",
-      "note": "Trials under 5 matches melt into the build before. Click a build to isolate it, click again to see all. A rise after a change does not prove the build caused it."
+      "note": "Trials under 5 matches melt into the build before. Click a build to isolate it, click again to see all. A rise after a change does not prove the build caused it.",
+      "metricLabel": "Measure",
+      "noMode": "The curve does not cover Turf War or Private Battles: pick X Battle, Anarchy or All.",
+      "metric": {
+        "xp": "X Power of the rule",
+        "series": "Series power",
+        "open": "Open power",
+        "net": "Running record (wins − losses)"
+      },
+      "delta": {
+        "xp": "X Power over the period",
+        "series": "Series power over the period",
+        "open": "Open power over the period",
+        "net": "Record over the period"
+      }
     },
     "open": "Your builds with this weapon →",
     "matchLink": "See this build in Builds →",

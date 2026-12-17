@@ -1,6 +1,7 @@
 import { assertEquals } from "./_assert.ts";
 import {
   abilityEffects,
+  buildCurve,
   type BuildMatch,
   clusterBuilds,
   closeBuilds,
@@ -26,7 +27,7 @@ function m(gear: Gear, outcome: Outcome = "win", o: Partial<BuildMatch> = {}): B
   n++;
   return {
     key: `k${n}`, playedAt: new Date(Date.UTC(2026, 11, 1) + n * 600_000).toISOString(), mode: "x", rule: "zones", outcome,
-    durationSec: 300, kills: 5, deaths: 5, specials: 5, paint: 1000, gear, xpBefore: null, xpAfter: null, ...o,
+    durationSec: 300, kills: 5, deaths: 5, specials: 5, paint: 1000, gear, xpBefore: null, xpAfter: null, anarchyPower: null, seriesPower: null, ...o,
   };
 }
 
@@ -88,4 +89,25 @@ Deno.test("an ability's effect needs it to have varied", () => {
   assertEquals([spc.verdict, spc.stat, Math.round(spc.perTen! * 100) / 100], ["effect", "specials", 0.6]);
   const ink = e.find((x) => x.key === "ink")!;
   assertEquals(ink.verdict, "flat", "9 ink in every build: nothing to measure");
+});
+
+Deno.test("the curve follows the page's mode: XP, Series power, Open power, or the running win-loss", () => {
+  const rows = [
+    m(SPC, "win", { mode: "x", rule: "zones", xpAfter: 2010 }),
+    m(SPC, "loss", { mode: "anarchy_series", seriesPower: 1900 }),
+    m(SPC, "win", { mode: "anarchy_open", anarchyPower: 1700 }),
+    m(SPC, "win", { mode: "turf" }),
+    m(SPC, "win", { mode: "private" }),
+    m(SPC, "loss", { mode: "x", rule: "tower", xpAfter: 1950 }),
+  ];
+  const by = new Map(rows.map((r) => [r.key, "b1"]));
+  assertEquals(buildCurve(rows, by, { group: "x" }).metric, "xp");
+  assertEquals(buildCurve(rows, by, { group: "x" }).points.map((p) => p.xp), [2010], "the most played rule first");
+  assertEquals(buildCurve(rows, by, { group: "x", rule: "tower" }).points.map((p) => p.xp), [1950]);
+  const an = buildCurve(rows, by, { group: "anarchy" });
+  assertEquals([an.metric, an.choices, an.points.map((p) => p.xp)], ["series", ["series", "open"], [1900]]);
+  assertEquals(buildCurve(rows, by, { group: "anarchy", curve: "open" }).points.map((p) => p.xp), [1700]);
+  const all = buildCurve(rows, by, { group: "all" });
+  assertEquals([all.metric, all.points.map((p) => p.xp)], ["net", [1, 0, 1, 0]], "X and Anarchy only, +1 a win, −1 a loss");
+  assertEquals(buildCurve(rows, by, { group: "turf" }).metric, null);
 });

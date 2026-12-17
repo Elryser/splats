@@ -1137,3 +1137,4 @@ table.data.bd-table td, table.data.bd-cmp td, table.data.bd-cmp th { white-space
 @media (max-width: 720px) { .bd-weapons .search-box { display: flex; flex: 1 1 100%; } .bd-weapons .search { display: block; } }
 .bd-trial-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13px; }
 .bd-link { display: inline-block; margin-top: 6px; font-size: 12px; text-decoration: none; }
+.bd-metric { display: inline-block; margin: 2px 0 4px; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); font-size: 12px; font-weight: 800; }

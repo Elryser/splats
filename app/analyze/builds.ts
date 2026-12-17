@@ -19,6 +19,9 @@ export type BuildMatch = {
   gear: Gear;
   xpBefore: number | null;
   xpAfter: number | null;
+  /** Open power after the match (Anarchy Open), and the weapon's Series power (Anarchy Series). */
+  anarchyPower: number | null;
+  seriesPower: number | null;
 };
 export type StatKey = "deaths" | "specials" | "paint";
 export const STATS: StatKey[] = ["specials", "deaths", "paint"];
@@ -263,6 +266,40 @@ export function abilityEffects(rows: BuildMatch[]): Effect[] {
   }
   const order = { effect: 0, none: 1, flat: 2 };
   return out.sort((a, b) => order[a.verdict] - order[b.verdict] || a.name.localeCompare(b.name));
+}
+
+export type CurveMetric = "xp" | "series" | "open" | "net";
+const X_RULES: Rule[] = ["zones", "tower", "rainmaker", "clams"];
+
+/**
+ * The line under which the band of builds is drawn (1.3.21), by the Analysis page's mode: X → XP of one rule;
+ * Anarchy → Series power (the weapon's own) or Open power; All → the running win-loss over X and Anarchy
+ * (+1 a win, −1 a loss), Turf and Private left out; Turf or Private alone → no curve.
+ */
+export function buildCurve(rows: BuildMatch[], byKey: Map<string, string>, q: { group?: string | null; curve?: string | null; rule?: string | null }) {
+  const pt = (r: BuildMatch, v: number) => ({ key: r.key, at: r.playedAt, xp: v, build: byKey.get(r.key) ?? null });
+  const group = q.group ?? "all";
+  if (group === "x") {
+    const xRows = rows.filter((r) => r.mode === "x" && (r.xpAfter ?? r.xpBefore) != null);
+    const rules = X_RULES.filter((r) => xRows.some((x) => x.rule === r));
+    const count = (r: Rule) => xRows.filter((x) => x.rule === r).length;
+    const rule = rules.includes(q.rule as Rule) ? q.rule as Rule : [...rules].sort((a, b) => count(b) - count(a))[0] ?? null;
+    return { metric: "xp" as CurveMetric, choices: [], rules, rule, points: xRows.filter((r) => r.rule === rule).map((r) => pt(r, (r.xpAfter ?? r.xpBefore)!)) };
+  }
+  if (group === "anarchy") {
+    const metric: CurveMetric = q.curve === "open" ? "open" : "series";
+    const pts = metric === "series"
+      ? rows.filter((r) => r.mode === "anarchy_series" && r.seriesPower != null).map((r) => pt(r, r.seriesPower!))
+      : rows.filter((r) => r.mode === "anarchy_open" && r.anarchyPower != null).map((r) => pt(r, r.anarchyPower!));
+    return { metric, choices: ["series", "open"], rules: [], rule: null, points: pts };
+  }
+  if (group === "all") {
+    let net = 0;
+    const pts = rows.filter((r) => ["x", "anarchy_open", "anarchy_series"].includes(r.mode) && r.outcome !== "excluded")
+      .map((r) => pt(r, (net += r.outcome === "win" ? 1 : -1)));
+    return { metric: "net" as CurveMetric, choices: [], rules: [], rule: null, points: pts };
+  }
+  return { metric: null, choices: [], rules: [], rule: null, points: [] };
 }
 
 export type { Ability };

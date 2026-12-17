@@ -2017,20 +2017,33 @@
       }
     },
     "curve": {
-      "title": "Je builds op je X-curve",
-      "lead": "Je X-potjes met dit wapen. De band toont de gedragen build: ga met de muis over een stuk.",
+      "title": "Je builds op je verloop",
+      "lead": "De band onder de curve toont de gedragen build: ga met de muis over een stuk. De maat volgt de modus die bovenaan gekozen is.",
       "period": {
         "season": "Seizoen",
         "month": "Maand",
         "last": "Laatste 100"
       },
       "periodLabel": "Periode",
-      "none": "Nog niet genoeg X-potjes met kracht voor dit wapen.",
+      "none": "Nog niet genoeg potjes met deze maat voor dit wapen.",
       "tipHead": "{from} → {to} · {n} potjes",
-      "xp": "X-kracht in de periode",
       "see": "Deze build bekijken →",
       "others": "Andere ({n} builds)",
-      "note": "Tests onder 5 potjes gaan op in de build ervoor. Klik een build om hem apart te zien, nog eens voor alles. Een stijging na een wissel bewijst niet dat de build de oorzaak is."
+      "note": "Tests onder 5 potjes gaan op in de build ervoor. Klik een build om hem apart te zien, nog eens voor alles. Een stijging na een wissel bewijst niet dat de build de oorzaak is.",
+      "metricLabel": "Maat",
+      "noMode": "De curve dekt Grondoorlog en privégevechten niet: kies X-gevecht, Anarchie of Alles.",
+      "metric": {
+        "xp": "X-kracht van de spelregel",
+        "series": "Serie-kracht",
+        "open": "Open-kracht",
+        "net": "Lopend saldo (winst − verlies)"
+      },
+      "delta": {
+        "xp": "X-kracht in de periode",
+        "series": "Serie-kracht in de periode",
+        "open": "Open-kracht in de periode",
+        "net": "Saldo in de periode"
+      }
     },
     "open": "Je builds met dit wapen →",
     "matchLink": "Deze build bekijken in Builds →",
