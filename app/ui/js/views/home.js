@@ -337,7 +337,7 @@ function sessionCard(s, settings, toggleFocus, trial = null) {
       h("div", { class: "between" },
         h("div", { class: "led num" }, t("session.now", { t: fmtMinutes(s.minutes) })),
         h("div", { class: "set-inline" }, focusBtn, h("a", { class: "btn-small", href: `#/session/${s.id}` }, t("session.open")))),
-      goalLine(s.goal),
+      goalLine(s.goals),
       s.formLow >= (sl?.formStreak ?? 4) && sl?.formOn !== false ? [h("p", { class: "stoploss-msg", role: "status" }, t("form.low", { n: s.formLow })), heldLine(s.held)] : null,
       tripped ? h("p", { class: "stoploss-msg", role: "status" }, t("session.stopLoss")) : null);
   }
@@ -357,7 +357,7 @@ function sessionCard(s, settings, toggleFocus, trial = null) {
       ? h("div", { class: "chip-group" }, xpRules.map(([rule, v]) =>
         h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rulesShort.${rule}`)} ${delta(v)}`)), anarchyPointsChip(s.anarchyPoints))
       : null,
-    goalLine(s.goal),
+    goalLine(s.goals),
     lowShown ? [h("p", { class: "stoploss-msg", role: "status" }, t("form.low", { n: s.formLow })), heldLine(s.held)] : null,
     luckLine(s.luck, lowShown ? null : s.held), // the stat that holds, once
     trial, // 1.3.20: a build being tried, with its link to Builds

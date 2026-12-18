@@ -22,8 +22,8 @@ import { buildPeriod, PERIODS } from "../analyze/weekly.ts";
 import { listSeasons, seasonById } from "../analyze/seasons.ts";
 import { buildModeSummary, type ModeGroupId } from "../analyze/mode_summary.ts";
 import { buildFatigue } from "../analyze/fatigue.ts";
-import { FEELS, goalHistory, goalsKey, journalSummary, sessionDetail, sessionForm, sessionGoal, sessionsOf } from "../coach/coach_api.ts";
-import { goalAt, goalSuggestion, readGoal } from "../analyze/session_goal.ts";
+import { FEELS, goalHistory, goalsKey, journalSummary, sessionDetail, sessionForm, sessionGoals, sessionsOf } from "../coach/coach_api.ts";
+import { goalsAt, goalSuggestion, pushGoals, readGoals } from "../analyze/session_goal.ts";
 import { formScores } from "../analyze/form.ts";
 import { localizeMatch, localizeRow } from "../analyze/localize_payload.ts";
 import { playerDetail, searchPlayers, weaponList } from "../analyze/players.ts";
@@ -572,16 +572,18 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const s = sessions[0];
       if (!s?.current) return json(null);
       const f = sessionForm(rows, s);
-      return json({ ...s, luck: f.luck, formLow: f.formLow, held: f.held, goal: sessionGoal(app.repo, accountId, s, rows) });
+      return json({ ...s, luck: f.luck, formLow: f.formLow, held: f.held, goals: sessionGoals(app.repo, accountId, s, rows) });
     }
     if (req.method === "GET" && p === "/api/goal") {
       const rows = app.repo.allMatches({ accountId });
-      return json({ goal: goalAt(goalHistory(app.repo, accountId), new Date().toISOString()), suggest: goalSuggestion(rows) });
+      return json({ goals: goalsAt(goalHistory(app.repo, accountId), new Date().toISOString()), suggest: goalSuggestion(rows) });
     }
     if (req.method === "POST" && p === "/api/goal") {
-      const g = readGoal(await body(req), new Date().toISOString());
+      const g = readGoals(await body(req), new Date().toISOString());
       if (!g) return json({ code: "bad_goal" }, 400);
-      app.repo.setMeta(goalsKey(accountId), JSON.stringify([...goalHistory(app.repo, accountId), g].slice(-50)));
+      // 1.3.26: edits made before any new match replace the last entry (see pushGoals).
+      const hist = pushGoals(goalHistory(app.repo, accountId), g, app.repo.latestMatchAt(accountId));
+      app.repo.setMeta(goalsKey(accountId), JSON.stringify(hist.slice(-200)));
       return json({ ok: true });
     }
     const sess = /^\/api\/sessions\/(\d{8}T\d{6})$/.exec(p);

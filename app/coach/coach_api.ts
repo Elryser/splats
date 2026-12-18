@@ -8,7 +8,7 @@ import { withReplay } from "../analyze/replay_status.ts";
 import { pickReviews } from "./review.ts";
 import type { MatchRow } from "../types.ts";
 import { formScores, formStreak, heldStat, luckOrLevel } from "../analyze/form.ts";
-import { type Goal, goalAt, goalProgress, type GoalProgress } from "../analyze/session_goal.ts";
+import { type GoalEntry, goalProgress, type GoalProgress, goalsAt } from "../analyze/session_goal.ts";
 
 /** Form of a session's matches: each match's score, bad luck or level, and the low-form streak at its end. */
 export function sessionForm(rows: MatchRow[], s: Session, scores = formScores(rows)) {
@@ -30,7 +30,7 @@ export function sessionForm(rows: MatchRow[], s: Session, scores = formScores(ro
 export const goalsKey = (acc: string) => `sessionGoals:${acc}`;
 
 /** The session goals set so far, oldest first. */
-export function goalHistory(repo: App["repo"], accountId: string): Goal[] {
+export function goalHistory(repo: App["repo"], accountId: string): GoalEntry[] {
   try {
     const v = JSON.parse(repo.getMeta(goalsKey(accountId)) ?? "[]");
     return Array.isArray(v) ? v : [];
@@ -39,12 +39,11 @@ export function goalHistory(repo: App["repo"], accountId: string): Goal[] {
   }
 }
 
-/** How the session does on the goal set before it started, or null when there was none. */
-export function sessionGoal(repo: App["repo"], accountId: string, s: Session, rows: MatchRow[]): GoalProgress | null {
-  const goal = goalAt(goalHistory(repo, accountId), s.start);
-  if (!goal) return null;
+/** How the session does on each goal set before it started (none when there were none). */
+export function sessionGoals(repo: App["repo"], accountId: string, s: Session, rows: MatchRow[]): GoalProgress[] {
   const keys = new Set(s.keys);
-  return goalProgress(goal, rows.filter((r) => keys.has(r.key)));
+  const mine = rows.filter((r) => keys.has(r.key));
+  return goalsAt(goalHistory(repo, accountId), s.start).map((g) => goalProgress(g, mine));
 }
 
 export const FEELS = ["smooth", "normal", "heavy"] as const;
@@ -71,7 +70,7 @@ export function sessionDetail(app: App, accountId: string, id: string, loc: Loca
     luck: form.luck,
     formLow: form.formLow,
     held: form.held,
-    goal: sessionGoal(app.repo, accountId, s, rows),
+    goals: sessionGoals(app.repo, accountId, s, rows),
     // Matches of the session with a first splat, and with an objective medal (1.3.7).
     medals: { firstKo: matches.filter((m) => m.medals.firstKo).length, objective: matches.filter((m) => m.medals.objective).length },
     matches: matches.map((m) => ({ ...m, form: form.scores[m.key] ?? null, journal: journal.get(`match:${m.key}`) ?? null })),

@@ -1056,24 +1056,31 @@
     "help": "Deine geschätzte Siegquote mit jeder Waffe in diesem Modus auf diesen Arenen, aus deinen Kämpfen (zweite Zahl: deine Kämpfe dort). Kleine Stichproben werden zu deinem Schnitt gezogen."
   },
   "goal": {
-    "title": "Session-Ziel",
-    "intro": "Ein einziger Punkt zum Üben, gezählt pro 3 Spielminuten. Die Startseite verfolgt ihn live während der Session, der Session-Bericht sagt, ob du ihn gehalten hast.",
+    "title": "Session-Ziele",
+    "intro": "Bis zu 3 Stats zum Üben, pro Kampf gezählt. Die Startseite verfolgt sie während der Session, und der Bericht sagt, welche du gehalten hast.",
     "none": "Gerade kein Ziel.",
     "label": "Ziel",
-    "unit": "/3 Min.",
+    "unit": "pro Kampf",
     "target": "Zielwert",
-    "save": "Festlegen",
-    "clear": "Entfernen",
     "invalid": "Gib eine positive Zahl ein.",
-    "avg": "Dein Schnitt der letzten 50 Kämpfe: {v} /3 Min. Der Vorschlag liegt 10 % besser.",
-    "help": "Ziel aus der Session-Seite, gezählt pro 3 Spielminuten über die Kämpfe dieser Session.",
+    "avg": "dein Schnitt: {v}",
+    "help": "In Sessions festgelegt, pro Kampf über die Kämpfe dieser Session gezählt.",
     "stat": {
-      "label": "Wert",
       "deaths": "Erledigt worden",
       "ka": "Erled. + Assists",
       "specials": "Spezialwaffen",
       "paint": "Einfärben"
-    }
+    },
+    "unitOld": "pro 3 Min.",
+    "labelMany": "Ziele",
+    "avgNote": "Vorgeschlagenes Ziel: dein Schnitt der letzten 50 Kämpfe, 10 % besser. Jede Änderung wird sofort gespeichert.",
+    "add": "Hinzufügen",
+    "remove": "{stat} entfernen",
+    "saved": "Gespeichert",
+    "max": "Höchstens 3 Ziele: entferne eins, um ein anderes hinzuzufügen.",
+    "old": "Dieses Ziel zählt noch pro 3 Minuten. Füge eins pro Kampf hinzu, um es zu ersetzen: deine früheren Sessions behalten die alte Zählung.",
+    "held": "{n} von {of} gehalten",
+    "heldOne": "{n} von {of} gehalten"
   },
   "deepcut": {
     "g1": {

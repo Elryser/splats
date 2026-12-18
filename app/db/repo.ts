@@ -672,6 +672,12 @@ export class Repo {
     ).all(accountId) as Row[]).map((r) => ({ weaponId: r.weapon_id as string, weaponName: r.weapon_name as string, n: Number(r.n) }));
   }
 
+  /** When the latest stored match was played, any mode, or null (1.3.26: session goals). */
+  latestMatchAt(accountId: string): string | null {
+    const r = this.db.prepare("SELECT MAX(played_at) AS t FROM matches WHERE account_id = ?").get(accountId) as Row | undefined;
+    return (r?.t as string | null | undefined) ?? null;
+  }
+
   /** When the latest stored Anarchy match was played, or null. */
   latestAnarchyAt(accountId: string): string | null {
     const r = this.db.prepare(

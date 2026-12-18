@@ -79,6 +79,12 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.26
+- Sessions : jusqu'à 3 objectifs en même temps (un par stat). Ajoute-les en un clic, change la cible sur place :
+  tout est enregistré dès que tu modifies. L'accueil les suit sur une seule ligne, le bilan dit combien sont tenus.
+- Les objectifs se comptent maintenant par match, ce que tu peux compter en jouant, au lieu de par 3 minutes.
+  Les anciens objectifs restent comptés comme avant sur tes sessions passées.
+
 NOUVEAU DANS LA 1.3.25
 - Analyse, nouvel onglet « À retenir » en premier : les 3 choses qui comptent en ce moment avec tes filtres,
   prises dans toutes tes analyses (maps, armes en face, sessions, build en essai). Chacune dit combien de

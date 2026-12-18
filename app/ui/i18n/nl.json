@@ -1056,24 +1056,31 @@
     "help": "Je geschatte winst-% met elk wapen in deze modus op deze arena's, uit je gevechten (tweede getal: je gevechten daar). Kleine steekproeven worden naar je gemiddelde getrokken."
   },
   "goal": {
-    "title": "Sessiedoel",
-    "intro": "Eén ding om aan te werken, geteld per 3 minuten spel. De startpagina volgt het live tijdens de sessie en het sessieverslag zegt of je het haalde.",
+    "title": "Sessiedoelen",
+    "intro": "Tot 3 stats om aan te werken, per gevecht geteld. De startpagina volgt ze tijdens de sessie en het verslag zegt welke je haalde.",
     "none": "Nu geen doel.",
     "label": "Doel",
-    "unit": "/3 min",
+    "unit": "per gevecht",
     "target": "Doelwaarde",
-    "save": "Instellen",
-    "clear": "Verwijderen",
     "invalid": "Vul een positief getal in.",
-    "avg": "Je gemiddelde over je laatste 50 gevechten: {v} /3 min. Het voorstel ligt 10% beter.",
-    "help": "Doel ingesteld bij Sessies, geteld per 3 minuten spel over de gevechten van deze sessie.",
+    "avg": "je gemiddelde: {v}",
+    "help": "Ingesteld in Sessies, per gevecht geteld over de gevechten van deze sessie.",
     "stat": {
-      "label": "Statistiek",
       "deaths": "Neergegaan",
       "ka": "Splats + assists",
       "specials": "Specials",
       "paint": "Inkt-dekking"
-    }
+    },
+    "unitOld": "per 3 min",
+    "labelMany": "Doelen",
+    "avgNote": "Voorgesteld doel: je gemiddelde over je laatste 50 gevechten, 10 % beter. Elke wijziging wordt meteen bewaard.",
+    "add": "Toevoegen",
+    "remove": "{stat} verwijderen",
+    "saved": "Bewaard",
+    "max": "Hoogstens 3 doelen: verwijder er een om een ander toe te voegen.",
+    "old": "Dit doel telt nog per 3 minuten. Voeg er een per gevecht toe om het te vervangen: je oude sessies houden de oude telling.",
+    "held": "{n} van {of} gehaald",
+    "heldOne": "{n} van {of} gehaald"
   },
   "deepcut": {
     "g1": {
