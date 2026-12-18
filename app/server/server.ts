@@ -674,7 +674,10 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const group = TREND_GROUPS.find((g) => g === url.searchParams.get("group")) ?? "x";
       const window = TREND_WINDOWS.find((w) => String(w) === url.searchParams.get("window")) ?? TREND_WINDOWS[0];
       const rule = (["turf", "zones", "tower", "rainmaker", "clams"] as Rule[]).find((r) => r === url.searchParams.get("rule")) ?? null;
-      return json(rollingWinRate(app.repo.allMatches({ accountId }), { group, rule, window, now: new Date() }));
+      // 1.3.30: with a weapon chosen at the top, the curve and the season line follow its matches only.
+      const weaponId = (url.searchParams.get("weaponId") ?? "").trim() || null;
+      const rows = app.repo.allMatches({ accountId, ...(weaponId ? { weaponId } : {}) });
+      return json({ ...rollingWinRate(rows, { group, rule, window, now: new Date() }), weaponId });
     }
     if (req.method === "GET" && p === "/api/week") {
       const period = PERIODS.find((x) => x === url.searchParams.get("period")) ?? "week";

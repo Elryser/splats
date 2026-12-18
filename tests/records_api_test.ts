@@ -347,6 +347,15 @@ Deno.test("trend endpoint: rolling win % of one mode, its rules, the season line
     assertEquals([z.rule, z.window, z.n < x.n], [x.rules[0], 50, true]);
     const bad = await (await handle(get("/api/trend?group=private&window=7&rule=nope"), app, 47321)).json();
     assertEquals([bad.group, bad.window, bad.rule], ["x", 20, null]);
+    // 1.3.30: the weapon chosen at the top narrows the curve and the season line to its matches.
+    const xs = app.repo.allMatches({ accountId: app.accountId! }).filter((m) => m.mode === "x" && m.outcome !== "excluded");
+    const count = (id: string) => xs.filter((m) => m.weaponId === id).length;
+    const top = [...new Set(xs.map((m) => m.weaponId))].sort((a, b) => count(b) - count(a))[0];
+    const wpn = await (await handle(get(`/api/trend?group=x&window=20&weaponId=${encodeURIComponent(top)}`), app, 47321)).json();
+    assertEquals([wpn.n, wpn.n < x.n, wpn.weaponId], [count(top), true, top]);
+    assertEquals(wpn.season.n <= x.season.n, true);
+    const none = await (await handle(get("/api/trend?group=x&window=20&weaponId=nope"), app, 47321)).json();
+    assertEquals([none.n, none.points.length, none.need], [0, 0, 20]);
   } finally {
     app.close();
   }

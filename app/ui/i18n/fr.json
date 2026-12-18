@@ -1730,7 +1730,8 @@
     "help": "Ton win % sur les {w} derniers matchs, match après match. Les défaites exemptées ne comptent pas.",
     "now": "Sur les {w} derniers :",
     "season": "Moyenne de la saison :",
-    "count": "{n} matchs dans ce mode."
+    "count": "{n} matchs dans ce mode.",
+    "countWeapon": "{n} matchs avec {weapon} dans ce mode."
   },
   "series": {
     "rankTitle": "Rang et points",

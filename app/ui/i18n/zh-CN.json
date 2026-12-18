@@ -1730,7 +1730,8 @@
     "help": "你最近{w}场的胜率，逐场显示。豁免的失败不计入。",
     "now": "最近{w}场：",
     "season": "赛季平均：",
-    "count": "此模式共{n}场。"
+    "count": "此模式共{n}场。",
+    "countWeapon": "此模式下使用{weapon}共{n}场。"
   },
   "series": {
     "rankTitle": "段位与分数",

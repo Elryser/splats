@@ -1730,7 +1730,8 @@
     "help": "Je winstpercentage over de laatste {w} wedstrijden, wedstrijd na wedstrijd. Vrijgestelde nederlagen tellen niet.",
     "now": "Laatste {w}:",
     "season": "Seizoensgemiddelde:",
-    "count": "{n} wedstrijden in deze modus."
+    "count": "{n} wedstrijden in deze modus.",
+    "countWeapon": "{n} wedstrijden met {weapon} in deze modus."
   },
   "series": {
     "rankTitle": "Rang en punten",

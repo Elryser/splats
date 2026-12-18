@@ -1730,7 +1730,8 @@
     "help": "Tu % de victorias en los últimos {w} combates, combate a combate. Las derrotas exentas no cuentan.",
     "now": "Últimos {w}:",
     "season": "Media de la temporada:",
-    "count": "{n} combates en este modo."
+    "count": "{n} combates en este modo.",
+    "countWeapon": "{n} combates con {weapon} en este modo."
   },
   "series": {
     "rankTitle": "Rango y puntos",

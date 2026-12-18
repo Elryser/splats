@@ -82,6 +82,8 @@ CE QUE FAIT SPLATS
 NOUVEAU DANS LA 1.3.30
 - Analyse, Tendance : le graphique redevient comme avant, sans la bande olive que la 1.3.28 avait fait apparaître
   par erreur. La marge des derniers matchs reste écrite à côté de ton win %.
+- Tendance suit aussi l'arme choisie en haut d'Analyse : sans arme, rien ne change ; avec une arme, la courbe
+  et la moyenne de la saison ne prennent que ses matchs.
 
 NOUVEAU DANS LA 1.3.29
 - Les heures s'écrivent comme dans ton pays, selon la langue choisie dans les Réglages (au départ celle de ton
