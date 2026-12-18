@@ -325,20 +325,43 @@ a.btn-small { display: inline-flex; align-items: center; }
 .journal-row { padding: 6px 0; border-bottom: 1px solid var(--border); font-weight: 700; }
 .ideal { font-size: 18px; margin: 0; } .ideal strong { font-size: 44px; color: var(--win); }
 /* Fatigue and tilt: the blocks flow in columns, so a long one (match number, hour) leaves no hole. */
-.fat-grid { columns: 2 300px; column-gap: 32px; }
-.fat-block { break-inside: avoid; margin-bottom: 18px; }
-.fat-help { margin: -8px 0 0; }
-.fat-block h3 { margin: 0 0 6px; font-size: 13px; }
-.fat-bars { display: flex; flex-direction: column; gap: 3px; }
-/* One line per bucket: label, bar, win %, form, matches. */
-.fat-row { display: grid; grid-template-columns: 64px minmax(60px, 1fr) 38px 24px 34px; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; min-height: 20px; }
+/* Fatigue et tilt (1.3.27): a legend once, two themes, bars green above / orange below your average, solid when sure. */
+.fat-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: -4px 0 16px; font-size: 12px; color: var(--muted); }
+.fat-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.fat-swatch { display: inline-block; width: 18px; height: 8px; border-radius: 4px; background: var(--dim); }
+.fat-swatch + .fat-swatch { margin-left: -2px; }
+.fat-swatch.up { background: var(--win); }
+.fat-swatch.down { background: var(--loss); }
+/* Not sure yet: the same colour, pastel (mixed with grey, not with the dark track, so it never turns muddy). */
+.fat-swatch.up:not(.sure), .fat-fill.up:not(.sure) { background: color-mix(in srgb, var(--win) 45%, #8C8C94); }
+.fat-swatch.down:not(.sure), .fat-fill.down:not(.sure) { background: color-mix(in srgb, var(--loss) 45%, #8C8C94); }
+.fat-swatch.few { opacity: 0.5; }
+.fat-swatch.mark { width: 2px; height: 14px; border-radius: 1px; background: #fff; opacity: 0.8; }
+.fat-themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+.fat-theme-title { margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 900;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.fat-block { margin-bottom: 22px; }
+.fat-block h4 { margin: 0; font-size: 14px; font-weight: 900; }
+.fat-desc { margin: 2px 0 8px; font-size: 12px; color: var(--dim); }
+.fat-take { margin: 0 0 4px; font-size: 12px; font-weight: 800; }
+.fat-take:last-of-type { margin-bottom: 8px; }
+.fat-take.pos { color: var(--win); }
+.fat-take.neg { color: var(--loss); }
+.fat-bars { display: flex; flex-direction: column; gap: 4px; }
+.fat-row { display: grid; grid-template-columns: 112px minmax(60px, 1fr) 40px 46px; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; min-height: 22px; }
+.fat-row.few { opacity: 0.5; }
+.fat-val { text-align: right; }
+.fat-val.pos { color: var(--win); }
+.fat-val.neg { color: var(--loss); }
 .fat-n { text-align: right; font-size: 11px; }
-.fat-row.small { opacity: 0.55; }
 .fat-track { position: relative; height: 10px; border-radius: 5px; background: var(--ink); overflow: hidden; }
 .fat-fill { position: absolute; inset: 0 auto 0 0; background: var(--dim); border-radius: 6px; }
-/* 1.3.25: coloured only when the gap with your overall win % is sure (reliability.js). */
-.fat-fill.above { background: var(--win); }
-.fat-fill.below { background: var(--loss); }
+.fat-fill.up { background: var(--win); }
+.fat-fill.down { background: var(--loss); }
+@media (max-width: 860px) {
+  .fat-themes { grid-template-columns: minmax(0, 1fr); }
+  .fat-row { grid-template-columns: 96px minmax(60px, 1fr) 40px 46px; }
+}
 .fat-mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; opacity: 0.7; z-index: 1; }
 .review { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .review.done { opacity: 0.6; }
@@ -571,8 +594,6 @@ select.input.small { width: auto; flex: none; }
 .consent-risk { border-left: 3px solid var(--mode-anarchy); padding: 10px 14px; background: #2E2410; border-radius: 8px; }
 
 /* Form (1.1): per bucket, per match, and bad luck or level */
-.fat-form { text-align: right; font-size: 11px; color: var(--muted); }
-.fat-form.neg { color: var(--loss, #FF5A7A); }
 .luck-line { margin-top: 8px; }
 .luck-line p { margin: 2px 0; font-size: 13px; }
 .luck-verdict.luck { color: var(--win); }
@@ -1022,8 +1043,9 @@ main.page[data-tint] {
 .rising-flag { font-size: 11px; font-weight: 800; color: #FF7A59; border: 1px solid rgba(255, 122, 89, 0.45); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
 
 /* 1.3.15: the effect of a break after a loss; missed matches; the copy off the PC. */
-.pause-line { margin: 12px 0 0; font-weight: 700; }
-.pause-line.helps { color: #D6F53D; }
+.pause-line { margin: 12px 0 0; font-size: 14px; font-weight: 700; }
+.pause-line.helps { color: var(--win); }
+.pause-line.hurts { color: var(--loss); }
 .missed-note { border: 1px solid rgba(255, 181, 71, 0.45); }
 .missed-note ul { margin: 6px 0; padding-left: 18px; }
 .copy-box { margin-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 14px; }

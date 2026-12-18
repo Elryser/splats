@@ -493,8 +493,6 @@
     "idealHelp": "熱身後（從第 3 場起）的勝率，與時段後面的對局比較。",
     "journal": "日誌",
     "fatigue": "疲勞與心態",
-    "fatigueHelp": "白線：你的整體勝率（{rate}）。彩色條：與之差距確定（綠色高於，橙色低於）；灰色：尚不確定。灰色小數字：按每分鐘數據算的狀態（50 = 平時）。最後一欄：場數（* 少於 10 場；少於 {min} 場不顯示）。",
-    "byIndex": "依對戰在時段中的位置",
     "afterLosses": "依之前的連敗數",
     "byRest": "依休息天數",
     "byWeekday": "依星期",
@@ -525,6 +523,25 @@
       "helps": "輸了之後休息對你有用：休息後{pause}（{np}場），馬上繼續{direct}（{nd}場）。",
       "hurts": "輸了之後馬上繼續對你更好：馬上繼續{direct}（{nd}場），休息後{pause}（{np}場）。",
       "same": "輸了之後休不休息差別不大：{pause}對{direct}。"
+    },
+    "fat": {
+      "during": "你的時段",
+      "when": "什麼時候打",
+      "course": "時段進程",
+      "courseHelp": "按本時段已打場數看勝率：開頭在熱身，結尾會疲勞。",
+      "matches": "第 {a}–{b} 場",
+      "matchesFrom": "第 {n} 場及以後",
+      "lossesHelp": "按開打前剛連敗的場數。",
+      "pauseHelp": "馬上再來，還是休息 5 分鐘以上。",
+      "hourHelp": "對戰的時刻。少於 10 場的時段合併顯示。",
+      "otherHours": "其他時段",
+      "restHelp": "按本時段前沒玩的天數。",
+      "take": "{label}：{n} 場 {rate}，{word}",
+      "avg": "白線：你的平均（{rate}）",
+      "legendUp": "高於，確定",
+      "legendDown": "低於，確定",
+      "legendPale": "淺色：尚不確定",
+      "legendFew": "灰色：少於 10 場"
     }
   },
   "review": {

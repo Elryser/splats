@@ -493,8 +493,6 @@
     "idealHelp": "몸이 풀린 뒤(3판째부터)의 승률을 세션 후반과 비교합니다.",
     "journal": "메모",
     "fatigue": "피로와 틸트",
-    "fatigueHelp": "흰 선: 전체 승률({rate}). 색 막대: 그것과의 차이가 확실(초록은 위, 주황은 아래), 회색: 아직 확실하지 않음. 회색 작은 숫자: 분당 스탯 기준 폼(50 = 평소). 마지막 열: 판 수(* 10판 미만, {min}판 미만은 숨김).",
-    "byIndex": "세션 내 몇 번째 판인지",
     "afterLosses": "직전 연패 수",
     "byRest": "쉰 날 수",
     "byWeekday": "요일",
@@ -525,6 +523,25 @@
       "helps": "패배 후 휴식이 효과가 있습니다: 휴식 후 {pause}({np}경기), 바로 다음 판 {direct}({nd}경기).",
       "hurts": "패배 후에는 바로 다음 판이 더 좋습니다: 바로 다음 판 {direct}({nd}경기), 휴식 후 {pause}({np}경기).",
       "same": "패배 후 휴식해도 큰 차이가 없습니다: {pause} 대 {direct}."
+    },
+    "fat": {
+      "during": "내 세션",
+      "when": "언제 하는지",
+      "course": "세션 흐름",
+      "courseHelp": "세션에서 이미 한 판 수에 따른 승률: 처음엔 몸풀기, 끝에는 피로.",
+      "matches": "{a}~{b}번째 판",
+      "matchesFrom": "{n}번째 판부터",
+      "lossesHelp": "그 판 직전에 몇 연패였는지에 따라.",
+      "pauseHelp": "바로 다시 할지, 5분 이상 쉴지.",
+      "hourHelp": "판을 한 시각. 10판 미만인 시간대는 묶었습니다.",
+      "otherHours": "다른 시간대",
+      "restHelp": "세션 전에 며칠 쉬었는지에 따라.",
+      "take": "{label}: {n}판에 {rate}, {word}",
+      "avg": "흰 선: 내 평균({rate})",
+      "legendUp": "위, 확실",
+      "legendDown": "아래, 확실",
+      "legendPale": "흐린 색: 아직 확실하지 않음",
+      "legendFew": "회색: 10판 미만"
     }
   },
   "review": {

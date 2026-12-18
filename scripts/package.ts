@@ -79,6 +79,16 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.27
+- Sessions, Fatigue et tilt refait : les couleurs reviennent. Vert au-dessus de ta moyenne, orange en dessous,
+  en couleur pleine quand l'écart est sûr et en pâle quand il ne l'est pas encore ; gris sous 10 matchs.
+- Deux colonnes : « Ta session » (au fil de la session, défaites juste avant, relance ou pause, jours sans jouer)
+  et « Quand tu joues » (heure, jour). Chaque bloc dit ce qu'il mesure, et ce qui est sûr s'écrit en une ligne
+  en haut du bloc (ton meilleur et ton pire créneau, par exemple).
+- « Au fil de la session » remplace les 11 lignes du rang du match : match 1, 2–3, 4–6, 7–10, 11 et plus.
+- Selon l'heure : de la journée à la nuit (23 h puis 0 h), les heures de moins de 10 matchs regroupées.
+- L'effet d'une pause après une défaite dit maintenant s'il est sûr ou pas encore.
+
 NOUVEAU DANS LA 1.3.26
 - Sessions : jusqu'à 3 objectifs en même temps (un par stat). Ajoute-les en un clic, change la cible sur place :
   tout est enregistré dès que tu modifies. L'accueil les suit sur une seule ligne, le bilan dit combien sont tenus.

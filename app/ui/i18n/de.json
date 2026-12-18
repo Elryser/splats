@@ -493,8 +493,6 @@
     "idealHelp": "Deine Siegquote nach dem Aufwärmen (ab dem 3. Kampf), verglichen mit dem Rest deiner Sessions.",
     "journal": "Tagebuch",
     "fatigue": "Müdigkeit und Tilt",
-    "fatigueHelp": "Weiße Linie: deine Gesamt-Siegquote ({rate}). Farbiger Balken: sicherer Abstand dazu (grün darüber, orange darunter); grau: noch nicht sicher. Kleine graue Zahl: deine Form in Stats pro Minute (50 = dein Schnitt). Letzte Spalte: Kämpfe (* weniger als 10; unter {min}: ausgeblendet).",
-    "byIndex": "Nach Position des Kampfes in der Session",
     "afterLosses": "Nach Niederlagen direkt davor",
     "byRest": "Nach Pausentagen",
     "byWeekday": "Nach Tag",
@@ -525,6 +523,25 @@
       "helps": "Nach einer Niederlage hilft dir eine Pause: {pause} ({np} M.) gegen {direct}, wenn du sofort weitermachst ({nd} M.).",
       "hurts": "Nach einer Niederlage läuft es bei dir besser, sofort weiterzumachen: {direct} ({nd} M.) gegen {pause} nach einer Pause ({np} M.).",
       "same": "Nach einer Niederlage ändert eine Pause wenig: {pause} gegen {direct}."
+    },
+    "fat": {
+      "during": "Deine Session",
+      "when": "Wann du spielst",
+      "course": "Im Lauf der Session",
+      "courseHelp": "Deine Siegquote nach Anzahl der schon gespielten Kämpfe der Session: Aufwärmen am Anfang, Müdigkeit am Ende.",
+      "matches": "Kämpfe {a}–{b}",
+      "matchesFrom": "Kämpfe ab {n}",
+      "lossesHelp": "Nach Anzahl der Niederlagen in Folge direkt vor dem Kampf.",
+      "pauseHelp": "Sofort weiter oder 5 Minuten und mehr Pause.",
+      "hourHelp": "Uhrzeit des Kampfs. Stunden mit weniger als 10 Kämpfen werden zusammengefasst.",
+      "otherHours": "Andere Stunden",
+      "restHelp": "Nach Anzahl der Tage ohne Spielen vor der Session.",
+      "take": "{label}: {rate} in {n} Kämpfen, {word}",
+      "avg": "Weiße Linie: dein Schnitt ({rate})",
+      "legendUp": "darüber, sicher",
+      "legendDown": "darunter, sicher",
+      "legendPale": "blass: noch nicht sicher",
+      "legendFew": "grau: weniger als 10 Kämpfe"
     }
   },
   "review": {
