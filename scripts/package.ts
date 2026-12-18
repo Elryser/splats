@@ -83,6 +83,7 @@ NOUVEAU DANS LA 1.3.29
 - Les heures s'écrivent comme dans ton pays, selon la langue choisie dans les Réglages (au départ celle de ton
   navigateur) : 23 h 30 en français, 11:30 PM en anglais des États-Unis, 23:30 au Royaume-Uni, 23 Uhr en allemand…
 - Partout : rotations, historique, sessions, horloge d'encre, mises à jour, et le récap Discord.
+- Accueil : la vague des boutons de mode bouge de nouveau (la 1.3.28 l'avait figée).
 
 NOUVEAU DANS LA 1.3.28
 - Sessions, Fatigue et tilt refait autour d'une horloge d'encre : 24 réservoirs, un par heure. L'encre monte avec

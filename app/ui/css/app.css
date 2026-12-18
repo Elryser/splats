@@ -409,21 +409,21 @@ a.btn-small { display: inline-flex; align-items: center; }
 .ink-clock.active .ink-ro :is(.ro-big, .ro-line) { fill: var(--text); }
 .ink-clock.active .ink-ro .ro-big.ink-tone { fill: var(--ic); }
 .ink-clock.active .ink-ro .ro-big.none { fill: var(--dim); }
-.ink-clock .ink-splat { animation: ink-pop 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.25) both; }
-.ink-clock .ink-fill { animation: ink-rise 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) calc(250ms + var(--i) * 45ms) both; }
+.ink-clock .ink-splat { animation: clock-pop 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.25) both; }
+.ink-clock .ink-fill { animation: clock-rise 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) calc(250ms + var(--i) * 45ms) both; }
 .ink-clock .ink-fill.wave {
-  animation: ink-rise 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) calc(250ms + var(--i) * 45ms) both,
-    ink-slosh var(--sd, 2.6s) ease-in-out calc(1300ms + var(--i) * 45ms) infinite;
+  animation: clock-rise 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) calc(250ms + var(--i) * 45ms) both,
+    clock-slosh var(--sd, 2.6s) ease-in-out calc(1300ms + var(--i) * 45ms) infinite;
 }
 .ink-clock .ink-fill.wave.sure {
-  animation: ink-rise 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) calc(250ms + var(--i) * 45ms) both,
-    ink-slosh var(--sd, 2.6s) ease-in-out calc(1300ms + var(--i) * 45ms) infinite, ink-glow 2.2s ease-in-out 1.6s infinite alternate;
+  animation: clock-rise 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) calc(250ms + var(--i) * 45ms) both,
+    clock-slosh var(--sd, 2.6s) ease-in-out calc(1300ms + var(--i) * 45ms) infinite, clock-glow 2.2s ease-in-out 1.6s infinite alternate;
 }
 .ink-clock.still .ink-fill { animation-play-state: paused; }
-@keyframes ink-pop { from { transform: scale(0.25); } }
-@keyframes ink-rise { from { transform: scale(0.4); opacity: 0; } }
-@keyframes ink-slosh { 50% { d: var(--d2); } }
-@keyframes ink-glow { from { filter: drop-shadow(0 0 2px var(--ic)); } to { filter: drop-shadow(0 0 10px var(--ic)); } }
+@keyframes clock-pop { from { transform: scale(0.25); } }
+@keyframes clock-rise { from { transform: scale(0.4); opacity: 0; } }
+@keyframes clock-slosh { 50% { d: var(--d2); } }
+@keyframes clock-glow { from { filter: drop-shadow(0 0 2px var(--ic)); } to { filter: drop-shadow(0 0 10px var(--ic)); } }
 @media (prefers-reduced-motion: reduce) { .ink-clock :is(.ink-fill, .ink-splat) { animation: none !important; } }
 .fat-chart { display: block; width: 100%; height: auto; overflow: visible; }
 .fc-band { fill: var(--text); fill-opacity: 0.07; }
