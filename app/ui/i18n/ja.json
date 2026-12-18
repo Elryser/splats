@@ -498,7 +498,6 @@
     "byWeekday": "曜日",
     "byHour": "時間帯",
     "matchN": "{n}戦目",
-    "lossesN": "{n}敗",
     "daysOff": "{n}日",
     "warmup": "ウォームアップ",
     "warmupFirst": "1〜2戦目",

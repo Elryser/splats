@@ -498,7 +498,6 @@
     "byWeekday": "요일",
     "byHour": "시간대",
     "matchN": "{n}번째 판",
-    "lossesN": "{n}패",
     "daysOff": "{n}일",
     "warmup": "워밍업",
     "warmupFirst": "1~2판째",

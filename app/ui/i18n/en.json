@@ -498,7 +498,6 @@
     "byWeekday": "By day",
     "byHour": "By hour",
     "matchN": "Match {n}",
-    "lossesN": "{n} loss.",
     "daysOff": "{n} d",
     "warmup": "Warm-up",
     "warmupFirst": "Matches 1 and 2",

@@ -40,6 +40,8 @@ const courseShort = (l) =>
 const lossShort = (l) =>
   l === "0" ? t("sessions.fat.lossNone") : /^\d+$/.test(l) ? t("sessions.fat.lossN", { n: Number(l) }) : t("sessions.fat.lossMore", { n: parseInt(l, 10) });
 const hourLabel = (l) => (l === "other" ? t("sessions.fat.otherHours") : `${l} h`);
+/** Losses in a row before a match, in a sentence: "sans défaite avant", "après 3+ déf.". */
+const lossLong = (l) => (l === "0" ? t("sessions.fat.chipLosses0") : t("sessions.fat.chipLosses", { n: asN(l) }));
 
 /** The colours, once, under the title. */
 function legend(overall) {
@@ -58,7 +60,7 @@ function sureStrip(list, lang) {
     if (x.kind === "hour") return `${x.label} h`;
     if (x.kind === "day") return weekday(Number(x.label), lang, "long");
     if (x.kind === "course") return courseLong(x.label);
-    if (x.kind === "losses") return x.label === "0" ? t("sessions.fat.chipLosses0") : t("sessions.fat.chipLosses", { n: asN(x.label) });
+    if (x.kind === "losses") return lossLong(x.label);
     return t("sessions.fat.chipRest", { n: asN(x.label) });
   };
   return h("p", { class: "fat-sure" },
@@ -264,7 +266,9 @@ function lossChart(rows, overall) {
     ];
   });
   if (overall != null) kids.push(h("line", { class: "fc-avg", x1: 16, x2: 404, y1: y(overall), y2: y(overall) }));
-  return h("svg", { class: "fat-chart", viewBox: "0 0 420 192", role: "img", "aria-label": chartAria(t("sessions.afterLosses"), rows, lossShort) }, kids);
+  // No empty band above the columns: the drawing starts just over the highest one (or your average).
+  const vy = Math.max(0, Math.floor(Math.min(...rows.map((r) => y(r.wr.rate ?? 0)), overall != null ? y(overall) : 140) - 22));
+  return h("svg", { class: "fat-chart", viewBox: `0 ${vy} 420 ${192 - vy}`, role: "img", "aria-label": chartAria(t("sessions.afterLosses"), rows, lossShort) }, kids);
 }
 
 // ---- Tiles and the break after a loss --------------------------------------------------------------------------
@@ -341,7 +345,7 @@ export function fatigueCard(fat, lang) {
       course.length ? panel("", head(t("sessions.fat.course"), t("sessions.fat.courseHelp")), courseChart(course, overall), takes(course, overall, courseLong)) : null,
       losses.length
         ? panel("", head(t("sessions.afterLosses"), t("sessions.fat.lossesHelp")), lossChart(losses, overall),
-          takes(losses, overall, (l) => t("sessions.lossesN", { n: l })))
+          takes(losses, overall, lossLong))
         : null),
     panel("", head(t("sessions.byWeekday")),
       h("div", { class: "fat-tiles days" }, fat.byWeekday.map((b) => tile(weekday(Number(b.label), lang), b.wr, overall))),
