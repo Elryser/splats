@@ -1730,7 +1730,8 @@
     "help": "La tua % di vittorie sulle ultime {w} partite, partita dopo partita. Le sconfitte esentate non contano.",
     "now": "Ultime {w}:",
     "season": "Media della stagione:",
-    "count": "{n} partite in questa modalità."
+    "count": "{n} partite in questa modalità.",
+    "countWeapon": "{n} partite con {weapon} in questa modalità."
   },
   "series": {
     "rankTitle": "Grado e punti",

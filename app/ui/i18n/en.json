@@ -1730,7 +1730,8 @@
     "help": "Your win % over the last {w} matches, match after match. Exempted losses do not count.",
     "now": "Last {w}:",
     "season": "Season average:",
-    "count": "{n} matches in this mode."
+    "count": "{n} matches in this mode.",
+    "countWeapon": "{n} matches with {weapon} in this mode."
   },
   "series": {
     "rankTitle": "Rank and points",

@@ -1730,7 +1730,8 @@
     "help": "Deine Siegquote über die letzten {w} Kämpfe, Kampf für Kampf. Erlassene Niederlagen zählen nicht.",
     "now": "Letzte {w}:",
     "season": "Saisonschnitt:",
-    "count": "{n} Kämpfe in diesem Modus."
+    "count": "{n} Kämpfe in diesem Modus.",
+    "countWeapon": "{n} Kämpfe mit {weapon} in diesem Modus."
   },
   "series": {
     "rankTitle": "Rang und Punkte",

@@ -388,7 +388,7 @@ let trendWindow = 20, trendRule = null;
  * Trend: the win % over the last 20 or 50 decided matches, match after match, and the season's average as a dashed
  * line; the last window's 95 % interval is written next to its win %. No band (1.3.30): one was coded but never drawn
  * until 1.3.28 made "polygon" an SVG tag, and the chart reads better without it. Only for X, Anarchy or Turf,
- * which never mix. A view: no alert.
+ * which never mix; with a weapon chosen, only its matches (1.3.30). A view: no alert.
  */
 function trendCard(ctx) {
   const box = h("section", { class: "card" });
@@ -398,7 +398,9 @@ function trendCard(ctx) {
       mount(box, head, h("p", { class: "muted" }, t("trend.pickMode", { x: t("modes.x"), a: t("modes.anarchy"), t: t("modes.turf") })));
       return;
     }
-    const d = await ctx.api.get(`/api/trend?group=${group}&window=${trendWindow}${trendRule ? `&rule=${trendRule}` : ""}`);
+    // 1.3.30: the weapon chosen at the top of the page narrows the curve, like every other card.
+    const d = await ctx.api.get(`/api/trend?group=${group}&window=${trendWindow}${trendRule ? `&rule=${trendRule}` : ""}${weaponQuery(ctx)}`);
+    const weapon = d.weaponId ? (ctx.weapons ?? []).find((w) => w.id === d.weaponId)?.name ?? null : null;
     const controls = h("div", { class: "set-inline", style: { flexWrap: "wrap", marginBottom: "10px" } },
       chips(d.rules.length > 1 ? [{ id: "all", label: t("team.allModes") }, ...d.rules.map((r) => ({ id: r, label: t(`rules.${r}`) }))] : [],
         d.rule ?? "all", (x) => { trendRule = x === "all" ? null : x; draw(); }, t("common.rule")),
@@ -435,7 +437,7 @@ function trendCard(ctx) {
         d.season ? h("span", {}, h("span", { style: { color: "#8FD3FF" } }, "– – "), t("trend.season"), " ", h("strong", { class: "num" }, pct(d.season.rate)),
           h("span", { class: "dim" }, ` · ${t("common.n", { n: d.season.n })}`)) : null),
       svg,
-      h("p", { class: "muted small-note" }, t("trend.count", { n: d.n })));
+      h("p", { class: "muted small-note" }, weapon ? t("trend.countWeapon", { n: d.n, weapon }) : t("trend.count", { n: d.n })));
   };
   draw();
   return box;
