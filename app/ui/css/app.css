@@ -148,6 +148,9 @@ table.data tr.self td { background: rgba(214, 245, 61, 0.06); }
 .heat .cell { border-radius: 9px; min-height: 48px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .heat .cell .p { font-weight: 800; font-size: 15px; } .heat .cell .n { font-size: 10px; opacity: 0.85; }
 .heat .cell.low { background: var(--surface) !important; color: var(--muted) !important; border: 1px dashed #4A4060; }
+.heat .cell.low .p { font-size: 12px; font-weight: 700; }
+/* 1.3.25: the gap with your win % in the rule is sure. */
+.heat .cell.sure { box-shadow: inset 0 0 0 2px var(--text); }
 .heat .cell.empty { background: transparent; border: 1px solid var(--border); color: var(--dim); }
 
 /* Forms */
@@ -332,7 +335,9 @@ a.btn-small { display: inline-flex; align-items: center; }
 .fat-n { text-align: right; font-size: 11px; }
 .fat-row.small { opacity: 0.55; }
 .fat-track { position: relative; height: 10px; border-radius: 5px; background: var(--ink); overflow: hidden; }
-.fat-fill { position: absolute; inset: 0 auto 0 0; background: var(--win); border-radius: 6px; }
+.fat-fill { position: absolute; inset: 0 auto 0 0; background: var(--dim); border-radius: 6px; }
+/* 1.3.25: coloured only when the gap with your overall win % is sure (reliability.js). */
+.fat-fill.above { background: var(--win); }
 .fat-fill.below { background: var(--loss); }
 .fat-mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; opacity: 0.7; z-index: 1; }
 .review { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--border); }
@@ -897,7 +902,6 @@ body.modal-open { overflow: hidden; }
   .heat .stage .stage-thumb { display: none; }
   .heat .cell { min-height: 42px; border-radius: 7px; }
   .heat .cell .p { font-size: 13px; }
-  .heat .cell .n-low { display: none; }
 }
 
 /* 1.3.11 Rotations: a slot that suits you (or not), from your % on its maps against your usual % in its rule. */
@@ -1208,4 +1212,75 @@ table.data.bd-others td { white-space: normal; vertical-align: middle; }
   .bd-me { background: var(--bg-deep); }
   .bd-you { background: color-mix(in srgb, var(--win) 7%, transparent); box-shadow: inset 3px 0 0 var(--win); }
   .bd-you td:first-child { box-shadow: none; }
+}
+
+/* Reliability, the same on every page (1.3.25): colour only when sure, small and grey under 10 matches. */
+.wr-cell strong.few, .mu-cell strong.few { color: var(--dim); font-size: 0.86em; }
+.rel-tag { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  background: var(--border-strong); color: var(--muted); white-space: nowrap; vertical-align: 1px; }
+.rel-tag.pos { background: color-mix(in srgb, var(--win) 16%, transparent); color: var(--win); }
+.rel-tag.neg { background: color-mix(in srgb, var(--loss) 16%, transparent); color: var(--loss); }
+.rel-tag.few { color: var(--dim); }
+
+/* Analysis tabs (1.3.25): Match X's look; the dot says À retenir changed since it was last opened. */
+.tab-dot { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: var(--win); vertical-align: 2px; }
+@media (max-width: 720px) {
+  /* Every tab visible on a phone, two by two (Match X's four too). */
+  .mx-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 22px; }
+}
+
+/* À retenir (1.3.25) */
+.ar-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.ar-side { display: flex; flex-direction: column; gap: 20px; }
+.ar-side:empty { display: none; }
+.ar-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+.ar-head h2 { margin: 0 0 4px; }
+.ar-lead { margin: 0; font-size: 13px; }
+.ar-help { margin: 0 0 14px; }
+.ar-help[hidden] { display: none; }
+.ar-help-btn { display: none; white-space: nowrap; align-items: center; align-self: flex-start; }
+.ar-list { display: flex; flex-direction: column; gap: 10px; }
+.ar-item { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 18px; border-radius: var(--radius-s); background: var(--surface-2); }
+.ar-ico { position: relative; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--border-strong); }
+.ar-item.bad .ar-ico { background: var(--loss); }
+.ar-item.good .ar-ico { background: var(--win); }
+.ar-glyph { font-weight: 900; font-size: 21px; color: var(--bg); }
+.ar-item.unsure .ar-glyph { color: var(--text); }
+.ar-pic { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+.ar-item.k-enemy .ar-pic { object-fit: contain; padding: 4px; }
+.ar-ico:has(.ar-pic) { background: var(--surface); }
+.ar-ico:has(.ar-pic) .ar-glyph { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; display: grid; place-items: center;
+  border-radius: 50%; font-size: 13px; border: 2px solid var(--surface-2); background: var(--border-strong); }
+.ar-item.bad .ar-ico:has(.ar-pic) .ar-glyph { background: var(--loss); color: var(--bg); }
+.ar-item.good .ar-ico:has(.ar-pic) .ar-glyph { background: var(--win); color: var(--bg); }
+.ar-title { font-weight: 900; font-size: 16px; margin-bottom: 4px; }
+.ar-text { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.ar-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.ar-tag { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.ar-tag.bad { background: color-mix(in srgb, var(--loss) 16%, transparent); color: var(--loss); }
+.ar-tag.good, .ar-tag.sure { background: color-mix(in srgb, var(--win) 15%, transparent); color: var(--win); }
+.ar-tag.unsure { background: var(--border-strong); color: var(--muted); }
+.ar-src { font-size: 12px; color: var(--dim); }
+.ar-go { white-space: nowrap; }
+.ar-note { font-size: 12px; color: var(--dim); margin: 12px 0 0; }
+.ar-side-title { margin: 0 0 12px; }
+.ar-soon { display: flex; flex-direction: column; gap: 14px; }
+.ar-soon-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.ar-soon-top b { font-size: 13px; }
+.ar-soon-top span, .ar-soon-left { font-size: 12px; color: var(--dim); }
+.ar-track { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 7px 0 5px; }
+.ar-track i { display: block; height: 100%; border-radius: 999px; background: var(--win); }
+.ar-how { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.ar-how li { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+@media (max-width: 760px) {
+  .ar-grid { grid-template-columns: minmax(0, 1fr); }
+  .ar-item { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px; align-items: start; }
+  .ar-ico { width: 40px; height: 40px; border-radius: 12px; }
+  .ar-pic { border-radius: 12px; }
+  .ar-glyph { font-size: 18px; }
+  .ar-go { grid-column: 1 / -1; justify-content: center; }
+  .ar-title { font-size: 15px; }
+  .ar-head { flex-direction: column; gap: 10px; }
+  .ar-help-btn { display: inline-flex; }
+  .ar-howcard { display: none !important; }
 }

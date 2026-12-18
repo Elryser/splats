@@ -153,7 +153,8 @@
     "lossShort": "D",
     "close": "Fermer",
     "weapon": "Arme",
-    "perPage": "par page"
+    "perPage": "par page",
+    "matchesOne": "{n} match"
   },
   "welcome": {
     "tagline": "Toutes tes stats Splatoon 3 au même endroit. XP, rangs, sessions, maps, matchups.",
@@ -274,7 +275,7 @@
   },
   "maps": {
     "title": "Maps & modes",
-    "legend": "Gros chiffre : win% · petit : nombre de matchs · pointillés : moins de 10 matchs",
+    "legend": "Gros chiffre : win% · petit : nombre de matchs · pointillés : moins de 10 matchs, pas assez pour juger · contour : écart sûr avec ta moyenne dans ce mode",
     "empty": "Pas encore de données pour ces filtres.",
     "sourceSplats": "Suivi SPLATS",
     "sourceNintendo": "Historique Nintendo",
@@ -451,7 +452,6 @@
     "fest_tricolor": "Guerre tricolore",
     "adviceGood": "Bon créneau pour toi",
     "adviceHard": "Créneau difficile pour toi",
-    "adviceEven": "dans ta moyenne",
     "adviceLine": "Toi sur ces maps : {rate} ({n} m.) · ta moyenne en {rule} : {ruleRate}",
     "adviceFew": "Pas encore assez de matchs sur ces maps dans cette règle pour un conseil."
   },
@@ -493,7 +493,7 @@
     "idealHelp": "Ton win % une fois chauffé (à partir du 3e match), comparé à la suite de tes sessions.",
     "journal": "Journal",
     "fatigue": "Fatigue et tilt",
-    "fatigueHelp": "Trait blanc : ton win % global ({rate}). Petit chiffre gris : ta forme en stats à la minute (50 = ton habitude). Dernière colonne : nombre de matchs (* moins de 10 ; moins de {min} : masqué).",
+    "fatigueHelp": "Trait blanc : ton win % global ({rate}). Barre en couleur : écart sûr avec lui (vert au-dessus, orange en dessous) ; grise : pas encore sûr. Petit chiffre gris : ta forme en stats à la minute (50 = ton habitude). Dernière colonne : nombre de matchs (* moins de 10 ; moins de {min} : masqué).",
     "byIndex": "Selon le rang du match dans la session",
     "afterLosses": "Selon les défaites juste avant",
     "byRest": "Selon les jours sans jouer",
@@ -657,9 +657,6 @@
     "builds": "Tes builds",
     "buildsHelp": "Détectés à partir de ton équipement à chaque match, en points de bonus : 10 pour un principal, 3 pour un secondaire. Coche A et B pour comparer.",
     "pickTwo": "Coche un build A et un build B pour les comparer.",
-    "verdictLow": "Pas assez de matchs pour conclure : il en faut 20 de chaque côté.",
-    "verdictNone": "Pas de différence nette ({d}).",
-    "verdictYes": "Différence nette : {d}.",
     "pts": "{v} pts",
     "tags": "Tes étiquettes",
     "tagsHelp": "Ajoute une étiquette à un match depuis sa fiche (journal) pour tester une technique. Les matchs étiquetés sont comparés aux autres matchs du filtre.",
@@ -674,14 +671,15 @@
     "teammates": "Tes coéquipiers (Ouvert et Ligue)",
     "teammatesHelp": "Les joueurs avec qui tu as joué au moins 5 fois en Anarchie Ouvert ou en Ligue, et ton win % avec chacun.",
     "noTeammates": "Pas encore de coéquipier régulier.",
-    "enemiesHelp": "Ton win % quand au moins un adversaire joue l'arme. Vert : au-dessus de ton win % global ({rate}) ; orange : en dessous.",
-    "alliesHelp": "Ton win % quand au moins un de tes 3 coéquipiers joue l'arme (la tienne ne compte pas). Vert : au-dessus de ton win % global ({rate}) ; orange : en dessous.",
+    "enemiesHelp": "Ton win % quand au moins un adversaire joue l'arme. En couleur : écart sûr avec ton win % global ({rate}), vert au-dessus, orange en dessous.",
+    "alliesHelp": "Ton win % quand au moins un de tes 3 coéquipiers joue l'arme (la tienne ne compte pas). En couleur : écart sûr avec ton win % global ({rate}), vert au-dessus, orange en dessous.",
     "minNote": "Classement sur les armes vues dans au moins {n} matchs.",
     "sortWorst": "Pires",
     "sortBest": "Meilleures",
     "sortMost": "Plus croisées",
     "sortBy": "Trier",
-    "tabBuilds": "Builds"
+    "tabBuilds": "Builds",
+    "tabRetenir": "À retenir"
   },
   "team": {
     "title": "Mon équipe",
@@ -2063,5 +2061,66 @@
     },
     "widen": "Voir tous les modes et toutes les saisons",
     "thisWeapon": "cette arme"
+  },
+  "rel": {
+    "few": "pas assez de matchs (10 min.)",
+    "fewShort": "pas assez de matchs",
+    "fewSides": "pas assez de matchs ({n} de chaque côté)",
+    "better": "mieux, sûr",
+    "worse": "moins bien, sûr",
+    "unsure": "pas encore sûr",
+    "usual": "comme d'habitude",
+    "sure": "sûr",
+    "vsRef": "ta moyenne : {rate}"
+  },
+  "retenir": {
+    "title": "Ce qui compte en ce moment",
+    "lead": "Choisi parmi toutes tes analyses, avec ces filtres. Chaque point t'emmène là où c'est expliqué.",
+    "how": "Comment c'est choisi ?",
+    "howTitle": "Comment c'est choisi",
+    "how1": "Toutes tes analyses sont passées en revue : maps, armes en face, sessions, build en essai.",
+    "how2": "Chaque point est chiffré en victoires gagnées ou perdues par rapport à ta moyenne.",
+    "how3": "Les points sûrs passent devant, un par domaine, 3 au plus. Un « pas encore sûr » ne complète qu'avec 20 matchs et 8 points d'écart.",
+    "none": "Rien ne sort du lot avec ces filtres : tes résultats sont dans tes habitudes.",
+    "fewMatches": "Pas encore assez de matchs avec ces filtres : il en faut 20.",
+    "note": "Le reste est dans tes habitudes. Un point disparaît dès qu'il n'est plus vrai.",
+    "up": "≈ {n} victoires de plus",
+    "upOne": "≈ 1 victoire de plus",
+    "down": "≈ {n} victoires de moins",
+    "downOne": "≈ 1 victoire de moins",
+    "from": "dans {place}",
+    "go": "Voir dans {page}",
+    "new": "Du nouveau",
+    "map": {
+      "title": "{stage} en {rule} : {rate}",
+      "text": "Sur {n} matchs, contre {ref} sur toutes les maps de ce mode."
+    },
+    "enemy": {
+      "title": "Contre {weapon} en face : {rate}",
+      "text": "Sur {n} matchs, contre {ref} d'habitude."
+    },
+    "tilt": {
+      "title": "Après 2 défaites d'affilée : {rate}",
+      "text": "Sur {n} matchs joués après 2 défaites ou plus dans la même session, contre {ref} d'habitude."
+    },
+    "length": {
+      "title": "Après {len} matchs dans une session : {rate}",
+      "text": "Sur {n} matchs, contre {ref} une fois échauffé."
+    },
+    "warmup": {
+      "title": "Tes {k} premiers matchs de session : {rate}",
+      "text": "Sur {n} matchs, contre {ref} ensuite."
+    },
+    "trial": {
+      "title": "Ton build en essai : {rate}",
+      "text": "Sur {n} matchs, contre {ref} avec ton build habituel."
+    },
+    "soon": "Bientôt",
+    "soonTrial": "Avis sûr sur ton build en essai",
+    "soonNote": "Disparaît quand tout est débloqué.",
+    "left": "encore {n} matchs",
+    "leftOne": "encore 1 match",
+    "sessions": "environ {n} sessions",
+    "sessionsOne": "environ 1 session"
   }
 }

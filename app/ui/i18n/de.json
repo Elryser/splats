@@ -153,7 +153,8 @@
     "lossShort": "N",
     "close": "Schließen",
     "weapon": "Waffe",
-    "perPage": "pro Seite"
+    "perPage": "pro Seite",
+    "matchesOne": "{n} Kampf"
   },
   "welcome": {
     "tagline": "Alle deine Splatoon-3-Statistiken an einem Ort. XP, Ränge, Sessions, Arenen, Matchups.",
@@ -274,7 +275,7 @@
   },
   "maps": {
     "title": "Arenen & Modi",
-    "legend": "Große Zahl: Siegquote · klein: Kämpfe · gestrichelt: weniger als 10 Kämpfe",
+    "legend": "Große Zahl: Siegquote · klein: Kämpfe · gestrichelt: weniger als 10 Kämpfe, zu wenig zum Urteilen · Rahmen: sicherer Abstand zu deinem Schnitt in diesem Modus",
     "empty": "Noch keine Daten für diese Filter.",
     "sourceSplats": "SPLATS-Erfassung",
     "sourceNintendo": "Nintendo-Verlauf",
@@ -451,7 +452,6 @@
     "fest_tricolor": "Dreifarb-Kampf",
     "adviceGood": "Guter Slot für dich",
     "adviceHard": "Schwerer Slot für dich",
-    "adviceEven": "im Schnitt",
     "adviceLine": "Du auf diesen Arenen: {rate} ({n} M.) · dein Schnitt in {rule}: {ruleRate}",
     "adviceFew": "Noch zu wenige Matches auf diesen Arenen in diesem Modus für einen Tipp."
   },
@@ -493,7 +493,7 @@
     "idealHelp": "Deine Siegquote nach dem Aufwärmen (ab dem 3. Kampf), verglichen mit dem Rest deiner Sessions.",
     "journal": "Tagebuch",
     "fatigue": "Müdigkeit und Tilt",
-    "fatigueHelp": "Weiße Linie: deine Gesamt-Siegquote ({rate}). Kleine graue Zahl: deine Form in Stats pro Minute (50 = dein Schnitt). Letzte Spalte: Kämpfe (* weniger als 10; unter {min}: ausgeblendet).",
+    "fatigueHelp": "Weiße Linie: deine Gesamt-Siegquote ({rate}). Farbiger Balken: sicherer Abstand dazu (grün darüber, orange darunter); grau: noch nicht sicher. Kleine graue Zahl: deine Form in Stats pro Minute (50 = dein Schnitt). Letzte Spalte: Kämpfe (* weniger als 10; unter {min}: ausgeblendet).",
     "byIndex": "Nach Position des Kampfes in der Session",
     "afterLosses": "Nach Niederlagen direkt davor",
     "byRest": "Nach Pausentagen",
@@ -657,9 +657,6 @@
     "builds": "Deine Builds",
     "buildsHelp": "Aus deiner Ausrüstung in jedem Kampf erkannt, in Fähigkeitspunkten: 10 für eine Hauptfähigkeit, 3 für eine Nebenfähigkeit. Hake A und B zum Vergleichen an.",
     "pickTwo": "Hake einen Build A und einen Build B an, um sie zu vergleichen.",
-    "verdictLow": "Nicht genug Kämpfe für eine Aussage: 20 auf jeder Seite nötig.",
-    "verdictNone": "Kein klarer Unterschied ({d}).",
-    "verdictYes": "Klarer Unterschied: {d}.",
     "pts": "{v} Pkt.",
     "tags": "Deine Tags",
     "tagsHelp": "Tagge einen Kampf auf seiner Seite (Tagebuch), um eine Technik zu testen. Getaggte Kämpfe werden mit den anderen Kämpfen des Filters verglichen.",
@@ -674,14 +671,15 @@
     "teammates": "Deine Mitspieler (Offen und Liga)",
     "teammatesHelp": "Spieler, mit denen du mindestens 5-mal in Offen oder Liga gespielt hast, und deine Siegquote mit jedem.",
     "noTeammates": "Noch keine festen Mitspieler.",
-    "enemiesHelp": "Deine Siegquote, wenn mindestens ein Gegner die Waffe spielt. Grün: über deiner Gesamt-Siegquote ({rate}); Orange: darunter.",
-    "alliesHelp": "Deine Siegquote, wenn mindestens einer deiner 3 Mitspieler die Waffe spielt (deine zählt nicht). Grün: über deiner Gesamt-Siegquote ({rate}); Orange: darunter.",
+    "enemiesHelp": "Deine Siegquote, wenn mindestens ein Gegner die Waffe spielt. Farbig: sicherer Abstand zu deiner Gesamt-Siegquote ({rate}), grün darüber, orange darunter.",
+    "alliesHelp": "Deine Siegquote, wenn mindestens einer deiner 3 Mitspieler die Waffe spielt (deine zählt nicht). Farbig: sicherer Abstand zu deiner Gesamt-Siegquote ({rate}), grün darüber, orange darunter.",
     "minNote": "Rangliste der Waffen aus mindestens {n} Kämpfen.",
     "sortWorst": "Schlechteste",
     "sortBest": "Beste",
     "sortMost": "Am häufigsten",
     "sortBy": "Sortieren",
-    "tabBuilds": "Builds"
+    "tabBuilds": "Builds",
+    "tabRetenir": "Das Wichtigste"
   },
   "team": {
     "title": "Mein Team",
@@ -2063,5 +2061,66 @@
     },
     "widen": "Alle Modi und Saisons anzeigen",
     "thisWeapon": "diese Waffe"
+  },
+  "rel": {
+    "few": "zu wenige Kämpfe (min. 10)",
+    "fewShort": "zu wenige Kämpfe",
+    "fewSides": "zu wenige Kämpfe ({n} pro Seite)",
+    "better": "besser, sicher",
+    "worse": "schlechter, sicher",
+    "unsure": "noch nicht sicher",
+    "usual": "wie üblich",
+    "sure": "sicher",
+    "vsRef": "dein Schnitt: {rate}"
+  },
+  "retenir": {
+    "title": "Was gerade zählt",
+    "lead": "Aus all deinen Analysen ausgewählt, mit diesen Filtern. Jeder Punkt führt dich dorthin, wo er erklärt wird.",
+    "how": "Wie wird ausgewählt?",
+    "howTitle": "So wird ausgewählt",
+    "how1": "Alle deine Analysen werden geprüft: Arenen, gegnerische Waffen, Sessions, Build im Test.",
+    "how2": "Jeder Punkt zählt in Siegen mehr oder weniger gegenüber deinem Schnitt.",
+    "how3": "Sichere Punkte zuerst, einer pro Bereich, höchstens 3. Ein „noch nicht sicher“ ergänzt nur mit 20 Kämpfen und 8 Punkten Abstand.",
+    "none": "Mit diesen Filtern fällt nichts auf: deine Ergebnisse sind wie üblich.",
+    "fewMatches": "Noch zu wenige Kämpfe mit diesen Filtern: es braucht 20.",
+    "note": "Der Rest ist wie üblich. Ein Punkt verschwindet, sobald er nicht mehr stimmt.",
+    "up": "≈ {n} Siege mehr",
+    "upOne": "≈ 1 Sieg mehr",
+    "down": "≈ {n} Siege weniger",
+    "downOne": "≈ 1 Sieg weniger",
+    "from": "in {place}",
+    "go": "In {page} ansehen",
+    "new": "Neues",
+    "map": {
+      "title": "{stage} in {rule}: {rate}",
+      "text": "In {n} Kämpfen, gegenüber {ref} auf allen Arenen dieses Modus."
+    },
+    "enemy": {
+      "title": "Gegen {weapon}: {rate}",
+      "text": "In {n} Kämpfen, gegenüber sonst {ref}."
+    },
+    "tilt": {
+      "title": "Nach 2 Niederlagen in Folge: {rate}",
+      "text": "In {n} Kämpfen nach 2 oder mehr Niederlagen in derselben Session, gegenüber sonst {ref}."
+    },
+    "length": {
+      "title": "Nach {len} Kämpfen in einer Session: {rate}",
+      "text": "In {n} Kämpfen, gegenüber {ref} nach dem Aufwärmen."
+    },
+    "warmup": {
+      "title": "Deine ersten {k} Kämpfe einer Session: {rate}",
+      "text": "In {n} Kämpfen, gegenüber {ref} danach."
+    },
+    "trial": {
+      "title": "Dein Build im Test: {rate}",
+      "text": "In {n} Kämpfen, gegenüber {ref} mit deinem üblichen Build."
+    },
+    "soon": "Bald",
+    "soonTrial": "Ein sicheres Urteil über deinen Build im Test",
+    "soonNote": "Verschwindet, sobald alles freigeschaltet ist.",
+    "left": "noch {n} Kämpfe",
+    "leftOne": "noch 1 Kampf",
+    "sessions": "etwa {n} Sessions",
+    "sessionsOne": "etwa 1 Session"
   }
 }

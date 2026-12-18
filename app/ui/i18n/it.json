@@ -153,7 +153,8 @@
     "lossShort": "S",
     "close": "Chiudi",
     "weapon": "Arma",
-    "perPage": "per pagina"
+    "perPage": "per pagina",
+    "matchesOne": "{n} partita"
   },
   "welcome": {
     "tagline": "Tutte le tue statistiche di Splatoon 3 in un solo posto. XP, gradi, sessioni, scenari, matchup.",
@@ -274,7 +275,7 @@
   },
   "maps": {
     "title": "Scenari e modalità",
-    "legend": "Numero grande: % di vittorie · piccolo: partite · tratteggio: meno di 10 partite",
+    "legend": "Numero grande: % di vittorie · piccolo: partite · tratteggio: meno di 10 partite, troppo poche per giudicare · bordo: scarto sicuro con la tua media in questa modalità",
     "empty": "Ancora nessun dato per questi filtri.",
     "sourceSplats": "Registro SPLATS",
     "sourceNintendo": "Cronologia Nintendo",
@@ -451,7 +452,6 @@
     "fest_tricolor": "Partita tricolore",
     "adviceGood": "Buona fascia per te",
     "adviceHard": "Fascia difficile per te",
-    "adviceEven": "nella tua media",
     "adviceLine": "Tu su queste mappe: {rate} ({n} p.) · la tua media in {rule}: {ruleRate}",
     "adviceFew": "Non ci sono ancora abbastanza partite su queste mappe in questa modalità per un consiglio."
   },
@@ -493,7 +493,7 @@
     "idealHelp": "La tua % di vittorie una volta scaldato (dalla 3ª partita), confrontata con il resto delle sessioni.",
     "journal": "Diario",
     "fatigue": "Stanchezza e tilt",
-    "fatigueHelp": "Linea bianca: la tua % di vittorie globale ({rate}). Numero grigio: la tua forma in statistiche al minuto (50 = la tua media). Ultima colonna: partite (* meno di 10; meno di {min}: nascosta).",
+    "fatigueHelp": "Linea bianca: la tua % di vittorie globale ({rate}). Barra a colori: scarto sicuro con essa (verde sopra, arancione sotto); grigia: non ancora sicuro. Numero grigio: la tua forma in statistiche al minuto (50 = la tua media). Ultima colonna: partite (* meno di 10; meno di {min}: nascosta).",
     "byIndex": "Per posizione della partita nella sessione",
     "afterLosses": "Per sconfitte subito prima",
     "byRest": "Per giorni di pausa",
@@ -657,9 +657,6 @@
     "builds": "Le tue build",
     "buildsHelp": "Rilevate dall'equipaggiamento di ogni partita, in punti bonus: 10 per un principale, 3 per un secondario. Spunta A e B per confrontare.",
     "pickTwo": "Spunta una build A e una build B per confrontarle.",
-    "verdictLow": "Partite insufficienti per concludere: ne servono 20 per lato.",
-    "verdictNone": "Nessuna differenza chiara ({d}).",
-    "verdictYes": "Differenza chiara: {d}.",
     "pts": "{v} pt",
     "tags": "I tuoi tag",
     "tagsHelp": "Tagga una partita dalla sua pagina (diario) per provare una tecnica. Le partite taggate vengono confrontate con le altre partite del filtro.",
@@ -674,14 +671,15 @@
     "teammates": "I tuoi compagni (Aperta e Lega)",
     "teammatesHelp": "I giocatori con cui hai giocato almeno 5 volte in Aperta o in Lega, e la tua % di vittorie con ciascuno.",
     "noTeammates": "Nessun compagno abituale per ora.",
-    "enemiesHelp": "La tua % di vittorie quando almeno un avversario usa l'arma. Verde: sopra la tua % globale ({rate}); arancione: sotto.",
-    "alliesHelp": "La tua % di vittorie quando almeno uno dei tuoi 3 compagni usa l'arma (la tua non conta). Verde: sopra la tua % globale ({rate}); arancione: sotto.",
+    "enemiesHelp": "La tua % di vittorie quando almeno un avversario usa l'arma. A colori: scarto sicuro con la tua % globale ({rate}), verde sopra, arancione sotto.",
+    "alliesHelp": "La tua % di vittorie quando almeno uno dei tuoi 3 compagni usa l'arma (la tua non conta). A colori: scarto sicuro con la tua % globale ({rate}), verde sopra, arancione sotto.",
     "minNote": "Classifica tra le armi viste in almeno {n} partite.",
     "sortWorst": "Peggiori",
     "sortBest": "Migliori",
     "sortMost": "Più incontrate",
     "sortBy": "Ordina",
-    "tabBuilds": "Build"
+    "tabBuilds": "Build",
+    "tabRetenir": "Da ricordare"
   },
   "team": {
     "title": "La mia squadra",
@@ -2063,5 +2061,66 @@
     },
     "widen": "Vedi tutte le modalità e le stagioni",
     "thisWeapon": "quest'arma"
+  },
+  "rel": {
+    "few": "poche partite (min. 10)",
+    "fewShort": "poche partite",
+    "fewSides": "poche partite ({n} per parte)",
+    "better": "meglio, sicuro",
+    "worse": "peggio, sicuro",
+    "unsure": "non ancora sicuro",
+    "usual": "come al solito",
+    "sure": "sicuro",
+    "vsRef": "la tua media: {rate}"
+  },
+  "retenir": {
+    "title": "Ciò che conta adesso",
+    "lead": "Scelto tra tutte le tue analisi, con questi filtri. Ogni punto ti porta dove viene spiegato.",
+    "how": "Come viene scelto?",
+    "howTitle": "Come viene scelto",
+    "how1": "Vengono esaminate tutte le tue analisi: scenari, armi avversarie, sessioni, build in prova.",
+    "how2": "Ogni punto è contato in vittorie guadagnate o perse rispetto alla tua media.",
+    "how3": "I punti sicuri vengono prima, uno per area, 3 al massimo. Un «non ancora sicuro» completa solo con 20 partite e 8 punti di scarto.",
+    "none": "Niente spicca con questi filtri: i tuoi risultati sono come al solito.",
+    "fewMatches": "Ancora poche partite con questi filtri: ne servono 20.",
+    "note": "Il resto è come al solito. Un punto sparisce appena non è più vero.",
+    "up": "≈ {n} vittorie in più",
+    "upOne": "≈ 1 vittoria in più",
+    "down": "≈ {n} vittorie in meno",
+    "downOne": "≈ 1 vittoria in meno",
+    "from": "in {place}",
+    "go": "Vedi in {page}",
+    "new": "Novità",
+    "map": {
+      "title": "{stage} in {rule}: {rate}",
+      "text": "Su {n} partite, contro {ref} su tutti gli scenari di questa modalità."
+    },
+    "enemy": {
+      "title": "Contro {weapon}: {rate}",
+      "text": "Su {n} partite, contro {ref} di solito."
+    },
+    "tilt": {
+      "title": "Dopo 2 sconfitte di fila: {rate}",
+      "text": "Su {n} partite giocate dopo 2 o più sconfitte nella stessa sessione, contro {ref} di solito."
+    },
+    "length": {
+      "title": "Dopo {len} partite in una sessione: {rate}",
+      "text": "Su {n} partite, contro {ref} una volta scaldato."
+    },
+    "warmup": {
+      "title": "Le tue prime {k} partite di sessione: {rate}",
+      "text": "Su {n} partite, contro {ref} dopo."
+    },
+    "trial": {
+      "title": "La tua build in prova: {rate}",
+      "text": "Su {n} partite, contro {ref} con la tua build abituale."
+    },
+    "soon": "Presto",
+    "soonTrial": "Un verdetto sicuro sulla tua build in prova",
+    "soonNote": "Sparisce quando tutto è sbloccato.",
+    "left": "ancora {n} partite",
+    "leftOne": "ancora 1 partita",
+    "sessions": "circa {n} sessioni",
+    "sessionsOne": "circa 1 sessione"
   }
 }

@@ -4,6 +4,7 @@ import { t } from "../i18n.js";
 import { fmtTime } from "../format.js";
 import { chips, L, pct } from "./common.js";
 import { stageBg } from "./home.js";
+import { relWordKey, sumWr } from "../reliability.js";
 
 const MODES = ["x", "anarchy_series", "anarchy_open", "turf", "challenge", "fest"];
 let mode = sessionStorage.getItem("splats.rotMode") || "x";
@@ -33,9 +34,10 @@ function adviceBadge(a) {
 function adviceLine(a, rule) {
   if (!a) return null;
   if (a.verdict === "few") return h("p", { class: "dim small-note", style: { margin: 0 } }, t("rotations.adviceFew"));
+  // 1.3.25: how sure the gap is, in the words of every page (the badge still follows the 5-point rule).
   return h("p", { class: "muted num small-note", style: { margin: 0 } },
     t("rotations.adviceLine", { rate: pct(a.rate), n: a.n, rule: t(`rulesShort.${rule}`), ruleRate: pct(a.ruleRate) }),
-    a.verdict === "even" ? ` · ${t("rotations.adviceEven")}` : "");
+    ` · ${t(relWordKey(sumWr([{ wins: a.w, losses: a.l }]), a.ruleRate))}`);
 }
 
 function slotCard(sl, now) {

@@ -179,13 +179,15 @@ export function currentTrial(rows: BuildMatch[]) {
   const cur = clusters.find((c) => c.id === byKey.get(last.key));
   const usual = clusters.find((c) => c.id !== cur?.id && c.n >= MIN_STAT);
   if (!cur || !usual || cur.n >= TRIAL_TARGET) return null;
-  const wr = winRate(cur.rows);
+  const wr = winRate(cur.rows), usualWr = winRate(usual.rows);
   return {
     id: cur.id, abilities: cur.abilities, usualId: usual.id, usual: usual.abilities,
     n: cur.n, target: TRIAL_TARGET, since: cur.rows[0].playedAt, wins: wr.wins, losses: wr.losses,
+    // The usual build's record, for À retenir (1.3.25).
+    usualWins: usualWr.wins, usualLosses: usualWr.losses,
     diff: abilityDiff(usual.abilities, cur.abilities),
     stats: statsOf(cur.rows, usual.rows),
-    wrVerdict: wrVerdict(wr, winRate(usual.rows)),
+    wrVerdict: wrVerdict(wr, usualWr),
   };
 }
 

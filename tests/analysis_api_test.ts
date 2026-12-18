@@ -99,3 +99,19 @@ Deno.test("the patch filter also cuts the map heat grid and the match list", asy
   assertEquals(heat.rows.length, 0);
   app.close();
 });
+
+Deno.test("À retenir: three findings at most, one per kind, with names, and what unlocks soon", async () => {
+  const app = await demo();
+  const d = await (await handle(get("/api/insights?group=all"), app, PORT)).json();
+  assertEquals(d.n > 100, true);
+  assertEquals(d.findings.length <= 3, true);
+  assertEquals(new Set(d.findings.map((f: { kind: string }) => f.kind)).size, d.findings.length, "one per kind");
+  for (const f of d.findings) {
+    assertEquals(["better", "worse", "unsure"].includes(f.verdict) && f.wr.n >= 10 && typeof f.impact === "number" && typeof f.ref === "number", true);
+    if (f.kind === "map") assertEquals(typeof f.stageName === "string" && typeof f.rule === "string", true);
+    if (f.kind === "enemy") assertEquals(typeof f.weaponName === "string", true);
+  }
+  assertEquals(Array.isArray(d.soon), true);
+  const t = await (await handle(get("/api/builds/trial"), app, PORT)).json();
+  assertEquals(t.trial.usualWins + t.trial.usualLosses > 0, true, "the trial carries the usual build's record");
+});

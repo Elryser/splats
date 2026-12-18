@@ -153,7 +153,8 @@
     "lossShort": "V",
     "close": "Sluiten",
     "weapon": "Wapen",
-    "perPage": "per pagina"
+    "perPage": "per pagina",
+    "matchesOne": "{n} gevecht"
   },
   "welcome": {
     "tagline": "Al je Splatoon 3-statistieken op één plek. XP, rangen, sessies, arena's, matchups.",
@@ -274,7 +275,7 @@
   },
   "maps": {
     "title": "Arena's & modi",
-    "legend": "Groot getal: winst % · klein: gevechten · gestippeld: minder dan 10 gevechten",
+    "legend": "Groot getal: winst % · klein: gevechten · gestippeld: minder dan 10 gevechten, te weinig om te oordelen · rand: zeker verschil met je gemiddelde in deze modus",
     "empty": "Nog geen gegevens voor deze filters.",
     "sourceSplats": "SPLATS-registratie",
     "sourceNintendo": "Nintendo-geschiedenis",
@@ -451,7 +452,6 @@
     "fest_tricolor": "Driekleurenoorlog",
     "adviceGood": "Goed tijdslot voor jou",
     "adviceHard": "Lastig tijdslot voor jou",
-    "adviceEven": "rond je gemiddelde",
     "adviceLine": "Jij op deze arena's: {rate} ({n} m.) · je gemiddelde in {rule}: {ruleRate}",
     "adviceFew": "Nog niet genoeg matches op deze arena's in deze modus voor advies."
   },
@@ -493,7 +493,7 @@
     "idealHelp": "Je winst % na het opwarmen (vanaf het 3e gevecht), vergeleken met de rest van je sessies.",
     "journal": "Dagboek",
     "fatigue": "Vermoeidheid en tilt",
-    "fatigueHelp": "Witte lijn: je totale winst % ({rate}). Klein grijs getal: je vorm in stats per minuut (50 = je gewone niveau). Laatste kolom: gevechten (* minder dan 10; minder dan {min}: verborgen).",
+    "fatigueHelp": "Witte lijn: je totale winst % ({rate}). Gekleurde balk: zeker verschil ermee (groen erboven, oranje eronder); grijs: nog niet zeker. Klein grijs getal: je vorm in stats per minuut (50 = je gewone niveau). Laatste kolom: gevechten (* minder dan 10; minder dan {min}: verborgen).",
     "byIndex": "Per positie van het gevecht in de sessie",
     "afterLosses": "Per verliezen vlak ervoor",
     "byRest": "Per rustdagen",
@@ -657,9 +657,6 @@
     "builds": "Je builds",
     "buildsHelp": "Herkend uit je uitrusting in elk gevecht, in vaardigheidspunten: 10 voor een hoofdvaardigheid, 3 voor een sub. Vink A en B aan om te vergelijken.",
     "pickTwo": "Vink een build A en een build B aan om ze te vergelijken.",
-    "verdictLow": "Te weinig gevechten voor een conclusie: 20 aan elke kant nodig.",
-    "verdictNone": "Geen duidelijk verschil ({d}).",
-    "verdictYes": "Duidelijk verschil: {d}.",
     "pts": "{v} ptn",
     "tags": "Je tags",
     "tagsHelp": "Tag een gevecht op zijn pagina (dagboek) om een techniek te testen. Getagde gevechten worden vergeleken met de andere gevechten van het filter.",
@@ -674,14 +671,15 @@
     "teammates": "Je teamgenoten (Open en Liga)",
     "teammatesHelp": "Spelers met wie je minstens 5 keer in Open of Liga speelde, en je winstpercentage met elk.",
     "noTeammates": "Nog geen vaste teamgenoten.",
-    "enemiesHelp": "Je winst % als minstens één tegenstander het wapen speelt. Groen: boven je totale winst % ({rate}); oranje: eronder.",
-    "alliesHelp": "Je winst % als minstens één van je 3 teamgenoten het wapen speelt (dat van jou telt niet). Groen: boven je totale winst % ({rate}); oranje: eronder.",
+    "enemiesHelp": "Je winst % als minstens één tegenstander het wapen speelt. In kleur: zeker verschil met je totale winst % ({rate}), groen erboven, oranje eronder.",
+    "alliesHelp": "Je winst % als minstens één van je 3 teamgenoten het wapen speelt (dat van jou telt niet). In kleur: zeker verschil met je totale winst % ({rate}), groen erboven, oranje eronder.",
     "minNote": "Rangschikking van wapens die je in minstens {n} gevechten tegenkwam.",
     "sortWorst": "Slechtste",
     "sortBest": "Beste",
     "sortMost": "Vaakst gezien",
     "sortBy": "Sorteren",
-    "tabBuilds": "Builds"
+    "tabBuilds": "Builds",
+    "tabRetenir": "Het belangrijkste"
   },
   "team": {
     "title": "Mijn team",
@@ -2063,5 +2061,66 @@
     },
     "widen": "Alle modi en seizoenen bekijken",
     "thisWeapon": "dit wapen"
+  },
+  "rel": {
+    "few": "te weinig gevechten (min. 10)",
+    "fewShort": "te weinig gevechten",
+    "fewSides": "te weinig gevechten ({n} per kant)",
+    "better": "beter, zeker",
+    "worse": "slechter, zeker",
+    "unsure": "nog niet zeker",
+    "usual": "zoals gewoonlijk",
+    "sure": "zeker",
+    "vsRef": "je gemiddelde: {rate}"
+  },
+  "retenir": {
+    "title": "Wat nu telt",
+    "lead": "Gekozen uit al je analyses, met deze filters. Elk punt brengt je naar waar het wordt uitgelegd.",
+    "how": "Hoe wordt het gekozen?",
+    "howTitle": "Zo wordt het gekozen",
+    "how1": "Al je analyses worden doorgelopen: arena's, wapens tegenover je, sessies, build op proef.",
+    "how2": "Elk punt telt in overwinningen meer of minder ten opzichte van je gemiddelde.",
+    "how3": "Zekere punten eerst, één per gebied, hoogstens 3. Een „nog niet zeker” vult alleen aan met 20 gevechten en 8 punten verschil.",
+    "none": "Niets springt eruit met deze filters: je resultaten zijn zoals gewoonlijk.",
+    "fewMatches": "Nog te weinig gevechten met deze filters: er zijn er 20 nodig.",
+    "note": "De rest is zoals gewoonlijk. Een punt verdwijnt zodra het niet meer klopt.",
+    "up": "≈ {n} overwinningen meer",
+    "upOne": "≈ 1 overwinning meer",
+    "down": "≈ {n} overwinningen minder",
+    "downOne": "≈ 1 overwinning minder",
+    "from": "in {place}",
+    "go": "Bekijk in {page}",
+    "new": "Iets nieuws",
+    "map": {
+      "title": "{stage} in {rule}: {rate}",
+      "text": "Over {n} gevechten, tegen {ref} op alle arena's van deze modus."
+    },
+    "enemy": {
+      "title": "Tegen {weapon}: {rate}",
+      "text": "Over {n} gevechten, tegen {ref} normaal."
+    },
+    "tilt": {
+      "title": "Na 2 nederlagen op rij: {rate}",
+      "text": "Over {n} gevechten na 2 of meer nederlagen in dezelfde sessie, tegen {ref} normaal."
+    },
+    "length": {
+      "title": "Na {len} gevechten in een sessie: {rate}",
+      "text": "Over {n} gevechten, tegen {ref} eenmaal opgewarmd."
+    },
+    "warmup": {
+      "title": "Je eerste {k} gevechten van een sessie: {rate}",
+      "text": "Over {n} gevechten, tegen {ref} daarna."
+    },
+    "trial": {
+      "title": "Je build op proef: {rate}",
+      "text": "Over {n} gevechten, tegen {ref} met je gewone build."
+    },
+    "soon": "Binnenkort",
+    "soonTrial": "Een zeker oordeel over je build op proef",
+    "soonNote": "Verdwijnt zodra alles ontgrendeld is.",
+    "left": "nog {n} gevechten",
+    "leftOne": "nog 1 gevecht",
+    "sessions": "ongeveer {n} sessies",
+    "sessionsOne": "ongeveer 1 sessie"
   }
 }

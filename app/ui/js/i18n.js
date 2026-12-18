@@ -39,9 +39,16 @@ export function defaultLang() {
   return normLang(navigator.language || "fr-FR");
 }
 
+/** A key's string in a dictionary; with vars.n === 1, its "One" variant when it has one ("1 match", 1.3.25). */
+export function lookup(d, key, vars) {
+  const get = (k) => k.split(".").reduce((o, p) => (o && typeof o === "object" ? o[p] : undefined), d);
+  const one = vars && vars.n === 1 ? get(`${key}One`) : undefined;
+  return typeof one === "string" ? one : get(key);
+}
+
 /** t(key, vars) → string; falls back to the key so a missing string is visible, not blank. */
 export function t(key, vars) {
-  let s = key.split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), dict);
+  let s = lookup(dict, key, vars);
   if (typeof s !== "string") return key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
   return s;

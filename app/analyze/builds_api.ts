@@ -117,5 +117,6 @@ export function trialNow(repo: Repo, accountId: string, loc: Localizer) {
   return {
     weaponId: last.weaponId, weaponName: loc.name("weapon", last.weaponId, last.weaponName), weaponImg: loc.img("weapon", last.weaponId),
     n: t.n, target: t.target, since: t.since, wins: t.wins, losses: t.losses, diff: t.diff.map(ab), stats: t.stats,
+    usualWins: t.usualWins, usualLosses: t.usualLosses,
   };
 }
