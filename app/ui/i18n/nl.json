@@ -1727,7 +1727,7 @@
     "window": "{n} wedstrijden",
     "windowLabel": "Venster",
     "need": "Niet genoeg wedstrijden: er ontbreken er {n} voor een curve over {w}.",
-    "help": "Je winstpercentage over de laatste {w} wedstrijden, wedstrijd na wedstrijd. De band toont de onzekerheid (95 %): bij 20 wedstrijden is die breed. Vrijgestelde nederlagen tellen niet.",
+    "help": "Je winstpercentage over de laatste {w} wedstrijden, wedstrijd na wedstrijd. Vrijgestelde nederlagen tellen niet.",
     "now": "Laatste {w}:",
     "season": "Seizoensgemiddelde:",
     "count": "{n} wedstrijden in deze modus."

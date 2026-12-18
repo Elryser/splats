@@ -79,6 +79,10 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.30
+- Analyse, Tendance : le graphique redevient comme avant, sans la bande olive que la 1.3.28 avait fait apparaître
+  par erreur. La marge des derniers matchs reste écrite à côté de ton win %.
+
 NOUVEAU DANS LA 1.3.29
 - Les heures s'écrivent comme dans ton pays, selon la langue choisie dans les Réglages (au départ celle de ton
   navigateur) : 23 h 30 en français, 11:30 PM en anglais des États-Unis, 23:30 au Royaume-Uni, 23 Uhr en allemand…

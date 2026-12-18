@@ -1727,7 +1727,7 @@
     "window": "{n} matches",
     "windowLabel": "Window",
     "need": "Not enough matches: {n} more needed for a curve over {w}.",
-    "help": "Your win % over the last {w} matches, match after match. The band shows the uncertainty (95 %): over 20 matches it is wide. Exempted losses do not count.",
+    "help": "Your win % over the last {w} matches, match after match. Exempted losses do not count.",
     "now": "Last {w}:",
     "season": "Season average:",
     "count": "{n} matches in this mode."
