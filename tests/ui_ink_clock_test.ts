@@ -1,5 +1,5 @@
 import { assert_, assertAlmostEquals, assertEquals } from "./_assert.ts";
-import { hourAngle, inkPath, inkRadius, vialPath } from "../app/ui/js/ink_clock.js";
+import { fitFont, hourAngle, inkPath, inkRadius, vialPath } from "../app/ui/js/ink_clock.js";
 
 const letters = (d: string) => d.replace(/[^A-Za-z]/g, "");
 /** The points the path goes to in straight lines (the ink's surface and its sides). */
@@ -29,4 +29,11 @@ Deno.test("ink clock: the ink's surface waves within its amplitude, and both pha
   assert_(A !== B);
   const far = Math.max(...lineTo(A).map(([x, y]) => Math.hypot(x - 180, y - 180)));
   assert_(far <= 110 + 2.4 + 0.02 && far >= 110 + 2.4 * 0.9, `crest at ${far}`);
+});
+
+Deno.test("ink clock centre: a long hour shrinks to stay inside the splat", () => {
+  assertEquals(fitFont("23\u202fh", 84, 25), 25);
+  assertEquals(fitFont("11 PM", 84, 25), 25);
+  assert_(fitFont("오후 11시", 84, 25) <= 20, "Korean, with its wide letters");
+  assert_(fitFont("下午11時", 84, 25) <= 21);
 });

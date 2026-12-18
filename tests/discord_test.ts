@@ -19,6 +19,12 @@ Deno.test("the recap names the result, the XP per rule and the most played map",
   const msg = recapMessage(session(), { lang: "fr-FR", player: "Damien", hideName: false, topStage: "Marché Grefin", topWeapon: "Calibre 2000" });
   const e = msg.embeds[0];
   assertEquals(e.title.startsWith("Session du "), true);
+  // The hours as in the app (1.3.29): "21 h – 22 h 30" in French, whatever the computer's own format.
+  const hm = (iso: string) => {
+    const d = new Date(iso), m = d.getMinutes();
+    return m ? `${d.getHours()}\u202fh\u202f${String(m).padStart(2, "0")}` : `${d.getHours()}\u202fh`;
+  };
+  assertEquals(e.title.endsWith(` · ${hm("2026-12-04T20:00:00Z")} – ${hm("2026-12-04T21:30:00Z")}`), true, e.title);
   assertEquals(e.description, `12 matchs · 8 V – 4 D · ${new Intl.NumberFormat("fr-FR", { style: "percent" }).format(8 / 12)}`);
   assertEquals(e.fields.find((f) => f.name === "Défense de zone")!.value, "+24,5 XP");
   assertEquals(e.fields.find((f) => f.name === "Expédition risquée")!.value, "−12 XP");

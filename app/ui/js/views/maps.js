@@ -6,6 +6,7 @@ import { weaponPicker, weaponQuery } from "./weaponpicker.js";
 import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img } from "../img.js";
 import { relVerdict, relWordKey, sumWr } from "../reliability.js";
+import { fmtDateTimeShort } from "../format.js";
 
 let group = "x";
 let source = "splats";
@@ -20,7 +21,7 @@ export async function render(root, ctx) {
       h("section", { class: "card" },
         h("div", { class: "between" },
           h("p", { class: "muted", style: { margin: 0, fontSize: "12px", maxWidth: "820px" } }, t("maps.nintendoLegend")),
-          d.at ? h("span", { class: "muted small-note" }, t("maps.updated", { when: new Date(d.at).toLocaleString(L(), { dateStyle: "short", timeStyle: "short" }) })) : null),
+          d.at ? h("span", { class: "muted small-note" }, t("maps.updated", { when: fmtDateTimeShort(d.at, L()) })) : null),
         nintendoGrid(d)));
   };
   const draw = () => (source === "nintendo" ? drawNintendo() : drawSplats());

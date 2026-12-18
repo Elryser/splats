@@ -6,6 +6,7 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { img, weaponIcon } from "../img.js";
 import { L, num, pct, RANKED } from "./common.js";
+import { fmtDateTimeShort } from "../format.js";
 
 const REGIONS = ["ATLANTIC", "PACIFIC"];
 const xp = (v) => (v == null ? "—" : num(v, 1));
@@ -220,7 +221,7 @@ export async function drawRankingTab(el, ctx, rule) {
         ? [
           h("div", { class: "between" },
             h("h2", {}, t("profile.topTitle", { from: (r.page - 1) * 100 + 1, to: r.page * 100, season: r.name })),
-            h("span", { class: "muted small-note" }, r.updated ? t("profile.updated", { when: new Date(r.updated).toLocaleString(L(), { dateStyle: "short", timeStyle: "short" }) }) : "")),
+            h("span", { class: "muted small-note" }, r.updated ? t("profile.updated", { when: fmtDateTimeShort(r.updated, L()) }) : "")),
           h("div", { class: "table-wrap xrank-wrap" },
             h("table", { class: "data num xrank" },
               h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, t("profile.player")), h("th", {}, t("common.weapon")), h("th", {}, "X Power"))),

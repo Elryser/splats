@@ -4,10 +4,11 @@
 // sure, pale when not yet, grey under 10 matches.
 import { h } from "../dom.js";
 import { t } from "../i18n.js";
-import { pct } from "./common.js";
+import { L, pct } from "./common.js";
+import { fmtHour } from "../format.js";
 import { REL_MIN, relVerdict } from "../reliability.js";
-import { clockCentre, clockHours, courseRows, courseScale, hourRows, sureList, takeaways, tone } from "../fatigue_rows.js";
-import { hourAngle, inkPath, inkRadius, vialPath } from "../ink_clock.js";
+import { clockCentre, clockHours, courseRows, courseScale, dialHours, hourRows, sureList, takeaways, tone } from "../fatigue_rows.js";
+import { fitFont, hourAngle, inkPath, inkRadius, vialPath } from "../ink_clock.js";
 
 /** Buckets with fewer matches than this are left out of the charts (a 100 % on one match says nothing). */
 const SHOWN_MIN = 3;
@@ -39,7 +40,9 @@ const courseShort = (l) =>
   l.one ? t("sessions.fat.axisFirst") : l.to ? t("sessions.fat.axisRange", { a: l.from, b: l.to }) : t("sessions.fat.axisFrom", { n: l.from });
 const lossShort = (l) =>
   l === "0" ? t("sessions.fat.lossNone") : /^\d+$/.test(l) ? t("sessions.fat.lossN", { n: Number(l) }) : t("sessions.fat.lossMore", { n: parseInt(l, 10) });
-const hourLabel = (l) => (l === "other" ? t("sessions.fat.otherHours") : `${l} h`);
+/** An hour as your country writes it: "23 h", "11 PM", "23:00"… (1.3.29). */
+const hourName = (hh) => fmtHour(hh, L());
+const hourLabel = (l) => (l === "other" ? t("sessions.fat.otherHours") : hourName(l));
 /** Losses in a row before a match, in a sentence: "sans défaite avant", "après 3+ déf.". */
 const lossLong = (l) => (l === "0" ? t("sessions.fat.chipLosses0") : t("sessions.fat.chipLosses", { n: asN(l) }));
 
@@ -57,7 +60,7 @@ function legend(overall) {
 /** What is sure, everywhere in the card, in one line of chips. */
 function sureStrip(list, lang) {
   const label = (x) => {
-    if (x.kind === "hour") return `${x.label} h`;
+    if (x.kind === "hour") return hourName(x.label);
     if (x.kind === "day") return weekday(Number(x.label), lang, "long");
     if (x.kind === "course") return courseLong(x.label);
     if (x.kind === "losses") return lossLong(x.label);
@@ -127,12 +130,12 @@ function inkClock(hours, overall, other, lang) {
   const splat = h("path", { class: ["ink-splat", ...splatCls], d: splatPath() });
   const drops = [[-52, 55, 3.4], [128, 54, 2.6], [205, 55, 1.9]].map(([deg, r, s]) =>
     h("circle", { class: ["ink-drop", ...splatCls], cx: (C + r * Math.cos(deg * DEG)).toFixed(2), cy: (C + r * Math.sin(deg * DEG)).toFixed(2), r: s }));
-  const labels = hours.filter((x) => x.h % 3 === 0 || (x.kind === "judged" && x.sure)).map((x) => {
+  const labels = dialHours(hours).map((hh) => hours[hh]).map((x) => {
     const a = hourAngle(x.h);
     return h("text", {
       class: ["ink-hour", x.kind === "judged" && x.sure ? (x.dir === "up" ? "pos" : "neg") : null],
       x: (C + 164 * Math.cos(a)).toFixed(2), y: (C + 164 * Math.sin(a) + 4).toFixed(2), "text-anchor": "middle",
-    }, `${x.h} h`);
+    }, hourName(x.h));
   });
   const roTag = h("text", { class: "ro-tag", x: C, y: C - 17, "text-anchor": "middle" });
   const roBig = h("text", { class: "ro-big", x: C, y: C + 8, "text-anchor": "middle" });
@@ -146,6 +149,7 @@ function inkClock(hours, overall, other, lang) {
   const write = (tag, big, line, bigCls = []) => {
     roTag.textContent = up(tag);
     roBig.textContent = big;
+    roBig.style.fontSize = `${fitFont(big, 84, 25)}px`;
     roLine.textContent = line;
     roBig.setAttribute("class", ["ro-big", ...bigCls].filter(Boolean).join(" "));
   };
@@ -156,7 +160,7 @@ function inkClock(hours, overall, other, lang) {
     for (const tr of rows.values()) tr.classList.remove("on");
     svg.classList.toggle("active", state != null);
     if (state == null) {
-      if (best) write(t("sessions.fat.roBest"), `${best.h} h`, pct(best.wr.rate));
+      if (best) write(t("sessions.fat.roBest"), hourName(best.h), pct(best.wr.rate));
       else write(t("sessions.fat.roAvg"), pct(overall), matches(hours.reduce((s, x) => s + x.wr.n, 0)));
       return;
     }
@@ -169,11 +173,11 @@ function inkClock(hours, overall, other, lang) {
     const x = hours[state.h];
     vials.get(x.h).classList.add("on");
     rows.get(String(x.h))?.classList.add("on");
-    if (x.kind === "none") return write(t("sessions.fat.roNone"), `${x.h} h`, "", ["none"]);
+    if (x.kind === "none") return write(t("sessions.fat.roNone"), hourName(x.h), "", ["none"]);
     const line = `${pct(x.wr.rate)} · ${matches(x.wr.n)}`;
-    if (x.kind === "few") return write(t("sessions.fat.roFew"), `${x.h} h`, line, toneOf(x.wr, overall));
+    if (x.kind === "few") return write(t("sessions.fat.roFew"), hourName(x.h), line, toneOf(x.wr, overall));
     const tag = x.sure ? t(x.dir === "up" ? "sessions.fat.roSureUp" : "sessions.fat.roSureDown") : t("rel.unsure");
-    write(tag, `${x.h} h`, line, toneOf(x.wr, overall));
+    write(tag, hourName(x.h), line, toneOf(x.wr, overall));
   };
   /** Hovering shows, leaving hides; a tap shows until another tap (a finger "leaves" as soon as it lifts). */
   const hover = (el, state) => {

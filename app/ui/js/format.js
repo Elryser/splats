@@ -1,5 +1,7 @@
 // Pure formatting helpers (no DOM). French uses U+202F before % and a real minus sign U+2212.
 // lang is a locale ("fr-FR", "ja-JP"…); the bare "fr" and "en" of SPLATS before 0.8 still work.
+// Times of day follow the country of that locale (1.3.29): "23 h 30" in French, "11:30 PM" in the US, "23:30" in
+// the UK; the locale is the language picked in Settings, at first the browser's (its country included).
 const LEGACY = { fr: "fr-FR", en: "en-US" };
 const locale = (lang) => LEGACY[lang] ?? lang ?? "fr-FR";
 
@@ -30,13 +32,46 @@ export function fmtDuration(sec) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function fmtDateTime(iso, lang = "fr") {
-  const d = new Date(iso);
-  return new Intl.DateTimeFormat(locale(lang), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
+const NB = "\u202f";
+const isFr = (loc) => loc.startsWith("fr");
+const asDate = (when) => (when instanceof Date ? when : new Date(when));
+
+/** The French way, on 24 hours: "23 h 30", "9 h 05", and "23 h" on the hour (narrow spaces, never split). */
+function frTime(d) {
+  const h = d.getHours(), m = d.getMinutes();
+  return m ? `${h}${NB}h${NB}${String(m).padStart(2, "0")}` : `${h}${NB}h`;
 }
 
-export function fmtTime(iso, lang = "fr") {
-  return new Intl.DateTimeFormat(locale(lang), { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+/** "9:05 PM" on 12 hours, but "09:05" and "00:00" on 24 (Intl's numeric hour would write "0:00"). */
+const twelve = (loc) => /h1[12]/.test(new Intl.DateTimeFormat(loc, { hour: "numeric" }).resolvedOptions().hourCycle ?? "");
+const hourStyle = (loc) => (twelve(loc) ? "numeric" : "2-digit");
+
+/** A time of day (ISO string, Date or ms): "23 h 30", "11:30 PM", "23:30", "오후 11:30"… */
+export function fmtTime(when, lang = "fr") {
+  const d = asDate(when), loc = locale(lang);
+  return isFr(loc) ? frTime(d) : new Intl.DateTimeFormat(loc, { hour: hourStyle(loc), minute: "2-digit" }).format(d);
+}
+
+/** An hour on its own (0-23): "23 h", "11 PM", "23 Uhr", "23時"; "23:00" where the locale would say a bare "23". */
+export function fmtHour(hour, lang = "fr") {
+  const h = Number(hour), loc = locale(lang);
+  if (isFr(loc)) return `${h}${NB}h`;
+  const s = new Intl.DateTimeFormat(loc, { hour: "numeric" }).format(new Date(2024, 0, 1, h));
+  return /^\d+$/.test(s) ? `${String(h).padStart(2, "0")}:00` : s;
+}
+
+/** A day and its time: "ven. 18 déc., 23 h 30", "Fri, Dec 18, 11:30 PM". */
+export function fmtDateTime(when, lang = "fr") {
+  const d = asDate(when), loc = locale(lang);
+  if (isFr(loc)) return `${new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "short" }).format(d)}, ${frTime(d)}`;
+  return new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "short", hour: hourStyle(loc), minute: "2-digit" }).format(d);
+}
+
+/** A short date and its time: "18/12/2026 23 h 30", "12/18/26, 11:30 PM". */
+export function fmtDateTimeShort(when, lang = "fr") {
+  const d = asDate(when), loc = locale(lang);
+  if (isFr(loc)) return `${new Intl.DateTimeFormat(loc, { dateStyle: "short" }).format(d)} ${frTime(d)}`;
+  return new Intl.DateTimeFormat(loc, { dateStyle: "short", timeStyle: "short" }).format(d);
 }
 
 /** A replay code as the game shows it, four groups of four (RRQA-2HTU-4QWC-73J0); null when there is none. */
