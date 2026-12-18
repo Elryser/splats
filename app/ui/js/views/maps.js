@@ -5,6 +5,7 @@ import { chips, L, pct } from "./common.js";
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
 import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img } from "../img.js";
+import { relVerdict, relWordKey, sumWr } from "../reliability.js";
 
 let group = "x";
 let source = "splats";
@@ -68,8 +69,12 @@ function nintendoGrid(d) {
 /** The grid's columns: the map, then one per rule. `--n` lets a phone (app.css) fit every rule on screen. */
 const heatColumns = (n) => `grid-template-columns: minmax(170px, 1.5fr) repeat(${Math.max(1, n)}, minmax(0, 1fr)); --n: ${Math.max(1, n)}`;
 
-/** Win % per map (rows) and rule (columns), small samples dashed. Also used by the Team page. */
+/**
+ * Win % per map (rows) and rule (columns), small samples dashed, and a ring when the gap with your win % in the
+ * rule (all maps) is sure (1.3.25). Also used by the Team page.
+ */
 export function heatGrid(heat) {
+  const refs = Object.fromEntries(heat.rules.map((r) => [r, sumWr(heat.rows.map((row) => row.cells.find((c) => c.rule === r)?.wr)).rate]));
   return heat.rows.length
     ? h("div", { class: "table-wrap" },
       h("div", { class: "heat", style: heatColumns(heat.rules.length) },
@@ -80,10 +85,13 @@ export function heatGrid(heat) {
           row.cells.map((c) => {
             if (!c.wr.n) return h("div", { class: "cell empty", "aria-label": `${row.stageName} · ${t(`rules.${c.rule}`)} : —` }, "—");
             const col = heatColor(c.wr.rate);
-            const tip = `${row.stageName} · ${t(`rules.${c.rule}`)} · ${t("common.wins", { w: c.wr.wins, l: c.wr.losses })} · ${t("common.ci", { lo: pct(c.wr.ci.lo), hi: pct(c.wr.ci.hi) })}`;
-            return h("div", { class: `cell num${c.low ? " low" : ""}`, title: tip, "aria-label": tip, style: { background: col.bg, color: col.fg } },
+            const ref = refs[c.rule], v = relVerdict(c.wr, ref);
+            const tip = [`${row.stageName} · ${t(`rules.${c.rule}`)}`, t("common.wins", { w: c.wr.wins, l: c.wr.losses }),
+              t("common.ci", { lo: pct(c.wr.ci.lo), hi: pct(c.wr.ci.hi) }), ref != null ? t("rel.vsRef", { rate: pct(ref) }) : null,
+              t(relWordKey(c.wr, ref))].filter(Boolean).join(" · ");
+            return h("div", { class: ["cell", "num", c.low ? "low" : null, v === "better" || v === "worse" ? "sure" : null], title: tip, "aria-label": tip, style: { background: col.bg, color: col.fg } },
               h("span", { class: "p" }, pct(c.wr.rate)),
-              h("span", { class: "n" }, t("common.n", { n: c.wr.n }), c.low ? h("span", { class: "n-low" }, ` · ${t("common.lowSample")}`) : null));
+              h("span", { class: "n" }, t("common.n", { n: c.wr.n })));
           }),
         ])))
     : h("p", { class: "muted" }, t("maps.empty"));

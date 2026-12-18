@@ -46,6 +46,7 @@ import { goalPlan, RANK_NAMES, rankProgress, rankProjection, rankRange, type Ran
 import { pointsBy, promotions, seasonSummaries } from "../analyze/anarchy_insights.ts";
 import { rotationAdvice } from "../analyze/rotation_advice.ts";
 import { buildsPayload, trialNow } from "../analyze/builds_api.ts";
+import { insightsPayload } from "../analyze/insights_api.ts";
 import { seasonOf } from "../analyze/seasons.ts";
 
 /** Your rank and points as you gave them, for one account; null when none or unreadable. */
@@ -728,6 +729,10 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       return json(buildsPayload(app.repo, parseFilters(url, accountId, patches), loc, { weaponId: g("weaponId"), view: g("view"), a: g("a"), b: g("b"), rule: g("rule"), group: g("group") ?? "all" }));
     }
     if (req.method === "GET" && p === "/api/builds/trial") return json({ trial: trialNow(app.repo, accountId, loc) });
+    // À retenir (1.3.25): the findings that matter most under the Analysis filters, and what unlocks soon.
+    if (req.method === "GET" && p === "/api/insights") {
+      return json(insightsPayload(app.repo, parseFilters(url, accountId, patches), loc, app.settings().sessionGapMin));
+    }
     if (req.method === "GET" && p === "/api/goals") return json(goalsPayload(app.repo, accountId));
     if (req.method === "POST" && p === "/api/goals") {
       saveGoals(app.repo, accountId, await body(req));

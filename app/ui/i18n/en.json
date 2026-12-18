@@ -153,7 +153,8 @@
     "lossShort": "L",
     "close": "Close",
     "weapon": "Weapon",
-    "perPage": "per page"
+    "perPage": "per page",
+    "matchesOne": "{n} match"
   },
   "welcome": {
     "tagline": "All your Splatoon 3 stats in one place. XP, ranks, sessions, maps, matchups.",
@@ -274,7 +275,7 @@
   },
   "maps": {
     "title": "Maps & modes",
-    "legend": "Big number: win rate · small: matches · dashed: fewer than 10 matches",
+    "legend": "Big number: win rate · small: matches · dashed: fewer than 10 matches, not enough to judge · ring: a sure gap with your average in this mode",
     "empty": "No data for these filters yet.",
     "sourceSplats": "SPLATS tracking",
     "sourceNintendo": "Nintendo history",
@@ -451,7 +452,6 @@
     "fest_tricolor": "Tricolor Turf War",
     "adviceGood": "Good slot for you",
     "adviceHard": "Hard slot for you",
-    "adviceEven": "about your usual",
     "adviceLine": "You on these maps: {rate} ({n} m.) · your usual in {rule}: {ruleRate}",
     "adviceFew": "Not enough matches on these maps in this rule yet for advice."
   },
@@ -493,7 +493,7 @@
     "idealHelp": "Your win % once warmed up (from match 3), compared with the rest of your sessions.",
     "journal": "Journal",
     "fatigue": "Fatigue and tilt",
-    "fatigueHelp": "White line: your overall win % ({rate}). Small grey number: your form in per-minute stats (50 = your usual). Last column: matches (* fewer than 10; fewer than {min}: hidden).",
+    "fatigueHelp": "White line: your overall win % ({rate}). Coloured bar: a sure gap with it (green above, orange below); grey: not sure yet. Small grey number: your form in per-minute stats (50 = your usual). Last column: matches (* fewer than 10; fewer than {min}: hidden).",
     "byIndex": "By match position in the session",
     "afterLosses": "By losses just before",
     "byRest": "By days off",
@@ -657,9 +657,6 @@
     "builds": "Your builds",
     "buildsHelp": "Detected from your gear in every match, in ability points: 10 for a main, 3 for a sub. Tick A and B to compare.",
     "pickTwo": "Tick a build A and a build B to compare them.",
-    "verdictLow": "Not enough matches to conclude: 20 on each side are needed.",
-    "verdictNone": "No clear difference ({d}).",
-    "verdictYes": "Clear difference: {d}.",
     "pts": "{v} pts",
     "tags": "Your tags",
     "tagsHelp": "Tag a match from its page (journal) to test a technique. Tagged matches are compared with the other matches of the filter.",
@@ -674,14 +671,15 @@
     "teammates": "Your teammates (Open and League)",
     "teammatesHelp": "Players you played with at least 5 times in Anarchy Open or League, and your win rate with each.",
     "noTeammates": "No regular teammate yet.",
-    "enemiesHelp": "Your win % when at least one opponent plays the weapon. Green: above your overall win % ({rate}); orange: below.",
-    "alliesHelp": "Your win % when at least one of your 3 teammates plays the weapon (yours does not count). Green: above your overall win % ({rate}); orange: below.",
+    "enemiesHelp": "Your win % when at least one opponent plays the weapon. In colour: a sure gap with your overall win % ({rate}), green above, orange below.",
+    "alliesHelp": "Your win % when at least one of your 3 teammates plays the weapon (yours does not count). In colour: a sure gap with your overall win % ({rate}), green above, orange below.",
     "minNote": "Ranked among weapons met in at least {n} matches.",
     "sortWorst": "Worst",
     "sortBest": "Best",
     "sortMost": "Most met",
     "sortBy": "Sort",
-    "tabBuilds": "Builds"
+    "tabBuilds": "Builds",
+    "tabRetenir": "Key points"
   },
   "team": {
     "title": "My team",
@@ -2063,5 +2061,66 @@
     },
     "widen": "See every mode and season",
     "thisWeapon": "this weapon"
+  },
+  "rel": {
+    "few": "not enough matches (10 min.)",
+    "fewShort": "not enough matches",
+    "fewSides": "not enough matches ({n} on each side)",
+    "better": "better, sure",
+    "worse": "worse, sure",
+    "unsure": "not sure yet",
+    "usual": "as usual",
+    "sure": "sure",
+    "vsRef": "your average: {rate}"
+  },
+  "retenir": {
+    "title": "What matters right now",
+    "lead": "Picked from all your analyses, with these filters. Each point takes you where it is explained.",
+    "how": "How is it picked?",
+    "howTitle": "How it is picked",
+    "how1": "All your analyses are checked: maps, weapons faced, sessions, build on trial.",
+    "how2": "Each point is counted in wins gained or lost against your average.",
+    "how3": "Sure points come first, one per area, 3 at most. A “not sure yet” point only fills in with 20 matches and an 8-point gap.",
+    "none": "Nothing stands out with these filters: your results are as usual.",
+    "fewMatches": "Not enough matches with these filters yet: 20 are needed.",
+    "note": "The rest is as usual. A point goes away as soon as it is no longer true.",
+    "up": "≈ {n} more wins",
+    "upOne": "≈ 1 more win",
+    "down": "≈ {n} fewer wins",
+    "downOne": "≈ 1 fewer win",
+    "from": "in {place}",
+    "go": "See in {page}",
+    "new": "Something new",
+    "map": {
+      "title": "{stage} in {rule}: {rate}",
+      "text": "Over {n} matches, against {ref} on all maps of this mode."
+    },
+    "enemy": {
+      "title": "Against {weapon}: {rate}",
+      "text": "Over {n} matches, against {ref} usually."
+    },
+    "tilt": {
+      "title": "After 2 losses in a row: {rate}",
+      "text": "Over {n} matches played after 2 or more losses in the same session, against {ref} usually."
+    },
+    "length": {
+      "title": "After {len} matches in a session: {rate}",
+      "text": "Over {n} matches, against {ref} once warmed up."
+    },
+    "warmup": {
+      "title": "Your first {k} matches of a session: {rate}",
+      "text": "Over {n} matches, against {ref} afterwards."
+    },
+    "trial": {
+      "title": "Your build on trial: {rate}",
+      "text": "Over {n} matches, against {ref} with your usual build."
+    },
+    "soon": "Soon",
+    "soonTrial": "A sure verdict on your build on trial",
+    "soonNote": "Goes away once everything is unlocked.",
+    "left": "{n} more matches",
+    "leftOne": "1 more match",
+    "sessions": "about {n} sessions",
+    "sessionsOne": "about 1 session"
   }
 }

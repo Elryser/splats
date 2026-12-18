@@ -7,20 +7,48 @@ import { weaponPicker, weaponQuery } from "./weaponpicker.js";
 import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { buildsTab } from "./builds.js";
+import { relClass, relVerdict, relWordKey } from "../reliability.js";
+import { hasNew, retenirTab } from "./retenir.js";
 
 const MIN_N = 10;
-let tab = "perf";
+const TABS = [["retenir", "analysis.tabRetenir"], ["perf", "analysis.tabPerf"], ["matchups", "analysis.tabMatchups"], ["builds", "analysis.tabBuilds"]];
+const TAB_KEY = "splats.analysisTab";
+/** The tab last opened, kept between launches (1.3.25); À retenir the very first time. */
+let tab = (() => {
+  try {
+    const s = localStorage.getItem(TAB_KEY);
+    return TABS.some(([id]) => id === s) ? s : "retenir";
+  } catch {
+    return "retenir";
+  }
+})();
+function setTab(x) {
+  tab = x;
+  try {
+    localStorage.setItem(TAB_KEY, x);
+  } catch { /* private mode: not kept */ }
+}
 let group = "x";
 
 const STATS = ["kills", "assists", "deaths", "specials", "paint"];
 const wrText = (wr) => wr.n ? `${pct(wr.rate)} · ${t("common.n", { n: wr.n })}` : "—";
-const low = (wr) => wr.n < MIN_N;
+/** Your win % under the page's filters: what every win % of the Performance and Matchups tabs is judged against. */
+let REF = null;
 
-function wrCell(wr) {
-  const tip = wr.n ? `${t("common.wins", { w: wr.wins, l: wr.losses })} · ${t("common.ci", { lo: pct(wr.ci.lo), hi: pct(wr.ci.hi) })}` : "";
-  return h("span", { class: `wr-cell num${wr.n && low(wr) ? " low" : ""}`, title: tip },
-    h("strong", { class: wr.rate == null ? "" : wr.rate >= 0.5 ? "pos" : "neg" }, wr.n ? pct(wr.rate) : "—"),
-    h("span", { class: "dim" }, wr.n ? (low(wr) ? `${t("common.n", { n: wr.n })} · ${t("common.lowSample")}` : t("common.n", { n: wr.n })) : ""));
+/**
+ * A win %, coloured only when its gap with your usual rate (ref) is sure, small and grey under 10 matches: the
+ * one rule of every page (reliability.js, 1.3.25). No ref (Builds' tags card): no colour, its own verdict says it.
+ */
+function wrCell(wr, ref = REF) {
+  const v = relVerdict(wr, ref);
+  const tip = wr.n
+    ? [t("common.wins", { w: wr.wins, l: wr.losses }), t("common.ci", { lo: pct(wr.ci.lo), hi: pct(wr.ci.hi) }),
+      ref != null ? t("rel.vsRef", { rate: pct(ref) }) : null, ref != null || v === "few" ? t(relWordKey(wr, ref)) : null]
+      .filter(Boolean).join(" · ")
+    : "";
+  return h("span", { class: ["wr-cell", "num", wr.n && v === "few" ? "low" : null], title: tip },
+    h("strong", { class: relClass(v) }, wr.n ? pct(wr.rate) : "—"),
+    h("span", { class: "dim" }, wr.n ? (v === "few" ? `${t("common.n", { n: wr.n })} · ${t("rel.fewShort")}` : t("common.n", { n: wr.n })) : ""));
 }
 
 const stat = (label, value, sub) =>
@@ -65,6 +93,7 @@ function factorsPlot(f) {
 }
 
 function perfTab(a, settings) {
+  REF = a.matchups.overall?.rate ?? null;
   const p = a.performance;
   if (!p.n) return h("section", { class: "card" }, h("p", { class: "muted" }, t("analysis.empty")));
   const fmtDate = (iso) => new Date(iso).toLocaleDateString(L(), { day: "numeric", month: "long", year: "numeric" });
@@ -111,15 +140,15 @@ function sortedWeapons(list, sort) {
   return solid.sort((x, y) => by(x, y) || y.n - x.n);
 }
 
-/** One weapon: its win %, green above your overall win % and orange below, and how many matches. */
+/** One weapon: its win %, coloured when its gap with your overall win % is sure (1.3.25), and how many matches. */
 function matchupRow(e, overall) {
-  const r = e.wr.rate;
-  const tip = `${t("common.wins", { w: e.wr.wins, l: e.wr.losses })} · ${t("common.ci", { lo: pct(e.wr.ci.lo), hi: pct(e.wr.ci.hi) })}`;
+  const tip = [t("common.wins", { w: e.wr.wins, l: e.wr.losses }), t("common.ci", { lo: pct(e.wr.ci.lo), hi: pct(e.wr.ci.hi) }),
+    t(relWordKey(e.wr, overall))].join(" · ");
   return h("li", { title: tip },
     weaponIcon(e.weaponImg, e.weaponName, 30),
     h("span", { class: "grow-text" }, e.weaponName),
     h("span", { class: ["mu-cell", "num", e.n < MIN_N ? "low" : null] },
-      h("strong", { class: r == null || overall == null ? "" : r >= overall ? "pos" : "neg" }, pct(r)),
+      h("strong", { class: relClass(relVerdict(e.wr, overall)) }, pct(e.wr.rate)),
       h("span", { class: "dim" }, t("common.matches", { n: e.n }))));
 }
 
@@ -202,6 +231,7 @@ function compsCard(c) {
 }
 
 function matchupsTab(a) {
+  REF = a.matchups.overall?.rate ?? null;
   if (!a.performance.n) return h("section", { class: "card" }, h("p", { class: "muted" }, t("analysis.empty")));
   return [
     risingCard(a.rising, a.matchups.overall?.rate ?? null),
@@ -341,11 +371,14 @@ function medalsCard(m) {
         h("span", { class: "mu-cell num" }, h("strong", {}, pct(o.with / o.matches)), h("span", { class: "dim" }, t("medals.of", { w: o.with, n: o.matches })))))));
 }
 
+/** The words of a win % against your usual rate, as a small tag (colour only when sure). */
+const relTag = (wr, ref) => h("span", { class: ["rel-tag", relClass(relVerdict(wr, ref))] }, t(relWordKey(wr, ref)));
+
 function verdictText(v) {
   if (!v || v.diff == null) return "";
   const d = t("analysis.pts", { v: `${v.diff > 0 ? "+" : ""}${num(v.diff * 100, 1)}` });
-  if (!v.enough) return t("analysis.verdictLow");
-  return v.significant ? t("analysis.verdictYes", { d }) : t("analysis.verdictNone", { d });
+  if (!v.enough) return t("rel.fewSides", { n: 20 });
+  return `${d}, ${t(v.significant ? "rel.sure" : "rel.unsure")}`;
 }
 
 /** The rolling window and the rule of the trend card (1.3.8); its mode is the page's. */
@@ -383,6 +416,8 @@ function trendCard(ctx) {
     const line = d.points.map((p, k) => `${k ? "L" : "M"}${X(p.i).toFixed(1)},${Y(p.rate).toFixed(1)}`).join(" ");
     const band = [...d.points.map((p) => `${X(p.i).toFixed(1)},${Y(p.hi).toFixed(1)}`), ...[...d.points].reverse().map((p) => `${X(p.i).toFixed(1)},${Y(p.lo).toFixed(1)}`)].join(" ");
     const last = d.points[d.points.length - 1];
+    // The last window against the season's average, in the words of every page (1.3.25).
+    const trendWr = { n: d.window, rate: last.rate, ci: { lo: last.lo, hi: last.hi } };
     const svg = h("svg", { viewBox: `0 0 ${w} ${hgt}`, width: "100%", role: "img", "aria-label": t("trend.title"), style: { display: "block" } },
       [0, 0.25, 0.5, 0.75, 1].map((r) => [
         h("line", { x1: 0, x2: w, y1: Y(r), y2: Y(r), stroke: r === 0.5 ? "#3A3048" : "#2A2236" }),
@@ -396,7 +431,7 @@ function trendCard(ctx) {
       h("p", { class: "muted set-help" }, t("trend.help", { w: d.window })),
       h("div", { class: "stat-row", style: { display: "flex", gap: "24px", flexWrap: "wrap", margin: "0 0 8px" } },
         h("span", {}, t("trend.now", { w: d.window }), " ", h("strong", { class: "num" }, pct(last.rate)),
-          h("span", { class: "dim num" }, ` (${pct(last.lo)} – ${pct(last.hi)})`)),
+          h("span", { class: "dim num" }, ` (${pct(last.lo)} – ${pct(last.hi)})`), relTag(trendWr, d.season?.rate ?? null)),
         d.season ? h("span", {}, h("span", { style: { color: "#8FD3FF" } }, "– – "), t("trend.season"), " ", h("strong", { class: "num" }, pct(d.season.rate)),
           h("span", { class: "dim" }, ` · ${t("common.n", { n: d.season.n })}`)) : null),
       svg,
@@ -407,15 +442,22 @@ function trendCard(ctx) {
 }
 
 export async function render(root, ctx, arg) {
-  if (arg === "builds") tab = "builds";
+  if (TABS.some(([id]) => id === arg)) setTab(arg);
   const draw = async () => {
     const [seasons, picker, settings, patchSel] = await Promise.all([
       seasonPicker(ctx, draw), weaponPicker(ctx, draw), ctx.api.get("/api/settings"), patchPicker(ctx, draw),
     ]);
     const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${weaponQuery(ctx)}${patchQuery(ctx)}`;
-    const body = tab === "builds"
+    // À retenir's findings: its content, or the dot on its tab when they changed since it was last opened.
+    const insightsP = ctx.api.get(`/api/insights?${q}`).catch(() => null);
+    const body = tab === "retenir"
+      ? retenirTab((await insightsP) ?? { n: 0, findings: [], soon: [] }, (x) => {
+        setTab(x);
+        draw();
+      })
+      : tab === "builds"
       ? await buildsTab(ctx, q, {
-        wrCell, verdictText,
+        wrCell: (wr) => wrCell(wr, null), verdictText,
         // "No match with this weapon": open the filters to every mode, season and patch.
         widen: () => {
           group = "all";
@@ -426,15 +468,18 @@ export async function render(root, ctx, arg) {
       })
       : tab === "matchups" ? matchupsTab(await ctx.api.get(`/api/analysis?${q}`))
       : h("div", { class: "stack" }, trendCard(ctx), perfTab(await ctx.api.get(`/api/analysis?${q}`), settings));
+    const fresh = tab !== "retenir" && hasNew(await insightsP);
     mount(root,
       h("div", { class: "between" }, h("h1", { class: "page-title" }, t("analysis.title")),
         h("div", { class: "filters" },
           seasons, patchSel, tab === "builds" ? null : picker,
           chips([{ id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }, { id: "all", label: t("common.all") }],
             group, (g) => { group = g; draw(); }, t("common.mode")))),
-      h("div", { style: { marginBottom: "16px" } },
-        chips([{ id: "perf", label: t("analysis.tabPerf") }, { id: "matchups", label: t("analysis.tabMatchups") }, { id: "builds", label: t("analysis.tabBuilds") }],
-          tab, (x) => { tab = x; draw(); }, t("analysis.tabs"))),
+      // 1.3.25: real tabs, the look of Match X's, so they are not taken for filters.
+      h("div", { class: "mx-tabs an-tabs", role: "tablist", "aria-label": t("analysis.tabs") },
+        TABS.map(([id, key]) =>
+          h("button", { type: "button", role: "tab", class: "mx-tab", "aria-selected": id === tab ? "true" : "false", onClick: () => { setTab(id); draw(); } },
+            t(key), id === "retenir" && fresh ? h("span", { class: "tab-dot", role: "img", "aria-label": t("retenir.new") }) : null))),
       body);
   };
   await draw();

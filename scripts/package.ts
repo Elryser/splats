@@ -61,8 +61,8 @@ CE QUE FAIT SPLATS
 - Maps & modes : win % par map et par mode (mesuré par SPLATS, et ton historique Nintendo à part),
   filtres par arme et par patch.
 - Sessions : bilan de chaque session, fatigue et tilt, durée idéale, matchs à revoir, journal.
-- Analyse : stats à la minute, facteurs de victoire, matchups, compos, adversaires récurrents,
-  Builds (ce que ton stuff change, essai de build en cours, A contre B, arme contre arme).
+- Analyse : À retenir (ce qui compte en ce moment), stats à la minute, facteurs de victoire, matchups, compos,
+  adversaires récurrents, Builds (ce que ton stuff change, essai de build en cours, A contre B, arme contre arme).
 - Équipe (mode capitaine) : parties privées regroupées en sets, rapports de set, roster, adversaires.
 - Profil : trophées, badges, Arsenal Power, toutes tes armes avec leur fiche, joueurs croisés.
 - Partage : récap Discord, image récap, overlay OBS, accès depuis ton téléphone, export CSV.
@@ -78,6 +78,20 @@ CE QUE FAIT SPLATS
 - Page Match X : top 500 et méta des deux divisions, place théorique, meilleur joueur par arme.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
+
+NOUVEAU DANS LA 1.3.25
+- Analyse, nouvel onglet « À retenir » en premier : les 3 choses qui comptent en ce moment avec tes filtres,
+  prises dans toutes tes analyses (maps, armes en face, sessions, build en essai). Chacune dit combien de
+  victoires elle t'a fait gagner ou perdre, si c'est sûr, et t'emmène là où c'est expliqué. En dessous,
+  « Bientôt » : ce qui se débloque et dans combien de matchs.
+- Analyse : les onglets ont la forme de ceux de Match X, pour ne plus les confondre avec les filtres. Un point
+  sur À retenir quand il y a du neuf. L'Analyse rouvre sur le dernier onglet utilisé.
+- Sur téléphone, les onglets d'Analyse et de Match X passent en 2 × 2 au lieu de déborder.
+- La même façon de dire « c'est sûr » partout, comme dans Builds : un win % n'est en couleur que quand son
+  écart avec ta moyenne est sûr ; moins de 10 matchs, il reste petit et gris. Matchups, Performance, Fatigue et
+  tilt, conseils de rotation et Tendance parlent maintenant avec les mêmes mots (sûr, pas encore sûr, comme
+  d'habitude) ; sur Maps & modes, un contour marque les cases dont l'écart est sûr.
+- « 1 match » au lieu de « 1 matchs ».
 
 NOUVEAU DANS LA 1.3.24
 - Builds revu de A à Z : « Par build » ou « Arme contre arme » en haut, puis tes armes avec leur nombre de

@@ -5,6 +5,7 @@ import { t, fmtMinutes } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
 import { delta, L, pager, pageSize, pct } from "./common.js";
 import { goalBlock } from "./goal.js";
+import { relVerdict, relWordKey } from "../reliability.js";
 
 /** Short weekday name, 0 = Sunday, in the app's locale (2024-01-07 was a Sunday). */
 const weekday = (i, lang) => new Date(Date.UTC(2024, 0, 7 + i, 12)).toLocaleDateString(lang, { weekday: "short", timeZone: "UTC" });
@@ -20,13 +21,15 @@ function bars(title, all, label, overall) {
   return h("div", { class: "fat-block" },
     h("h3", {}, title),
     h("div", { class: "fat-bars" }, buckets.map((b) => {
-      const r = b.wr.rate;
-      const tip = `${b.wr.wins} – ${b.wr.losses}${b.form != null ? ` · ${t("form.label")} ${b.form}` : ""}`;
+      const r = b.wr.rate, v = relVerdict(b.wr, overall);
+      // 1.3.25: coloured only when the gap with your overall win % is sure, as on every page.
+      const tip = [`${b.wr.wins} – ${b.wr.losses}`, b.form != null ? `${t("form.label")} ${b.form}` : null, t(relWordKey(b.wr, overall))]
+        .filter(Boolean).join(" · ");
       return h("div", { class: ["fat-row", b.small ? "small" : null], title: tip },
         h("span", { class: "fat-label" }, label(b.label)),
         h("span", { class: "fat-track" },
           overall != null ? h("span", { class: "fat-mark", style: { left: `${overall * 100}%` } }) : null,
-          h("span", { class: ["fat-fill", r != null && overall != null && r < overall - 0.05 ? "below" : null], style: { width: `${(r ?? 0) * 100}%` } })),
+          h("span", { class: ["fat-fill", v === "worse" ? "below" : v === "better" ? "above" : null], style: { width: `${(r ?? 0) * 100}%` } })),
         h("span", { class: "fat-val num" }, r == null ? "—" : pct(r)),
         h("span", { class: ["fat-form", "num", b.form != null && b.form < 45 ? "neg" : null] }, b.form ?? ""),
         h("span", { class: "fat-n num dim" }, `${b.wr.n}${b.small ? "*" : ""}`));
