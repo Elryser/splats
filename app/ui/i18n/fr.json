@@ -1727,7 +1727,7 @@
     "window": "{n} matchs",
     "windowLabel": "Fenêtre",
     "need": "Pas assez de matchs : il en manque {n} pour une courbe sur {w}.",
-    "help": "Ton win % sur les {w} derniers matchs, match après match. La bande montre l'incertitude (95 %) : sur 20 matchs, elle est large. Les défaites exemptées ne comptent pas.",
+    "help": "Ton win % sur les {w} derniers matchs, match après match. Les défaites exemptées ne comptent pas.",
     "now": "Sur les {w} derniers :",
     "season": "Moyenne de la saison :",
     "count": "{n} matchs dans ce mode."

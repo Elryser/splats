@@ -1727,7 +1727,7 @@
     "window": "{n} partite",
     "windowLabel": "Finestra",
     "need": "Partite insufficienti: ne mancano {n} per una curva su {w}.",
-    "help": "La tua % di vittorie sulle ultime {w} partite, partita dopo partita. La banda mostra l'incertezza (95 %): su 20 partite è ampia. Le sconfitte esentate non contano.",
+    "help": "La tua % di vittorie sulle ultime {w} partite, partita dopo partita. Le sconfitte esentate non contano.",
     "now": "Ultime {w}:",
     "season": "Media della stagione:",
     "count": "{n} partite in questa modalità."

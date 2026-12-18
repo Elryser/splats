@@ -1727,7 +1727,7 @@
     "window": "{n} combates",
     "windowLabel": "Ventana",
     "need": "No hay suficientes combates: faltan {n} para una curva sobre {w}.",
-    "help": "Tu % de victorias en los últimos {w} combates, combate a combate. La banda muestra la incertidumbre (95 %): con 20 combates es ancha. Las derrotas exentas no cuentan.",
+    "help": "Tu % de victorias en los últimos {w} combates, combate a combate. Las derrotas exentas no cuentan.",
     "now": "Últimos {w}:",
     "season": "Media de la temporada:",
     "count": "{n} combates en este modo."

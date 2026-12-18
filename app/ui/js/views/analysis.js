@@ -385,8 +385,10 @@ function verdictText(v) {
 let trendWindow = 20, trendRule = null;
 
 /**
- * Trend: the win % over the last 20 or 50 decided matches, match after match, with its 95 % band and the season's
- * average as a dashed line. Only for X, Anarchy or Turf, which never mix. A view: no alert.
+ * Trend: the win % over the last 20 or 50 decided matches, match after match, and the season's average as a dashed
+ * line; the last window's 95 % interval is written next to its win %. No band (1.3.30): one was coded but never drawn
+ * until 1.3.28 made "polygon" an SVG tag, and the chart reads better without it. Only for X, Anarchy or Turf,
+ * which never mix. A view: no alert.
  */
 function trendCard(ctx) {
   const box = h("section", { class: "card" });
@@ -414,7 +416,6 @@ function trendCard(ctx) {
     const X = (i) => pad + ((i - x0) / (x1 - x0)) * (w - 2 * pad);
     const Y = (r) => hgt - pad - r * (hgt - 2 * pad);
     const line = d.points.map((p, k) => `${k ? "L" : "M"}${X(p.i).toFixed(1)},${Y(p.rate).toFixed(1)}`).join(" ");
-    const band = [...d.points.map((p) => `${X(p.i).toFixed(1)},${Y(p.hi).toFixed(1)}`), ...[...d.points].reverse().map((p) => `${X(p.i).toFixed(1)},${Y(p.lo).toFixed(1)}`)].join(" ");
     const last = d.points[d.points.length - 1];
     // The last window against the season's average, in the words of every page (1.3.25).
     const trendWr = { n: d.window, rate: last.rate, ci: { lo: last.lo, hi: last.hi } };
@@ -423,7 +424,6 @@ function trendCard(ctx) {
         h("line", { x1: 0, x2: w, y1: Y(r), y2: Y(r), stroke: r === 0.5 ? "#3A3048" : "#2A2236" }),
         h("text", { x: 4, y: Y(r) - 4, fill: "#9A90AB", "font-size": 11 }, `${r * 100} %`),
       ]),
-      h("polygon", { points: band, fill: "#D6F53D", "fill-opacity": 0.12 }),
       d.season ? h("line", { x1: pad, x2: w - pad, y1: Y(d.season.rate), y2: Y(d.season.rate), stroke: "#8FD3FF", "stroke-width": 1.5, "stroke-dasharray": "6 5" }) : null,
       h("path", { d: line, fill: "none", stroke: "#D6F53D", "stroke-width": 2.5, "stroke-linejoin": "round" }),
       h("circle", { cx: X(last.i), cy: Y(last.rate), r: 5, fill: "#D6F53D", stroke: "#1C1726", "stroke-width": 2 }));

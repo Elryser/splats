@@ -1727,7 +1727,7 @@
     "window": "{n} Kämpfe",
     "windowLabel": "Fenster",
     "need": "Nicht genug Kämpfe: Es fehlen {n} für eine Kurve über {w}.",
-    "help": "Deine Siegquote über die letzten {w} Kämpfe, Kampf für Kampf. Das Band zeigt die Unsicherheit (95 %): bei 20 Kämpfen ist es breit. Erlassene Niederlagen zählen nicht.",
+    "help": "Deine Siegquote über die letzten {w} Kämpfe, Kampf für Kampf. Erlassene Niederlagen zählen nicht.",
     "now": "Letzte {w}:",
     "season": "Saisonschnitt:",
     "count": "{n} Kämpfe in diesem Modus."
