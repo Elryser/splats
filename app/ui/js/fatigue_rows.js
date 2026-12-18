@@ -1,6 +1,7 @@
 // The rows of the Sessions page's "Fatigue et tilt" card (1.3.27): match ranks grouped into a few rows that hold
 // enough matches, hours from the morning to the night with the quiet ones grouped, the colour of a bar, and the one
-// line worth reading in each block. Pure, so it is tested (tests/ui_fatigue_rows_test.ts).
+// line worth reading in each block. Since 1.3.28 also the ink clock's 24 hours and its centre, the strip of what is
+// sure and the scale of the session curve. Pure, so it is tested (tests/ui_fatigue_rows_test.ts).
 import { relVerdict, sumWr } from "./reliability.js";
 
 /** Matches under which a bar is not judged (the 10 of every page). */
@@ -55,4 +56,69 @@ export function takeaways(rows, overall) {
     if (!best[verdict] || weight > best[verdict].weight) best[verdict] = { row, verdict, weight };
   }
   return [best.better, best.worse].filter(Boolean).map(({ row, verdict }) => ({ row, verdict }));
+}
+
+/**
+ * The 24 hours of the ink clock (1.3.28), 0 h to 23 h: "none" without a match, "few" under SURE_MIN matches,
+ * "judged" otherwise, with the side of your average and whether the gap is sure.
+ */
+export function clockHours(byHour, overall) {
+  return Array.from({ length: 24 }, (_, h) => {
+    const wr = byHour.find((b) => Number(b.label) === h)?.wr ?? sumWr([]);
+    const k = tone(wr, overall);
+    return { h, wr, kind: !(wr.n > 0) ? "none" : k.few ? "few" : "judged", dir: k.dir, sure: k.sure };
+  });
+}
+
+/** What the clock's centre says before you point at an hour: the sure hour above your average that weighs the
+ * most wins, else your average. */
+export function clockCentre(hours, overall) {
+  let best = null;
+  for (const x of hours) {
+    if (x.kind !== "judged" || !x.sure || x.dir !== "up") continue;
+    const weight = (x.wr.rate - overall) * x.wr.n;
+    if (!best || weight > best.weight) best = { h: x.h, weight };
+  }
+  return best ? { kind: "best", h: best.h } : { kind: "avg" };
+}
+
+/**
+ * The "Sûr" strip (1.3.28): the sure gaps of the card's blocks (sections of { kind, rows }), those above your average
+ * first, each side by wins at stake, at most `max`. A group of quiet hours is not a slot, so it is left out.
+ */
+export function sureList(sections, overall, max = 6) {
+  const found = [];
+  for (const { kind, rows } of sections) {
+    for (const row of rows) {
+      if (kind === "hour" && row.label === "other") continue;
+      const verdict = relVerdict(row.wr, overall);
+      if (verdict === "better" || verdict === "worse") {
+        found.push({ kind, label: row.label, wr: row.wr, verdict, weight: Math.abs(row.wr.rate - overall) * row.wr.n });
+      }
+    }
+  }
+  const side = (v) => found.filter((x) => x.verdict === v).sort((a, b) => b.weight - a.weight);
+  return [...side("better"), ...side("worse")].slice(0, max).map(({ kind, label, wr, verdict }) => ({ kind, label, wr, verdict }));
+}
+
+/** Rounded to the hundredth, so 5-point steps compare equal. */
+const hundredth = (x) => Math.round(x * 100) / 100;
+
+/**
+ * The y range of the session curve (1.3.28): 5-point steps that hold every row's interval and your average, at
+ * least 20 points tall, within 0-100 %.
+ */
+export function courseScale(rows, overall) {
+  const vals = rows.flatMap((r) => (r.wr.n > 0 ? [r.wr.ci.lo, r.wr.ci.hi] : []));
+  if (overall != null) vals.push(overall);
+  if (!vals.length) return { lo: 0, hi: 1 };
+  let lo = Math.floor(Math.min(...vals) * 20 + 1e-9) / 20, hi = Math.ceil(Math.max(...vals) * 20 - 1e-9) / 20;
+  if (hi - lo < 0.2) {
+    const mid = (lo + hi) / 2;
+    lo = mid - 0.1;
+    hi = mid + 0.1;
+  }
+  if (hi > 1) [lo, hi] = [lo - (hi - 1), 1];
+  if (lo < 0) [lo, hi] = [0, Math.min(1, hi - lo)];
+  return { lo: hundredth(lo), hi: hundredth(hi) };
 }

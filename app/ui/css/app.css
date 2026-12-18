@@ -324,45 +324,155 @@ a.btn-small { display: inline-flex; align-items: center; }
 .journal .input { width: 200px; }
 .journal-row { padding: 6px 0; border-bottom: 1px solid var(--border); font-weight: 700; }
 .ideal { font-size: 18px; margin: 0; } .ideal strong { font-size: 44px; color: var(--win); }
-/* Fatigue and tilt: the blocks flow in columns, so a long one (match number, hour) leaves no hole. */
-/* Fatigue et tilt (1.3.27): a legend once, two themes, bars green above / orange below your average, solid when sure. */
-.fat-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: -4px 0 16px; font-size: 12px; color: var(--muted); }
+/* Fatigue et tilt (1.3.28): what is sure first, the ink clock of your hours, then the session, the days, the breaks.
+   The card sizes its own layout (a container), since it shares the row with the side card. */
+.fat-card { container: fat / inline-size; display: flex; flex-direction: column; gap: 16px; }
+.fat-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px 24px; }
+.fat-head h2 { margin: 0; }
+.fat-sum { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.fat-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 16px; margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
 .fat-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.fat-swatch { display: inline-block; width: 18px; height: 8px; border-radius: 4px; background: var(--dim); }
+.fat-swatch { display: inline-block; flex: none; width: 18px; height: 8px; border-radius: 4px; background: var(--ic, var(--dim)); }
 .fat-swatch + .fat-swatch { margin-left: -2px; }
-.fat-swatch.up { background: var(--win); }
-.fat-swatch.down { background: var(--loss); }
-/* Not sure yet: the same colour, pastel (mixed with grey, not with the dark track, so it never turns muddy). */
-.fat-swatch.up:not(.sure), .fat-fill.up:not(.sure) { background: color-mix(in srgb, var(--win) 45%, #8C8C94); }
-.fat-swatch.down:not(.sure), .fat-fill.down:not(.sure) { background: color-mix(in srgb, var(--loss) 45%, #8C8C94); }
-.fat-swatch.few { opacity: 0.5; }
-.fat-swatch.mark { width: 2px; height: 14px; border-radius: 1px; background: #fff; opacity: 0.8; }
-.fat-themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
-.fat-theme-title { margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 900;
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.fat-block { margin-bottom: 22px; }
-.fat-block h4 { margin: 0; font-size: 14px; font-weight: 900; }
-.fat-desc { margin: 2px 0 8px; font-size: 12px; color: var(--dim); }
-.fat-take { margin: 0 0 4px; font-size: 12px; font-weight: 800; }
-.fat-take:last-of-type { margin-bottom: 8px; }
+.fat-swatch.avg { height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--text); }
+.fat-swatch.sq { width: 10px; height: 10px; border-radius: 3px; }
+/* One colour for every win % of the card, read by the ink, dots, columns, tiles and swatches. Not sure yet: the same
+   colour mixed with grey (not with the dark background, so it never turns muddy). */
+.ink-tone.up { --ic: color-mix(in srgb, var(--win) 45%, #8C8C94); }
+.ink-tone.down { --ic: color-mix(in srgb, var(--loss) 45%, #8C8C94); }
+.ink-tone.even { --ic: #8C8C94; }
+.ink-tone.up.sure { --ic: var(--win); }
+.ink-tone.down.sure { --ic: var(--loss); }
+.ink-tone.few { --ic: var(--dim-2); }
+.fat-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.fat-sure-k { margin-right: 4px; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.fat-chip { padding: 6px 12px; border-radius: 999px; background: var(--surface-2); font-size: 12px; font-weight: 800; }
+.fat-chip.pos { color: var(--win); }
+.fat-chip.neg { color: var(--loss); }
+.fat-sure-rest { margin-left: 4px; font-size: 12px; font-weight: 600; color: var(--dim); }
+.fat-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px 18px; border-radius: 16px; background: var(--surface-2); }
+.fat-ph h3 { margin: 0; font-size: 15px; font-weight: 900; }
+.fat-desc { margin: 2px 0 0; font-size: 12px; font-weight: 500; line-height: 1.45; color: var(--dim); }
+.fat-take, .fat-note { margin: 0; font-size: 12px; font-weight: 800; line-height: 1.45; }
 .fat-take.pos { color: var(--win); }
 .fat-take.neg { color: var(--loss); }
-.fat-bars { display: flex; flex-direction: column; gap: 4px; }
-.fat-row { display: grid; grid-template-columns: 112px minmax(60px, 1fr) 40px 46px; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; min-height: 22px; }
-.fat-row.few { opacity: 0.5; }
-.fat-val { text-align: right; }
-.fat-val.pos { color: var(--win); }
-.fat-val.neg { color: var(--loss); }
-.fat-n { text-align: right; font-size: 11px; }
-.fat-track { position: relative; height: 10px; border-radius: 5px; background: var(--ink); overflow: hidden; }
-.fat-fill { position: absolute; inset: 0 auto 0 0; background: var(--dim); border-radius: 6px; }
-.fat-fill.up { background: var(--win); }
-.fat-fill.down { background: var(--loss); }
-@media (max-width: 860px) {
-  .fat-themes { grid-template-columns: minmax(0, 1fr); }
-  .fat-row { grid-template-columns: 96px minmax(60px, 1fr) 40px 46px; }
+.fat-take.none, .fat-note { font-weight: 600; color: var(--muted); }
+.fat-panel .pause-line { margin: 0; font-size: 13px; line-height: 1.45; }
+.fat-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+/* Side by side, the two charts sit at the bottom of their panels, so their axes and captions line up. */
+.fat-pair .fat-chart { margin-top: auto; }
+.fat-hours { display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: 28px; align-items: center; }
+.fat-clock-box { display: flex; justify-content: center; }
+.fat-hours-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fat-hours-t { width: 100%; border-collapse: separate; border-spacing: 0; }
+.fat-hours-t th, .fat-hours-t td { padding: 5px 0; font-size: 12px; font-weight: 700; text-align: left; }
+.fat-hours-t thead th { padding: 0 0 6px; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.fat-hours-t :is(th, td):first-child { padding-left: 8px; }
+.fat-hours-t :is(th, td):last-child { padding-right: 8px; }
+.fat-hours-t .r { text-align: right; }
+.fat-hours-t td.dim { font-size: 11px; font-weight: 600; color: var(--dim); }
+.fat-hours-t td.pos { color: var(--win); font-weight: 900; }
+.fat-hours-t td.neg { color: var(--loss); font-weight: 900; }
+.fat-hour { display: inline-flex; align-items: center; gap: 8px; }
+.fat-hours-t tbody tr { cursor: default; outline: none; }
+.fat-hours-t tbody tr > * { transition: background 0.15s; }
+.fat-hours-t tbody th { border-radius: 8px 0 0 8px; }
+.fat-hours-t tbody td:last-child { border-radius: 0 8px 8px 0; }
+.fat-hours-t tbody tr:is(:hover, .on) > * { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.fat-hours-t tbody tr:focus-visible > * { background: color-mix(in srgb, var(--text) 10%, transparent); box-shadow: inset 0 -2px var(--text); }
+/* The ink clock: dark vials, the ink rising from the centre, its wave and the glow of the sure hours. */
+.ink-clock { display: block; width: 100%; max-width: 340px; height: auto; overflow: visible; font-family: var(--font); user-select: none; }
+.ink-tank { fill: color-mix(in srgb, var(--ink) 55%, var(--surface)); stroke: var(--border-strong); stroke-width: 1.2; transition: stroke 0.15s; }
+.ink-vial.on .ink-tank { stroke: var(--text); stroke-opacity: 0.7; }
+.ink-fill, .ink-splat, .ink-drop { transform-box: view-box; transform-origin: 180px 180px; }
+.ink-fill { pointer-events: none; }
+.ink-fill.trickle { fill: var(--ic); }
+.ink-fill.sure { filter: drop-shadow(0 0 6px var(--ic)); }
+.ink-clock stop.root { stop-color: color-mix(in srgb, var(--ic) 55%, var(--bg)); }
+.ink-clock stop.mid { stop-color: var(--ic); }
+.ink-clock stop.top { stop-color: color-mix(in srgb, var(--ic) 70%, #fff); }
+.ink-splat { fill: var(--ic); cursor: pointer; transition: fill 0.15s; }
+.ink-splat.neutral, .ink-drop.neutral { fill: color-mix(in srgb, var(--text) 80%, var(--surface-2)); }
+.ink-drop { fill: var(--ic); pointer-events: none; transition: opacity 0.15s; }
+.ink-avg { fill: none; stroke: var(--text); stroke-opacity: 0.6; stroke-width: 1.5; stroke-dasharray: 3 5; pointer-events: none; }
+.ink-hour { font-size: 11px; font-weight: 700; fill: var(--dim); pointer-events: none; }
+.ink-hour.pos { fill: var(--win); font-weight: 900; }
+.ink-hour.neg { fill: var(--loss); font-weight: 900; }
+.ink-ro { pointer-events: none; }
+.ink-ro text { fill: var(--ink); }
+.ink-ro .ro-tag { font-size: 8.5px; font-weight: 900; letter-spacing: 0.06em; }
+.ink-ro .ro-big { font-size: 25px; font-weight: 900; }
+.ink-ro .ro-line { font-size: 10px; font-weight: 800; }
+.ink-clock.active .ink-splat { fill: var(--surface); }
+.ink-clock.active .ink-drop { opacity: 0; }
+.ink-clock.active .ink-ro .ro-tag { fill: var(--muted); }
+.ink-clock.active .ink-ro :is(.ro-big, .ro-line) { fill: var(--text); }
+.ink-clock.active .ink-ro .ro-big.ink-tone { fill: var(--ic); }
+.ink-clock.active .ink-ro .ro-big.none { fill: var(--dim); }
+.ink-clock .ink-splat { animation: ink-pop 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.25) both; }
+.ink-clock .ink-fill { animation: ink-rise 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) calc(250ms + var(--i) * 45ms) both; }
+.ink-clock .ink-fill.wave {
+  animation: ink-rise 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) calc(250ms + var(--i) * 45ms) both,
+    ink-slosh var(--sd, 2.6s) ease-in-out calc(1300ms + var(--i) * 45ms) infinite;
 }
-.fat-mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; opacity: 0.7; z-index: 1; }
+.ink-clock .ink-fill.wave.sure {
+  animation: ink-rise 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) calc(250ms + var(--i) * 45ms) both,
+    ink-slosh var(--sd, 2.6s) ease-in-out calc(1300ms + var(--i) * 45ms) infinite, ink-glow 2.2s ease-in-out 1.6s infinite alternate;
+}
+.ink-clock.still .ink-fill { animation-play-state: paused; }
+@keyframes ink-pop { from { transform: scale(0.25); } }
+@keyframes ink-rise { from { transform: scale(0.4); opacity: 0; } }
+@keyframes ink-slosh { 50% { d: var(--d2); } }
+@keyframes ink-glow { from { filter: drop-shadow(0 0 2px var(--ic)); } to { filter: drop-shadow(0 0 10px var(--ic)); } }
+@media (prefers-reduced-motion: reduce) { .ink-clock :is(.ink-fill, .ink-splat) { animation: none !important; } }
+.fat-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.fc-band { fill: var(--text); fill-opacity: 0.07; }
+.fc-avg { stroke: var(--text); stroke-opacity: 0.6; stroke-width: 1.5; stroke-dasharray: 5 5; }
+.fc-avg-l { font-size: 10.5px; font-weight: 700; fill: var(--dim); }
+.fc-line { fill: none; stroke: var(--muted); stroke-width: 2; }
+.fc-dot { fill: var(--ic); stroke: var(--surface-2); stroke-width: 3; }
+.fc-val { font-size: 12px; font-weight: 800; fill: var(--text); }
+.fc-x { font-size: 11px; font-weight: 800; fill: var(--muted); }
+.fc-n { font-size: 10px; font-weight: 600; fill: var(--dim); }
+.fl-bar { fill: var(--ic); }
+.fl-val { font-size: 12.5px; font-weight: 900; fill: var(--text); }
+.fl-val.on-ink { fill: var(--ink); }
+.fat-tiles { display: grid; gap: 8px; }
+.fat-tiles.days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.fat-tiles.rest { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+.fat-tile, .fat-stat { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 10px 12px; border-radius: 12px; background: var(--surface); }
+.fat-stat { flex: 1; padding: 10px 12px; }
+.fat-stats { display: flex; gap: 8px; }
+.fat-tile.sure { box-shadow: inset 0 0 0 2px var(--ic); }
+.fat-tile-k { font-size: 12px; font-weight: 800; color: var(--muted); }
+.fat-tile-v { font-size: 22px; font-weight: 900; line-height: 1.15; }
+.fat-tile-v.pos { color: var(--win); }
+.fat-tile-v.neg { color: var(--loss); }
+.fat-tile.few .fat-tile-v, .fat-stat.few .fat-tile-v { color: var(--dim); }
+.fat-tile-n { font-size: 11px; font-weight: 600; color: var(--dim); }
+.fat-tile-n .sh { display: none; }
+.fat-tile-bar { height: 4px; margin-top: 6px; border-radius: 2px; background: var(--ink); overflow: hidden; }
+.fat-tile-bar > span { display: block; height: 100%; border-radius: 2px; background: var(--ic); }
+@container fat (max-width: 720px) {
+  .fat-hours { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .fat-clock-box .ink-clock { max-width: 320px; }
+  .fat-pair { grid-template-columns: minmax(0, 1fr); }
+  .fat-tiles.days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fat-legend { justify-content: flex-start; }
+}
+@container fat (max-width: 420px) {
+  .fat-panel { padding: 14px; }
+  .fat-tiles.days, .fat-tiles.rest { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .fat-tile { padding: 8px 8px 10px; }
+  .fat-tile-v { font-size: 18px; }
+  .fat-tile-k, .fat-tile-n { font-size: 10.5px; }
+  .fat-tile-n .lg { display: none; }
+  .fat-tile-n .sh { display: inline; }
+  /* The charts shrink with the phone: their words grow to stay readable. */
+  .fc-val, .fl-val { font-size: 14px; }
+  .fc-x { font-size: 13px; }
+  .fc-n, .fc-avg-l { font-size: 12px; }
+}
 .review { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .review.done { opacity: 0.6; }
 .review-done { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; font-size: 13px; }
