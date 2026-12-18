@@ -79,6 +79,16 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.28
+- Sessions, Fatigue et tilt refait autour d'une horloge d'encre : 24 réservoirs, un par heure. L'encre monte avec
+  ton win % à cette heure, sa surface ondule, et les heures sûres brillent.
+- Le centre de l'horloge affiche l'heure que tu survoles ou touches, sur l'horloge ou dans la liste à côté ; sinon
+  ta meilleure heure sûre, ou ta moyenne. « Autres heures » éclaire d'un coup les heures de moins de 10 matchs.
+- Un bandeau « Sûr » en haut de la carte reprend tout ce qui est sûr : heures, jours, session, défaites, repos.
+- Au fil de la session devient une courbe avec sa marge, les défaites juste avant des colonnes, les jours et les
+  jours sans jouer des tuiles. Chaque chiffre garde son nombre de matchs.
+- Sur téléphone tout s'empile et l'horloge reste lisible ; les animations s'arrêtent si ton système les coupe.
+
 NOUVEAU DANS LA 1.3.27
 - Sessions, Fatigue et tilt refait : les couleurs reviennent. Vert au-dessus de ta moyenne, orange en dessous,
   en couleur pleine quand l'écart est sûr et en pâle quand il ne l'est pas encore ; gris sous 10 matchs.
