@@ -493,8 +493,6 @@
     "idealHelp": "Tu % de victorias ya en calor (desde el 3.er combate), comparado con el resto de tus sesiones.",
     "journal": "Diario",
     "fatigue": "Fatiga y tilt",
-    "fatigueHelp": "Línea blanca: tu % de victorias global ({rate}). Barra en color: diferencia segura con él (verde por encima, naranja por debajo); gris: aún no es seguro. Número gris: tu forma en estadísticas por minuto (50 = lo habitual). Última columna: combates (* menos de 10; menos de {min}: oculto).",
-    "byIndex": "Por posición del combate en la sesión",
     "afterLosses": "Por derrotas justo antes",
     "byRest": "Por días sin jugar",
     "byWeekday": "Por día",
@@ -525,6 +523,25 @@
       "helps": "Tras una derrota, una pausa te sienta bien: {pause} ({np} c.) contra {direct} si sigues al momento ({nd} c.).",
       "hurts": "Tras una derrota, te va mejor seguir al momento: {direct} ({nd} c.) contra {pause} tras una pausa ({np} c.).",
       "same": "Tras una derrota, la pausa cambia poco: {pause} contra {direct}."
+    },
+    "fat": {
+      "during": "Tu sesión",
+      "when": "Cuándo juegas",
+      "course": "A lo largo de la sesión",
+      "courseHelp": "Tu % de victorias según los combates ya jugados en la sesión: el calentamiento al principio, el cansancio al final.",
+      "matches": "Combates {a}–{b}",
+      "matchesFrom": "Combates {n} y +",
+      "lossesHelp": "Según las derrotas seguidas justo antes del combate.",
+      "pauseHelp": "Volver a jugar enseguida o descansar 5 minutos o más.",
+      "hourHelp": "Hora del combate. Las horas con menos de 10 combates se agrupan.",
+      "otherHours": "Otras horas",
+      "restHelp": "Según los días sin jugar antes de la sesión.",
+      "take": "{label}: {rate} en {n} combates, {word}",
+      "avg": "Línea blanca: tu media ({rate})",
+      "legendUp": "por encima, seguro",
+      "legendDown": "por debajo, seguro",
+      "legendPale": "pálido: aún no es seguro",
+      "legendFew": "gris: menos de 10 combates"
     }
   },
   "review": {

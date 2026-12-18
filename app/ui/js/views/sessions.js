@@ -6,6 +6,7 @@ import { fmtDateTime } from "../format.js";
 import { delta, L, pager, pageSize, pct } from "./common.js";
 import { goalBlock } from "./goal.js";
 import { relVerdict, relWordKey } from "../reliability.js";
+import { courseRows, hourRows, takeaways, tone } from "../fatigue_rows.js";
 
 /** Short weekday name, 0 = Sunday, in the app's locale (2024-01-07 was a Sunday). */
 const weekday = (i, lang) => new Date(Date.UTC(2024, 0, 7 + i, 12)).toLocaleDateString(lang, { weekday: "short", timeZone: "UTC" });
@@ -15,50 +16,86 @@ const SHOWN_MIN = 3;
 
 let page = 0;
 
-function bars(title, all, label, overall) {
-  const buckets = all.some((b) => b.wr.n >= SHOWN_MIN) ? all.filter((b) => b.wr.n >= SHOWN_MIN) : all;
-  if (!buckets.length) return null;
+/** A block's rows: those with SHOWN_MIN matches or more (all of them when none has). */
+const shown = (all) => (all.some((b) => b.wr.n >= SHOWN_MIN) ? all.filter((b) => b.wr.n >= SHOWN_MIN) : all);
+
+/**
+ * One block of bars (1.3.27): its title, what it measures, its best and worst sure gaps in a line each, then a
+ * bar per row against your average (the white line), green above and orange below, solid only when sure.
+ */
+function bars({ title, help = null, rows, label, overall, take = true, extra = null }) {
+  if (!rows.length) return null;
+  const lines = take ? takeaways(rows, overall) : [];
   return h("div", { class: "fat-block" },
-    h("h3", {}, title),
-    h("div", { class: "fat-bars" }, buckets.map((b) => {
-      const r = b.wr.rate, v = relVerdict(b.wr, overall);
-      // 1.3.25: coloured only when the gap with your overall win % is sure, as on every page.
+    h("h4", {}, title),
+    help ? h("p", { class: "fat-desc" }, help) : null,
+    lines.map((tk) =>
+      h("p", { class: ["fat-take", tk.verdict === "better" ? "pos" : "neg"] },
+        t("sessions.fat.take", { label: label(tk.row.label), rate: pct(tk.row.wr.rate), n: tk.row.wr.n, word: t(`rel.${tk.verdict}`) }))),
+    h("div", { class: "fat-bars" }, rows.map((b) => {
+      const r = b.wr.rate, k = tone(b.wr, overall);
       const tip = [`${b.wr.wins} – ${b.wr.losses}`, b.form != null ? `${t("form.label")} ${b.form}` : null, t(relWordKey(b.wr, overall))]
         .filter(Boolean).join(" · ");
-      return h("div", { class: ["fat-row", b.small ? "small" : null], title: tip },
+      return h("div", { class: ["fat-row", k.few ? "few" : null], title: tip },
         h("span", { class: "fat-label" }, label(b.label)),
         h("span", { class: "fat-track" },
           overall != null ? h("span", { class: "fat-mark", style: { left: `${overall * 100}%` } }) : null,
-          h("span", { class: ["fat-fill", v === "worse" ? "below" : v === "better" ? "above" : null], style: { width: `${(r ?? 0) * 100}%` } })),
-        h("span", { class: "fat-val num" }, r == null ? "—" : pct(r)),
-        h("span", { class: ["fat-form", "num", b.form != null && b.form < 45 ? "neg" : null] }, b.form ?? ""),
-        h("span", { class: "fat-n num dim" }, `${b.wr.n}${b.small ? "*" : ""}`));
-    })));
+          h("span", { class: ["fat-fill", k.dir, k.sure ? "sure" : null], style: { width: `${(r ?? 0) * 100}%` } })),
+        h("span", { class: ["fat-val", "num", k.sure ? (k.dir === "up" ? "pos" : "neg") : null] }, r == null ? "—" : pct(r)),
+        h("span", { class: "fat-n num dim" }, t("common.n", { n: b.wr.n })));
+    })),
+    extra);
 }
 
+/** The colours, once, above the blocks. */
+function fatLegend(overall) {
+  const sw = (...cls) => h("span", { class: ["fat-swatch", ...cls], "aria-hidden": "true" });
+  return h("p", { class: "fat-legend" },
+    h("span", {}, sw("mark"), t("sessions.fat.avg", { rate: overall == null ? "—" : pct(overall) })),
+    h("span", {}, sw("up", "sure"), t("sessions.fat.legendUp")),
+    h("span", {}, sw("down", "sure"), t("sessions.fat.legendDown")),
+    h("span", {}, sw("up"), sw("down"), t("sessions.fat.legendPale")),
+    h("span", {}, sw("few"), t("sessions.fat.legendFew")));
+}
+
+/** 1.3.27: two themes (your session, when you play), the match ranks in 5 rows, the quiet hours grouped. */
 function fatigueCard(fat, lang) {
   const overall = fat.overall.rate;
-  return h("section", { class: "card" },
+  const course = (l) => (l.one ? t("sessions.matchN", { n: l.one }) : l.to ? t("sessions.fat.matches", { a: l.from, b: l.to }) : t("sessions.fat.matchesFrom", { n: l.from }));
+  const hour = (l) => (l === "other" ? t("sessions.fat.otherHours") : `${l} h`);
+  return h("section", { class: "card fat-card" },
     h("h2", {}, t("sessions.fatigue")),
-    h("p", { class: "muted small-note fat-help" }, t("sessions.fatigueHelp", { rate: overall == null ? "—" : pct(overall), min: SHOWN_MIN })),
-    h("div", { class: "fat-grid" },
-      bars(t("sessions.byIndex"), fat.byIndex, (l) => t("sessions.matchN", { n: l }), overall),
-      bars(t("sessions.afterLosses"), fat.afterLosses, (l) => t("sessions.lossesN", { n: l }), overall),
-      bars(t("sessions.byRest"), fat.byRest, (l) => t("sessions.daysOff", { n: l }), overall),
-      bars(t("sessions.byWeekday"), fat.byWeekday, (l) => weekday(Number(l), lang), overall),
-      bars(t("sessions.byHour"), fat.byHour, (l) => `${l} h`, overall),
-      bars(t("sessions.afterLossPause"), fat.afterLossPause ?? [], (l) => t(`sessions.pause.${l}`, { min: 5 }), overall)),
-    pauseLine(fat.afterLossPause ?? []));
+    fatLegend(overall),
+    h("div", { class: "fat-themes" },
+      h("div", { class: "fat-theme" },
+        h("h3", { class: "fat-theme-title" }, t("sessions.fat.during")),
+        bars({ title: t("sessions.fat.course"), help: t("sessions.fat.courseHelp"), rows: courseRows(fat.byIndex), label: course, overall }),
+        bars({ title: t("sessions.afterLosses"), help: t("sessions.fat.lossesHelp"), rows: shown(fat.afterLosses), label: (l) => t("sessions.lossesN", { n: l }), overall }),
+        bars({
+          title: t("sessions.afterLossPause"), help: t("sessions.fat.pauseHelp"), rows: shown(fat.afterLossPause ?? []),
+          label: (l) => t(`sessions.pause.${l}`, { min: 5 }), overall, take: false, extra: pauseLine(fat.afterLossPause ?? []),
+        }),
+        bars({ title: t("sessions.byRest"), help: t("sessions.fat.restHelp"), rows: shown(fat.byRest), label: (l) => t("sessions.daysOff", { n: l }), overall })),
+      h("div", { class: "fat-theme" },
+        h("h3", { class: "fat-theme-title" }, t("sessions.fat.when")),
+        bars({ title: t("sessions.byHour"), help: t("sessions.fat.hourHelp"), rows: hourRows(fat.byHour), label: hour, overall }),
+        bars({ title: t("sessions.byWeekday"), rows: shown(fat.byWeekday), label: (l) => weekday(Number(l), lang), overall }))));
 }
 
-/** 1.3.15: what a break after a loss does for you, in one sentence, once both sides have enough matches. */
+/**
+ * What a break after a loss does for you, in one sentence, once both sides have enough matches; since 1.3.27 with
+ * how sure it is, and coloured only when sure (11 matches after a break prove little).
+ */
 function pauseLine(list) {
   const d = list.find((b) => b.label === "direct"), p = list.find((b) => b.label === "pause");
   if (!d || !p || d.small || p.small || d.wr.rate == null || p.wr.rate == null) {
     return h("p", { class: "muted small-note" }, t("sessions.pause.few", { n: 10 }));
   }
   const key = p.wr.rate >= d.wr.rate + 0.05 ? "helps" : p.wr.rate <= d.wr.rate - 0.05 ? "hurts" : "same";
-  return h("p", { class: ["pause-line", key] }, t(`sessions.pause.${key}`, { pause: pct(p.wr.rate), direct: pct(d.wr.rate), np: p.wr.n, nd: d.wr.n }));
+  const v = relVerdict(p.wr, d.wr.rate), sure = v === "better" || v === "worse";
+  return h("p", { class: ["pause-line", sure ? key : null] },
+    t(`sessions.pause.${key}`, { pause: pct(p.wr.rate), direct: pct(d.wr.rate), np: p.wr.n, nd: d.wr.n }),
+    " ", h("span", { class: ["rel-tag", sure ? (key === "hurts" ? "neg" : "pos") : null] }, t(sure ? "rel.sure" : "rel.unsure")));
 }
 
 /**

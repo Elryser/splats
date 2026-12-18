@@ -493,8 +493,6 @@
     "idealHelp": "Your win % once warmed up (from match 3), compared with the rest of your sessions.",
     "journal": "Journal",
     "fatigue": "Fatigue and tilt",
-    "fatigueHelp": "White line: your overall win % ({rate}). Coloured bar: a sure gap with it (green above, orange below); grey: not sure yet. Small grey number: your form in per-minute stats (50 = your usual). Last column: matches (* fewer than 10; fewer than {min}: hidden).",
-    "byIndex": "By match position in the session",
     "afterLosses": "By losses just before",
     "byRest": "By days off",
     "byWeekday": "By day",
@@ -525,6 +523,25 @@
       "helps": "After a loss, a break works for you: {pause} ({np} m.) against {direct} when you requeue at once ({nd} m.).",
       "hurts": "After a loss, requeuing at once works better for you: {direct} ({nd} m.) against {pause} after a break ({np} m.).",
       "same": "After a loss, a break changes little: {pause} against {direct}."
+    },
+    "fat": {
+      "during": "Your session",
+      "when": "When you play",
+      "course": "Over the session",
+      "courseHelp": "Your win % by how many matches you have already played in the session: warming up at the start, tiredness at the end.",
+      "matches": "Matches {a}–{b}",
+      "matchesFrom": "Matches {n}+",
+      "lossesHelp": "By how many losses in a row came just before the match.",
+      "pauseHelp": "Queue again right away, or take a break of 5 minutes or more.",
+      "hourHelp": "Time of the match. Hours with fewer than 10 matches are grouped.",
+      "otherHours": "Other hours",
+      "restHelp": "By how many days you went without playing before the session.",
+      "take": "{label}: {rate} over {n} matches, {word}",
+      "avg": "White line: your average ({rate})",
+      "legendUp": "above, sure",
+      "legendDown": "below, sure",
+      "legendPale": "pale: not sure yet",
+      "legendFew": "grey: fewer than 10 matches"
     }
   },
   "review": {

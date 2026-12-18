@@ -493,8 +493,6 @@
     "idealHelp": "La tua % di vittorie una volta scaldato (dalla 3ª partita), confrontata con il resto delle sessioni.",
     "journal": "Diario",
     "fatigue": "Stanchezza e tilt",
-    "fatigueHelp": "Linea bianca: la tua % di vittorie globale ({rate}). Barra a colori: scarto sicuro con essa (verde sopra, arancione sotto); grigia: non ancora sicuro. Numero grigio: la tua forma in statistiche al minuto (50 = la tua media). Ultima colonna: partite (* meno di 10; meno di {min}: nascosta).",
-    "byIndex": "Per posizione della partita nella sessione",
     "afterLosses": "Per sconfitte subito prima",
     "byRest": "Per giorni di pausa",
     "byWeekday": "Per giorno",
@@ -525,6 +523,25 @@
       "helps": "Dopo una sconfitta, una pausa ti fa bene: {pause} ({np} p.) contro {direct} se riparti subito ({nd} p.).",
       "hurts": "Dopo una sconfitta, ripartire subito ti riesce meglio: {direct} ({nd} p.) contro {pause} dopo una pausa ({np} p.).",
       "same": "Dopo una sconfitta, la pausa cambia poco: {pause} contro {direct}."
+    },
+    "fat": {
+      "during": "La tua sessione",
+      "when": "Quando giochi",
+      "course": "Nel corso della sessione",
+      "courseHelp": "La tua % di vittorie in base alle partite già giocate nella sessione: il riscaldamento all'inizio, la stanchezza alla fine.",
+      "matches": "Partite {a}–{b}",
+      "matchesFrom": "Partite {n} e +",
+      "lossesHelp": "In base alle sconfitte di fila subito prima della partita.",
+      "pauseHelp": "Rigiocare subito o fare una pausa di 5 minuti o più.",
+      "hourHelp": "Ora della partita. Le ore con meno di 10 partite sono raggruppate.",
+      "otherHours": "Altre ore",
+      "restHelp": "In base ai giorni senza giocare prima della sessione.",
+      "take": "{label}: {rate} su {n} partite, {word}",
+      "avg": "Linea bianca: la tua media ({rate})",
+      "legendUp": "sopra, sicuro",
+      "legendDown": "sotto, sicuro",
+      "legendPale": "pallido: non ancora sicuro",
+      "legendFew": "grigio: meno di 10 partite"
     }
   },
   "review": {
