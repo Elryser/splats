@@ -6,6 +6,7 @@ import { t } from "../i18n.js";
 import { chips, L, modal, num, pct } from "./common.js";
 import { nameplate } from "./nameplate.js";
 import { img, initials, weaponIcon } from "../img.js";
+import { fmtDateTimeShort } from "../format.js";
 
 const dateOf = (iso, opts = { day: "numeric", month: "short", year: "numeric" }) => (iso ? new Date(iso).toLocaleDateString(L(), opts) : null);
 const xp = (v) => (v == null ? "—" : num(v, 1));
@@ -174,7 +175,7 @@ async function drawWeapons(card, ctx) {
     mount(card,
       h("div", { class: "between" },
         h("h2", {}, t("profile.allWeaponsTitle")),
-        d.at ? h("span", { class: "muted small-note" }, t("profile.updated", { when: new Date(d.at).toLocaleString(L(), { dateStyle: "short", timeStyle: "short" }) })) : null),
+        d.at ? h("span", { class: "muted small-note" }, t("profile.updated", { when: fmtDateTimeShort(d.at, L()) })) : null),
       d.categories.length
         ? chips([{ id: "all", label: t("common.all") }, ...d.categories.map((c) => ({ id: String(c.id), label: c.name }))], wCat, (c) => { wCat = c; wPage = 0; draw(); }, t("profile.category"))
         : null,

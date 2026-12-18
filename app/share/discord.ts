@@ -4,6 +4,7 @@ import { dict, fill } from "../i18n_server.ts";
 import type { AppLang } from "../lang.ts";
 import { ruleName } from "../coach/messages.ts";
 import type { Rule } from "../types.ts";
+import { fmtTime } from "../ui/js/format.js";
 
 const HOOK_RE = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
 /** Sessions that ended longer ago than this are not posted (the app was off): no flood of old recaps. */
@@ -42,7 +43,8 @@ export function recapMessage(
   const rate = new Intl.NumberFormat(o.lang, { style: "percent", maximumFractionDigits: 0 }).format(n ? s.wins / n : 0);
   const num = (v: number) => new Intl.NumberFormat(o.lang, { maximumFractionDigits: 1 }).format(Math.round(Math.abs(v) * 10) / 10);
   const day = new Date(s.start).toLocaleDateString(o.lang, { day: "numeric", month: "short" });
-  const hm = (iso: string) => new Date(iso).toLocaleTimeString(o.lang, { hour: "2-digit", minute: "2-digit" });
+  // The hours as the app writes them (1.3.29): "21 h – 22 h 30" in French, "9:00 PM" in the US.
+  const hm = (iso: string) => fmtTime(iso, o.lang);
   const fields = (Object.entries(s.xp) as [Rule, number][]).map(([rule, v]) => ({
     name: ruleName(o.lang, rule),
     value: `${v >= 0 ? "+" : "−"}${num(v)} XP`,

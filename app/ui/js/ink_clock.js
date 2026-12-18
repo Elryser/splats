@@ -31,3 +31,10 @@ export function inkPath(cx, cy, ri, r, a0, a1, rc, amp, phase, n = 24) {
   return `M${at(cx, cy, ri + rc, a0)} ${surface} L${at(cx, cy, ri + rc, a1)} Q${at(cx, cy, ri, a1)} ${at(cx, cy, ri, a1 - di)} ` +
     `A${ri} ${ri} 0 0 0 ${at(cx, cy, ri, a0 + di)} Q${at(cx, cy, ri, a0)} ${at(cx, cy, ri + rc, a0)} Z`;
 }
+
+/** Roughly how wide a text is, in ems: full width for Chinese, Japanese and Korean, narrow for spaces and dots. */
+const ems = (s) => [...s].reduce((w, ch) =>
+  w + (/[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? 1 : /[\s.,:\u202f]/.test(ch) ? 0.3 : /[MWmw]/.test(ch) ? 0.9 : 0.62), 0);
+
+/** The font size (at most `max`) at which a text fits in `width`: the centre's hour, "23 h" or "오후 11시". */
+export const fitFont = (text, width, max) => Math.min(max, Math.floor((width / Math.max(1, ems(text))) * 10) / 10);

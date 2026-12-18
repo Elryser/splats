@@ -122,3 +122,10 @@ export function courseScale(rows, overall) {
   if (lo < 0) [lo, hi] = [0, Math.min(1, hi - lo)];
   return { lo: hundredth(lo), hi: hundredth(hi) };
 }
+
+/** The hours written around the clock (1.3.29): every third one and the sure ones; a sure hour takes the place of a
+ * neighbour, so two labels never touch, even long ones ("오후 11시" next to "오전 12시"). */
+export function dialHours(hours) {
+  const sure = new Set(hours.filter((x) => x.kind === "judged" && x.sure).map((x) => x.h));
+  return hours.filter((x) => sure.has(x.h) || (x.h % 3 === 0 && !sure.has((x.h + 23) % 24) && !sure.has((x.h + 1) % 24))).map((x) => x.h);
+}

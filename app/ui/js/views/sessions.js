@@ -2,7 +2,7 @@
 // ideal length, the warm-up, the best hours and the journal summary.
 import { h, mount } from "../dom.js";
 import { t, fmtMinutes } from "../i18n.js";
-import { fmtDateTime } from "../format.js";
+import { fmtDateTime, fmtHour } from "../format.js";
 import { delta, L, pager, pageSize, pct } from "./common.js";
 import { goalBlock } from "./goal.js";
 import { fatigueCard } from "./fatigue.js";
@@ -80,7 +80,7 @@ function warmupBlock(fat) {
 }
 
 function hoursBlock(fat, lang) {
-  const hourLabel = (hh) => new Intl.DateTimeFormat(lang, { hour: "numeric" }).format(new Date(2024, 0, 1, Number(hh)));
+  const hourLabel = (hh) => fmtHour(hh, lang);
   return h("div", { class: "side-block" },
     h("h3", {}, t("sessions.bestHours")),
     fat.bestHours.length

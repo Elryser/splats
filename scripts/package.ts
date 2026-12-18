@@ -79,6 +79,11 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.3.29
+- Les heures s'écrivent comme dans ton pays, selon la langue choisie dans les Réglages (au départ celle de ton
+  navigateur) : 23 h 30 en français, 11:30 PM en anglais des États-Unis, 23:30 au Royaume-Uni, 23 Uhr en allemand…
+- Partout : rotations, historique, sessions, horloge d'encre, mises à jour, et le récap Discord.
+
 NOUVEAU DANS LA 1.3.28
 - Sessions, Fatigue et tilt refait autour d'une horloge d'encre : 24 réservoirs, un par heure. L'encre monte avec
   ton win % à cette heure, sa surface ondule, et les heures sûres brillent.

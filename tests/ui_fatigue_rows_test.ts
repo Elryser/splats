@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { clockCentre, clockHours, courseRows, courseScale, hourRows, sureList, takeaways, tone } from "../app/ui/js/fatigue_rows.js";
+import { clockCentre, clockHours, courseRows, courseScale, dialHours, hourRows, sureList, takeaways, tone } from "../app/ui/js/fatigue_rows.js";
 import { winRate } from "../app/analyze/stats.ts";
 
 const wr = (w: number, l: number) => winRate([...Array(w).fill({ outcome: "win" }), ...Array(l).fill({ outcome: "loss" })]);
@@ -79,4 +79,10 @@ Deno.test("the session curve's scale: 5-point steps holding every interval and y
   assertEquals(courseScale(rows, 0.55), { lo: 0.3, hi: 0.7 });
   assertEquals(courseScale([{ label: {}, wr: wr(5000, 5000) }], 0.5), { lo: 0.4, hi: 0.6 }, "a tight interval still gets 20 points");
   assertEquals(courseScale([{ label: {}, wr: wr(10, 0) }], 0.9), { lo: 0.7, hi: 1 }, "never above 100 %");
+});
+
+Deno.test("ink clock dial: every third hour and the sure ones, which take the place of a neighbour", () => {
+  const hours = clockHours([b("21", 45, 56), b("22", 72, 62), b("23", 57, 28)], 0.55);
+  assertEquals(dialHours(hours), [3, 6, 9, 12, 15, 18, 21, 23], "23 h is sure: 0 h next to it is not written");
+  assertEquals(dialHours(clockHours([], 0.55)), [0, 3, 6, 9, 12, 15, 18, 21]);
 });
