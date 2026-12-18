@@ -1056,24 +1056,31 @@
     "help": "Ton win % estimé avec chaque arme sur ce mode et ces maps, d'après tes matchs (le 2e nombre : tes matchs sur ces maps). Les petits échantillons sont ramenés vers ta moyenne."
   },
   "goal": {
-    "title": "Objectif de session",
-    "intro": "Un seul point à travailler, compté par 3 minutes de jeu. L'accueil le suit en direct pendant la session, et le bilan de session dit s'il est tenu.",
+    "title": "Objectifs de session",
+    "intro": "Jusqu'à 3 stats à travailler, comptées par match. L'accueil les suit pendant la session et le bilan dit lesquelles sont tenues.",
     "none": "Pas d'objectif en ce moment.",
     "label": "Objectif",
-    "unit": "/3 min",
+    "unit": "par match",
     "target": "Cible",
-    "save": "Fixer",
-    "clear": "Retirer",
     "invalid": "Entre un nombre positif.",
-    "avg": "Ta moyenne sur tes 50 derniers matchs : {v} /3 min. La cible proposée est 10 % mieux.",
-    "help": "Objectif fixé dans Sessions, compté par 3 minutes de jeu sur les matchs de cette session.",
+    "avg": "ta moyenne : {v}",
+    "help": "Fixés dans Sessions, comptés par match sur les matchs de cette session.",
     "stat": {
-      "label": "Statistique",
       "deaths": "Morts",
       "ka": "Élim. + assist.",
       "specials": "Spéciaux",
       "paint": "Encrage"
-    }
+    },
+    "unitOld": "par 3 min",
+    "labelMany": "Objectifs",
+    "avgNote": "Cible proposée : ta moyenne sur tes 50 derniers matchs, 10 % mieux. Tout est enregistré dès que tu modifies.",
+    "add": "Ajouter",
+    "remove": "Retirer {stat}",
+    "saved": "Enregistré",
+    "max": "3 objectifs au plus : retires-en un pour en ajouter un autre.",
+    "old": "Cet objectif se compte encore par 3 minutes. Ajoutes-en un par match pour le remplacer : tes sessions passées gardent l'ancien calcul.",
+    "held": "{n} sur {of} tenus",
+    "heldOne": "{n} sur {of} tenu"
   },
   "deepcut": {
     "g1": {

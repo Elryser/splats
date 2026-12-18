@@ -158,20 +158,23 @@ Deno.test("weapon detail: you against the same weapon in your lobbies", async ()
   app.close();
 });
 
-Deno.test("session goal: set, read back with suggestions, cleared; not applied to sessions played before", async () => {
+Deno.test("session goals: up to 3 per match, read back with suggestions, cleared; not applied to sessions played before", async () => {
   const app = await demo();
   const g0 = await (await handle(get("/api/goal"), app, PORT)).json();
-  assertEquals(g0.goal, null);
+  assertEquals(g0.goals, []);
   assertEquals(typeof g0.suggest.deaths.avg, "number");
-  assertEquals((await handle(post("/api/goal", { stat: "deaths", target: "nope" }), app, PORT)).status, 400);
-  assertEquals((await handle(post("/api/goal", { stat: "deaths", target: 3.5 }), app, PORT)).status, 200);
+  assertEquals((await handle(post("/api/goal", { goals: [{ stat: "deaths", target: "nope" }] }), app, PORT)).status, 400);
+  const four = ["deaths", "ka", "specials", "paint"].map((stat) => ({ stat, target: 3 }));
+  assertEquals((await handle(post("/api/goal", { goals: four }), app, PORT)).status, 400);
+  const two = [{ stat: "deaths", target: 3.5 }, { stat: "specials", target: "2,5" }];
+  assertEquals((await handle(post("/api/goal", { goals: two }), app, PORT)).status, 200);
   const g1 = await (await handle(get("/api/goal"), app, PORT)).json();
-  assertEquals([g1.goal.stat, g1.goal.target], ["deaths", 3.5]);
+  assertEquals(g1.goals.map((g: { stat: string; target: number; unit: string }) => [g.stat, g.target, g.unit]), [["deaths", 3.5, "match"], ["specials", 2.5, "match"]]);
   const [last] = await (await handle(get("/api/sessions?limit=1"), app, PORT)).json();
   const d = await (await handle(get(`/api/sessions/${last.id}`), app, PORT)).json();
-  assertEquals(d.goal, null);
-  await handle(post("/api/goal", { stat: null }), app, PORT);
-  assertEquals((await (await handle(get("/api/goal"), app, PORT)).json()).goal, null);
+  assertEquals(d.goals, []);
+  await handle(post("/api/goal", { goals: [] }), app, PORT);
+  assertEquals((await (await handle(get("/api/goal"), app, PORT)).json()).goals, []);
   app.close();
 });
 

@@ -97,7 +97,7 @@ export async function render(root, ctx, id) {
         ? h("div", { class: "chip-group" }, Object.entries(s.xp).map(([rule, v]) => h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rules.${rule}`)} ${delta(v)}`)),
           anarchyPointsChip(s.anarchyPoints))
         : null,
-      goalLine(d.goal),
+      goalLine(d.goals, { summary: true }),
       luckLine(d.luck, d.held),
       trialLine(ctx, newBuild, "builds.sessionNew"),
       medalsLine(d.medals),

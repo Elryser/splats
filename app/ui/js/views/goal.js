@@ -1,58 +1,127 @@
-// Session goal (1.2): one stat per 3 minutes, set in the Sessions page's side card, followed on the home card and
-// the session.
-import { h } from "../dom.js";
+// Session goals (1.2; since 1.3.26 up to 3 at once, counted per match): set in the Sessions page's side card,
+// followed on the home card and judged in the session's report.
+import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { num } from "./common.js";
 
 const STATS = ["deaths", "ka", "specials", "paint"];
-const fmt = (stat, v) => (v == null ? "—" : num(v, stat === "paint" ? 0 : 1));
+const MAX = 3;
+/** "5", "4,5", "993": no ",0" on a round target. */
+const fmt = (stat, v) => (v == null ? "—" : num(v, stat === "paint" || Number.isInteger(v) ? 0 : 1));
 const sign = (stat) => (stat === "deaths" ? "≤" : "≥");
+const unitOf = (g) => t(g.unit === "per3" ? "goal.unitOld" : "goal.unit");
 
-/** "Goal: deaths ≤ 3.5 /3 min · 2.4 ✓", or null without a goal. */
-export function goalLine(g) {
-  if (!g) return null;
-  const verdict = g.met == null ? "" : g.met ? " ✓" : " ✗";
-  return h("p", { class: ["goal-line", g.met == null ? "" : g.met ? "pos" : "neg"], title: t("goal.help") },
-    `${t("goal.label")} : ${t(`goal.stat.${g.stat}`)} ${sign(g.stat)} ${fmt(g.stat, g.target)} ${t("goal.unit")}`,
-    g.value == null ? "" : ` · ${fmt(g.stat, g.value)}${verdict}`);
+/** One goal: "Morts ≤ 4 · 3,6 ✓", coloured once judged. */
+function goalChip(g) {
+  const tick = g.met == null ? "" : g.met ? " ✓" : " ✗";
+  return h("span", { class: ["goal-chip", g.met == null ? null : g.met ? "pos" : "neg"] },
+    `${t(`goal.stat.${g.stat}`)} ${sign(g.stat)} ${fmt(g.stat, g.target)}`,
+    g.value == null ? null : h("strong", { class: "num" }, ` · ${fmt(g.stat, g.value)}${tick}`));
 }
 
-/** The block of the Sessions page's side card: the goal in force, and a form to set or clear it. */
-export function goalBlock(data, ctx, redraw) {
-  let stat = data.goal?.stat ?? "deaths";
-  const input = h("input", { class: "input small num", inputmode: "decimal", style: { width: "90px" }, "aria-label": t("goal.target") });
-  const avg = h("p", { class: "muted small-note" });
-  const msg = h("p", { class: "error", "aria-live": "polite", style: { margin: 0 } });
-  const fill = () => {
-    const s = data.suggest?.[stat];
-    input.value = data.goal?.stat === stat ? String(data.goal.target) : s?.target != null ? String(s.target) : "";
-    avg.textContent = s?.avg != null ? t("goal.avg", { v: fmt(stat, s.avg) }) : "";
-    sel.value = stat;
-    signEl.textContent = sign(stat);
+/**
+ * A session's goals on one line: "Objectifs (par match) [Morts ≤ 4 · 3,6 ✓] [Spéciaux ≥ 2,5 · 2,1 ✗]", and with
+ * summary "1 sur 2 tenu" (the session's report). Null without goals: the home card stays as it was.
+ */
+export function goalLine(goals, { summary = false } = {}) {
+  if (!goals?.length) return null;
+  const judged = goals.filter((g) => g.met != null);
+  return h("div", { class: "goal-line", title: t("goal.help") },
+    h("span", { class: "goal-line-label" }, `${t(goals.length > 1 ? "goal.labelMany" : "goal.label")} (${unitOf(goals[0])})`),
+    goals.map(goalChip),
+    summary && judged.length ? h("span", { class: "goal-held" }, t("goal.held", { n: judged.filter((g) => g.met).length, of: judged.length })) : null);
+}
+
+/** Reads a target typed in the page ("3,5" or "3.5"); null when it is not a positive number. */
+function readTarget(s) {
+  const v = Number(String(s).replace(/\s/g, "").replace(",", "."));
+  return Number.isFinite(v) && v > 0 && v <= 5000 ? v : null;
+}
+
+/**
+ * The Sessions page's side block: the goals in force, each editable in place, and the stats left to add. Every
+ * change is saved at once (no button to forget); the block redraws itself, not the page.
+ */
+export function goalBlock(data, ctx) {
+  const old = data.goals?.length && data.goals[0].unit === "per3" ? data.goals : null;
+  let list = old ? [] : (data.goals ?? []).map((g) => ({ stat: g.stat, target: g.target }));
+  let oldShown = !!old;
+  const box = h("div", { class: "side-block goal-block" });
+  const status = h("p", { class: "goal-status", role: "status", "aria-live": "polite" });
+  let timer = 0;
+  const say = (text, error = false) => {
+    status.textContent = text;
+    status.classList.toggle("error", error);
+    clearTimeout(timer);
+    if (!error) timer = setTimeout(() => (status.textContent = ""), 2500);
   };
-  const sel = h("select", { class: "input small", "aria-label": t("goal.stat.label"), onChange: (e) => { stat = e.target.value; fill(); } },
-    STATS.map((s) => h("option", { value: s }, t(`goal.stat.${s}`))));
-  const signEl = h("span", { class: "num" });
   const save = async () => {
     try {
-      await ctx.api.post("/api/goal", { stat, target: input.value });
-      redraw();
+      await ctx.api.post("/api/goal", { goals: list.filter((g) => g.target != null) });
+      oldShown = false;
+      say(`${t("goal.saved")} ✓`);
     } catch {
-      msg.textContent = t("goal.invalid");
+      say(t("goal.invalid"), true);
     }
   };
-  const clear = async () => {
-    await ctx.api.post("/api/goal", { stat: null });
-    redraw();
+  const suggest = (stat) => data.suggest?.[stat] ?? {};
+  let focusStat = null;
+
+  const row = (g) => {
+    const input = h("input", { class: "input small num", inputmode: "decimal", "aria-label": `${t("goal.target")} · ${t(`goal.stat.${g.stat}`)}` });
+    input.value = g.target == null ? "" : fmt(g.stat, g.target);
+    input.addEventListener("change", async () => {
+      const v = readTarget(input.value);
+      input.setAttribute("aria-invalid", v == null ? "true" : "false");
+      if (v == null) return say(t("goal.invalid"), true);
+      g.target = v;
+      await save();
+    });
+    input.addEventListener("keydown", (e) => e.key === "Enter" && input.blur());
+    if (focusStat === g.stat) queueMicrotask(() => input.focus());
+    const avg = suggest(g.stat).avg;
+    // Two lines, so a long stat name never squeezes the target: name and remove, then sign, target, unit, average.
+    return h("div", { class: "goal-item" },
+      h("div", { class: "goal-item-stat" }, t(`goal.stat.${g.stat}`)),
+      h("span", { class: "goal-sign num", "aria-hidden": "true" }, sign(g.stat)),
+      input,
+      h("span", { class: "goal-unit" }, t("goal.unit")),
+      avg != null ? h("span", { class: "goal-avg num" }, t("goal.avg", { v: fmt(g.stat, avg) })) : null,
+      h("button", {
+        type: "button", class: "goal-x", "aria-label": t("goal.remove", { stat: t(`goal.stat.${g.stat}`) }),
+        onClick: async () => {
+          list = list.filter((x) => x !== g);
+          oldShown = false;
+          paint();
+          await save();
+        },
+      }, "×"));
   };
-  fill();
-  return h("div", { class: "side-block goal-block" },
-    h("h3", {}, t("goal.title")),
-    h("p", { class: "muted small-note" }, t("goal.intro")),
-    data.goal ? goalLine({ ...data.goal, value: null, met: null }) : h("p", { class: "muted goal-none" }, t("goal.none")),
-    h("div", { class: "goal-form" }, sel, signEl, input, h("span", { class: "muted" }, t("goal.unit")),
-      h("button", { type: "button", class: "btn-small primary", onClick: save }, t("goal.save")),
-      data.goal ? h("button", { type: "button", class: "btn-small", onClick: clear }, t("goal.clear")) : null),
-    avg,
-    msg);
+
+  const add = async (stat) => {
+    const g = { stat, target: suggest(stat).target ?? null };
+    list = [...list, g];
+    oldShown = false; // the new goals replace the old one, per 3 minutes
+    focusStat = stat;
+    paint();
+    focusStat = null;
+    if (g.target != null) await save();
+  };
+
+  function paint() {
+    const left = STATS.filter((s) => !list.some((g) => g.stat === s));
+    mount(box,
+      h("h3", {}, t("goal.title")),
+      h("p", { class: "muted small-note" }, t("goal.intro")),
+      oldShown ? [goalLine(old), h("p", { class: "muted small-note" }, t("goal.old"))] : null,
+      list.length ? h("div", { class: "goal-list" }, list.map(row)) : oldShown ? null : h("p", { class: "muted goal-none" }, t("goal.none")),
+      list.length < MAX
+        ? h("div", { class: "goal-add" }, h("span", { class: "goal-add-label" }, t("goal.add")),
+          left.map((s) => h("button", { type: "button", class: "btn-small", onClick: () => add(s) }, `+ ${t(`goal.stat.${s}`)}`)))
+        : h("p", { class: "muted small-note" }, t("goal.max")),
+      h("p", { class: "muted small-note" }, t("goal.avgNote")),
+      status);
+  }
+  paint();
+  return box;
 }

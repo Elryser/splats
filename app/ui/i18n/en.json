@@ -1056,24 +1056,31 @@
     "help": "Your estimated win % with each weapon on this mode and these maps, from your matches (second number: your matches on these maps). Small samples are pulled toward your average."
   },
   "goal": {
-    "title": "Session goal",
-    "intro": "One thing to work on, counted per 3 minutes of play. The home page follows it live during the session, and the session report says whether you held it.",
+    "title": "Session goals",
+    "intro": "Up to 3 stats to work on, counted per match. The home page follows them during the session and the report says which ones you held.",
     "none": "No goal right now.",
     "label": "Goal",
-    "unit": "/3 min",
+    "unit": "per match",
     "target": "Target",
-    "save": "Set",
-    "clear": "Remove",
     "invalid": "Enter a positive number.",
-    "avg": "Your average over your last 50 matches: {v} /3 min. The suggested target is 10% better.",
-    "help": "Goal set on the Sessions page, counted per 3 minutes of play over this session's matches.",
+    "avg": "your average: {v}",
+    "help": "Set in Sessions, counted per match over this session's matches.",
     "stat": {
-      "label": "Stat",
       "deaths": "Deaths",
       "ka": "Splats + assists",
       "specials": "Specials",
       "paint": "Inking"
-    }
+    },
+    "unitOld": "per 3 min",
+    "labelMany": "Goals",
+    "avgNote": "Suggested target: your average over your last 50 matches, 10 % better. Every change is saved at once.",
+    "add": "Add",
+    "remove": "Remove {stat}",
+    "saved": "Saved",
+    "max": "3 goals at most: remove one to add another.",
+    "old": "This goal is still counted per 3 minutes. Add one per match to replace it: your past sessions keep the old count.",
+    "held": "{n} of {of} held",
+    "heldOne": "{n} of {of} held"
   },
   "deepcut": {
     "g1": {

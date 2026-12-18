@@ -163,7 +163,7 @@ export async function render(root, ctx, arg) {
     h("div", { class: "row sessions-layout" },
       h("div", { class: "grow stack" }, sessionsCard(ctx, day), fatigueCard(fat, lang)),
       h("section", { class: "card side session-side" },
-        goal ? goalBlock(goal, ctx, () => render(root, ctx, arg)) : null,
+        goal ? goalBlock(goal, ctx) : null,
         idealBlock(fat),
         warmupBlock(fat),
         hoursBlock(fat, lang),
