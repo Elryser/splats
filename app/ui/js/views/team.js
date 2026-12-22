@@ -307,7 +307,8 @@ export async function render(root, ctx) {
       teamId = null; // deleted meanwhile
       d = await ctx.api.get(q(null));
     }
-    ctx.teamId = teamId; // "Get ready for a set" keeps the same team
+    ctx.teamId = teamId;
+    ctx.teamName = d.team?.name ?? null; // "Get ready for a set" keeps the same team
     let body;
     const heat = tab === "maps" || tab === "sets" ? await ctx.api.get(`/api/heatmap?group=private${d.team ? `&team=${d.team.id}` : ""}`) : null;
     if (tab === "roster") body = rosterTab(d, draw);

@@ -10,7 +10,7 @@ import { tarPack, tarUnpack } from "./tar.ts";
 export const BACKUP_FORMAT = "splats-backup";
 /** Settings that are secrets of this PC (Discord webhook, phone key): never written to a backup, kept on restore. */
 /** Kept out of backups and left as they are by a restore: secrets, and facts about this PC's install. */
-export const LOCAL_META = ["discord", "phone", "lastRunVersion", "updatedFrom", "backupCopyDir", "backupCopyAt", "backupCopyError"];
+export const LOCAL_META = ["discord", "phone", "obs", "lastRunVersion", "updatedFrom", "backupCopyDir", "backupCopyAt", "backupCopyError"];
 export const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
 const AUTO_DAYS = 7, AUTO_KEEP = 4;
 

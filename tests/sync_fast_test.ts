@@ -1,7 +1,7 @@
 import { assert_, assertEquals } from "./_assert.ts";
 import { generateFixtures } from "./fixtures/gen.ts";
 import { FakeSource } from "../app/collect/fake_source.ts";
-import { FAST_CHECK_MS, SyncService } from "../app/collect/sync.ts";
+import { FAST_CHECK_MS, LIVE_CHECK_MS, SyncService } from "../app/collect/sync.ts";
 import { openDb } from "../app/db/db.ts";
 import { Repo } from "../app/db/repo.ts";
 import { Archive } from "../app/collect/archive.ts";
@@ -20,12 +20,13 @@ async function setup() {
   const repo = new Repo(openDb(":memory:"));
   const source = new FakeSource(fx);
   let clock = Date.UTC(2030, 0, 1);
+  const onAir = { now: false };
   const sync = new SyncService({
     repo, archive: new Archive(await Deno.makeTempDir()), source, accountId: "acc", log: memoryLogger(), intervalMin: 5,
-    now: () => clock,
+    now: () => clock, live: () => onAir.now,
   });
   return {
-    repo, source, sync,
+    repo, source, sync, onAir,
     setClock: (t: number) => (clock = t),
     reveal: () => fx.lists.latest.unshift(newest),
   };
@@ -150,4 +151,14 @@ Deno.test("the refresh button always runs a full sync, even in the minutes after
   assertEquals(source.profileCalls, profiles + 1, "a full sync refreshes the profile (Series, X Power)");
   assertEquals(Date.parse(sync.status().lastSyncAt!), end + 3 * MIN);
   sync.stop();
+});
+
+Deno.test("1.6: on air in the studio, the next match is looked for every 30 seconds, then at the usual pace", async () => {
+  const { sync, onAir } = await setup(), now = Date.UTC(2030, 0, 1);
+  onAir.now = true;
+  await sync.runOnce();
+  assertEquals([sync.status().fastCheck, Date.parse(sync.status().nextRunAt!) - now], [true, LIVE_CHECK_MS]);
+  onAir.now = false;
+  await sync.runOnce();
+  assertEquals([sync.status().fastCheck, Date.parse(sync.status().nextRunAt!) - now], [false, 5 * MIN]);
 });

@@ -1,0 +1,100 @@
+// The studio's addresses (1.6), all under /api/studio. The phone reads them all, and changes the show only (scene,
+// score, card, moment, slow motion) when the player allowed it: see phoneMayDrive.
+import type { App } from "../app.ts";
+import { makeZip } from "../diag/diagnostics.ts";
+import { obsSources } from "./obs_actions.ts";
+import { ObsError } from "./obs_ws.ts";
+import { cleanCard, emptyShow, giveGame, patchShow, SCENES, type Side, undoGame } from "./show.ts";
+import { airPayload, studioPayload } from "./studio_api.ts";
+
+const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+
+export const phoneMayDrive = (method: string, path: string) => method === "POST" && /^\/api\/studio\/(scene|game|card|mark|replay)$/.test(path);
+
+export async function studioRoute(app: App, acc: string, req: Request, url: URL, o: { port: number; remote: boolean }, body: () => Promise<Record<string, unknown>>): Promise<Response | null> {
+  const p = url.pathname.slice("/api/studio".length), st = app.studio, now = new Date();
+  if (req.method === "GET") {
+    if (p === "") return json(await studioPayload(app, acc, o, now));
+    if (p === "/live") return st.stream();
+    if (p === "/air") return json(airPayload(app, acc, now));
+    if (p === "/obs") return json({ state: st.link.state, health: st.health, replaying: st.replaying });
+    if (p === "/sources") return json({ sources: st.link.state === "on" ? await obsSources(st.link).catch(() => []) : [] });
+    if (p === "/pictures.zip" && !o.remote) {
+      const files = Object.fromEntries(st.shots.list.map((x, i) => [`${String(i + 1).padStart(4, "0")}.jpg`, x]));
+      return new Response(makeZip(files) as Uint8Array<ArrayBuffer>, { headers: { "content-type": "application/zip", "content-disposition": 'attachment; filename="SPLATS-images.zip"' } });
+    }
+    return null;
+  }
+  if (req.method !== "POST") return null;
+  if (o.remote && !(phoneMayDrive(req.method, url.pathname) && st.prefs().remote)) return json({ code: "read_only" }, 403);
+  const b = await body(), done = async () => json(await studioPayload(app, acc, o, new Date()));
+  /** OBS's answer when it says no, told to the page as it is. */
+  const ask = async (f: () => Promise<unknown>) => {
+    try {
+      await f();
+      return await done();
+    } catch (e) {
+      if (e instanceof ObsError) return json({ code: e.code ? "obs_refused" : "obs_off", message: e.message }, 409);
+      if (e instanceof Error && /^(no_browser|replay_\w+)$/.test(e.message)) return json({ code: e.message }, 409);
+      throw e;
+    }
+  };
+  if (p === "") {
+    st.write(acc, patchShow(st.show(acc), b));
+    return await done();
+  }
+  if (p === "/new") {
+    // Another set: the look, your side and the casters stay; the score, the maps and the opponent start again.
+    const s = st.show(acc), e = emptyShow();
+    st.write(acc, { ...s, games: Array.from({ length: s.bo }, () => ({ ...e.games[0] })), b: s.own === "b" ? s.b : { ...s.b, name: "", logo: null }, a: s.own === "b" ? { ...s.a, name: "", logo: null } : s.a, opponentId: null, card: null, scene: s.onAir ? "start" : e.scene });
+    return await done();
+  }
+  if (p === "/scene") {
+    const scene = SCENES.find((x) => x === b.scene);
+    if (!scene) return json({ code: "bad_scene" }, 400);
+    await st.scene(acc, scene, now, { min: Number(b.min) || 0 });
+    return await done();
+  }
+  if (p === "/off") {
+    st.off(acc);
+    return await done();
+  }
+  if (p === "/game") {
+    if (b.side !== "a" && b.side !== "b") return json({ code: "bad_side" }, 400);
+    const s = st.show(acc);
+    st.write(acc, b.undo === true ? undoGame(s, b.side as Side) : giveGame(s, b.side as Side, now));
+    return await done();
+  }
+  if (p === "/card") {
+    const s = st.show(acc), until = b.pin === true ? null : new Date(now.getTime() + s.look.cardSec * 1000).toISOString(), card = b.clear === true ? null : cleanCard(b, until);
+    st.write(acc, { ...s, card });
+    if (card?.until) Deno.unrefTimer(setTimeout(() => st.tell(), s.look.cardSec * 1000 + 60)); // the screen takes it off
+    return await done();
+  }
+  if (p === "/mark") {
+    await st.mark(acc, String(b.text ?? ""), now);
+    return await done();
+  }
+  if (p === "/replay") {
+    if (st.link.state !== "on") return json({ code: "obs_off" }, 409);
+    // Answers when the slow motion starts, or says why it cannot; the return to the scene goes on by itself.
+    return await ask(() => new Promise<void>((ok, no) => {
+      const began = setInterval(() => st.replaying && ok(), 40);
+      st.replay().then(ok, no).finally(() => clearInterval(began));
+    }));
+  }
+  if (p === "/obs") {
+    st.saveObs(b);
+    return await done();
+  }
+  if (p === "/obs/add") {
+    const home = /^(localhost|127\.)/.test(st.prefs().host), { urls } = await studioPayload(app, acc, o, now), to = home ? urls.here : urls.lan;
+    return to ? await ask(() => st.addScreen(to)) : json({ code: "lan_off" }, 409);
+  }
+  if (p === "/obs/output" && (b.what === "stream" || b.what === "record")) return await ask(() => st.output(b.what as "stream" | "record", b.on === true));
+  if (p === "/pictures") {
+    st.shoot(typeof b.source === "string" && b.source ? b.source : null);
+    return await done();
+  }
+  return null;
+}

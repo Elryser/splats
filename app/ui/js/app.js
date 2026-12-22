@@ -36,6 +36,7 @@ const VIEWS = {
   series: () => import("./views/series.js"),
   review: () => import("./views/review.js"),
   prep: () => import("./views/prep.js"),
+  studio: () => import("./views/studio.js"),
 };
 const NAV = ["home", "rotations", "sessions", "xp", "maps", "analysis", "team", "history"];
 /** Pages reached from a nav entry keep that entry lit. */
@@ -185,6 +186,11 @@ function accountMenu(acc) {
         close();
         ctx.navigate("#/settings");
       }),
+      // 1.6: the OBS studio, just under the settings; a mark while it is on air.
+      item([t("studio.title"), ctx.status.onAir ? h("span", { class: "menu-air" }, t("studio.onAir")) : null], () => {
+        close();
+        ctx.navigate("#/studio");
+      }),
       h("div", { class: "menu-sep", role: "separator" }),
       h("p", { class: "menu-label" }, t("account.accounts")),
       accounts.map((a) =>
@@ -307,7 +313,7 @@ function openMenu(current) {
   h("button", { type: "button", class: "menu-search", onClick: openSearch }, t("pal.open")),
   h("nav", { class: "menu-big", "aria-label": t("nav.main") }, NAV.map((v) => link(v, t(`nav.${v}`)))),
   ctx.status?.account
-    ? h("div", { class: "menu-small" }, link("profile", t("account.profile")), link("settings", t("account.settings")))
+    ? h("div", { class: "menu-small" }, link("profile", t("account.profile")), link("settings", t("account.settings")), link("studio", t("studio.title")))
     : null);
   document.body.append(menuSheet);
   document.body.classList.add("menu-open");

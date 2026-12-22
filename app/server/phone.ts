@@ -4,14 +4,18 @@
 import type { App } from "../app.ts";
 import type { Repo } from "../db/repo.ts";
 import { handle } from "./server.ts";
+import { phoneMayDrive } from "../studio/routes.ts";
 
 export const PHONE_PORT = 47322;
 const COOKIE = "splats_k";
 /** Routes the phone never gets: whole-data downloads and diagnostics. */
-const BLOCKED = ["/api/backup", "/api/export.csv", "/api/diag"];
+const BLOCKED = ["/api/backup", "/api/export.csv", "/api/diag", "/api/studio/pictures.zip"];
 
-/** The only write a phone may make: POST /api/deaths/<match>, a short list of known words. */
-export const phoneMayWrite = (method: string, path: string) => method === "POST" && /^\/api\/deaths\/[\w-]+$/.test(path);
+/**
+ * What a phone may write: POST /api/deaths/<match>, a short list of known words; and, since 1.6, the show of the
+ * studio, which the studio itself refuses unless the player allowed the phone as a remote.
+ */
+export const phoneMayWrite = (method: string, path: string) => (method === "POST" && /^\/api\/deaths\/[\w-]+$/.test(path)) || phoneMayDrive(method, path);
 /** More than enough for 30 causes. */
 const MAX_WRITE = 2000;
 
@@ -71,7 +75,8 @@ export function lanHandler(app: App, mainPort: number, settings: () => PhoneSett
       // does not send a Strict cookie on the redirect that follows. Lax is enough: it is not sent with another site's POST.
       return new Response(null, {
         status: 302,
-        headers: { location: "/", "set-cookie": `${COOKIE}=${ph.key}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000` },
+        // The same page without the key (1.6: OBS on a second PC opens /onair.html this way).
+        headers: { location: url.pathname.startsWith("//") ? "/" : url.pathname, "set-cookie": `${COOKIE}=${ph.key}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000` },
       });
     }
     const cookie = (req.headers.get("cookie") ?? "").split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) ?? "";
@@ -114,6 +119,7 @@ export class PhoneServer {
   async stop() {
     const s = this.server;
     this.server = null;
+    if (s) this.app.studio.dropPages();
     await s?.shutdown();
   }
 }

@@ -30,7 +30,7 @@ export const SETTINGS = [
   { section: "backup", key: "backup.copyTitle" },
   { section: "phone", key: "phone.title", help: "phone.help" },
   { section: "share", key: "discord.title", help: "discord.help" },
-  { section: "share", key: "overlay.title", help: "overlay.help" },
+  { section: "share", key: "studio.title", help: "studio.fromSettings" },
   { section: "patches", key: "settings.patches", help: "settings.patchesHelp" },
   { section: "updates", key: "sets.updates" },
 ];

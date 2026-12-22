@@ -32,6 +32,8 @@ const MINUTE = 60_000;
 export const FAST_CHECK_MS = MINUTE;
 /** "Playing": the last match ended less than this long ago (a match plus the lobby fits well inside). */
 const ACTIVE_MS = 12 * MINUTE;
+/** On air (1.6), so that the players' table comes soon after a map. */
+export const LIVE_CHECK_MS = 30_000;
 
 export type SyncDeps = {
   repo: Repo;
@@ -43,6 +45,8 @@ export type SyncDeps = {
   now?: () => number;
   onNewMatches?: (keys: string[]) => void;
   images?: ImageCache | null;
+  /** 1.6: the studio is on air: the next match is looked for every 30 seconds. */
+  live?: () => boolean;
 };
 
 /** SplatNet's lists (each keeps its latest 50 matches) and the modes they hold (1.3.15). Splatfest battles are left
@@ -312,9 +316,9 @@ export class SyncService {
 
   /** Every minute right after a match, else the chosen interval. */
   private planNext() {
-    const end = this.d.repo.lastMatchEnd(this.d.accountId);
-    this.fast = !!this.d.source.latestBattleIds && end !== null && this.now() - Date.parse(end) < ACTIVE_MS;
-    this.nextRunAt = this.now() + (this.fast ? FAST_CHECK_MS : this.d.intervalMin * MINUTE);
+    const end = this.d.repo.lastMatchEnd(this.d.accountId), live = this.d.live?.() ?? false;
+    this.fast = !!this.d.source.latestBattleIds && (live || end !== null && this.now() - Date.parse(end) < ACTIVE_MS);
+    this.nextRunAt = this.now() + (!this.fast ? this.d.intervalMin * MINUTE : live ? LIVE_CHECK_MS : FAST_CHECK_MS);
   }
 
   /**

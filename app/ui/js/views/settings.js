@@ -256,22 +256,16 @@ async function phoneCard(ctx) {
   return h("section", { class: "card" }, h("h2", {}, t("phone.title")), h("p", { class: "muted set-help" }, t("phone.help")), box);
 }
 
+/** 1.6: OBS has its own page, in the menu of the profile picture. The address of before still works. */
 function overlayCard() {
   const url = `${location.origin}/overlay.html`;
-  const msg = h("span", { class: "dim", "aria-live": "polite" });
   return h("section", { class: "card" },
-    h("h2", {}, t("overlay.title")),
-    h("p", { class: "muted set-help" }, t("overlay.help")),
-    h("div", { class: "patch-row" },
-      h("code", { class: "url-box" }, url),
-      h("button", { type: "button", class: "btn-small", onClick: async () => {
-        try {
-          await navigator.clipboard.writeText(url);
-          msg.textContent = t("overlay.copied");
-        } catch { /* no clipboard: the address is on screen */ }
-      } }, t("overlay.copy")),
-      h("a", { class: "btn-small", href: url, target: "_blank", rel: "noopener" }, t("overlay.preview")),
-      msg));
+    h("h2", {}, t("studio.title")),
+    h("p", { class: "muted set-help" }, t("studio.fromSettings")),
+    h("div", {}, h("a", { class: "btn-small primary", href: "#/studio" }, t("studio.open"))),
+    h("p", { class: "muted small-note", style: { margin: 0 } }, t("studio.oldBar")),
+    h("div", { class: "patch-row" }, h("code", { class: "url-box" }, url),
+      h("button", { type: "button", class: "btn-small", onClick: (e) => navigator.clipboard?.writeText(url).then(() => (e.target.textContent = t("overlay.copied"))) }, t("overlay.copy"))));
 }
 
 async function discordCard(ctx) {

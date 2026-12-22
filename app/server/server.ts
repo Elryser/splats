@@ -53,6 +53,7 @@ import { cleanMark, markPeriods, marksKey, MAX_MARKS, readMarks } from "../analy
 import { cleanTrial, readTrials, startTrial, stopTrial, trialReport, trialsKey } from "../analyze/trials.ts";
 import { prepPayload, savePrep } from "../team/prep_api.ts";
 import { phoneMayWrite } from "./phone.ts";
+import { studioRoute } from "../studio/routes.ts";
 import { seasonOf } from "../analyze/seasons.ts";
 
 /** Your rank and points as you gave them, for one account; null when none or unreadable. */
@@ -183,6 +184,7 @@ async function status(app: App) {
   const account = app.accountId ? app.repo.getAccount(app.accountId) : null;
   const iconKey = app.accountId ? app.repo.getProfile(app.accountId)?.iconUrl : null;
   return {
+    onAir: !!app.accountId && app.studio.show(app.accountId).onAir,
     version: app.version,
     demo: app.demo,
     consent: app.hasConsent(),
@@ -863,6 +865,10 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         ? json({ ok: true })
         : json({ code: "not_found" }, 404);
     }
+    // 1.6: the studio: OBS, the set on air, the caster's page.
+    if (p === "/api/studio" || p.startsWith("/api/studio/")) {
+      return await studioRoute(app, accountId, req, url, { port, remote: !!opts.readOnly }, () => body(req)) ?? json({ code: "not_found" }, 404);
+    }
     if (p === "/api/phone" && (req.method === "GET" || req.method === "POST")) {
       if (req.method === "POST") {
         const b = await body(req);
@@ -1082,6 +1088,7 @@ export async function startServer(opts: { app: App; basePort?: number }): Promis
       return {
         port,
         close: async () => {
+          opts.app.studio.dropPages(); // a page that follows the studio would keep the server open
           await server.shutdown();
           await phone.stop();
         },

@@ -42,6 +42,7 @@ import { bestNineOf, friendNamesKey } from "./analyze/research_api.ts";
 import { friendAlert, friendArrivals } from "./coach/friend_alerts.ts";
 import { lossSoundFile, removeCustomSound, saveCustomSound, soundDir } from "./coach/sound.ts";
 import type { Speaker } from "./news/deepcut.ts";
+import { Studio } from "./studio/service.ts";
 
 export type StopLoss = {
   lossStreak: number;
@@ -189,6 +190,8 @@ export type App = {
   close(): void;
   /** Fetches the item names of the app language if they are older than a week. */
   refreshNames(): void;
+  /** 1.6: the studio (OBS, the set on air, the caster's page). */
+  studio: Studio;
   /** The phone server (set by startServer). */
   phone?: { apply(): Promise<void>; stop(): Promise<void>; readonly running: boolean };
   /** A .splats file with the database and the raw archive (no Nintendo tokens). */
@@ -394,7 +397,9 @@ export async function createApp(
     }
     const sync = new SyncService({
       repo, archive, source, accountId: id, log, intervalMin: settings().syncIntervalMin, images,
-      onNewMatches: () => {
+      live: () => app.studio.live(id),
+      onNewMatches: (keys) => {
+        app.studio.onMatches(id, keys).catch((e) => log.warn("studio update failed", e));
         if (demo) seedDemoMmr(repo, id);
         coach(id).catch((e) => log.warn("coach check failed", e));
         // Crowned players in the new matches: their division and rank (reads a top 500 only when needed).
@@ -502,6 +507,7 @@ export async function createApp(
     syncs,
     updater,
     exitForUpdate: null,
+    studio: null as unknown as Studio, // just below: it needs the app
     updatedFrom: () => repo.getMeta("updatedFrom"),
     markUpdateSeen: () => repo.deleteMeta("updatedFrom"),
     settings,
@@ -867,10 +873,13 @@ export async function createApp(
       }
     },
     close() {
+      app.studio.stop();
       for (const id of [...syncs.keys()]) stopAccount(id);
       repo.db.close();
     },
   };
+
+  app.studio = new Studio(app);
 
   /** A newly added login that turns out to be an account we already know takes that account's place. */
   async function mergeIfKnown(newId: string): Promise<string> {

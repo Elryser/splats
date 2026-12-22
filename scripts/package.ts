@@ -79,6 +79,22 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.6.0
+- Régie OBS, dans le menu de ta photo de profil : tout ton stream depuis une page. Prépare un set (équipes, couleurs,
+  logos, maps, casters), passe à l'antenne, donne les maps. Tes matchs privés remplissent le set tout seuls, avec le
+  tableau des huit joueurs entre deux maps.
+- Un seul écran à ajouter dans OBS : score, casters, début, pause, fin, compte à rebours. Il ne couvre jamais le
+  chrono ni les joueurs du jeu.
+- À dire maintenant : des phrases prêtes pour le caster (balle de set, bilan sur la map, meilleur joueur, changement
+  d'arme...), à afficher d'un clic. SPLATS dit quand un chiffre n'est pas encore sûr.
+- OBS relié (OBS 28 ou plus récent) : l'écran ajouté en un clic, les scènes d'OBS qui suivent celles de SPLATS et
+  l'inverse (Stream Deck compris), le ralenti des dernières secondes, l'enregistrement et le direct.
+- Chapitres : le début, chaque map et tes moments forts notés au temps de ta vidéo, à coller dans YouTube.
+- Stream solo : une barre discrète (session, XP, objectif, dernier match) et une carte après chaque match.
+- Le téléphone peut servir de télécommande pour la régie, si tu l'autorises sur le PC.
+- Couleurs : quatre fonds de plus (noir profond, bleu nuit, vert abysse, bordeaux), le noir reste celui de départ. Et
+  les couleurs de victoire et de défaite se choisissent, avec une paire pour les daltoniens.
+
 NOUVEAU DANS LA 1.5.0
 - Revue de match, mort par mort : tu regardes ton replay sur la Switch, et sur la page SPLATS (PC ou téléphone) tu
   touches ce qui t'a tué à chaque mort : mal placé, duel perdu, pris à revers, spécial adverse, seul contre deux,

@@ -30,7 +30,7 @@ const stepText = (s) => s.kind === "weapon"
   ? [t("prep.s.weapon", { weapon: s.weapon.weaponName }), t("prep.s.weaponWhy", { n: s.n, of: s.of })]
   : [t(`prep.s.${s.kind}`, { map: cellName(s.cell) }), record(s.cell)];
 
-function sheetCard(d, steps) {
+function sheetCard(d, steps, toAir) {
   const lines = steps.map(stepText);
   const btn = h("button", { type: "button", class: "btn-small primary", onClick: async () => {
     const head = [d.opponent ? t("opp.title", { opp: oppName(d.opponent) }) : t("prep.title"), `BO${d.bo}`].join(" · ");
@@ -38,7 +38,7 @@ function sheetCard(d, steps) {
     btn.textContent = t("xp.copied");
     setTimeout(() => (btn.textContent = t("prep.copy")), 1500);
   } }, t("prep.copy"));
-  return h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("prep.sheet")), lines.length ? btn : null),
+  return h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("prep.sheet")), h("div", { class: "pp-do" }, toAir, lines.length ? btn : null)),
     lines.length
       ? h("ol", { class: "pp-steps" }, lines.map(([a, b], i) => h("li", {}, h("span", { class: "pp-num num" }, i + 1), h("div", {}, h("strong", {}, a), b ? h("span", { class: "muted num" }, b) : null))))
       : h("p", { class: "muted" }, t("prep.sheetNone")));
@@ -96,6 +96,12 @@ export async function render(root, ctx, arg) {
     });
     const bo = h("select", { class: "input", "aria-label": t("prep.format"), disabled: readOnly }, d.bestOf.map((n) => h("option", { value: n, selected: n === d.bo ? true : null }, `BO${n}`)));
     bo.addEventListener("change", () => save({ bo: Number(bo.value) }));
+    // 1.6: this set in the OBS studio, with its opponent, its format and your team.
+    const air = h("button", { type: "button", class: "btn-small", onClick: async () => {
+      await ctx.api.post("/api/studio", { kind: "set", bo: d.bo, opponentId: d.opponent?.id ?? null, b: { name: d.opponent ? oppName(d.opponent) : "" }, own: "a", ...(ctx.teamId ? { teamId: ctx.teamId, a: { name: ctx.teamName ?? "" } } : {}) });
+      ctx.studioSet = true;
+      ctx.navigate("#/studio");
+    } }, t("studio.toAir"));
     const cols = prepColumns(d.cells, avg).map((c) => ({ ...c, shown: d.maps.length ? c.cells : c.cells.filter((x) => [...c.cells].sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight)).slice(0, PER_RULE).includes(x)) }));
     mount(root,
       h("div", { class: "page-head" },
@@ -106,7 +112,7 @@ export async function render(root, ctx, arg) {
         ? [h("div", { class: "pp-cols", style: { "--n": cols.length } }, cols.map((c) => h("div", { class: "pp-col" }, h("h2", {}, t(`rulesShort.${c.rule}`)), c.shown.map((x) => mapCard(x, avg, met))))),
           h("p", { class: "muted small-note pp-note" }, [d.maps.length ? null : t("prep.allMaps"), avg == null ? null : t("prep.legend", { rate: pct(avg) })].filter(Boolean).join(" "))]
         : h("section", { class: "card" }, emptyState({ title: t("prep.empty"), text: t("prep.emptyText") })),
-      h("div", { class: ["pp-foot", met ? null : "one"] }, sheetCard(d, prepSheet(d.cells, avg, d.opponent)), met ? theirCard(d.opponent) : null));
+      h("div", { class: ["pp-foot", met ? null : "one"] }, sheetCard(d, prepSheet(d.cells, avg, d.opponent), readOnly ? null : air), met ? theirCard(d.opponent) : null));
   };
   try {
     draw(await ctx.api.get(url()));

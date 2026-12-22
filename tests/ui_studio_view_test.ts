@@ -1,0 +1,22 @@
+import { assertEquals } from "./_assert.ts";
+import { chapterLines, drawMaps, stamp, tooClose, tooDark } from "../app/ui/js/studio_view.js";
+
+// 1.6: the studio's page.
+Deno.test("the chapters, ready for YouTube: in order, never closer than ten seconds", () => {
+  assertEquals([stamp(0), stamp(65_900), stamp(3_725_000)], ["0:00", "1:05", "1:02:05"]);
+  const c = [{ ms: 0, n: "Début" }, { ms: 182_400, n: "Map 1" }, { ms: 182_900, n: "trop près" }, { ms: 61_000, n: "avant" }];
+  assertEquals(chapterLines(c, (x: { n: string }) => x.n), ["0:00 Début", "1:01 avant", "3:02 Map 1"]);
+  // On air straight in play: the first line is the map, not a start nobody needs.
+  assertEquals(chapterLines([{ ms: 0, kind: "start", n: "Début" }, { ms: 900, kind: "map", n: "Map 1" }], (x: { n: string }) => x.n), ["0:00 Map 1"]);
+});
+
+Deno.test("two team colours too close, or too dark for the panels, are told", () => {
+  assertEquals([tooClose("#4F7BFF", "#FFC23D"), tooClose("#4F7BFF", "#5B8CFF"), tooDark("#101840"), tooDark("#4F7BFF")], [false, true, true, false]);
+});
+
+Deno.test("maps drawn from the tournament's list: the rules in turn, no map twice while another is left", () => {
+  const rules = ["zones", "tower", "rainmaker", "clams"], pool = ["zones|s1", "zones|s2", "tower|s1", "tower|s3", "rainmaker|s4", "clams|s5"];
+  const g = drawMaps(pool, 5, rules, () => 0);
+  assertEquals([g.map((x: { rule: string }) => x.rule), g.map((x: { stageId: string }) => x.stageId)], [["zones", "tower", "rainmaker", "clams", "zones"], ["s1", "s3", "s4", "s5", "s2"]]);
+  assertEquals([drawMaps([], 5, rules), drawMaps(["zones|s1"], 3, rules, () => 0.9).length], [[], 3]);
+});
