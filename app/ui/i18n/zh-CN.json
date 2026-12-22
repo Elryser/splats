@@ -432,7 +432,8 @@
     "showLess": "收起",
     "noBadges": "徽章将在下次同步时获取。",
     "powerSeen": "从你本赛季的挑战对战中读取的武器实力（任天堂的武器列表没有提供）。",
-    "weaponsPage": "第 {from}–{to} 个，共 {n} 个"
+    "weaponsPage": "第 {from}–{to} 个，共 {n} 个",
+    "xpPeaks": "各模式最高 XP"
   },
   "player": {
     "notFound": "未找到玩家",

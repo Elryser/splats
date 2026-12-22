@@ -525,6 +525,9 @@ button.sg-cell { background: var(--ink); cursor: pointer; }
 .pf-id .profile-id { flex-wrap: nowrap; } .pf-id .avatar { flex: none; } .pf-id .profile-id > :last-child { flex: 1 1 auto; min-width: 0; }
 .pf-stats { display: grid; grid-template-columns: repeat(5, minmax(0, auto)); justify-content: space-between; gap: 18px 16px; }
 .pf-stats .stat-value { white-space: nowrap; }
+.pf-xp { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 14px; padding-top: 18px; border-top: 1px solid var(--border); } .pf-xp h2 { font-size: 17px; } .pf-xp .small-note { margin: 0; }
+.pf-xp ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .pf-xp li { display: flex; flex-direction: column; gap: 5px; padding: 14px 16px; border-radius: 18px; background: var(--surface-2); min-width: 0; }
+.pf-xp li span { flex: 1; font-size: 13px; font-weight: 800; color: var(--muted); } .pf-xp strong { font-size: 27px; line-height: 1.1; font-weight: 900; letter-spacing: -.01em; } .pf-xp li small { font-size: 12px; font-weight: 600; color: var(--dim); }
 .pf-row { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr); gap: 20px; }
 .pf-row.low { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .nine-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -548,6 +551,7 @@ button.sg-cell { background: var(--ink); cursor: pointer; }
   /* Nine figures, three a line: they took a whole screen, one under the other. */
   .pf-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; } .pf-stats .stat-value { font-size: 18px; } .pf-stats .stat-label { font-size: 11px; }
   .pf-id .avatar-lg { width: 64px; height: 64px; }
+  .pf-xp ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .pf-xp li { padding: 12px 13px; } .pf-xp strong { font-size: 23px; }
   .pf-recs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nine-grid { gap: 8px; } .nine-grid li { height: 96px; padding: 8px 9px; } .nine-grid li > strong { font-size: 15px; } .nine-name { font-size: 11px; } .nine-grid .wicon { left: 8px; }
   .trophy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .trophy-block { padding: 12px 10px; } .trophy-row { gap: 12px; } .trophy-block h3 { font-size: 13px; }

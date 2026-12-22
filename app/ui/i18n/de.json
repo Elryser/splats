@@ -432,7 +432,8 @@
     "showLess": "Weniger anzeigen",
     "noBadges": "Die Abzeichen kommen mit der nächsten Synchronisierung.",
     "powerSeen": "Waffen-Power aus deinen Serienkämpfen dieser Saison (Nintendos Waffenliste liefert keine).",
-    "weaponsPage": "{from}–{to} von {n}"
+    "weaponsPage": "{from}–{to} von {n}",
+    "xpPeaks": "Höchste XP pro Modus"
   },
   "player": {
     "notFound": "Spieler nicht gefunden",

@@ -432,7 +432,8 @@
     "showLess": "Minder tonen",
     "noBadges": "De badges komen bij de volgende synchronisatie.",
     "powerSeen": "Serie-wapenkracht uit je Serie-gevechten van dit seizoen (Nintendo's wapenlijst gaf er geen).",
-    "weaponsPage": "{from}–{to} van {n}"
+    "weaponsPage": "{from}–{to} van {n}",
+    "xpPeaks": "Hoogste XP per modus"
   },
   "player": {
     "notFound": "Speler niet gevonden",

@@ -60,7 +60,7 @@ export async function render(root, ctx) {
   const weaponsCard = h("section", { class: "card", id: "weapons" });
   const nineCard = h("section", { class: "card" });
   // 1.4: who you are, then your season's best and your achievements (1.9) side by side, then what you have piled up. The X Power
-  // per rule is on the Match X page, with its curve.
+  // of the season is on the Match X page, with its curve.
   mount(root,
     h("h1", { class: "page-title" }, t("profile.title")),
     h("section", { class: "card pf-head" },
@@ -79,6 +79,11 @@ export async function render(root, ctx) {
         stat(t("profile.tracked"), num(p.tracked.matches)),
         stat(t("profile.paint"), p.paint == null ? null : num(p.paint)),
         stat(t("profile.since"), dateOf(p.since, { year: "numeric", month: "short" }))),
+      // 1.9: the best X Power ever reached in each mode, as Nintendo keeps it since the start of the game.
+      p.rules.some((r) => r.xpMax != null)
+        ? h("div", { class: "pf-xp" }, h("div", { class: "between" }, h("h2", {}, t("profile.xpPeaks")), h("span", { class: "muted small-note" }, t("profile.fromSplatnet"))),
+          h("ul", {}, p.rules.map((r) => h("li", {}, h("span", {}, t(`rules.${r.rule}`)), h("strong", { class: "num" }, xp(r.xpMax)), h("small", { class: "num" }, r.xpMax == null ? "" : dateOf(r.xpMaxDate) ?? r.xpMaxSeason ?? "")))))
+        : null,
       p.wins == null ? h("p", { class: "muted small-note" }, t("profile.waitingSync")) : null),
     h("div", { class: "pf-row" }, nineCard, achCard),
     h("div", { class: "pf-row low" },

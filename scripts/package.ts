@@ -90,6 +90,7 @@ NOUVEAU DANS LA 1.9.0
   sans son. Et jamais plus d'une notification par match.
 - Profil : les succès prennent la place des records. Les 4 plus proches, les 8 derniers, et un bouton vers la page
   entière. Tes records sont sur cette page, dans leur onglet.
+- Profil : ton XP max dans chaque mode, selon Nintendo, depuis le début du jeu, avec sa date.
 - Une image à partager pour chaque succès débloqué : clique dessus.
 - Régie OBS, stream solo : le succès s'affiche aussi à l'écran (à couper dans Apparence).
 - Correction, Régie OBS, Apparence : le bouton qui montre ton stuff affichait un nom technique.

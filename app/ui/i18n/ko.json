@@ -432,7 +432,8 @@
     "showLess": "접기",
     "noBadges": "배지는 다음 동기화 때 도착합니다.",
     "powerSeen": "이번 시즌 챌린지 경기에서 읽은 무기 파워입니다(닌텐도 무기 목록에는 없었습니다).",
-    "weaponsPage": "{n}개 중 {from}–{to}"
+    "weaponsPage": "{n}개 중 {from}–{to}",
+    "xpPeaks": "룰별 최고 XP"
   },
   "player": {
     "notFound": "플레이어를 찾을 수 없음",

@@ -432,7 +432,8 @@
     "showLess": "Réduire",
     "noBadges": "Les badges arrivent à la prochaine synchro.",
     "powerSeen": "Puissance d'arme Série relevée sur tes matchs Série de cette saison (la liste d'armes de Nintendo n'en donne pas).",
-    "weaponsPage": "{from}–{to} sur {n}"
+    "weaponsPage": "{from}–{to} sur {n}",
+    "xpPeaks": "XP max par mode"
   },
   "player": {
     "notFound": "Joueur introuvable",

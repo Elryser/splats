@@ -432,7 +432,8 @@
     "showLess": "Mostrar menos",
     "noBadges": "Las insignias llegarán con la próxima sincronización.",
     "powerSeen": "Energía por arma tomada de tus combates de Serie de esta temporada (la lista de armas de Nintendo no la da).",
-    "weaponsPage": "{from}–{to} de {n}"
+    "weaponsPage": "{from}–{to} de {n}",
+    "xpPeaks": "XP máx. por modo"
   },
   "player": {
     "notFound": "Jugador no encontrado",

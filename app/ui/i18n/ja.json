@@ -432,7 +432,8 @@
     "showLess": "折りたたむ",
     "noBadges": "バッジは次の同期で届きます。",
     "powerSeen": "今シーズンのチャレンジの試合から読み取ったブキパワーです（任天堂のブキ一覧には表示されていません）。",
-    "weaponsPage": "{n} 件中 {from}–{to}"
+    "weaponsPage": "{n} 件中 {from}–{to}",
+    "xpPeaks": "ルール別の最高XP"
   },
   "player": {
     "notFound": "プレイヤーが見つかりません",

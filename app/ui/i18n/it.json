@@ -432,7 +432,8 @@
     "showLess": "Mostra meno",
     "noBadges": "I distintivi arriveranno con la prossima sincronizzazione.",
     "powerSeen": "Potere arma Serie letto dalle tue partite Serie di questa stagione (la lista armi di Nintendo non lo fornisce).",
-    "weaponsPage": "{from}–{to} su {n}"
+    "weaponsPage": "{from}–{to} su {n}",
+    "xpPeaks": "XP max per modalità"
   },
   "player": {
     "notFound": "Giocatore non trovato",

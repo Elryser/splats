@@ -432,7 +432,8 @@
     "showLess": "Show less",
     "noBadges": "Badges arrive with the next sync.",
     "powerSeen": "Series Weapon Power read from your Series matches this season (Nintendo's weapon list gave none).",
-    "weaponsPage": "{from}–{to} of {n}"
+    "weaponsPage": "{from}–{to} of {n}",
+    "xpPeaks": "Peak XP per mode"
   },
   "player": {
     "notFound": "Player not found",
