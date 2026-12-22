@@ -24,7 +24,7 @@ export function xpChart(series, { w = 800, hgt = 230 } = {}) {
       h("line", { class: "ax-line", x1: GUTTER, x2: w, y1: tk.y, y2: tk.y }),
       h("text", { class: "ax-label", x: GUTTER - 8, y: tk.y + 4, "text-anchor": "end" }, num(tk.label)),
     ]),
-    area ? h("path", { d: area, fill: "#D6F53D", "fill-opacity": 0.09 }) : null,
-    h("path", { d: xp.d, fill: "none", stroke: "#D6F53D", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }),
-    last ? h("circle", { cx: xp.x(last.x), cy: xp.y(last.y), r: 6, fill: "#D6F53D", stroke: "var(--surface)", "stroke-width": 2.5 }) : null);
+    area ? h("path", { d: area, fill: "var(--win)", "fill-opacity": 0.09 }) : null,
+    h("path", { d: xp.d, fill: "none", stroke: "var(--win)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }),
+    last ? h("circle", { cx: xp.x(last.x), cy: xp.y(last.y), r: 6, fill: "var(--win)", stroke: "var(--surface)", "stroke-width": 2.5 }) : null);
 }

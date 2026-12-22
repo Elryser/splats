@@ -98,8 +98,8 @@ function curveCard(p) {
         h("line", { x1: m.x, x2: m.x, y1: 0, y2: hgt, stroke: "#B794F6", "stroke-dasharray": "3 4", "stroke-opacity": 0.6 }),
         h("text", { x: m.x + 4, y: 12, fill: "#B794F6", "font-size": 11, "font-weight": 800 }, m.rank),
       ]),
-      h("path", { d: lp.d, fill: "none", stroke: "#D6F53D", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }),
-      h("circle", { cx: lp.x(tr.length - 1), cy: lp.y(last.points), r: 6, fill: "#D6F53D", stroke: "var(--surface)", "stroke-width": 2.5 })),
+      h("path", { d: lp.d, fill: "none", stroke: "var(--win)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }),
+      h("circle", { cx: lp.x(tr.length - 1), cy: lp.y(last.points), r: 6, fill: "var(--win)", stroke: "var(--surface)", "stroke-width": 2.5 })),
     h("p", { class: "muted small-note" }, t("series.curveHelp", { date: day(tr[0].at), n: tr.length - 1 })));
 }
 

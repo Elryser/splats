@@ -643,11 +643,20 @@
     "window_browser": "In the browser",
     "windowHelp": "Its own window: no tabs or address bar (Edge in app mode, or your browser when Edge is missing). Takes effect the next time you open SPLATS.",
     "theme": "Theme",
-    "themeHelp": "SPLATS' colours: black brings out the mode colours, purple is the original theme.",
+    "themeHelp": "SPLATS's background. Black is the default.",
     "theme_black": "Black",
     "theme_purple": "Purple",
     "events": "Event themes",
-    "eventsHelp": "Christmas, New Year, Halloween… and Splatfests: a light decoration the week before, for your PC's country."
+    "eventsHelp": "Christmas, New Year, Halloween… and Splatfests: a light decoration the week before, for your PC's country.",
+    "theme_oled": "Pure black",
+    "theme_night": "Night blue",
+    "theme_abyss": "Deep green",
+    "theme_wine": "Burgundy",
+    "colors": "Win and loss colours",
+    "colorsHelp": "Colour-blind: a blue and a yellow chosen to stay clearly different with all three kinds of colour blindness.",
+    "colors_lime": "Lime and orange",
+    "colors_mint": "Mint and pink",
+    "colors_safe": "Colour-blind"
   },
   "season": {
     "pick": "Season",

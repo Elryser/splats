@@ -643,11 +643,20 @@
     "window_browser": "브라우저에서",
     "windowHelp": "전용 창: 탭이나 주소창 없이 (앱 모드의 Edge, Edge가 없으면 브라우저). 다음에 SPLATS를 열 때부터 적용됩니다.",
     "theme": "테마",
-    "themeHelp": "SPLATS 색상: 블랙은 모드 색이 돋보이고, 퍼플은 원래 테마입니다.",
+    "themeHelp": "SPLATS의 배경이에요. 기본은 검정이에요.",
     "theme_black": "블랙",
     "theme_purple": "퍼플",
     "events": "이벤트 테마",
-    "eventsHelp": "크리스마스, 새해, 핼러윈… 그리고 페스티벌: PC 국가에 맞춰 일주일 전부터 가벼운 장식."
+    "eventsHelp": "크리스마스, 새해, 핼러윈… 그리고 페스티벌: PC 국가에 맞춰 일주일 전부터 가벼운 장식.",
+    "theme_oled": "완전한 검정",
+    "theme_night": "밤하늘 파랑",
+    "theme_abyss": "심해 초록",
+    "theme_wine": "버건디",
+    "colors": "승리와 패배 색",
+    "colorsHelp": "색각 보정: 세 가지 색각 유형 모두에서 잘 구분되는 파랑과 노랑이에요.",
+    "colors_lime": "라임과 주황",
+    "colors_mint": "민트와 분홍",
+    "colors_safe": "색각 보정"
   },
   "season": {
     "pick": "시즌",

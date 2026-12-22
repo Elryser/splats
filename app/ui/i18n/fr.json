@@ -643,11 +643,20 @@
     "window_browser": "Dans le navigateur",
     "windowHelp": "Sa propre fenêtre : sans onglets ni barre d'adresse (Edge en mode application, ou ton navigateur si Edge manque). Prend effet la prochaine fois que tu ouvres SPLATS.",
     "theme": "Thème",
-    "themeHelp": "Les couleurs de SPLATS : le noir fait ressortir les couleurs des modes, le violet est le thème d'origine.",
+    "themeHelp": "Le fond de SPLATS. Le noir est le réglage de départ.",
     "theme_black": "Noir",
     "theme_purple": "Violet",
     "events": "Thèmes d'événement",
-    "eventsHelp": "Noël, Nouvel An, Halloween… et les festivals : un décor léger la semaine qui précède, selon le pays de ton PC."
+    "eventsHelp": "Noël, Nouvel An, Halloween… et les festivals : un décor léger la semaine qui précède, selon le pays de ton PC.",
+    "theme_oled": "Noir profond",
+    "theme_night": "Bleu nuit",
+    "theme_abyss": "Vert abysse",
+    "theme_wine": "Bordeaux",
+    "colors": "Couleurs victoire et défaite",
+    "colorsHelp": "Daltonien : un bleu et un jaune choisis pour rester bien différents avec les trois formes de daltonisme.",
+    "colors_lime": "Citron et orange",
+    "colors_mint": "Menthe et rose",
+    "colors_safe": "Daltonien"
   },
   "season": {
     "pick": "Saison",

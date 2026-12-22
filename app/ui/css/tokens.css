@@ -15,3 +15,24 @@
   --text: #F4F1F8; --muted: #B8AFC8; --dim: #9A90AB;
   --ink: #0B080F; --text-soft: #E8E2F2; --dim-2: #6E6580; --glow: rgba(91, 59, 232, 0.2);
 }
+/* 1.6: more backgrounds, black still the default. Only the greys change: the colours of the modes stay. */
+:root[data-theme="oled"] {
+  --bg: #000000; --bg-deep: #000000; --surface: #0E0E10; --surface-2: #18181B; --border: #1E1E22; --border-strong: #2A2A30;
+  --ink: #000000; --glow: rgba(255, 255, 255, 0.03);
+}
+:root[data-theme="night"] {
+  --bg: #0A0F1C; --bg-deep: #070B15; --surface: #131A2C; --surface-2: #1C2540; --border: #222C48; --border-strong: #2D395C;
+  --muted: #AFBAD4; --dim: #909CBB; --ink: #060913; --text-soft: #E3E8F4; --dim-2: #66719A; --glow: rgba(64, 120, 255, 0.18);
+}
+:root[data-theme="abyss"] {
+  --bg: #08130F; --bg-deep: #050E0B; --surface: #10201A; --surface-2: #182D25; --border: #1D352C; --border-strong: #28463B;
+  --muted: #A9C2B8; --dim: #89A599; --ink: #040B08; --text-soft: #E0EEE8; --dim-2: #5F7D70; --glow: rgba(34, 224, 176, 0.14);
+}
+:root[data-theme="wine"] {
+  --bg: #160B0F; --bg-deep: #100709; --surface: #241218; --surface-2: #331A22; --border: #3B1F28; --border-strong: #4D2934;
+  --muted: #CDB3BB; --dim: #AE929B; --ink: #0C0507; --text-soft: #F2E4E8; --dim-2: #835F6A; --glow: rgba(255, 59, 78, 0.16);
+}
+/* 1.6: the pair for a win and a loss. "safe" was chosen by simulating the three kinds of colour blindness
+   (tests/ui_theme_test.ts): blue and yellow stay as far apart in each of them; the green of "all is well" follows. */
+:root[data-colors="mint"] { --win: #3DF0C0; --loss: #FF6FA8; --led: #7DF7D8; }
+:root[data-colors="safe"] { --win: #5CB8FF; --loss: #FFB52E; --led: #A9DAFF; --level: #5CB8FF; }

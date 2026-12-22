@@ -50,3 +50,6 @@ export function resolvePaths(dataDir?: string): Paths {
     run: p.join(data, "run"),
   };
 }
+/** The backgrounds and the win and loss pairs of Settings > General (the page's list: ui/js/theme.js). */
+export const THEMES = ["black", "oled", "purple", "night", "abyss", "wine"] as const;
+export const COLORS = ["lime", "mint", "safe"] as const;

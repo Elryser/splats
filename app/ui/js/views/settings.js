@@ -6,7 +6,7 @@ import { updateCard } from "../update.js";
 import { fmtDateTime } from "../format.js";
 import { L } from "./common.js";
 import { qrSvg } from "../qr.js";
-import { applyTheme, THEMES } from "../theme.js";
+import { applyColors, applyTheme, COLORS, THEMES } from "../theme.js";
 import { searchItems } from "../palette.js";
 import { SECTIONS, SETTINGS } from "../settings_index.js";
 import { pageHead } from "./filterbar.js";
@@ -54,6 +54,9 @@ function soundPicker(ctx) {
   ctx.api.get("/api/sound").then(draw).catch(() => draw(null));
   return box;
 }
+
+/** Each pair's own colours, whatever the current one (as css/tokens.css). */
+const PAIRS = { lime: ["#D6F53D", "#FF8A4C"], mint: ["#3DF0C0", "#FF6FA8"], safe: ["#5CB8FF", "#FFB52E"] };
 
 export async function render(root, ctx, arg) {
   const s = await ctx.api.get("/api/settings");
@@ -104,9 +107,26 @@ export async function render(root, ctx, arg) {
     draw();
     return box;
   };
+  // 1.6: the pair of a win and a loss, shown as the badges of a match list; one is made for colour blindness.
+  const colorPicker = () => {
+    const box = h("div", { class: "theme-pick", role: "radiogroup", "aria-label": t("settings.colors") });
+    const draw = () => mount(box, COLORS.map((v) =>
+      h("button", { type: "button", class: "theme-opt", role: "radio", "aria-checked": String(s.colors === v),
+        onClick: () => {
+          if (s.colors === v) return;
+          s.colors = applyColors(v);
+          draw();
+          save({ colors: v });
+        } },
+        h("span", { class: "pair-sw", "data-pair": v, "aria-hidden": "true" }, h("b", { style: { background: PAIRS[v][0] } }, t("common.winShort")), h("b", { style: { background: PAIRS[v][1] } }, t("common.lossShort"))),
+        h("span", { class: "theme-name" }, t(`settings.colors_${v}`)))));
+    draw();
+    return box;
+  };
   const general = h("section", { class: "card" },
       h("h2", {}, t("settings.general")),
       row(t("settings.theme"), themePicker(), t("settings.themeHelp")),
+      row(t("settings.colors"), colorPicker(), t("settings.colorsHelp")),
       row(t("settings.events"), check(s.eventThemes, async (v) => {
         await save({ eventThemes: v });
         if (ctx.status?.settings) ctx.status.settings.eventThemes = v;

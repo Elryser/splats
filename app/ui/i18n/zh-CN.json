@@ -643,11 +643,20 @@
     "window_browser": "在浏览器中",
     "windowHelp": "独立窗口：没有标签页和地址栏（应用模式的Edge，没有Edge时用你的浏览器）。下次打开SPLATS时生效。",
     "theme": "主题",
-    "themeHelp": "SPLATS 的配色：黑色更能突出模式颜色，紫色是最初的主题。",
+    "themeHelp": "SPLATS 的背景，默认是黑色。",
     "theme_black": "黑色",
     "theme_purple": "紫色",
     "events": "节日主题",
-    "eventsHelp": "圣诞节、新年、万圣节……以及祭典：根据电脑所在国家，在节日前一周显示简单装饰。"
+    "eventsHelp": "圣诞节、新年、万圣节……以及祭典：根据电脑所在国家，在节日前一周显示简单装饰。",
+    "theme_oled": "纯黑",
+    "theme_night": "夜蓝",
+    "theme_abyss": "深绿",
+    "theme_wine": "酒红",
+    "colors": "胜负颜色",
+    "colorsHelp": "色觉辅助：选用在三种色觉类型下都能清楚区分的蓝色和黄色。",
+    "colors_lime": "青柠与橙",
+    "colors_mint": "薄荷与粉",
+    "colors_safe": "色觉辅助"
   },
   "season": {
     "pick": "赛季",

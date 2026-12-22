@@ -475,8 +475,8 @@ function trendCard(ctx) {
         h("text", { class: "ax-label", x: left - 8, y: Y(r) + 4, "text-anchor": "end" }, pct(r)),
       ]),
       d.season ? h("line", { x1: left, x2: w - pad, y1: Y(d.season.rate), y2: Y(d.season.rate), stroke: "#8FD3FF", "stroke-width": 1.5, "stroke-dasharray": "6 5" }) : null,
-      h("path", { d: line, fill: "none", stroke: "#D6F53D", "stroke-width": 2.5, "stroke-linejoin": "round" }),
-      h("circle", { cx: X(last.i), cy: Y(last.rate), r: 5, fill: "#D6F53D", stroke: "var(--surface)", "stroke-width": 2 }));
+      h("path", { d: line, fill: "none", stroke: "var(--win)", "stroke-width": 2.5, "stroke-linejoin": "round" }),
+      h("circle", { cx: X(last.i), cy: Y(last.rate), r: 5, fill: "var(--win)", stroke: "var(--surface)", "stroke-width": 2 }));
     mount(box, head, controls,
       h("p", { class: "muted set-help" }, t("trend.help", { w: d.window })),
       h("div", { class: "stat-row", style: { display: "flex", gap: "24px", flexWrap: "wrap", margin: "0 0 8px" } },

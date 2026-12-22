@@ -643,11 +643,20 @@
     "window_browser": "ブラウザで",
     "windowHelp": "専用ウィンドウ：タブやアドレスバーなし（アプリモードのEdge、Edgeがなければブラウザ）。次にSPLATSを開いたときから有効。",
     "theme": "テーマ",
-    "themeHelp": "SPLATSの配色：ブラックはモードの色が映え、パープルは最初のテーマです。",
+    "themeHelp": "SPLATSの背景です。最初は黒です。",
     "theme_black": "ブラック",
     "theme_purple": "パープル",
     "events": "イベントテーマ",
-    "eventsHelp": "クリスマス、お正月、ハロウィン…そしてフェス：PCの国に合わせて、1週間前から控えめな飾りつけ。"
+    "eventsHelp": "クリスマス、お正月、ハロウィン…そしてフェス：PCの国に合わせて、1週間前から控えめな飾りつけ。",
+    "theme_oled": "真っ黒",
+    "theme_night": "夜の青",
+    "theme_abyss": "深い緑",
+    "theme_wine": "ワインレッド",
+    "colors": "勝ちと負けの色",
+    "colorsHelp": "色覚サポート：3つの色覚タイプすべてで見分けやすい青と黄色です。",
+    "colors_lime": "ライムとオレンジ",
+    "colors_mint": "ミントとピンク",
+    "colors_safe": "色覚サポート"
   },
   "season": {
     "pick": "シーズン",

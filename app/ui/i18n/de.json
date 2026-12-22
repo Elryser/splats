@@ -643,11 +643,20 @@
     "window_browser": "Im Browser",
     "windowHelp": "Eigenes Fenster: ohne Tabs und Adressleiste (Edge im App-Modus, oder dein Browser, wenn Edge fehlt). Gilt ab dem nächsten Öffnen von SPLATS.",
     "theme": "Design",
-    "themeHelp": "Die Farben von SPLATS: Schwarz hebt die Modusfarben hervor, Lila ist das ursprüngliche Design.",
+    "themeHelp": "Der Hintergrund von SPLATS. Schwarz ist die Voreinstellung.",
     "theme_black": "Schwarz",
     "theme_purple": "Lila",
     "events": "Event-Designs",
-    "eventsHelp": "Weihnachten, Neujahr, Halloween … und Splatfeste: eine dezente Deko in der Woche davor, passend zum Land deines PCs."
+    "eventsHelp": "Weihnachten, Neujahr, Halloween … und Splatfeste: eine dezente Deko in der Woche davor, passend zum Land deines PCs.",
+    "theme_oled": "Tiefschwarz",
+    "theme_night": "Nachtblau",
+    "theme_abyss": "Tiefgrün",
+    "theme_wine": "Bordeaux",
+    "colors": "Farben für Sieg und Niederlage",
+    "colorsHelp": "Farbenblind: ein Blau und ein Gelb, die sich bei allen drei Formen der Farbenblindheit deutlich unterscheiden.",
+    "colors_lime": "Limette und Orange",
+    "colors_mint": "Minze und Pink",
+    "colors_safe": "Farbenblind"
   },
   "season": {
     "pick": "Saison",

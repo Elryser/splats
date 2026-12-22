@@ -9,6 +9,7 @@ export const SECTIONS = [
 
 export const SETTINGS = [
   { section: "general", key: "settings.theme", help: "settings.themeHelp" },
+  { section: "general", key: "settings.colors", help: "settings.colorsHelp" },
   { section: "general", key: "settings.events", help: "settings.eventsHelp" },
   { section: "general", key: "settings.lang", help: "settings.langHelp" },
   { section: "general", key: "settings.syncInterval", help: "settings.syncIntervalHelp" },

@@ -94,6 +94,17 @@ Deno.test("the theme: black by default, purple on request", async () => {
   assertEquals((await (await handle(get("/api/settings"), app, PORT)).json()).theme, "purple");
 });
 
+// 1.6: more backgrounds, and the pair of colours for a win and a loss, with one for colour blindness.
+Deno.test("the colours of a win and a loss: the usual ones by default, the colour-blind pair on request", async () => {
+  const app = await demo();
+  const now = async () => (({ theme, colors }) => [theme, colors])(await (await handle(get("/api/settings"), app, PORT)).json());
+  assertEquals(await now(), ["black", "lime"]);
+  await handle(post("/api/settings", { theme: "night", colors: "safe" }), app, PORT);
+  assertEquals(await now(), ["night", "safe"]);
+  await handle(post("/api/settings", { colors: "infrared" }), app, PORT);
+  assertEquals(await now(), ["night", "safe"]);
+});
+
 // 1.3.14: the launcher and the installer share two choices with the engine through files in the run folder:
 // start with Windows (run/autostart) and how SPLATS opens (run/window: its own window, or the browser).
 Deno.test("settings read the launcher's files: start with Windows and how SPLATS opens", async () => {

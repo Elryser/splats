@@ -8,7 +8,7 @@ import { updateBanner } from "./update.js";
 import { friendsMenu } from "./friends_menu.js";
 import { blurBehind } from "./backdrop.js";
 import { chatById, pickChat } from "./deepcut_chats.js";
-import { applyTheme, earlyTheme } from "./theme.js";
+import { applyColors, applyTheme, earlyTheme } from "./theme.js";
 import { activeEvent, countryOf } from "./events.js";
 import { errorCard, loading } from "./views/states.js";
 import { pauseFromAlerts } from "./views/pause.js";
@@ -99,7 +99,7 @@ const icon = {
     h("svg", { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": "true" }, h("path", { d: "M3 8.5l3 3 7-7", fill: "none", stroke: "currentColor", "stroke-width": "2.4", "stroke-linecap": "round" })),
   chevron: () =>
     h("svg", { width: 14, height: 22, viewBox: "0 0 14 22", "aria-hidden": "true" },
-      h("path", { d: "M3 2l9 9-9 9", fill: "none", stroke: "#D6F53D", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" })),
+      h("path", { d: "M3 2l9 9-9 9", fill: "none", stroke: "var(--win)", "stroke-width": "3", "stroke-linecap": "round", "stroke-linejoin": "round" })),
 };
 ctx.icon = icon;
 
@@ -628,6 +628,7 @@ async function start() {
     const s = await api.get("/api/status");
     ctx.status = s;
     if (s.settings?.theme) applyTheme(s.settings.theme);
+    if (s.settings?.colors) applyColors(s.settings.colors);
     if (s.settings?.lang && localStorage.getItem("splats.langChosen")) lang = s.settings.lang;
   } catch { /* engine starting */ }
   await setLang(lang);

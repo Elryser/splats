@@ -28,7 +28,7 @@ export async function drawRecap(card, hideName) {
   const css = getComputedStyle(document.documentElement);
   const font = css.getPropertyValue("--font").trim() || "sans-serif";
   const body = font;
-  const lime = "#c6f432", orange = "#ff8a5b";
+  const lime = css.getPropertyValue("--win").trim() || "#D6F53D", orange = css.getPropertyValue("--loss").trim() || "#FF8A4C";
   // Background: dark with two ink splashes.
   g.fillStyle = "#121019";
   g.fillRect(0, 0, W, H);

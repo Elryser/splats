@@ -21,7 +21,7 @@ import { sessionForm } from "./coach/coach_api.ts";
 import { buildFatigue, pauseGain } from "./analyze/fatigue.ts";
 import { buildRecords, newRecords } from "./analyze/personal_records.ts";
 import { join } from "node:path";
-import { APP_VERSION, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN, UPDATE_REPO, USER_AGENT } from "./config.ts";
+import { APP_VERSION, COLORS, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN, THEMES, UPDATE_REPO, USER_AGENT } from "./config.ts";
 import { Updater } from "./update/updater.ts";
 import { RANKED_RULES } from "./types.ts";
 import { addSnapshot, type MetaState, power500, rollMeta, type Snapshot, weaponShares } from "./analyze/top500.ts";
@@ -82,8 +82,10 @@ export type Settings = {
   focus: boolean;
   /** A sound with the losing streak alert, played by the PC (1.3.3). */
   lossSound: boolean;
-  /** 1.3.18: SPLATS' colours: black (default) or the former purple. */
-  theme: "black" | "purple";
+  /** SPLATS' background: black (default) or one of the others (1.3.18, 1.6). */
+  theme: typeof THEMES[number];
+  /** 1.6: the pair of a win and a loss; "safe" is made for colour blindness. */
+  colors: typeof COLORS[number];
   /** 1.3.18: Christmas, New Year, Halloween... and Splatfests: a light decoration the week before. */
   eventThemes: boolean;
 };
@@ -316,7 +318,8 @@ export async function createApp(
     bestMapAlerts: repo.getMeta("bestMapAlerts") !== "0",
     focus: repo.getMeta("focus") === "1",
     lossSound: repo.getMeta("lossSound") !== "0",
-    theme: repo.getMeta("theme") === "purple" ? "purple" : "black",
+    theme: THEMES.find((x) => x === repo.getMeta("theme")) ?? "black",
+    colors: COLORS.find((x) => x === repo.getMeta("colors")) ?? "lime",
     eventThemes: repo.getMeta("eventThemes") !== "0",
   });
   // After a self-update (or any newer version), remember where we came from until the user saw the notice.
@@ -522,7 +525,8 @@ export async function createApp(
         bestMapAlerts: typeof s.bestMapAlerts === "boolean" ? s.bestMapAlerts : cur.bestMapAlerts,
         focus: typeof s.focus === "boolean" ? s.focus : cur.focus,
         lossSound: typeof s.lossSound === "boolean" ? s.lossSound : cur.lossSound,
-        theme: s.theme === "black" || s.theme === "purple" ? s.theme : cur.theme,
+        theme: THEMES.find((x) => x === s.theme) ?? cur.theme,
+        colors: COLORS.find((x) => x === s.colors) ?? cur.colors,
         eventThemes: typeof s.eventThemes === "boolean" ? s.eventThemes : cur.eventThemes,
       };
       repo.setMeta("syncIntervalMin", String(next.syncIntervalMin));
@@ -539,6 +543,7 @@ export async function createApp(
       repo.setMeta("focus", next.focus ? "1" : "0");
       repo.setMeta("lossSound", next.lossSound ? "1" : "0");
       repo.setMeta("theme", next.theme);
+      repo.setMeta("colors", next.colors);
       repo.setMeta("eventThemes", next.eventThemes ? "1" : "0");
       await Deno.writeTextFile(join(paths.run, "autostart"), next.autostart ? "1\n" : "0\n");
       await Deno.writeTextFile(join(paths.run, "window"), `${next.window}\n`);

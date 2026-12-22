@@ -643,11 +643,20 @@
     "window_browser": "En el navegador",
     "windowHelp": "Ventana propia: sin pestañas ni barra de direcciones (Edge en modo aplicación, o tu navegador si falta Edge). Se aplica la próxima vez que abras SPLATS.",
     "theme": "Tema",
-    "themeHelp": "Los colores de SPLATS: el negro resalta los colores de los modos, el morado es el tema original.",
+    "themeHelp": "El fondo de SPLATS. El negro es el de partida.",
     "theme_black": "Negro",
     "theme_purple": "Morado",
     "events": "Temas de eventos",
-    "eventsHelp": "Navidad, Año Nuevo, Halloween… y los Splatfests: una decoración ligera la semana anterior, según el país de tu PC."
+    "eventsHelp": "Navidad, Año Nuevo, Halloween… y los Splatfests: una decoración ligera la semana anterior, según el país de tu PC.",
+    "theme_oled": "Negro puro",
+    "theme_night": "Azul noche",
+    "theme_abyss": "Verde abismo",
+    "theme_wine": "Burdeos",
+    "colors": "Colores de victoria y derrota",
+    "colorsHelp": "Daltónico: un azul y un amarillo elegidos para distinguirse bien con los tres tipos de daltonismo.",
+    "colors_lime": "Lima y naranja",
+    "colors_mint": "Menta y rosa",
+    "colors_safe": "Daltónico"
   },
   "season": {
     "pick": "Temporada",

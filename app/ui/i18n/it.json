@@ -643,11 +643,20 @@
     "window_browser": "Nel browser",
     "windowHelp": "Finestra propria: senza schede né barra degli indirizzi (Edge in modalità app, o il tuo browser se manca Edge). Vale dalla prossima apertura di SPLATS.",
     "theme": "Tema",
-    "themeHelp": "I colori di SPLATS: il nero mette in risalto i colori delle modalità, il viola è il tema originale.",
+    "themeHelp": "Lo sfondo di SPLATS. Il nero è quello iniziale.",
     "theme_black": "Nero",
     "theme_purple": "Viola",
     "events": "Temi degli eventi",
-    "eventsHelp": "Natale, Capodanno, Halloween… e gli Splatfest: una decorazione leggera la settimana prima, secondo il paese del tuo PC."
+    "eventsHelp": "Natale, Capodanno, Halloween… e gli Splatfest: una decorazione leggera la settimana prima, secondo il paese del tuo PC.",
+    "theme_oled": "Nero puro",
+    "theme_night": "Blu notte",
+    "theme_abyss": "Verde abisso",
+    "theme_wine": "Bordeaux",
+    "colors": "Colori di vittoria e sconfitta",
+    "colorsHelp": "Daltonico: un blu e un giallo scelti per restare ben diversi con le tre forme di daltonismo.",
+    "colors_lime": "Lime e arancione",
+    "colors_mint": "Menta e rosa",
+    "colors_safe": "Daltonico"
   },
   "season": {
     "pick": "Stagione",

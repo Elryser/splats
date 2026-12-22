@@ -7,7 +7,7 @@ import { img, initials, weaponIcon } from "../img.js";
 import { searchItems } from "../palette.js";
 import { SECTIONS, SETTINGS } from "../settings_index.js";
 import { relClass, relVerdict, sumWr } from "../reliability.js";
-import { applyTheme } from "../theme.js";
+import { applyColors, applyTheme, COLORS, THEMES } from "../theme.js";
 
 const ICONS = {
   page: "M5 4h9l5 5v11H5zM14 4v5h5", chart: "M5 19v-6M12 19V5M19 19v-9", list: "M4 7h16M4 12h16M4 17h10", filter: "M4 7h16M7 12h10M10 17h4",
@@ -58,9 +58,13 @@ export async function openPalette(ctx, app) {
       if (m) ctx.navigate(`#/match/${encodeURIComponent(m.key)}`);
     } },
     { group: "actions", label: t("header.resync"), lead: () => glyph("sync"), run: () => app.resync() },
-    ...["black", "purple"].map((v) => ({ group: "actions", label: `${t("settings.theme")} : ${t(`settings.theme_${v}`)}`, lead: () => glyph("gear"), run: () => {
+    ...THEMES.map((v) => ({ group: "actions", label: `${t("settings.theme")} : ${t(`settings.theme_${v}`)}`, lead: () => glyph("gear"), run: () => {
       applyTheme(v);
       ctx.api.post("/api/settings", { theme: v }).catch(() => {});
+    } })),
+    ...COLORS.map((v) => ({ group: "actions", label: `${t("settings.colors")} : ${t(`settings.colors_${v}`)}`, lead: () => glyph("gear"), run: () => {
+      applyColors(v);
+      ctx.api.post("/api/settings", { colors: v }).catch(() => {});
     } })),
   ];
   let weapons = [], maps = [], players = [], shown = [], active = 0, seq = 0, timer = 0;
