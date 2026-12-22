@@ -630,6 +630,7 @@ async function start() {
   await setLang(lang);
   window.addEventListener("hashchange", route);
   await route();
+  pollAlerts(); // a break already running shows at once, not at the first refresh
   await updateEvent().catch(() => {});
   setInterval(() => updateEvent().catch(() => {}), 30 * 60_000);
   setInterval(async () => {

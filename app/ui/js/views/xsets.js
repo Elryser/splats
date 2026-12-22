@@ -110,7 +110,8 @@ const SHOWN = 6;
 export function setsCard(list, { total, matchTable }) {
   const sets = [...list].reverse();
   const box = h("section", { class: "card" });
-  let all = false, matches = false;
+  // Matches kept before SPLATS stored their set (or none finished yet): straight to the matches.
+  let all = false, matches = !sets.length;
   const pips = (s) => h("span", { class: "pips" }, s.matches.map((m) =>
     h("a", { class: ["pip", m.outcome], href: `#/match/${encodeURIComponent(m.key)}`, title: `${m.stageName}${m.knockout ? ` · ${t("outcome.ko")}` : ""}`,
       "aria-label": `${m.stageName} · ${t(`outcome.${m.outcome}Long`)}` }, t(`outcome.${m.outcome}`))));
@@ -118,7 +119,7 @@ export function setsCard(list, { total, matchTable }) {
     const shown = all ? sets : sets.slice(0, SHOWN);
     mount(box,
       h("div", { class: "between" }, h("h2", {}, t(matches ? "history.count" : "xs.last", { n: total })),
-        h("button", { type: "button", class: "link-btn", "aria-expanded": matches ? "true" : "false", onClick: () => { matches = !matches; draw(); } }, t(matches ? "xs.backToSets" : "xs.seeMatches", { n: total }))),
+        !sets.length ? null : h("button", { type: "button", class: "link-btn", "aria-expanded": matches ? "true" : "false", onClick: () => { matches = !matches; draw(); } }, t(matches ? "xs.backToSets" : "xs.seeMatches", { n: total }))),
       matches ? matchTable() : h("div", { class: "xsets" },
         h("div", { class: "xset head" }, ["xs.colSet", "xs.colMatches", "xs.colMaps", "xp.xp", "xs.colAfter"].map((k) => h("span", {}, t(k)))),
         shown.map((s) => h("div", { class: "xset" },

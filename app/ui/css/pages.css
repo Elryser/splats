@@ -389,6 +389,8 @@ span.du-pic { display: none; }
   .mm-dot { width: 27px; height: 27px; margin: -13.5px 0 0 -13.5px; } .mm-dot.sure { width: 29px; height: 29px; margin: -14.5px 0 0 -14.5px; } .mm-blot { inset: -5px; width: 39px; height: 39px; }
   .mm-dot .wicon { font-size: 9px; }
   .mm-zone { font-size: 12px; }
+  /* Between the dots it was covered: out of the way, with the line it names. */
+  .mm-avg { top: 6px !important; left: 6px; transform: none; font-size: 11px; display: inline-flex; align-items: center; gap: 6px; } .mm-avg::before { content: ""; width: 16px; border-top: 2px dashed var(--text); }
   .mm-right { flex-direction: column; } .mm-right > .card { flex: none; }
 }
 
@@ -532,7 +534,7 @@ button.sg-cell { background: var(--ink); cursor: pointer; }
 @media (max-width: 720px) {
   .ts-row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 10px; }
   .ts-sqs { grid-column: 1 / -1; order: 4; gap: 4px; } .ts-sq { height: 28px; }
-  .tp { grid-template-columns: minmax(84px, 1.4fr) repeat(var(--n), minmax(0, 1fr)); gap: 4px; } .tp-map { font-size: 12px; } .tp-h { font-size: 10px; } .tp-c { font-size: 11.5px; height: 32px; }
+  .tp { grid-template-columns: minmax(88px, 1.5fr) repeat(var(--n), minmax(0, 1fr)); gap: 4px; } .tp-map { font-size: 11.5px; letter-spacing: -0.02em; } .tp-h { font-size: 10px; } .tp-c { font-size: 11.5px; height: 32px; }
 }
 
 /* Settings: one section at a time ---------------------------------------------------------------------------- */
@@ -577,7 +579,7 @@ kbd { font-family: inherit; font-size: 11px; font-weight: 800; padding: 2px 7px;
 .pal-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; } .pal-text strong { font-size: 14px; font-weight: 800; } .pal-text span { font-size: 12px; font-weight: 600; color: var(--muted); } .pal-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pal-end { font-size: 13px; font-weight: 900; } .pal-none { padding: 12px; }
 .pal-foot { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 12px 12px 2px; border-top: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--dim); } .pal-foot span { display: inline-flex; align-items: center; gap: 6px; }
-@media (max-width: 1400px) { .search-btn { flex-basis: 150px; } }
+@media (max-width: 1400px) { .search-btn { flex: 0 0 auto; padding-right: 14px; } .search-btn > kbd { display: none; } }
 @media (max-width: 1180px) { .search-btn { flex: 0 0 44px; padding: 0; justify-content: center; } .search-btn > span, .search-btn > kbd { display: none; } }
 @media (max-width: 720px) {
   .topbar .search-btn { display: none; } /* in the menu */

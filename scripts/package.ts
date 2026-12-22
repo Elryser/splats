@@ -79,6 +79,34 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.4.0
+- Match : la page devient un duel. Une bande d'encre partagée selon le score, pourquoi ce match, puis les deux
+  équipes face à face sur le chiffre de ton choix (élim. + assists, morts, spéciaux, encrage). Le bouton
+  « Ancienne version » remet les tableaux, et ton choix est retenu.
+- Session : le fil de la session, tes victoires moins tes défaites match après match, avec les pauses, les modes et
+  les séries ; « Ce qui a compté », tes objectifs en barres, et les matchs à revoir.
+- Match X : quatre jauges qui choisissent le mode, du départ de la saison à ton objectif. La courbe a un point par
+  set, la liste montre chaque set avec ses matchs, et « Ce que vaut un set » se lit en barres.
+- Maps & modes : une carte par map avec un réservoir par mode, rangées en « Tes terrains » et « À travailler ».
+  Le tableau d'avant reste à un clic.
+- Analyse, Performance : tout sur un écran, une tuile par question avec sa réponse ; un clic ouvre l'analyse
+  complète. Nouveau : le moment où tu prends les KO.
+- Analyse, Matchups : la carte des armes. En dehors de la bande grise, c'est sûr ; dedans, le hasard suffit. Touche
+  une arme pour son détail par mode et par map, contre toi ou avec toi.
+- Bilans : la saison entière, un carré par jour, plus grand quand tu joues plus.
+- Profil : nouvelle disposition, Best Nine en 3 par 3, records battus ces 7 derniers jours en vert.
+- Équipe : chaque set avec une case par match, le pool de maps, et quoi demander ou éviter.
+- Une seule barre de filtres sur Analyse, Historique et Maps, à la couleur du mode choisi. Elle s'adapte : Series ou
+  Open en Anarchie, Territoire ou Festival, et le choix d'un mode de jeu là où il y en a plusieurs.
+- Ctrl+K cherche partout : armes, maps, joueurs, pages, réglages. Sur téléphone, c'est dans le menu.
+- Réglages : une rubrique à la fois, et une recherche.
+- Après une série de défaites, un écran de pause se vide en 5 minutes. Un bouton le ferme, et il se coupe dans
+  Réglages, Sessions et alertes.
+- Chargement, pages vides et erreurs plus clairs ; si SPLATS ne répond plus, la page réessaie toute seule.
+- Corrigé : les chiffres des courbes ne sont plus traversés par la ligne et restent lisibles sur téléphone, le
+  vide sous les onglets de Match X, « 1 sessions », le décor des événements coupé sur grand écran, et le filtre par
+  arme qui manquait sur téléphone.
+
 NOUVEAU DANS LA 1.3.30
 - Analyse, Tendance : le graphique redevient comme avant, sans la bande olive que la 1.3.28 avait fait apparaître
   par erreur. La marge des derniers matchs reste écrite à côté de ton win %.

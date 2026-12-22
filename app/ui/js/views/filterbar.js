@@ -61,7 +61,13 @@ export async function filterBar(ctx, state, onChange, { rule = true, weapon = tr
   // The page is redrawn on every choice: the keyboard stays on the button it was on.
   const back = state.focus;
   state.focus = null;
-  if (back) requestAnimationFrame(() => bar.querySelector(`[data-k="${back}"]`)?.focus({ preventScroll: true }));
+  // The bar joins the page once its figures have arrived: wait for it (5 s at most).
+  const until = performance.now() + 5000;
+  const refocus = () => {
+    if (bar.isConnected) bar.querySelector(`[data-k="${back}"]`)?.focus({ preventScroll: true });
+    else if (performance.now() < until) requestAnimationFrame(refocus);
+  };
+  if (back) requestAnimationFrame(refocus);
   return bar;
 }
 
