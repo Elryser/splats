@@ -26,6 +26,8 @@ export function obsTab(now, act, ctx) {
         h("li", {}, h("strong", {}, S("step3")), h("p", {}, S("step3Help")), h("button", { type: "button", class: "btn-small", disabled: true }, S("add")))));
   }
   const byHand = (d) => card(S("byHand"), help(S("byHandHelp")), urlRow(d.urls.here), d.urls.lan ? [help(S("secondPc")), urlRow(d.urls.lan)] : null);
+  const dock = (d) => card(S("dockTitle"), help(S("dockHelp")), urlRow(d.urls.dock));
+  const snipe = () => card(S("snipeTitle"), help(S("snipeHelp")));
   const phone = (o) => card(S("phoneTitle"), h("div", { class: "st-ticks" }, tick(S("remote"), o.remote, (v) => act("/obs", { remote: v }))), help(S("remoteHelp")));
 
   return {
@@ -37,7 +39,7 @@ export function obsTab(now, act, ctx) {
       shown = sign;
       if (o.state !== "on") {
         const waiting = o.enabled && o.state !== "bad_password";
-        return void mount(el, waiting ? h("section", { class: "card st-lost" }, h("p", {}, o.state === "connecting" ? S("obsWait") : S("unreachable")), unlink()) : steps(o), h("div", { class: "st-pair" }, byHand(d), phone(o)));
+        return void mount(el, waiting ? h("section", { class: "card st-lost" }, h("p", {}, o.state === "connecting" ? S("obsWait") : S("unreachable")), unlink()) : steps(o), h("div", { class: "st-pair" }, byHand(d), dock(d), phone(o), snipe()));
       }
       if (sources === null) {
         sources = [];
@@ -52,7 +54,7 @@ export function obsTab(now, act, ctx) {
           card(S("mapScenes"), help(S("mapHelp")), h("div", { class: "st-look" }, SCENES.map((k) => field(S(`scene_${k}`), select(S(`scene_${k}`), opts, o.map[k] ?? "", (v) => act("/obs", { map: { ...o.map, [k]: v } })))))),
           card(S("pics"), help(S("picsHelp")), field(S("picSource"), src), h("div", { class: "st-inline" }, h("button", { type: "button", class: "btn-small", disabled: !d.shots.on && !sources.length, onClick: () => act("/pictures", { source: d.shots.on ? null : src.value }) }, S(d.shots.on ? "picsStop" : "picsStart")),
             d.shots.n && !d.shots.on ? h("a", { class: "btn-small", href: "/api/studio/pictures.zip", download: "SPLATS-images.zip" }, S("picsGet", { n: d.shots.n })) : d.shots.on ? h("span", { class: "num" }, S("picsN", { n: d.shots.n })) : null), d.shots.error ? h("p", { class: "error" }, d.shots.error) : null),
-          phone(o), byHand(d)));
+          dock(d), phone(o), snipe(), byHand(d)));
     },
   };
 }

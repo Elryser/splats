@@ -6,8 +6,8 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { copyText, L, tintPage } from "./common.js";
 import { chapterLines, stamp } from "../studio_view.js";
-import { inkOn, tagOf } from "../onair_view.js";
-import { input, mapPhoto, S, SCENES, select } from "./studio_parts.js";
+import { paint, tagOf } from "../onair_view.js";
+import { input, mapPhoto, S, SCENES, scenesOf, select } from "./studio_parts.js";
 import { prepTab } from "./studio_prep.js";
 import { lookTab } from "./studio_look.js";
 import { obsTab } from "./studio_obs.js";
@@ -56,7 +56,7 @@ export async function render(root, ctx, arg) {
     if (await act("/mark", { text: markText.value }, S("marked"))) markText.value = "";
   };
   const replay = () => act("/replay", {}, "");
-  const scene = (x) => act("/scene", { scene: x, min: x === "live" || x === "end" ? 0 : wait });
+  const scene = (x) => act("/scene", { scene: x, min: ["live", "end", "hide", "teams"].includes(x) ? 0 : wait });
 
   // ---------------------------------------------------------------- the head
   function drawHead() {
@@ -84,9 +84,10 @@ export async function render(root, ctx, arg) {
 
   // ---------------------------------------------------------------- the screen and its scenes
   function drawScenes() {
-    const names = d.show.kind === "solo" ? SCENES.filter((x) => x !== "between") : SCENES, x = d.obs.health;
+    const names = scenesOf(d.show.kind), x = d.obs.health;
     mount(scenes,
       h("div", { class: "st-scenes" }, names.map((k) => h("button", { type: "button", "aria-pressed": String(d.show.onAir && d.show.scene === k), disabled: !d.canDrive, onClick: () => scene(k) }, S(`scene_${k}`), h("kbd", {}, SCENES.indexOf(k) + 1)))),
+      h("p", { class: "muted small-note" }, S("hideHelp")),
       d.canDrive ? h("div", { class: "st-inline st-wait" }, h("span", { class: "muted" }, S("countdown")), select(S("countdown"), WAITS.map((m) => [m, m ? S("min", { n: m }) : S("without")]), wait, (v) => (wait = Number(v)))) : null,
       h("div", { class: "st-two" },
         h("button", { type: "button", class: "btn-small", disabled: !d.canDrive || d.obs.state !== "on" || d.replaying, onClick: replay }, d.replaying ? S("replaying") : S("replay"), h("kbd", {}, "R")),
@@ -100,11 +101,12 @@ export async function render(root, ctx, arg) {
 
   // ---------------------------------------------------------------- the set
   function drawSet() {
-    const s = d.show, side = (k) => h("div", { class: "st-side", style: { "--c": s[k].color, "--ink": inkOn(s[k].color) } }, h("span", { class: ["st-crest", s[k].logo ? "pic" : null] }, s[k].logo ? h("img", { src: s[k].logo, alt: "" }) : tagOf(teamName(k))), h("strong", {}, teamName(k)),
+    const s = d.show, side = (k) => h("div", { class: "st-side", style: paint(s[k]) }, h("span", { class: ["st-crest", s[k].logo ? "pic" : null] }, s[k].logo ? h("img", { src: s[k].logo, alt: "" }) : tagOf(teamName(k))), h("strong", {}, teamName(k)),
       d.canDrive ? h("div", { class: "st-pm" },
         h("button", { type: "button", "aria-label": S("minus", { team: teamName(k) }), disabled: !d.score[k], onClick: () => act("/game", { side: k, undo: true }) }, "−"),
         h("button", { type: "button", "aria-label": S("plus", { team: teamName(k) }), disabled: d.current === null, onClick: () => act("/game", { side: k }) }, "+")) : null);
     mount(scoreCard, h("div", { class: "st-vs" }, side("a"), h("b", { class: "st-num num" }, `${d.score.a} – ${d.score.b}`), side("b")),
+      d.canDrive ? h("div", { class: "st-swap" }, h("button", { type: "button", class: "btn-small", "aria-pressed": String(s.look.flip), title: S("swapHelp"), onClick: () => act("/swap", { what: "sides" }) }, S("swapSides"), h("kbd", {}, "X")), h("button", { type: "button", class: "btn-small", onClick: () => act("/swap", { what: "colors" }) }, S("swapColors"))) : null,
       d.winner ? h("p", { class: "st-over" }, S("air.wins", { team: teamName(d.winner), x: d.score[d.winner], y: d.score[d.winner === "a" ? "b" : "a"] })) : null);
     mount(setCard, h("div", { class: "between" }, h("h2", {}, [`BO${s.bo}`, s.round || s.title].filter(Boolean).join(" · ")), d.canDrive && !d.onPhone ? h("div", { class: "st-inline" },
       h("button", { type: "button", class: "btn-small", onClick: () => go("prep") }, S("prepare")),
@@ -112,7 +114,7 @@ export async function render(root, ctx, arg) {
       s.games.some((g) => g.rule || g.stageId || g.winner) ? h("ol", { class: "st-maps" }, s.games.map((g, i) => {
         const at = d.stages.find((x) => x.id === g.stageId);
         return h("li", { class: [i === d.current ? "now" : null, !g.winner && d.winner ? "off" : null] }, h("span", { class: "st-thumb" }, mapPhoto(at?.img), h("i", { class: "num" }, i + 1)), h("div", {}, h("strong", {}, at?.name ?? "—"), h("small", {}, g.rule ? t(`rules.${g.rule}`) : S("ruleAny"))),
-          g.winner ? h("b", { class: "num", style: { "--c": s[g.winner].color, "--ink": inkOn(s[g.winner].color) } }, g.a !== null && g.b !== null ? (g.ko ? t("outcome.ko") : `${g.a} – ${g.b}`) : tagOf(teamName(g.winner))) : i === d.current ? h("span", { class: "st-best" }, S(s.onAir && s.scene === "live" ? "playing" : "air.next")) : null);
+          g.winner ? h("b", { class: "num", style: paint(s[g.winner]) }, g.a !== null && g.b !== null ? (g.ko ? t("outcome.ko") : `${g.a} – ${g.b}`) : tagOf(teamName(g.winner))) : i === d.current ? h("span", { class: "st-best" }, S(s.onAir && s.scene === "live" ? "playing" : "air.next")) : null);
       })) : h("div", { class: "st-none" }, h("p", {}, S("nothing")), d.canDrive && !d.onPhone ? h("button", { type: "button", class: "btn-small primary", onClick: () => go("prep") }, S("prepare")) : null),
       h("p", { class: "muted small-note" }, !s.own ? S("neutral") : s.look.auto ? S("autoOn") : S("autoOff")));
     const tb = d.table, cols = ["kills", "assists", "deaths", "specials"];
@@ -127,8 +129,20 @@ export async function render(root, ctx, arg) {
     const row = (p) => h("div", { class: ["st-say", lit(p.id) ? "on" : null] },
       h("div", {}, p.value ? h("b", { class: "num" }, p.value) : null, h("p", {}, p.text), p.n ? h("span", { class: ["tag-pill", p.sure ? "win" : null] }, p.sure ? t("rel.sure") : t("rel.unsure")) : null),
       ...[d.canDrive ? h("button", { type: "button", class: "btn-small", onClick: () => (lit(p.id) ? act("/card", { clear: true }) : act("/card", { id: p.id, value: p.value, text: p.text, pin: own.pin.checked })) }, S(lit(p.id) ? "hide" : "show")) : null]);
-    mount(sayList, onCard && !d.points.some((p) => p.id === c.id) ? row({ id: c.id, value: c.value, text: c.text }) : null,
+    mount(sayList, onCard && c.id !== "build" && !d.points.some((p) => p.id === c.id) ? row({ id: c.id, value: c.value, text: c.text }) : null,
       d.points.length ? d.points.map(row) : d.show.kind === "set" ? h("p", { class: "muted" }, S("sayNone")) : null);
+  }
+
+  // ---------------------------------------------------------------- the gear, when someone asks
+  const gearCard = box("st-gear");
+  function drawGear() {
+    const on = lit("build");
+    mount(gearCard, d.gear ? [h("h2", {}, S("build")), h("p", { class: "muted set-help" }, S("buildHelp")), h("p", { class: "st-gear-text" }, d.gear), h("div", { class: "st-inline" },
+      d.canDrive ? h("button", { type: "button", class: ["btn-small", on ? null : "primary"], onClick: () => (on ? act("/card", { clear: true }) : act("/card", { id: "build", text: d.gear })) }, S(on ? "hide" : "show")) : null,
+      h("button", { type: "button", class: "btn-small", onClick: async (e) => {
+        await copyText(d.gear);
+        e.target.textContent = t("overlay.copied");
+      } }, S("buildCopy")))] : null);
   }
 
   // ---------------------------------------------------------------- the moments
@@ -173,13 +187,14 @@ export async function render(root, ctx, arg) {
     if (kind !== d.show.kind) {
       kind = d.show.kind;
       grid.classList.toggle("solo", kind === "solo");
-      mount(grid, h("div", {}, screenCard, chapterCard), kind === "set" ? h("div", {}, scoreCard, setCard, tableCard) : null, h("div", {}, sayCard));
+      mount(grid, h("div", {}, screenCard, chapterCard), kind === "set" ? h("div", {}, scoreCard, setCard, tableCard) : null, h("div", {}, sayCard, gearCard));
     }
     ownForm.hidden = !d.canDrive;
     mount(sayTitle, S(d.show.kind === "set" ? "sayTitle" : "soloSay"));
     drawScenes();
     if (kind === "set") drawSet();
     drawSay();
+    drawGear();
     drawChapters();
   }
   mount(root, head, tabs, msg, body);
@@ -215,7 +230,8 @@ export async function render(root, ctx, arg) {
   const onKey = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !d.canDrive || tab !== "live" || e.target.closest?.("input, select, textarea, [role=dialog]") || document.body.classList.contains("modal-open")) return;
     const k = e.key.toLowerCase();
-    if (/^[1-5]$/.test(k) && !(d.show.kind === "solo" && k === "3")) scene(SCENES[k - 1]);
+    if (/^[1-7]$/.test(k) && scenesOf(d.show.kind).includes(SCENES[k - 1])) scene(SCENES[k - 1]);
+    else if (k === "x" && d.show.kind === "set") act("/swap", { what: "sides" });
     else if (k === "r" && d.obs.state === "on") replay();
     else if (k === "m" && d.show.onAir) mark();
     else return;

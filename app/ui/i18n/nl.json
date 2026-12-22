@@ -2614,6 +2614,18 @@
     "colors": {
       "t": "Jouw kleuren, ook voor kleurenblinden",
       "x": "Vier achtergronden erbij, zwart blijft de standaard. En je kiest de kleuren voor winst en verlies."
+    },
+    "mappick": {
+      "t": "Je arena's in beeld",
+      "x": "Eén klik per arena en SPLATS gaat door. Geen dubbele en geen Salmon Run-arena's meer."
+    },
+    "screens": {
+      "t": "Nieuwe schermen, drie scorestijlen",
+      "x": "De foto van de arena op elk scherm. Bekijk ze groot onder Uiterlijk, zonder live te gaan."
+    },
+    "streamers": {
+      "t": "Waar streamers om vragen",
+      "x": "De spelers en hun wapens vóór de set, een afdekking tijdens het zoeken, je uitrusting in beeld en de regie in OBS."
     }
   },
   "studio": {
@@ -2808,7 +2820,12 @@
       "goal": "Doel {n}",
       "goalDone": "Gehaald",
       "goalLeft": "−{n}",
-      "koWin": "Winst door KO"
+      "koWin": "Winst door KO",
+      "now": "Nu",
+      "then": "Daarna, om {time}",
+      "search": "We zoeken een match",
+      "perMap": "{k} elim. · {d} dood per arena",
+      "set": "Lopende set"
     },
     "say": {
       "decider": "Laatste arena: wie die wint, pakt de set.",
@@ -2865,6 +2882,24 @@
     "words": "Zinnen en taal",
     "sec": "{n} s",
     "alone": "Wat SPLATS zelf doet",
-    "phoneTitle": "Je telefoon als afstandsbediening"
+    "phoneTitle": "Je telefoon als afstandsbediening",
+    "scene_teams": "Teams",
+    "scene_hide": "Afdekken",
+    "hideHelp": "Afdekken verbergt het hele spel: handig bij het zoeken, de wapenkeuze of het kamerwachtwoord.",
+    "swapSides": "Kanten omwisselen",
+    "swapColors": "Kleuren omwisselen",
+    "swapHelp": "De toeschouwerscamera draait de weergave om: één klik en de score volgt.",
+    "dockTitle": "De regie in OBS",
+    "dockHelp": "Niet meer wisselen van venster. In OBS: menu Docks, \"Aangepaste browserdocks\", een naam en dit adres. OBS 31 of nieuwer.",
+    "snipeTitle": "Tegen stream sniping",
+    "snipeHelp": "Toets 7 dekt het spel meteen af. OBS kan je stream ook vertragen: Instellingen, Geavanceerd. De chat komt dan even laat.",
+    "build": "Mijn uitrusting tonen",
+    "buildHelp": "Als iemand naar je wapen en uitrusting vraagt: die van je laatste gevecht, op het scherm of voor in de chat.",
+    "buildCopy": "Kopiëren voor de chat",
+    "solo_set": "Lopende X-set of serie",
+    "casterAt": "@ account",
+    "players4": "De 4 spelers",
+    "players4Help": "Leeg: SPLATS neemt die uit je scrims, met hun wapens.",
+    "topRight": "Rechtsboven toont het spel al eigen info. Onderaan wordt niets bedekt."
   }
 }

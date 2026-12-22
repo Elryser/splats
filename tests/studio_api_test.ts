@@ -152,3 +152,28 @@ Deno.test("1.7: the look tab is filled with an example, OBS never is", async () 
   assertEquals([(await call(app, "GET", "/air")).d.solo.pop, typeof (await call(app, "GET", "/air?example=1")).d.solo.pop.key], [null, "string"]);
   app.close();
 });
+
+Deno.test("1.7: the teams of a scrim fill themselves; the phone may turn the sides; the gear only when it is asked", async () => {
+  const app = await demo();
+  await call(app, "POST", "", { own: "a", a: { name: "BH" } });
+  await call(app, "POST", "/scene", { scene: "live" });
+  await app.studio.onMatches(app.accountId!, [play(app)]);
+  const live = (await call(app, "GET", "/air")).d;
+  assertEquals([live.rosters, live.build], [null, null]);
+  await call(app, "POST", "/scene", { scene: "teams" });
+  const r = (await call(app, "GET", "/air")).d.rosters;
+  assertEquals([r.a.length, r.b.length, r.a.every((p: { name: string; weapons: unknown[] }) => p.name && p.weapons.length)], [4, 4, true]);
+  // Two other teams: nobody's name is made up.
+  await call(app, "POST", "", { own: null });
+  assertEquals((await call(app, "GET", "/air")).d.rosters, { a: [], b: [] });
+  assertEquals((await call(app, "POST", "/swap", { what: "sides" })).d.show.look.flip, true);
+  const d = (await call(app, "POST", "/card", { id: "build", text: "x" })).d;
+  assert_(typeof d.gear === "string" && d.gear.includes(" · "), d.gear);
+  assertEquals((await call(app, "GET", "/air")).d.build.pieces.length, 3);
+  // Alone: the maps of the moment are there while waiting.
+  await app.schedules.refresh();
+  await call(app, "POST", "", { kind: "solo" });
+  const solo = (await call(app, "GET", "/air")).d.solo;
+  assertEquals([solo.rotation.now.stages.length, solo.rotation.next.mode], [2, solo.rotation.now.mode]);
+  app.close();
+});

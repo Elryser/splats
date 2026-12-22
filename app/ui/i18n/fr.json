@@ -2614,6 +2614,18 @@
     "colors": {
       "t": "Tes couleurs, et un mode daltonien",
       "x": "Quatre fonds de plus, le noir reste celui de départ. Et tu choisis les couleurs de victoire et de défaite."
+    },
+    "mappick": {
+      "t": "Tes maps en images",
+      "x": "Un clic par map, et SPLATS passe à la suivante. Plus de doublon ni de map de Salmon Run dans la liste."
+    },
+    "screens": {
+      "t": "Des écrans refaits, trois styles de score",
+      "x": "La photo de la map sur chaque écran. Regarde-les tous en grand dans Apparence, sans passer à l'antenne."
+    },
+    "streamers": {
+      "t": "Ce que demandent les streamers",
+      "x": "Les joueurs et leurs armes avant le set, un cache pour la recherche, ton stuff à l'écran, et la Régie dans OBS."
     }
   },
   "studio": {
@@ -2808,7 +2820,12 @@
       "goal": "Objectif {n}",
       "goalDone": "Atteint",
       "goalLeft": "−{n}",
-      "koWin": "Victoire par KO"
+      "koWin": "Victoire par KO",
+      "now": "En ce moment",
+      "then": "Ensuite, à {time}",
+      "search": "On cherche un match",
+      "perMap": "{k} élim. · {d} morts par map",
+      "set": "Set en cours"
     },
     "say": {
       "decider": "Dernière map : qui la gagne remporte le set.",
@@ -2865,6 +2882,24 @@
     "words": "Phrases et langue",
     "sec": "{n} s",
     "alone": "Ce que SPLATS fait seul",
-    "phoneTitle": "Ton téléphone en télécommande"
+    "phoneTitle": "Ton téléphone en télécommande",
+    "scene_teams": "Équipes",
+    "scene_hide": "Cache",
+    "hideHelp": "Cache couvre tout le jeu : pratique pendant la recherche, le choix d'arme ou le mot de passe du salon.",
+    "swapSides": "Inverser les côtés",
+    "swapColors": "Inverser les couleurs",
+    "swapHelp": "La caméra spectateur retourne l'affichage du jeu : un clic, et le score suit.",
+    "dockTitle": "La Régie dans OBS",
+    "dockHelp": "Plus besoin de changer de fenêtre. Dans OBS : menu Docks, « Docks de navigateur personnalisés », un nom, puis cette adresse. OBS 31 ou plus récent.",
+    "snipeTitle": "Contre le stream snipe",
+    "snipeHelp": "La touche 7 couvre le jeu tout de suite. OBS sait aussi retarder ton direct : Paramètres, Avancé. Le chat arrive alors avec le même retard.",
+    "build": "Mon stuff à l'écran",
+    "buildHelp": "Quand on te demande ton arme et ton stuff : ceux de ton dernier match, à l'écran ou à coller dans le chat.",
+    "buildCopy": "Copier pour le chat",
+    "solo_set": "Set X ou Série en cours",
+    "casterAt": "@ réseau",
+    "players4": "Les 4 joueurs",
+    "players4Help": "Vide : SPLATS prend ceux de tes scrims, avec leurs armes.",
+    "topRight": "En haut à droite, le jeu affiche déjà ses infos. En bas, rien n'est caché."
   }
 }

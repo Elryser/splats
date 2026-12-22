@@ -1,10 +1,10 @@
 // The screen given to OBS (1.6): one browser source of 1920 × 1080, transparent, that follows the studio. It draws a
 // set (score, casters, a stat, the players between two maps, the start and the end) or a player streaming alone.
-// ?part=score (casters, card, full, bar, pop) keeps one element; ?preview=1 is the studio's own small view, and with
+// ?part=score (casters, card, build, full, bar, pop) keeps one element; ?preview=1 is the studio's own small view, and with
 // &example=1 the one of its look tab: any screen, asked by the page, filled with an example (1.7).
 import { h, mount } from "./dom.js";
 import { getLang, setLang, t } from "./i18n.js";
-import { corners, countdown, headline, inkOn, layers, sayWidth, tagOf, viewed } from "./onair_view.js";
+import { corners, countdown, glow, headline, layers, paint, sayWidth, tagOf, viewed } from "./onair_view.js";
 
 const params = new URLSearchParams(location.search), part = params.get("part"), preview = params.has("preview"), example = preview && params.has("example");
 const root = document.getElementById("air");
@@ -13,7 +13,6 @@ const signed = (v) => (v > 0 ? `+${num(v, 1)}` : v < 0 ? `−${num(-v, 1)}` : "�
 const T = (k, v) => t(`studio.air.${k}`, v);
 
 // ---------------------------------------------------------------- small pieces
-const paint = (s) => ({ "--c": s.color, "--ink": inkOn(s.color) });
 /** A team's logo, or its letters on its colour. */
 const crest = (s, size) => h("span", { class: ["oa-crest", s.logo ? "pic" : null], style: { ...paint(s), width: `${size}px`, height: `${size}px`, fontSize: `${Math.round(size * 0.36)}px` } }, s.logo ? h("img", { src: s.logo, alt: "" }) : tagOf(s.name));
 /** The maps won, one segment each; the last one comes in. */
@@ -31,17 +30,26 @@ const points = (g) => (g.a === null || g.b === null ? null : g.ko ? t("outcome.k
 // ---------------------------------------------------------------- a set
 function scoreBox(d) {
   const g = d.current === null ? null : d.games[d.current], style = d.look.style;
+  // The spectator changed side: the game turned its display, the score turns with it.
+  const [x, y] = d.look.flip ? [d.b, d.a] : [d.a, d.b];
   const what = g ? [h("strong", {}, T("map", { n: d.current + 1 })), mapName(g) ? h("span", {}, mapName(g)) : null] : h("strong", {}, headline(d).key === "wins" ? T("wins", headline(d).vars) : "");
-  if (style === "mini") return h("div", { class: "oa-mini" }, crest(d.a, 60), h("b", { class: "num" }, d.a.score), h("i"), h("b", { class: "num" }, d.b.score), crest(d.b, 60));
+  if (style === "mini") return h("div", { class: "oa-mini" }, crest(x, 60), h("b", { class: "num" }, x.score), h("i"), h("b", { class: "num" }, y.score), crest(y, 60));
   const line = (s) => h("div", { class: "oa-team", style: paint(s) }, crest(s, 68), h("b", {}, s.name), segs(s.score, d.needed), h("em", { class: "num" }, s.score));
   if (style === "sides") {
     const event = [d.title, d.round].filter(Boolean).join(" · ");
-    return [h("div", { class: "oa-plate" }, line(d.a), h("div", { class: "oa-tag" }, what)), h("div", { class: "oa-plate oa-flip" }, line(d.b), event ? h("div", { class: "oa-tag" }, h("span", {}, event)) : null)];
+    return [h("div", { class: "oa-plate" }, line(x), h("div", { class: "oa-tag" }, what)), h("div", { class: "oa-plate oa-flip" }, line(y), event ? h("div", { class: "oa-tag" }, h("span", {}, event)) : null)];
   }
-  return h("div", { class: "oa-block" }, line(d.a), line(d.b), h("div", { class: "oa-foot" }, photo(g?.stageImg), what));
+  return h("div", { class: "oa-block" }, line(x), line(y), h("div", { class: "oa-foot" }, photo(g?.stageImg), what));
 }
-const castersBox = (d) => d.casters.map((c) => h("div", { class: "oa-caster" }, h("b", {}, c.name), c.role ? h("span", {}, c.role) : null));
+const castersBox = (d) => d.casters.map((c) => h("div", { class: ["oa-caster", c.role && c.at ? "two" : null] }, h("b", {}, c.name), c.role || c.at ? h("span", {}, c.role ? h("i", {}, c.role) : null, c.at ? h("i", {}, c.at) : null) : null));
 const cardBox = (d) => [d.card.value ? h("b", { class: "oa-big num" }, d.card.value) : null, d.card.text ? h("p", { style: sayWidth(d.card.text) ? { width: `${sayWidth(d.card.text) * 0.56}em` } : null }, d.card.text) : null];
+
+/** The weapon and the gear, when someone asks. The main ability of each piece stands out. */
+function buildBox(d) {
+  const b = d.build, power = (p, size) => (p.img ? h("img", { src: p.img, alt: "", width: size, height: size }) : h("span", { style: { width: `${size}px`, height: `${size}px` } }, tagOf(p.name)));
+  return [h("div", { class: "oa-gun" }, weapon(b, 104), h("div", {}, h("b", {}, b.weaponName), h("small", {}, b.kit.join(" · ")))),
+    h("div", { class: "oa-gear" }, b.pieces.map((g) => h("div", {}, h("span", { class: "oa-power" }, power(g.main, 62)), h("strong", {}, g.main.name), h("span", { class: "oa-subs" }, g.subs.map((x) => power(x, 40))))))];
+}
 
 function mapStrip(d) {
   if (!d.games.some((g) => g.stageName || g.rule || g.winner)) return null; // nothing chosen yet
@@ -66,18 +74,31 @@ const mapLine = (d, i) => {
   const g = d.games[i];
   return [T("map", { n: i + 1 }), mapName(g), points(g), g.sec ? `${Math.floor(g.sec / 60)}:${String(g.sec % 60).padStart(2, "0")}` : null].filter(Boolean).join(" · ");
 };
+/** The four players of a side: their weapons, and what they do on a map when it is known. */
+const roster = (s, list) => h("section", { class: "oa-tab oa-roster", style: paint(s) }, h("header", {}, s.logo ? crest(s, 52) : null, h("h2", {}, s.name), h("em", { class: "num" }, s.score)),
+  list.map((p) => h("div", { class: "oa-player" }, h("div", { class: "oa-who" }, h("b", {}, p.name), p.kills === null ? null : h("small", {}, T("perMap", { k: num(p.kills, 1), d: num(p.deaths, 1) }))), h("span", { class: "oa-guns" }, p.weapons.map((w, i) => weapon({ weaponImg: w.img, weaponName: w.name }, i ? 64 : 88))))));
+/** What comes next, in large: on the cover, and before the set. */
+const ahead = (d) => {
+  const g = d.current === null ? null : d.games[d.current];
+  return g && (g.stageName || g.rule) ? h("div", { class: "oa-ahead" }, photo(g.stageImg), h("div", {}, h("small", {}, T("map", { n: d.current + 1 })), h("b", {}, g.rule ? t(`rules.${g.rule}`) : ""), h("span", {}, g.stageName ?? ""))) : null;
+};
 const vs = (d) => h("div", { class: "oa-vs" }, ["a", "b"].map((k) => h("div", { style: paint(d[k]) }, d[k].logo ? h("img", { src: d[k].logo, alt: "" }) : null, h("h2", {}, d[k].name))), h("span", { class: "oa-x" }, "VS"));
 const clock = () => h("div", { class: "oa-clock num", "data-clock": "" });
 
 function fullSet(d) {
-  const lastDone = d.games.findLastIndex((g) => g.winner), head = headline(d), ahead = d.current === null ? null : d.games[d.current];
+  const lastDone = d.games.findLastIndex((g) => g.winner), head = headline(d), next = d.current === null ? null : d.games[d.current];
   const top = h("div", { class: "oa-top" }, d.title ? h("b", {}, d.title) : null, d.round ? h("span", {}, d.round) : null, h("span", {}, `BO${d.bo}`));
-  const back = backdrop(d, (d.scene === "end" ? d.games[lastDone] : ahead)?.stageImg ?? d.games[lastDone]?.stageImg);
+  const back = backdrop(d, (d.scene === "end" ? d.games[lastDone] : next)?.stageImg ?? d.games[lastDone]?.stageImg);
   if (d.scene === "between") {
     const g = d.games[lastDone];
     return [back, h("div", { class: "oa-head" }, h("div", {}, top, h("h1", {}, T(head.key, head.vars)), g ? h("p", { class: "oa-sub" }, mapLine(d, lastDone)) : null), clock()),
       d.table && d.table.n === lastDone + 1 ? h("div", { class: "oa-two" }, playersTable(d.a, d.table.a, g ? num(g.a) : null), playersTable(d.b, d.table.b, g ? num(g.b) : null)) : vs(d), mapStrip(d)];
   }
+  if (d.scene === "teams") {
+    const r = d.rosters;
+    return [back, top, r && (r.a.length || r.b.length) ? h("div", { class: "oa-two oa-line-up" }, roster(d.a, r.a), roster(d.b, r.b)) : vs(d), mapStrip(d)];
+  }
+  if (d.scene === "hide") return [back, top, h("h1", {}, T(head.key, head.vars)), ahead(d) ?? h("p", { class: "oa-sub" }, T("soon"))];
   if (d.scene === "end") {
     const w = d.winner ? d[d.winner] : null;
     return [back, top, h("div", { class: ["oa-win", w ? "won" : null], style: w ? paint(w) : null }, w?.logo ? h("img", { src: w.logo, alt: "" }) : null, h("h1", {}, T(head.key, head.vars))),
@@ -97,6 +118,7 @@ function barBox(d) {
       s.form.length ? h("span", { class: "oa-form" }, s.form.map((o) => h("i", { class: o === "win" ? "win" : o === "loss" ? "loss" : null }))) : null) : null,
     L.xp && x.value !== null ? h("div", { class: "oa-box" }, h("small", {}, `XP · ${t(`rulesShort.${x.rule}`)}`), h("b", { class: "num" }, num(x.value, 1)), h("span", { class: ["num", x.delta > 0 ? "win" : x.delta < 0 ? "loss" : null] }, `${signed(x.delta)} ${t("overlay.thisSession")}`)) : null,
     L.goal && x.goal && x.value !== null ? h("div", { class: "oa-box" }, h("small", {}, T("goal", { n: num(x.goal) })), h("b", { class: "num" }, x.value >= x.goal ? T("goalDone") : T("goalLeft", { n: num(x.goal - x.value, 1) })), h("span", { class: "oa-gauge" }, h("i", { style: { width: `${Math.max(4, Math.min(100, 100 - (x.goal - x.value) / 2))}%` } }))) : null,
+    L.set && s.set ? h("div", { class: "oa-box" }, h("small", {}, T("set")), h("b", { class: "num" }, `${s.set.wins} – ${s.set.losses}`), h("span", { class: "oa-run" }, [["win", s.set.wins, s.set.maxWins], ["loss", s.set.losses, s.set.maxLosses]].map(([c, n, of]) => h("span", {}, Array.from({ length: of }, (_, i) => h("i", { class: i < n ? c : null })))))) : null,
     L.last && s.last ? h("div", { class: "oa-box oa-last" }, photo(s.last.stageImg), weapon(s.last, 62), h("div", {}, h("small", {}, `${t("overlay.last")} · ${mapName(s.last)}`), h("b", { class: outcomeOf(s.last) }, t(`outcome.${s.last.outcome}Long`)), h("span", { class: "num" }, kad(s.last)))) : null,
   ];
 }
@@ -107,22 +129,28 @@ function popBox(d) {
       h("div", { class: "oa-line" }, weapon(m, 76), h("div", {}, h("strong", { class: "num" }, kad(m)), h("small", {}, t("overlay.kad"))), m.xp !== null ? h("div", {}, h("strong", { class: ["num", m.xp > 0 ? "win" : "loss"] }, signed(m.xp)), h("small", {}, "XP")) : null),
       m.medals.length ? h("ul", {}, m.medals.slice(0, 3).map((x) => h("li", { class: x.gold ? "gold" : null }, x.name))) : null)];
 }
+/** The maps of the moment and the next ones: something to look at while waiting. */
+function rotation(d) {
+  const { now, next } = d.solo.rotation, at = (x) => new Date(x).toLocaleTimeString(getLang(), { hour: "numeric", minute: "2-digit" });
+  const slot = (sl, label) => (sl ? h("section", {}, h("p", {}, h("b", {}, label), h("span", {}, `${t(`modes.${sl.mode}`)} · ${t(`rules.${sl.rule}`)}`)), h("div", { class: "oa-maps", style: { "--n": 2 } }, sl.stages.slice(0, 2).map((x) => h("div", { class: "oa-map" }, photo(x.img), h("small"), h("strong", {}, x.name))))) : null);
+  return now || next ? h("div", { class: "oa-rota" }, slot(now, T("now")), slot(next, next ? T("then", { time: at(next.start) }) : "")) : null;
+}
 function fullSolo(d) {
   const s = d.solo, n = s.session.wins + s.session.losses, back = backdrop(d, s.last?.stageImg);
   const top = h("div", { class: "oa-top" }, d.round ? h("span", {}, d.round) : null);
-  if (d.scene === "start") return [back, top, h("h1", {}, d.title || s.name), d.note || !d.until ? h("p", { class: "oa-sub" }, d.note || T("soon")) : null, clock()];
+  if (d.scene === "start") return [back, top, h("h1", {}, d.title || s.name), d.note || !d.until ? h("p", { class: "oa-sub" }, d.note || T("soon")) : null, clock(), rotation(d)];
   const sum = n ? h("div", { class: "oa-leaders" },
     h("div", { style: { "--c": "var(--win)" } }, h("small", {}, t("overlay.session")), h("b", { class: "num" }, `${s.session.wins} – ${s.session.losses}`), h("em", { class: "num" }, (s.session.wins / n).toLocaleString(getLang(), { style: "percent", maximumFractionDigits: 0 }))),
     Object.entries(s.session.xp).map(([r, v]) => h("div", { style: { "--c": v >= 0 ? "var(--win)" : "var(--loss)" } }, h("small", {}, `XP · ${t(`rulesShort.${r}`)}`), h("b", { class: "num" }, signed(v)))))
     : null;
-  return [back, top, h("h1", {}, d.scene === "end" ? T("bye") : d.note || T("pause")), clock(), sum];
+  return [back, top, h("h1", {}, d.scene === "end" ? T("bye") : d.scene === "hide" ? T("search") : d.note || T("pause")), clock(), sum, d.scene === "end" ? null : rotation(d)];
 }
 
 // ---------------------------------------------------------------- the screen
-const make = { score: scoreBox, casters: castersBox, card: cardBox, full: (d) => (d.kind === "solo" ? fullSolo(d) : fullSet(d)), bar: barBox, pop: popBox, replay: () => [h("i"), T("replay")] };
+const make = { score: scoreBox, casters: castersBox, card: cardBox, build: buildBox, full: (d) => (d.kind === "solo" ? fullSolo(d) : fullSet(d)), bar: barBox, pop: popBox, replay: () => [h("i"), T("replay")] };
 const els = Object.fromEntries(Object.keys(make).map((k) => [k, h("div", { class: `oa oa-${k}`, "data-layer": k })]));
 const intro = h("div", { class: "oa oa-intro" }), wipe = h("div", { class: "oa-wipe", "aria-hidden": "true" }, h("i"), h("i"), h("i"));
-const stage = h("div", { class: ["oa-stage", preview ? "preview" : null] }, els.full, els.score, els.bar, els.casters, els.card, els.pop, intro, els.replay, wipe);
+const stage = h("div", { class: ["oa-stage", preview ? "preview" : null] }, els.full, els.score, els.bar, els.casters, els.card, els.build, els.pop, intro, els.replay, wipe);
 // A picture that cannot be read leaves its place to the colours, never a broken frame on air.
 stage.addEventListener("error", (e) => e.target.matches?.("img") && (e.target.hidden = true), true);
 mount(root, stage);
@@ -136,13 +164,9 @@ function draw(d) {
   const on = layers(d, { part, preview }), at = corners(d.look.place, d.kind === "set" ? d.look.style : "block"), was = last;
   Object.assign(document.documentElement.dataset, { theme: d.theme, colors: d.colors });
   stage.style.setProperty("--size", d.look.size / 100);
-  if (d.kind === "set") {
-    stage.style.setProperty("--a", d.a.color);
-    stage.style.setProperty("--b", d.b.color);
-  } else {
-    stage.style.setProperty("--a", "var(--win)");
-    stage.style.setProperty("--b", "#5B3BE8");
-  }
+  // Alone: the colour of a win, and SPLATS's purple.
+  const [a, b] = d.kind === "set" ? [d.a.color, d.b.color] : [getComputedStyle(document.documentElement).getPropertyValue("--win").trim(), "#5B3BE8"];
+  for (const [k, v] of Object.entries({ "--a": a, "--b": b, "--a-glow": glow(a, 0.36), "--b-glow": glow(b, 0.3) })) stage.style.setProperty(k, v);
   els.score.dataset.style = d.look.style;
   for (const [k, el] of Object.entries(els)) {
     if (on[k]) {
@@ -150,7 +174,7 @@ function draw(d) {
       const html = make[k](d), box = h("div", {}, html), sign = box.innerHTML;
       if (drawn[k] !== sign) {
         mount(el, html);
-        if (k === "card" || k === "pop") el.classList.remove("on");
+        if (k === "card" || k === "pop" || k === "build") el.classList.remove("on");
       }
       drawn[k] = sign;
     }
@@ -160,6 +184,9 @@ function draw(d) {
     el.classList.toggle("on", on[k]);
   }
   els.full.dataset.scene = d.scene;
+  els.full.classList.toggle("rota", !!els.full.querySelector(".oa-rota"));
+  // The bar and a card at the bottom would meet: the card goes above.
+  stage.classList.toggle("low-bar", on.bar && d.look.place[0] === "b");
   // Which map begins: a few seconds, when it goes on air.
   const g = d.kind === "set" && d.current !== null ? d.games[d.current] : null;
   const begins = !example && on.score && !on.card && g && was && (was.scene !== "live" || was.current !== d.current) && !d.replay && !was.replay;

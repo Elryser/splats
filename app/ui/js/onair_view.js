@@ -4,11 +4,13 @@
 /** The layers on for a show; `part` keeps a single one (?part=score), `preview` ignores that the show is off air. */
 export function layers(d, { part = null, preview = false } = {}) {
   const on = d.onAir || preview, live = d.scene === "live" || d.replay;
+  // The gear is a card of its own, in the same corner.
+  const build = !!d.build && d.card?.id === "build";
   const all = d.kind === "solo"
     ? { bar: live && ["session", "xp", "last", "goal"].some((k) => d.look[k]), // In a corner, and never on a message: the next match may have started when SplatNet sends this one.
-      pop: live && !!d.solo?.pop && d.look.pop && !d.card, card: !!d.card, full: !live }
-    : { score: live && d.look.score, casters: live && d.look.casters && d.casters.length > 0, card: !!d.card, full: !live };
-  const out = { score: false, casters: false, card: false, full: false, bar: false, pop: false, replay: !!d.replay, ...all };
+      pop: live && !!d.solo?.pop && d.look.pop && !d.card, card: !!d.card && !build, build, full: !live }
+    : { score: live && d.look.score, casters: live && d.look.casters && d.casters.length > 0, card: !!d.card && !build, build, full: !live };
+  const out = { score: false, casters: false, card: false, full: false, bar: false, pop: false, build: false, replay: !!d.replay, ...all };
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, on && v && (!part || part === k)]));
 }
 
@@ -16,19 +18,19 @@ export function layers(d, { part = null, preview = false } = {}) {
 export function corners(place, style = "block") {
   if (style === "sides") {
     const top = place[0] !== "b";
-    return { score: top ? "t" : "b", casters: top ? "bl" : "tl", card: top ? "br" : "tr", pop: top ? "br" : "tr" };
+    return { score: top ? "t" : "b", casters: top ? "bl" : "tl", card: top ? "br" : "tr", pop: top ? "br" : "tr", build: top ? "br" : "tr" };
   }
   const card = place === "br" ? "tr" : "br";
-  return { score: place, casters: place === "bl" ? "tl" : "bl", card, pop: card };
+  return { score: place, casters: place === "bl" ? "tl" : "bl", card, pop: card, build: card };
 }
 
 /** What the look tab can show without going on air (1.7), and how each one is made from the show. */
-export const VIEWS = { set: ["live", "say", "intro", "start", "between", "pause", "end"], solo: ["live", "pop", "start", "pause", "end"] };
+export const VIEWS = { set: ["live", "say", "intro", "start", "teams", "between", "pause", "end", "hide"], solo: ["live", "pop", "build", "start", "pause", "end", "hide"] };
 export function viewed(d, view, now) {
   if (!VIEWS[d.kind].includes(view)) return d;
-  const scene = ["say", "intro", "pop"].includes(view) ? "live" : view;
+  const scene = ["say", "intro", "pop", "build"].includes(view) ? "live" : view;
   return {
-    ...d, scene, replay: false, card: view === "say" ? d.say ?? null : null, intro: view === "intro",
+    ...d, scene, replay: false, card: view === "say" ? d.say ?? null : view === "build" ? { id: "build" } : null, intro: view === "intro",
     until: ["start", "between", "pause"].includes(scene) ? d.until ?? new Date(now + 5 * 60_000).toISOString() : null,
     ...(d.solo ? { solo: { ...d.solo, pop: view === "pop" ? d.solo.pop : null } } : {}),
   };
@@ -71,3 +73,11 @@ const lum = (hex) => {
 };
 /** White on a team's colour when it can be read (large text), else nearly black. */
 export const inkOn = (hex) => (1.05 / (lum(hex) + 0.05) >= 3.2 ? "#FFFFFF" : "#0D0D0F");
+
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+/** `k` of a colour in another one. Worked out here and not in the CSS: OBS before 31 has the browser of 2022, which
+ * does not know color-mix and would drop the whole background (1.7, tests/ui_onair_test.ts). */
+export const mix = (a, b, k) => `#${rgb(a).map((x, i) => Math.round(x * k + rgb(b)[i] * (1 - k)).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+export const glow = (hex, k) => `rgba(${rgb(hex).join(", ")}, ${k})`;
+/** Everything the screens need of a team's colour. */
+export const paint = (s) => ({ "--c": s.color, "--ink": inkOn(s.color), "--c-dark": mix(s.color, "#000000", 0.74), "--c-low": mix(s.color, "#101014", 0.34) });

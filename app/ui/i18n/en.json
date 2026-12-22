@@ -2614,6 +2614,18 @@
     "colors": {
       "t": "Your colours, and a colour-blind pair",
       "x": "Four more backgrounds, black stays the default. And you choose the win and loss colours."
+    },
+    "mappick": {
+      "t": "Your maps in pictures",
+      "x": "One click per map, and SPLATS moves on to the next. No more duplicates or Salmon Run maps in the list."
+    },
+    "screens": {
+      "t": "New screens, three score styles",
+      "x": "The map's picture on every screen. See them all in large under Look, without going on air."
+    },
+    "streamers": {
+      "t": "What streamers ask for",
+      "x": "The players and their weapons before the set, a cover while you queue, your gear on screen, and the studio inside OBS."
     }
   },
   "studio": {
@@ -2808,7 +2820,12 @@
       "goal": "Goal {n}",
       "goalDone": "Reached",
       "goalLeft": "−{n}",
-      "koWin": "Knockout win"
+      "koWin": "Knockout win",
+      "now": "Right now",
+      "then": "Next, at {time}",
+      "search": "Looking for a match",
+      "perMap": "{k} splats · {d} deaths per map",
+      "set": "Current set"
     },
     "say": {
       "decider": "Last map: whoever wins it takes the set.",
@@ -2865,6 +2882,24 @@
     "words": "Lines and language",
     "sec": "{n} s",
     "alone": "What SPLATS does by itself",
-    "phoneTitle": "Your phone as a remote"
+    "phoneTitle": "Your phone as a remote",
+    "scene_teams": "Teams",
+    "scene_hide": "Cover",
+    "hideHelp": "Cover hides the whole game: handy while queueing, picking a weapon or typing the room password.",
+    "swapSides": "Swap sides",
+    "swapColors": "Swap colours",
+    "swapHelp": "The spectator camera flips the game's display: one click and the score follows.",
+    "dockTitle": "The Studio inside OBS",
+    "dockHelp": "No more switching windows. In OBS: Docks menu, \"Custom Browser Docks\", a name, then this address. OBS 31 or newer.",
+    "snipeTitle": "Against stream sniping",
+    "snipeHelp": "Key 7 covers the game at once. OBS can also delay your stream: Settings, Advanced. Chat then comes with the same delay.",
+    "build": "Show my gear",
+    "buildHelp": "When someone asks for your weapon and gear: those of your last battle, on screen or to paste in chat.",
+    "buildCopy": "Copy for chat",
+    "solo_set": "X set or Series in progress",
+    "casterAt": "@ handle",
+    "players4": "The 4 players",
+    "players4Help": "Empty: SPLATS takes the ones from your scrims, with their weapons.",
+    "topRight": "The game already shows its own info at the top right. At the bottom, nothing is hidden."
   }
 }

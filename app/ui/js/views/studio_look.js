@@ -37,11 +37,12 @@ export function lookTab(now, act) {
     const isAt = (p) => (rows ? p[0] === l.place[0] : p === l.place);
     const place = h("div", { class: ["st-place", rows ? "rows" : null], role: "radiogroup", "aria-label": S("place") }, places.map(([p, k]) => h("button", { type: "button", role: "radio", "aria-checked": String(isAt(p)), "aria-label": S(k), title: S(k), onClick: () => at("live", { place: p }) }, h("i"), rows ? h("i") : null)));
     mount(cards,
-      solo ? null : h("section", { class: "card" }, h("h2", {}, S("style")), h("div", { class: "st-styles", role: "radiogroup", "aria-label": S("style"), style: { "--a": a.color, "--b": b.color } }, STYLES.map((s) => h("button", { type: "button", role: "radio", "aria-checked": String(l.style === s), onClick: () => at("live", { style: s }) },
+      solo ? null : h("section", { class: "card" }, h("h2", {}, S("style")), h("div", { class: "st-styles", role: "radiogroup", "aria-label": S("style"), style: { "--a": a.color, "--b": b.color } }, STYLES.map((s) => h("button", { type: "button", role: "radio", "aria-checked": String(l.style === s), // The game writes at the top right: both sides start at the bottom.
+        onClick: () => at("live", { style: s, ...(s === "sides" && l.style !== s ? { place: "bl" } : {}) }) },
         h("span", { class: `st-mini ${s}`, "aria-hidden": "true" }, h("i"), h("i")), h("strong", {}, S(`style_${s}`)), h("small", {}, S(`styleHelp_${s}`)))))),
-      h("section", { class: "card" }, h("h2", {}, S(solo ? "placeBar" : "place")), h("div", { class: "st-where" }, place, h("div", { class: "st-field" }, h("span", { class: "between" }, S("size"), pct), size))),
+      h("section", { class: "card" }, h("h2", {}, S(solo ? "placeBar" : "place")), h("div", { class: "st-where" }, place, h("div", { class: "st-field" }, h("span", { class: "between" }, S("size"), pct), size)), rows && l.place[0] === "t" || l.place === "tr" ? h("p", { class: "muted small-note" }, S("topRight")) : null),
       h("section", { class: "card" }, h("h2", {}, S("shown")), h("div", { class: "st-ticks" }, solo
-        ? ["session", "xp", "goal", "last", "pop"].map((k) => tick(S(`solo_${k}`), l[k], (v) => at(k === "pop" ? "pop" : "live", { [k]: v })))
+        ? ["session", "set", "xp", "goal", "last", "pop"].map((k) => tick(S(`solo_${k}`), l[k], (v) => at(k === "pop" ? "pop" : "live", { [k]: v })))
         : [tick(S("showScore"), l.score, (v) => at("live", { score: v })), tick(S("showCasters"), l.casters, (v) => at("live", { casters: v }))], tick(S("photoBack"), l.photo, (v) => at(solo ? "pause" : "between", { photo: v })))));
     mount(under,
       h("section", { class: "card" }, h("h2", {}, S("words")), group(S("cardSec"), segment(S("cardSec"), [...new Set([...SECS, l.cardSec])].sort((x, y) => x - y).map((n) => [n, S("sec", { n })]), l.cardSec, (v) => look({ cardSec: v }))),

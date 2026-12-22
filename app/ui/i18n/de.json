@@ -2614,6 +2614,18 @@
     "colors": {
       "t": "Deine Farben, auch für Farbenblinde",
       "x": "Vier weitere Hintergründe, Schwarz bleibt die Voreinstellung. Und du wählst die Farben für Sieg und Niederlage."
+    },
+    "mappick": {
+      "t": "Deine Arenen in Bildern",
+      "x": "Ein Klick pro Arena, dann kommt die nächste. Keine Dopplungen und keine Salmon-Run-Arenen mehr."
+    },
+    "screens": {
+      "t": "Neue Bildschirme, drei Punktestile",
+      "x": "Das Bild der Arena auf jedem Bildschirm. Sieh sie dir unter Aussehen groß an, ohne auf Sendung zu gehen."
+    },
+    "streamers": {
+      "t": "Was Streamer brauchen",
+      "x": "Die Spieler und ihre Waffen vor dem Set, eine Abdeckung bei der Suche, deine Ausrüstung im Bild und die Regie in OBS."
     }
   },
   "studio": {
@@ -2808,7 +2820,12 @@
       "goal": "Ziel {n}",
       "goalDone": "Erreicht",
       "goalLeft": "−{n}",
-      "koWin": "Sieg durch K.O."
+      "koWin": "Sieg durch K.O.",
+      "now": "Gerade",
+      "then": "Danach, um {time}",
+      "search": "Wir suchen ein Match",
+      "perMap": "{k} Elim. · {d} Tode pro Arena",
+      "set": "Laufendes Set"
     },
     "say": {
       "decider": "Letzte Arena: Wer sie gewinnt, holt das Set.",
@@ -2865,6 +2882,24 @@
     "words": "Sätze und Sprache",
     "sec": "{n} s",
     "alone": "Was SPLATS allein macht",
-    "phoneTitle": "Dein Handy als Fernbedienung"
+    "phoneTitle": "Dein Handy als Fernbedienung",
+    "scene_teams": "Teams",
+    "scene_hide": "Verdecken",
+    "hideHelp": "Verdecken überdeckt das ganze Spiel: praktisch bei der Suche, der Waffenwahl oder dem Raumpasswort.",
+    "swapSides": "Seiten tauschen",
+    "swapColors": "Farben tauschen",
+    "swapHelp": "Die Zuschauerkamera dreht die Anzeige im Spiel um: ein Klick, und die Punkte folgen.",
+    "dockTitle": "Die Regie in OBS",
+    "dockHelp": "Kein Fensterwechsel mehr. In OBS: Menü Docks, „Benutzerdefinierte Browser-Docks“, ein Name, dann diese Adresse. OBS 31 oder neuer.",
+    "snipeTitle": "Gegen Stream-Sniping",
+    "snipeHelp": "Taste 7 verdeckt das Spiel sofort. OBS kann den Stream auch verzögern: Einstellungen, Erweitert. Der Chat kommt dann genauso verspätet.",
+    "build": "Meine Ausrüstung zeigen",
+    "buildHelp": "Wenn jemand nach Waffe und Ausrüstung fragt: die deines letzten Kampfes, auf dem Bildschirm oder für den Chat.",
+    "buildCopy": "Für den Chat kopieren",
+    "solo_set": "Laufendes X-Set oder Serie",
+    "casterAt": "@ Name",
+    "players4": "Die 4 Spieler",
+    "players4Help": "Leer: SPLATS nimmt die aus deinen Scrims, mit ihren Waffen.",
+    "topRight": "Oben rechts zeigt das Spiel schon eigene Infos. Unten wird nichts verdeckt."
   }
 }

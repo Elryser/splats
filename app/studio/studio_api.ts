@@ -12,6 +12,7 @@ import { prepFor } from "../team/prep_api.ts";
 import { sessionsOf } from "../coach/coach_api.ts";
 import { goalsPayload } from "../analyze/analysis_api.ts";
 import type { NormalizedPlayer, Rule } from "../types.ts";
+import { rosterOf } from "./rosters.ts";
 import { type PlayedGame, type PlayedPlayer, type Point, type PointsIn, talkingPoints } from "./points.ts";
 import { chapters, currentGame, needed, score, type Show, type Side, winnerOf } from "./show.ts";
 
@@ -77,6 +78,44 @@ function selfId(app: App, acc: string, s: Show): string | null {
   return me ? idOf(me) : null;
 }
 
+/** Who plays, on each side: typed, else in this set, else the team's starters, else the latest private battle. */
+function rosters(app: App, acc: string, s: Show, loc: Localizer) {
+  const own = s.own, rows = app.repo.teamRows({ accountId: acc, modes: ["private"] }), keys = s.teamId ? teamMatchKeys(app.repo, acc, s.teamId) : null;
+  const m = app.repo.getMatch(acc, s.games.findLast((g) => g.key)?.key ?? ""), team = s.teamId ? app.repo.teams(acc).find((t) => t.id === s.teamId) : null;
+  const side = (k: Side) => {
+    const mine = own === k, theirs = s.opponentId && own ? opponentsNamed(app.repo, acc).rowsOf(s.opponentId) : [];
+    return rosterOf({
+      auto: own !== null, typed: s[k].players, rows: own === null ? rows : mine ? rows.filter((r) => r.team === "mine" && (!keys || keys.has(r.key))) : theirs,
+      starters: mine && team ? team.members.filter((x) => !x.sub).map((x) => x.name) : [],
+      playing: own && m ? m.players.filter((p) => (p.team === "mine") === mine).map(({ name, weaponId, weaponName }) => ({ name, weaponId, weaponName })) : [],
+    }).map((p) => ({ ...p, weapons: p.weapons.map((w) => ({ name: loc.name("weapon", w.weaponId, w.weaponName), img: loc.img("weapon", w.weaponId) })) }));
+  };
+  // Two teams that are not yours: only the names given by hand, never players of someone else.
+  return own === null && !s.a.players.some(Boolean) && !s.b.players.some(Boolean) ? { a: [], b: [] } : { a: side("a"), b: side("b") };
+}
+
+/** What a viewer asks about: the weapon and the gear of the latest match. */
+function gearOf(app: App, acc: string, loc: Localizer) {
+  const last = app.repo.allMatches({ accountId: acc }).reduce<{ key: string; playedAt: string } | null>((a, b) => (!a || b.playedAt > a.playedAt ? b : a), null), me = last ? app.repo.getMatch(acc, last.key)?.self : null;
+  if (!me) return null;
+  const power = (p: { key: string | null; name: string }) => ({ name: loc.name("power", p.key, p.name), img: loc.img("power", p.key) });
+  const pieces = [me.gear.head, me.gear.clothes, me.gear.shoes].map((g) => ({ main: power(g.main), subs: g.subs.filter((x) => x.name).map(power) })).filter((g) => g.main.name);
+  return {
+    weaponName: loc.name("weapon", me.weaponId, me.weaponName), weaponImg: loc.img("weapon", me.weaponId), pieces,
+    kit: [loc.name("sub", me.subId, me.subName), loc.name("special", me.specialId, me.specialName ?? "")].filter(Boolean),
+  };
+}
+/** The same in one line, for the chat: "Jauge spéciale (1 + 3)" is one main and three subs. */
+export function gearText(g: NonNullable<ReturnType<typeof gearOf>>): string {
+  const n = new Map<string, [number, number]>();
+  for (const p of g.pieces) {
+    n.set(p.main.name, [(n.get(p.main.name)?.[0] ?? 0) + 1, n.get(p.main.name)?.[1] ?? 0]);
+    for (const x of p.subs) n.set(x.name, [n.get(x.name)?.[0] ?? 0, (n.get(x.name)?.[1] ?? 0) + 1]);
+  }
+  const list = [...n].sort((a, b) => b[1][0] * 10 + b[1][1] * 3 - (a[1][0] * 10 + a[1][1] * 3)).map(([name, [m, s]]) => `${name} (${m} + ${s})`);
+  return `${g.weaponName} (${g.kit.join(", ")}) · ${list.join(", ")}`;
+}
+
 type Cell = { v: number | null; best: boolean };
 /** The eight players of the last map, the highest of each column marked (the lowest for the deaths). */
 function table(games: PlayedGame[], loc: Localizer) {
@@ -125,11 +164,17 @@ function solo(app: App, acc: string, loc: Localizer, now: Date) {
       xp: m.xpBefore !== null && m.xpAfter !== null && m.xpBefore !== undefined ? Math.round((m.xpAfter - m.xpBefore) * 10) / 10 : null, medals: loc.awardList(m.awards, m.rule).map((a) => ({ name: a.name, gold: a.gold })), set: m.set,
     };
   };
+  // The X set or the Series the latest match belongs to, while it is not over.
+  const m = cur && last ? app.repo.getMatch(acc, last.key)?.set : null, set = m && m.wins < m.maxWins && m.losses < m.maxLosses && m.wins + m.losses > 0 ? { wins: m.wins, losses: m.losses, maxWins: m.maxWins, maxLosses: m.maxLosses } : null;
+  // The maps of the moment, in the mode being played: something to look at while waiting.
+  const mode = last && cur && ["x", "anarchy_series", "anarchy_open", "turf"].includes(last.mode) ? last.mode : "x", has = (k: string) => app.images.has(k);
+  const slot = (sl: ReturnType<typeof app.schedules.current>[number] | undefined) => (sl ? { mode: sl.mode, rule: sl.rule, start: sl.start, end: sl.end, stages: sl.stages.map((st) => ({ name: loc.name("stage", st.id, st.name), img: loc.stagePhoto(st.id, has) })) } : null);
+  const rotation = { now: slot(app.schedules.current(now).find((sl) => sl.mode === mode)), next: slot(app.schedules.upcoming(now, mode as "x", 1)[0]) };
   const p = app.studio.pop && app.studio.pop.until > now.getTime() ? app.studio.pop.key : null;
   return {
     name: app.repo.getAccount(acc)?.name ?? "", session: { wins: cur?.wins ?? 0, losses: cur?.losses ?? 0, streak: cur?.streak ?? 0, minutes: cur?.minutes ?? 0, xp: cur?.xp ?? {} },
     form: cur ? rows.filter((r) => cur.keys.includes(r.key)).sort((a, b) => a.playedAt.localeCompare(b.playedAt)).slice(-10).map((r) => r.outcome) : [],
-    xp: { rule, value: goals[rule]?.current ?? null, delta: cur?.xp[rule] ?? 0, goal: goals[rule]?.goal ?? null }, last: last ? match(last.key) : null, pop: p ? match(p) : null,
+    xp: { rule, value: goals[rule]?.current ?? null, delta: cur?.xp[rule] ?? 0, goal: goals[rule]?.goal ?? null }, last: last ? match(last.key) : null, pop: p ? match(p) : null, set, rotation,
   };
 }
 
@@ -153,7 +198,8 @@ function example(app: App, acc: string, s: Show, loc: Localizer): Show {
 export function airPayload(app: App, acc: string, now = new Date(), o: { example?: boolean } = {}) {
   const s0 = app.studio.show(acc), s = o.example && s0.kind === "set" ? example(app, acc, s0, new Localizer(app.repo.lexicon(), airLang(app, s0))) : s0, lang = airLang(app, s), loc = new Localizer(app.repo.lexicon(), lang);
   const base = { v: app.studio.v, kind: s.kind, onAir: s.onAir, scene: s.scene, until: s.until, note: s.note, title: s.title, round: s.round, look: s.look, lang, theme: app.settings().theme, colors: app.settings().colors, replay: app.studio.replaying,
-    card: s.card && (!s.card.until || s.card.until > now.toISOString()) ? s.card : null, casters: s.casters };
+    card: s.card && (!s.card.until || s.card.until > now.toISOString()) ? s.card : null, casters: s.casters,
+    build: o.example || s.card?.id === "build" ? gearOf(app, acc, loc) : null };
   if (s.kind === "solo") {
     const x = solo(app, acc, loc, now);
     return { ...base, solo: o.example ? { ...x, pop: x.pop ?? x.last } : x };
@@ -167,7 +213,7 @@ export function airPayload(app: App, acc: string, now = new Date(), o: { example
       rule: g.rule, stageName: g.stageId ? loc.name("stage", g.stageId, names.get(g.stageId) ?? g.stageId) : null, stageImg: loc.stagePhoto(g.stageId, (k) => app.images.has(k)), winner: g.winner, a: g.a, b: g.b, ko: g.ko, sec: g.sec,
       state: g.winner ? "done" : i === cur ? "now" : won || !g.stageId && !g.rule ? "off" : i >= minMaps(sc, s.bo) ? "maybe" : "next",
     })),
-    table: table(games, loc), leaders: leaders(games),
+    table: table(games, loc), leaders: leaders(games), rosters: s.scene === "teams" || o.example ? rosters(app, acc, s, loc) : null,
     ...(o.example ? { say: pointsOf(app, acc, s, loc, games).filter((p) => p.value).map(({ id, value, text }) => ({ id, value, text, until: null }))[0] ?? null } : {}),
   };
 }
@@ -181,7 +227,10 @@ export async function studioPayload(app: App, acc: string, o: { remote: boolean;
   const { password, ...cfg } = app.studio.prefs(), scenes = await app.studio.scenes(), ph = readPhone(app.repo);
   return {
     v: app.studio.v, now: now.toISOString(), show: { ...s, a: { ...s.a, shown: nameOf(s, "a", lang) }, b: { ...s.b, shown: nameOf(s, "b", lang) } }, score: score(s), needed: needed(s.bo), current: currentGame(s), winner: winnerOf(s),
-    points: s.kind === "set" ? pointsOf(app, acc, s, air, games) : [], table: table(games, loc), chapters: chapters(s),
+    points: s.kind === "set" ? pointsOf(app, acc, s, air, games) : [], rosters: s.kind === "set" ? rosters(app, acc, s, loc) : null, gear: (() => {
+      const g = gearOf(app, acc, air);
+      return g ? gearText(g) : null;
+    })(), table: table(games, loc), chapters: chapters(s),
     rules: RULES, stages: stageList(app.repo, acc, loc).map((x) => ({ ...x, img: loc.stagePhoto(x.id, has) })), prep: prepFor(app.repo, acc, loc),
     teams: app.repo.teams(acc).map((t) => ({ id: t.id, name: t.name })), opponents: opponentsNamed(app.repo, acc).list.slice(0, 40).map(({ id, name, lead, matches }) => ({ id, name, lead, matches })),
     /** The phone changes the show only when the player allowed it on the PC. */
@@ -189,6 +238,6 @@ export async function studioPayload(app: App, acc: string, o: { remote: boolean;
     obs: { ...cfg, hasPassword: !!password, state: app.studio.link.state, version: app.studio.link.version, scenes: scenes?.scenes ?? [], current: scenes?.current ?? null, health: app.studio.health },
     shots: { on: !!app.studio.shots.timer, n: app.studio.shots.list.length, source: app.studio.shots.source, error: app.studio.shots.error },
     // OBS on a second PC reads the screen through the address of the phone.
-    urls: { here: `http://127.0.0.1:${o.port}/onair.html`, lan: ph.enabled ? lanAddresses().slice(0, 1).map((ip) => `http://${ip}:${PHONE_PORT}/onair.html?k=${ph.key}`)[0] ?? null : null },
+    urls: { here: `http://127.0.0.1:${o.port}/onair.html`, dock: `http://127.0.0.1:${o.port}/?dock=1#/studio`, lan: ph.enabled ? lanAddresses().slice(0, 1).map((ip) => `http://${ip}:${PHONE_PORT}/onair.html?k=${ph.key}`)[0] ?? null : null },
   };
 }

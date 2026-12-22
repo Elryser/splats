@@ -104,6 +104,10 @@ const icon = {
 };
 ctx.icon = icon;
 
+/** SPLATS as a panel of OBS (1.7): the studio alone, without the menu around it. */
+const dock = new URLSearchParams(location.search).has("dock");
+if (dock) document.documentElement.classList.add("dock");
+
 const shell = {
   // The menu stays at the top of the screen while the page scrolls (1.3.8); Deep Cut's banner scrolls away.
   header: h("div", { class: "top-sticky" }),
@@ -523,7 +527,7 @@ let updatedShown = false;
 /** Once after an update: what is new in pictures, or "SPLATS went from 0.9.0 to 0.9.1" when there is none. */
 async function updatedNotice() {
   const from = ctx.status?.update?.updatedFrom;
-  if (!from || updatedShown || ctx.status?.readOnly || currentView === "welcome") return;
+  if (!from || updatedShown || dock || ctx.status?.readOnly || currentView === "welcome") return;
   updatedShown = true;
   const { newsAfter } = await import("./views/news.js");
   if (!newsAfter(from, ctx.status.version)) toast(t("update.updated", { from, v: ctx.status.version }), "");

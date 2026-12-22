@@ -51,7 +51,7 @@ Deno.test("stage records: Nintendo's rates per rule, kept apart", async () => {
   const app = await demo();
   const s = await (await handle(get("/api/stage-records"), app, PORT)).json();
   assertEquals(s.rules, ["turf", "zones", "tower", "rainmaker", "clams"]);
-  assertEquals(s.rows.length, 24);
+  assertEquals(s.rows.length, 25);
   assertEquals(typeof s.rows[0].rates.zones, "number");
   assertEquals(typeof s.at, "string");
   app.close();

@@ -79,6 +79,23 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.7.0
+- Correction, Régie OBS et Préparer un set : la liste des maps mélangeait celles de Salmon Run (maps en double,
+  « Plusieurs sites »). Il reste les 25 maps, une fois chacune, et chacune a sa photo, même jamais jouée. Un ancien
+  choix qui pointait vers Salmon Run est remis sur la bonne map.
+- Correction, écran d'OBS : avec OBS 28 à 30, le fond des écrans pleins (début, entre deux maps, pause, fin) pouvait
+  manquer et laisser voir le jeu.
+- Régie en onglets : En direct, Préparer, Apparence, OBS. Tout s'enregistre au fur et à mesure.
+- Préparer : les maps se choisissent en images, l'une après l'autre ; couleurs prêtes à l'emploi, logo, équipes.
+- Apparence : chaque écran en grand sans passer à l'antenne, trois styles de score (en bloc, de chaque côté, mini).
+- Écrans refaits avec la photo des maps, le vainqueur de chaque map à sa couleur, et le tableau des huit joueurs.
+- Écran Équipes (touche 6) : les quatre joueurs de chaque côté, leurs armes et leurs moyennes, pris dans tes scrims.
+- Cache (touche 7) : couvre le jeu pendant la recherche, le choix d'arme ou le mot de passe du salon.
+- Inverser les côtés (touche X) ou les couleurs, quand la caméra spectateur retourne l'affichage du jeu.
+- Mon stuff à l'écran : ton arme et tes bonus du dernier match, ou la même chose à coller dans le chat.
+- Stream solo : le set X ou la Série en cours dans la barre, les maps du moment sur les écrans d'attente.
+- La Régie dans OBS : un panneau à ajouter une fois (OBS 31 ou plus récent). Un compte @ pour chaque caster.
+
 NOUVEAU DANS LA 1.6.0
 - Régie OBS, dans le menu de ta photo de profil : tout ton stream depuis une page. Prépare un set (équipes, couleurs,
   logos, maps, casters), passe à l'antenne, donne les maps. Tes matchs privés remplissent le set tout seuls, avec le

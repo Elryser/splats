@@ -3,7 +3,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { modal } from "./common.js";
-import { inkOn, tagOf } from "../onair_view.js";
+import { paint, tagOf } from "../onair_view.js";
 import { drawMaps, mapGroups, nextGame, turnRule, tooClose, tooDark } from "../studio_view.js";
 import { fileButton } from "../logo_file.js";
 import { oppName } from "./team.js";
@@ -14,7 +14,7 @@ const COLORS = ["#4F7BFF", "#FFC23D", "#FF5A5F", "#22C55E", "#B06BFF", "#FF7A1A"
 /** One map of the set as a picture: its number, its rule, its name, and who won it. */
 export function mapTile(d, g, i, o = {}) {
   const st = d.stages.find((x) => x.id === g.stageId), won = g.winner ? d.show[g.winner] : null;
-  return h(o.onClick ? "button" : "div", { type: o.onClick ? "button" : null, class: ["st-map", st ? null : "empty", o.on ? "on" : null, won ? "won" : null], style: won ? { "--c": won.color, "--ink": inkOn(won.color) } : null, onClick: o.onClick ?? null, "aria-pressed": o.pressed === undefined ? null : String(o.pressed) },
+  return h(o.onClick ? "button" : "div", { type: o.onClick ? "button" : null, class: ["st-map", st ? null : "empty", o.on ? "on" : null, won ? "won" : null], style: won ? paint(won) : null, onClick: o.onClick ?? null, "aria-pressed": o.pressed === undefined ? null : String(o.pressed) },
     mapPhoto(st?.img), h("small", {}, h("i", { class: "num" }, i + 1), h("span", {}, g.rule ? t(`rulesShort.${g.rule}`) : ""), won ? h("b", { class: "num" }, g.a !== null && g.b !== null ? (g.ko ? t("outcome.ko") : `${Math.max(g.a, g.b)} – ${Math.min(g.a, g.b)}`) : tagOf(d.show[g.winner].shown)) : null),
     h("strong", {}, st?.name ?? S("stageAny")));
 }
@@ -70,24 +70,26 @@ export function prepTab(now, act) {
     const other = h("input", { type: "color", "aria-label": S("otherColor"), title: S("otherColor"), onChange: (e) => send({ color: e.target.value }) }), swatches = h("div", { class: "st-swatches", role: "radiogroup", "aria-label": S("color") }), who = h("div");
     const draw = () => {
       const d = now(), x = d.show[k], mine = d.show.own === k, known = COLORS.includes(x.color);
-      box.style.setProperty("--c", x.color);
-      box.style.setProperty("--ink", inkOn(x.color));
+      for (const [n, v] of Object.entries(paint(x))) box.style.setProperty(n, v);
       mount(top, h("span", { class: ["st-crest", x.logo ? "pic" : null] }, x.logo ? h("img", { src: x.logo, alt: "" }) : tagOf(x.shown)), h("h2", {}, x.shown), mine ? h("span", { class: "st-mine" }, S("myTeam")) : null);
       if (document.activeElement !== other) other.value = x.color.toLowerCase();
       if (!swatches.contains(document.activeElement)) mount(swatches, COLORS.map((c) => h("button", { type: "button", role: "radio", "aria-checked": String(c === x.color), "aria-label": c, style: { background: c }, onClick: () => send({ color: c }) })), h("label", { class: ["st-other", known ? null : "on"] }, other));
       else for (const b of swatches.querySelectorAll("button")) b.setAttribute("aria-checked", String(b.getAttribute("aria-label") === x.color));
+      // Who SPLATS will show when nothing is typed.
+      four.forEach((x, i) => (x.placeholder = d.rosters?.[k][i]?.name ?? "—"));
       if (who.contains(document.activeElement)) return;
-      const names = (sel, list, value, all, done) => select(sel, [["", all], ...list], value ?? "", done);
+      const pick = (sel, list, value, all, done) => select(sel, [["", all], ...list], value ?? "", done);
       mount(who, d.show.own === null ? null : mine
-        ? d.teams.length ? field(S("myTeam"), names(S("myTeam"), d.teams.map((y) => [y.id, y.name]), d.show.teamId, S("allScrims"), (v) => act("", { teamId: v ? Number(v) : null, ...(v ? { [k]: { name: d.teams.find((y) => String(y.id) === v).name } } : {}) })), S("myTeamHelp")) : null
-        : d.opponents.length ? field(S("opponent"), names(S("opponent"), d.opponents.map((y) => [y.id, oppName(y)]), d.show.opponentId, S("otherOpp"), (v) => {
+        ? d.teams.length ? field(S("myTeam"), pick(S("myTeam"), d.teams.map((y) => [y.id, y.name]), d.show.teamId, S("allScrims"), (v) => act("", { teamId: v ? Number(v) : null, ...(v ? { [k]: { name: d.teams.find((y) => String(y.id) === v).name } } : {}) })), S("myTeamHelp")) : null
+        : d.opponents.length ? field(S("opponent"), pick(S("opponent"), d.opponents.map((y) => [y.id, oppName(y)]), d.show.opponentId, S("otherOpp"), (v) => {
           const o = d.opponents.find((y) => y.id === v);
           act("", { opponentId: v || null, ...(o ? { [k]: { name: o.name ?? oppName(o) } } : {}) });
         })) : null);
     };
+    const four = Array.from({ length: 4 }, (_, i) => live(input(s[k].players[i] ?? "", { maxlength: 24, "aria-label": `${S("players4")} ${i + 1}`, onChange: () => send({ players: four.map((x) => x.value.trim()) }) }), () => now().show[k].players[i] ?? null));
     const logo = h("div", { class: "st-inline" });
     const drawLogo = () => mount(logo, fileButton(S("logo"), (data) => send({ logo: data }), () => mount(warn, S("logoBad"))), now().show[k].logo ? h("button", { type: "button", class: "link-btn", onClick: () => send({ logo: null }) }, S("noLogo")) : null);
-    mount(box, top, h("div", { class: "st-team-in" }, field(S("name"), name), who, group(S("color"), swatches), logo));
+    mount(box, top, h("div", { class: "st-team-in" }, field(S("name"), name), who, group(S("color"), swatches), logo, group(S("players4"), h("div", { class: "st-four" }, four), S("players4Help"))));
     return { el: box, draw: () => { draw(); drawLogo(); } };
   }
 
@@ -108,10 +110,10 @@ export function prepTab(now, act) {
     const a = team("a"), b = team("b"), side = h("div"), format = h("div"), casters = h("div", { class: "st-casters" }), pool = h("div", { class: "st-inline" });
     tiles = h("div", { class: "st-tiles" });
     const cast = Array.from({ length: 4 }, (_, i) => {
-      const send = () => act("", { casters: cast.map((c) => ({ name: c.name.value, role: c.role.value })) });
-      return { name: live(input(s.casters[i]?.name ?? "", { maxlength: 30, placeholder: S("casterName"), "aria-label": S("casterName"), onChange: send }), () => now().show.casters[i]?.name ?? null), role: live(input(s.casters[i]?.role ?? "", { maxlength: 30, placeholder: S("casterRole"), "aria-label": S("casterRole"), onChange: send }), () => now().show.casters[i]?.role ?? null) };
+      const send = () => act("", { casters: cast.map((c) => ({ name: c.name.value, role: c.role.value, at: c.at.value })) });
+      return { name: live(input(s.casters[i]?.name ?? "", { maxlength: 30, placeholder: S("casterName"), "aria-label": S("casterName"), onChange: send }), () => now().show.casters[i]?.name ?? null), role: live(input(s.casters[i]?.role ?? "", { maxlength: 30, placeholder: S("casterRole"), "aria-label": S("casterRole"), onChange: send }), () => now().show.casters[i]?.role ?? null), at: live(input(s.casters[i]?.at ?? "", { maxlength: 30, placeholder: S("casterAt"), "aria-label": S("casterAt"), onChange: send }), () => now().show.casters[i]?.at ?? null) };
     });
-    mount(casters, cast.map((c) => h("div", { class: "st-inline" }, c.name, c.role)));
+    mount(casters, cast.map((c) => h("div", { class: "st-inline" }, c.name, c.role, c.at)));
     parts = [a.draw, b.draw, drawTiles, () => {
       const d = now(), x = d.show;
       mount(warn, tooClose(x.a.color, x.b.color) ? S("tooClose") : tooDark(x.a.color) || tooDark(x.b.color) ? S("tooDark") : null);

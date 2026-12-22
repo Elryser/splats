@@ -14,7 +14,7 @@ Deno.test("a new show: five maps to fill, nothing on air, names and colours read
   const s = emptyShow();
   assertEquals([s.kind, s.onAir, s.bo, s.games.length, s.scene, needed(s.bo), score(s), winnerOf(s)], ["set", false, 5, 5, "start", 3, { a: 0, b: 0 }, null]);
   assertEquals(cleanShow(JSON.parse(JSON.stringify(s))), s);
-  assertEquals(cleanShow({ bo: 4, games: "x", scene: "party", a: { color: "red" }, casters: [{ name: " Kelpie ", role: 3 }] }).casters, [{ name: "Kelpie", role: "" }]);
+  assertEquals(cleanShow({ bo: 4, games: "x", scene: "party", a: { color: "red" }, casters: [{ name: " Kelpie ", role: 3 }] }).casters, [{ name: "Kelpie", role: "", at: "" }]);
   assertEquals(cleanCard({ value: "71\u00a0%", text: " a \n b" }, null), { id: "own", value: "71\u00a0%", text: "a b", until: null }); // "71" and "%" stay together
   assertEquals([cleanShow(null).bo, cleanShow({ a: { color: "red" } }).a.color], [5, s.a.color]);
 });

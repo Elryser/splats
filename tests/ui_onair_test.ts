@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { corners, countdown, headline, inkOn, layers, sayWidth, tagOf, VIEWS, viewed } from "../app/ui/js/onair_view.js";
+import { corners, countdown, glow, headline, inkOn, layers, mix, paint, sayWidth, tagOf, VIEWS, viewed } from "../app/ui/js/onair_view.js";
 
 // 1.6: what OBS's screen shows, scene by scene.
 const look = { score: true, casters: true, session: true, xp: true, last: true, goal: false, pop: true, place: "tl" };
@@ -29,18 +29,18 @@ Deno.test("alone: the bar, and the match that has just ended", () => {
 });
 
 Deno.test("the corners never meet, whatever the place of the score", () => {
-  for (const p of ["tl", "tr", "bl", "br"]) assertEquals([new Set(Object.values(corners(p))).size, corners(p).pop], [3, corners(p).card]);
+  for (const p of ["tl", "tr", "bl", "br"]) assertEquals([new Set(Object.values(corners(p))).size, corners(p).pop, corners(p).build], [3, corners(p).card, corners(p).card]);
 });
 
 Deno.test("one team on each side of the clock: the casters and the sentences take the other edge", () => {
-  assertEquals([corners("tl", "sides"), corners("br", "sides")], [{ score: "t", casters: "bl", card: "br", pop: "br" }, { score: "b", casters: "tl", card: "tr", pop: "tr" }]);
+  assertEquals([corners("tl", "sides"), corners("br", "sides")], [{ score: "t", casters: "bl", card: "br", pop: "br", build: "br" }, { score: "b", casters: "tl", card: "tr", pop: "tr", build: "tr" }]);
   assertEquals(corners("tr", "mini"), corners("tr"));
 });
 
 Deno.test("the look tab: every screen from the same show, without going on air", () => {
   const now = Date.parse("2026-12-22T20:00:00Z"), d = show({ onAir: false, until: null, say: { value: "71 %", text: "x" } });
   const see = (v: string) => on(viewed(d, v, now), { preview: true });
-  assertEquals(VIEWS.set.map(see), [["casters", "score"], ["card", "casters", "score"], ["casters", "score"], ["full"], ["full"], ["full"], ["full"]]);
+  assertEquals(VIEWS.set.map(see), [["casters", "score"], ["card", "casters", "score"], ["casters", "score"], ["full"], ["full"], ["full"], ["full"], ["full"], ["full"]]);
   assertEquals([viewed(d, "intro", now).intro, viewed(d, "pause", now).until, viewed(d, "end", now).until, viewed(d, "nothing", now) === d], [true, "2026-12-22T20:05:00.000Z", null, true]);
   const solo = show({ kind: "solo", casters: [], solo: { pop: { key: "k" } } });
   assertEquals([on(viewed(solo, "live", now), { preview: true }), on(viewed(solo, "pop", now), { preview: true })], [["bar"], ["bar", "pop"]]);
@@ -64,4 +64,23 @@ Deno.test("the countdown and the headline", () => {
   assertEquals([countdown(at(245), now), countdown(at(3723), now), countdown(at(-1), now), countdown(null, now)], ["4:05", "1:02:03", null, null]);
   const t = (a: number, b: number, winner: string | null = null) => headline({ a: { name: "A", score: a }, b: { name: "B", score: b }, winner });
   assertEquals([t(0, 0).key, t(1, 1).key, t(1, 2).key, t(1, 2).vars.team, t(3, 1, "a").key], ["versus", "tied", "leads", "B", "wins"]);
+});
+
+Deno.test("the gear takes the place of the sentence, and only when it is known", () => {
+  const b = { card: { id: "build", text: "x" } };
+  assertEquals([on(show({ ...b, build: { weaponName: "x" } })), on(show({ ...b, build: null }))], [["build", "casters", "score"], ["card", "casters", "score"]]);
+  assertEquals(on(show({ kind: "solo", ...b, build: {}, solo: { pop: { key: "k" } } })), ["bar", "build"]);
+});
+
+Deno.test("what the screens need of a colour is worked out before the CSS", () => {
+  assertEquals([mix("#FFFFFF", "#000000", 0.5), glow("#4F7BFF", 0.3), paint({ color: "#FFC23D" })["--ink"], paint({ color: "#FFC23D" })["--c-dark"]], ["#808080", "rgba(79, 123, 255, 0.3)", "#0D0D0F", "#BD902D"]);
+});
+
+Deno.test("OBS before 31 has the browser of 2022: nothing newer in what it draws, or a full screen would be see-through", async () => {
+  const read = (f: string) => Deno.readTextFile(new URL(`../app/ui/${f}`, import.meta.url));
+  const css = `${await read("css/onair.css")}${await read("css/tokens.css")}`.replace(/\/\*[\s\S]*?\*\//g, "");
+  // Chromium 103: color-mix (111), :has (105), @container (105), nesting (112), oklch (111), subgrid (117), @scope and light-dark (118, 123), dvh (108).
+  assertEquals(css.match(/color-mix|:has\(|@container|@scope|@starting-style|oklch|oklab|subgrid|light-dark|\d[ds]v[hw]|(^|[{;\s])&/g), null);
+  const js = `${await read("js/onair.js")}${await read("js/onair_view.js")}${await read("js/dom.js")}${await read("js/i18n.js")}`;
+  assertEquals(js.match(/\.(toSorted|toReversed|toSpliced)\(|\.with\(|Object\.groupBy|Promise\.withResolvers|new Set\([^)]*\)\.(union|intersection|difference)/g), null);
 });

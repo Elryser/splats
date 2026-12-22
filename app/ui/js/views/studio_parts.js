@@ -2,7 +2,10 @@
 import { h } from "../dom.js";
 import { t } from "../i18n.js";
 
-export const SCENES = ["start", "live", "between", "pause", "end"];
+/** In the order of their keys, 1 to 7. */
+export const SCENES = ["start", "live", "between", "pause", "end", "teams", "hide"];
+/** The ones that exist for a player streaming alone. */
+export const scenesOf = (kind) => (kind === "solo" ? SCENES.filter((x) => x !== "between" && x !== "teams") : SCENES);
 export const S = (k, v) => t(`studio.${k}`, v);
 export const field = (label, control, help = null) => h("label", { class: "st-field" }, h("span", {}, label), control, help ? h("small", {}, help) : null);
 /** The same around several controls: a label would press the first one. */

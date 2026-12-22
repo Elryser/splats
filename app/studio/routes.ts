@@ -4,16 +4,17 @@ import type { App } from "../app.ts";
 import { makeZip } from "../diag/diagnostics.ts";
 import { obsSources } from "./obs_actions.ts";
 import { ObsError } from "./obs_ws.ts";
-import { cleanCard, emptyShow, giveGame, patchShow, SCENES, type Side, undoGame } from "./show.ts";
+import { cleanCard, emptyShow, giveGame, patchShow, SCENES, type Side, swap, undoGame } from "./show.ts";
 import { airPayload, studioPayload } from "./studio_api.ts";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
-export const phoneMayDrive = (method: string, path: string) => method === "POST" && /^\/api\/studio\/(scene|game|card|mark|replay)$/.test(path);
+export const phoneMayDrive = (method: string, path: string) => method === "POST" && /^\/api\/studio\/(scene|game|card|mark|replay|swap)$/.test(path);
 
 export async function studioRoute(app: App, acc: string, req: Request, url: URL, o: { port: number; remote: boolean }, body: () => Promise<Record<string, unknown>>): Promise<Response | null> {
   const p = url.pathname.slice("/api/studio".length), st = app.studio, now = new Date();
   if (req.method === "GET") {
+    if (p === "" || p === "/air") app.schedules.refresh().catch(() => {}); // the maps of the moment; it asks no more than it must
     if (p === "") return json(await studioPayload(app, acc, o, now));
     if (p === "/live") return st.stream();
     if (p === "/air") return json(airPayload(app, acc, now, { example: url.searchParams.has("example") }));
@@ -46,7 +47,7 @@ export async function studioRoute(app: App, acc: string, req: Request, url: URL,
   if (p === "/new") {
     // Another set: the look, your side and the casters stay; the score, the maps and the opponent start again.
     const s = st.show(acc), e = emptyShow();
-    st.write(acc, { ...s, games: Array.from({ length: s.bo }, () => ({ ...e.games[0] })), b: s.own === "b" ? s.b : { ...s.b, name: "", logo: null }, a: s.own === "b" ? { ...s.a, name: "", logo: null } : s.a, opponentId: null, card: null, scene: s.onAir ? "start" : e.scene });
+    st.write(acc, { ...s, games: Array.from({ length: s.bo }, () => ({ ...e.games[0] })), b: s.own === "b" ? s.b : { ...s.b, name: "", logo: null, players: [] }, a: s.own === "b" ? { ...s.a, name: "", logo: null, players: [] } : s.a, opponentId: null, card: null, scene: s.onAir ? "start" : e.scene });
     return await done();
   }
   if (p === "/scene") {
@@ -63,6 +64,10 @@ export async function studioRoute(app: App, acc: string, req: Request, url: URL,
     if (b.side !== "a" && b.side !== "b") return json({ code: "bad_side" }, 400);
     const s = st.show(acc);
     st.write(acc, b.undo === true ? undoGame(s, b.side as Side) : giveGame(s, b.side as Side, now));
+    return await done();
+  }
+  if (p === "/swap") {
+    st.write(acc, swap(st.show(acc), b.what === "colors" ? "colors" : "sides"));
     return await done();
   }
   if (p === "/card") {

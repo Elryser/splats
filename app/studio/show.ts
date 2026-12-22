@@ -3,7 +3,8 @@
 // service.ts, and drawn by the page of the studio and by the screen given to OBS.
 import type { Outcome, Rule } from "../types.ts";
 
-export const SCENES = ["start", "live", "between", "pause", "end"] as const;
+/** 1.7: "teams" shows the players before a set, "hide" covers the game. The first five keep their keys. */
+export const SCENES = ["start", "live", "between", "pause", "end", "teams", "hide"] as const;
 export type Scene = typeof SCENES[number];
 export const BEST_OF = [3, 5, 7, 9];
 export const PLACES = ["tl", "tr", "bl", "br"] as const;
@@ -19,7 +20,8 @@ export type ShowGame = {
   /** When it was given by hand: a match already under way then is that same map. */
   at: string | null;
 };
-export type ShowTeam = { name: string; color: string; logo: string | null };
+/** `players`: the names given by hand, none for those of the private battles. */
+export type ShowTeam = { name: string; color: string; logo: string | null; players: string[] };
 export type Moment = { at: string; kind: "start" | "map" | "between" | "end" | "mark"; n?: number; text?: string; ms: number | null };
 /** What the caster puts on air for a few seconds. */
 export type Card = { id: string; value: string; text: string; until: string | null };
@@ -27,11 +29,13 @@ export type Look = {
   style: typeof STYLES[number];
   /** The picture of the map behind the full screens. */
   photo: boolean;
+  /** The two teams change places in play: the game turns its own display when the spectator changes side. */
+  flip: boolean;
   place: typeof PLACES[number]; size: number; score: boolean; casters: boolean; cardSec: number;
   /** Fill the set from the private battles, and go to "between two maps" when one ends. */
   auto: boolean; autoScene: boolean;
   /** Alone: what the bar shows. */
-  session: boolean; xp: boolean; last: boolean; goal: boolean; pop: boolean;
+  session: boolean; xp: boolean; last: boolean; goal: boolean; pop: boolean; set: boolean;
   /** Language on air; "" for the app's. */
   lang: string;
 };
@@ -40,7 +44,7 @@ export type Show = {
   a: ShowTeam; b: ShowTeam;
   /** Your side in the set; null when you only comment. */
   own: Side | null; teamId: number | null; opponentId: string | null;
-  games: ShowGame[]; casters: { name: string; role: string }[]; scene: Scene; until: string | null; note: string;
+  games: ShowGame[]; casters: { name: string; role: string; at: string }[]; scene: Scene; until: string | null; note: string;
   card: Card | null; moments: Moment[]; look: Look;
 };
 
@@ -60,14 +64,14 @@ const MAX_MOMENTS = 200;
 export const needed = (bo: number) => (bo + 1) / 2;
 const noGame = (): ShowGame => ({ rule: null, stageId: null, winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null });
 const LOOK: Look = {
-  style: "block", photo: true, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, session: true, xp: true, last: true, goal: true, pop: true, lang: "",
+  style: "block", photo: true, flip: false, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, session: true, xp: true, last: true, goal: true, pop: true, set: true, lang: "",
 };
 
 export function emptyShow(): Show {
   return {
     kind: "set", onAir: false, startedAt: null, title: "", round: "", bo: 5,
     // Blue and yellow: easy to tell apart for every eye.
-    a: { name: "", color: "#4F7BFF", logo: null }, b: { name: "", color: "#FFC23D", logo: null },
+    a: { name: "", color: "#4F7BFF", logo: null, players: [] }, b: { name: "", color: "#FFC23D", logo: null, players: [] },
     own: "a", teamId: null, opponentId: null, games: Array.from({ length: 5 }, noGame), casters: [], scene: "start", until: null, note: "",
     card: null, moments: [], look: { ...LOOK },
   };
@@ -77,6 +81,7 @@ const cleanTeam = (raw: unknown, cur: ShowTeam): ShowTeam => {
   const r = obj(raw);
   return {
     name: text(r.name, 40, cur.name), color: color(r.color, cur.color),
+    players: Array.isArray(r.players) ? r.players.slice(0, 4).map((x) => text(x, 24)) : cur.players,
     logo: r.logo === undefined ? cur.logo : typeof r.logo === "string" && r.logo.length <= LOGO_MAX && LOGO.test(r.logo) ? r.logo : null,
   };
 };
@@ -88,13 +93,13 @@ const cleanGame = (raw: unknown): ShowGame => {
   };
 };
 const fit = (games: ShowGame[], bo: number) => Array.from({ length: bo }, (_, i) => games[i] ?? noGame());
-const cleanCasters = (raw: unknown) => (Array.isArray(raw) ? raw : []).slice(0, 4).map((c) => ({ name: text(obj(c).name, 30), role: text(obj(c).role, 30) })).filter((c) => c.name);
+const cleanCasters = (raw: unknown) => (Array.isArray(raw) ? raw : []).slice(0, 4).map((c) => ({ name: text(obj(c).name, 30), role: text(obj(c).role, 30), at: text(obj(c).at, 30) })).filter((c) => c.name);
 const cleanLook = (raw: unknown, cur: Look): Look => {
   const l = obj(raw);
   return {
-    style: one(STYLES, l.style, cur.style), photo: bool(l.photo, cur.photo), place: one(PLACES, l.place, cur.place), size: between(l.size, 70, 150, cur.size), cardSec: between(l.cardSec, 5, 60, cur.cardSec),
+    style: one(STYLES, l.style, cur.style), photo: bool(l.photo, cur.photo), flip: bool(l.flip, cur.flip), place: one(PLACES, l.place, cur.place), size: between(l.size, 70, 150, cur.size), cardSec: between(l.cardSec, 5, 60, cur.cardSec),
     score: bool(l.score, cur.score), casters: bool(l.casters, cur.casters), auto: bool(l.auto, cur.auto), autoScene: bool(l.autoScene, cur.autoScene),
-    session: bool(l.session, cur.session), xp: bool(l.xp, cur.xp), last: bool(l.last, cur.last), goal: bool(l.goal, cur.goal), pop: bool(l.pop, cur.pop),
+    session: bool(l.session, cur.session), xp: bool(l.xp, cur.xp), last: bool(l.last, cur.last), goal: bool(l.goal, cur.goal), pop: bool(l.pop, cur.pop), set: bool(l.set, cur.set),
     lang: typeof l.lang === "string" && /^([a-z]{2}-[A-Z]{2})?$/.test(l.lang) ? l.lang : cur.lang,
   };
 };
@@ -160,6 +165,10 @@ export function undoGame(s: Show, side: Side): Show {
   return i < 0 ? s : withGame(s, i, { winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null });
 }
 
+/** The two teams change places on the score, or their colours. */
+export const swap = (s: Show, what: "sides" | "colors"): Show =>
+  what === "sides" ? { ...s, look: { ...s.look, flip: !s.look.flip } } : { ...s, a: { ...s.a, color: s.b.color }, b: { ...s.b, color: s.a.color } };
+
 export type MatchFacts = {
   key: string; playedAt: string; rule: Rule; stageId: string; outcome: Outcome; knockout: "win" | "loss" | null; myScore: number | null; theirScore: number | null; durationSec: number;
 };
@@ -184,7 +193,7 @@ export function fillFromMatch(s: Show, m: MatchFacts): Show | null {
 
 /** Another scene; the first one puts the show on air. `min`: a countdown, on the scenes where nothing is played. */
 export function setScene(s: Show, scene: Scene, now: Date, o: { min?: number } = {}): Show {
-  const min = scene === "live" || scene === "end" ? 0 : Math.min(120, Math.max(0, Number(o.min) || 0));
+  const min = scene === "live" || scene === "end" || scene === "hide" ? 0 : Math.min(120, Math.max(0, Number(o.min) || 0));
   return { ...s, scene, onAir: true, startedAt: s.startedAt && s.onAir ? s.startedAt : now.toISOString(), until: min ? new Date(now.getTime() + min * 60_000).toISOString() : null };
 }
 
