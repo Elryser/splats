@@ -3,19 +3,22 @@
 // Route: #/week/<period>-<offset> (week-0, day-3, month-1); a bare number is a week (older links).
 import { h, mount } from "../dom.js";
 import { fmtMinutes, t } from "../i18n.js";
-import { chips, delta, L, num, pct } from "./common.js";
+import { delta, L, num, pct } from "./common.js";
 import { heatColor } from "../charts.js";
 import { img, weaponIcon } from "../img.js";
+import { bestDay, seasonGrid } from "../season_grid.js";
+import { relClass, relVerdict, relWordKey, sumWr } from "../reliability.js";
+import { viewSwitch } from "./filterbar.js";
 
 const day = (iso) => new Date(iso).toLocaleDateString(L(), { weekday: "long", day: "numeric", month: "long" });
 
-const TITLE = { day: "week.titleDay", week: "week.title", month: "week.titleMonth" };
-const VS_PREV = { day: "week.vsPrevDay", week: "week.vsPrev", month: "week.vsPrevMonth" };
-const PREV_FORM = { day: "week.prevFormDay", week: "week.prevForm", month: "week.prevFormMonth" };
-const EMPTY = { day: "week.emptyDay", week: "week.empty", month: "week.emptyMonth" };
+const TITLE = { day: "week.titleDay", week: "week.title", month: "week.titleMonth", season: "week.titleSeason" };
+const VS_PREV = { day: "week.vsPrevDay", week: "week.vsPrev", month: "week.vsPrevMonth", season: "week.vsPrevSeason" };
+const PREV_FORM = { day: "week.prevFormDay", week: "week.prevForm", month: "week.prevFormMonth", season: "week.prevFormSeason" };
+const EMPTY = { day: "week.emptyDay", week: "week.empty", month: "week.emptyMonth", season: "week.emptySeason" };
 
 function parseArg(arg) {
-  const m = /^(day|week|month)-(\d+)$/.exec(arg ?? "");
+  const m = /^(day|week|month|season)-(\d+)$/.exec(arg ?? "");
   return m ? { period: m[1], offset: Number(m[2]) } : { period: "week", offset: Math.max(0, Number(arg) || 0) };
 }
 
@@ -43,6 +46,59 @@ function calendar(w) {
     h("div", { class: "cal-grid" }, ...heads, ...Array.from({ length: lead }, () => h("div", {})), ...cells));
 }
 
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/**
+ * The season (1.4): one square per day, Monday on top, larger the more you played, green above your season's win %
+ * and orange below, bright only when the gap is sure. A click tells the evening on the right and opens its sessions.
+ */
+function seasonCalendar(w) {
+  const avg = w.wr.rate, g = seasonGrid(w.calendar, avg, isoDay(new Date()));
+  const side = h("section", { class: "card sg-day", "aria-live": "polite" });
+  const squares = new Map();
+  const best = bestDay(w.calendar, avg);
+  const long = (date) => new Date(`${date}T12:00:00`).toLocaleDateString(L(), { weekday: "short", day: "numeric", month: "short" });
+  const pick = (d) => {
+    for (const [k, el] of squares) el.setAttribute("aria-pressed", k === d.date ? "true" : "false");
+    const wr = sumWr([d]);
+    const line = (k, v) => (v == null ? null : h("div", {}, h("span", { class: "muted" }, k), h("strong", { class: "num" }, v)));
+    mount(side,
+      h("span", { class: "muted small-note" }, t(d.date === best?.date ? "week.sgBest" : "week.sgDay")),
+      h("div", { class: "sg-head" }, h("h2", {}, long(d.date)), h("strong", { class: "sg-score num" }, h("span", { class: "pos" }, d.wins), " – ", h("span", { class: "neg" }, d.losses))),
+      h("div", { class: "sg-lines" },
+        line(t("analysis.wr"), d.rate == null ? "—" : h("span", { class: relClass(relVerdict(wr, avg)) }, `${pct(d.rate)} · ${t(relWordKey(wr, avg))}`)),
+        line(t("analysis.matches"), num(d.n)),
+        line(t("history.weapon"), d.weaponName),
+        line(t("week.sgRule"), d.rule ? t(`rules.${d.rule}`) : null)),
+      h("a", { class: "btn-small primary", href: `#/sessions/${d.date}` }, t("week.sgOpen")));
+  };
+  const monday = new Date(2024, 0, 1);
+  const cell = (c) => {
+    const at = { gridRow: c.row + 2, gridColumn: c.col + 2 };
+    if (!c.n) return h("span", { class: ["sg-cell", c.future ? "future" : "none"], style: at });
+    const label = `${long(c.date)} · ${t("common.wins", { w: c.wins, l: c.losses })} · ${t(relWordKey(c.wr, avg))}`;
+    const v = c.kind, dir = c.rate == null || c.rate === avg ? "even" : c.rate > avg ? "up" : "down";
+    const el = h("button", { type: "button", class: "sg-cell", style: at, title: label, "aria-label": label, "aria-pressed": "false", onClick: () => pick(c) },
+      h("i", { class: ["ink-tone", v === "few" ? "few" : dir, v === "better" || v === "worse" ? "sure" : null], style: { "--s": c.size } }));
+    squares.set(c.date, el);
+    return el;
+  };
+  const grid = h("div", { class: "sg", style: { "--w": g.weeks } },
+    g.months.map((m) => h("span", { class: "sg-month", style: { gridRow: 1, gridColumn: `${m.col + 2} / span 3` } }, new Date(`${m.date}T12:00:00`).toLocaleDateString(L(), { month: "long" }))),
+    Array.from({ length: 7 }, (_, i) => h("span", { class: "sg-wd", style: { gridRow: i + 2, gridColumn: 1 } }, new Date(monday.getFullYear(), 0, 1 + i).toLocaleDateString(L(), { weekday: "short" }))),
+    g.cells.map(cell));
+  if (best) pick(best);
+  const sq = (s, ...cls) => h("i", { class: ["leg-sw", ...cls], style: { width: `${s}px`, height: `${s}px` }, "aria-hidden": "true" });
+  return h("div", { class: "sg-row" },
+    h("section", { class: "card" }, h("h2", {}, t("week.sgTitle")), grid,
+      h("p", { class: "ink-legend" },
+        h("span", { class: "leg" }, sq(8, "ink-tone", "even"), sq(12, "ink-tone", "even"), sq(16, "ink-tone", "even"), t("week.sgSize")),
+        h("span", { class: "leg" }, sq(14, "ink-tone", "up", "sure"), sq(14, "ink-tone", "down", "sure"), t("week.sgSure")),
+        h("span", { class: "leg" }, sq(14, "ink-tone", "up"), sq(14, "ink-tone", "down"), t("week.sgPale")),
+        h("span", { class: "leg" }, sq(14, "ink-tone", "few"), t("sessions.fat.legendFew")))),
+    best ? side : null);
+}
+
 export async function render(root, ctx, arg) {
   const { period, offset } = parseArg(arg);
   const w = await ctx.api.get(`/api/week?period=${period}&offset=${offset}`);
@@ -55,18 +111,20 @@ export async function render(root, ctx, arg) {
       h("span", { class: "num" }, h("strong", { class: m.wr.rate >= 0.5 ? "pos" : "neg" }, pct(m.wr.rate)), h("span", { class: "dim" }, ` ${m.wr.wins}–${m.wr.losses}`)))))
     : h("p", { class: "muted" }, t("common.noData"));
   mount(root,
-    h("div", { class: "between" },
+    h("div", { class: "page-head" },
       h("div", {},
         h("h1", { class: "page-title" }, t(TITLE[period])),
         h("div", { class: "muted" }, period === "day" ? day(w.from)
+          : period === "season" ? `${t(`season.${w.season.name.toLowerCase()}`)} ${w.season.year}`
           : period === "month" ? new Date(w.from).toLocaleDateString(L(), { month: "long", year: "numeric" })
           : t("week.range", { from: day(w.from), to: day(w.to) }))),
-      h("div", { class: "set-inline" },
-        chips([{ id: "day", label: t("week.day") }, { id: "week", label: t("week.week") }, { id: "month", label: t("week.month") }],
+      h("div", { class: "head-side" },
+        viewSwitch([{ id: "day", label: t("week.day") }, { id: "week", label: t("week.week") }, { id: "month", label: t("week.month") }, { id: "season", label: t("season.label") }],
           period, (p) => ctx.navigate(`#/week/${p}-0`), t("week.reviews")),
         h("a", { class: "btn-small", href: `#/week/${period}-${offset + 1}` }, t("common.prev")),
         offset > 0 ? h("a", { class: "btn-small", href: `#/week/${period}-${offset - 1}` }, t("common.next")) : null)),
-    w.calendar ? calendar(w) : null,
+    period === "month" && w.calendar ? calendar(w) : null,
+    period === "season" && w.wr.n ? seasonCalendar(w) : null,
     !w.wr.n
       ? h("section", { class: "card" }, h("p", { class: "muted" }, t(EMPTY[period])))
       : [

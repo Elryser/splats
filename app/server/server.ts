@@ -694,6 +694,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         ...w,
         offset,
         maps: { best: w.maps.best.map(stage), worst: w.maps.worst.map(stage) },
+        calendar: w.calendar?.map((d) => ({ ...d, weaponName: d.weaponId ? loc.name("weapon", d.weaponId, d.weaponName ?? "") : null })) ?? null,
         weapons: w.weapons.map((x) => ({ ...x, weaponName: loc.name("weapon", x.weaponId, x.weaponName), weaponImg: loc.img("weapon", x.weaponId) })),
         seriesPower: w.seriesPower ? { ...w.seriesPower, weaponName: loc.name("weapon", w.seriesPower.weaponId, w.seriesPower.weaponName) } : null,
         records,

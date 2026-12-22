@@ -1095,7 +1095,19 @@
     "sessionsN": "{n} sessioni",
     "sessionsNOne": "{n} sessione",
     "daysN": "{n} giorni",
-    "daysNOne": "{n} giorno"
+    "daysNOne": "{n} giorno",
+    "titleSeason": "Bilancio della stagione",
+    "vsPrevSeason": "Rispetto alla stagione prima",
+    "prevFormSeason": "{v} la stagione prima",
+    "emptySeason": "Nessuna partita in questa stagione.",
+    "sgTitle": "Un quadrato al giorno",
+    "sgSize": "dimensione: numero di partite",
+    "sgSure": "acceso: un giorno a parte, è sicuro",
+    "sgPale": "tenue: nella norma",
+    "sgBest": "La tua giornata migliore",
+    "sgDay": "Quel giorno",
+    "sgRule": "Modalità più giocata",
+    "sgOpen": "Apri le sessioni"
   },
   "bench": {
     "title": "Tu contro gli altri {weapon} delle tue partite",

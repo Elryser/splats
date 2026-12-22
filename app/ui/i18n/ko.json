@@ -1095,7 +1095,19 @@
     "sessionsN": "세션 {n}",
     "sessionsNOne": "세션 {n}",
     "daysN": "{n}일",
-    "daysNOne": "{n}일"
+    "daysNOne": "{n}일",
+    "titleSeason": "시즌 리뷰",
+    "vsPrevSeason": "이전 시즌 대비",
+    "prevFormSeason": "이전 시즌 {v}",
+    "emptySeason": "이 시즌의 경기가 없습니다.",
+    "sgTitle": "하루에 한 칸",
+    "sgSize": "크기: 경기 수",
+    "sgSure": "선명: 확실히 다른 날",
+    "sgPale": "연함: 평소 수준",
+    "sgBest": "가장 좋았던 날",
+    "sgDay": "이날",
+    "sgRule": "가장 많이 한 룰",
+    "sgOpen": "세션 열기"
   },
   "bench": {
     "title": "내 경기 속 다른 {weapon} 유저와 비교",

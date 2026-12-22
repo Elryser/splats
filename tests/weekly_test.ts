@@ -2,6 +2,8 @@ import { assertEquals } from "./_assert.ts";
 import { buildPeriod, buildWeek, periodStart, weekStart } from "../app/analyze/weekly.ts";
 import { row } from "./fixtures/rows.ts";
 
+const cell = ({ date, n, wins, losses, rate }: { date: string; n: number; wins: number; losses: number; rate: number | null }) => ({ date, n, wins, losses, rate });
+
 Deno.test("weeks start on Monday at midnight, local time", () => {
   const s = weekStart(new Date(2026, 11, 6, 15, 0), 0); // Sunday 6 December 2026
   assertEquals([s.getFullYear(), s.getMonth(), s.getDate(), s.getDay(), s.getHours(), s.getMinutes()], [2026, 10, 30, 1, 0, 0]);
@@ -57,7 +59,27 @@ Deno.test("the day's and the month's reviews compare with the day and the month 
   const month = buildPeriod(rows, 20, now, "month", 0, new Map());
   assertEquals([month.wr.wins, month.wr.losses, month.prev.wr.wins, month.prev.wr.losses], [3, 1, 1, 2]);
   assertEquals(month.calendar!.length, 31);
-  assertEquals(month.calendar![8], { date: "2026-12-09", n: 4, wins: 2, losses: 1, rate: 2 / 3 });
-  assertEquals(month.calendar![0], { date: "2026-12-01", n: 0, wins: 0, losses: 0, rate: null });
+  assertEquals(cell(month.calendar![8]), { date: "2026-12-09", n: 4, wins: 2, losses: 1, rate: 2 / 3 });
+  assertEquals(cell(month.calendar![0]), { date: "2026-12-01", n: 0, wins: 0, losses: 0, rate: null });
   assertEquals(buildWeek(rows, 20, now, 0, new Map()).period, "week");
+});
+
+Deno.test("a season's review (1.4): its three months, the season before to compare with, one entry per day with what you played most", () => {
+  const now = new Date(2026, 11, 22, 12, 0); // Chill Season 2026, from December 1
+  const at = (y: number, month: number, day: number, h: number, m = 0) => new Date(y, month, day, h, m).toISOString();
+  const rows = [
+    row(at(2026, 9, 10, 20), "win"), row(at(2026, 9, 10, 21), "win"), // Drizzle Season
+    row(at(2026, 11, 2, 20), "win", { weaponId: "G", weaponName: ".52 Gal", rule: "clams" }),
+    row(at(2026, 11, 2, 20, 10), "win", { weaponId: "G", weaponName: ".52 Gal", rule: "clams" }),
+    row(at(2026, 11, 2, 20, 20), "loss", { weaponId: "S", weaponName: "Splattershot", rule: "zones" }),
+  ];
+  const s = buildPeriod(rows, 20, now, "season", 0, new Map());
+  assertEquals([s.wr.wins, s.wr.losses, s.prev.wr.n, s.season], [2, 1, 2, { id: "2026-chill", name: "Chill", year: 2026 }]);
+  assertEquals(s.calendar!.length >= 90, true);
+  const day = s.calendar!.find((d) => d.date === "2026-12-02")!;
+  assertEquals([day.n, day.wins, day.losses, day.weaponName, day.rule], [3, 2, 1, ".52 Gal", "clams"]);
+  assertEquals(s.calendar!.find((d) => d.date === "2026-12-03")!.weaponName, null);
+  const before = buildPeriod(rows, 20, now, "season", 1, new Map());
+  assertEquals([before.wr.n, before.season!.id], [2, "2026-drizzle"]);
+  assertEquals(buildPeriod(rows, 20, now, "month", 0, new Map()).season, null);
 });

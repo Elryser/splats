@@ -4,6 +4,7 @@
 import type { MatchRow, Rule } from "../types.ts";
 import { buildSessions } from "./sessions.ts";
 import { type WinRate, winRate } from "./stats.ts";
+import { type Season, seasonOf } from "./seasons.ts";
 
 const TILT_STREAK = 3;
 
@@ -14,11 +15,19 @@ export function weekStart(now: Date, offset = 0): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() - back - 7 * offset);
 }
 
-export type Period = "day" | "week" | "month";
-export const PERIODS: Period[] = ["day", "week", "month"];
+export type Period = "day" | "week" | "month" | "season";
+export const PERIODS: Period[] = ["day", "week", "month", "season"];
 
-/** Local midnight starting the day, week (Monday) or month (the 1st) containing `now`, `offset` periods back. */
+/** The season containing `now`, `offset` seasons back (three months each). */
+function seasonBack(now: Date, offset: number): Season {
+  const s = seasonOf(now);
+  return offset ? seasonOf(new Date(Date.UTC(s.start.getUTCFullYear(), s.start.getUTCMonth() - 3 * offset, 15))) : s;
+}
+
+/** Local midnight starting the day, week (Monday) or month (the 1st) containing `now`, `offset` periods back; a season
+ * starts when the game starts it (UTC). */
 export function periodStart(now: Date, period: Period, offset = 0): Date {
+  if (period === "season") return seasonBack(now, offset).start;
   if (period === "week") return weekStart(now, offset);
   if (period === "month") return new Date(now.getFullYear(), now.getMonth() - offset, 1);
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
@@ -26,6 +35,7 @@ export function periodStart(now: Date, period: Period, offset = 0): Date {
 
 /** The local midnight after the period starting at `from`. */
 function periodEnd(from: Date, period: Period): Date {
+  if (period === "season") return seasonOf(from).end;
   if (period === "week") return new Date(from.getFullYear(), from.getMonth(), from.getDate() + 7);
   if (period === "month") return new Date(from.getFullYear(), from.getMonth() + 1, 1);
   return new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
@@ -34,14 +44,28 @@ function periodEnd(from: Date, period: Period): Date {
 const localDay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-/** One cell per day of the month: matches played (exempted losses included) and the win % of the decided ones. */
+/** What comes up most in a list (the first one on a tie). */
+function most(list: string[]): string | null {
+  const n = new Map<string, number>();
+  for (const x of list) n.set(x, (n.get(x) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+
+/** One cell per day of the month or the season: matches played (exempted losses included), the win % of the decided
+ * ones, and the weapon and the rule played most. */
 function calendarOf(ms: MatchRow[], from: Date, to: Date) {
+  const days = new Map<string, MatchRow[]>();
+  for (const r of ms) {
+    const k = localDay(new Date(r.playedAt));
+    days.set(k, [...(days.get(k) ?? []), r]);
+  }
   const out = [];
   for (let d = new Date(from); d < to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
-    const key = localDay(d);
-    const day = ms.filter((r) => localDay(new Date(r.playedAt)) === key);
-    const wr = winRate(day);
-    out.push({ date: key, n: day.length, wins: wr.wins, losses: wr.losses, rate: wr.rate });
+    const key = localDay(d), day = days.get(key) ?? [], wr = winRate(day), weaponId = most(day.map((r) => r.weaponId));
+    out.push({
+      date: key, n: day.length, wins: wr.wins, losses: wr.losses, rate: wr.rate,
+      weaponId, weaponName: day.find((r) => r.weaponId === weaponId)?.weaponName ?? null, rule: most(day.map((r) => r.rule)) as Rule | null,
+    });
   }
   return out;
 }
@@ -106,6 +130,7 @@ export function buildPeriod(rows: MatchRow[], gapMin: number, now: Date, period:
       .sort((a, b) => b.n - a.n).slice(0, 5),
     form: form(ms),
     tilts,
-    calendar: period === "month" ? calendarOf(ms, from, to) : null,
+    calendar: period === "month" || period === "season" ? calendarOf(ms, from, to) : null,
+    season: period === "season" ? (({ id, name, year }) => ({ id, name, year }))(seasonOf(from)) : null,
   };
 }

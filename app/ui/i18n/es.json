@@ -1095,7 +1095,19 @@
     "sessionsN": "{n} sesiones",
     "sessionsNOne": "{n} sesión",
     "daysN": "{n} días",
-    "daysNOne": "{n} día"
+    "daysNOne": "{n} día",
+    "titleSeason": "Balance de la temporada",
+    "vsPrevSeason": "Comparado con la temporada anterior",
+    "prevFormSeason": "{v} la temporada anterior",
+    "emptySeason": "Ningún combate esta temporada.",
+    "sgTitle": "Un cuadrado por día",
+    "sgSize": "tamaño: número de combates",
+    "sgSure": "vivo: un día aparte, seguro",
+    "sgPale": "pálido: dentro de lo habitual",
+    "sgBest": "Tu mejor día",
+    "sgDay": "Ese día",
+    "sgRule": "Modo más jugado",
+    "sgOpen": "Abrir las sesiones"
   },
   "bench": {
     "title": "Tú frente a los demás {weapon} de tus combates",

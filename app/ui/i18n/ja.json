@@ -1095,7 +1095,19 @@
     "sessionsN": "{n}セッション",
     "sessionsNOne": "{n}セッション",
     "daysN": "{n}日",
-    "daysNOne": "{n}日"
+    "daysNOne": "{n}日",
+    "titleSeason": "シーズンの振り返り",
+    "vsPrevSeason": "前のシーズンとの差",
+    "prevFormSeason": "前のシーズンは{v}",
+    "emptySeason": "このシーズンの試合はありません。",
+    "sgTitle": "1日ひとつの四角",
+    "sgSize": "大きさ：試合数",
+    "sgSure": "鮮やか：確かに特別な日",
+    "sgPale": "淡い：いつもの範囲",
+    "sgBest": "いちばん良かった日",
+    "sgDay": "この日",
+    "sgRule": "最も遊んだルール",
+    "sgOpen": "セッションを開く"
   },
   "bench": {
     "title": "あなたの試合にいた他の{weapon}使いとの比較",

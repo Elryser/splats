@@ -1095,7 +1095,19 @@
     "sessionsN": "{n} sessions",
     "sessionsNOne": "{n} session",
     "daysN": "{n} days",
-    "daysNOne": "{n} day"
+    "daysNOne": "{n} day",
+    "titleSeason": "Season review",
+    "vsPrevSeason": "Compared with the season before",
+    "prevFormSeason": "{v} the season before",
+    "emptySeason": "No match this season.",
+    "sgTitle": "One square per day",
+    "sgSize": "size: number of matches",
+    "sgSure": "bright: a day apart, that's sure",
+    "sgPale": "pale: within your usual",
+    "sgBest": "Your best day",
+    "sgDay": "That day",
+    "sgRule": "Most played mode",
+    "sgOpen": "Open the sessions"
   },
   "bench": {
     "title": "You against the other {weapon} players in your matches",

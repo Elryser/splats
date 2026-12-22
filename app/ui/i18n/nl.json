@@ -1095,7 +1095,19 @@
     "sessionsN": "{n} sessies",
     "sessionsNOne": "{n} sessie",
     "daysN": "{n} dagen",
-    "daysNOne": "{n} dag"
+    "daysNOne": "{n} dag",
+    "titleSeason": "Seizoensoverzicht",
+    "vsPrevSeason": "Vergeleken met het seizoen ervoor",
+    "prevFormSeason": "{v} in het seizoen ervoor",
+    "emptySeason": "Geen gevechten dit seizoen.",
+    "sgTitle": "Eén vierkant per dag",
+    "sgSize": "grootte: aantal gevechten",
+    "sgSure": "fel: een bijzondere dag, zeker weten",
+    "sgPale": "bleek: zoals gewoonlijk",
+    "sgBest": "Je beste dag",
+    "sgDay": "Die dag",
+    "sgRule": "Meest gespeelde modus",
+    "sgOpen": "Sessies openen"
   },
   "bench": {
     "title": "Jij tegen de andere {weapon}-spelers in je gevechten",

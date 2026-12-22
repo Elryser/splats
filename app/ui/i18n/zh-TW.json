@@ -1095,7 +1095,19 @@
     "sessionsN": "{n} 個時段",
     "sessionsNOne": "{n} 個時段",
     "daysN": "{n} 天",
-    "daysNOne": "{n} 天"
+    "daysNOne": "{n} 天",
+    "titleSeason": "賽季回顧",
+    "vsPrevSeason": "與上個賽季相比",
+    "prevFormSeason": "上個賽季 {v}",
+    "emptySeason": "這個賽季沒有對戰。",
+    "sgTitle": "每天一個方塊",
+    "sgSize": "大小：對戰場數",
+    "sgSure": "鮮豔：確定不同尋常的一天",
+    "sgPale": "淺色：平常範圍內",
+    "sgBest": "你最好的一天",
+    "sgDay": "這一天",
+    "sgRule": "玩得最多的規則",
+    "sgOpen": "查看這天的時段"
   },
   "bench": {
     "title": "你與對局中其他 {weapon} 玩家的對比",
