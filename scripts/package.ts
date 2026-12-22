@@ -90,8 +90,8 @@ NOUVEAU DANS LA 1.5.0
   comparaison avec et sans dit combien de matchs il manque pour être sûr.
 - Équipe, Préparer un set : les maps du tournoi, ton bilan sur chacune, quoi demander ou éviter, ce que joue
   l'adversaire, et une feuille à copier.
-- Matchups : la carte et le détail d'une arme sur un seul écran ; tout le reste est rangé dessous, une ligne par
-  sujet avec son chiffre.
+- Matchups, bien plus court : la carte, le détail d'une arme, et tout le reste rangé à côté, une ligne par sujet
+  avec son chiffre.
 - Sur téléphone, les filtres tiennent sur une ligne et s'ouvrent dans un volet.
 - Nouveautés : après une mise à jour, les changements en images, avec avant et maintenant. À revoir dans Réglages,
   Mises à jour.
