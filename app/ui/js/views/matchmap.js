@@ -50,8 +50,11 @@ async function detail(box, ctx, q, e, avg) {
       maps.map((s) => h("div", {}, h("span", { class: "muted" }, s.stageName), h("strong", { class: "num" }, t("common.wins", { w: s.wr.wins, l: s.wr.losses }))))) : null);
 }
 
-/** @param {string} q the page's filters, for the detail of a weapon */
-export function matchMapBlock(m, ctx, q) {
+/**
+ * @param {string} q the page's filters, for the detail of a weapon
+ * @param {Node | null} more what follows the chosen weapon in the right column (1.5: the page's other subjects)
+ */
+export function matchMapBlock(m, ctx, q, more = null) {
   const box = h("div", { class: "mm" });
   const avg = m.overall?.rate ?? null;
   const draw = () => {
@@ -60,7 +63,8 @@ export function matchMapBlock(m, ctx, q) {
     const title = h("div", { class: "between" }, h("h2", {}, t(side === "enemies" ? "mm.titleAgainst" : "mm.titleWith")), pickSide);
     if (!data) {
       const top = m[side][0];
-      mount(box, h("section", { class: "card" }, title, emptyState({ title: t("state.more", { n: REL_MIN - (top?.n ?? 0) }), text: t("mm.few", { n: REL_MIN }), have: top?.n ?? 0, need: REL_MIN })));
+      mount(box, h("section", { class: "card" }, title, emptyState({ title: t("state.more", { n: REL_MIN - (top?.n ?? 0) }), text: t("mm.few", { n: REL_MIN }), have: top?.n ?? 0, need: REL_MIN })),
+        more ? h("div", { class: "mm-right" }, more) : null);
       return;
     }
     const plot = h("div", { class: "mm-plot" });
@@ -109,7 +113,7 @@ export function matchMapBlock(m, ctx, q) {
     mount(box,
       h("section", { class: "card mm-card" }, title, h("p", { class: "muted set-help" }, t("mm.help")), plot,
         h("p", { class: "dim small-note mm-foot" }, t("mm.axis"), data.few ? ` · ${t("mm.left", { n: data.few, min: REL_MIN })}` : "")),
-      h("div", { class: "mm-right" }, side1, others));
+      h("div", { class: "mm-right" }, side1, others, more));
     pick(data.pick);
     requestAnimationFrame(place);
     let width = 0;

@@ -4,7 +4,7 @@ import { t } from "../i18n.js";
 import { chips, crownChip, crownIcon, L, medalIcon, num, PAGE_SIZES, pager, pageSize, pct, tintPage } from "./common.js";
 import { fmtDateTime, splitColumns } from "../format.js";
 import { weaponQuery } from "./weaponpicker.js";
-import { barQuery, filterBar, filterState, openAll, pageHead } from "./filterbar.js";
+import { barQuery, filterBar, filterState, openAll, pageHead, remembered } from "./filterbar.js";
 import { noMatch } from "./states.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { buildsTab } from "./builds.js";
@@ -12,9 +12,11 @@ import { relClass, relVerdict, relWordKey } from "../reliability.js";
 import { hasNew, retenirTab } from "./retenir.js";
 import { matchMapBlock } from "./matchmap.js";
 import { perfTiles } from "./perf.js";
+import { marksTile } from "./marks.js";
+import { reviewTab } from "./review.js";
 
 const MIN_N = 10;
-const TABS = [["retenir", "analysis.tabRetenir"], ["perf", "analysis.tabPerf"], ["matchups", "analysis.tabMatchups"], ["builds", "analysis.tabBuilds"]];
+const TABS = [["retenir", "analysis.tabRetenir"], ["perf", "analysis.tabPerf"], ["matchups", "analysis.tabMatchups"], ["builds", "analysis.tabBuilds"], ["review", "analysis.tabReview"]];
 const TAB_KEY = "splats.analysisTab";
 /** The tab last opened, kept between launches (1.3.25); À retenir the very first time. */
 let tab = (() => {
@@ -231,15 +233,7 @@ function compsCard(c) {
       : h("p", { class: "muted" }, t("comp.noData")));
 }
 
-function matchupsTab(a, ctx, q) {
-  REF = a.matchups.overall?.rate ?? null;
-  if (!a.performance.n) return h("section", { class: "card" }, h("p", { class: "muted" }, t("analysis.empty")));
-  return [
-    matchMapBlock(a.matchups, ctx, q),
-    risingCard(a.rising, a.matchups.overall?.rate ?? null),
-    h("div", { class: "grid-2" }, matchupCard("enemies", a.matchups), matchupCard("allies", a.matchups)),
-    compsCard(a.comps),
-    crownsCard(a.crowns),
+const recurringCard = (a) =>
     h("section", { class: "card" },
       h("h2", {}, t("analysis.recurring")),
       h("p", { class: "muted set-help" }, t("analysis.recurringHelp")),
@@ -252,7 +246,9 @@ function matchupsTab(a, ctx, q) {
             h("td", {}, wrCell(r.against)),
             h("td", {}, wrCell(r.with)),
             h("td", {}, h("span", { class: "icon-row" }, r.weapons.map((w) => weaponIcon(w.weaponImg, w.weaponName, 26)))))))))
-        : h("p", { class: "muted" }, t("analysis.noRecurring"))),
+        : h("p", { class: "muted" }, t("analysis.noRecurring")));
+
+const teammatesCard = (a) =>
     h("section", { class: "card" },
       h("h2", {}, t("analysis.teammates")),
       h("p", { class: "muted set-help" }, t("analysis.teammatesHelp")),
@@ -266,8 +262,60 @@ function matchupsTab(a, ctx, q) {
             h("td", {}, r.open.n ? wrCell(r.open) : h("span", { class: "dim" }, "—")),
             h("td", {}, r.league.n ? wrCell(r.league) : h("span", { class: "dim" }, "—")),
             h("td", {}, h("span", { class: "icon-row" }, r.weapons.map((w) => weaponIcon(w.weaponImg, w.weaponName, 26)))))))))
-        : h("p", { class: "muted" }, t("analysis.noTeammates"))),
+        : h("p", { class: "muted" }, t("analysis.noTeammates")));
+
+/** The subject open under the map, kept on this device; "" when all are folded. */
+const TOPICS = ["", "enemies", "allies", "rising", "comps", "crowns", "recurring", "teammates"];
+const openTopic = remembered("matchupsOpen", TOPICS, "");
+
+/**
+ * What the page holds besides the map (1.5: folded, the page was six screens high): one line each, with the figure
+ * that stands out, so it is worth opening or not.
+ */
+function matchupTopics(a) {
+  const m = a.matchups, avg = m.overall?.rate ?? null;
+  const fig = (wr) => (wr?.n ? h("strong", { class: ["num", relClass(relVerdict(wr, avg))] }, pct(wr.rate)) : null);
+  const top = (side) => {
+    const e = sortedWeapons(m[side], side === "enemies" ? "worst" : "best")[0];
+    return e ? { hint: e.weaponName, fig: fig(e.wr) } : { hint: t("analysis.noneYet") };
+  };
+  const far = (list) => list.filter((x) => x.wr.n >= MIN_N && x.wr.rate != null && avg != null).sort((x, y) => Math.abs(y.wr.rate - avg) - Math.abs(x.wr.rate - avg))[0];
+  const gap = far(a.comps?.n ? a.comps.long.gap : []);
+  const crown = a.crowns?.withCrowns ? [...a.crowns.against].reverse().find((b) => b.n) : null;
+  const rising = a.rising?.list ?? [];
+  const player = (p, wr) => (p ? { hint: p.name, fig: fig(wr) } : null);
+  return [
+    { id: "enemies", title: t("analysis.enemies"), ...top("enemies"), draw: () => matchupCard("enemies", m) },
+    { id: "allies", title: t("analysis.allies"), ...top("allies"), draw: () => matchupCard("allies", m) },
+    { id: "rising", title: t("mu.rising"), hint: rising.length ? rising.slice(0, 3).map((w) => w.weaponName).join(", ") : t("mu.nothing"), draw: () => risingCard(a.rising, avg) },
+    { id: "comps", title: t("comp.title"), ...(gap ? { hint: t(`mu.gap.${gap.label}`), fig: fig(gap.wr) } : { hint: t("rel.fewShort") }), draw: () => compsCard(a.comps) },
+    { id: "crowns", title: t("crowns.title"), ...(crown ? { hint: `${t("crowns.against")} : ${t(`crowns.bucket.${crown.id}`)}`, fig: fig(crown) } : { hint: t("mu.nothing") }), draw: () => crownsCard(a.crowns) },
+    { id: "recurring", title: t("analysis.recurring"), hint: t("mu.nothing"), ...player(a.recurring[0], a.recurring[0]?.against), draw: () => recurringCard(a) },
+    { id: "teammates", title: t("mu.teammates"), hint: t("mu.nothing"), ...player(a.teammates?.[0], a.teammates?.[0]?.with), draw: () => teammatesCard(a) },
   ];
+}
+
+function matchupsTab(a, ctx, q) {
+  REF = a.matchups.overall?.rate ?? null;
+  if (!a.performance.n) return h("section", { class: "card" }, h("p", { class: "muted" }, t("analysis.empty")));
+  const topics = matchupTopics(a), rows = new Map(), body = h("div", { class: "mu-open", id: "mu-open" });
+  const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+  const show = (id, move = true) => {
+    openTopic.set(id);
+    for (const [k, el] of rows) el.setAttribute("aria-expanded", k === id ? "true" : "false");
+    const x = topics.find((o) => o.id === id);
+    mount(body, x ? [x.draw(), h("button", { type: "button", class: "btn-small mu-fold", onClick: () => { show(""); rows.get(id).focus({ preventScroll: true }); list.scrollIntoView({ block: "center", behavior: smooth() }); } }, t("mu.fold"))] : null);
+    if (x && move) body.scrollIntoView({ block: "nearest", behavior: smooth() });
+  };
+  const list = h("section", { class: "card mu-topics" }, h("h2", {}, t("mu.more")), topics.map((x) => {
+    const el = h("button", { type: "button", class: "mu-topic", "aria-controls": "mu-open", onClick: () => show(openTopic.get() === x.id ? "" : x.id) },
+      h("span", {}, h("strong", {}, x.title), h("span", { class: "muted" }, x.hint)), x.fig ?? null,
+      h("svg", { viewBox: "0 0 12 8", "aria-hidden": "true" }, h("path", { d: "M1.5 1.5 6 6l4.5-4.5" })));
+    rows.set(x.id, el);
+    return el;
+  }));
+  show(openTopic.get(), false);
+  return [matchMapBlock(a.matchups, ctx, q, list), body];
 }
 
 const LOSS_KINDS = ["koFast", "koLate", "timeClose", "timeWide"];
@@ -448,10 +496,13 @@ const TREND_GROUPS = ["x", "anarchy", "turf"];
 const trendUrl = (ctx) =>
   `/api/trend?group=${filter.group}${filter.sub ? `&modes=${filter.sub}` : ""}&window=${trendWindow}${filter.rule ? `&rule=${filter.rule}` : ""}${weaponQuery(ctx)}`;
 
-async function perfTab(a, settings, ctx) {
+async function perfTab(a, settings, ctx, q) {
   REF = a.matchups.overall?.rate ?? null;
-  const trend = TREND_GROUPS.includes(filter.group) ? await ctx.api.get(trendUrl(ctx)).catch(() => null) : null;
-  return perfTiles(a, trend, perfCards(a, settings, ctx));
+  const [trend, marks] = await Promise.all([
+    TREND_GROUPS.includes(filter.group) ? ctx.api.get(trendUrl(ctx)).catch(() => null) : null,
+    ctx.api.get(`/api/marks?${q}`).catch(() => null),
+  ]);
+  return perfTiles(a, trend, perfCards(a, settings, ctx), marks ? marksTile(ctx, q, marks) : null);
 }
 
 export async function render(root, ctx, arg) {
@@ -476,6 +527,8 @@ export async function render(root, ctx, arg) {
         setTab(x);
         draw();
       });
+    } else if (tab === "review") {
+      body = reviewTab(await ctx.api.get(`/api/deaths?${q}`), ctx);
     } else if (own) {
       body = await buildsTab(ctx, q, {
         wrCell: (wr) => wrCell(wr, null), verdictText,
@@ -491,7 +544,7 @@ export async function render(root, ctx, arg) {
       const a = await analysis();
       body = !a.performance?.n && !a.matchups?.overall?.n
         ? h("section", { class: "card" }, noMatch(widen))
-        : tab === "matchups" ? matchupsTab(a, ctx, q) : await perfTab(a, settings, ctx);
+        : tab === "matchups" ? matchupsTab(a, ctx, q) : await perfTab(a, settings, ctx, q);
     }
     const fresh = tab !== "retenir" && hasNew(await insightsP);
     tintPage(filter.group);

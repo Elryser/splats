@@ -34,10 +34,12 @@ const VIEWS = {
   opponent: () => import("./views/opponent.js"),
   week: () => import("./views/week.js"),
   series: () => import("./views/series.js"),
+  review: () => import("./views/review.js"),
+  prep: () => import("./views/prep.js"),
 };
 const NAV = ["home", "rotations", "sessions", "xp", "maps", "analysis", "team", "history"];
 /** Pages reached from a nav entry keep that entry lit. */
-const NAV_OF = { set: "team", opponent: "team", match: "history", session: "sessions", week: "sessions", series: "home" };
+const NAV_OF = { set: "team", opponent: "team", match: "history", session: "sessions", week: "sessions", series: "home", review: "analysis", prep: "team" };
 
 const root = document.getElementById("app");
 const ctx = {

@@ -6,6 +6,7 @@ import { fmtDateTime, fmtHour } from "../format.js";
 import { delta, L, pager, pageSize, pct } from "./common.js";
 import { goalBlock } from "./goal.js";
 import { fatigueCard } from "./fatigue.js";
+import { trialBlock } from "./trial.js";
 
 let page = 0;
 
@@ -99,10 +100,11 @@ function journalBlock(journal) {
 export async function render(root, ctx, arg) {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(arg ?? "") ? arg : null;
   if (day) page = 0;
-  const [fat, journal, goal] = await Promise.all([
+  const [fat, journal, goal, trials] = await Promise.all([
     ctx.api.get("/api/fatigue"),
     ctx.api.get("/api/journal/summary").catch(() => ({ feel: [], tags: [] })),
     ctx.api.get("/api/goal").catch(() => null),
+    ctx.api.get("/api/trials").catch(() => null),
   ]);
   const lang = L();
   mount(root,
@@ -112,6 +114,7 @@ export async function render(root, ctx, arg) {
       h("div", { class: "grow stack" }, sessionsCard(ctx, day), fatigueCard(fat, lang)),
       h("section", { class: "card side session-side" },
         goal ? goalBlock(goal, ctx) : null,
+        trials ? trialBlock(trials, ctx) : null,
         idealBlock(fat),
         warmupBlock(fat),
         hoursBlock(fat, lang),

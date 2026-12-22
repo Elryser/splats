@@ -1,5 +1,6 @@
 // The match page as a duel (1.4): who held the ground, why, and the two teams face to face on one figure at a time.
 // The tables of before are one button away (views/match.js), and the choice is kept.
+import { reviewLink } from "./review.js";
 import { h, mount } from "../dom.js";
 import { buildsLink } from "./builds.js";
 import { t } from "../i18n.js";
@@ -130,6 +131,7 @@ export function duelView(m, ctx, { story, gearCell, openSheet }) {
           : h("span", { class: "dim" }, t("medals.none")))),
       h("section", { class: "card" }, h("h2", {}, t("match.replayCode")),
         h("div", { class: "du-replay" }, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, t("match.noReplayCode")), replayNote(m.replay)),
+        reviewLink(m) ? h("div", {}, reviewLink(m)) : null,
         self ? h("div", {}, buildsLink(ctx, self.weaponId, t("builds.matchLink"))) : null),
       h("section", { class: "card" }, journalWidget(ctx, `match:${m.key}`, m.journal))),
   ];

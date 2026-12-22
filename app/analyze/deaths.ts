@@ -63,7 +63,9 @@ export function deathSummary(rows: MatchRow[], reviews: DeathReviews) {
   }
   const deaths = causes.reduce((a, c) => a + c.n, 0);
   const known = causes.filter((c) => c.id !== "unknown").sort((a, b) => b.n - a.n);
-  const top = seen.length >= REVIEW_MIN && known[0].n >= 3 && known[0].n > known[1].n ? known[0] : null;
+  const [a, b] = known;
+  // "Sure" when the lead is beyond what chance would share between the two first causes.
+  const top = seen.length >= REVIEW_MIN && a.n >= 3 && a.n > b.n ? { ...a, sure: (a.n - b.n) / Math.sqrt(a.n + b.n) >= 1.96 } : null;
   return { matches: seen.length, need: Math.max(0, REVIEW_MIN - seen.length), min: REVIEW_MIN, deaths, win, loss, causes: [...known, causes.find((c) => c.id === "unknown")!].filter((c) => c.n), top };
 }
 

@@ -13,7 +13,7 @@ const cap = (s) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 const LOSS = ["koFast", "koLate", "timeClose", "timeWide"];
 
 /** A tile: what it answers, the answer, a picture, a line of context. `open` shows the full card. */
-function tile({ q, answer, view, foot, open, wide = false }) {
+export function tile({ q, answer, view, foot, open, wide = false }) {
   return h("button", { type: "button", class: ["pt", "wave-on", wide ? "wide" : null], "aria-haspopup": "dialog", onClick: () => modal(open, { class: "modal-wide", label: q }) },
     h("span", { class: "pt-q" }, q, h("span", { class: "pt-go", "aria-hidden": "true" }, "›")),
     h("strong", { class: "pt-a" }, answer),
@@ -159,12 +159,14 @@ function patchTile(patches, avg, open) {
 
 /**
  * The tiles that have something to say under the filters: no loss profile in Turf War, no trend over mixed modes.
+ * @param {Node | null} extra the marks in time, next to the trend (views/marks.js)
  * @param {object} cards the full cards of views/analysis.js, by name: each a function that draws one
  */
-export function perfTiles(a, trend, cards) {
+export function perfTiles(a, trend, cards, extra = null) {
   const p = a.performance, decisive = decisiveAnswer(a.decisive);
   return h("div", { class: "pt-grid" },
     trend ? trendTile(trend, cards.trend) : null,
+    extra,
     p.n ? shareTile(p, cards.share) : null,
     p.n ? minuteTile(p, cards.minute) : null,
     factorTile(a.factors, cards.factors),

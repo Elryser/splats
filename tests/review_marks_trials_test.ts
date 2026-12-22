@@ -20,7 +20,7 @@ Deno.test("what comes back: counts by cause, in wins and in losses, and no concl
   const s = deathSummary(rows, rv);
   assertEquals([s.matches, s.need, s.deaths, s.loss, s.win], [10, 0, 26, 18, 8]);
   assertEquals(s.causes.map((c) => [c.id, c.n, c.loss, c.win]), [["place", 12, 12, 0], ["duel", 10, 6, 4], ["unknown", 4, 0, 4]]);
-  assertEquals(s.top?.id, "place");
+  assertEquals([s.top?.id, s.top?.sure], ["place", false]); // 12 against 10: ahead, but chance could do it
   const nine = deathSummary(rows.slice(1), rv);
   assertEquals([nine.need, nine.top], [1, null]);
   // Two causes level: none is named.

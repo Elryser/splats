@@ -9,6 +9,8 @@ import { recapButton } from "../recapimg.js";
 import { goalBars } from "./goal.js";
 import { countedLine, threadCard } from "./thread.js";
 import { trialLine } from "./builds.js";
+import { reviewLink } from "./review.js";
+import { trialNote } from "./trial.js";
 
 const HELD = { ka: "form.heldKa", deaths: "form.heldDeaths", specials: "form.heldSpecials", paint: "form.heldPaint" };
 
@@ -49,6 +51,7 @@ export async function render(root, ctx, id) {
   const s = d.session;
   // 1.3.20: a build tried for the first time during this session, with its link to Builds.
   const trial = await ctx.api.get("/api/builds/trial").then((x) => x.trial).catch(() => null);
+  const trials = await ctx.api.get("/api/trials").catch(() => null);
   const keys = new Set(d.matches.map((m) => m.key));
   const newBuild = trial && d.matches.some((m) => m.playedAt === trial.since) && keys.size ? trial : null;
   const review = (r) => {
@@ -64,6 +67,7 @@ export async function render(root, ctx, id) {
         h("label", { class: "review-done" }, done, t("review.done"))),
       m ? h("a", { class: "muted", href: `#/match/${encodeURIComponent(m.key)}` }, `${fmtTime(m.playedAt, L())} · ${m.stageName} · ${t(`rulesShort.${m.rule}`)}`) : null,
       h("div", {}, `${t("match.replayCode")} : `, replayChip(m?.replayCode, m?.replay) ?? h("span", { class: "dim" }, t("match.noReplayCode")), " ", replayNote(m?.replay)),
+      reviewLink(m),
       note);
   };
   const share = recapButton(() => {
@@ -85,7 +89,7 @@ export async function render(root, ctx, id) {
       weapons,
     };
   }, `SPLATS-session-${s.id}.png`);
-  const counts = [countedLine(d.matches), luckLine(d.luck, d.held), trialLine(ctx, newBuild, "builds.sessionNew"), medalsLine(d.medals)].filter(Boolean);
+  const counts = [countedLine(d.matches), luckLine(d.luck, d.held), trialLine(ctx, newBuild, "builds.sessionNew"), ...trialNote(trials, d.matches), medalsLine(d.medals)].filter(Boolean);
   const weaponNames = [...new Set(d.matches.map((m) => m.weaponName))];
   mount(root,
     h("div", { class: "between" }, h("a", { href: "#/sessions", style: { fontWeight: 800 } }, t("match.back")), share.button),
