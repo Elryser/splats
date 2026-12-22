@@ -658,7 +658,9 @@
     "colorsHelp": "Farbenblind: ein Blau und ein Gelb, die sich bei allen drei Formen der Farbenblindheit deutlich unterscheiden.",
     "colors_lime": "Limette und Orange",
     "colors_mint": "Minze und Pink",
-    "colors_safe": "Farbenblind"
+    "colors_safe": "Farbenblind",
+    "unlockSound": "Ton für Erfolge",
+    "unlockSoundHelp": "Spielt der PC, wenn du einen Erfolg freischaltest, auch bei geschlossenem Fenster. Er steigt mit der Stufe, und es gibt nur einen pro Match."
   },
   "season": {
     "pick": "Saison",
@@ -2632,6 +2634,10 @@
     "caster": {
       "t": "Als Zuschauer kommentieren",
       "x": "Ein Spieler im Raum kopiert sein Match, du fügst es in der Regie ein: Punkte und alle acht Spieler sind da."
+    },
+    "achievements": {
+      "t": "200 Erfolge zum Freischalten",
+      "x": "Von Bronze bis Diamant, mit allem, was du schon geschafft hast. Ein Ton beim Freischalten und ein Bild zum Teilen. Deine Rekorde stehen daneben."
     }
   },
   "studio": {
@@ -2920,6 +2926,499 @@
     "resultSkip": "Ignorieren",
     "resultDone": "Ergebnis zum Set hinzugefügt.",
     "copied": "Kopiert",
-    "notCopied": "Kopieren nicht möglich"
+    "notCopied": "Kopieren nicht möglich",
+    "solo_ach": "Ein Erfolg beim Freischalten",
+    "view_ach": "Ein Erfolg",
+    "view_build": "Meine Ausrüstung"
+  },
+  "ach": {
+    "n": {
+      "kills": {
+        "b": "Zehn auf einmal",
+        "a": "Fünfzehn auf einmal",
+        "o": "Zwanzig auf einmal",
+        "d": "Fünfundzwanzig auf einmal"
+      },
+      "alive": {
+        "b": "Vorsichtig",
+        "a": "Fast unantastbar",
+        "o": "Unantastbar",
+        "d": "Geist"
+      },
+      "assists": {
+        "b": "Gute Hilfe",
+        "a": "Rechte Hand",
+        "o": "Schutzengel",
+        "d": "Dirigent"
+      },
+      "specials": {
+        "b": "Nieselregen",
+        "a": "Schauer",
+        "o": "Gewitter",
+        "d": "Sintflut"
+      },
+      "paint": {
+        "b": "Pinselstrich",
+        "a": "Große Leinwand",
+        "o": "Wandgemälde",
+        "d": "Meisterwerk"
+      },
+      "ko": {
+        "b": "Früh erledigt",
+        "a": "Blitz",
+        "o": "Donnerschlag",
+        "d": "Schon vorbei"
+      },
+      "first": {
+        "b": "Eröffnung",
+        "a": "Blitzstart",
+        "o": "Immer vorn",
+        "d": "Vor allen anderen"
+      },
+      "medals": {
+        "b": "Podium",
+        "a": "Alles Gold",
+        "o": "Vitrine",
+        "d": "Trophäensaal"
+      },
+      "objective": {
+        "b": "Ziel zuerst",
+        "a": "Vorderste Reihe",
+        "o": "Motor des Teams",
+        "d": "Immer dran"
+      },
+      "xp": {
+        "b": "Marke 1800",
+        "a": "Marke 2000",
+        "o": "Marke 2200",
+        "d": "Marke 2400"
+      },
+      "x4": {
+        "b": "Vier Säulen",
+        "a": "Überall solide",
+        "o": "Komplett",
+        "d": "Ohne Schwachstelle"
+      },
+      "clean": {
+        "b": "Perfektes Set",
+        "a": "Ohne Diskussion",
+        "o": "Dampfwalze",
+        "d": "Gnadenlos"
+      },
+      "comeback": {
+        "b": "Fehlstart",
+        "a": "Weit zurückgekommen",
+        "o": "Nie tot",
+        "d": "Wunder"
+      },
+      "decisive": {
+        "b": "Entscheidungsmatch",
+        "a": "Starke Nerven",
+        "o": "Kühler Kopf",
+        "d": "Eiskalt"
+      },
+      "setrun": {
+        "b": "Doppelpack",
+        "a": "Dreierpack",
+        "o": "In Fahrt",
+        "d": "Unaufhaltsam"
+      },
+      "xpday": {
+        "b": "Kleiner Gewinn",
+        "a": "Starker Abend",
+        "o": "Verrückter Abend",
+        "d": "Höhenflug"
+      },
+      "crown": {
+        "b": "Unter den Großen",
+        "a": "Gefallene Krone",
+        "o": "Kronenjäger",
+        "d": "Königsmörder"
+      },
+      "summit": {
+        "b": "Ziel gesetzt",
+        "a": "Ziel erreicht",
+        "o": "Neuer Gipfel",
+        "d": "In den 500"
+      },
+      "rank": {
+        "b": "Rang S",
+        "a": "Rang S+",
+        "o": "Zehn darüber",
+        "d": "An der Decke"
+      },
+      "series": {
+        "b": "Serie geschafft",
+        "a": "Serien-Stammgast",
+        "o": "Serienspezialist",
+        "d": "Serienmaschine"
+      },
+      "flawless": {
+        "b": "Letztes Leben",
+        "a": "Ein einziger Fehler",
+        "o": "Perfekte Serie",
+        "d": "Fünfmal perfekt"
+      },
+      "power": {
+        "b": "Geladene Waffe",
+        "a": "Geschärfte Waffe",
+        "o": "Gefürchtete Waffe",
+        "d": "Legendäre Waffe"
+      },
+      "maps": {
+        "b": "Entdecker",
+        "a": "Reisender",
+        "o": "Volle Runde",
+        "d": "Hundert Plätze"
+      },
+      "home": {
+        "b": "Zuhause",
+        "a": "Drei Zuhause",
+        "o": "Acht Festungen",
+        "d": "Herr des Feldes"
+      },
+      "weapons": {
+        "b": "Neugierig",
+        "a": "Sammler",
+        "o": "Arsenal",
+        "d": "Die ganze Waffenkammer"
+      },
+      "main": {
+        "b": "Lieblingswaffe",
+        "a": "Treu",
+        "o": "Waffenmeister",
+        "d": "Ein Leben zusammen"
+      },
+      "classes": {
+        "b": "Drei Familien",
+        "a": "Sechs Familien",
+        "o": "Tausendsassa",
+        "d": "Meister von allem"
+      },
+      "modes": {
+        "b": "Vielseitig",
+        "a": "Immer bereit",
+        "o": "Keine Vorliebe",
+        "d": "Geländegängig"
+      },
+      "nemesis": {
+        "b": "Erzfeind",
+        "a": "Gut studiert",
+        "o": "Gegenangriff",
+        "d": "Albtraum vorbei"
+      },
+      "streak": {
+        "b": "Drei in Folge",
+        "a": "Sechs in Folge",
+        "o": "Zehn in Folge",
+        "d": "Fünfzehn in Folge"
+      },
+      "net": {
+        "b": "Guter Abend",
+        "a": "Sehr guter Abend",
+        "o": "Goldener Abend",
+        "d": "Legendärer Abend"
+      },
+      "stop": {
+        "b": "Aufhören können",
+        "a": "Kühl geblieben",
+        "o": "Gute Gewohnheit",
+        "d": "Eiserne Disziplin"
+      },
+      "rebound": {
+        "b": "Zurückgefedert",
+        "a": "Aufholjagd",
+        "o": "Kehrtwende",
+        "d": "Nie am Boden"
+      },
+      "green": {
+        "b": "Im grünen Bereich",
+        "a": "Guter Lauf",
+        "o": "Topform",
+        "d": "Maschine"
+      },
+      "promise": {
+        "b": "Versprechen gehalten",
+        "a": "Wort gehalten",
+        "o": "Keine Ausreden",
+        "d": "Immer zur Stelle"
+      },
+      "scrims": {
+        "b": "Erster Scrim",
+        "a": "Zehn Scrims",
+        "o": "Stammgäste",
+        "d": "Alte Hasen"
+      },
+      "bo": {
+        "b": "Erstes Set",
+        "a": "Ernstes Set",
+        "o": "Langer Abend",
+        "d": "Marathon"
+      },
+      "fight": {
+        "b": "Wir fangen uns",
+        "a": "Entscheidende Map",
+        "o": "Das Unmögliche",
+        "d": "Nie geschlagen"
+      },
+      "crew": {
+        "b": "Immer dieselben",
+        "a": "Eingeschworen",
+        "o": "Ein echtes Team",
+        "d": "Unzertrennlich"
+      },
+      "mvp": {
+        "b": "Bester des Sets",
+        "a": "Sichere Bank",
+        "o": "Der Chef",
+        "d": "Kabinenlegende"
+      },
+      "revenge": {
+        "b": "Erste Revanche",
+        "a": "Drei Revanchen",
+        "o": "Sechs Revanchen",
+        "d": "Vor nichts mehr Angst"
+      },
+      "review": {
+        "b": "Angesehen",
+        "a": "Zehn Matches angesehen",
+        "o": "Expertenblick",
+        "d": "Analyst"
+      },
+      "fewer": {
+        "b": "Besser postiert",
+        "a": "Schwerer zu fangen",
+        "o": "Ein Tod weniger",
+        "d": "Unauffindbar"
+      },
+      "progress": {
+        "b": "Notizbuch gefüllt",
+        "a": "Saison im Aufwind",
+        "o": "Zweimal in Folge",
+        "d": "Ein Jahr Fortschritt"
+      },
+      "fest": {
+        "b": "In Farbe",
+        "a": "Partygänger",
+        "o": "Dreifarbig",
+        "d": "König der Party"
+      },
+      "weeks": {
+        "b": "Regelmäßig",
+        "a": "Zwei volle Monate",
+        "o": "Sechs volle Monate",
+        "d": "Ein Jahr mit SPLATS"
+      },
+      "wins": {
+        "b": "Hundert Siege",
+        "a": "Fünfhundert Siege",
+        "o": "Fünfzehnhundert Siege",
+        "d": "Fünftausend Siege"
+      },
+      "s1": {
+        "b": "Déjà-vu",
+        "a": "Draufgänger",
+        "o": "Zen",
+        "d": "Vier Kronen"
+      },
+      "s2": {
+        "b": "Freitag, der 13.",
+        "a": "Pazifist",
+        "o": "Die Antwort",
+        "d": "Perfektion"
+      },
+      "s3": {
+        "b": "Geschenk",
+        "a": "Runde Zahl",
+        "o": "Schuld beglichen",
+        "d": "Tornado"
+      }
+    },
+    "d": {
+      "kills": "{n} Erledigungen in einem Match",
+      "assists": "{n} Assists in einem Match",
+      "specials": "{n} Spezialwaffen in einem Match einsetzen",
+      "paint": "{n} Punkte in einem Match einfärben",
+      "ko": "Durch KO in unter {n} gewinnen",
+      "firstOne": "Ein Match mit der ersten Erledigung gewinnen",
+      "first": "{n} Matches mit der ersten Erledigung gewinnen",
+      "medals": "{n} Goldmedaillen erhalten",
+      "objective": "{n} Medaillen fürs Ziel erhalten",
+      "xp": "{n} XP in einem Modus erreichen",
+      "x4": "{n} XP in allen 4 Modi erreichen",
+      "cleanOne": "Ein X-Set ohne Niederlage gewinnen",
+      "clean": "{n} X-Sets 3:0 gewinnen",
+      "comeback": "{n} X-Sets nach 0:2 drehen",
+      "decisiveOne": "Ein X-Set im fünften Match gewinnen",
+      "decisive": "{n} X-Sets im fünften Match gewinnen",
+      "setrun": "{n} X-Sets in Folge gewinnen",
+      "xpday": "{n} XP in einer Session gewinnen",
+      "crownOne": "Gegen jemanden aus den Top 500 gewinnen",
+      "crown": "{n}-mal gegen jemanden aus den Top 500 gewinnen",
+      "rank": "Rang {n} erreichen",
+      "seriesOne": "Eine Anarchie-Serie mit 5 Siegen schaffen",
+      "series": "{n} Serien schaffen",
+      "power": "{n} Serien-Waffenstärke erreichen",
+      "maps": "Auf {n} verschiedenen Maps gewinnen",
+      "homeOne": "60 % Siege auf einer Map halten (20 Matches)",
+      "home": "60 % Siege auf {n} Maps halten (je 20 Matches)",
+      "weapons": "Mit {n} verschiedenen Waffen gewinnen",
+      "main": "{n} Matches mit derselben Waffe gewinnen",
+      "classes": "Mit {n} Waffenarten gewinnen",
+      "modesOne": "An einem Tag in allen 4 Rangmodi gewinnen",
+      "modes": "{n}-mal an einem Tag in allen 4 Modi gewinnen",
+      "nemesis": "{n} Matches gegen die Waffe gewinnen, die dich am öftesten schlägt",
+      "streak": "{n} Matches in Folge gewinnen",
+      "net": "In einer Session {n} Siege mehr als Niederlagen haben",
+      "stopOne": "Die Session nach 2 Niederlagen in Folge beenden",
+      "stop": "{n}-mal die Session nach 2 Niederlagen in Folge beenden",
+      "reboundOne": "Eine Session nach 3 Niederlagen zu Beginn ins Plus drehen",
+      "rebound": "{n} Sessions nach 3 Niederlagen zu Beginn ins Plus drehen",
+      "green": "{n} Sessions in Folge im Plus beenden",
+      "promiseOne": "Ein Session-Ziel einhalten",
+      "promise": "{n} Session-Ziele einhalten",
+      "scrimsOne": "Ein privates Set mit deinem Team spielen",
+      "scrims": "{n} private Sets mit deinem Team spielen",
+      "bo": "Ein BO{n} gewinnen",
+      "crew": "{n} Sets mit denselben 3 Mitspielern spielen",
+      "mvpOne": "Ein Set mit den meisten Erledigungen aller 8 gewinnen",
+      "mvp": "{n} Sets mit den meisten Erledigungen gewinnen",
+      "revengeOne": "Auf einer deiner schlechtesten Maps wieder über deinen Schnitt kommen",
+      "revenge": "{n} deiner schlechtesten Maps zurückholen",
+      "reviewOne": "Ein Match Tod für Tod durchgehen",
+      "review": "{n} Matches Tod für Tod durchgehen",
+      "fewer": "Über 50 Matches {n} Tode weniger pro Match",
+      "progress": "{n} Saisons in Folge besser werden",
+      "festOne": "Ein Splatfest-Match gewinnen",
+      "fest": "{n} Splatfest-Matches gewinnen",
+      "weeks": "{n} Wochen lang jede Woche spielen",
+      "wins": "{n} Matches gewinnen, alle Modi"
+    },
+    "s": {
+      "alive": {
+        "b": "Mit höchstens 3 Toden gewinnen",
+        "a": "Mit höchstens einem Tod gewinnen",
+        "o": "Gewinnen, ohne ein einziges Mal zu sterben",
+        "d": "5-mal gewinnen, ohne zu sterben"
+      },
+      "medals": {
+        "b": "3 Medaillen in einem Match erhalten",
+        "a": "3 Goldmedaillen in einem Match erhalten"
+      },
+      "comeback": {
+        "b": "Ein X-Set nach verlorenem erstem Match gewinnen",
+        "a": "Ein X-Set nach zwei verlorenen Matches gewinnen"
+      },
+      "crown": {
+        "b": "Gegen jemanden aus den Top 500 antreten"
+      },
+      "summit": {
+        "b": "Ein XP-Ziel in SPLATS setzen",
+        "a": "Dein gesetztes XP-Ziel erreichen",
+        "o": "Deine Höchst-XP einer früheren Saison schlagen",
+        "d": "In die Top 500 eines Modus kommen"
+      },
+      "flawless": {
+        "b": "Eine Serie mit zwei Niederlagen schaffen",
+        "a": "Eine Serie mit einer Niederlage schaffen",
+        "o": "Eine Serie ohne Niederlage schaffen",
+        "d": "5 Serien ohne Niederlage schaffen"
+      },
+      "maps": {
+        "o": "Auf allen 25 Maps gewinnen",
+        "d": "Auf jeder Map in allen 4 Rangmodi gewinnen"
+      },
+      "classes": {
+        "o": "Mit allen 11 Waffenarten gewinnen",
+        "d": "Mit jeder der 11 Waffenarten 20 Matches gewinnen"
+      },
+      "rebound": {
+        "b": "Direkt nach 3 Niederlagen in Folge gewinnen"
+      },
+      "bo": {
+        "d": "10 BO7 gewinnen"
+      },
+      "fight": {
+        "b": "Ein privates Set nach verlorener erster Map gewinnen",
+        "a": "Ein BO5 auf der fünften Map gewinnen",
+        "o": "Ein BO5 nach zwei verlorenen Maps gewinnen",
+        "d": "5 BO5 nach 0:2 drehen"
+      },
+      "progress": {
+        "b": "10 Matches in deinem Tagebuch notieren",
+        "a": "Eine Saison höher beenden als die davor"
+      },
+      "fest": {
+        "o": "3 Dreifarb-Kämpfe gewinnen"
+      },
+      "s1": {
+        "b": "3-mal in Folge auf derselben Map spielen",
+        "a": "Ein Match mit 15 Toden gewinnen",
+        "o": "Ohne Erledigung und ohne Tod gewinnen",
+        "d": "Gegen vier Top-500-Spieler zugleich gewinnen"
+      },
+      "s2": {
+        "b": "An einem Freitag, dem 13., gewinnen",
+        "a": "Ohne eine einzige Erledigung gewinnen",
+        "o": "100:0 verlieren, dann das nächste per KO gewinnen",
+        "d": "Mit 15 Erledigungen und ohne Tod gewinnen"
+      },
+      "s3": {
+        "b": "Am 25. Dezember ein Match gewinnen",
+        "a": "Auf glatten XP landen, etwa 2000,0",
+        "o": "Privat ein Team schlagen, das dich geschlagen hatte",
+        "d": "3 X-Sets 3:0 in einer Session gewinnen"
+      }
+    },
+    "title": "Erfolge",
+    "of": "{a} von {b}",
+    "pointsOf": "Punkte von {n}",
+    "countOf": "{a} von {b} Erfolgen",
+    "line": "{p} Punkte, {a} von {b} Erfolgen",
+    "near": "Zum Greifen nah",
+    "last": "Zuletzt freigeschaltet",
+    "all": "Alle {n} Erfolge ansehen",
+    "tier": {
+      "b": "Bronze",
+      "a": "Silber",
+      "o": "Gold",
+      "d": "Diamant"
+    },
+    "fam": {
+      "feats": "Glanztaten",
+      "x": "X-Kampf",
+      "anarchy": "Anarchie",
+      "places": "Maps und Waffen",
+      "sessions": "Sessions",
+      "team": "Team",
+      "revenge": "Revanche",
+      "more": "Splatfest und mehr",
+      "secret": "Geheime"
+    },
+    "every": "Alle",
+    "done": "Freigeschaltet",
+    "todo": "Offen",
+    "family": "Familie",
+    "state": "Status",
+    "left": "noch {n}",
+    "on": "Freigeschaltet am {date}",
+    "before": "Schon vor SPLATS geschafft",
+    "secret": "Geheimer Erfolg",
+    "secretHelp": "Du erfährst es, wenn du ihn freischaltest",
+    "pts": "{n} Pkt.",
+    "plus": "+{n} Punkte",
+    "unlocked": "Erfolg freigeschaltet",
+    "notifyOne": "Erfolg freigeschaltet: {name}",
+    "notifyMany": "{n} Erfolge freigeschaltet",
+    "first": "Erfolge hattest du schon",
+    "firstHelp": "SPLATS hat deine Matches und deine Zahlen aus dem Spiel gelesen.",
+    "away": "weitere Erfolge seit deinem letzten Besuch",
+    "look": "Ansehen",
+    "new": "Neu",
+    "empty": "Spiel ein Match: die ersten kommen schnell.",
+    "none": "Noch nichts hier.",
+    "match": "Match ansehen",
+    "share": "Teilen",
+    "points": "{n} Punkte"
   }
 }

@@ -658,7 +658,9 @@
     "colorsHelp": "Colour-blind: a blue and a yellow chosen to stay clearly different with all three kinds of colour blindness.",
     "colors_lime": "Lime and orange",
     "colors_mint": "Mint and pink",
-    "colors_safe": "Colour-blind"
+    "colors_safe": "Colour-blind",
+    "unlockSound": "Achievement sound",
+    "unlockSoundHelp": "Played by the PC when you unlock an achievement, even with the window closed. It climbs with the tier, and there is only one per match."
   },
   "season": {
     "pick": "Season",
@@ -2632,6 +2634,10 @@
     "caster": {
       "t": "Casting as a spectator",
       "x": "A player in the room copies their match, you paste it in the studio: the score and the eight players fill in."
+    },
+    "achievements": {
+      "t": "200 achievements to unlock",
+      "x": "From bronze to diamond, counting what you have already done. A sound when you unlock one, and a picture to share. Your records are next to them."
     }
   },
   "studio": {
@@ -2920,6 +2926,499 @@
     "resultSkip": "Ignore",
     "resultDone": "Result added to the set.",
     "copied": "Copied",
-    "notCopied": "Could not copy"
+    "notCopied": "Could not copy",
+    "solo_ach": "An achievement you unlock",
+    "view_ach": "An achievement",
+    "view_build": "My gear"
+  },
+  "ach": {
+    "n": {
+      "kills": {
+        "b": "Ten in one go",
+        "a": "Fifteen in one go",
+        "o": "Twenty in one go",
+        "d": "Twenty-five in one go"
+      },
+      "alive": {
+        "b": "Careful",
+        "a": "Almost untouchable",
+        "o": "Untouchable",
+        "d": "Ghost"
+      },
+      "assists": {
+        "b": "Good support",
+        "a": "Right-hand squid",
+        "o": "Guardian angel",
+        "d": "Conductor"
+      },
+      "specials": {
+        "b": "Drizzle",
+        "a": "Shower",
+        "o": "Storm",
+        "d": "Deluge"
+      },
+      "paint": {
+        "b": "Brushstroke",
+        "a": "Big canvas",
+        "o": "Mural",
+        "d": "Masterpiece"
+      },
+      "ko": {
+        "b": "Wrapped up early",
+        "a": "Flash",
+        "o": "Lightning",
+        "d": "Already over"
+      },
+      "first": {
+        "b": "Opening move",
+        "a": "Flying start",
+        "o": "Always in front",
+        "d": "Before anyone else"
+      },
+      "medals": {
+        "b": "Podium",
+        "a": "All gold",
+        "o": "Display case",
+        "d": "Trophy room"
+      },
+      "objective": {
+        "b": "Objective first",
+        "a": "Front line",
+        "o": "Engine of the team",
+        "d": "Always on it"
+      },
+      "xp": {
+        "b": "The 1800 mark",
+        "a": "The 2000 mark",
+        "o": "The 2200 mark",
+        "d": "The 2400 mark"
+      },
+      "x4": {
+        "b": "Four pillars",
+        "a": "Solid everywhere",
+        "o": "Complete",
+        "d": "No weak spot"
+      },
+      "clean": {
+        "b": "Perfect set",
+        "a": "No contest",
+        "o": "Steamroller",
+        "d": "Ruthless"
+      },
+      "comeback": {
+        "b": "Bad start",
+        "a": "Back from afar",
+        "o": "Never dead",
+        "d": "Miracle"
+      },
+      "decisive": {
+        "b": "Deciding match",
+        "a": "Steady nerves",
+        "o": "Cool head",
+        "d": "Ice cold"
+      },
+      "setrun": {
+        "b": "Back to back",
+        "a": "Hat-trick",
+        "o": "On a roll",
+        "d": "Unstoppable"
+      },
+      "xpday": {
+        "b": "Small gain",
+        "a": "Big night",
+        "o": "Wild night",
+        "d": "Lift-off"
+      },
+      "crown": {
+        "b": "Playing with the best",
+        "a": "Fallen crown",
+        "o": "Crown hunter",
+        "d": "Kingslayer"
+      },
+      "summit": {
+        "b": "Target set",
+        "a": "Target hit",
+        "o": "New peak",
+        "d": "In the 500"
+      },
+      "rank": {
+        "b": "Rank S",
+        "a": "Rank S+",
+        "o": "Ten above",
+        "d": "Through the roof"
+      },
+      "series": {
+        "b": "Series won",
+        "a": "Series regular",
+        "o": "Series specialist",
+        "d": "Series machine"
+      },
+      "flawless": {
+        "b": "Last life",
+        "a": "One mistake",
+        "o": "Perfect series",
+        "d": "Five times perfect"
+      },
+      "power": {
+        "b": "Loaded weapon",
+        "a": "Sharp weapon",
+        "o": "Fearsome weapon",
+        "d": "Legendary weapon"
+      },
+      "maps": {
+        "b": "Explorer",
+        "a": "Traveller",
+        "o": "Full tour",
+        "d": "A hundred grounds"
+      },
+      "home": {
+        "b": "Home turf",
+        "a": "Three homes",
+        "o": "Eight fortresses",
+        "d": "Lord of the land"
+      },
+      "weapons": {
+        "b": "Curious",
+        "a": "Collector",
+        "o": "Arsenal",
+        "d": "The whole armory"
+      },
+      "main": {
+        "b": "Favorite weapon",
+        "a": "Faithful",
+        "o": "Weapon master",
+        "d": "A life together"
+      },
+      "classes": {
+        "b": "Three families",
+        "a": "Six families",
+        "o": "Jack of all trades",
+        "d": "Master of all"
+      },
+      "modes": {
+        "b": "All-rounder",
+        "a": "Always ready",
+        "o": "No preference",
+        "d": "All-terrain"
+      },
+      "nemesis": {
+        "b": "Nemesis",
+        "a": "Well studied",
+        "o": "Counterattack",
+        "d": "Nightmare over"
+      },
+      "streak": {
+        "b": "Three in a row",
+        "a": "Six in a row",
+        "o": "Ten in a row",
+        "d": "Fifteen in a row"
+      },
+      "net": {
+        "b": "Good evening",
+        "a": "Great evening",
+        "o": "Golden evening",
+        "d": "Legendary evening"
+      },
+      "stop": {
+        "b": "Knowing when to stop",
+        "a": "Level-headed",
+        "o": "Good habit",
+        "d": "Iron discipline"
+      },
+      "rebound": {
+        "b": "Bounce back",
+        "a": "Comeback",
+        "o": "Turnaround",
+        "d": "Never down"
+      },
+      "green": {
+        "b": "In the green",
+        "a": "Good run",
+        "o": "Top form",
+        "d": "Machine"
+      },
+      "promise": {
+        "b": "Promise kept",
+        "a": "True to your word",
+        "o": "No excuses",
+        "d": "Always delivers"
+      },
+      "scrims": {
+        "b": "First scrim",
+        "a": "Ten scrims",
+        "o": "Regulars",
+        "d": "Old hands"
+      },
+      "bo": {
+        "b": "First set",
+        "a": "Serious set",
+        "o": "Long night",
+        "d": "Marathon"
+      },
+      "fight": {
+        "b": "We go again",
+        "a": "Deciding map",
+        "o": "The impossible",
+        "d": "Never beaten"
+      },
+      "crew": {
+        "b": "Same faces",
+        "a": "Tight-knit",
+        "o": "A real team",
+        "d": "Inseparable"
+      },
+      "mvp": {
+        "b": "Best of the set",
+        "a": "Safe bet",
+        "o": "The boss",
+        "d": "Locker room legend"
+      },
+      "revenge": {
+        "b": "First revenge",
+        "a": "Three revenges",
+        "o": "Six revenges",
+        "d": "Afraid of nothing"
+      },
+      "review": {
+        "b": "Reviewed",
+        "a": "Ten matches reviewed",
+        "o": "Expert eye",
+        "d": "Analyst"
+      },
+      "fewer": {
+        "b": "Better placed",
+        "a": "Harder to catch",
+        "o": "One death fewer",
+        "d": "Nowhere to be found"
+      },
+      "progress": {
+        "b": "Notebook filled",
+        "a": "Season on the rise",
+        "o": "Twice in a row",
+        "d": "A year of progress"
+      },
+      "fest": {
+        "b": "In colors",
+        "a": "Party goer",
+        "o": "Tricolor",
+        "d": "Life of the party"
+      },
+      "weeks": {
+        "b": "Regular",
+        "a": "Two full months",
+        "o": "Six full months",
+        "d": "A year with SPLATS"
+      },
+      "wins": {
+        "b": "A hundred wins",
+        "a": "Five hundred wins",
+        "o": "Fifteen hundred wins",
+        "d": "Five thousand wins"
+      },
+      "s1": {
+        "b": "Déjà vu",
+        "a": "Reckless",
+        "o": "Zen",
+        "d": "Four crowns"
+      },
+      "s2": {
+        "b": "Friday the 13th",
+        "a": "Pacifist",
+        "o": "The answer",
+        "d": "Perfection"
+      },
+      "s3": {
+        "b": "Gift",
+        "a": "Round number",
+        "o": "Debt settled",
+        "d": "Tornado"
+      }
+    },
+    "d": {
+      "kills": "Get {n} splats in one match",
+      "assists": "Get {n} assists in one match",
+      "specials": "Use {n} specials in one match",
+      "paint": "Ink {n} points in one match",
+      "ko": "Win by KO in under {n}",
+      "firstOne": "Win a match with the first splat",
+      "first": "Win {n} matches with the first splat",
+      "medals": "Earn {n} gold medals",
+      "objective": "Earn {n} objective medals",
+      "xp": "Reach {n} XP in one mode",
+      "x4": "Reach {n} XP in all 4 modes",
+      "cleanOne": "Win an X set without losing a match",
+      "clean": "Win {n} X sets 3–0",
+      "comeback": "Turn round {n} X sets from 0–2",
+      "decisiveOne": "Win an X set in the fifth match",
+      "decisive": "Win {n} X sets in the fifth match",
+      "setrun": "Win {n} X sets in a row",
+      "xpday": "Gain {n} XP in one session",
+      "crownOne": "Beat a Top 500 player",
+      "crown": "Beat a Top 500 player {n} times",
+      "rank": "Reach rank {n}",
+      "seriesOne": "Win an Anarchy Series, with 5 wins",
+      "series": "Win {n} series",
+      "power": "Reach {n} Series weapon power",
+      "maps": "Win on {n} different maps",
+      "homeOne": "Hold a 60% win rate on one map (20 matches)",
+      "home": "Hold a 60% win rate on {n} maps (20 matches each)",
+      "weapons": "Win with {n} different weapons",
+      "main": "Win {n} matches with the same weapon",
+      "classes": "Win with {n} weapon classes",
+      "modesOne": "Win in all 4 ranked modes on the same day",
+      "modes": "Win in all 4 modes on the same day, {n} times",
+      "nemesis": "Win {n} matches against the weapon that beats you most",
+      "streak": "Win {n} matches in a row",
+      "net": "Be {n} wins ahead in one session",
+      "stopOne": "End your session after 2 defeats in a row",
+      "stop": "End your session {n} times after 2 defeats in a row",
+      "reboundOne": "Get back in the green in a session that began with 3 defeats",
+      "rebound": "Get back in the green in {n} sessions that began with 3 defeats",
+      "green": "Finish {n} sessions in a row in the green",
+      "promiseOne": "Meet a session goal",
+      "promise": "Meet {n} session goals",
+      "scrimsOne": "Play a private set with your team",
+      "scrims": "Play {n} private sets with your team",
+      "bo": "Win a BO{n}",
+      "crew": "Play {n} sets with the same 3 teammates",
+      "mvpOne": "Win a set with the most splats of the 8 players",
+      "mvp": "Win {n} sets with the most splats",
+      "revengeOne": "Climb back above your average on one of your worst maps",
+      "revenge": "Take back {n} of your worst maps",
+      "reviewOne": "Review a match, death by death",
+      "review": "Review {n} matches, death by death",
+      "fewer": "Die {n} times less per match, over 50 matches",
+      "progress": "Improve {n} seasons in a row",
+      "festOne": "Win a Splatfest match",
+      "fest": "Win {n} Splatfest matches",
+      "weeks": "Play every week for {n} weeks",
+      "wins": "Win {n} matches, all modes"
+    },
+    "s": {
+      "alive": {
+        "b": "Win with 3 deaths or fewer",
+        "a": "Win with one death at most",
+        "o": "Win without dying once",
+        "d": "Win 5 times without dying"
+      },
+      "medals": {
+        "b": "Earn 3 medals in one match",
+        "a": "Earn 3 gold medals in one match"
+      },
+      "comeback": {
+        "b": "Win an X set after losing the first match",
+        "a": "Win an X set after losing the first two matches"
+      },
+      "crown": {
+        "b": "Face a Top 500 player"
+      },
+      "summit": {
+        "b": "Set an XP goal in SPLATS",
+        "a": "Reach the XP goal you set",
+        "o": "Beat your peak XP from a past season",
+        "d": "Enter the Top 500 of a mode"
+      },
+      "flawless": {
+        "b": "Win a series with two defeats",
+        "a": "Win a series with one defeat",
+        "o": "Win a series without a defeat",
+        "d": "Win 5 series without a defeat"
+      },
+      "maps": {
+        "o": "Win on all 25 maps",
+        "d": "Win in all 4 ranked modes on every map"
+      },
+      "classes": {
+        "o": "Win with all 11 weapon classes",
+        "d": "Win 20 matches with each of the 11 classes"
+      },
+      "rebound": {
+        "b": "Win right after 3 defeats in a row"
+      },
+      "bo": {
+        "d": "Win 10 BO7s"
+      },
+      "fight": {
+        "b": "Win a private set after losing the first map",
+        "a": "Win a BO5 on the fifth map",
+        "o": "Win a BO5 after losing the first two maps",
+        "d": "Turn round 5 BO5s from 0–2"
+      },
+      "progress": {
+        "b": "Note 10 matches in your journal",
+        "a": "Finish a season higher than the one before"
+      },
+      "fest": {
+        "o": "Win 3 Tricolor Turf Wars"
+      },
+      "s1": {
+        "b": "Play the same map 3 times in a row",
+        "a": "Win a match with 15 deaths",
+        "o": "Win with no splat and no death",
+        "d": "Beat four Top 500 players at once"
+      },
+      "s2": {
+        "b": "Win a match on a Friday the 13th",
+        "a": "Win without a single splat",
+        "o": "Lose 100 to 0, then win the next one by KO",
+        "d": "Win with 15 splats and no death"
+      },
+      "s3": {
+        "b": "Win a match on December 25",
+        "a": "Land on a round XP, like 2000.0",
+        "o": "Beat, in a private set, a team that had beaten you",
+        "d": "Win 3 X sets 3–0 in the same session"
+      }
+    },
+    "title": "Achievements",
+    "of": "{a} of {b}",
+    "pointsOf": "points out of {n}",
+    "countOf": "{a} of {b} achievements",
+    "line": "{p} points, {a} of {b} achievements",
+    "near": "Closest to you",
+    "last": "Latest unlocked",
+    "all": "See all {n} achievements",
+    "tier": {
+      "b": "Bronze",
+      "a": "Silver",
+      "o": "Gold",
+      "d": "Diamond"
+    },
+    "fam": {
+      "feats": "Feats",
+      "x": "X Battle",
+      "anarchy": "Anarchy",
+      "places": "Maps and weapons",
+      "sessions": "Sessions",
+      "team": "Team",
+      "revenge": "Revenge",
+      "more": "Splatfest and more",
+      "secret": "Secrets"
+    },
+    "every": "All",
+    "done": "Unlocked",
+    "todo": "To do",
+    "family": "Family",
+    "state": "Status",
+    "left": "{n} to go",
+    "on": "Unlocked {date}",
+    "before": "Done before SPLATS",
+    "secret": "Secret achievement",
+    "secretHelp": "You will find out by unlocking it",
+    "pts": "{n} pts",
+    "plus": "+{n} points",
+    "unlocked": "Achievement unlocked",
+    "notifyOne": "Achievement unlocked: {name}",
+    "notifyMany": "{n} achievements unlocked",
+    "first": "achievements were already yours",
+    "firstHelp": "SPLATS has read your matches and your in-game figures again.",
+    "away": "more achievements since your last visit",
+    "look": "Have a look",
+    "new": "New",
+    "empty": "Play a match: the first ones come quickly.",
+    "none": "Nothing here yet.",
+    "match": "See the match",
+    "share": "Share",
+    "points": "{n} points"
   }
 }

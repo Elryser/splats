@@ -22,6 +22,7 @@ export const SETTINGS = [
   { section: "sessions", key: "settings.formStreak", help: "settings.formStreakHelp" },
   { section: "sessions", key: "settings.ideal", help: "settings.idealHelp" },
   { section: "sessions", key: "settings.lossSound", help: "settings.lossSoundHelp" },
+  { section: "sessions", key: "settings.unlockSound", help: "settings.unlockSoundHelp" },
   { section: "sessions", key: "settings.focus", help: "settings.focusHelp" },
   { section: "sessions", key: "settings.notify", help: "settings.notifyHelp" },
   { section: "rotations", key: "settings.rotationAlerts", help: "settings.rotationAlertsHelp" },

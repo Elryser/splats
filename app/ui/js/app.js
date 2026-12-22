@@ -13,6 +13,8 @@ import { applyColors, applyTheme, earlyTheme } from "./theme.js";
 import { activeEvent, countryOf } from "./events.js";
 import { errorCard, loading } from "./views/states.js";
 import { pauseFromAlerts } from "./views/pause.js";
+import { achPill } from "./ach_badge.js";
+import { quietCard } from "./views/achievements.js";
 
 earlyTheme();
 
@@ -28,6 +30,7 @@ const VIEWS = {
   session: () => import("./views/session.js"),
   settings: () => import("./views/settings.js"),
   profile: () => import("./views/profile.js"),
+  achievements: () => import("./views/achievements.js"),
   player: () => import("./views/player.js"),
   analysis: () => import("./views/analysis.js"),
   team: () => import("./views/team.js"),
@@ -41,7 +44,7 @@ const VIEWS = {
 };
 const NAV = ["home", "rotations", "sessions", "xp", "maps", "analysis", "team", "history"];
 /** Pages reached from a nav entry keep that entry lit. */
-const NAV_OF = { set: "team", opponent: "team", match: "history", session: "sessions", week: "sessions", series: "home", review: "analysis", prep: "team" };
+const NAV_OF = { set: "team", opponent: "team", match: "history", session: "sessions", week: "sessions", series: "home", achievements: "profile", review: "analysis", prep: "team" };
 
 const root = document.getElementById("app");
 const ctx = {
@@ -241,16 +244,47 @@ async function pollAlerts() {
   else lastAlertAt ??= "";
   // 1.4: a losing streak opens the break screen (also when the page is opened within its 5 minutes); no toast on top.
   const paused = currentView !== "welcome" && pauseFromAlerts(ctx, alerts);
-  for (const a of fresh.reverse()) if (!paused || !/^stoploss:[^:]+:streak:/.test(a.key)) toast(a.title, a.body);
+  for (const a of fresh.reverse()) {
+    if (a.key.startsWith("ach:")) unlocked(a);
+    else if (!paused || !/^stoploss:[^:]+:streak:/.test(a.key)) toast(a.title, a.body);
+  }
 }
 
-function toast(title, body) {
+/** 1.9: achievements just unlocked, as a badge that opens. The sound comes from the PC, once, page open or not. */
+async function unlocked(a) {
+  const card = await api.get(`/api/achievements/card?ids=${encodeURIComponent(a.key.split(":").pop())}`).catch(() => null);
+  if (!card) return toast(a.title, a.body);
+  document.querySelector(".ach-pop")?.remove();
+  const el = h("a", { class: "ach-pop", href: "#/achievements", role: "status", onClick: () => el.remove() }, achPill(card));
+  document.body.append(el);
+  setTimeout(() => el.remove(), 9000);
+}
+
+/** 1.9: the first count, or achievements of a long absence: said once in the page, without a sound. */
+function tellQuiet() {
+  const q = ctx.status?.ach, old = document.querySelector(".toasts .ach-quiet");
+  if (!q || ctx.status.readOnly || dock || ["welcome", "profile", "achievements"].includes(currentView)) return old?.remove();
+  if (old) return;
+  const card = quietCard(q, h("a", { class: "ach-go", href: "#/achievements" }, t("ach.look")));
+  card.append(h("button", { type: "button", class: "toast-close", "aria-label": t("common.close"), onClick: () => {
+    card.remove();
+    ctx.status.ach = null;
+    api.post("/api/achievements/seen").catch(() => {});
+  } }, "×"));
+  toastBox().append(card);
+}
+
+function toastBox() {
   let box = document.getElementById("toasts");
   if (!box) {
     box = h("div", { id: "toasts", class: "toasts", role: "status", "aria-live": "polite" });
     document.body.append(box);
   }
-  const el = h("div", { class: "toast" }, h("strong", {}, title), body ? h("p", {}, body) : null,
+  return box;
+}
+
+function toast(title, body) {
+  const box = toastBox(), el = h("div", { class: "toast" }, h("strong", {}, title), body ? h("p", {}, body) : null,
     h("button", { type: "button", class: "toast-close", "aria-label": t("common.close"), onClick: () => el.remove() }, "×"));
   box.append(el);
   setTimeout(() => el.remove(), 15000);
@@ -550,6 +584,7 @@ function renderChrome() {
   renderHeader(currentView);
   renderBanner();
   renderFooter();
+  tellQuiet();
 }
 
 let cleanup = null;

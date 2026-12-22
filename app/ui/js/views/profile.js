@@ -1,3 +1,4 @@
+import { drawAchievements } from "./achievements.js";
 import { h, mount } from "../dom.js";
 import { buildsLink } from "./builds.js";
 import { drawBestNine } from "./research.js";
@@ -55,10 +56,10 @@ function divisionPicker(ctx) {
 export async function render(root, ctx) {
   const p = await ctx.api.get("/api/profile");
   const stat = (label, value, cls) => h("div", { class: `stat ${cls ?? ""}` }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"));
-  const recordsEl = h("section", { class: "card pf-records" });
+  const achCard = h("section", { class: "card pf-ach" });
   const weaponsCard = h("section", { class: "card", id: "weapons" });
   const nineCard = h("section", { class: "card" });
-  // 1.4: who you are, then your season's best and your records side by side, then what you have piled up. The X Power
+  // 1.4: who you are, then your season's best and your achievements (1.9) side by side, then what you have piled up. The X Power
   // per rule is on the Match X page, with its curve.
   mount(root,
     h("h1", { class: "page-title" }, t("profile.title")),
@@ -79,7 +80,7 @@ export async function render(root, ctx) {
         stat(t("profile.paint"), p.paint == null ? null : num(p.paint)),
         stat(t("profile.since"), dateOf(p.since, { year: "numeric", month: "short" }))),
       p.wins == null ? h("p", { class: "muted small-note" }, t("profile.waitingSync")) : null),
-    h("div", { class: "pf-row" }, nineCard, recordsEl),
+    h("div", { class: "pf-row" }, nineCard, achCard),
     h("div", { class: "pf-row low" },
       h("section", { class: "card" },
         h("h2", {}, t("profile.trophiesTitle")),
@@ -101,29 +102,9 @@ export async function render(root, ctx) {
         h("p", { class: "muted small-note num" }, `${t("profile.weaponPowerTitle")} · ${t("profile.weaponPowerMeasured")} : ${p.weaponPower?.measured == null ? "—" : num(p.weaponPower.measured)} · ${t("profile.weaponPowerMax")} : ${p.weaponPower?.max == null ? "—" : num(p.weaponPower.max, 1)}`))),
     weaponsCard,
     badgesCard(p));
-  drawRecords(recordsEl, ctx);
+  drawAchievements(achCard, ctx);
   drawWeapons(weaponsCard, ctx);
   drawBestNine(nineCard, ctx, { grid: true });
-}
-
-// ---------- Records ----------
-
-async function drawRecords(card, ctx) {
-  const list = await ctx.api.get("/api/records").catch(() => []);
-  const label = (r) => r.id.startsWith("xp:") ? t("records.xp", { rule: t(`rules.${r.id.slice(3)}`) }) : t(`records.${r.id}`);
-  const value = (r) => r.id.startsWith("xp:") || r.id === "seriesPower" ? num(r.value, 1) : num(r.value);
-  // Beaten in the last 7 days: in green, so a new one is seen at once.
-  const fresh = (r) => Date.now() - Date.parse(r.at) < 7 * 86_400_000;
-  mount(card,
-    h("div", { class: "between" }, h("h2", {}, t("records.title")), list.some(fresh) ? h("span", { class: "muted small-note" }, t("records.fresh")) : null),
-    h("p", { class: "muted set-help" }, t("records.help")),
-    list.length
-      ? h("ul", { class: "pf-recs" }, list.map((r) => {
-        const body = [h("span", { class: "pf-rec-l" }, label(r)), h("strong", { class: "num" }, value(r)),
-          h("span", { class: "dim" }, [new Date(r.at).toLocaleDateString(L(), { day: "numeric", month: "short", year: "numeric" }), r.weaponName].filter(Boolean).join(" · "))];
-        return h("li", { class: fresh(r) ? "fresh" : null }, r.key ? h("a", { href: `#/match/${encodeURIComponent(r.key)}` }, body) : h("div", {}, body));
-      }))
-      : h("p", { class: "muted" }, t("records.none")));
 }
 
 // ---------- Weapons ----------

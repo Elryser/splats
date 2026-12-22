@@ -23,6 +23,11 @@ export function lossChime(): Uint8Array {
     }
     at += len + (k === 0 ? gap : 0);
   });
+  return wav(pcm);
+}
+
+/** 16-bit mono WAV. */
+function wav(pcm: Int16Array): Uint8Array {
   const out = new Uint8Array(44 + pcm.length * 2);
   const v = new DataView(out.buffer);
   const str = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
@@ -41,6 +46,51 @@ export function lossChime(): Uint8Array {
   v.setUint32(40, pcm.length * 2, true);
   for (let i = 0; i < pcm.length; i++) v.setInt16(44 + i * 2, pcm[i], true);
   return out;
+}
+
+/** The sound of an achievement (1.9): a drop of ink going up, then clear notes. Two for bronze, five for diamond. */
+const NOTES = [587.33, 880, 1174.66, 1479.98, 1760], STEP = 0.105, FIRST = 0.07;
+export type UnlockTier = "b" | "a" | "o" | "d";
+export function unlockChime(tier: UnlockTier): Uint8Array {
+  const n = { b: 2, a: 3, o: 4, d: 5 }[tier], tail = { b: 0.85, a: 0.85, o: 1.15, d: 1.5 }[tier];
+  const s = new Float32Array(Math.round((FIRST + (n - 1) * STEP + tail) * RATE));
+  const add = (at: number, len: number, f: (t: number) => number) => {
+    const from = Math.round(at * RATE), l = Math.min(s.length - from, Math.round(len * RATE));
+    for (let i = 0; i < l; i++) s[from + i] += f(i / RATE);
+  };
+  let ph = 0;
+  add(0, 0.09, (t) => {
+    ph += 2 * Math.PI * (170 + 520 * Math.pow(t / 0.09, 1.7)) / RATE;
+    return 0.5 * Math.sin(ph) * Math.min(1, t / 0.004) * Math.pow(1 - t / 0.09, 0.8);
+  });
+  const bell = (f: number, vol: number, fall: number) => (t: number) => {
+    const w = 2 * Math.PI * f * t, e = (k: number) => Math.exp(-t * fall * k);
+    return vol * Math.min(1, t / 0.003) * (Math.sin(w) * e(1) + 0.32 * Math.sin(2 * w) * e(1.8) + 0.16 * Math.sin(3.01 * w) * e(3.5) + 0.1 * Math.sin(5.4 * w) * e(9));
+  };
+  const end = FIRST + (n - 1) * STEP;
+  for (let k = 0; k < n; k++) add(FIRST + k * STEP, tail, k === n - 1 ? bell(NOTES[k], 0.5, tier === "d" ? 3 : 4.2) : bell(NOTES[k], 0.36, 7));
+  if (n >= 4) for (const f of NOTES.slice(0, 2)) add(end, tail, bell(f, 0.2, 3.4)); // a chord to end gold and diamond
+  if (n === 5) for (let k = 0; k < 7; k++) add(end + 0.12 + k * 0.075, 0.5, bell(NOTES[2 + k % 3] * 2, 0.09 * (1 - k / 9), 9)); // the sparkle
+  const echo = Math.round(0.093 * RATE);
+  for (let i = echo; i < s.length; i++) s[i] += 0.24 * s[i - echo];
+  // The four as loud as each other: the same level over the first 0.8 second.
+  const w = Math.min(s.length, Math.round(0.8 * RATE)), fade = Math.round(0.06 * RATE);
+  let power = 0;
+  for (let i = 0; i < w; i++) power += s[i] * s[i];
+  const g = 0.12 / Math.sqrt(power / w);
+  return wav(Int16Array.from(s, (v, i) => Math.round(0.62 * Math.tanh(v * g / 0.62) * Math.min(1, (s.length - i) / fade) * 32767)));
+}
+
+/** The achievement's sound as a file for the launcher, written on first use. */
+export async function unlockSoundFile(dataDir: string, tier: UnlockTier): Promise<string> {
+  const p = join(soundDir(dataDir), `unlock1-${tier}.wav`);
+  try {
+    await Deno.stat(p);
+  } catch {
+    await Deno.mkdir(soundDir(dataDir), { recursive: true });
+    await Deno.writeFile(p, unlockChime(tier));
+  }
+  return p;
 }
 
 /** "wav" or "mp3" from the file's first bytes (not its name), else null. */

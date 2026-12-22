@@ -5,7 +5,7 @@ import { VIEWS } from "../onair_view.js";
 import { group, field, S, segment, select, tick } from "./studio_parts.js";
 
 const STYLES = ["block", "sides", "mini"], SECS = [8, 12, 20, 30];
-const VIEW_NAMES = { say: "view_say", intro: "view_intro", pop: "view_pop" };
+export const VIEW_NAMES = { build: "view_build", say: "view_say", intro: "view_intro", pop: "view_pop", ach: "view_ach" };
 
 export function lookTab(now, act) {
   const frame = h("iframe", { class: "st-frame", src: "onair.html?preview=1&example=1", title: S("preview"), tabindex: "-1", scrolling: "no" });
@@ -42,7 +42,7 @@ export function lookTab(now, act) {
         h("span", { class: `st-mini ${s}`, "aria-hidden": "true" }, h("i"), h("i")), h("strong", {}, S(`style_${s}`)), h("small", {}, S(`styleHelp_${s}`)))))),
       h("section", { class: "card" }, h("h2", {}, S(solo ? "placeBar" : "place")), h("div", { class: "st-where" }, place, h("div", { class: "st-field" }, h("span", { class: "between" }, S("size"), pct), size)), rows && l.place[0] === "t" || l.place === "tr" ? h("p", { class: "muted small-note" }, S("topRight")) : null),
       h("section", { class: "card" }, h("h2", {}, S("shown")), h("div", { class: "st-ticks" }, solo
-        ? ["session", "set", "xp", "goal", "last", "pop"].map((k) => tick(S(`solo_${k}`), l[k], (v) => at(k === "pop" ? "pop" : "live", { [k]: v })))
+        ? ["session", "set", "xp", "goal", "last", "pop", "ach"].map((k) => tick(S(`solo_${k}`), l[k], (v) => at(["pop", "ach"].includes(k) ? k : "live", { [k]: v })))
         : [tick(S("showScore"), l.score, (v) => at("live", { score: v })), tick(S("showCasters"), l.casters, (v) => at("live", { casters: v }))], tick(S("photoBack"), l.photo, (v) => at(solo ? "pause" : "between", { photo: v })))));
     mount(under,
       h("section", { class: "card" }, h("h2", {}, S("words")), group(S("cardSec"), segment(S("cardSec"), [...new Set([...SECS, l.cardSec])].sort((x, y) => x - y).map((n) => [n, S("sec", { n })]), l.cardSec, (v) => look({ cardSec: v }))),

@@ -29,6 +29,7 @@ import { localizeMatch, localizeRow } from "../analyze/localize_payload.ts";
 import { playerDetail, searchPlayers, weaponList } from "../analyze/players.ts";
 import { bestNineOf, duoOf, friendsWithRecords } from "../analyze/research_api.ts";
 import { SOUND_MAX_BYTES } from "../coach/sound.ts";
+import { achCard, achPayload, readAch, seenAch } from "../coach/achievements.ts";
 import { imageKey, validKey } from "../images/cache.ts";
 import type { RotationSlot } from "../schedules/schedules.ts";
 import { weaponsForRotation } from "../analyze/rotation_weapons.ts";
@@ -213,6 +214,8 @@ async function status(app: App) {
       }
       : null,
     sync: app.sync ? app.sync.status() : null,
+    // 1.9: achievements to be told in the page, without a sound (the first count, a long absence).
+    ach: app.accountId ? readAch(app.repo, app.accountId)?.quiet ?? null : null,
     update: updateSummary(app),
     settings: app.settings(),
   };
@@ -351,7 +354,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       return json(await app.soundState());
     }
     if (req.method === "POST" && p === "/api/sound/test") {
-      await app.testSound();
+      await app.testSound(url.searchParams.get("kind") === "unlock" ? "unlock" : "loss");
       return json({ ok: true });
     }
     if (req.method === "POST" && p === "/api/sound") {
@@ -630,6 +633,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const feel = FEELS.includes(b.feel as never) ? String(b.feel) : null;
       const tag = typeof b.tag === "string" ? b.tag.trim().slice(0, 30) || null : null;
       app.repo.setJournal(accountId, target, feel, tag, new Date().toISOString());
+      app.checkAchievements(accountId);
       return json({ ok: true });
     }
     if (req.method === "GET" && p === "/api/fatigue") {
@@ -719,6 +723,15 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         records,
       });
     }
+    if (req.method === "GET" && p === "/api/achievements") return json(achPayload(app.repo, accountId, loc, app.settings().sessionGapMin, app.settings().lang));
+    if (req.method === "GET" && p === "/api/achievements/card") {
+      const card = achCard((url.searchParams.get("ids") ?? "").split(",").slice(0, 20), app.settings().lang);
+      return card ? json(card) : json({ code: "not_found" }, 404);
+    }
+    if (req.method === "POST" && p === "/api/achievements/seen") {
+      seenAch(app.repo, accountId);
+      return json({ ok: true });
+    }
     if (req.method === "GET" && p === "/api/records") {
       return json(buildRecords(app.repo.allMatches({ accountId }), app.settings().sessionGapMin).map((r) => ({
         ...r, weaponName: r.weaponId ? loc.name("weapon", r.weaponId, r.weaponName ?? "") : null,
@@ -784,7 +797,10 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const m = app.repo.getMatch(accountId, death[1]);
       if (!m) return json({ code: "not_found" }, 404);
       const lost = m.players.find((x) => x.isSelf)?.deaths ?? 0;
-      if (req.method === "POST") saveDeaths(app.repo, accountId, m.key, cleanCauses((await body(req)).causes, lost), new Date().toISOString());
+      if (req.method === "POST") {
+        saveDeaths(app.repo, accountId, m.key, cleanCauses((await body(req)).causes, lost), new Date().toISOString());
+        app.checkAchievements(accountId);
+      }
       else if (req.method !== "GET") return json({ code: "bad_request" }, 405);
       const lm = withReplay({ ...localizeMatch(m, loc) }, patches);
       return json({
@@ -834,6 +850,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/goals") return json(goalsPayload(app.repo, accountId));
     if (req.method === "POST" && p === "/api/goals") {
       saveGoals(app.repo, accountId, await body(req));
+      app.checkAchievements(accountId);
       return json(goalsPayload(app.repo, accountId));
     }
     // 1.5: getting ready for a set: the maps of the tournament and, with an opponent, what they played against you.

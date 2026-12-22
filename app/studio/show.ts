@@ -39,7 +39,7 @@ export type Look = {
   /** Fill the set from the private battles, and go to "between two maps" when one ends. */
   auto: boolean; autoScene: boolean;
   /** Alone: what the bar shows. */
-  session: boolean; xp: boolean; last: boolean; goal: boolean; pop: boolean; set: boolean;
+  session: boolean; xp: boolean; last: boolean; goal: boolean; pop: boolean; set: boolean; ach: boolean;
   /** Language on air; "" for the app's. */
   lang: string;
 };
@@ -71,7 +71,7 @@ const MAX_MOMENTS = 200;
 export const needed = (bo: number) => (bo + 1) / 2;
 const noGame = (): ShowGame => ({ rule: null, stageId: null, winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null });
 const LOOK: Look = {
-  style: "block", photo: true, flip: false, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, session: true, xp: true, last: true, goal: true, pop: true, set: true, lang: "",
+  style: "block", photo: true, flip: false, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, session: true, xp: true, last: true, goal: true, pop: true, set: true, ach: true, lang: "",
 };
 
 export function emptyShow(): Show {
@@ -107,7 +107,7 @@ const cleanLook = (raw: unknown, cur: Look): Look => {
   return {
     style: one(STYLES, l.style, cur.style), photo: bool(l.photo, cur.photo), flip: bool(l.flip, cur.flip), place: one(PLACES, l.place, cur.place), size: between(l.size, 70, 150, cur.size), cardSec: between(l.cardSec, 5, 60, cur.cardSec),
     score: bool(l.score, cur.score), casters: bool(l.casters, cur.casters), auto: bool(l.auto, cur.auto), autoScene: bool(l.autoScene, cur.autoScene),
-    session: bool(l.session, cur.session), xp: bool(l.xp, cur.xp), last: bool(l.last, cur.last), goal: bool(l.goal, cur.goal), pop: bool(l.pop, cur.pop), set: bool(l.set, cur.set),
+    session: bool(l.session, cur.session), xp: bool(l.xp, cur.xp), last: bool(l.last, cur.last), goal: bool(l.goal, cur.goal), pop: bool(l.pop, cur.pop), set: bool(l.set, cur.set), ach: bool(l.ach, cur.ach),
     lang: typeof l.lang === "string" && /^([a-z]{2}-[A-Z]{2})?$/.test(l.lang) ? l.lang : cur.lang,
   };
 };

@@ -5,6 +5,7 @@
 import { h, mount } from "./dom.js";
 import { getLang, setLang, t } from "./i18n.js";
 import { BUILT, keepFresh } from "./fresh.js";
+import { achPill } from "./ach_badge.js";
 import { corners, countdown, glow, headline, layers, paint, sayWidth, tagOf, topOf, viewed } from "./onair_view.js";
 
 const params = new URLSearchParams(location.search), part = params.get("part"), preview = params.has("preview"), example = preview && params.has("example");
@@ -148,10 +149,10 @@ function fullSolo(d) {
 }
 
 // ---------------------------------------------------------------- the screen
-const make = { score: scoreBox, casters: castersBox, card: cardBox, build: buildBox, full: (d) => (d.kind === "solo" ? fullSolo(d) : fullSet(d)), bar: barBox, pop: popBox, replay: () => [h("i"), T("replay")] };
+const make = { score: scoreBox, casters: castersBox, card: cardBox, build: buildBox, full: (d) => (d.kind === "solo" ? fullSolo(d) : fullSet(d)), bar: barBox, pop: popBox, ach: (d) => achPill(d.solo.ach, 150), replay: () => [h("i"), T("replay")] };
 const els = Object.fromEntries(Object.keys(make).map((k) => [k, h("div", { class: `oa oa-${k}`, "data-layer": k })]));
 const intro = h("div", { class: "oa oa-intro" }), wipe = h("div", { class: "oa-wipe", "aria-hidden": "true" }, h("i"), h("i"), h("i"));
-const stage = h("div", { class: ["oa-stage", preview ? "preview" : null] }, els.full, els.score, els.bar, els.casters, els.card, els.build, els.pop, intro, els.replay, wipe);
+const stage = h("div", { class: ["oa-stage", preview ? "preview" : null] }, els.full, els.score, els.bar, els.casters, els.card, els.build, els.pop, els.ach, intro, els.replay, wipe);
 // A picture that cannot be read leaves its place to the colours, never a broken frame on air.
 stage.addEventListener("error", (e) => e.target.matches?.("img") && (e.target.hidden = true), true);
 mount(root, stage);
@@ -177,7 +178,7 @@ function draw(d) {
       const html = make[k](d), box = h("div", {}, html), sign = box.innerHTML;
       if (drawn[k] !== sign) {
         mount(el, html);
-        if (k === "card" || k === "pop" || k === "build") el.classList.remove("on");
+        if (["card", "pop", "build", "ach"].includes(k)) el.classList.remove("on");
       }
       drawn[k] = sign;
     }

@@ -15,7 +15,7 @@ const showKey = (acc: string) => `studio:${acc}`;
 const LIVE_MS = 2 * 3600_000;
 /** A show nobody touched for this long is over. */
 const FORGOTTEN_MS = 8 * 3600_000;
-const POP_MS = 14_000, BEAT_MS = 25_000, HEALTH_MS = 3000;
+const POP_MS = 14_000, ACH_MS = 9000, BEAT_MS = 25_000, HEALTH_MS = 3000;
 /** The link is kept this long after the last page left, so a reload does not cut it. */
 const LINGER_MS = 60_000;
 /** The pictures kept to prepare the live reading: one every 2 seconds, 15 minutes at most. */
@@ -48,6 +48,8 @@ export class Studio {
   replaying = false;
   /** Alone: the match that has just ended, shown for a few seconds. */
   pop: { key: string; until: number } | null = null;
+  /** Alone: what the player has just unlocked (1.9). */
+  ach: { ids: string[]; until: number } | null = null;
   health: ObsHealth | null = null;
   /** 1.8: results of a player whose teams are not known yet. */
   pending: Result[] = [];
@@ -309,6 +311,15 @@ export class Studio {
       this.pop = { key: last.key, until: Date.now() + POP_MS };
       Deno.unrefTimer(setTimeout(() => this.tell(), POP_MS + 50));
     }
+    this.tell();
+  }
+
+  /** Achievements just announced (1.9): a few seconds on the player's own stream, never over a set someone casts. */
+  onAchievements(acc: string, ids: string[]): void {
+    const s = this.show(acc);
+    if (!s.onAir || s.kind !== "solo" || !s.look.ach) return;
+    this.ach = { ids, until: Date.now() + ACH_MS };
+    Deno.unrefTimer(setTimeout(() => this.tell(), ACH_MS + 50));
     this.tell();
   }
 

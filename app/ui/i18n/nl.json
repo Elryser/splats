@@ -658,7 +658,9 @@
     "colorsHelp": "Kleurenblind: een blauw en een geel die bij alle drie de vormen van kleurenblindheid goed verschillen.",
     "colors_lime": "Limoen en oranje",
     "colors_mint": "Mint en roze",
-    "colors_safe": "Kleurenblind"
+    "colors_safe": "Kleurenblind",
+    "unlockSound": "Geluid bij prestaties",
+    "unlockSoundHelp": "Afgespeeld door de pc als je een prestatie behaalt, ook met het venster dicht. Het stijgt met de rang, en er is er maar één per match."
   },
   "season": {
     "pick": "Seizoen",
@@ -2632,6 +2634,10 @@
     "caster": {
       "t": "Casten als toeschouwer",
       "x": "Een speler in de kamer kopieert zijn gevecht, jij plakt het in de regie: de score en de acht spelers vullen zich in."
+    },
+    "achievements": {
+      "t": "200 prestaties om te behalen",
+      "x": "Van brons tot diamant, met alles wat je al hebt gedaan. Een geluid als je er een behaalt en een plaatje om te delen. Je records staan ernaast."
     }
   },
   "studio": {
@@ -2920,6 +2926,499 @@
     "resultSkip": "Negeren",
     "resultDone": "Resultaat toegevoegd aan de set.",
     "copied": "Gekopieerd",
-    "notCopied": "Kopiëren mislukt"
+    "notCopied": "Kopiëren mislukt",
+    "solo_ach": "Een prestatie die je behaalt",
+    "view_ach": "Een prestatie",
+    "view_build": "Mijn uitrusting"
+  },
+  "ach": {
+    "n": {
+      "kills": {
+        "b": "Tien in één keer",
+        "a": "Vijftien in één keer",
+        "o": "Twintig in één keer",
+        "d": "Vijfentwintig in één keer"
+      },
+      "alive": {
+        "b": "Voorzichtig",
+        "a": "Bijna onaantastbaar",
+        "o": "Onaantastbaar",
+        "d": "Spook"
+      },
+      "assists": {
+        "b": "Goede steun",
+        "a": "Rechterhand",
+        "o": "Beschermengel",
+        "d": "Dirigent"
+      },
+      "specials": {
+        "b": "Motregen",
+        "a": "Bui",
+        "o": "Onweer",
+        "d": "Zondvloed"
+      },
+      "paint": {
+        "b": "Penseelstreek",
+        "a": "Groot doek",
+        "o": "Muurschildering",
+        "d": "Meesterwerk"
+      },
+      "ko": {
+        "b": "Snel beslist",
+        "a": "Flits",
+        "o": "Bliksem",
+        "d": "Al voorbij"
+      },
+      "first": {
+        "b": "Opening",
+        "a": "Vliegende start",
+        "o": "Altijd voorop",
+        "d": "Vóór iedereen"
+      },
+      "medals": {
+        "b": "Podium",
+        "a": "Alles goud",
+        "o": "Vitrine",
+        "d": "Prijzenkamer"
+      },
+      "objective": {
+        "b": "Doel eerst",
+        "a": "Voorste linie",
+        "o": "Motor van het team",
+        "d": "Er altijd bovenop"
+      },
+      "xp": {
+        "b": "De 1800",
+        "a": "De 2000",
+        "o": "De 2200",
+        "d": "De 2400"
+      },
+      "x4": {
+        "b": "Vier pijlers",
+        "a": "Overal solide",
+        "o": "Compleet",
+        "d": "Zonder zwakke plek"
+      },
+      "clean": {
+        "b": "Perfecte set",
+        "a": "Geen discussie",
+        "o": "Stoomwals",
+        "d": "Genadeloos"
+      },
+      "comeback": {
+        "b": "Slechte start",
+        "a": "Van ver teruggekomen",
+        "o": "Nooit dood",
+        "d": "Wonder"
+      },
+      "decisive": {
+        "b": "Beslissende match",
+        "a": "Stalen zenuwen",
+        "o": "Koelbloedig",
+        "d": "IJskoud"
+      },
+      "setrun": {
+        "b": "Dubbelslag",
+        "a": "Hattrick",
+        "o": "Op dreef",
+        "d": "Niet te stoppen"
+      },
+      "xpday": {
+        "b": "Kleine winst",
+        "a": "Grote avond",
+        "o": "Gekke avond",
+        "d": "Hoge vlucht"
+      },
+      "crown": {
+        "b": "Tussen de groten",
+        "a": "Gevallen kroon",
+        "o": "Kronenjager",
+        "d": "Koningsdoder"
+      },
+      "summit": {
+        "b": "Doel gesteld",
+        "a": "Doel bereikt",
+        "o": "Nieuwe top",
+        "d": "In de 500"
+      },
+      "rank": {
+        "b": "Rang S",
+        "a": "Rang S+",
+        "o": "Tien erboven",
+        "d": "Aan het plafond"
+      },
+      "series": {
+        "b": "Serie gehaald",
+        "a": "Vaste klant",
+        "o": "Seriespecialist",
+        "d": "Seriemachine"
+      },
+      "flawless": {
+        "b": "Laatste leven",
+        "a": "Eén foutje",
+        "o": "Perfecte serie",
+        "d": "Vijf keer perfect"
+      },
+      "power": {
+        "b": "Geladen wapen",
+        "a": "Scherp wapen",
+        "o": "Geducht wapen",
+        "d": "Legendarisch wapen"
+      },
+      "maps": {
+        "b": "Ontdekker",
+        "a": "Reiziger",
+        "o": "Volledige ronde",
+        "d": "Honderd velden"
+      },
+      "home": {
+        "b": "Thuis",
+        "a": "Drie thuizen",
+        "o": "Acht vestingen",
+        "d": "Heer van het veld"
+      },
+      "weapons": {
+        "b": "Nieuwsgierig",
+        "a": "Verzamelaar",
+        "o": "Arsenaal",
+        "d": "De hele wapenkamer"
+      },
+      "main": {
+        "b": "Lievelingswapen",
+        "a": "Trouw",
+        "o": "Wapenmeester",
+        "d": "Een leven samen"
+      },
+      "classes": {
+        "b": "Drie families",
+        "a": "Zes families",
+        "o": "Manusje-van-alles",
+        "d": "Meester van alles"
+      },
+      "modes": {
+        "b": "Veelzijdig",
+        "a": "Altijd klaar",
+        "o": "Geen voorkeur",
+        "d": "Terreinwaardig"
+      },
+      "nemesis": {
+        "b": "Aartsvijand",
+        "a": "Goed bestudeerd",
+        "o": "Tegenaanval",
+        "d": "Nachtmerrie voorbij"
+      },
+      "streak": {
+        "b": "Drie op rij",
+        "a": "Zes op rij",
+        "o": "Tien op rij",
+        "d": "Vijftien op rij"
+      },
+      "net": {
+        "b": "Goede avond",
+        "a": "Zeer goede avond",
+        "o": "Gouden avond",
+        "d": "Legendarische avond"
+      },
+      "stop": {
+        "b": "Weten te stoppen",
+        "a": "Koel hoofd",
+        "o": "Goede gewoonte",
+        "d": "IJzeren discipline"
+      },
+      "rebound": {
+        "b": "Terugveren",
+        "a": "Comeback",
+        "o": "Ommekeer",
+        "d": "Nooit verslagen"
+      },
+      "green": {
+        "b": "In het groen",
+        "a": "Goede reeks",
+        "o": "Topvorm",
+        "d": "Machine"
+      },
+      "promise": {
+        "b": "Belofte gehouden",
+        "a": "Woord gehouden",
+        "o": "Geen excuses",
+        "d": "Altijd present"
+      },
+      "scrims": {
+        "b": "Eerste scrim",
+        "a": "Tien scrims",
+        "o": "Vaste gasten",
+        "d": "Oude rotten"
+      },
+      "bo": {
+        "b": "Eerste set",
+        "a": "Serieuze set",
+        "o": "Lange avond",
+        "d": "Marathon"
+      },
+      "fight": {
+        "b": "We herpakken ons",
+        "a": "Beslissende map",
+        "o": "Het onmogelijke",
+        "d": "Nooit gebroken"
+      },
+      "crew": {
+        "b": "Altijd dezelfden",
+        "a": "Hecht",
+        "o": "Een echt team",
+        "d": "Onafscheidelijk"
+      },
+      "mvp": {
+        "b": "Beste van de set",
+        "a": "Vaste waarde",
+        "o": "De baas",
+        "d": "Kleedkamerlegende"
+      },
+      "revenge": {
+        "b": "Eerste revanche",
+        "a": "Drie revanches",
+        "o": "Zes revanches",
+        "d": "Nergens meer bang voor"
+      },
+      "review": {
+        "b": "Teruggekeken",
+        "a": "Tien matches bekeken",
+        "o": "Expertenoog",
+        "d": "Analist"
+      },
+      "fewer": {
+        "b": "Beter geplaatst",
+        "a": "Moeilijker te pakken",
+        "o": "Eén dood minder",
+        "d": "Onvindbaar"
+      },
+      "progress": {
+        "b": "Notitieboek vol",
+        "a": "Seizoen in de lift",
+        "o": "Twee keer op rij",
+        "d": "Een jaar vooruitgang"
+      },
+      "fest": {
+        "b": "In kleur",
+        "a": "Feestganger",
+        "o": "Driekleur",
+        "d": "Koning van het feest"
+      },
+      "weeks": {
+        "b": "Regelmatig",
+        "a": "Twee volle maanden",
+        "o": "Zes volle maanden",
+        "d": "Een jaar met SPLATS"
+      },
+      "wins": {
+        "b": "Honderd zeges",
+        "a": "Vijfhonderd zeges",
+        "o": "Vijftienhonderd zeges",
+        "d": "Vijfduizend zeges"
+      },
+      "s1": {
+        "b": "Déjà vu",
+        "a": "Waaghals",
+        "o": "Zen",
+        "d": "Vier kronen"
+      },
+      "s2": {
+        "b": "Vrijdag de 13e",
+        "a": "Pacifist",
+        "o": "Het antwoord",
+        "d": "Perfectie"
+      },
+      "s3": {
+        "b": "Cadeau",
+        "a": "Rond getal",
+        "o": "Schuld vereffend",
+        "d": "Tornado"
+      }
+    },
+    "d": {
+      "kills": "Maak {n} splats in één match",
+      "assists": "Geef {n} assists in één match",
+      "specials": "Gebruik {n} specials in één match",
+      "paint": "Kleur {n} punten in één match",
+      "ko": "Win met een KO in minder dan {n}",
+      "firstOne": "Win een match met de eerste splat",
+      "first": "Win {n} matches met de eerste splat",
+      "medals": "Verdien {n} gouden medailles",
+      "objective": "Verdien {n} medailles voor het doel",
+      "xp": "Haal {n} XP in één modus",
+      "x4": "Haal {n} XP in alle 4 modi",
+      "cleanOne": "Win een X-set zonder een match te verliezen",
+      "clean": "Win {n} X-sets met 3–0",
+      "comeback": "Draai {n} X-sets om vanaf 0–2",
+      "decisiveOne": "Win een X-set in de vijfde match",
+      "decisive": "Win {n} X-sets in de vijfde match",
+      "setrun": "Win {n} X-sets op rij",
+      "xpday": "Win {n} XP in één sessie",
+      "crownOne": "Win van een Top 500-speler",
+      "crown": "Win {n} keer van een Top 500-speler",
+      "rank": "Bereik rang {n}",
+      "seriesOne": "Haal een chaossessie met 5 zeges",
+      "series": "Haal {n} series",
+      "power": "Haal {n} wapenkracht in een serie",
+      "maps": "Win op {n} verschillende maps",
+      "homeOne": "Houd 60% zeges op één map (20 matches)",
+      "home": "Houd 60% zeges op {n} maps (elk 20 matches)",
+      "weapons": "Win met {n} verschillende wapens",
+      "main": "Win {n} matches met hetzelfde wapen",
+      "classes": "Win met {n} wapenfamilies",
+      "modesOne": "Win op één dag in alle 4 rangmodi",
+      "modes": "Win {n} keer op één dag in alle 4 modi",
+      "nemesis": "Win {n} matches tegen het wapen dat je het vaakst verslaat",
+      "streak": "Win {n} matches op rij",
+      "net": "Sta {n} zeges voor in één sessie",
+      "stopOne": "Stop je sessie na 2 nederlagen op rij",
+      "stop": "Stop {n} keer je sessie na 2 nederlagen op rij",
+      "reboundOne": "Kom weer in de plus in een sessie die met 3 nederlagen begon",
+      "rebound": "Kom weer in de plus in {n} sessies die met 3 nederlagen begonnen",
+      "green": "Eindig {n} sessies op rij in de plus",
+      "promiseOne": "Haal een sessiedoel",
+      "promise": "Haal {n} sessiedoelen",
+      "scrimsOne": "Speel een privéset met je team",
+      "scrims": "Speel {n} privésets met je team",
+      "bo": "Win een BO{n}",
+      "crew": "Speel {n} sets met dezelfde 3 teamgenoten",
+      "mvpOne": "Win een set met de meeste splats van alle 8 spelers",
+      "mvp": "Win {n} sets met de meeste splats",
+      "revengeOne": "Kom op een van je slechtste maps weer boven je gemiddelde",
+      "revenge": "Herover {n} van je slechtste maps",
+      "reviewOne": "Bekijk een match terug, dood voor dood",
+      "review": "Bekijk {n} matches terug, dood voor dood",
+      "fewer": "Ga {n} keer minder dood per match, over 50 matches",
+      "progress": "Word {n} seizoenen op rij beter",
+      "festOne": "Win een Splatfest-match",
+      "fest": "Win {n} Splatfest-matches",
+      "weeks": "Speel {n} weken lang elke week",
+      "wins": "Win {n} matches, alle modi"
+    },
+    "s": {
+      "alive": {
+        "b": "Win met hooguit 3 doden",
+        "a": "Win met hooguit één dood",
+        "o": "Win zonder één keer dood te gaan",
+        "d": "Win 5 keer zonder dood te gaan"
+      },
+      "medals": {
+        "b": "Verdien 3 medailles in één match",
+        "a": "Verdien 3 gouden medailles in één match"
+      },
+      "comeback": {
+        "b": "Win een X-set na verlies in de eerste match",
+        "a": "Win een X-set na verlies in de eerste twee matches"
+      },
+      "crown": {
+        "b": "Speel tegen een Top 500-speler"
+      },
+      "summit": {
+        "b": "Stel een XP-doel in SPLATS in",
+        "a": "Haal het XP-doel dat je hebt gesteld",
+        "o": "Verbeter je hoogste XP uit een eerder seizoen",
+        "d": "Kom in de Top 500 van een modus"
+      },
+      "flawless": {
+        "b": "Haal een serie met twee nederlagen",
+        "a": "Haal een serie met één nederlaag",
+        "o": "Haal een serie zonder nederlaag",
+        "d": "Haal 5 series zonder nederlaag"
+      },
+      "maps": {
+        "o": "Win op alle 25 maps",
+        "d": "Win op elke map in alle 4 rangmodi"
+      },
+      "classes": {
+        "o": "Win met alle 11 wapenfamilies",
+        "d": "Win 20 matches met elk van de 11 families"
+      },
+      "rebound": {
+        "b": "Win direct na 3 nederlagen op rij"
+      },
+      "bo": {
+        "d": "Win 10 BO7's"
+      },
+      "fight": {
+        "b": "Win een privéset na verlies op de eerste map",
+        "a": "Win een BO5 op de vijfde map",
+        "o": "Win een BO5 na verlies op de eerste twee maps",
+        "d": "Draai 5 BO5's om vanaf 0–2"
+      },
+      "progress": {
+        "b": "Noteer 10 matches in je dagboek",
+        "a": "Eindig een seizoen hoger dan het vorige"
+      },
+      "fest": {
+        "o": "Win 3 driekleurenoorlogen"
+      },
+      "s1": {
+        "b": "Speel 3 keer op rij op dezelfde map",
+        "a": "Win een match met 15 doden",
+        "o": "Win zonder splat en zonder dood",
+        "d": "Win van vier Top 500-spelers tegelijk"
+      },
+      "s2": {
+        "b": "Win een match op vrijdag de 13e",
+        "a": "Win zonder één splat",
+        "o": "Verlies met 100–0 en win de volgende met een KO",
+        "d": "Win met 15 splats en geen dood"
+      },
+      "s3": {
+        "b": "Win een match op 25 december",
+        "a": "Kom uit op een rond XP, zoals 2000,0",
+        "o": "Versla in een privéset een team dat jou had verslagen",
+        "d": "Win 3 X-sets met 3–0 in één sessie"
+      }
+    },
+    "title": "Prestaties",
+    "of": "{a} van {b}",
+    "pointsOf": "punten van {n}",
+    "countOf": "{a} van {b} prestaties",
+    "line": "{p} punten, {a} van {b} prestaties",
+    "near": "Bijna binnen",
+    "last": "Laatst behaald",
+    "all": "Alle {n} prestaties bekijken",
+    "tier": {
+      "b": "Brons",
+      "a": "Zilver",
+      "o": "Goud",
+      "d": "Diamant"
+    },
+    "fam": {
+      "feats": "Hoogstandjes",
+      "x": "X-gevecht",
+      "anarchy": "Chaos",
+      "places": "Maps en wapens",
+      "sessions": "Sessies",
+      "team": "Team",
+      "revenge": "Revanche",
+      "more": "Splatfest en meer",
+      "secret": "Geheimen"
+    },
+    "every": "Alle",
+    "done": "Behaald",
+    "todo": "Te doen",
+    "family": "Familie",
+    "state": "Status",
+    "left": "nog {n}",
+    "on": "Behaald op {date}",
+    "before": "Al gedaan vóór SPLATS",
+    "secret": "Geheime prestatie",
+    "secretHelp": "Je ontdekt het als je hem behaalt",
+    "pts": "{n} ptn",
+    "plus": "+{n} punten",
+    "unlocked": "Prestatie behaald",
+    "notifyOne": "Prestatie behaald: {name}",
+    "notifyMany": "{n} prestaties behaald",
+    "first": "prestaties had je al",
+    "firstHelp": "SPLATS heeft je matches en je cijfers uit het spel gelezen.",
+    "away": "prestaties erbij sinds je vorige bezoek",
+    "look": "Bekijken",
+    "new": "Nieuw",
+    "empty": "Speel een match: de eerste komen snel.",
+    "none": "Hier is nog niets.",
+    "match": "Match bekijken",
+    "share": "Delen",
+    "points": "{n} punten"
   }
 }

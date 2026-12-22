@@ -79,6 +79,21 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.9.0
+- Succès : 200 à débloquer, 50 par rang (bronze, argent, or, diamant), en 9 familles, dont 12 secrets. Chaque badge
+  affiche son chiffre à battre, et son contour se remplit à mesure que tu avances.
+- Ce que tu as déjà fait compte : tes matchs gardés par SPLATS, et ce que Nintendo sait depuis le début du jeu
+  (victoires par arme, rang max, XP max).
+- Un son quand tu débloques un succès, joué par le PC même fenêtre fermée. Il monte avec le rang. À couper ou à tester
+  dans Réglages, Sessions.
+- Pas de spam : à la première synchro, après une longue absence ou une sauvegarde restaurée, un seul message dans SPLATS,
+  sans son. Et jamais plus d'une notification par match.
+- Profil : les succès prennent la place des records. Les 4 plus proches, les 8 derniers, et un bouton vers la page
+  entière. Tes records sont sur cette page, dans leur onglet.
+- Une image à partager pour chaque succès débloqué : clique dessus.
+- Régie OBS, stream solo : le succès s'affiche aussi à l'écran (à couper dans Apparence).
+- Correction, Régie OBS, Apparence : le bouton qui montre ton stuff affichait un nom technique.
+
 NOUVEAU DANS LA 1.8.0
 - Régie OBS, streamer en spectateur : dans Préparer, dis si tu joues ou si tu regardes la room. SPLATS n'attend plus
   des matchs que Nintendo ne te donne pas.

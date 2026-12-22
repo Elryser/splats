@@ -156,6 +156,11 @@ export async function render(root, ctx, arg) {
       row(t("settings.ideal"), check(s.stopLoss.idealOn, (v) => save({ stopLoss: { ...sl(), idealOn: v } }), t("settings.on")), t("settings.idealHelp")),
       row(t("settings.lossSound"), h("div", { class: "set-inline" }, check(s.lossSound, (v) => save({ lossSound: v }), t("settings.on")), soundPicker(ctx)),
         t("settings.lossSoundHelp")),
+      row(t("settings.unlockSound"), h("div", { class: "set-inline" }, check(s.unlockSound, (v) => save({ unlockSound: v }), t("settings.on")),
+        h("button", { type: "button", class: "btn-small", onClick: async () => {
+          await ctx.api.post("/api/sound/test?kind=unlock").catch(() => null);
+          msg.textContent = t("settings.soundTested");
+        } }, t("settings.soundTest"))), t("settings.unlockSoundHelp")),
       row(t("settings.focus"), check(s.focus, (v) => save({ focus: v }), t("settings.on")), t("settings.focusHelp")),
       row(t("settings.notify"), check(s.notify, (v) => save({ notify: v }), t("settings.on")), t("settings.notifyHelp")));
   const alerts = h("section", { class: "card" },

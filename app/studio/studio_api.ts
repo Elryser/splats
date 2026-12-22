@@ -1,5 +1,6 @@
 // What the studio's page and OBS's screen receive (1.6), names in the language asked: the app's for the page, the
 // one chosen for the air on the screen (a player can stream in English with SPLATS in French).
+import { achCard } from "../coach/achievements.ts";
 import type { App } from "../app.ts";
 import { winRate } from "../analyze/stats.ts";
 import { type AppLang, isAppLang } from "../lang.ts";
@@ -211,7 +212,8 @@ export function airPayload(app: App, acc: string, now = new Date(), o: { example
     build: o.example || s.card?.id === "build" ? gearOf(app, acc, loc) : null };
   if (s.kind === "solo") {
     const x = solo(app, acc, loc, now);
-    return { ...base, solo: o.example ? { ...x, pop: x.pop ?? x.last } : x };
+    const a = app.studio.ach, ach = o.example ? achCard(["alive.o"], lang) : a && a.until > now.getTime() ? achCard(a.ids, lang) : null;
+    return { ...base, solo: { ...x, ach, ...(o.example ? { pop: x.pop ?? x.last } : {}) } };
   }
   const games = played(app, acc, s), sc = score(s), cur = currentGame(s), won = winnerOf(s);
   const names = new Map(app.repo.allMatches({ accountId: acc }).map((m) => [m.stageId, m.stageName]));

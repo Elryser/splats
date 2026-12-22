@@ -29,3 +29,10 @@ Deno.test("choosing the maps in pictures: the tournament's first, the next rule 
   assertEquals([turnRule(games, 0, rules), turnRule(games, 1, rules), turnRule(games, 3, rules)], ["zones", "zones", "rainmaker"]);
   assertEquals([nextGame(games, 1), nextGame(games, 3), nextGame(games.map((x) => ({ ...x, stageId: "s" })), 0)], [3, 1, null]);
 });
+
+Deno.test("every screen the look tab can show has a name", async () => {
+  const src = await Deno.readTextFile(new URL("../app/ui/js/views/studio_look.js", import.meta.url)), names = JSON.parse(/VIEW_NAMES = (\{[^}]*\})/.exec(src)![1].replace(/(\w+):/g, '"$1":')) as Record<string, string>;
+  const fr = JSON.parse(await Deno.readTextFile(new URL("../app/ui/i18n/fr.json", import.meta.url))).studio as Record<string, string>;
+  const { VIEWS } = await import("../app/ui/js/onair_view.js");
+  assertEquals(Object.values(VIEWS as Record<string, string[]>).flat().filter((v) => !fr[names[v] ?? `scene_${v}`]), []);
+});

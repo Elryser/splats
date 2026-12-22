@@ -40,7 +40,9 @@ import { SourceError, type SplatnetSource } from "./collect/source.ts";
 import type { RankedRule, RawFriend, RawXRanking, XRegion } from "./collect/records.ts";
 import { bestNineOf, friendNamesKey } from "./analyze/research_api.ts";
 import { friendAlert, friendArrivals } from "./coach/friend_alerts.ts";
-import { lossSoundFile, removeCustomSound, saveCustomSound, soundDir } from "./coach/sound.ts";
+import { lossSoundFile, removeCustomSound, saveCustomSound, soundDir, unlockSoundFile } from "./coach/sound.ts";
+import { achAlert, countAch, topOf } from "./coach/achievements.ts";
+import { SET_GAP_MIN } from "./team/sets.ts";
 import type { Speaker } from "./news/deepcut.ts";
 import { Studio } from "./studio/service.ts";
 import { knownNames } from "./studio/studio_api.ts";
@@ -84,6 +86,8 @@ export type Settings = {
   focus: boolean;
   /** A sound with the losing streak alert, played by the PC (1.3.3). */
   lossSound: boolean;
+  /** A sound with an achievement, played by the PC (1.9). */
+  unlockSound: boolean;
   /** SPLATS' background: black (default) or one of the others (1.3.18, 1.6). */
   theme: typeof THEMES[number];
   /** 1.6: the pair of a win and a loss; "safe" is made for colour blindness. */
@@ -232,8 +236,10 @@ export type App = {
   /** Keeps the player's WAV or MP3 (false when it is not one, or over 2 MB). */
   setSound(bytes: Uint8Array, name: string): Promise<boolean>;
   clearSound(): Promise<void>;
-  /** Plays the stop-loss sound on the PC now. */
-  testSound(): Promise<void>;
+  /** Plays the stop-loss sound, or the one of a gold achievement, on the PC now. */
+  testSound(kind?: "loss" | "unlock"): Promise<void>;
+  /** Counts the achievements again after something that is not a match: a review, a goal, a note (1.9). */
+  checkAchievements(id: string): void;
   /** Friend ids the player wants a notification for when they come online (1.3). */
   friendWatch(): string[];
   setFriendWatch(friendId: string, on: boolean): string[];
@@ -322,6 +328,7 @@ export async function createApp(
     bestMapAlerts: repo.getMeta("bestMapAlerts") !== "0",
     focus: repo.getMeta("focus") === "1",
     lossSound: repo.getMeta("lossSound") !== "0",
+    unlockSound: repo.getMeta("unlockSound") !== "0",
     theme: THEMES.find((x) => x === repo.getMeta("theme")) ?? "black",
     colors: COLORS.find((x) => x === repo.getMeta("colors")) ?? "lime",
     eventThemes: repo.getMeta("eventThemes") !== "0",
@@ -408,7 +415,7 @@ export async function createApp(
       onNewMatches: (keys) => {
         app.studio.onMatches(id, keys).catch((e) => log.warn("studio update failed", e));
         if (demo) seedDemoMmr(repo, id);
-        coach(id).catch((e) => log.warn("coach check failed", e));
+        coach(id, keys.length).catch((e) => log.warn("coach check failed", e));
         // Crowned players in the new matches: their division and rank (reads a top 500 only when needed).
         if (id === app.accountId) app.ensureCrowns().catch(() => {});
       },
@@ -419,9 +426,27 @@ export async function createApp(
 
   const notifier = new Notifier(paths.run, repo, log);
 
-  /** After new matches: stop-loss alerts for the account's current session, and reached XP goals. */
-  async function coach(id: string) {
+  /** When a session or a private set that was still going will be over: it is counted then, with no new match. */
+  const overAt = new Map<string, number>();
+  /** Counts the achievements; how many were announced: one notification and one sound, whatever their number. */
+  async function tellAchievements(id: string, matches: number): Promise<number> {
+    const st = settings(), over = Date.parse(repo.lastMatchEnd(id) ?? "") + Math.max(st.sessionGapMin, SET_GAP_MIN) * 60_000 + 30_000;
+    if (over > Date.now()) overAt.set(id, over);
+    const loud = countAch(repo, id, st.sessionGapMin, matches);
+    if (!loud.length) return 0;
+    const sound = st.unlockSound && !demo ? await unlockSoundFile(paths.data, topOf(loud).tier).catch(() => null) : null;
+    await notifier.send(id, achAlert(loud, st.lang), st.notify, sound);
+    app.studio.onAchievements(id, loud.map((a) => a.id));
+    return loud.length;
+  }
+
+  /** After new matches: achievements, stop-loss alerts for the account's current session, and reached XP goals. */
+  async function coach(id: string, matches: number) {
     const st = settings();
+    const told = await tellAchievements(id, matches).catch((e) => {
+      log.warn("achievements not counted", e);
+      return 0;
+    });
     for (const a of goalAlerts(goalsPayload(repo, id).rules, st.lang)) await notifier.send(id, a, st.notify);
     const rows = repo.allMatches({ accountId: id });
     const [cur] = buildSessions(rows, st.sessionGapMin, new Date());
@@ -438,18 +463,19 @@ export async function createApp(
       const sound = a.sound === "loss" && st.lossSound && !demo ? await lossSoundFile(paths.data).catch(() => null) : null;
       await notifier.send(id, a, st.notify, sound);
     }
-    await recordAlerts(id, rows);
+    await recordAlerts(id, rows, told > 0);
   }
 
   /** New personal records since the last count (the first count only remembers, it announces nothing). */
-  async function recordAlerts(id: string, rows: ReturnType<typeof repo.allMatches>) {
+  async function recordAlerts(id: string, rows: ReturnType<typeof repo.allMatches>, silent: boolean) {
     const st = settings();
     const now = buildRecords(rows, st.sessionGapMin);
     const k = `records:${id}`;
     const stored = readJson<Record<string, number> | null>(repo.getMeta(k), null);
     const d = dict(st.lang);
     const fmt = (rid: string, v: number) => (rid.startsWith("xp:") || rid === "seriesPower" ? v.toFixed(1) : String(v));
-    for (const r of newRecords(stored, now)) {
+    // An achievement has just been announced for the same match: one notification is enough (1.9).
+    for (const r of silent ? [] : newRecords(stored, now)) {
       const label = r.id.startsWith("xp:")
         ? fill(d.records.xp, { rule: d.rules[r.id.slice(3) as keyof typeof d.rules] ?? r.id.slice(3) })
         : d.records[r.id as "kills"] ?? r.id;
@@ -538,6 +564,7 @@ export async function createApp(
         bestMapAlerts: typeof s.bestMapAlerts === "boolean" ? s.bestMapAlerts : cur.bestMapAlerts,
         focus: typeof s.focus === "boolean" ? s.focus : cur.focus,
         lossSound: typeof s.lossSound === "boolean" ? s.lossSound : cur.lossSound,
+        unlockSound: typeof s.unlockSound === "boolean" ? s.unlockSound : cur.unlockSound,
         theme: THEMES.find((x) => x === s.theme) ?? cur.theme,
         colors: COLORS.find((x) => x === s.colors) ?? cur.colors,
         eventThemes: typeof s.eventThemes === "boolean" ? s.eventThemes : cur.eventThemes,
@@ -555,6 +582,7 @@ export async function createApp(
       repo.setMeta("bestMapAlerts", next.bestMapAlerts ? "1" : "0");
       repo.setMeta("focus", next.focus ? "1" : "0");
       repo.setMeta("lossSound", next.lossSound ? "1" : "0");
+      repo.setMeta("unlockSound", next.unlockSound ? "1" : "0");
       repo.setMeta("theme", next.theme);
       repo.setMeta("colors", next.colors);
       repo.setMeta("eventThemes", next.eventThemes ? "1" : "0");
@@ -711,9 +739,10 @@ export async function createApp(
       await removeCustomSound(paths.data);
       repo.setMeta("lossSoundName", "");
     },
-    async testSound() {
-      await notifier.play(await lossSoundFile(paths.data));
+    async testSound(kind = "loss") {
+      await notifier.play(await (kind === "unlock" ? unlockSoundFile(paths.data, "o") : lossSoundFile(paths.data)));
     },
+    checkAchievements: (id) => void tellAchievements(id, 0).catch((e) => log.warn("achievements not counted", e)),
     friendWatch() {
       if (!app.accountId) return [];
       try {
@@ -877,6 +906,7 @@ export async function createApp(
           if (await backend.isLoggedIn(stateFileOf(id))) await startAccount(id).catch((e) => log.warn("account not started", e));
         }
         applyActive(await pickActive());
+        for (const id of syncs.keys()) app.checkAchievements(id);
       }
     },
     close() {
@@ -936,6 +966,8 @@ export async function createApp(
     if (await backend.isLoggedIn(stateFileOf(id))) await startAccount(id);
   }
   applyActive(await pickActive());
+  // 1.9: the first count, or the one an update calls for. It says nothing aloud.
+  for (const id of syncs.keys()) app.checkAchievements(id);
   if (startTimers && !demo) schedules.refresh().catch(() => {});
   // Names of every weapon, sub, special and ability in the app language (weekly, a few MB from GitHub).
   const names = () => {
@@ -1119,8 +1151,19 @@ export async function createApp(
       for (const a of due) notifier.send(id, a, st.notify).catch(() => {});
     }, 60_000)
     : null;
+  // A session that has just ended, a set that is over.
+  const overTimer = startTimers
+    ? setInterval(() => {
+      for (const [id, at] of overAt) {
+        if (Date.now() < at) continue;
+        overAt.delete(id);
+        if (syncs.has(id)) app.checkAchievements(id);
+      }
+    }, 60_000)
+    : null;
   const close = app.close;
   app.close = () => {
+    if (overTimer) clearInterval(overTimer);
     if (rotationTimer) clearInterval(rotationTimer);
     if (friendTimer) clearInterval(friendTimer);
     if (namesTimer) clearInterval(namesTimer);

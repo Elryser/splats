@@ -78,7 +78,7 @@ Deno.test("what the screens need of a colour is worked out before the CSS", () =
 
 Deno.test("OBS before 31 has the browser of 2022: nothing newer in what it draws, or a full screen would be see-through", async () => {
   const read = (f: string) => Deno.readTextFile(new URL(`../app/ui/${f}`, import.meta.url));
-  const css = `${await read("css/onair.css")}${await read("css/tokens.css")}`.replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = `${await read("css/onair.css")}${await read("css/ach.css")}${await read("css/tokens.css")}`.replace(/\/\*[\s\S]*?\*\//g, "");
   // Chromium 103: color-mix (111), :has (105), @container (105), nesting (112), oklch (111), subgrid (117), @scope and light-dark (118, 123), dvh (108).
   assertEquals(css.match(/color-mix|:has\(|@container|@scope|@starting-style|oklch|oklab|subgrid|light-dark|\d[ds]v[hw]|(^|[{;\s])&/g), null);
   const js = `${await read("js/onair.js")}${await read("js/onair_view.js")}${await read("js/dom.js")}${await read("js/i18n.js")}`;

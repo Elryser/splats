@@ -8,9 +8,9 @@ export function layers(d, { part = null, preview = false } = {}) {
   const build = !!d.build && d.card?.id === "build";
   const all = d.kind === "solo"
     ? { bar: live && ["session", "xp", "last", "goal"].some((k) => d.look[k]), // In a corner, and never on a message: the next match may have started when SplatNet sends this one.
-      pop: live && !!d.solo?.pop && d.look.pop && !d.card, card: !!d.card && !build, build, full: !live }
+      pop: live && !!d.solo?.pop && d.look.pop && !d.card, ach: live && !!d.solo?.ach && d.look.ach, card: !!d.card && !build, build, full: !live }
     : { score: live && d.look.score, casters: live && d.look.casters && d.casters.length > 0, card: !!d.card && !build, build, full: !live };
-  const out = { score: false, casters: false, card: false, full: false, bar: false, pop: false, build: false, replay: !!d.replay, ...all };
+  const out = { score: false, casters: false, card: false, full: false, bar: false, pop: false, ach: false, build: false, replay: !!d.replay, ...all };
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, on && v && (!part || part === k)]));
 }
 
@@ -32,14 +32,14 @@ export function corners(place, style = "block") {
 export const topOf = (at, layer, live) => (live && at?.[0] === "t" && ["card", "build", "pop", "bar"].includes(layer) ? 264 : null);
 
 /** What the look tab can show without going on air (1.7), and how each one is made from the show. */
-export const VIEWS = { set: ["live", "say", "intro", "start", "teams", "between", "pause", "end", "hide"], solo: ["live", "pop", "build", "start", "pause", "end", "hide"] };
+export const VIEWS = { set: ["live", "say", "intro", "start", "teams", "between", "pause", "end", "hide"], solo: ["live", "pop", "ach", "build", "start", "pause", "end", "hide"] };
 export function viewed(d, view, now) {
   if (!VIEWS[d.kind].includes(view)) return d;
-  const scene = ["say", "intro", "pop", "build"].includes(view) ? "live" : view;
+  const scene = ["say", "intro", "pop", "ach", "build"].includes(view) ? "live" : view;
   return {
     ...d, scene, replay: false, card: view === "say" ? d.say ?? null : view === "build" ? { id: "build" } : null, intro: view === "intro",
     until: ["start", "between", "pause"].includes(scene) ? d.until ?? new Date(now + 5 * 60_000).toISOString() : null,
-    ...(d.solo ? { solo: { ...d.solo, pop: view === "pop" ? d.solo.pop : null } } : {}),
+    ...(d.solo ? { solo: { ...d.solo, pop: view === "pop" ? d.solo.pop : null, ach: view === "ach" ? d.solo.ach : null } } : {}),
   };
 }
 
