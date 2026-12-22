@@ -283,7 +283,17 @@
     "nintendoLegend": "Von Nintendo berechnete Siegquote über alle deine Spiele seit Beginn. Nintendo nennt keine Anzahl der Kämpfe: Diese Werte lassen sich nicht nach Saison, Patch oder Waffe filtern und bleiben getrennt von denen von SPLATS.",
     "nintendoEmpty": "Der Nintendo-Verlauf kommt mit der nächsten Synchronisierung.",
     "lastPlayed": "Zuletzt gespielt: {when}",
-    "updated": "Aktualisiert {when}"
+    "updated": "Aktualisiert {when}",
+    "view": "Ansicht",
+    "viewCards": "Karten",
+    "viewTable": "Tabelle",
+    "refLine": "dein Schnitt in jedem Modus",
+    "good": "Deine Arenen",
+    "goodHelp": "Über dem, was du in diesen Modi sonst schaffst, der deutlichste Abstand zuerst.",
+    "work": "Daran arbeiten",
+    "workHelp": "Unter dem, was du in diesen Modi sonst schaffst.",
+    "few": "Noch zu wenig gespielt",
+    "fewText": "{map} ist mit diesen Filtern deine meistgespielte Arena. SPLATS bewertet eine Arena ab {n} Kämpfen."
   },
   "history": {
     "title": "Verlauf",
@@ -298,7 +308,8 @@
     "weapon": "Waffe",
     "xp": "XP",
     "count": "{n} Kämpfe",
-    "withReplay": "Mit Replay-Code"
+    "withReplay": "Mit Replay-Code",
+    "countOne": "{n} Kampf"
   },
   "match": {
     "back": "← Zurück",
@@ -322,7 +333,8 @@
   },
   "search": {
     "meta": "{n} Kämpfe · mit {w} · gegen {a}",
-    "none": "Kein getroffener Spieler passt zu „{q}“"
+    "none": "Kein getroffener Spieler passt zu „{q}“",
+    "metaOne": "{n} Kampf · mit {w} · gegen {a}"
   },
   "account": {
     "menu": "Konto",
@@ -973,14 +985,15 @@
     "luck": "Pech: Du spielst auf deinem Niveau, diese Niederlagen liegen nicht an dir.",
     "level": "Ein kleines Tief: mehrere Niederlagen unter deinem Schnitt. Das passiert jedem.",
     "mixed": "Gemischt: manche Niederlagen auf deinem Niveau, andere etwas darunter.",
-    "goodLosses": "{n} von {t} Niederlagen auf deinem Niveau",
+    "goodLosses": "Niederlagen auf deinem Niveau: {n} von {t}",
     "carried": "{n} Siege, bei denen das Team eingesprungen ist",
     "low": "Seit {n} Kämpfen Stats unter deinem Schnitt",
     "heldKa": "Was hält: deine Erledigungen und Assists.",
     "heldDeaths": "Was hält: Du wirst nicht öfter erledigt als sonst.",
     "heldSpecials": "Was hält: deine Spezialwaffen.",
     "heldPaint": "Was hält: dein Einfärben.",
-    "scope": "Stats pro Minute, Spiel ums Ziel nicht gemessen."
+    "scope": "Stats pro Minute, Spiel ums Ziel nicht gemessen.",
+    "carriedOne": "{n} Sieg, bei dem das Team eingesprungen ist"
   },
   "decisive": {
     "title": "Entscheidende Matches",
@@ -1051,7 +1064,6 @@
     "record": "Bilanz",
     "vsPrev": "Im Vergleich zur Vorwoche",
     "time": "Spielzeit",
-    "sessionsDays": "{s} Sessions · {d} Tage",
     "prevForm": "Vorwoche: {v}",
     "tilts": "Schwierige Sessions",
     "tiltsHelp": "3 oder mehr Niederlagen in Folge",
@@ -1078,7 +1090,11 @@
     "emptyMonth": "Keine Kämpfe in diesem Monat.",
     "calendar": "Kalender",
     "calendarHelp": "Ein Feld pro Tag: Kämpfe und Siegquote. Klicke auf einen Tag, um seine Sessions zu sehen.",
-    "calN": "{n} K."
+    "calN": "{n} K.",
+    "sessionsN": "{n} Sessions",
+    "sessionsNOne": "{n} Session",
+    "daysN": "{n} Tage",
+    "daysNOne": "{n} Tag"
   },
   "bench": {
     "title": "Du gegen die anderen {weapon}-Spieler deiner Kämpfe",
@@ -1731,7 +1747,9 @@
     "now": "Letzte {w}:",
     "season": "Saisonschnitt:",
     "count": "{n} Kämpfe in diesem Modus.",
-    "countWeapon": "{n} Kämpfe mit {weapon} in diesem Modus."
+    "countWeapon": "{n} Kämpfe mit {weapon} in diesem Modus.",
+    "countOne": "{n} Kampf in diesem Modus.",
+    "countWeaponOne": "{n} Kampf mit {weapon} in diesem Modus."
   },
   "series": {
     "rankTitle": "Rang und Punkte",
@@ -2050,7 +2068,8 @@
       "note": "Aus der Ausrüstung der 8 Spieler jedes Matches.",
       "youRow": "Du (alle deine Matches)",
       "mine": "dein Build",
-      "players": "{n} Spieler"
+      "players": "{n} Spieler",
+      "playersOne": "{n} Spieler"
     },
     "effects": {
       "title": "Was jede Fähigkeit bei dir bewirkt",
@@ -2110,7 +2129,8 @@
       "usual": "Üblich"
     },
     "widen": "Alle Modi und Saisons anzeigen",
-    "thisWeapon": "diese Waffe"
+    "thisWeapon": "diese Waffe",
+    "sessionNewOne": "Neuer Build mit {weapon} getestet: bisher {n} Kampf."
   },
   "rel": {
     "few": "zu wenige Kämpfe (min. 10)",
@@ -2172,5 +2192,43 @@
     "leftOne": "noch 1 Kampf",
     "sessions": "etwa {n} Sessions",
     "sessionsOne": "etwa 1 Session"
+  },
+  "fbar": {
+    "label": "Filter",
+    "series": "Serie",
+    "open": "Offen"
+  },
+  "state": {
+    "errorTitle": "Diese Seite konnte nicht angezeigt werden",
+    "errorSafe": "Deine Kämpfe sind sicher auf deinem PC gespeichert.",
+    "offlineTitle": "SPLATS antwortet nicht mehr",
+    "offlineText": "Starte SPLATS auf deinem PC neu und versuche es noch einmal. Deine Kämpfe sind sicher.",
+    "of": "{have} von {need}",
+    "more": "Noch {n} Kämpfe",
+    "moreOne": "Noch {n} Kampf",
+    "emptyFilters": "Kein Kampf mit diesen Filtern",
+    "emptyFiltersText": "Wähle einen anderen Modus, eine andere Saison oder Waffe: deine anderen Kämpfe sind da.",
+    "widen": "Alle meine Kämpfe zeigen",
+    "auto": "neuer Versuch in {n} s"
+  },
+  "duel": {
+    "viewDuel": "Duell",
+    "viewClassic": "Alte Version",
+    "title": "Direktvergleich",
+    "metric": "Vergleichen",
+    "m": {
+      "ka": "Erledigungen + Assists",
+      "deaths": "Tode",
+      "specials": "Spezialwaffen",
+      "paint": "Farbe"
+    },
+    "koAt": "K. o. bei {at}",
+    "after": "nach Zeit, {at}",
+    "you": "Du",
+    "total": "{what}, insgesamt",
+    "tip": "Tippe auf jemanden, um Ausrüstung und Seite zu sehen.",
+    "builds": "Die Builds aller Spieler",
+    "open": "Öffnen",
+    "close": "Schließen"
   }
 }

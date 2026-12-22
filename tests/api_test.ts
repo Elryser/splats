@@ -35,6 +35,10 @@ Deno.test("matches list, filters and match detail", async () => {
   assertEquals((await handle(get("/api/matches/nope"), app, PORT)).status, 404);
   const anarchy = await (await handle(get("/api/matches?group=anarchy&limit=500"), app, PORT)).json();
   assertEquals(anarchy.total, 70);
+  // 1.4: one half of a mode, from the filter bar: `modes` wins over the group it comes with.
+  const series = await (await handle(get("/api/matches?group=anarchy&modes=anarchy_series&limit=500"), app, PORT)).json();
+  assertEquals(series.items.every((m: { mode: string }) => m.mode === "anarchy_series"), true);
+  assertEquals(series.total > 0 && series.total < anarchy.total, true);
 });
 
 Deno.test("heatmap, xp and mmr entry", async () => {

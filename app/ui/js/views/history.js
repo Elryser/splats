@@ -1,12 +1,12 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { chips, delta, L, modeBadge, num, pager, pageSize, replayChip, resultPill, xpDelta } from "./common.js";
-import { weaponPicker, weaponQuery } from "./weaponpicker.js";
-import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
+import { delta, L, modeBadge, modeRule, num, pager, pageSize, replayChip, resultPill, tintPage, xpDelta } from "./common.js";
+import { barQuery, filterBar, filterState, openAll, pageHead } from "./filterbar.js";
+import { noMatch } from "./states.js";
 import { img, weaponIcon } from "../img.js";
 
-let group = "all";
+const filter = filterState("all");
 let page = 0;
 /** Only the matches with a replay code (1.3.7), to find a code again. */
 let replayOnly = false;
@@ -27,20 +27,21 @@ function missedNote(items) {
 export async function render(root, ctx) {
   const draw = async () => {
     const size = pageSize("history");
-    const q = `${group === "all" ? "" : `group=${group}&`}${replayOnly ? "replay=1&" : ""}limit=${size}&offset=${page * size}${seasonQuery(ctx)}${patchQuery(ctx)}${weaponQuery(ctx)}`;
-    const seasons = await seasonPicker(ctx, () => { page = 0; draw(); });
-    const patches = await patchPicker(ctx, () => { page = 0; draw(); });
-    const picker = await weaponPicker(ctx, () => { page = 0; draw(); });
-    const list = await ctx.api.get(`/api/matches?${q}`);
+    const again = () => {
+      page = 0;
+      draw();
+    };
+    const bar = await filterBar(ctx, filter, again, {
+      extra: [h("button", { type: "button", class: "btn-small", "aria-pressed": replayOnly ? "true" : "false", onClick: () => { replayOnly = !replayOnly; again(); } }, t("history.withReplay"))],
+    });
+    const list = await ctx.api.get(`/api/matches?${[barQuery(ctx, filter), replayOnly ? "replay=1" : null, `limit=${size}`, `offset=${page * size}`].filter(Boolean).join("&")}`);
     const missed = (await ctx.api.get("/api/missed").catch(() => ({ items: [] }))).items;
+    tintPage(filter.group);
     mount(root,
-      h("div", { class: "between" }, h("h1", { class: "page-title" }, t("history.title")),
-        h("div", { class: "filters" }, seasons, patches, picker,
-          h("button", { type: "button", class: "btn-small", "aria-pressed": replayOnly ? "true" : "false", onClick: () => { replayOnly = !replayOnly; page = 0; draw(); } }, t("history.withReplay")),
-          chips([{ id: "all", label: t("common.all") }, { id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }],
-          group, (g) => { group = g; page = 0; draw(); }, t("common.mode")))),
+      pageHead(t("history.title")),
+      bar,
       missedNote(missed),
-      h("section", { class: "card" },
+      !list.total ? h("section", { class: "card" }, noMatch(() => { openAll(ctx, filter); replayOnly = false; again(); })) : h("section", { class: "card" },
         h("div", { class: "muted num" }, t("history.count", { n: list.total })),
         // On a phone (720 px and below) a compact list replaces the 11-column table.
         h("ul", { class: "hist-cards" }, list.items.map((m) => {
@@ -52,7 +53,7 @@ export async function render(root, ctx) {
                 h("strong", { class: "hc-map" }, m.stageName),
                 resultPill(m)),
               h("span", { class: "hc-sub muted" },
-                modeBadge(m.mode, 16), `${t(`modes.${m.mode}`)} · ${t(`rulesShort.${m.rule}`)} · ${fmtDateTime(m.playedAt, L())}`),
+                modeBadge(m.mode, 16), `${modeRule(m)} · ${fmtDateTime(m.playedAt, L())}`),
               h("span", { class: "hc-sub num" },
                 h("span", {}, `${m.kills ?? "–"} / ${m.assists ?? "–"} / ${m.deaths ?? "–"}`),
                 h("span", { class: "muted" }, ` · ${m.weaponName}`),
@@ -67,7 +68,7 @@ export async function render(root, ctx) {
               const open = () => ctx.navigate(`#/match/${encodeURIComponent(m.key)}`);
               return h("tr", { class: "clickable", tabindex: "0", onClick: open, onKeydown: (e) => e.key === "Enter" && open() },
                 h("td", {}, fmtDateTime(m.playedAt, L())),
-                h("td", {}, h("span", { class: "with-thumb" }, modeBadge(m.mode, 22), `${t(`modes.${m.mode}`)} · ${t(`rulesShort.${m.rule}`)}`)),
+                h("td", {}, h("span", { class: "with-thumb" }, modeBadge(m.mode, 22), modeRule(m))),
                 h("td", {}, h("span", { class: "with-thumb" }, img(m.stageImg, "", "", "stage-thumb"), m.stageName)),
                 h("td", {}, resultPill(m)),
                 h("td", {}, m.myScore != null ? `${m.myScore} – ${m.theirScore ?? "?"}` : "—"),

@@ -109,7 +109,8 @@ export function parseFilters(url: URL, accountId: string, patches: Patch[] = [])
     (url.searchParams.get(k) ?? "").split(",").filter((x): x is T => (allowed as string[]).includes(x));
   const f: Filters = { accountId };
   const group = url.searchParams.get("group");
-  const modes = group && GROUPS[group] ? GROUPS[group] : list("modes", MODES);
+  const picked = list("modes", MODES);
+  const modes = picked.length ? picked : group && GROUPS[group] ? GROUPS[group] : [];
   if (modes.length) f.modes = modes;
   const rules = list("rules", RULES);
   if (rules.length) f.rules = rules;
@@ -676,7 +677,9 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const rule = (["turf", "zones", "tower", "rainmaker", "clams"] as Rule[]).find((r) => r === url.searchParams.get("rule")) ?? null;
       // 1.3.30: with a weapon chosen at the top, the curve and the season line follow its matches only.
       const weaponId = (url.searchParams.get("weaponId") ?? "").trim() || null;
-      const rows = app.repo.allMatches({ accountId, ...(weaponId ? { weaponId } : {}) });
+      // 1.4: Series or Open alone, when the filter bar narrows Anarchy to one of them.
+      const half = GROUPS[group]?.find((m) => m === url.searchParams.get("modes"));
+      const rows = app.repo.allMatches({ accountId, ...(weaponId ? { weaponId } : {}), ...(half ? { modes: [half] } : {}) });
       return json({ ...rollingWinRate(rows, { group, rule, window, now: new Date() }), weaponId });
     }
     if (req.method === "GET" && p === "/api/week") {

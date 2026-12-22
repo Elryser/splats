@@ -283,7 +283,17 @@
     "nintendoLegend": "게임을 시작한 이후 모든 배틀로 닌텐도가 계산한 승률입니다. 닌텐도는 판수를 알려주지 않아 시즌·패치·무기로 거를 수 없으며, SPLATS의 기록과 따로 표시합니다.",
     "nintendoEmpty": "닌텐도 기록은 다음 동기화 때 도착합니다.",
     "lastPlayed": "마지막 플레이: {when}",
-    "updated": "업데이트: {when}"
+    "updated": "업데이트: {when}",
+    "view": "보기",
+    "viewCards": "카드",
+    "viewTable": "표",
+    "refLine": "룰별 평균",
+    "good": "잘하는 스테이지",
+    "goodHelp": "평소보다 성적이 좋은 스테이지예요. 차이가 뚜렷한 순서입니다.",
+    "work": "연습할 스테이지",
+    "workHelp": "평소보다 성적이 낮은 스테이지예요.",
+    "few": "아직 경기가 부족한 스테이지",
+    "fewText": "이 조건에서 가장 많이 한 스테이지는 {map}입니다. SPLATS는 {n}경기부터 평가해요."
   },
   "history": {
     "title": "기록",
@@ -298,7 +308,8 @@
     "weapon": "무기",
     "xp": "XP",
     "count": "{n}판",
-    "withReplay": "리플레이 코드 있음"
+    "withReplay": "리플레이 코드 있음",
+    "countOne": "{n}경기"
   },
   "match": {
     "back": "← 뒤로",
@@ -322,7 +333,8 @@
   },
   "search": {
     "meta": "{n}판 · 같은 팀 {w} · 상대 {a}",
-    "none": "\"{q}\"와 일치하는 만난 플레이어가 없습니다"
+    "none": "\"{q}\"와 일치하는 만난 플레이어가 없습니다",
+    "metaOne": "{n}판 · 같은 팀 {w} · 상대 {a}"
   },
   "account": {
     "menu": "계정",
@@ -980,7 +992,8 @@
     "heldDeaths": "유지되고 있는 것: 평소보다 더 죽지 않습니다.",
     "heldSpecials": "유지되고 있는 것: 스페셜.",
     "heldPaint": "유지되고 있는 것: 칠하기.",
-    "scope": "분당 스탯, 목표 플레이는 측정 안 함."
+    "scope": "분당 스탯, 목표 플레이는 측정 안 함.",
+    "carriedOne": "팀이 받쳐 준 승리 {n}"
   },
   "decisive": {
     "title": "결정적인 경기",
@@ -1051,7 +1064,6 @@
     "record": "전적",
     "vsPrev": "이전 주 대비",
     "time": "플레이 시간",
-    "sessionsDays": "세션 {s} · {d}일",
     "prevForm": "이전 주: {v}",
     "tilts": "힘들었던 세션",
     "tiltsHelp": "3연패 이상",
@@ -1078,7 +1090,11 @@
     "emptyMonth": "이번 달은 경기가 없습니다.",
     "calendar": "캘린더",
     "calendarHelp": "하루 한 칸: 경기 수와 승률. 날짜를 클릭하면 그날의 세션을 봅니다.",
-    "calN": "{n}경기"
+    "calN": "{n}경기",
+    "sessionsN": "세션 {n}",
+    "sessionsNOne": "세션 {n}",
+    "daysN": "{n}일",
+    "daysNOne": "{n}일"
   },
   "bench": {
     "title": "내 경기 속 다른 {weapon} 유저와 비교",
@@ -1731,7 +1747,9 @@
     "now": "최근 {w}경기:",
     "season": "시즌 평균:",
     "count": "이 모드에서 {n}경기.",
-    "countWeapon": "이 모드에서 {weapon}(으)로 {n}경기."
+    "countWeapon": "이 모드에서 {weapon}(으)로 {n}경기.",
+    "countOne": "이 모드에서 {n}경기.",
+    "countWeaponOne": "이 모드에서 {weapon}(으)로 {n}경기."
   },
   "series": {
     "rankTitle": "랭크와 포인트",
@@ -2050,7 +2068,8 @@
       "note": "각 경기 8명의 기어에서 집계.",
       "youRow": "나 (모든 경기)",
       "mine": "내 세팅",
-      "players": "{n}명"
+      "players": "{n}명",
+      "playersOne": "{n}명"
     },
     "effects": {
       "title": "기어 파워별 효과 (내 경우)",
@@ -2110,7 +2129,8 @@
       "usual": "평소"
     },
     "widen": "모든 모드와 시즌 보기",
-    "thisWeapon": "이 무기"
+    "thisWeapon": "이 무기",
+    "sessionNewOne": "{weapon}(으)로 새 빌드 시험 중: 지금까지 {n}경기."
   },
   "rel": {
     "few": "경기 부족 (최소 10)",
@@ -2172,5 +2192,43 @@
     "leftOne": "1판 남음",
     "sessions": "약 {n}세션",
     "sessionsOne": "약 1세션"
+  },
+  "fbar": {
+    "label": "필터",
+    "series": "챌린지",
+    "open": "오픈"
+  },
+  "state": {
+    "errorTitle": "이 페이지를 표시하지 못했어요",
+    "errorSafe": "경기 기록은 PC에 안전하게 있어요.",
+    "offlineTitle": "SPLATS가 응답하지 않아요",
+    "offlineText": "PC에서 SPLATS를 다시 실행한 뒤 다시 시도하세요. 경기 기록은 안전해요.",
+    "of": "{have} / {need}",
+    "more": "{n}경기 더",
+    "moreOne": "{n}경기 더",
+    "emptyFilters": "이 조건의 경기가 없어요",
+    "emptyFiltersText": "모드, 시즌, 무기를 바꾸면 다른 경기를 볼 수 있어요.",
+    "widen": "모든 경기 보기",
+    "auto": "{n}초 후 다시 시도"
+  },
+  "duel": {
+    "viewDuel": "대결",
+    "viewClassic": "이전 버전",
+    "title": "맞대결",
+    "metric": "비교 항목",
+    "m": {
+      "ka": "처치 + 어시스트",
+      "deaths": "당한 횟수",
+      "specials": "스페셜",
+      "paint": "칠"
+    },
+    "koAt": "{at}에 녹아웃",
+    "after": "시간 종료 {at}",
+    "you": "나",
+    "total": "{what} 합계",
+    "tip": "플레이어를 누르면 장비와 페이지를 볼 수 있어요.",
+    "builds": "모두의 빌드",
+    "open": "열기",
+    "close": "닫기"
   }
 }

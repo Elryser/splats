@@ -7,6 +7,7 @@ import { t } from "../i18n.js";
 import { img, weaponIcon } from "../img.js";
 import { L, num, pct, RANKED } from "./common.js";
 import { fmtDateTimeShort } from "../format.js";
+import { loading } from "./states.js";
 
 const REGIONS = ["ATLANTIC", "PACIFIC"];
 const xp = (v) => (v == null ? "—" : num(v, 1));
@@ -112,7 +113,7 @@ function divisionCard(g, region, ctx, redraw) {
 }
 
 export async function drawTop500Tab(el, ctx, rule, redraw) {
-  mount(el, h("p", { class: "muted" }, t("common.loading")));
+  mount(el, loading("card"));
   const [divs, past] = await Promise.all([
     Promise.all(REGIONS.map((r) => ctx.api.get(`/api/top500?rule=${rule}&region=${r}&place=1`).catch(() => null))),
     Promise.all(REGIONS.map((r) => ctx.api.get(`/api/top500/past?rule=${rule}&region=${r}`).catch(() => null))),
@@ -141,7 +142,7 @@ export async function drawTop500Tab(el, ctx, rule, redraw) {
 }
 
 export async function drawMetaTab(el, ctx, rule) {
-  mount(el, h("p", { class: "muted" }, t("common.loading")));
+  mount(el, loading("card"));
   const [both, a, p] = await Promise.all(["both", ...REGIONS].map((r) => ctx.api.get(`/api/top500/meta?rule=${rule}&region=${r}`).catch(() => null)));
   if (!both) return mount(el, h("section", { class: "card" }, h("p", { class: "muted" }, t("top500.unavailable"))));
   const shareIn = (m, id) => m?.weapons.find((w) => w.weaponId === id)?.share ?? null;
@@ -186,7 +187,7 @@ let rankPage = 1;
 let topsFilter = "";
 
 export async function drawRankingTab(el, ctx, rule) {
-  mount(el, h("p", { class: "muted" }, t("common.loading")));
+  mount(el, loading("card"));
   const first = rankRegion == null;
   const d = await ctx.api.get(`/api/xranking?rule=${rule}&page=${rankPage}${rankRegion ? `&region=${rankRegion}` : ""}`).catch(() => null);
   if (first && d) rankRegion = d.mine;

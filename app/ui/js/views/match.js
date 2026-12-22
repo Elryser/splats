@@ -6,6 +6,11 @@ import { crownChip, crownIcon, L, medalIcon, modal, num, replayChip, replayNote,
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
+import { duelView } from "./duel.js";
+import { remembered, viewSwitch } from "./filterbar.js";
+
+/** The duel, or the tables of before 1.4: Damien's choice is kept on the device. */
+const view = remembered("matchView", ["duel", "classic"], "duel");
 
 function power(pw, main) {
   if (!pw?.name) return null;
@@ -101,9 +106,9 @@ function teamTable(title, players, ctx) {
 
 /**
  * 1.3.15: "Why this match": its mark out of 10 (5 = your usual) and what explains it, each against your usual with
- * the same weapon on the same rule, at equal duration.
+ * the same weapon on the same rule, at equal duration. As parts since 1.4, for both versions of the page.
  */
-function storyCard(m) {
+function storyParts(m) {
   const s = m.story;
   if (!s || m.outcome === "excluded") return null;
   const f = s.finish;
@@ -128,28 +133,48 @@ function storyCard(m) {
     return h("li", {}, h("span", { class: "story-mark", "aria-hidden": "true" }, "•"), t("story.disconnected", { n: l.n }));
   };
   const band = s.grade == null ? null : s.grade < 4 ? "low" : s.grade >= 6 ? "high" : "mid";
-  return h("section", { class: "card story" },
-    h("div", { class: "story-head" },
-      s.grade != null
-        ? h("div", { class: ["story-grade", band], title: t("story.gradeHelp") }, h("strong", { class: "num" }, num(s.grade, 1)), h("span", {}, "/10"))
-        : null,
-      h("div", {},
-        h("h2", {}, t("story.title")),
-        h("p", { class: "story-finish" }, finish, s.verdict ? h("span", { class: ["story-verdict", s.verdict] }, ` · ${t(`story.${s.verdict}`)}`) : null))),
-    s.lines.length ? h("ul", { class: "story-lines" }, s.lines.map(line)) : null,
-    h("p", { class: "muted small-note" },
+  return {
+    grade: s.grade != null
+      ? h("div", { class: ["story-grade", band], title: t("story.gradeHelp") }, h("strong", { class: "num" }, num(s.grade, 1)), h("span", {}, "/10"))
+      : null,
+    finish: [finish, s.verdict ? h("span", { class: ["story-verdict", s.verdict] }, ` · ${t(`story.${s.verdict}`)}`) : null],
+    lines: s.lines.map(line),
+    base: [
       s.base
         ? t(s.base.sameRule ? "story.baseRule" : "story.baseWeapon", { n: s.base.n, weapon: m.self?.weaponName ?? "", rule: t(`rules.${m.rule}`) })
         : t("story.noBase", { n: 10 }),
-      " ", t("story.objective")));
+      " ", t("story.objective"),
+    ],
+  };
+}
+
+function storyCard(m) {
+  const s = storyParts(m);
+  if (!s) return null;
+  return h("section", { class: "card story" },
+    h("div", { class: "story-head" }, s.grade, h("div", {}, h("h2", {}, t("story.title")), h("p", { class: "story-finish" }, s.finish))),
+    s.lines.length ? h("ul", { class: "story-lines" }, s.lines) : null,
+    h("p", { class: "muted small-note" }, s.base));
 }
 
 export async function render(root, ctx, key) {
   const m = await ctx.api.get(`/api/matches/${encodeURIComponent(key ?? "")}`);
   tintPage(m.mode);
+  const draw = () => {
+    const duel = view.get() === "duel";
+    mount(root,
+      h("div", { class: "between du-top" },
+        h("a", { href: "#/history", style: { fontWeight: 800 } }, t("match.back")),
+        viewSwitch([{ id: "duel", label: t("duel.viewDuel") }, { id: "classic", label: t("duel.viewClassic") }], view.get(), (v) => { view.set(v); draw(); }, t("maps.view"))),
+      ...(duel ? duelView(m, ctx, { story: storyParts(m), gearCell, openSheet: (p) => playerSheet(p, ctx) }) : classicView(m, ctx)));
+  };
+  draw();
+}
+
+/** The page as it was before 1.4: the match's card, why, and one table per team. */
+function classicView(m, ctx) {
   const teams = [["mine", t("match.myTeam")], ["other1", t("match.enemy")], ["other2", t("match.enemy2")]];
-  mount(root,
-    h("a", { href: "#/history", style: { fontWeight: 800 } }, t("match.back")),
+  return [
     h("section", { class: "card" },
       m.stageImg ? img(m.stageImg, "", null, "match-banner") : null,
       h("div", { class: "between" },
@@ -174,5 +199,6 @@ export async function render(root, ctx, key) {
     teams.map(([id, title]) => {
       const ps = m.players.filter((p) => p.team === id);
       return ps.length ? teamTable(title, ps, ctx) : null;
-    }));
+    }),
+  ];
 }

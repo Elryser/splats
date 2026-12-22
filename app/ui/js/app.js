@@ -10,6 +10,7 @@ import { blurBehind } from "./backdrop.js";
 import { chatById, pickChat } from "./deepcut_chats.js";
 import { applyTheme, earlyTheme } from "./theme.js";
 import { activeEvent, countryOf } from "./events.js";
+import { errorCard, loading } from "./views/states.js";
 
 earlyTheme();
 
@@ -285,6 +286,11 @@ function resyncButton() {
   return btn;
 }
 
+/** The banner's "Try again" when Nintendo does not answer: a sync now, the header's button turning meanwhile. */
+function resyncNow() {
+  api.post("/api/sync").catch(() => null).then(() => followSync(Date.now()));
+}
+
 /** Each status refresh redraws the button (spinning while the sync runs). */
 async function followSync(started) {
   await new Promise((r) => setTimeout(r, 1500));
@@ -516,7 +522,8 @@ function renderBanner() {
       h("div", { class: "wrap" }, h("span", {}, t("status.brokenBanner")),
         h("a", { class: "btn-small", href: "#/welcome", style: { display: "inline-flex", alignItems: "center", color: "#fff" } }, t("status.reconnect")))));
   } else if (st === "network_error") {
-    mount(shell.banner, h("div", { class: "banner warn", role: "status" }, h("div", { class: "wrap" }, h("span", {}, t("status.networkBanner")))));
+    mount(shell.banner, h("div", { class: "banner warn", role: "status" }, h("div", { class: "wrap" }, h("span", {}, t("status.networkBanner")),
+        h("button", { type: "button", class: "btn-small", onClick: resyncNow }, t("common.retry")))));
   } else if (!ctx.updating) {
     // Rebuilt only when the version on offer changes, so the 10 s status refresh does not reset a click.
     const key = `${ctx.status?.update?.state}:${ctx.status?.update?.version}`;
@@ -580,11 +587,11 @@ async function route() {
   mount(root, shell.header, shell.ticker, shell.banner, shell.main, shell.footer);
   renderChrome();
   renderTicker();
-  mount(shell.main, h("p", { class: "muted" }, t("common.loading")));
+  mount(shell.main, loading());
   try {
     cleanup = await mod.render(shell.main, ctx, arg ? decodeURIComponent(arg) : undefined);
   } catch (e) {
-    mount(shell.main, h("p", { class: "error" }, t("common.error", { msg: e.message })), h("button", { class: "btn-small", onClick: route }, t("common.retry")));
+    mount(shell.main, errorCard(e, route));
   }
   window.scrollTo(0, 0);
 }

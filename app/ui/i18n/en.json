@@ -283,7 +283,17 @@
     "nintendoLegend": "Win % computed by Nintendo over all your games since the start. Nintendo gives no match count: these figures cannot be filtered by season, patch or weapon, and stay apart from SPLATS' own.",
     "nintendoEmpty": "Nintendo's history arrives with the next sync.",
     "lastPlayed": "Last played: {when}",
-    "updated": "Updated {when}"
+    "updated": "Updated {when}",
+    "view": "View",
+    "viewCards": "Cards",
+    "viewTable": "Table",
+    "refLine": "your average in each mode",
+    "good": "Your maps",
+    "goodHelp": "Above what you usually do in these modes, the most telling gap first.",
+    "work": "To work on",
+    "workHelp": "Below what you usually do in these modes.",
+    "few": "Not played enough yet",
+    "fewText": "{map} is your most played map with these filters. SPLATS judges a map from {n} matches."
   },
   "history": {
     "title": "History",
@@ -298,7 +308,8 @@
     "weapon": "Weapon",
     "xp": "XP",
     "count": "{n} matches",
-    "withReplay": "With replay code"
+    "withReplay": "With replay code",
+    "countOne": "{n} match"
   },
   "match": {
     "back": "← Back",
@@ -322,7 +333,8 @@
   },
   "search": {
     "meta": "{n} matches · with {w} · against {a}",
-    "none": "No player you met matches “{q}”"
+    "none": "No player you met matches “{q}”",
+    "metaOne": "{n} match · with {w} · against {a}"
   },
   "account": {
     "menu": "Account",
@@ -973,14 +985,15 @@
     "luck": "Bad luck: you are playing at your level, these losses aren't on you.",
     "level": "A small dip: several losses below your usual. It happens to everyone.",
     "mixed": "Mixed losses: some at your level, some a little below.",
-    "goodLosses": "{n} of {t} losses played at your level",
+    "goodLosses": "losses played at your level: {n} of {t}",
     "carried": "{n} wins where the team picked up the slack",
     "low": "Stats below your usual for {n} matches",
     "heldKa": "What holds up: your splats and assists.",
     "heldDeaths": "What holds up: you are not dying more than usual.",
     "heldSpecials": "What holds up: your specials.",
     "heldPaint": "What holds up: your inking.",
-    "scope": "Per-minute stats, objective play not measured."
+    "scope": "Per-minute stats, objective play not measured.",
+    "carriedOne": "{n} win where the team picked up the slack"
   },
   "decisive": {
     "title": "Decisive matches",
@@ -1051,7 +1064,6 @@
     "record": "Record",
     "vsPrev": "Against the week before",
     "time": "Time played",
-    "sessionsDays": "{s} sessions · {d} days",
     "prevForm": "week before: {v}",
     "tilts": "Tough sessions",
     "tiltsHelp": "3 losses in a row or more",
@@ -1078,7 +1090,11 @@
     "emptyMonth": "No matches this month.",
     "calendar": "Calendar",
     "calendarHelp": "One square per day: matches and win %. Click a day to see its sessions.",
-    "calN": "{n} m."
+    "calN": "{n} m.",
+    "sessionsN": "{n} sessions",
+    "sessionsNOne": "{n} session",
+    "daysN": "{n} days",
+    "daysNOne": "{n} day"
   },
   "bench": {
     "title": "You against the other {weapon} players in your matches",
@@ -1731,7 +1747,9 @@
     "now": "Last {w}:",
     "season": "Season average:",
     "count": "{n} matches in this mode.",
-    "countWeapon": "{n} matches with {weapon} in this mode."
+    "countWeapon": "{n} matches with {weapon} in this mode.",
+    "countOne": "{n} match in this mode.",
+    "countWeaponOne": "{n} match with {weapon} in this mode."
   },
   "series": {
     "rankTitle": "Rank and points",
@@ -2050,7 +2068,8 @@
       "note": "Taken from the gear of the 8 players of every match.",
       "youRow": "You (all your matches)",
       "mine": "your build",
-      "players": "{n} players"
+      "players": "{n} players",
+      "playersOne": "{n} player"
     },
     "effects": {
       "title": "What each ability does, for you",
@@ -2110,7 +2129,8 @@
       "usual": "Usual"
     },
     "widen": "See every mode and season",
-    "thisWeapon": "this weapon"
+    "thisWeapon": "this weapon",
+    "sessionNewOne": "New build tried with {weapon}: {n} match so far."
   },
   "rel": {
     "few": "not enough matches (10 min.)",
@@ -2172,5 +2192,43 @@
     "leftOne": "1 more match",
     "sessions": "about {n} sessions",
     "sessionsOne": "about 1 session"
+  },
+  "fbar": {
+    "label": "Filters",
+    "series": "Series",
+    "open": "Open"
+  },
+  "state": {
+    "errorTitle": "This page couldn't be shown",
+    "errorSafe": "Your matches are safe on your PC.",
+    "offlineTitle": "SPLATS stopped responding",
+    "offlineText": "Start SPLATS again on your PC, then retry. Your matches are safe.",
+    "of": "{have} of {need}",
+    "more": "{n} more matches",
+    "moreOne": "{n} more match",
+    "emptyFilters": "No match with these filters",
+    "emptyFiltersText": "Try another mode, season or weapon: your other matches are there.",
+    "widen": "See all my matches",
+    "auto": "trying again in {n} s"
+  },
+  "duel": {
+    "viewDuel": "Duel",
+    "viewClassic": "Old version",
+    "title": "Face to face",
+    "metric": "Compare",
+    "m": {
+      "ka": "Splats + assists",
+      "deaths": "Deaths",
+      "specials": "Specials",
+      "paint": "Paint"
+    },
+    "koAt": "KO at {at}",
+    "after": "on time, {at}",
+    "you": "You",
+    "total": "{what}, in total",
+    "tip": "Pick a player to see their gear and page.",
+    "builds": "Everyone's builds",
+    "open": "Open",
+    "close": "Close"
   }
 }

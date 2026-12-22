@@ -35,3 +35,10 @@ Deno.test("heatColor gives readable text on every background", () => {
     assertEquals(c.contrast >= 4.5, true, `contrast ${c.contrast} at ${p}`);
   }
 });
+
+Deno.test("linePath keeps a gutter on the left for the y labels, so the line never crosses them (1.4)", () => {
+  const box = { w: 800, h: 230, pad: 14, left: 52 };
+  const r = linePath([{ x: 0, y: 1950 }, { x: 1, y: 2050 }], box);
+  const xs = r.d.replace(/[ML]/g, " ").trim().split(/\s+/).map((p: string) => Number(p.split(",")[0]));
+  assertEquals(xs, [52, 786]);
+});

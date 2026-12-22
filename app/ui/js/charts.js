@@ -15,7 +15,8 @@ function niceTicks(lo, hi, count = 4) {
 }
 
 /**
- * points: [{x, y}] in data units (y may be null: skipped). box: {w, h, pad}.
+ * points: [{x, y}] in data units (y may be null: skipped). box: {w, h, pad, left}; left (default pad) is where the
+ * line starts: a chart with y labels leaves them a gutter there (1.4), so the line never runs over them.
  * domain: optional {x: [min, max], y: [min, max]}; by default the y domain is widened to 4 round ticks.
  */
 export function linePath(points, box, domain) {
@@ -31,7 +32,7 @@ export function linePath(points, box, domain) {
     yDom = [ticks[0], ticks[ticks.length - 1]];
     yTicks = ticks;
   }
-  const x = scale(xDom, [box.pad, box.w - box.pad]);
+  const x = scale(xDom, [box.left ?? box.pad, box.w - box.pad]);
   const y = scale(yDom, [box.h - box.pad, box.pad]);
   const d = pts.map((p, i) => `${i ? "L" : "M"}${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join(" ");
   const labels = yTicks ?? niceTicks(yDom[0], yDom[1]);

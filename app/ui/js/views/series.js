@@ -83,22 +83,23 @@ function curveCard(p) {
   // A narrower drawing on a phone, so its labels stay readable once scaled to the screen.
   const phone = globalThis.matchMedia?.("(max-width: 720px)").matches;
   const w = phone ? 400 : 800, hgt = phone ? 240 : 230;
-  const lp = linePath(tr.map((e, i) => ({ x: i, y: e.points })), { w, h: hgt, pad: 18 });
+  const left = 48; // the y labels' gutter
+  const lp = linePath(tr.map((e, i) => ({ x: i, y: e.points })), { w, h: hgt, pad: 18, left });
   const marks = tr.flatMap((e, i) => (i && e.rank !== tr[i - 1].rank ? [{ x: lp.x(i), y: lp.y(e.points), rank: e.rank }] : []));
   const last = tr[tr.length - 1];
   return h("section", { class: "card grow" },
     h("div", { class: "between" }, head, h("span", { class: "muted num" }, `${tr[0].rank} → ${last.rank}`)),
     h("svg", { viewBox: `0 0 ${w} ${hgt + 4}`, width: "100%", role: "img", "aria-label": t("series.curveTitle"), style: { display: "block" } },
       lp.yTicks.map((tk) => [
-        h("line", { x1: 0, x2: w, y1: tk.y, y2: tk.y, stroke: "#2A2236" }),
-        h("text", { x: 4, y: tk.y - 4, fill: "#9A90AB", "font-size": 11 }, num(tk.label)),
+        h("line", { class: "ax-line", x1: left, x2: w, y1: tk.y, y2: tk.y }),
+        h("text", { class: "ax-label", x: left - 8, y: tk.y + 4, "text-anchor": "end" }, num(tk.label)),
       ]),
       marks.map((m) => [
         h("line", { x1: m.x, x2: m.x, y1: 0, y2: hgt, stroke: "#B794F6", "stroke-dasharray": "3 4", "stroke-opacity": 0.6 }),
         h("text", { x: m.x + 4, y: 12, fill: "#B794F6", "font-size": 11, "font-weight": 800 }, m.rank),
       ]),
       h("path", { d: lp.d, fill: "none", stroke: "#D6F53D", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }),
-      h("circle", { cx: lp.x(tr.length - 1), cy: lp.y(last.points), r: 6, fill: "#D6F53D", stroke: "#1C1726", "stroke-width": 2.5 })),
+      h("circle", { cx: lp.x(tr.length - 1), cy: lp.y(last.points), r: 6, fill: "#D6F53D", stroke: "var(--surface)", "stroke-width": 2.5 })),
     h("p", { class: "muted small-note" }, t("series.curveHelp", { date: day(tr[0].at), n: tr.length - 1 })));
 }
 

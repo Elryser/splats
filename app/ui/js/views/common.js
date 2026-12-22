@@ -69,6 +69,12 @@ export function tintPage(mode) {
   }
 }
 
+/** "Match X · Zones"; one word when the mode and its rule share a name ("Territoire", not "Territoire · Territoire"). */
+export function modeRule(m) {
+  const mode = t(`modes.${m.mode}`), rule = t(`rulesShort.${m.rule}`);
+  return mode === rule ? mode : `${mode} · ${rule}`;
+}
+
 /** Mode icon for one match ("anarchy_series", "challenge"…), with the mode name as tooltip. */
 export function modeBadge(mode, size = 22) {
   const id = GROUP_OF[mode] ?? "turf";

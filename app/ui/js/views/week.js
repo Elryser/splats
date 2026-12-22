@@ -75,7 +75,7 @@ export async function render(root, ctx, arg) {
             stat(t("week.record"), `${w.wr.wins} – ${w.wr.losses}`, w.wr.n ? pct(w.wr.rate) : null),
             stat(t(VS_PREV[period]), diff == null ? "—" : `${diff >= 0 ? "+" : "−"}${num(Math.abs(diff), 1)} ${t("top500.pts")}`,
               w.prev.wr.n ? `${pct(w.prev.wr.rate)} · ${w.prev.wr.wins} – ${w.prev.wr.losses}` : null),
-            stat(t("week.time"), fmtMinutes(w.minutes), period === "day" ? null : t("week.sessionsDays", { s: w.sessions, d: w.days })),
+            stat(t("week.time"), fmtMinutes(w.minutes), period === "day" ? null : `${t("week.sessionsN", { n: w.sessions })} · ${t("week.daysN", { n: w.days })}`),
             stat(t("form.label"), w.form ?? "—", w.prev.form != null ? t(PREV_FORM[period], { v: w.prev.form }) : null),
             stat(t("week.tilts"), w.tilts, t("week.tiltsHelp")))),
         h("div", { class: "grid-2" },

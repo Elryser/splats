@@ -283,7 +283,17 @@
     "nintendoLegend": "Winst % berekend door Nintendo over al je potjes sinds het begin. Nintendo geeft geen aantal gevechten: deze cijfers zijn niet te filteren op seizoen, patch of wapen en blijven los van die van SPLATS.",
     "nintendoEmpty": "De Nintendo-geschiedenis komt bij de volgende synchronisatie.",
     "lastPlayed": "Laatst gespeeld: {when}",
-    "updated": "Bijgewerkt {when}"
+    "updated": "Bijgewerkt {when}",
+    "view": "Weergave",
+    "viewCards": "Kaarten",
+    "viewTable": "Tabel",
+    "refLine": "je gemiddelde in elke modus",
+    "good": "Jouw locaties",
+    "goodHelp": "Boven wat je normaal haalt in deze modi, het duidelijkste verschil eerst.",
+    "work": "Om aan te werken",
+    "workHelp": "Onder wat je normaal haalt in deze modi.",
+    "few": "Nog te weinig gespeeld",
+    "fewText": "{map} is je meest gespeelde locatie met deze filters. SPLATS beoordeelt een locatie vanaf {n} gevechten."
   },
   "history": {
     "title": "Geschiedenis",
@@ -298,7 +308,8 @@
     "weapon": "Wapen",
     "xp": "XP",
     "count": "{n} gevechten",
-    "withReplay": "Met replaycode"
+    "withReplay": "Met replaycode",
+    "countOne": "{n} gevecht"
   },
   "match": {
     "back": "← Terug",
@@ -322,7 +333,8 @@
   },
   "search": {
     "meta": "{n} gevechten · met {w} · tegen {a}",
-    "none": "Geen tegengekomen speler past bij \"{q}\""
+    "none": "Geen tegengekomen speler past bij \"{q}\"",
+    "metaOne": "{n} gevecht · met {w} · tegen {a}"
   },
   "account": {
     "menu": "Account",
@@ -973,14 +985,15 @@
     "luck": "Pech: je speelt op je niveau, deze nederlagen liggen niet aan jou.",
     "level": "Een kleine dip: een paar nederlagen onder je gemiddelde. Dat overkomt iedereen.",
     "mixed": "Gemengd: sommige nederlagen op je niveau, andere iets eronder.",
-    "goodLosses": "{n} van {t} nederlagen op je niveau gespeeld",
+    "goodLosses": "nederlagen op je niveau: {n} van {t}",
     "carried": "{n} overwinningen waarin het team het overnam",
     "low": "Stats lager dan normaal sinds {n} gevechten",
     "heldKa": "Wat standhoudt: je splats en assists.",
     "heldDeaths": "Wat standhoudt: je gaat niet vaker neer dan normaal.",
     "heldSpecials": "Wat standhoudt: je specials.",
     "heldPaint": "Wat standhoudt: je inkt-dekking.",
-    "scope": "Stats per minuut, spel om het doel niet gemeten."
+    "scope": "Stats per minuut, spel om het doel niet gemeten.",
+    "carriedOne": "{n} overwinning waarin het team het overnam"
   },
   "decisive": {
     "title": "Beslissende matches",
@@ -1051,7 +1064,6 @@
     "record": "Resultaat",
     "vsPrev": "Tegenover de week ervoor",
     "time": "Speeltijd",
-    "sessionsDays": "{s} sessies · {d} dagen",
     "prevForm": "week ervoor: {v}",
     "tilts": "Lastige sessies",
     "tiltsHelp": "3 of meer nederlagen op rij",
@@ -1078,7 +1090,11 @@
     "emptyMonth": "Geen wedstrijden deze maand.",
     "calendar": "Kalender",
     "calendarHelp": "Eén vakje per dag: wedstrijden en winstpercentage. Klik op een dag om de sessies te zien.",
-    "calN": "{n} w."
+    "calN": "{n} w.",
+    "sessionsN": "{n} sessies",
+    "sessionsNOne": "{n} sessie",
+    "daysN": "{n} dagen",
+    "daysNOne": "{n} dag"
   },
   "bench": {
     "title": "Jij tegen de andere {weapon}-spelers in je gevechten",
@@ -1731,7 +1747,9 @@
     "now": "Laatste {w}:",
     "season": "Seizoensgemiddelde:",
     "count": "{n} wedstrijden in deze modus.",
-    "countWeapon": "{n} wedstrijden met {weapon} in deze modus."
+    "countWeapon": "{n} wedstrijden met {weapon} in deze modus.",
+    "countOne": "{n} gevecht in deze modus.",
+    "countWeaponOne": "{n} gevecht met {weapon} in deze modus."
   },
   "series": {
     "rankTitle": "Rang en punten",
@@ -2050,7 +2068,8 @@
       "note": "Uit de uitrusting van de 8 spelers van elk potje.",
       "youRow": "Jij (al je potjes)",
       "mine": "jouw build",
-      "players": "{n} spelers"
+      "players": "{n} spelers",
+      "playersOne": "{n} speler"
     },
     "effects": {
       "title": "Wat elke vaardigheid bij jou doet",
@@ -2110,7 +2129,8 @@
       "usual": "Gewoonlijk"
     },
     "widen": "Alle modi en seizoenen bekijken",
-    "thisWeapon": "dit wapen"
+    "thisWeapon": "dit wapen",
+    "sessionNewOne": "Nieuwe build getest met {weapon}: tot nu toe {n} gevecht."
   },
   "rel": {
     "few": "te weinig gevechten (min. 10)",
@@ -2172,5 +2192,43 @@
     "leftOne": "nog 1 gevecht",
     "sessions": "ongeveer {n} sessies",
     "sessionsOne": "ongeveer 1 sessie"
+  },
+  "fbar": {
+    "label": "Filters",
+    "series": "Serie",
+    "open": "Open"
+  },
+  "state": {
+    "errorTitle": "Deze pagina kon niet worden getoond",
+    "errorSafe": "Je gevechten staan veilig op je pc.",
+    "offlineTitle": "SPLATS reageert niet meer",
+    "offlineText": "Start SPLATS opnieuw op je pc en probeer het nog eens. Je gevechten zijn veilig.",
+    "of": "{have} van {need}",
+    "more": "Nog {n} gevechten",
+    "moreOne": "Nog {n} gevecht",
+    "emptyFilters": "Geen gevecht met deze filters",
+    "emptyFiltersText": "Kies een andere modus, een ander seizoen of wapen: je andere gevechten zijn er.",
+    "widen": "Toon al mijn gevechten",
+    "auto": "nieuwe poging over {n} s"
+  },
+  "duel": {
+    "viewDuel": "Duel",
+    "viewClassic": "Oude versie",
+    "title": "Oog in oog",
+    "metric": "Vergelijken",
+    "m": {
+      "ka": "Uitschakelingen + assists",
+      "deaths": "Keer uitgeschakeld",
+      "specials": "Specials",
+      "paint": "Inkt"
+    },
+    "koAt": "KO na {at}",
+    "after": "op tijd, {at}",
+    "you": "Jij",
+    "total": "{what}, in totaal",
+    "tip": "Tik op een speler voor uitrusting en pagina.",
+    "builds": "De builds van iedereen",
+    "open": "Openen",
+    "close": "Sluiten"
   }
 }

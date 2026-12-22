@@ -1,50 +1,113 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { heatColor } from "../charts.js";
-import { chips, L, pct } from "./common.js";
-import { weaponPicker, weaponQuery } from "./weaponpicker.js";
-import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
+import { L, pct, tintPage } from "./common.js";
+import { barQuery, filterBar, filterState, openAll, pageHead, remembered, viewSwitch } from "./filterbar.js";
+import { emptyState, noMatch } from "./states.js";
+import { toneClass, vial } from "./vial.js";
 import { img } from "../img.js";
-import { relVerdict, relWordKey, sumWr } from "../reliability.js";
+import { mapCards, ruleRefs } from "../map_cards.js";
+import { REL_MIN, relClass, relVerdict, relWordKey } from "../reliability.js";
 import { fmtDateTimeShort } from "../format.js";
 
-let group = "x";
+const filter = filterState("x");
 let source = "splats";
+/** Cards or the table, kept on this device (1.4). */
+const view = remembered("mapsView", ["cards", "table"], "cards");
+
 export async function render(root, ctx) {
-  const sourcePick = (draw) =>
-    chips([{ id: "splats", label: t("maps.sourceSplats") }, { id: "nintendo", label: t("maps.sourceNintendo") }], source,
-      (s) => { source = s; draw(); }, t("maps.source"));
+  const draw = () => (source === "nintendo" ? drawNintendo() : drawSplats());
+  const sourceSel = () => {
+    const sel = h("select", { class: "input small season-select", "data-k": "source", "aria-label": t("maps.source") },
+      [["splats", "maps.sourceSplats"], ["nintendo", "maps.sourceNintendo"]].map(([id, key]) => h("option", { value: id, selected: id === source ? true : null }, t(key))));
+    sel.addEventListener("change", () => {
+      source = sel.value;
+      draw();
+    });
+    return sel;
+  };
   const drawNintendo = async () => {
     const d = await ctx.api.get("/api/stage-records");
+    tintPage(null);
     mount(root,
-      h("div", { class: "between" }, h("h1", { class: "page-title" }, t("maps.title")), h("div", { class: "filters" }, sourcePick(draw))),
+      pageHead(t("maps.title")),
+      // Nintendo's figures cannot be filtered: the bar holds the source only.
+      h("div", { class: "fbar", role: "group", "aria-label": t("fbar.label"), style: { "--fc": "var(--text)" } }, h("div", { class: "fbar-drops alone" }, sourceSel())),
       h("section", { class: "card" },
         h("div", { class: "between" },
           h("p", { class: "muted", style: { margin: 0, fontSize: "12px", maxWidth: "820px" } }, t("maps.nintendoLegend")),
           d.at ? h("span", { class: "muted small-note" }, t("maps.updated", { when: fmtDateTimeShort(d.at, L()) })) : null),
         nintendoGrid(d)));
   };
-  const draw = () => (source === "nintendo" ? drawNintendo() : drawSplats());
   const drawSplats = async () => {
-    const seasons = await seasonPicker(ctx, draw);
-    const patches = await patchPicker(ctx, draw);
-    const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${patchQuery(ctx)}${weaponQuery(ctx)}`;
-    const picker = await weaponPicker(ctx, draw);
-    const heat = await ctx.api.get(`/api/heatmap?${q}`);
+    // Every rule is on screen, side by side: the bar offers no rule.
+    const bar = await filterBar(ctx, filter, draw, { rule: false, extra: [sourceSel()] });
+    const heat = await ctx.api.get(`/api/heatmap?${barQuery(ctx, filter, { rule: false })}`);
+    tintPage(filter.group);
     mount(root,
-      h("div", { class: "between" }, h("h1", { class: "page-title" }, t("maps.title")),
-        h("div", { class: "filters" },
-          sourcePick(draw),
-          seasons,
-          patches,
-          picker,
-          chips([{ id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }, { id: "all", label: t("common.all") }],
-            group, (g) => { group = g; draw(); }, t("common.mode")))),
-      h("section", { class: "card" },
-        h("p", { class: "muted", style: { margin: 0, fontSize: "12px" } }, t("maps.legend")),
-        heatGrid(heat)));
+      pageHead(t("maps.title"), viewSwitch([{ id: "cards", label: t("maps.viewCards") }, { id: "table", label: t("maps.viewTable") }], view.get(),
+        (v) => { view.set(v); draw(); }, t("maps.view"))),
+      bar,
+      !heat.rows.length
+        ? h("section", { class: "card" }, noMatch(() => { openAll(ctx, filter); draw(); }))
+        : view.get() === "cards" ? cardsView(heat) : h("section", { class: "card" },
+          h("p", { class: "muted", style: { margin: 0, fontSize: "12px" } }, t("maps.legend")),
+          heatGrid(heat)));
   };
   await draw();
+}
+
+const legendItem = (label, ...swatches) => h("span", { class: "leg" }, swatches, label);
+const swatch = (...cls) => h("i", { class: ["leg-sw", ...cls], "aria-hidden": "true" });
+
+/** What the colours of the vials mean, the same on every page that has some. */
+export function inkLegend(refText) {
+  return h("p", { class: "ink-legend" },
+    legendItem(t("sessions.fat.legendUp"), swatch("ink-tone", "up", "sure")),
+    legendItem(t("sessions.fat.legendDown"), swatch("ink-tone", "down", "sure")),
+    legendItem(t("sessions.fat.legendPale"), swatch("ink-tone", "up"), swatch("ink-tone", "down")),
+    legendItem(t("sessions.fat.legendFew"), swatch("ink-tone", "few")),
+    refText ? legendItem(refText, h("i", { class: "leg-dash", "aria-hidden": "true" })) : null);
+}
+
+/** One vial per rule: the ink is your win % there, the dashed line your win % in that rule over all the maps. */
+function mapCard(m, refs) {
+  return h("article", { class: "card map-card wave-on" },
+    m.img ? h("div", { class: "map-pic" }, img(m.img, "", "", "map-img")) : null,
+    h("div", { class: "map-head" },
+      h("h3", {}, m.name),
+      h("strong", { class: ["num", relClass(relVerdict(m.wr, m.ref))], title: `${t("common.wins", { w: m.wr.wins, l: m.wr.losses })} · ${t(relWordKey(m.wr, m.ref))}` }, pct(m.wr.rate))),
+    h("div", { class: "map-vials", style: { "--n": m.cells.length } }, m.cells.map((c) => {
+      const ref = refs[c.rule], few = c.wr.n < REL_MIN;
+      const tip = [`${m.name} · ${t(`rules.${c.rule}`)}`,
+        ...(c.wr.n ? [t("common.wins", { w: c.wr.wins, l: c.wr.losses }), pct(c.wr.rate), ref != null ? t("rel.vsRef", { rate: pct(ref) }) : null, t(relWordKey(c.wr, ref))] : [t("home.notPlayed")])]
+        .filter(Boolean).join(" · ");
+      return h("div", { class: "map-vial", role: "img", title: tip, "aria-label": tip },
+        h("div", { class: "vial-box" }, vial({ w: Math.max(60, 250 / m.cells.length), h: 80, rate: c.wr.n ? c.wr.rate : null, ref: c.wr.n ? ref : null, cls: toneClass(c.wr, ref) })),
+        h("strong", { class: ["num", few ? "few" : relClass(relVerdict(c.wr, ref))] }, c.wr.n ? pct(c.wr.rate) : "—"),
+        h("span", { class: "mv-rule" }, t(`rulesShort.${c.rule}`)),
+        h("span", { class: "mv-n num" }, t("common.n", { n: c.wr.n })));
+    })));
+}
+
+function cardsView(heat) {
+  const g = mapCards(heat);
+  const group = (title, help, maps) => maps.length
+    ? h("section", { class: "map-group" }, h("div", {}, h("h2", { class: "section-title" }, title), h("p", { class: "muted small-note" }, help)),
+      h("div", { class: "map-grid" }, maps.map((m) => mapCard(m, g.refs))))
+    : null;
+  const top = g.few[0];
+  return h("div", { class: "stack map-cards" },
+    inkLegend(t("maps.refLine")),
+    g.good.length || g.work.length ? null : h("section", { class: "card" }, emptyState({
+      title: t("state.more", { n: REL_MIN - top.n }), text: t("maps.fewText", { map: top.name, n: REL_MIN }), have: top.n, need: REL_MIN,
+    })),
+    group(t("maps.good"), t("maps.goodHelp"), g.good),
+    group(t("maps.work"), t("maps.workHelp"), g.work),
+    g.few.length
+      ? h("section", { class: "card map-few" }, h("h2", {}, t("maps.few")),
+        h("div", { class: "map-few-list" }, g.few.map((m) => h("span", { class: "few-chip num" }, m.name, h("span", { class: "dim" }, ` · ${t("common.matches", { n: m.n })}`)))))
+      : null);
 }
 
 /** Nintendo's lifetime win % per map and rule: no match counts, so no dashed "small sample" cells. */
@@ -75,7 +138,7 @@ const heatColumns = (n) => `grid-template-columns: minmax(170px, 1.5fr) repeat($
  * rule (all maps) is sure (1.3.25). Also used by the Team page.
  */
 export function heatGrid(heat) {
-  const refs = Object.fromEntries(heat.rules.map((r) => [r, sumWr(heat.rows.map((row) => row.cells.find((c) => c.rule === r)?.wr)).rate]));
+  const refs = ruleRefs(heat);
   return heat.rows.length
     ? h("div", { class: "table-wrap" },
       h("div", { class: "heat", style: heatColumns(heat.rules.length) },

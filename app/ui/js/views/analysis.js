@@ -1,10 +1,11 @@
 // Advanced analysis: performance (per minute, team share, win factors, patches), matchups and comps, builds.
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
-import { chips, crownChip, crownIcon, L, medalIcon, num, PAGE_SIZES, pager, pageSize, pct } from "./common.js";
+import { chips, crownChip, crownIcon, L, medalIcon, num, PAGE_SIZES, pager, pageSize, pct, tintPage } from "./common.js";
 import { fmtDateTime, splitColumns } from "../format.js";
-import { weaponPicker, weaponQuery } from "./weaponpicker.js";
-import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpicker.js";
+import { weaponQuery } from "./weaponpicker.js";
+import { barQuery, filterBar, filterState, openAll, pageHead } from "./filterbar.js";
+import { noMatch } from "./states.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { buildsTab } from "./builds.js";
 import { relClass, relVerdict, relWordKey } from "../reliability.js";
@@ -28,7 +29,8 @@ function setTab(x) {
     localStorage.setItem(TAB_KEY, x);
   } catch { /* private mode: not kept */ }
 }
-let group = "x";
+/** The mode of the page, its half (Series or Open) and its rule (1.4: the filter bar shared by the pages). */
+const filter = filterState("x");
 
 const STATS = ["kills", "assists", "deaths", "specials", "paint"];
 const wrText = (wr) => wr.n ? `${pct(wr.rate)} · ${t("common.n", { n: wr.n })}` : "—";
@@ -212,7 +214,7 @@ function compsCard(c) {
   return h("section", { class: "card comp-card" },
     h("h2", {}, t("comp.title")),
     h("p", { class: "muted set-help" }, t("comp.help", { min: c.min, n: c.n })),
-    group === "x" ? h("p", { class: "muted small-note" }, t("comp.xNote")) : null,
+    filter.group === "x" ? h("p", { class: "muted small-note" }, t("comp.xNote")) : null,
     c.n
       ? [
         h("div", { class: "comp-grid" },
@@ -381,8 +383,8 @@ function verdictText(v) {
   return `${d}, ${t(v.significant ? "rel.sure" : "rel.unsure")}`;
 }
 
-/** The rolling window and the rule of the trend card (1.3.8); its mode is the page's. */
-let trendWindow = 20, trendRule = null;
+/** The rolling window of the trend card (1.3.8); its mode and its rule are the page's. */
+let trendWindow = 20;
 
 /**
  * Trend: the win % over the last 20 or 50 decided matches, match after match, and the season's average as a dashed
@@ -394,16 +396,14 @@ function trendCard(ctx) {
   const box = h("section", { class: "card" });
   const draw = async () => {
     const head = h("h2", {}, t("trend.title"));
-    if (!["x", "anarchy", "turf"].includes(group)) {
+    if (!["x", "anarchy", "turf"].includes(filter.group)) {
       mount(box, head, h("p", { class: "muted" }, t("trend.pickMode", { x: t("modes.x"), a: t("modes.anarchy"), t: t("modes.turf") })));
       return;
     }
     // 1.3.30: the weapon chosen at the top of the page narrows the curve, like every other card.
-    const d = await ctx.api.get(`/api/trend?group=${group}&window=${trendWindow}${trendRule ? `&rule=${trendRule}` : ""}${weaponQuery(ctx)}`);
+    const d = await ctx.api.get(`/api/trend?group=${filter.group}${filter.sub ? `&modes=${filter.sub}` : ""}&window=${trendWindow}${filter.rule ? `&rule=${filter.rule}` : ""}${weaponQuery(ctx)}`);
     const weapon = d.weaponId ? (ctx.weapons ?? []).find((w) => w.id === d.weaponId)?.name ?? null : null;
     const controls = h("div", { class: "set-inline", style: { flexWrap: "wrap", marginBottom: "10px" } },
-      chips(d.rules.length > 1 ? [{ id: "all", label: t("team.allModes") }, ...d.rules.map((r) => ({ id: r, label: t(`rules.${r}`) }))] : [],
-        d.rule ?? "all", (x) => { trendRule = x === "all" ? null : x; draw(); }, t("common.rule")),
       chips([20, 50].map((w) => ({ id: String(w), label: t("trend.window", { n: w }) })), String(d.window),
         (x) => { trendWindow = Number(x); draw(); }, t("trend.windowLabel")));
     if (!d.points.length) {
@@ -412,10 +412,10 @@ function trendCard(ctx) {
     }
     // On a phone the same 800×220 would shrink to some 70 px high: a narrower, taller drawing there.
     const narrow = matchMedia("(max-width: 720px)").matches;
-    const w = narrow ? 400 : 800, hgt = narrow ? 260 : 220, pad = 16;
+    const w = narrow ? 400 : 1200, hgt = narrow ? 260 : 280, pad = 16, left = 52; // left: the y labels' gutter (1.4)
     const xs = d.points.map((p) => p.i);
     const x0 = xs[0], x1 = Math.max(x0 + 1, xs[xs.length - 1]);
-    const X = (i) => pad + ((i - x0) / (x1 - x0)) * (w - 2 * pad);
+    const X = (i) => left + ((i - x0) / (x1 - x0)) * (w - left - pad);
     const Y = (r) => hgt - pad - r * (hgt - 2 * pad);
     const line = d.points.map((p, k) => `${k ? "L" : "M"}${X(p.i).toFixed(1)},${Y(p.rate).toFixed(1)}`).join(" ");
     const last = d.points[d.points.length - 1];
@@ -423,12 +423,12 @@ function trendCard(ctx) {
     const trendWr = { n: d.window, rate: last.rate, ci: { lo: last.lo, hi: last.hi } };
     const svg = h("svg", { viewBox: `0 0 ${w} ${hgt}`, width: "100%", role: "img", "aria-label": t("trend.title"), style: { display: "block" } },
       [0, 0.25, 0.5, 0.75, 1].map((r) => [
-        h("line", { x1: 0, x2: w, y1: Y(r), y2: Y(r), stroke: r === 0.5 ? "#3A3048" : "#2A2236" }),
-        h("text", { x: 4, y: Y(r) - 4, fill: "#9A90AB", "font-size": 11 }, `${r * 100} %`),
+        h("line", { class: ["ax-line", r === 0.5 ? "mid" : null], x1: left, x2: w, y1: Y(r), y2: Y(r) }),
+        h("text", { class: "ax-label", x: left - 8, y: Y(r) + 4, "text-anchor": "end" }, pct(r)),
       ]),
-      d.season ? h("line", { x1: pad, x2: w - pad, y1: Y(d.season.rate), y2: Y(d.season.rate), stroke: "#8FD3FF", "stroke-width": 1.5, "stroke-dasharray": "6 5" }) : null,
+      d.season ? h("line", { x1: left, x2: w - pad, y1: Y(d.season.rate), y2: Y(d.season.rate), stroke: "#8FD3FF", "stroke-width": 1.5, "stroke-dasharray": "6 5" }) : null,
       h("path", { d: line, fill: "none", stroke: "#D6F53D", "stroke-width": 2.5, "stroke-linejoin": "round" }),
-      h("circle", { cx: X(last.i), cy: Y(last.rate), r: 5, fill: "#D6F53D", stroke: "#1C1726", "stroke-width": 2 }));
+      h("circle", { cx: X(last.i), cy: Y(last.rate), r: 5, fill: "#D6F53D", stroke: "var(--surface)", "stroke-width": 2 }));
     mount(box, head, controls,
       h("p", { class: "muted set-help" }, t("trend.help", { w: d.window })),
       h("div", { class: "stat-row", style: { display: "flex", gap: "24px", flexWrap: "wrap", margin: "0 0 8px" } },
@@ -446,42 +446,51 @@ function trendCard(ctx) {
 export async function render(root, ctx, arg) {
   if (TABS.some(([id]) => id === arg)) setTab(arg);
   const draw = async () => {
-    const [seasons, picker, settings, patchSel] = await Promise.all([
-      seasonPicker(ctx, draw), weaponPicker(ctx, draw), ctx.api.get("/api/settings"), patchPicker(ctx, draw),
+    // Builds compares the rules itself and has its own weapon: its bar holds neither.
+    const own = tab === "builds";
+    const [bar, settings] = await Promise.all([
+      filterBar(ctx, filter, draw, { rule: !own, weapon: !own }), ctx.api.get("/api/settings"),
     ]);
-    const q = `${group === "all" ? "" : `group=${group}`}${seasonQuery(ctx)}${weaponQuery(ctx)}${patchQuery(ctx)}`;
+    const q = barQuery(ctx, filter, { rule: !own });
+    const widen = () => {
+      openAll(ctx, filter);
+      draw();
+    };
     // À retenir's findings: its content, or the dot on its tab when they changed since it was last opened.
     const insightsP = ctx.api.get(`/api/insights?${q}`).catch(() => null);
-    const body = tab === "retenir"
-      ? retenirTab((await insightsP) ?? { n: 0, findings: [], soon: [] }, (x) => {
+    const analysis = () => ctx.api.get(`/api/analysis?${q}`);
+    let body;
+    if (tab === "retenir") {
+      body = retenirTab((await insightsP) ?? { n: 0, findings: [], soon: [] }, (x) => {
         setTab(x);
         draw();
-      })
-      : tab === "builds"
-      ? await buildsTab(ctx, q, {
+      });
+    } else if (own) {
+      body = await buildsTab(ctx, q, {
         wrCell: (wr) => wrCell(wr, null), verdictText,
         // "No match with this weapon": open the filters to every mode, season and patch.
         widen: () => {
-          group = "all";
-          ctx.season = "all";
-          ctx.patch = "";
+          const w = ctx.weaponId;
+          openAll(ctx, filter);
+          ctx.setWeapon(w);
           draw();
         },
-      })
-      : tab === "matchups" ? matchupsTab(await ctx.api.get(`/api/analysis?${q}`))
-      : h("div", { class: "stack" }, trendCard(ctx), perfTab(await ctx.api.get(`/api/analysis?${q}`), settings));
+      });
+    } else {
+      const a = await analysis();
+      body = !a.performance?.n && !a.matchups?.overall?.n
+        ? h("section", { class: "card" }, noMatch(widen))
+        : tab === "matchups" ? matchupsTab(a) : h("div", { class: "stack" }, trendCard(ctx), perfTab(a, settings));
+    }
     const fresh = tab !== "retenir" && hasNew(await insightsP);
+    tintPage(filter.group);
     mount(root,
-      h("div", { class: "between" }, h("h1", { class: "page-title" }, t("analysis.title")),
-        h("div", { class: "filters" },
-          seasons, patchSel, tab === "builds" ? null : picker,
-          chips([{ id: "x", label: t("modes.x") }, { id: "anarchy", label: t("modes.anarchy") }, { id: "turf", label: t("modes.turf") }, { id: "private", label: t("modes.private") }, { id: "all", label: t("common.all") }],
-            group, (g) => { group = g; draw(); }, t("common.mode")))),
       // 1.3.25: real tabs, the look of Match X's, so they are not taken for filters.
-      h("div", { class: "mx-tabs an-tabs", role: "tablist", "aria-label": t("analysis.tabs") },
+      pageHead(t("analysis.title"), h("div", { class: "mx-tabs an-tabs", role: "tablist", "aria-label": t("analysis.tabs") },
         TABS.map(([id, key]) =>
           h("button", { type: "button", role: "tab", class: "mx-tab", "aria-selected": id === tab ? "true" : "false", onClick: () => { setTab(id); draw(); } },
-            t(key), id === "retenir" && fresh ? h("span", { class: "tab-dot", role: "img", "aria-label": t("retenir.new") }) : null))),
+            t(key), id === "retenir" && fresh ? h("span", { class: "tab-dot", role: "img", "aria-label": t("retenir.new") }) : null)))),
+      bar,
       body);
   };
   await draw();

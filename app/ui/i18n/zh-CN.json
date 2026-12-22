@@ -283,7 +283,17 @@
     "nintendoLegend": "任天堂根据你开始游戏以来所有对战计算的胜率。任天堂不提供场数：这些数字无法按赛季、补丁或武器筛选，并与 SPLATS 的数据分开显示。",
     "nintendoEmpty": "任天堂记录将在下次同步时获取。",
     "lastPlayed": "最后对战：{when}",
-    "updated": "更新于 {when}"
+    "updated": "更新于 {when}",
+    "view": "显示方式",
+    "viewCards": "卡片",
+    "viewTable": "表格",
+    "refLine": "各规则的平均值",
+    "good": "你擅长的场地",
+    "goodHelp": "高于你在这些规则下的平常水平，差距最明显的在前。",
+    "work": "需要练习",
+    "workHelp": "低于你在这些规则下的平常水平。",
+    "few": "对战还不够",
+    "fewText": "在这些筛选条件下，你打得最多的是{map}。满 {n} 场 SPLATS 才会评价一张场地。"
   },
   "history": {
     "title": "历史",
@@ -298,7 +308,8 @@
     "weapon": "武器",
     "xp": "XP",
     "count": "{n} 场",
-    "withReplay": "有回放代码"
+    "withReplay": "有回放代码",
+    "countOne": "{n} 场"
   },
   "match": {
     "back": "← 返回",
@@ -322,7 +333,8 @@
   },
   "search": {
     "meta": "{n} 场 · 同队 {w} · 对阵 {a}",
-    "none": "没有遇到过的玩家与“{q}”匹配"
+    "none": "没有遇到过的玩家与“{q}”匹配",
+    "metaOne": "{n} 场 · 同队 {w} · 对阵 {a}"
   },
   "account": {
     "menu": "账号",
@@ -980,7 +992,8 @@
     "heldDeaths": "保持住的：你的阵亡次数和平时一样。",
     "heldSpecials": "保持住的：你的特殊武器。",
     "heldPaint": "保持住的：你的涂地。",
-    "scope": "每分钟数据，不计算目标表现。"
+    "scope": "每分钟数据，不计算目标表现。",
+    "carriedOne": "{n} 场胜利由队友接力"
   },
   "decisive": {
     "title": "关键比赛",
@@ -1051,7 +1064,6 @@
     "record": "战绩",
     "vsPrev": "与上一周相比",
     "time": "游戏时间",
-    "sessionsDays": "{s} 个时段 · {d} 天",
     "prevForm": "上一周：{v}",
     "tilts": "艰难的时段",
     "tiltsHelp": "连输 3 场及以上",
@@ -1078,7 +1090,11 @@
     "emptyMonth": "本月没有比赛。",
     "calendar": "日历",
     "calendarHelp": "每天一格：比赛数和胜率。点击某天查看当天的游戏时段。",
-    "calN": "{n}场"
+    "calN": "{n}场",
+    "sessionsN": "{n} 个时段",
+    "sessionsNOne": "{n} 个时段",
+    "daysN": "{n} 天",
+    "daysNOne": "{n} 天"
   },
   "bench": {
     "title": "你与对局中其他 {weapon} 玩家的对比",
@@ -1731,7 +1747,9 @@
     "now": "最近{w}场：",
     "season": "赛季平均：",
     "count": "此模式共{n}场。",
-    "countWeapon": "此模式下使用{weapon}共{n}场。"
+    "countWeapon": "此模式下使用{weapon}共{n}场。",
+    "countOne": "此模式共{n}场。",
+    "countWeaponOne": "此模式下使用{weapon}共{n}场。"
   },
   "series": {
     "rankTitle": "段位与分数",
@@ -2050,7 +2068,8 @@
       "note": "取自每场对战8名玩家的装备。",
       "youRow": "你（全部对战）",
       "mine": "你的配装",
-      "players": "{n}名玩家"
+      "players": "{n}名玩家",
+      "playersOne": "{n} 名玩家"
     },
     "effects": {
       "title": "每项能力对你的效果",
@@ -2110,7 +2129,8 @@
       "usual": "常用"
     },
     "widen": "查看所有模式和赛季",
-    "thisWeapon": "这把武器"
+    "thisWeapon": "这把武器",
+    "sessionNewOne": "正在用{weapon}测试新配装：目前 {n} 场。"
   },
   "rel": {
     "few": "对战不足（至少 10 场）",
@@ -2172,5 +2192,43 @@
     "leftOne": "还差 1 场",
     "sessions": "约 {n} 个时段",
     "sessionsOne": "约 1 个时段"
+  },
+  "fbar": {
+    "label": "筛选",
+    "series": "挑战",
+    "open": "开放"
+  },
+  "state": {
+    "errorTitle": "无法显示此页面",
+    "errorSafe": "你的对战记录安全保存在电脑上。",
+    "offlineTitle": "SPLATS 没有响应",
+    "offlineText": "请在电脑上重新启动 SPLATS，然后重试。你的对战记录都在。",
+    "of": "{have} / {need}",
+    "more": "还差 {n} 场",
+    "moreOne": "还差 {n} 场",
+    "emptyFilters": "没有符合筛选条件的对战",
+    "emptyFiltersText": "换个模式、赛季或武器，就能看到其他对战。",
+    "widen": "查看全部对战",
+    "auto": "{n} 秒后重试"
+  },
+  "duel": {
+    "viewDuel": "对决",
+    "viewClassic": "旧版",
+    "title": "正面对比",
+    "metric": "比较项目",
+    "m": {
+      "ka": "击倒＋助攻",
+      "deaths": "阵亡",
+      "specials": "特殊武器",
+      "paint": "涂地"
+    },
+    "koAt": "{at} 击倒获胜",
+    "after": "时间到 {at}",
+    "you": "你",
+    "total": "{what}合计",
+    "tip": "点按玩家可查看其装备和主页。",
+    "builds": "所有玩家的配装",
+    "open": "展开",
+    "close": "收起"
   }
 }

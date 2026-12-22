@@ -283,7 +283,17 @@
     "nintendoLegend": "ゲーム開始以来の全バトルから任天堂が計算した勝率です。任天堂は戦数を公開していないため、シーズン・パッチ・ブキで絞り込めず、SPLATSの記録とは分けて表示します。",
     "nintendoEmpty": "任天堂の記録は次の同期で届きます。",
     "lastPlayed": "最終プレイ：{when}",
-    "updated": "更新：{when}"
+    "updated": "更新：{when}",
+    "view": "表示",
+    "viewCards": "カード",
+    "viewTable": "表",
+    "refLine": "ルールごとの平均",
+    "good": "得意なステージ",
+    "goodHelp": "ふだんの成績を上回るステージ。差がはっきりしている順です。",
+    "work": "練習したいステージ",
+    "workHelp": "ふだんの成績を下回るステージです。",
+    "few": "まだ試合が少ないステージ",
+    "fewText": "この条件で最もプレイしているのは{map}です。{n}試合からステージを評価します。"
   },
   "history": {
     "title": "履歴",
@@ -298,7 +308,8 @@
     "weapon": "ブキ",
     "xp": "XP",
     "count": "{n}戦",
-    "withReplay": "リプレイコードあり"
+    "withReplay": "リプレイコードあり",
+    "countOne": "{n}試合"
   },
   "match": {
     "back": "← 戻る",
@@ -322,7 +333,8 @@
   },
   "search": {
     "meta": "{n}戦 · 味方{w} · 敵{a}",
-    "none": "「{q}」に一致する対戦プレイヤーはいません"
+    "none": "「{q}」に一致する対戦プレイヤーはいません",
+    "metaOne": "{n}戦 · 味方{w} · 敵{a}"
   },
   "account": {
     "menu": "アカウント",
@@ -980,7 +992,8 @@
     "heldDeaths": "キープできているもの：デス数はいつもどおりです。",
     "heldSpecials": "キープできているもの：スペシャル。",
     "heldPaint": "キープできているもの：塗り。",
-    "scope": "1分あたりのスタッツ。ルール関与は測っていません。"
+    "scope": "1分あたりのスタッツ。ルール関与は測っていません。",
+    "carriedOne": "チームがカバーしてくれた勝ち {n}"
   },
   "decisive": {
     "title": "勝負どころの試合",
@@ -1051,7 +1064,6 @@
     "record": "戦績",
     "vsPrev": "前の週との比較",
     "time": "プレイ時間",
-    "sessionsDays": "{s}セッション・{d}日",
     "prevForm": "前の週：{v}",
     "tilts": "苦しいセッション",
     "tiltsHelp": "3連敗以上",
@@ -1078,7 +1090,11 @@
     "emptyMonth": "この月の試合はありません。",
     "calendar": "カレンダー",
     "calendarHelp": "1日1マス：試合数と勝率。日付をクリックするとその日のセッションを表示します。",
-    "calN": "{n}試合"
+    "calN": "{n}試合",
+    "sessionsN": "{n}セッション",
+    "sessionsNOne": "{n}セッション",
+    "daysN": "{n}日",
+    "daysNOne": "{n}日"
   },
   "bench": {
     "title": "あなたの試合にいた他の{weapon}使いとの比較",
@@ -1731,7 +1747,9 @@
     "now": "直近{w}試合：",
     "season": "シーズン平均：",
     "count": "このモードで{n}試合。",
-    "countWeapon": "このモードで{weapon}を使った{n}試合。"
+    "countWeapon": "このモードで{weapon}を使った{n}試合。",
+    "countOne": "このモードで{n}試合。",
+    "countWeaponOne": "このモードで{weapon}を使った{n}試合。"
   },
   "series": {
     "rankTitle": "ウデマエとポイント",
@@ -2050,7 +2068,8 @@
       "note": "各試合の8人のギアから集計。",
       "youRow": "あなた（全試合）",
       "mine": "あなたの構成",
-      "players": "{n}人"
+      "players": "{n}人",
+      "playersOne": "{n}人"
     },
     "effects": {
       "title": "ギアパワーごとの効果（あなたの場合）",
@@ -2110,7 +2129,8 @@
       "usual": "いつもの"
     },
     "widen": "すべてのモードとシーズンを表示",
-    "thisWeapon": "このブキ"
+    "thisWeapon": "このブキ",
+    "sessionNewOne": "{weapon}で新しいギアを試用中：今のところ{n}試合。"
   },
   "rel": {
     "few": "試合が少ない（最低10）",
@@ -2172,5 +2192,43 @@
     "leftOne": "あと1戦",
     "sessions": "約{n}セッション",
     "sessionsOne": "約1セッション"
+  },
+  "fbar": {
+    "label": "フィルター",
+    "series": "チャレンジ",
+    "open": "オープン"
+  },
+  "state": {
+    "errorTitle": "このページを表示できませんでした",
+    "errorSafe": "試合の記録はPCに保存されています。",
+    "offlineTitle": "SPLATSが応答していません",
+    "offlineText": "PCでSPLATSを起動し直してから、もう一度お試しください。試合の記録は無事です。",
+    "of": "{have} / {need}",
+    "more": "あと{n}試合",
+    "moreOne": "あと{n}試合",
+    "emptyFilters": "この条件の試合はありません",
+    "emptyFiltersText": "モード、シーズン、ブキを変えると、ほかの試合が見られます。",
+    "widen": "すべての試合を見る",
+    "auto": "{n}秒後に再試行します"
+  },
+  "duel": {
+    "viewDuel": "対決",
+    "viewClassic": "前の表示",
+    "title": "両チームの比較",
+    "metric": "比べる項目",
+    "m": {
+      "ka": "たおした数＋アシスト",
+      "deaths": "やられた数",
+      "specials": "スペシャル",
+      "paint": "塗り"
+    },
+    "koAt": "{at}でノックアウト",
+    "after": "時間切れ {at}",
+    "you": "あなた",
+    "total": "{what}の合計",
+    "tip": "プレイヤーを選ぶと、ギアとページが見られます。",
+    "builds": "全員のギア",
+    "open": "開く",
+    "close": "閉じる"
   }
 }
