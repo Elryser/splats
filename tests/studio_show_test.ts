@@ -86,3 +86,10 @@ Deno.test("the chapters: from zero, in OBS's own time when it is known, one line
   c = moment(c, { kind: "map", n: 1 }, at(2), null); // twice the same map: kept once
   assertEquals(chapters(c).map((x) => x.ms), [0, 120000]);
 });
+
+Deno.test("1.7: the style of the score and the picture behind the screens; a show kept by 1.6 has the usual ones", () => {
+  const old = cleanShow({ look: { place: "br", size: 120 } }).look;
+  assertEquals([old.style, old.photo, old.place, old.size], ["block", true, "br", 120]);
+  const s = patchShow(emptyShow(), { look: { style: "sides", photo: false } }).look;
+  assertEquals([s.style, s.photo, patchShow(emptyShow(), { look: { style: "huge", photo: 1 } }).look.style], ["sides", false, "block"]);
+});

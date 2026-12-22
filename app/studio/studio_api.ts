@@ -5,9 +5,10 @@ import { winRate } from "../analyze/stats.ts";
 import { type AppLang, isAppLang } from "../lang.ts";
 import { dict, fill } from "../i18n_server.ts";
 import { Localizer } from "../lexicon/localize.ts";
+import { stageList } from "../lexicon/stages.ts";
 import { lanAddresses, PHONE_PORT, readPhone } from "../server/phone.ts";
 import { opponentsNamed, teamMatchKeys } from "../team/team_api.ts";
-import { readPrep } from "../team/prep_api.ts";
+import { prepFor } from "../team/prep_api.ts";
 import { sessionsOf } from "../coach/coach_api.ts";
 import { goalsPayload } from "../analyze/analysis_api.ts";
 import type { NormalizedPlayer, Rule } from "../types.ts";
@@ -119,7 +120,7 @@ function solo(app: App, acc: string, loc: Localizer, now: Date) {
     const m = app.repo.getMatch(acc, key);
     if (!m) return null;
     return {
-      key, outcome: m.outcome, mode: m.mode, rule: m.rule, stageName: loc.name("stage", m.stageId, m.stageName), stageImg: loc.img("stage", m.stageId), weaponName: loc.name("weapon", m.self.weaponId, m.self.weaponName),
+      key, outcome: m.outcome, mode: m.mode, rule: m.rule, stageName: loc.name("stage", m.stageId, m.stageName), stageImg: loc.stagePhoto(m.stageId, (k) => app.images.has(k)), weaponName: loc.name("weapon", m.self.weaponId, m.self.weaponName),
       weaponImg: loc.img("weapon", m.self.weaponId), kills: m.self.kills, assists: m.self.assists, deaths: m.self.deaths, specials: m.self.specials, ko: !!m.knockout, my: m.myScore, their: m.theirScore,
       xp: m.xpBefore !== null && m.xpAfter !== null && m.xpBefore !== undefined ? Math.round((m.xpAfter - m.xpBefore) * 10) / 10 : null, medals: loc.awardList(m.awards, m.rule).map((a) => ({ name: a.name, gold: a.gold })), set: m.set,
     };
@@ -132,22 +133,42 @@ function solo(app: App, acc: string, loc: Localizer, now: Date) {
   };
 }
 
+/**
+ * An example for the look tab: what is chosen already, the rest filled with the player's own latest matches, so that
+ * every screen can be seen before the first map is played. Never sent to OBS.
+ */
+function example(app: App, acc: string, s: Show, loc: Localizer): Show {
+  const all = app.repo.allMatches({ accountId: acc }).filter((m) => m.outcome === "win" || m.outcome === "loss"), priv = all.filter((m) => m.mode === "private");
+  const last = (priv.length ? priv : all).reduce<typeof all[number] | null>((a, b) => (!a || b.playedAt > a.playedAt ? b : a), null);
+  const maps = stageList(app.repo, acc, loc).filter((x) => loc.stagePhoto(x.id, (k) => app.images.has(k)) || last?.stageId === x.id), won = score(s);
+  const games = s.games.map((g, i) => (g.rule || g.stageId ? g : { ...g, rule: RULES[i % 4], stageId: maps.length ? maps[(i * 7 + 3) % maps.length].id : null }));
+  if (won.a + won.b) return { ...s, games };
+  const own = s.own ?? "a", mine = last?.outcome === "win" ? own : other(own);
+  return { ...s, games: games.map((g, i) => (i === 0 ? { ...g, winner: other(mine), a: mine === "a" ? 48 : 100, b: mine === "a" ? 100 : 48, sec: 268 }
+    : i === 1 ? { ...g, winner: mine, a: mine === "a" ? 87 : 62, b: mine === "a" ? 62 : 87, sec: 300, key: last?.key ?? null }
+    : i === 2 && s.bo > 3 ? { ...g, winner: own, a: own === "a" ? 71 : 55, b: own === "a" ? 55 : 71, sec: 300, key: last?.key ?? null } : g)) };
+}
+
 /** OBS's screen: only what is meant to be seen. */
-export function airPayload(app: App, acc: string, now = new Date()) {
-  const s = app.studio.show(acc), lang = airLang(app, s), loc = new Localizer(app.repo.lexicon(), lang);
+export function airPayload(app: App, acc: string, now = new Date(), o: { example?: boolean } = {}) {
+  const s0 = app.studio.show(acc), s = o.example && s0.kind === "set" ? example(app, acc, s0, new Localizer(app.repo.lexicon(), airLang(app, s0))) : s0, lang = airLang(app, s), loc = new Localizer(app.repo.lexicon(), lang);
   const base = { v: app.studio.v, kind: s.kind, onAir: s.onAir, scene: s.scene, until: s.until, note: s.note, title: s.title, round: s.round, look: s.look, lang, theme: app.settings().theme, colors: app.settings().colors, replay: app.studio.replaying,
     card: s.card && (!s.card.until || s.card.until > now.toISOString()) ? s.card : null, casters: s.casters };
-  if (s.kind === "solo") return { ...base, solo: solo(app, acc, loc, now) };
+  if (s.kind === "solo") {
+    const x = solo(app, acc, loc, now);
+    return { ...base, solo: o.example ? { ...x, pop: x.pop ?? x.last } : x };
+  }
   const games = played(app, acc, s), sc = score(s), cur = currentGame(s), won = winnerOf(s);
   const names = new Map(app.repo.allMatches({ accountId: acc }).map((m) => [m.stageId, m.stageName]));
   const team = (side: Side) => ({ ...s[side], name: nameOf(s, side, lang), score: sc[side] });
   return {
     ...base, bo: s.bo, needed: needed(s.bo), a: team("a"), b: team("b"), current: cur, winner: won,
     games: s.games.map((g, i) => ({
-      rule: g.rule, stageName: g.stageId ? loc.name("stage", g.stageId, names.get(g.stageId) ?? g.stageId) : null, stageImg: loc.img("stage", g.stageId), winner: g.winner, a: g.a, b: g.b, ko: g.ko, sec: g.sec,
+      rule: g.rule, stageName: g.stageId ? loc.name("stage", g.stageId, names.get(g.stageId) ?? g.stageId) : null, stageImg: loc.stagePhoto(g.stageId, (k) => app.images.has(k)), winner: g.winner, a: g.a, b: g.b, ko: g.ko, sec: g.sec,
       state: g.winner ? "done" : i === cur ? "now" : won || !g.stageId && !g.rule ? "off" : i >= minMaps(sc, s.bo) ? "maybe" : "next",
     })),
     table: table(games, loc), leaders: leaders(games),
+    ...(o.example ? { say: pointsOf(app, acc, s, loc, games).filter((p) => p.value).map(({ id, value, text }) => ({ id, value, text, until: null }))[0] ?? null } : {}),
   };
 }
 /** The maps that will be played whatever happens; the next ones only if they are needed. */
@@ -155,13 +176,13 @@ const minMaps = (sc: { a: number; b: number }, bo: number) => sc.a + sc.b + need
 
 export async function studioPayload(app: App, acc: string, o: { remote: boolean; port: number }, now = new Date()) {
   const s = app.studio.show(acc), lang = app.settings().lang, loc = new Localizer(app.repo.lexicon(), lang), air = new Localizer(app.repo.lexicon(), airLang(app, s));
-  const games = played(app, acc, s), names = new Map(app.repo.allMatches({ accountId: acc }).map((m) => [m.stageId, m.stageName]));
-  for (const k of loc.known("stage")) if (!names.has(k)) names.set(k, k);
+  const games = played(app, acc, s);
+  const has = (k: string) => app.images.has(k);
   const { password, ...cfg } = app.studio.prefs(), scenes = await app.studio.scenes(), ph = readPhone(app.repo);
   return {
     v: app.studio.v, now: now.toISOString(), show: { ...s, a: { ...s.a, shown: nameOf(s, "a", lang) }, b: { ...s.b, shown: nameOf(s, "b", lang) } }, score: score(s), needed: needed(s.bo), current: currentGame(s), winner: winnerOf(s),
     points: s.kind === "set" ? pointsOf(app, acc, s, air, games) : [], table: table(games, loc), chapters: chapters(s),
-    rules: RULES, stages: [...names].map(([id, name]) => ({ id, name: loc.name("stage", id, name) })).sort((x, y) => x.name.localeCompare(y.name)), prep: readPrep(app.repo, acc),
+    rules: RULES, stages: stageList(app.repo, acc, loc).map((x) => ({ ...x, img: loc.stagePhoto(x.id, has) })), prep: prepFor(app.repo, acc, loc),
     teams: app.repo.teams(acc).map((t) => ({ id: t.id, name: t.name })), opponents: opponentsNamed(app.repo, acc).list.slice(0, 40).map(({ id, name, lead, matches }) => ({ id, name, lead, matches })),
     /** The phone changes the show only when the player allowed it on the PC. */
     canDrive: !o.remote || cfg.remote, onPhone: o.remote, replaying: app.studio.replaying,

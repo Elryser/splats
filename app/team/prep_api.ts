@@ -3,6 +3,7 @@
 // (ui/js/set_prep.js), so what it says and what it shows cannot differ.
 import type { Repo } from "../db/repo.ts";
 import type { Localizer } from "../lexicon/localize.ts";
+import { stageList, versusTwin } from "../lexicon/stages.ts";
 import { winRate } from "../analyze/stats.ts";
 import type { Rule } from "../types.ts";
 import { opponentsNamed, teamMatchKeys } from "./team_api.ts";
@@ -19,6 +20,15 @@ export function readPrep(repo: Repo, accountId: string): { maps: string[]; bo: n
   } catch {
     return { maps: [], bo: 5 };
   }
+}
+
+/** The same, without the maps of Salmon Run that could be ticked before 1.7. */
+export function prepFor(repo: Repo, accountId: string, loc: Localizer): { maps: string[]; bo: number } {
+  const { maps, bo } = readPrep(repo, accountId);
+  return { maps: [...new Set(maps.flatMap((k) => {
+    const i = k.indexOf("|"), id = versusTwin(loc, k.slice(i + 1));
+    return id ? [`${k.slice(0, i)}|${id}`] : [];
+  }))], bo };
 }
 
 export function savePrep(repo: Repo, accountId: string, raw: Record<string, unknown>): void {
@@ -41,10 +51,8 @@ export function prepPayload(repo: Repo, accountId: string, loc: Localizer, o: { 
   const vsKeys = new Set(theirs.map((r) => r.key));
   const vs = ranked.filter((m) => vsKeys.has(m.key));
 
-  const { maps, bo } = readPrep(repo, accountId);
-  const names = new Map(repo.allMatches({ accountId }).map((m) => [m.stageId, m.stageName]));
-  for (const k of loc.known("stage")) if (!names.has(k)) names.set(k, k);
-  const stage = (id: string) => ({ stageId: id, stageName: loc.name("stage", id, names.get(id) ?? id), stageImg: loc.img("stage", id) });
+  const { maps, bo } = prepFor(repo, accountId, loc), all = stageList(repo, accountId, loc), names = new Map(all.map((s) => [s.id, s.name]));
+  const stage = (id: string) => ({ stageId: id, stageName: names.get(id) ?? loc.name("stage", id, id), stageImg: loc.img("stage", id) });
   const wanted = maps.length ? maps : [...new Set([...mine, ...vs].map((m) => `${m.rule}|${m.stageId}`))];
   const cells = wanted.map((k) => {
     const [rule, id] = [k.slice(0, k.indexOf("|")), k.slice(k.indexOf("|") + 1)];
@@ -60,7 +68,7 @@ export function prepPayload(repo: Repo, accountId: string, loc: Localizer, o: { 
   }
   return {
     maps, bo, bestOf: BEST_OF, rules: RULES, avg: winRate(mine), cells,
-    stages: [...names.keys()].map(stage).sort((a, b) => a.stageName.localeCompare(b.stageName)),
+    stages: all.map((s) => stage(s.id)),
     opponents: list.map(({ id, name, lead, matches }) => ({ id, name, lead, matches })),
     opponent: opp
       ? {

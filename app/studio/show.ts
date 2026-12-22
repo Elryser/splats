@@ -7,6 +7,8 @@ export const SCENES = ["start", "live", "between", "pause", "end"] as const;
 export type Scene = typeof SCENES[number];
 export const BEST_OF = [3, 5, 7, 9];
 export const PLACES = ["tl", "tr", "bl", "br"] as const;
+/** The score in one corner, one team on each side of the game's clock, or as small as it gets (1.7). */
+export const STYLES = ["block", "sides", "mini"] as const;
 export type Side = "a" | "b";
 const RULES: Rule[] = ["zones", "tower", "rainmaker", "clams", "turf"];
 
@@ -22,6 +24,9 @@ export type Moment = { at: string; kind: "start" | "map" | "between" | "end" | "
 /** What the caster puts on air for a few seconds. */
 export type Card = { id: string; value: string; text: string; until: string | null };
 export type Look = {
+  style: typeof STYLES[number];
+  /** The picture of the map behind the full screens. */
+  photo: boolean;
   place: typeof PLACES[number]; size: number; score: boolean; casters: boolean; cardSec: number;
   /** Fill the set from the private battles, and go to "between two maps" when one ends. */
   auto: boolean; autoScene: boolean;
@@ -55,7 +60,7 @@ const MAX_MOMENTS = 200;
 export const needed = (bo: number) => (bo + 1) / 2;
 const noGame = (): ShowGame => ({ rule: null, stageId: null, winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null });
 const LOOK: Look = {
-  place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, session: true, xp: true, last: true, goal: true, pop: true, lang: "",
+  style: "block", photo: true, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, session: true, xp: true, last: true, goal: true, pop: true, lang: "",
 };
 
 export function emptyShow(): Show {
@@ -87,7 +92,7 @@ const cleanCasters = (raw: unknown) => (Array.isArray(raw) ? raw : []).slice(0, 
 const cleanLook = (raw: unknown, cur: Look): Look => {
   const l = obj(raw);
   return {
-    place: one(PLACES, l.place, cur.place), size: between(l.size, 70, 150, cur.size), cardSec: between(l.cardSec, 5, 60, cur.cardSec),
+    style: one(STYLES, l.style, cur.style), photo: bool(l.photo, cur.photo), place: one(PLACES, l.place, cur.place), size: between(l.size, 70, 150, cur.size), cardSec: between(l.cardSec, 5, 60, cur.cardSec),
     score: bool(l.score, cur.score), casters: bool(l.casters, cur.casters), auto: bool(l.auto, cur.auto), autoScene: bool(l.autoScene, cur.autoScene),
     session: bool(l.session, cur.session), xp: bool(l.xp, cur.xp), last: bool(l.last, cur.last), goal: bool(l.goal, cur.goal), pop: bool(l.pop, cur.pop),
     lang: typeof l.lang === "string" && /^([a-z]{2}-[A-Z]{2})?$/.test(l.lang) ? l.lang : cur.lang,

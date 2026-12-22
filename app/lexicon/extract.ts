@@ -3,7 +3,8 @@
 // (SplatNet names its images after the SHA-256 of the internal name, e.g. sha256("MainInk_Save")).
 import type { VsInfo } from "../collect/source.ts";
 
-export type LexKind = "stage" | "weapon" | "sub" | "special" | "power" | "gear" | "brand" | "badge" | "plate";
+/** "stageL": the large picture of a map, from the rotations. */
+export type LexKind = "stage" | "stageL" | "weapon" | "sub" | "special" | "power" | "gear" | "brand" | "badge" | "plate";
 export type LexName = { kind: LexKind; key: string; name: string };
 export type LexImage = { kind: LexKind; key: string; url: string };
 

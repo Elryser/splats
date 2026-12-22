@@ -2,6 +2,8 @@
 // live (the studio itself, the phone, the screen given to OBS). Every change goes through `write`, which tells them.
 import type { App } from "../app.ts";
 import type { Repo } from "../db/repo.ts";
+import { Localizer } from "../lexicon/localize.ts";
+import { isCoopStage, versusTwin } from "../lexicon/stages.ts";
 import { cleanObs, type ObsConfig, ObsLink } from "./obs_ws.ts";
 import { addAir, goToScene, type ObsHealth, obsHealth, obsPicture, obsScenes, playReplay } from "./obs_actions.ts";
 import { cleanShow, currentGame, emptyShow, fillFromMatch, moment, type Scene, SCENES, setScene, type Show } from "./show.ts";
@@ -78,6 +80,11 @@ export class Studio {
       s = cleanShow(JSON.parse(this.app.repo.getMeta(showKey(acc)) ?? "null"));
     } catch {
       return emptyShow();
+    }
+    // A map of Salmon Run could be chosen before 1.7: the map of the same name takes its place.
+    if (s.games.some((g) => g.stageId && isCoopStage(g.stageId))) {
+      const loc = new Localizer(this.app.repo.lexicon(), this.app.settings().lang);
+      s = { ...s, games: s.games.map((g) => ({ ...g, stageId: g.stageId && versusTwin(loc, g.stageId) })) };
     }
     // Left on air and forgotten (SPLATS closed in between): today's matches are not those of that show.
     const last = Math.max(...[s.startedAt, s.moments.at(-1)?.at].map((x) => Date.parse(x ?? "") || 0));

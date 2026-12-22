@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { chapterLines, drawMaps, stamp, tooClose, tooDark } from "../app/ui/js/studio_view.js";
+import { chapterLines, drawMaps, mapGroups, nextGame, stamp, tooClose, tooDark, turnRule } from "../app/ui/js/studio_view.js";
 
 // 1.6: the studio's page.
 Deno.test("the chapters, ready for YouTube: in order, never closer than ten seconds", () => {
@@ -19,4 +19,13 @@ Deno.test("maps drawn from the tournament's list: the rules in turn, no map twic
   const g = drawMaps(pool, 5, rules, () => 0);
   assertEquals([g.map((x: { rule: string }) => x.rule), g.map((x: { stageId: string }) => x.stageId)], [["zones", "tower", "rainmaker", "clams", "zones"], ["s1", "s3", "s4", "s5", "s2"]]);
   assertEquals([drawMaps([], 5, rules), drawMaps(["zones|s1"], 3, rules, () => 0.9).length], [[], 3]);
+});
+
+Deno.test("choosing the maps in pictures: the tournament's first, the next rule in turn, then the next map still empty", () => {
+  const stages = ["s1", "s2", "s3"].map((id) => ({ id })), rules = ["zones", "tower", "rainmaker", "clams"];
+  const ids = (l: { id: string }[]) => l.map((x) => x.id), g = mapGroups(stages, ["zones|s2", "tower|s1"], "zones");
+  assertEquals([ids(g.pool), ids(g.rest), ids(mapGroups(stages, ["zones|s2"], "clams").pool), ids(mapGroups(stages, ["zones|s2"], "clams").rest)], [["s2"], ["s1", "s3"], [], ["s1", "s2", "s3"]]);
+  const games = [{ rule: "clams", stageId: "s1" }, { rule: null, stageId: null }, { rule: "tower", stageId: "s2" }, { rule: null, stageId: null }];
+  assertEquals([turnRule(games, 0, rules), turnRule(games, 1, rules), turnRule(games, 3, rules)], ["zones", "zones", "rainmaker"]);
+  assertEquals([nextGame(games, 1), nextGame(games, 3), nextGame(games.map((x) => ({ ...x, stageId: "s" })), 0)], [3, 1, null]);
 });

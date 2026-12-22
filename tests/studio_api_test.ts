@@ -136,3 +136,19 @@ Deno.test("linked to OBS: its scenes follow the show, the show follows its scene
   }
   assertEquals(app.studio.link.state, "off");
 });
+
+Deno.test("1.7: the look tab is filled with an example, OBS never is", async () => {
+  const app = await demo();
+  await call(app, "POST", "", { a: { name: "BH" }, own: "a", bo: 5 });
+  const real = (await call(app, "GET", "/air")).d, ex = (await call(app, "GET", "/air?example=1")).d;
+  assertEquals([real.games.every((g: { winner: null; stageName: null }) => !g.winner && !g.stageName), real.table, "say" in real], [true, null, false]);
+  assertEquals([ex.a.score + ex.b.score, ex.a.score > ex.b.score, ex.games.every((g: { rule: string; stageName: string }) => g.rule && g.stageName), ex.table.a.length, ex.table.b.length], [3, true, true, 4, 4]);
+  assert_(ex.say.value && ex.say.text, JSON.stringify(ex.say));
+  // The set in progress is shown as it is.
+  await call(app, "POST", "/game", { side: "b" });
+  const now = (await call(app, "GET", "/air?example=1")).d;
+  assertEquals([now.a.score, now.b.score, (await call(app, "GET", "")).d.score], [0, 1, { a: 0, b: 1 }]);
+  await call(app, "POST", "", { kind: "solo" });
+  assertEquals([(await call(app, "GET", "/air")).d.solo.pop, typeof (await call(app, "GET", "/air?example=1")).d.solo.pop.key], [null, "string"]);
+  app.close();
+});

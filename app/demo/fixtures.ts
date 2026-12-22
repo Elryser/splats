@@ -46,11 +46,11 @@ export const SELF_UID = "a5ga4fxbbp4e7nqk3f3n";
 
 export const STAGES: [number, string][] = [
   [1, "Scorch Gorge"], [2, "Eeltail Alley"], [3, "Hagglefish Market"], [4, "Undertow Spillway"],
-  [5, "Mincemeat Metalworks"], [6, "Hammerhead Bridge"], [7, "Museum d'Alfonsino"], [8, "Mahi-Mahi Resort"],
-  [9, "Inkblot Art Academy"], [10, "Sturgeon Shipyard"], [11, "MakoMart"], [12, "Wahoo World"],
-  [13, "Flounder Heights"], [14, "Brinewater Springs"], [15, "Manta Maria"], [16, "Um'ami Ruins"],
-  [17, "Humpback Pump Track"], [18, "Crableg Capital"], [19, "Shipshape Cargo Co."], [20, "Robo ROM-en"],
-  [21, "Bluefin Depot"], [22, "Marlin Airport"], [23, "Lemuria Hub"], [24, "Barnacle & Dime"],
+  [6, "Mincemeat Metalworks"], [10, "Hammerhead Bridge"], [11, "Museum d'Alfonsino"], [12, "Mahi-Mahi Resort"],
+  [13, "Inkblot Art Academy"], [14, "Sturgeon Shipyard"], [15, "MakoMart"], [16, "Wahoo World"],
+  [9, "Flounder Heights"], [7, "Brinewater Springs"], [18, "Manta Maria"], [5, "Um'ami Ruins"],
+  [17, "Humpback Pump Track"], [19, "Crableg Capital"], [20, "Shipshape Cargo Co."], [21, "Robo ROM-en"],
+  [22, "Bluefin Depot"], [23, "Marlin Airport"], [24, "Lemuria Hub"], [8, "Barnacle & Dime"], [26, "Urchin Underpass"],
 ];
 
 // [id, name, sub, special]

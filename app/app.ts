@@ -343,8 +343,9 @@ export async function createApp(
       ? (url: string) => Promise.resolve(url.includes("/locale/") ? {} : url.includes("festivals.json") ? demoFestivalsJson() : demoSchedulesJson())
       : undefined,
     settings().lang,
-    (lang, slots, locale) => {
+    (lang, slots, locale, pictures) => {
       seedFromLocale(repo, lang, locale);
+      repo.upsertImages(pictures.map((p) => ({ kind: "stageL", key: p.id, img: images.want(p.url) ?? "" })));
       for (const sl of slots) for (const st of sl.stages) images.want(st.img);
       const fest = schedules.fest();
       if (fest) for (const u of [fest.img, ...fest.teams.map((tm) => tm.img)]) images.want(u);

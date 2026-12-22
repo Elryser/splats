@@ -52,3 +52,23 @@ export function drawMaps(pool, bo, rules, random = Math.random) {
   }
   return out;
 }
+
+/** The maps to choose from for a rule: the tournament's own first, when it has some for this rule (1.7). */
+export function mapGroups(stages, pool, rule) {
+  const own = new Set(pool.filter((k) => k.startsWith(`${rule}|`)).map((k) => k.slice(rule.length + 1)));
+  const inPool = stages.filter((s) => own.has(s.id));
+  return { pool: inPool, rest: inPool.length ? stages.filter((s) => !own.has(s.id)) : stages };
+}
+/** The next map with nothing chosen, after this one then from the start; null when they are all set. */
+export function nextGame(games, i) {
+  for (let k = 1; k < games.length; k++) {
+    const n = (i + k) % games.length;
+    if (!games[n].stageId && !games[n].winner) return n;
+  }
+  return null;
+}
+/** The rule a tournament would play next: the one after the last map's, in their usual turn. */
+export function turnRule(games, i, rules) {
+  const before = games.slice(0, i).findLast((g) => rules.includes(g.rule));
+  return before ? rules[(rules.indexOf(before.rule) + 1) % rules.length] : rules[0];
+}

@@ -16,7 +16,7 @@ export async function studioRoute(app: App, acc: string, req: Request, url: URL,
   if (req.method === "GET") {
     if (p === "") return json(await studioPayload(app, acc, o, now));
     if (p === "/live") return st.stream();
-    if (p === "/air") return json(airPayload(app, acc, now));
+    if (p === "/air") return json(airPayload(app, acc, now, { example: url.searchParams.has("example") }));
     if (p === "/obs") return json({ state: st.link.state, health: st.health, replaying: st.replaying });
     if (p === "/sources") return json({ sources: st.link.state === "on" ? await obsSources(st.link).catch(() => []) : [] });
     if (p === "/pictures.zip" && !o.remote) {

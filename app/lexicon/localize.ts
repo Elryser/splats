@@ -6,6 +6,7 @@ import { awardDict, awardForRule, medalKind, medalsOf } from "../analyze/medals.
 import type { AppLang } from "../lang.ts";
 import type { LexKind } from "./extract.ts";
 import { translateTitle } from "./titles.ts";
+import { isVsStage } from "./stages.ts";
 
 export class Localizer {
   private other: AppLang;
@@ -65,7 +66,13 @@ export class Localizer {
   /** URL of the locally cached image, or null when none is known. */
   img(kind: LexKind, key: string | null | undefined): string | null {
     if (!key) return null;
-    const k = this.lex.images.get(`${kind}|${key}`);
+    const k = this.lex.images.get(`${kind}|${key}`) ?? (kind === "stage" ? this.lex.images.get(`stageL|${key}`) : undefined);
+    return k ? `/img/${k}` : null;
+  }
+
+  /** The largest picture of a map that is really on this PC: on air, a missing picture would be a hole. */
+  stagePhoto(id: string | null | undefined, has: (key: string) => boolean): string | null {
+    const k = id ? [this.lex.images.get(`stageL|${id}`), this.lex.images.get(`stage|${id}`)].find((x) => x && has(x)) : null;
     return k ? `/img/${k}` : null;
   }
 }
@@ -73,11 +80,11 @@ export class Localizer {
 // deno-lint-ignore no-explicit-any
 type Json = any;
 
-/** splatoon3.ink locale files name every stage, keyed by the SplatNet stage id. */
+/** splatoon3.ink locale files name every stage, keyed by the SplatNet stage id: the versus ones, not Salmon Run's. */
 export function seedFromLocale(repo: Repo, lang: AppLang, locale: Json) {
   const stages = locale?.stages ?? {};
   repo.upsertNames(
     lang,
-    Object.entries(stages).map(([key, v]) => ({ kind: "stage", key, name: String((v as Json)?.name ?? "") })),
+    Object.entries(stages).filter(([key]) => isVsStage(key)).map(([key, v]) => ({ kind: "stage", key, name: String((v as Json)?.name ?? "") })),
   );
 }

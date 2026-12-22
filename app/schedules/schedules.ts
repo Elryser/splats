@@ -3,6 +3,7 @@ import type { AppLang } from "../lang.ts";
 import { join } from "node:path";
 import type { Rule } from "../types.ts";
 import { USER_AGENT } from "../config.ts";
+import { stagePictures } from "../lexicon/stages.ts";
 
 export type RotationMode = "x" | "anarchy_open" | "anarchy_series" | "turf" | "challenge" | "fest";
 export type RotationSlot = {
@@ -141,7 +142,7 @@ export class Schedules {
     private cacheDir: string,
     private fetchJson: (url: string) => Promise<unknown> = fetchJsonWithUA,
     private lang: AppLang = "fr-FR",
-    private onData?: (lang: AppLang, slots: RotationSlot[], locale: Json) => void,
+    private onData?: (lang: AppLang, slots: RotationSlot[], locale: Json, pictures: { id: string; url: string }[]) => void,
   ) {
     this.file = this.fileFor(lang);
     try {
@@ -151,6 +152,7 @@ export class Schedules {
       this.festivals = c.festivals ?? null;
       this.festAt = c.festAt ?? 0;
       this.locale = c.locale ?? null;
+      this.pictures = c.pictures === true;
     } catch { /* no cache yet */ }
   }
 
@@ -168,6 +170,8 @@ export class Schedules {
   }
 
   private locale: Json = null;
+  /** The pictures of the maps were given with these rotations (1.7): an older copy asks for them at once. */
+  private pictures = false;
 
   /** The Splatfest in progress or starting within a week, or null. */
   fest(now = new Date()): FestInfo | null {
@@ -179,7 +183,7 @@ export class Schedules {
   }
 
   async refresh(now = Date.now()): Promise<void> {
-    if (now - this.fetchedAt < REFRESH_MS && this.slots.length) return;
+    if (now - this.fetchedAt < REFRESH_MS && this.slots.length && this.pictures) return;
     if (now - this.lastAttemptAt < RETRY_MS) return; // offline: don't hammer (and don't make every page wait)
     this.lastAttemptAt = now;
     try {
@@ -201,11 +205,12 @@ export class Schedules {
           this.festAt = now;
         } catch { /* keep the last copy */ }
       }
+      this.pictures = true;
       try {
-        this.onData?.(this.lang, this.slots, locale);
+        this.onData?.(this.lang, this.slots, locale, stagePictures(json));
       } catch { /* a listener failure must not lose the rotations */ }
       await Deno.mkdir(join(this.file, ".."), { recursive: true });
-      await Deno.writeTextFile(this.file, JSON.stringify({ at: now, slots: this.slots, festivals: this.festivals, festAt: this.festAt, locale: { festivals: this.locale?.festivals ?? {} } }));
+      await Deno.writeTextFile(this.file, JSON.stringify({ at: now, slots: this.slots, festivals: this.festivals, festAt: this.festAt, pictures: true, locale: { festivals: this.locale?.festivals ?? {} } }));
     } catch {
       // keep the last good copy
     }
