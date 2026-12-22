@@ -29,6 +29,16 @@ export class Localizer {
       fallback;
   }
 
+  /** Every id the game text names, in this language or English: all the stages, met or not. */
+  known(kind: LexKind): string[] {
+    const out = new Set<string>();
+    for (const k of this.lex.names.keys()) {
+      const [a, id, lang] = k.split("|");
+      if (a === kind && (lang === this.lang || lang === this.other)) out.add(id);
+    }
+    return [...out];
+  }
+
   /** Medal name → award id, from every language loaded. */
   awardDict(): Map<string, string> {
     return this.dict ??= awardDict([...(this.lex.awards ?? new Map()).values()]);

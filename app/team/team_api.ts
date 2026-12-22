@@ -170,6 +170,18 @@ export function setPayload(repo: Repo, accountId: string, id: string, loc: Local
   };
 }
 
+/** The opposing teams met, the last one first, and the lines of their players in the matches against you. */
+export function opponentsNamed(repo: Repo, accountId: string) {
+  const { sets, opponents } = load(repo, accountId), nm = names(repo, accountId);
+  return {
+    list: opponents.map((o) => ({ id: o.id, name: nameOf(nm, o), lead: o.players[0]?.name ?? "?", matches: o.matchWins + o.matchLosses, sets: o.sets })),
+    rowsOf: (id: string) => {
+      const own = new Set(opponents.find((o) => o.id === id)?.sets ?? []);
+      return sets.filter((s) => own.has(s.id)).flatMap((s) => s.rows).filter((r) => r.team !== "mine");
+    },
+  };
+}
+
 /** false when no opponent team has this id. */
 export function nameOpponent(repo: Repo, accountId: string, id: string, name: string): boolean {
   const team = load(repo, accountId).opponents.find((o) => o.id === id);

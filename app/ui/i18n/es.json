@@ -920,7 +920,8 @@
       "recordTitle": "Nuevo récord: {what}",
       "recordBody": "{value} (récord anterior: {old})",
       "friendTitle": "{name} está en línea",
-      "pauseBody": "En tu caso, tras una derrota, una pausa de 5 min o más: {pause} % de victorias, contra {direct} % si sigues al momento."
+      "pauseBody": "En tu caso, tras una derrota, una pausa de 5 min o más: {pause} % de victorias, contra {direct} % si sigues al momento.",
+      "cueTitle": "Tu consigna para esta sesión"
     },
     "csv": {
       "date": "Fecha",

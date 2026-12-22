@@ -1,5 +1,6 @@
 // Phone access (spec §4 bis): a second server on the local network, read-only, opened with a key.
-// The first visit with ?k=<key> leaves an HttpOnly cookie; nothing can be changed from the phone.
+// The first visit with ?k=<key> leaves an HttpOnly cookie. One thing can be written from the phone (1.5): the causes
+// of a match's deaths, since it lies next to the console while the replay plays. Everything else is refused.
 import type { App } from "../app.ts";
 import type { Repo } from "../db/repo.ts";
 import { handle } from "./server.ts";
@@ -8,6 +9,11 @@ export const PHONE_PORT = 47322;
 const COOKIE = "splats_k";
 /** Routes the phone never gets: whole-data downloads and diagnostics. */
 const BLOCKED = ["/api/backup", "/api/export.csv", "/api/diag"];
+
+/** The only write a phone may make: POST /api/deaths/<match>, a short list of known words. */
+export const phoneMayWrite = (method: string, path: string) => method === "POST" && /^\/api\/deaths\/[\w-]+$/.test(path);
+/** More than enough for 30 causes. */
+const MAX_WRITE = 2000;
 
 export type PhoneSettings = { enabled: boolean; key: string };
 
@@ -62,7 +68,7 @@ export function lanHandler(app: App, mainPort: number, settings: () => PhoneSett
     if (k !== null) {
       if (!same(k, ph.key)) return new Response("Bad key", { status: 401 });
       // SameSite=Lax (1.3.16): the link is often opened from another app (the camera reading the QR code), and Chrome
-      // does not send a Strict cookie on the redirect that follows. Lax is enough: the phone can only read.
+      // does not send a Strict cookie on the redirect that follows. Lax is enough: it is not sent with another site's POST.
       return new Response(null, {
         status: 302,
         headers: { location: "/", "set-cookie": `${COOKIE}=${ph.key}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000` },
@@ -70,10 +76,18 @@ export function lanHandler(app: App, mainPort: number, settings: () => PhoneSett
     }
     const cookie = (req.headers.get("cookie") ?? "").split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) ?? "";
     if (!same(cookie, ph.key)) return new Response("Open the link shown in SPLATS > Settings > Phone.", { status: 401 });
-    if (req.method !== "GET" && req.method !== "HEAD") return new Response(JSON.stringify({ code: "read_only" }), { status: 403 });
+    const reads = req.method === "GET" || req.method === "HEAD";
+    if (!reads) {
+      // Asked by SPLATS's own page (its header cannot be sent by another website), and only for the one write allowed.
+      const origin = req.headers.get("origin");
+      const own = req.headers.get("x-splats") === "1" && (origin === null || origin === `http://${req.headers.get("host")}`);
+      if (!own || !phoneMayWrite(req.method, url.pathname)) return new Response(JSON.stringify({ code: "read_only" }), { status: 403 });
+    }
     if (BLOCKED.some((b) => url.pathname === b || url.pathname.startsWith(`${b}/`))) return new Response(JSON.stringify({ code: "read_only" }), { status: 403 });
     // Same answers as the PC app, seen as if asked locally (the host check is for other websites, not the phone).
-    const local = new Request(`http://127.0.0.1:${mainPort}${url.pathname}${url.search}`, { headers: { host: `127.0.0.1:${mainPort}` } });
+    const local = new Request(`http://127.0.0.1:${mainPort}${url.pathname}${url.search}`, reads
+      ? { headers: { host: `127.0.0.1:${mainPort}` } }
+      : { method: "POST", body: (await req.text()).slice(0, MAX_WRITE), headers: { host: `127.0.0.1:${mainPort}`, "content-type": "application/json", "x-splats": "1" } });
     const res = await handle(local, app, mainPort, { readOnly: true });
     return res;
   };

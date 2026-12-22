@@ -920,7 +920,8 @@
       "recordTitle": "新紀錄：{what}",
       "recordBody": "{value}（原紀錄：{old}）",
       "friendTitle": "{name} 上線了",
-      "pauseBody": "你輸了之後休息5分鐘以上，勝率{pause}%；馬上繼續則是{direct}%。"
+      "pauseBody": "你輸了之後休息5分鐘以上，勝率{pause}%；馬上繼續則是{direct}%。",
+      "cueTitle": "本次對戰的提醒"
     },
     "csv": {
       "date": "日期",

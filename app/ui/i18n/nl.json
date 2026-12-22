@@ -920,7 +920,8 @@
       "recordTitle": "Nieuw record: {what}",
       "recordBody": "{value} (vorig record: {old})",
       "friendTitle": "{name} is online",
-      "pauseBody": "Bij jou na een verliespartij met een pauze van 5 min of meer: {pause}% winst, tegen {direct}% als je meteen verdergaat."
+      "pauseBody": "Bij jou na een verliespartij met een pauze van 5 min of meer: {pause}% winst, tegen {direct}% als je meteen verdergaat.",
+      "cueTitle": "Je geheugensteun voor deze sessie"
     },
     "csv": {
       "date": "Datum",

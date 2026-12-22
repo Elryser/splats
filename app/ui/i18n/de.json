@@ -920,7 +920,8 @@
       "recordTitle": "Neuer Rekord: {what}",
       "recordBody": "{value} (bisher: {old})",
       "friendTitle": "{name} ist online",
-      "pauseBody": "Bei dir nach einer Niederlage mit Pause ab 5 Min.: {pause} % Siege, gegen {direct} %, wenn du sofort weitermachst."
+      "pauseBody": "Bei dir nach einer Niederlage mit Pause ab 5 Min.: {pause} % Siege, gegen {direct} %, wenn du sofort weitermachst.",
+      "cueTitle": "Dein Merksatz für diese Session"
     },
     "csv": {
       "date": "Datum",

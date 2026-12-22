@@ -920,7 +920,8 @@
       "recordTitle": "New record: {what}",
       "recordBody": "{value} (previous record: {old})",
       "friendTitle": "{name} is online",
-      "pauseBody": "For you, after a loss, a break of 5 min or more: {pause}% wins, against {direct}% when you requeue at once."
+      "pauseBody": "For you, after a loss, a break of 5 min or more: {pause}% wins, against {direct}% when you requeue at once.",
+      "cueTitle": "Your reminder for this session"
     },
     "csv": {
       "date": "Date",

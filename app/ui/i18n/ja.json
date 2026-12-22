@@ -920,7 +920,8 @@
       "recordTitle": "自己ベスト更新：{what}",
       "recordBody": "{value}（これまで：{old}）",
       "friendTitle": "{name} がオンラインになりました",
-      "pauseBody": "あなたの場合、負けたあと5分以上休憩すると勝率{pause}%、すぐ次へは{direct}%です。"
+      "pauseBody": "あなたの場合、負けたあと5分以上休憩すると勝率{pause}%、すぐ次へは{direct}%です。",
+      "cueTitle": "今回のセッションの心がけ"
     },
     "csv": {
       "date": "日付",

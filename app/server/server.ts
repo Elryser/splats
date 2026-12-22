@@ -48,6 +48,11 @@ import { pointsBy, promotions, seasonSummaries } from "../analyze/anarchy_insigh
 import { rotationAdvice } from "../analyze/rotation_advice.ts";
 import { buildsPayload, trialNow } from "../analyze/builds_api.ts";
 import { insightsPayload } from "../analyze/insights_api.ts";
+import { cleanCauses, cleanCue, cueKey, deathsKey, deathSummary, readDeaths, saveDeaths, toReview } from "../analyze/deaths.ts";
+import { cleanMark, markPeriods, marksKey, MAX_MARKS, readMarks } from "../analyze/marks.ts";
+import { cleanTrial, readTrials, startTrial, stopTrial, trialReport, trialsKey } from "../analyze/trials.ts";
+import { prepPayload, savePrep } from "../team/prep_api.ts";
+import { phoneMayWrite } from "./phone.ts";
 import { seasonOf } from "../analyze/seasons.ts";
 
 /** Your rank and points as you gave them, for one account; null when none or unreadable. */
@@ -301,7 +306,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
   if (!p.startsWith("/api/")) return req.method === "GET" ? await serveStatic(p) : new Response(null, { status: 405 });
 
   // The phone gateway already refuses changes; this keeps any other read-only caller from making them.
-  if (opts.readOnly && req.method !== "GET" && req.method !== "HEAD") return json({ code: "read_only" }, 403);
+  if (opts.readOnly && req.method !== "GET" && req.method !== "HEAD" && !phoneMayWrite(req.method, p)) return json({ code: "read_only" }, 403);
   try {
     if (req.method === "GET" && p === "/api/status") return json({ ...(await status(app)), readOnly: !!opts.readOnly });
     if (req.method === "GET" && p === "/api/update") return json(updatePayload(app));
@@ -751,10 +756,77 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/insights") {
       return json(insightsPayload(app.repo, parseFilters(url, accountId, patches), loc, app.settings().sessionGapMin));
     }
+    // 1.5: the match review. The causes are what the player saw in the game's replay; the phone may send them too.
+    if (req.method === "GET" && p === "/api/deaths") {
+      const rows = app.repo.allMatches(parseFilters(url, accountId, patches)), reviews = readDeaths(app.repo.getMeta(deathsKey(accountId)));
+      const now = new Date();
+      return json({
+        ...deathSummary(rows, reviews), cue: app.repo.getMeta(cueKey(accountId)) ?? "",
+        todo: toReview(rows, reviews).map((m) => ({ ...withReplay(localizeRow(m, loc), patches, now), reviewed: m.reviewed })),
+      });
+    }
+    const death = /^\/api\/deaths\/([\w-]+)$/.exec(p);
+    if (death) {
+      const m = app.repo.getMatch(accountId, death[1]);
+      if (!m) return json({ code: "not_found" }, 404);
+      const lost = m.players.find((x) => x.isSelf)?.deaths ?? 0;
+      if (req.method === "POST") saveDeaths(app.repo, accountId, m.key, cleanCauses((await body(req)).causes, lost), new Date().toISOString());
+      else if (req.method !== "GET") return json({ code: "bad_request" }, 405);
+      const lm = withReplay({ ...localizeMatch(m, loc) }, patches);
+      return json({
+        key: m.key, playedAt: m.playedAt, mode: m.mode, rule: m.rule, stageName: lm.stageName, outcome: m.outcome, myScore: m.myScore, theirScore: m.theirScore,
+        replayCode: m.replayCode, replay: lm.replay, deaths: lost, causes: readDeaths(app.repo.getMeta(deathsKey(accountId)))[m.key]?.c ?? [],
+        next: toReview(app.repo.allMatches({ accountId }), readDeaths(app.repo.getMeta(deathsKey(accountId)))).find((x) => x.key !== m.key)?.key ?? null,
+      });
+    }
+    if (req.method === "POST" && p === "/api/cue") {
+      app.repo.setMeta(cueKey(accountId), cleanCue((await body(req)).text));
+      return json({ text: app.repo.getMeta(cueKey(accountId)) });
+    }
+    // 1.5: the marks the player writes on their time line. The same mode, rule and weapon as the page, every season.
+    if (req.method === "GET" && p === "/api/marks") {
+      const { from: _from, to: _to, ...f } = parseFilters(url, accountId, patches);
+      return json(markPeriods(app.repo.allMatches(f), readMarks(app.repo.getMeta(marksKey(accountId))), new Date()));
+    }
+    const mark = /^\/api\/marks(?:\/([\w-]+))?$/.exec(p);
+    if (mark && (req.method === "POST" || req.method === "PUT" || req.method === "DELETE")) {
+      const all = readMarks(app.repo.getMeta(marksKey(accountId))), id = mark[1];
+      if (req.method !== "POST" && !all.some((m) => m.id === id)) return json({ code: "not_found" }, 404);
+      const next = req.method === "DELETE" ? null : cleanMark(await body(req), new Date());
+      if (req.method !== "DELETE" && !next) return json({ code: "bad_mark" }, 400);
+      if (req.method === "POST" && all.length >= MAX_MARKS) return json({ code: "too_many" }, 400);
+      const list = req.method === "DELETE" ? all.filter((m) => m.id !== id)
+        : req.method === "PUT" ? all.map((m) => (m.id === id ? { ...m, ...next! } : m)) : [...all, { id: crypto.randomUUID(), ...next! }];
+      app.repo.setMeta(marksKey(accountId), JSON.stringify(list));
+      return json({ ok: true });
+    }
+    // 1.5: the trial that marks the matches by itself.
+    const trial = /^\/api\/trials(?:\/([\w-]+))?$/.exec(p);
+    if (trial) {
+      const read = () => readTrials(app.repo.getMeta(trialsKey(accountId)));
+      const write = (l: ReturnType<typeof read>) => app.repo.setMeta(trialsKey(accountId), JSON.stringify(l));
+      if (req.method === "POST" && trial[1] === "stop") write(stopTrial(read(), new Date()));
+      else if (req.method === "POST" && !trial[1]) {
+        const t = cleanTrial(await body(req));
+        if (!t) return json({ code: "bad_trial" }, 400);
+        write(startTrial(read(), t, new Date(), crypto.randomUUID()));
+      } else if (req.method === "DELETE" && trial[1]) write(read().filter((x) => x.id !== trial[1]));
+      else if (req.method !== "GET") return json({ code: "not_found" }, 404);
+      const rows = app.repo.allMatches({ accountId });
+      const names = new Map(rows.map((m) => [m.weaponId, m.weaponName]));
+      const list = read().map((x) => ({ ...trialReport(rows, x), weaponName: x.weaponId ? loc.name("weapon", x.weaponId, names.get(x.weaponId) ?? "") : null }));
+      return json({ current: list.find((x) => !x.to) ?? null, past: list.filter((x) => x.to).reverse() });
+    }
     if (req.method === "GET" && p === "/api/goals") return json(goalsPayload(app.repo, accountId));
     if (req.method === "POST" && p === "/api/goals") {
       saveGoals(app.repo, accountId, await body(req));
       return json(goalsPayload(app.repo, accountId));
+    }
+    // 1.5: getting ready for a set: the maps of the tournament and, with an opponent, what they played against you.
+    if (p === "/api/team/prep" && (req.method === "GET" || req.method === "POST")) {
+      if (req.method === "POST") savePrep(app.repo, accountId, await body(req));
+      const d = prepPayload(app.repo, accountId, loc, { team: Number(url.searchParams.get("team")) || null, opponent: url.searchParams.get("opponent") });
+      return d ? json(d) : json({ code: "not_found" }, 404);
     }
     if (req.method === "GET" && p === "/api/team") {
       const tid = url.searchParams.get("team");

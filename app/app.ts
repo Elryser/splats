@@ -6,6 +6,7 @@ import { autoBackup, checkCopyDir, copyBackup, type CopyDirError, makeBackup, re
 import { refreshDatamine, refreshTitles } from "./lexicon/datamine.ts";
 import { type AppLang, appLangOf, isAppLang } from "./lang.ts";
 import { goalAlerts } from "./coach/goal_alerts.ts";
+import { cueKey } from "./analyze/deaths.ts";
 import { goalsPayload } from "./analyze/analysis_api.ts";
 import { cleanPatches, DEFAULT_PATCHES, type Patch } from "./analyze/patches.ts";
 import { seedFromLocale } from "./lexicon/localize.ts";
@@ -410,6 +411,11 @@ export async function createApp(
     const rows = repo.allMatches({ accountId: id });
     const [cur] = buildSessions(rows, st.sessionGapMin, new Date());
     if (!cur) return;
+    // 1.5: the line the player wrote after a review, back at the first match of the session.
+    const cue = repo.getMeta(cueKey(id));
+    if (cue && cur.current && cur.keys.length <= 2) {
+      await notifier.send(id, { key: `cue:${cur.id}`, title: dict(st.lang).server.notify.cueTitle, body: cue }, st.notify);
+    }
     const form = sessionForm(rows, cur);
     const fat = buildFatigue(rows, st.sessionGapMin);
     const extra = { formLow: form.formLow, held: form.held, ideal: fat.idealLength, pause: pauseGain(fat) };

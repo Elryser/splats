@@ -920,7 +920,8 @@
       "recordTitle": "새 기록: {what}",
       "recordBody": "{value}(이전 기록: {old})",
       "friendTitle": "{name} 님이 온라인입니다",
-      "pauseBody": "내 경우 패배 후 5분 이상 쉬면 승률 {pause}%, 바로 다음 판은 {direct}%입니다."
+      "pauseBody": "내 경우 패배 후 5분 이상 쉬면 승률 {pause}%, 바로 다음 판은 {direct}%입니다.",
+      "cueTitle": "이번 세션의 다짐"
     },
     "csv": {
       "date": "날짜",
