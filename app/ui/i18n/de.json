@@ -2266,5 +2266,28 @@
     "basis": "aus {n} Sätzen",
     "basisOne": "aus {n} Satz",
     "cut": "Ende fehlt"
+  },
+  "mm": {
+    "title": "Waffenkarte",
+    "against": "Gegen",
+    "with": "Mit",
+    "titleAgainst": "Gegen jede Waffe",
+    "titleWith": "Mit jeder Waffe im Team",
+    "help": "Rechts die Waffen, die du am häufigsten triffst; oben die, bei denen du gewinnst. Im grauen Band reicht der Zufall als Erklärung.",
+    "avg": "dein Schnitt {rate}",
+    "youBeat": "Die schlägst du, sicher",
+    "theyBeat": "Die schlagen dich, sicher",
+    "goodWith": "Mit denen gewinnst du mehr, sicher",
+    "badWith": "Mit denen gewinnst du weniger, sicher",
+    "axis": "Von links nach rechts: Kämpfe, in denen du sie getroffen hast",
+    "left": "Waffen unter {min} Treffen, nicht gezeigt: {n}",
+    "few": "Eine Waffe kommt ab {n} Kämpfen auf die Karte.",
+    "more": "≈ {n} Siege mehr als üblich",
+    "moreOne": "≈ {n} Sieg mehr als üblich",
+    "less": "≈ {n} Siege weniger als üblich",
+    "lessOne": "≈ {n} Sieg weniger als üblich",
+    "hurts": "Wo es am meisten wehtut",
+    "helps": "Wo es am besten läuft",
+    "others": "Die anderen sicheren"
   }
 }

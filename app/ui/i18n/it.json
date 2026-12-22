@@ -2266,5 +2266,28 @@
     "basis": "in base a {n} set",
     "basisOne": "in base a {n} set",
     "cut": "fine mancante"
+  },
+  "mm": {
+    "title": "Mappa delle armi",
+    "against": "Contro",
+    "with": "Con",
+    "titleAgainst": "Contro ogni arma",
+    "titleWith": "Con ogni arma nella tua squadra",
+    "help": "A destra le armi che incontri di più; in alto quelle con cui vinci di più. Nella fascia grigia basta il caso a spiegare lo scarto.",
+    "avg": "la tua media {rate}",
+    "youBeat": "Le batti, è sicuro",
+    "theyBeat": "Ti battono, è sicuro",
+    "goodWith": "Con queste vinci di più, è sicuro",
+    "badWith": "Con queste vinci di meno, è sicuro",
+    "axis": "Da sinistra a destra: partite in cui l'hai incontrata",
+    "left": "armi incontrate meno di {min} volte, non mostrate: {n}",
+    "few": "Un'arma entra nella mappa da {n} partite in su.",
+    "more": "≈ {n} vittorie in più del solito",
+    "moreOne": "≈ {n} vittoria in più del solito",
+    "less": "≈ {n} vittorie in meno del solito",
+    "lessOne": "≈ {n} vittoria in meno del solito",
+    "hurts": "Dove fa più male",
+    "helps": "Dove funziona meglio",
+    "others": "Le altre sicure"
   }
 }

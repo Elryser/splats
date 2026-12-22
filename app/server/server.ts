@@ -39,6 +39,7 @@ import { checkRequest } from "./security.ts";
 import { DEFAULT_PORT, PORT_RANGE } from "../config.ts";
 import { buildOverview, currentX } from "../analyze/overview.ts";
 import { setStakes, xSetList } from "../analyze/set_stakes.ts";
+import { matchupDetail } from "../analyze/matchups.ts";
 import { withReplay } from "../analyze/replay_status.ts";
 import { rollingWinRate, TREND_GROUPS, TREND_WINDOWS } from "../analyze/trend.ts";
 import { anarchySeries } from "../analyze/anarchy_series.ts";
@@ -731,6 +732,14 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         players: a.crowns.players.slice(0, 20).map((c) => ({ ...c, info: app.crownOf(c.name, c.nameId, c.last) })),
       };
       return json({ ...a, crowns, rising });
+    }
+    // 1.4: one weapon of the matchups map in detail, under the same filters.
+    if (req.method === "GET" && p === "/api/matchup") {
+      const f = parseFilters(url, accountId, patches);
+      const side = url.searchParams.get("side") === "allies" ? "allies" : "enemies";
+      const stages = new Map(app.repo.allMatches(f).map((m) => [m.key, { stageId: m.stageId, stageName: m.stageName }]));
+      const d = matchupDetail(app.repo.teamRows(f), stages, url.searchParams.get("other") ?? "", side);
+      return json({ ...d, stages: d.stages.map((s) => ({ ...s, stageName: loc.name("stage", s.stageId, s.stageName) })) });
     }
     if (req.method === "GET" && p === "/api/builds") {
       const g = (k: string) => url.searchParams.get(k);

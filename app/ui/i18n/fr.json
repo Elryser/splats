@@ -2266,5 +2266,28 @@
     "basis": "d'après {n} sets",
     "basisOne": "d'après {n} set",
     "cut": "fin manquante"
+  },
+  "mm": {
+    "title": "Carte des armes",
+    "against": "Contre",
+    "with": "Avec",
+    "titleAgainst": "Contre chaque arme",
+    "titleWith": "Avec chaque arme dans ton équipe",
+    "help": "À droite, les armes que tu croises le plus ; en haut, celles contre qui tu gagnes. Dans la bande grise, le hasard suffit à expliquer l'écart.",
+    "avg": "ta moyenne {rate}",
+    "youBeat": "Tu les bats, c'est sûr",
+    "theyBeat": "Elles te battent, c'est sûr",
+    "goodWith": "Avec elles tu gagnes plus, c'est sûr",
+    "badWith": "Avec elles tu gagnes moins, c'est sûr",
+    "axis": "De gauche à droite : nombre de matchs où tu l'as croisée",
+    "left": "armes croisées moins de {min} fois, non affichées : {n}",
+    "few": "Une arme entre sur la carte à partir de {n} matchs.",
+    "more": "≈ {n} victoires de plus que d'habitude",
+    "moreOne": "≈ {n} victoire de plus que d'habitude",
+    "less": "≈ {n} victoires de moins que d'habitude",
+    "lessOne": "≈ {n} victoire de moins que d'habitude",
+    "hurts": "Là où ça fait le plus mal",
+    "helps": "Là où ça marche le mieux",
+    "others": "Les autres sûres"
   }
 }

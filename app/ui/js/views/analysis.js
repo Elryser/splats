@@ -10,6 +10,7 @@ import { img, initials, weaponIcon } from "../img.js";
 import { buildsTab } from "./builds.js";
 import { relClass, relVerdict, relWordKey } from "../reliability.js";
 import { hasNew, retenirTab } from "./retenir.js";
+import { matchMapBlock } from "./matchmap.js";
 
 const MIN_N = 10;
 const TABS = [["retenir", "analysis.tabRetenir"], ["perf", "analysis.tabPerf"], ["matchups", "analysis.tabMatchups"], ["builds", "analysis.tabBuilds"]];
@@ -232,10 +233,11 @@ function compsCard(c) {
       : h("p", { class: "muted" }, t("comp.noData")));
 }
 
-function matchupsTab(a) {
+function matchupsTab(a, ctx, q) {
   REF = a.matchups.overall?.rate ?? null;
   if (!a.performance.n) return h("section", { class: "card" }, h("p", { class: "muted" }, t("analysis.empty")));
   return [
+    matchMapBlock(a.matchups, ctx, q),
     risingCard(a.rising, a.matchups.overall?.rate ?? null),
     h("div", { class: "grid-2" }, matchupCard("enemies", a.matchups), matchupCard("allies", a.matchups)),
     compsCard(a.comps),
@@ -480,7 +482,7 @@ export async function render(root, ctx, arg) {
       const a = await analysis();
       body = !a.performance?.n && !a.matchups?.overall?.n
         ? h("section", { class: "card" }, noMatch(widen))
-        : tab === "matchups" ? matchupsTab(a) : h("div", { class: "stack" }, trendCard(ctx), perfTab(a, settings));
+        : tab === "matchups" ? matchupsTab(a, ctx, q) : h("div", { class: "stack" }, trendCard(ctx), perfTab(a, settings));
     }
     const fresh = tab !== "retenir" && hasNew(await insightsP);
     tintPage(filter.group);

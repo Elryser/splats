@@ -54,3 +54,16 @@ Deno.test("matchups carry your overall win %, the yardstick of each weapon's", (
   const m = buildMatchups(rows);
   assertEquals([m.overall.wins, m.overall.losses], [2, 1]);
 });
+
+Deno.test("one weapon in detail: per rule against your usual there, and the maps where it hurts (1.4)", async () => {
+  const { matchupDetail } = await import("../app/analyze/matchups.ts");
+  const foe = W(2010);
+  const mk = (o: "win" | "loss", rule: "zones" | "tower", weapon: string) => match(o, {}, { enemyWeapons: [weapon, W(40), W(40), W(40)] }).map((r) => ({ ...r, rule }));
+  const list = [mk("loss", "zones", foe), mk("loss", "zones", foe), mk("win", "tower", foe), mk("win", "zones", W(50)), mk("win", "tower", W(50))];
+  const stages = new Map(list.map((rows, i) => [rows[0].key, { stageId: i < 2 ? "S1" : "S2", stageName: i < 2 ? "Scorch Gorge" : "MakoMart" }]));
+  const d = matchupDetail(list.flat(), stages, foe, "enemies");
+  assertEquals(d.wr.n, 3);
+  assertEquals(d.rules.map((r) => [r.rule, r.wr.wins, r.wr.losses, r.ref]), [["zones", 0, 2, 1 / 3], ["tower", 1, 0, 1]]);
+  assertEquals(d.stages.map((s) => [s.stageName, s.wr.wins, s.wr.losses]), [["Scorch Gorge", 0, 2], ["MakoMart", 1, 0]]);
+  assertEquals(matchupDetail(list.flat(), stages, foe, "allies").wr.n, 0);
+});

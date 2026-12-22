@@ -2266,5 +2266,28 @@
     "basis": "op basis van {n} sets",
     "basisOne": "op basis van {n} set",
     "cut": "einde ontbreekt"
+  },
+  "mm": {
+    "title": "Wapenkaart",
+    "against": "Tegen",
+    "with": "Met",
+    "titleAgainst": "Tegen elk wapen",
+    "titleWith": "Met elk wapen in je team",
+    "help": "Rechts de wapens die je het vaakst tegenkomt; bovenaan die waarbij je het meest wint. In de grijze band is toeval genoeg om het verschil te verklaren.",
+    "avg": "je gemiddelde {rate}",
+    "youBeat": "Die versla je, zeker weten",
+    "theyBeat": "Die verslaan jou, zeker weten",
+    "goodWith": "Daarmee win je meer, zeker weten",
+    "badWith": "Daarmee win je minder, zeker weten",
+    "axis": "Van links naar rechts: gevechten waarin je het tegenkwam",
+    "left": "wapens die je minder dan {min} keer tegenkwam, niet getoond: {n}",
+    "few": "Een wapen komt vanaf {n} gevechten op de kaart.",
+    "more": "≈ {n} overwinningen meer dan normaal",
+    "moreOne": "≈ {n} overwinning meer dan normaal",
+    "less": "≈ {n} overwinningen minder dan normaal",
+    "lessOne": "≈ {n} overwinning minder dan normaal",
+    "hurts": "Waar het het meest pijn doet",
+    "helps": "Waar het het best gaat",
+    "others": "De andere zekere"
   }
 }

@@ -96,3 +96,15 @@ Deno.test("the headline names the rule where most losses are fast knockouts", ()
   ];
   assertEquals(lossProfile(rows).headline, { rule: "tower", kind: "koFast", n: 4, of: 5 });
 });
+
+Deno.test("the moment of each knockout taken, and how many losses went to time (1.4)", () => {
+  const rows = [
+    row("2026-10-20T20:00:00Z", "loss", { knockout: "loss", durationSec: 95 }),
+    row("2026-10-20T20:10:00Z", "loss", { knockout: "loss", durationSec: 210 }),
+    row("2026-10-20T20:20:00Z", "loss", { knockout: null, myScore: 40, theirScore: 50 }),
+    row("2026-10-20T20:30:00Z", "win", { knockout: "win", durationSec: 120 }),
+    row("2026-10-20T20:40:00Z", "loss", { rule: "turf", durationSec: 180 }),
+  ];
+  const p = lossProfile(rows);
+  assertEquals([p.koAt, p.onTime], [[95, 210], 1]);
+});

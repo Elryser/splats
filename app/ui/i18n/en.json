@@ -2266,5 +2266,28 @@
     "basis": "from {n} sets",
     "basisOne": "from {n} set",
     "cut": "end missing"
+  },
+  "mm": {
+    "title": "Weapon map",
+    "against": "Against",
+    "with": "With",
+    "titleAgainst": "Against each weapon",
+    "titleWith": "With each weapon on your team",
+    "help": "On the right, the weapons you meet most; at the top, the ones you win with or against. Inside the grey band, chance is enough to explain the gap.",
+    "avg": "your average {rate}",
+    "youBeat": "You beat them, that's sure",
+    "theyBeat": "They beat you, that's sure",
+    "goodWith": "You win more with them, that's sure",
+    "badWith": "You win less with them, that's sure",
+    "axis": "Left to right: matches in which you met it",
+    "left": "weapons met fewer than {min} times, not shown: {n}",
+    "few": "A weapon goes on the map from {n} matches.",
+    "more": "≈ {n} more wins than usual",
+    "moreOne": "≈ {n} more win than usual",
+    "less": "≈ {n} fewer wins than usual",
+    "lessOne": "≈ {n} fewer win than usual",
+    "hurts": "Where it hurts most",
+    "helps": "Where it works best",
+    "others": "The other sure ones"
   }
 }

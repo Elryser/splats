@@ -2266,5 +2266,28 @@
     "basis": "según {n} sets",
     "basisOne": "según {n} set",
     "cut": "falta el final"
+  },
+  "mm": {
+    "title": "Mapa de armas",
+    "against": "Contra",
+    "with": "Con",
+    "titleAgainst": "Contra cada arma",
+    "titleWith": "Con cada arma en tu equipo",
+    "help": "A la derecha, las armas que más te cruzas; arriba, con las que más ganas. Dentro de la banda gris, el azar basta para explicar la diferencia.",
+    "avg": "tu media {rate}",
+    "youBeat": "Les ganas, seguro",
+    "theyBeat": "Te ganan, seguro",
+    "goodWith": "Con ellas ganas más, seguro",
+    "badWith": "Con ellas ganas menos, seguro",
+    "axis": "De izquierda a derecha: combates en los que la has encontrado",
+    "left": "armas con menos de {min} encuentros, sin mostrar: {n}",
+    "few": "Un arma entra en el mapa a partir de {n} combates.",
+    "more": "≈ {n} victorias más de lo habitual",
+    "moreOne": "≈ {n} victoria más de lo habitual",
+    "less": "≈ {n} victorias menos de lo habitual",
+    "lessOne": "≈ {n} victoria menos de lo habitual",
+    "hurts": "Donde más duele",
+    "helps": "Donde mejor funciona",
+    "others": "Las otras seguras"
   }
 }

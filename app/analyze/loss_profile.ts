@@ -25,11 +25,13 @@ const empty = (): LossCounts => ({ n: 0, koFast: 0, koLate: 0, timeClose: 0, tim
 
 export function lossProfile(rows: MatchRow[]) {
   const total = empty();
+  const koAt: number[] = [];
   const rules = new Map<Rule, LossCounts>();
   const stages = new Map<string, LossCounts & { stageName: string }>();
   for (const r of rows) {
     const k = lossKind(r);
     if (!k) continue;
+    if (r.knockout === "loss") koAt.push(r.durationSec);
     for (const c of [total, rules.get(r.rule) ?? rules.set(r.rule, empty()).get(r.rule)!, stages.get(r.stageId) ?? stages.set(r.stageId, { ...empty(), stageName: r.stageName }).get(r.stageId)!]) {
       c.n++;
       c[k]++;
@@ -48,6 +50,9 @@ export function lossProfile(rows: MatchRow[]) {
   }
   return {
     total,
+    /** When each knockout was taken, in seconds (1.4), and the losses that went to time. */
+    koAt: koAt.sort((a, b) => a - b),
+    onTime: total.timeClose + total.timeWide,
     byRule,
     byStage: [...stages].map(([stageId, c]) => ({ stageId, ...c })).sort((a, b) => b.n - a.n || b.koFast - a.koFast),
     headline,

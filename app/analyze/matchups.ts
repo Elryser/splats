@@ -33,6 +33,33 @@ export function buildMatchups(rows: TeamRow[]) {
   };
 }
 
+/**
+ * One weapon in detail (1.4), against you ("enemies") or with you ("allies"): your win % per rule next to your usual
+ * one in that rule, and per map, the most lopsided first. `stages` gives each match's map.
+ */
+export function matchupDetail(rows: TeamRow[], stages: Map<string, { stageId: string; stageName: string }>, weaponId: string, side: "enemies" | "allies") {
+  const ms = byMatch(rows);
+  const met = ms.filter((m) => (side === "enemies" ? m.enemies : m.mates).some((r) => r.weaponId === weaponId));
+  const outcome = (m: typeof ms[number]) => ({ outcome: m.self.outcome });
+  const rules = (["zones", "tower", "rainmaker", "clams", "turf"] as const).flatMap((rule) => {
+    const wr = winRate(met.filter((m) => m.self.rule === rule).map(outcome));
+    return wr.n ? [{ rule, wr, ref: winRate(ms.filter((m) => m.self.rule === rule).map(outcome)).rate }] : [];
+  });
+  const byStage = new Map<string, { stageId: string; stageName: string; list: { outcome: Outcome }[] }>();
+  for (const m of met) {
+    const s = stages.get(m.self.key);
+    if (!s) continue;
+    const e = byStage.get(s.stageId) ?? { ...s, list: [] };
+    e.list.push(outcome(m));
+    byStage.set(s.stageId, e);
+  }
+  const list = [...byStage.values()].map(({ list, ...s }) => ({ ...s, wr: winRate(list) })).filter((s) => s.wr.n);
+  return {
+    wr: winRate(met.map(outcome)), rules,
+    stages: list.sort((a, b) => Math.abs(b.wr.losses - b.wr.wins) - Math.abs(a.wr.losses - a.wr.wins) || b.wr.n - a.wr.n),
+  };
+}
+
 /** Players met at least `min` times as opponents, keyed like the player page (account id, else name + tag). */
 export function recurring(rows: TeamRow[], min = 3) {
   const ms = byMatch(rows);
