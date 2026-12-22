@@ -1,4 +1,5 @@
 // Achievements in the running app (1.9): the first sync is silent, a match just played is said once with one sound.
+import { join } from "node:path";
 import { assert_ as assert, assertEquals } from "./_assert.ts";
 import { type AccountBackend, type App, createApp } from "../app/app.ts";
 import { handle } from "../app/server/server.ts";
@@ -67,7 +68,7 @@ Deno.test("a match just played: one notification, one sound, the highest tier's,
   const before = (await told()).length;
   await play();
   const said = (await told()).slice().filter((x) => x.sound?.includes("unlock"));
-  assertEquals([said.length, said[0].sound], [1, `${dir}/sounds/unlock1-d.wav`]);
+  assertEquals([said.length, said[0].sound], [1, join(dir, "sounds", "unlock1-d.wav")]);
   assertEquals((await told()).filter((x) => /record/i.test(x.title ?? "")).length, 0, "the kills record is not announced on top");
   assert((await told()).length > before);
   assert((await Deno.stat(said[0].sound)).size > 100_000);
