@@ -36,34 +36,67 @@ const median = (xs: number[]) => {
 };
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
-/** Finished X sets: matches of one rule in order, from the set's first match to the one that ends it. */
-export function xSets(rows: MatchRow[]): XSet[] {
-  const out: XSet[] = [];
+/** One X set as the Match X page lists it (1.4). */
+export type XSetRow = {
+  rule: string;
+  start: string;
+  at: string;
+  score: string;
+  /** null: still going, or its end is missing. */
+  won: boolean | null;
+  placement: boolean;
+  /** false when its first match is missing (SplatNet keeps 50 matches): its change cannot be told. */
+  whole: boolean;
+  before: number | null;
+  after: number | null;
+  xp: number | null;
+  matches: { key: string; outcome: string; stageId: string; stageName: string; knockout: boolean }[];
+};
+
+/** Every X set, oldest first: the matches of one rule in order, from a set's first match to the one that ends it. */
+export function xSetList(rows: MatchRow[]): XSetRow[] {
+  const out: XSetRow[] = [];
   const byRule = new Map<string, MatchRow[]>();
   for (const r of rows) {
-    if (r.mode !== "x" || !r.set || r.set.placement) continue;
+    if (r.mode !== "x" || !r.set) continue;
     byRule.set(r.rule, [...(byRule.get(r.rule) ?? []), r]);
   }
+  const push = (ms: MatchRow[]) => {
+    if (!ms.length) return;
+    const first = ms[0], last = ms[ms.length - 1], s = last.set!;
+    const ended = s.wins >= s.maxWins || s.losses >= s.maxLosses;
+    const before = first.xpBefore ?? null, after = last.xpAfter ?? null;
+    const whole = first.set!.wins + first.set!.losses === 1 && ms.length === s.wins + s.losses;
+    out.push({
+      rule: last.rule, start: first.playedAt, at: last.playedAt, score: `${s.wins}-${s.losses}`,
+      won: ended ? s.wins >= s.maxWins : null, placement: !!s.placement, whole, before, after,
+      xp: whole && before != null && after != null ? Math.round((after - before) * 10) / 10 : null,
+      matches: ms.map((m) => ({ key: m.key, outcome: m.outcome, stageId: m.stageId, stageName: m.stageName, knockout: !!m.knockout })),
+    });
+  };
   for (const ms of byRule.values()) {
     ms.sort((a, b) => a.playedAt.localeCompare(b.playedAt));
     let cur: MatchRow[] = [];
     for (const m of ms) {
       const s = m.set!;
-      if (s.wins + s.losses === 1) cur = []; // a set starts here, whatever came before
+      if (s.wins + s.losses === 1) { // a set starts here, whatever came before
+        push(cur);
+        cur = [];
+      }
       cur.push(m);
       if (s.wins < s.maxWins && s.losses < s.maxLosses) continue;
-      const first = cur[0], last = m;
-      const whole = first.set!.wins + first.set!.losses === 1 && cur.length === s.wins + s.losses;
-      if (whole && first.xpBefore != null && last.xpAfter != null) {
-        out.push({
-          score: `${s.wins}-${s.losses}`, won: s.wins >= s.maxWins, xp: last.xpAfter - first.xpBefore, week: weekOf(last.playedAt),
-          rule: last.rule, at: last.playedAt,
-        });
-      }
+      push(cur);
       cur = [];
     }
+    push(cur);
   }
-  return out;
+  return out.sort((a, b) => a.at.localeCompare(b.at));
+}
+
+/** The finished sets whose change is known, placement left out. */
+export function xSets(rows: MatchRow[]): XSet[] {
+  return xSetList(rows).filter((s) => s.won != null && s.whole && !s.placement && s.before != null && s.after != null)
+    .map((s) => ({ score: s.score, won: s.won!, xp: s.after! - s.before!, week: weekOf(s.at), rule: s.rule, at: s.at }));
 }
 
 export function setStakes(rows: MatchRow[], now = new Date()): SetStakes {

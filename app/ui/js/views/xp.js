@@ -6,6 +6,9 @@ import { fmtDateTime } from "../format.js";
 import { delta, L, num, pct, RANKED, replayChip, resultPill, tintPage, xpDelta } from "./common.js";
 import { seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { xpChart } from "./xpchart.js";
+import { pageHead } from "./filterbar.js";
+import { emptyState } from "./states.js";
+import { ruleGauges, setChart, setsCard, worthCard } from "./xsets.js";
 import { drawMetaTab, drawRankingTab, drawTop500Tab, pastSeasonsTable, rulesTable, tabBar } from "./matchx.js";
 
 let rule = "zones";
@@ -60,9 +63,13 @@ function goalBlock(ctx, goals, redraw) {
 
 export async function render(root, ctx) {
   tintPage("x");
+  let focus = null;
+  const pick = (x) => {
+    rule = x;
+    focus = x;
+    draw();
+  };
   const draw = async () => {
-    const ruleChips = h("div", { class: "chip-group", role: "group", "aria-label": t("common.rule") },
-      RANKED.map((x) => h("button", { type: "button", class: "btn-small", "aria-pressed": x === rule ? "true" : "false", onClick: () => { rule = x; draw(); } }, t(`rules.${x}`))));
     const tabs = tabBar(tab, (id) => {
       tab = id;
       draw();
@@ -70,8 +77,9 @@ export async function render(root, ctx) {
     if (tab !== "season") {
       const body = h("div", { class: "mx-body" });
       mount(root,
-        h("div", { class: "between" }, h("h1", { class: "page-title" }, t("xp.title")), h("div", { class: "filters" }, ruleChips)),
-        tabs,
+        pageHead(t("xp.title"), tabs),
+        h("div", { class: "fbar", role: "group", "aria-label": t("common.rule"), style: { "--fc": "var(--mode-x)" } },
+          h("div", { class: "fbar-modes" }, RANKED.map((x) => h("button", { type: "button", class: "fbar-chip", "aria-pressed": x === rule ? "true" : "false", onClick: () => { rule = x; draw(); } }, t(`rules.${x}`))))),
         body);
       if (tab === "top500") await drawTop500Tab(body, ctx, rule, draw);
       else if (tab === "meta") await drawMetaTab(body, ctx, rule);
@@ -80,12 +88,14 @@ export async function render(root, ctx) {
     }
     const picker = await seasonPicker(ctx, draw);
     const sq = seasonQuery(ctx);
-    const [series, list, overview, goals, profile] = await Promise.all([
+    const [series, list, overview, goals, profile, sets, stakes] = await Promise.all([
       ctx.api.get(`/api/xp?rule=${rule}${sq}`),
       ctx.api.get(`/api/matches?modes=x&rules=${rule}&limit=100${sq}`),
       ctx.api.get("/api/overview"),
       ctx.api.get("/api/goals"),
       ctx.api.get("/api/profile").catch(() => null),
+      ctx.api.get(`/api/x/sets?${sq.slice(1)}`),
+      ctx.api.get("/api/x/stakes").catch(() => null),
     ]);
     const current = ctx.seasons?.find((x) => x.current)?.id === ctx.season;
     const r = overview.rules.find((x) => x.rule === rule);
@@ -104,69 +114,40 @@ export async function render(root, ctx) {
     }, `SPLATS-saison-${overview.season.year}-${overview.season.name.toLowerCase()}.png`);
     const duoCard = h("section", { class: "card" });
     if (current) drawDuo(duoCard, ctx);
-    const stakesCard = h("section", { class: "card" });
-    if (current) drawStakes(stakesCard, ctx);
+    const mine = sets.rules[rule].sets, goal = current ? goals.rules[rule]?.goal ?? null : null;
+    const chart = setChart(mine, goal);
+    const matchTable = () => h("div", { class: "table-wrap" },
+      h("table", { class: "data num" },
+        h("thead", {}, h("tr", {}, [t("xp.when"), t("xp.map"), t("xp.result"), t("xp.xp"), t("xp.delta"), t("xp.replay")].map((c) => h("th", {}, c)))),
+        h("tbody", {}, list.items.map((m) => {
+          const d = xpDelta(m);
+          return h("tr", {},
+            h("td", {}, h("a", { href: `#/match/${encodeURIComponent(m.key)}`, style: { color: "var(--text)" } }, fmtDateTime(m.playedAt, L()))),
+            h("td", {}, m.stageName),
+            h("td", {}, resultPill(m)),
+            h("td", {}, num(m.xpAfter ?? m.xpBefore, 1)),
+            h("td", {}, d == null ? "—" : h("span", { class: d >= 0 ? "pos" : "neg" }, delta(d))),
+            h("td", {}, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, "—")));
+        }))));
     mount(root,
-      h("div", { class: "between" }, h("h1", { class: "page-title" }, t("xp.title")),
-        h("div", { class: "filters" }, share.button, picker, ruleChips)),
-      tabs,
+      pageHead(t("xp.title"), h("div", { class: "head-side" }, share.button, picker, tabs)),
       share.box,
-      h("section", { class: "card" },
-        current
-          ? h("div", { class: "stats-line num" },
-            h("span", { class: "big" }, r.xp == null ? "—" : num(r.xp, 1)),
-            r.measuring ? h("span", {}, t("xp.measuring", { w: r.measuring.wins, l: r.measuring.losses, max: r.measuring.max })) : null,
-            h("span", {}, `${t("home.sevenDays")} `, h("strong", { class: r.delta7d > 0 ? "pos" : r.delta7d < 0 ? "neg" : "" }, delta(r.delta7d))),
-            h("span", {}, `${t("home.peak")} `, h("strong", {}, num(r.peakSeason, 1))),
-            r.xp == null && r.lastSeasonXp != null ? h("span", { class: "muted" }, t("xp.lastSeason", { xp: num(r.lastSeasonXp, 1) })) : null)
-          : null,
-        current ? goalBlock(ctx, goals, draw) : null,
-        series.points.length ? xpChart(series, { w: 1000, hgt: 280 }) : h("p", { class: "muted" }, t("xp.noSeasonData"))),
+      ruleGauges({ rule, overview, goals, sets, current, onPick: pick }),
+      h("div", { class: "xs-row" },
+        h("section", { class: "card" },
+          h("div", { class: "between" }, h("h2", {}, chart ? t("xs.title") : t("xp.matchByMatch")), h("span", { class: "dim small-note num" }, chart ? chart.count : "")),
+          chart ? chart.node
+            : series.points.length ? xpChart(series, { w: 1000, hgt: 280 })
+            : emptyState({ title: t("xp.noSeasonData"), text: current ? t("mx.notPlayed") : null }),
+          current ? goalBlock(ctx, goals, draw) : null),
+        current && stakes ? worthCard(stakes) : null),
+      mine.length || list.total ? setsCard(mine, { total: list.total, matchTable }) : null,
+      current ? duoCard : null,
       profile?.rules?.length
         ? h("section", { class: "card" }, h("h2", {}, t("profile.xpTitle")), rulesTable(profile), pastSeasonsTable(profile.xSeasons))
-        : null,
-      current ? duoCard : null,
-      current ? stakesCard : null,
-      h("section", { class: "card" },
-        h("h2", {}, t("history.count", { n: list.total })),
-        h("div", { class: "table-wrap" },
-          h("table", { class: "data num" },
-            h("thead", {}, h("tr", {}, [t("xp.when"), t("xp.map"), t("xp.result"), t("xp.xp"), t("xp.delta"), t("xp.replay")].map((c) => h("th", {}, c)))),
-            h("tbody", {}, list.items.map((m) => {
-              const d = xpDelta(m);
-              return h("tr", {},
-                h("td", {}, h("a", { href: `#/match/${encodeURIComponent(m.key)}`, style: { color: "var(--text)" } }, fmtDateTime(m.playedAt, L()))),
-                h("td", {}, m.stageName),
-                h("td", {}, resultPill(m)),
-                h("td", {}, num(m.xpAfter ?? m.xpBefore, 1)),
-                h("td", {}, d == null ? "—" : h("span", { class: d >= 0 ? "pos" : "neg" }, delta(d))),
-                h("td", {}, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, "—")));
-            }))))));
+        : null);
+    if (focus) root.querySelector(`.xg-card[data-k="${focus}"]`)?.focus({ preventScroll: true });
+    focus = null;
   };
   await draw();
-}
-
-/** What an X set is worth now (1.3.7): the X Power each final score brought, and the share of sets to win to climb. */
-async function drawStakes(box, ctx) {
-  const s = await ctx.api.get("/api/x/stakes").catch(() => null);
-  if (!s) return mount(box);
-  const sign = (v) => (v > 0 ? `+${num(v, 1)}` : num(v, 1));
-  const total = s.won + s.lost;
-  mount(box,
-    h("h2", {}, t("stakes.title")),
-    h("p", { class: "muted set-help" }, t("stakes.help", { week: s.week + 1 })),
-    h("div", { class: "stakes-body" },
-    h("div", { class: "table-wrap" }, h("table", { class: "data num stakes-table" },
-      h("thead", {}, h("tr", {}, [t("stakes.score"), t("stakes.xp"), t("stakes.sets")].map((c) => h("th", {}, c)))),
-      h("tbody", {}, s.scores.map((x) => h("tr", {},
-        h("td", {}, h("strong", { class: x.won ? "pos" : "neg" }, x.score)),
-        h("td", {}, x.xp == null ? "—" : h("span", { class: x.xp >= 0 ? "pos" : "neg" }, sign(x.xp))),
-        h("td", { class: "muted" }, x.n ? `${x.n}${x.from === "all" ? " *" : ""}` : "—")))))),
-    h("div", { class: "stakes-read" },
-      h("p", { class: "stakes-line" },
-        s.breakEven == null
-          ? h("span", { class: "muted" }, t("stakes.notEnough"))
-          : [t("stakes.breakEven", { p: pct(s.breakEven) }), " ",
-            h("span", { class: "muted" }, t("stakes.yours", { won: s.won, lost: s.lost, rate: pct(s.won / total) }))]),
-      h("p", { class: "dim small-note" }, t("stakes.note")))));
 }

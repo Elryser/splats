@@ -271,7 +271,8 @@
     "goalSetsOne": "≈ 赢1组（每赢一组+{g}）",
     "goalSetsMany": "≈ 赢{n}组（每赢一组+{g}）",
     "goalPace": "按当前节奏≈{n}组（胜率{r}），至赛季结束每天≈{d}（{days}天）",
-    "goalPaceNone": "按当前节奏（组胜率{r}），X 战力不会上升"
+    "goalPaceNone": "按当前节奏（组胜率{r}），X 战力不会上升",
+    "matchByMatch": "逐场 XP"
   },
   "maps": {
     "title": "场地与模式",
@@ -1722,9 +1723,6 @@
   "stakes": {
     "title": "一组 X 比赛的分量",
     "help": "按一组比赛的最终比分得失的 X 战力，取自你在赛季第 {week} 周前后完成的各组（所有赛季、4 种规则、中位数）。",
-    "score": "比分",
-    "xp": "可能的 X 战力",
-    "sets": "组数",
     "breakEven": "想要上分，需要赢下超过 {p} 的组。",
     "yours": "这些组：赢 {won}，输 {lost}（{rate}）。",
     "notEnough": "已完成的组还不够，无法估算（至少赢 3 组、输 3 组）。",
@@ -2230,5 +2228,43 @@
     "builds": "所有玩家的配装",
     "open": "展开",
     "close": "收起"
+  },
+  "thread": {
+    "title": "这段时间的走势",
+    "help": "胜场减负场，逐场累计",
+    "pause": "休息",
+    "counted": "影响最大的因素",
+    "after": "休息 {n} 分钟之后：",
+    "before": "之前：",
+    "ruleUp": "优势就是在这里拉开的。",
+    "ruleDown": "这段时间就是在这里落后的。",
+    "one": "只有一次，还不能算规律",
+    "goals": "目标"
+  },
+  "xs": {
+    "start": "起点 {v}",
+    "goal": "目标 {v}",
+    "peak": "最高 {v}",
+    "reached": "已达成目标",
+    "title": "每个点是一组",
+    "count": "组：{n} · 胜 {w} · 负 {l}",
+    "won": "组胜 {score}",
+    "lost": "组负 {score}",
+    "yourGoal": "你的目标",
+    "peakWord": "最高",
+    "last": "最近的组",
+    "seeMatches": "逐场查看（{n}）",
+    "backToSets": "返回组",
+    "colSet": "组",
+    "colMatches": "对战",
+    "colMaps": "场地",
+    "colAfter": "之后",
+    "going": "进行中",
+    "placement": "定级",
+    "all": "全部组（{n}）",
+    "less": "收起",
+    "basis": "依据 {n} 组",
+    "basisOne": "依据 {n} 组",
+    "cut": "缺少结尾"
   }
 }

@@ -271,7 +271,8 @@
     "goalSetsOne": "≈ 1 set gagné (+{g} par set gagné)",
     "goalSetsMany": "≈ {n} sets gagnés (+{g} par set gagné)",
     "goalPace": "≈ {n} sets à ton rythme ({r} gagnés), ≈ {d} par jour d'ici la fin de saison ({days} j)",
-    "goalPaceNone": "à ton rythme actuel ({r} de sets gagnés), ta cote ne monte pas"
+    "goalPaceNone": "à ton rythme actuel ({r} de sets gagnés), ta cote ne monte pas",
+    "matchByMatch": "Ton XP, match après match"
   },
   "maps": {
     "title": "Maps & modes",
@@ -1722,9 +1723,6 @@
   "stakes": {
     "title": "Ce que vaut un set X",
     "help": "Ton XP gagnée ou perdue selon le score final du set, d'après tes sets terminés autour de la semaine {week} de la saison (toutes saisons, les 4 règles, valeur médiane).",
-    "score": "Score",
-    "xp": "XP probable",
-    "sets": "Sets",
     "breakEven": "Pour monter, il faut gagner plus de {p} de tes sets.",
     "yours": "Ces sets : {won} gagnés, {lost} perdus ({rate}).",
     "notEnough": "Pas encore assez de sets terminés pour l'estimer (3 gagnés et 3 perdus au minimum).",
@@ -2230,5 +2228,43 @@
     "builds": "Les builds des joueurs",
     "open": "Ouvrir",
     "close": "Fermer"
+  },
+  "thread": {
+    "title": "Le fil de la session",
+    "help": "Victoires moins défaites, match après match",
+    "pause": "pause",
+    "counted": "Ce qui a compté",
+    "after": "Après ta pause de {n} minutes :",
+    "before": "Avant :",
+    "ruleUp": "C'est là que tu as pris de l'avance.",
+    "ruleDown": "C'est là que la session a penché.",
+    "one": "une seule session : pas encore une règle",
+    "goals": "Objectifs"
+  },
+  "xs": {
+    "start": "départ {v}",
+    "goal": "objectif {v}",
+    "peak": "pic {v}",
+    "reached": "objectif atteint",
+    "title": "Chaque point est un set",
+    "count": "Sets : {n} · gagnés {w} · perdus {l}",
+    "won": "set gagné {score}",
+    "lost": "set perdu {score}",
+    "yourGoal": "ton objectif",
+    "peakWord": "pic",
+    "last": "Tes derniers sets",
+    "seeMatches": "Voir les matchs un par un ({n})",
+    "backToSets": "Revenir aux sets",
+    "colSet": "Set",
+    "colMatches": "Matchs",
+    "colMaps": "Maps",
+    "colAfter": "Après",
+    "going": "en cours",
+    "placement": "placement",
+    "all": "Tous les sets ({n})",
+    "less": "Réduire",
+    "basis": "d'après {n} sets",
+    "basisOne": "d'après {n} set",
+    "cut": "fin manquante"
   }
 }

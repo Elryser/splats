@@ -271,7 +271,8 @@
     "goalSetsOne": "≈ 1 gewonnen set (+{g} per gewonnen set)",
     "goalSetsMany": "≈ {n} gewonnen sets (+{g} per gewonnen set)",
     "goalPace": "≈ {n} sets in jouw tempo ({r} gewonnen), ≈ {d} per dag tot het seizoenseinde ({days} d)",
-    "goalPaceNone": "in je huidige tempo ({r} gewonnen sets) stijgt je kracht niet"
+    "goalPaceNone": "in je huidige tempo ({r} gewonnen sets) stijgt je kracht niet",
+    "matchByMatch": "Je XP, gevecht na gevecht"
   },
   "maps": {
     "title": "Arena's & modi",
@@ -288,12 +289,12 @@
     "viewCards": "Kaarten",
     "viewTable": "Tabel",
     "refLine": "je gemiddelde in elke modus",
-    "good": "Jouw locaties",
+    "good": "Jouw arena's",
     "goodHelp": "Boven wat je normaal haalt in deze modi, het duidelijkste verschil eerst.",
     "work": "Om aan te werken",
     "workHelp": "Onder wat je normaal haalt in deze modi.",
     "few": "Nog te weinig gespeeld",
-    "fewText": "{map} is je meest gespeelde locatie met deze filters. SPLATS beoordeelt een locatie vanaf {n} gevechten."
+    "fewText": "{map} is je meest gespeelde arena met deze filters. SPLATS beoordeelt een arena vanaf {n} gevechten."
   },
   "history": {
     "title": "Geschiedenis",
@@ -1722,9 +1723,6 @@
   "stakes": {
     "title": "Wat een X-set waard is",
     "help": "Je gewonnen of verloren X-kracht per eindstand van de set, uit je afgeronde sets rond week {week} van het seizoen (alle seizoenen, alle 4 modi, mediaan).",
-    "score": "Stand",
-    "xp": "Waarschijnlijke X-kracht",
-    "sets": "Sets",
     "breakEven": "Om te stijgen moet je meer dan {p} van je sets winnen.",
     "yours": "Deze sets: {won} gewonnen, {lost} verloren ({rate}).",
     "notEnough": "Nog niet genoeg afgeronde sets om het te schatten (minstens 3 gewonnen en 3 verloren).",
@@ -2230,5 +2228,43 @@
     "builds": "De builds van iedereen",
     "open": "Openen",
     "close": "Sluiten"
+  },
+  "thread": {
+    "title": "Het verloop van de sessie",
+    "help": "Overwinningen min nederlagen, gevecht na gevecht",
+    "pause": "pauze",
+    "counted": "Wat telde",
+    "after": "Na je pauze van {n} minuten:",
+    "before": "Ervoor:",
+    "ruleUp": "Daar nam je een voorsprong.",
+    "ruleDown": "Daar kantelde de sessie.",
+    "one": "maar één sessie: nog geen regel",
+    "goals": "Doelen"
+  },
+  "xs": {
+    "start": "start {v}",
+    "goal": "doel {v}",
+    "peak": "piek {v}",
+    "reached": "doel bereikt",
+    "title": "Elk punt is een set",
+    "count": "Sets: {n} · gewonnen {w} · verloren {l}",
+    "won": "set gewonnen {score}",
+    "lost": "set verloren {score}",
+    "yourGoal": "je doel",
+    "peakWord": "piek",
+    "last": "Je laatste sets",
+    "seeMatches": "Bekijk de gevechten één voor één ({n})",
+    "backToSets": "Terug naar de sets",
+    "colSet": "Set",
+    "colMatches": "Gevechten",
+    "colMaps": "Arena's",
+    "colAfter": "Daarna",
+    "going": "bezig",
+    "placement": "plaatsing",
+    "all": "Alle sets ({n})",
+    "less": "Minder tonen",
+    "basis": "op basis van {n} sets",
+    "basisOne": "op basis van {n} set",
+    "cut": "einde ontbreekt"
   }
 }

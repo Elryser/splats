@@ -6,7 +6,8 @@ import { anarchyPointsChip, delta, L, medalIcon, medalMarks, modeBadge, num, rep
 import { journalWidget } from "./journal.js";
 import { img, weaponIcon } from "../img.js";
 import { recapButton } from "../recapimg.js";
-import { goalLine } from "./goal.js";
+import { goalBars } from "./goal.js";
+import { countedLine, threadCard } from "./thread.js";
 import { trialLine } from "./builds.js";
 
 const HELD = { ka: "form.heldKa", deaths: "form.heldDeaths", specials: "form.heldSpecials", paint: "form.heldPaint" };
@@ -84,26 +85,30 @@ export async function render(root, ctx, id) {
       weapons,
     };
   }, `SPLATS-session-${s.id}.png`);
+  const counts = [countedLine(d.matches), luckLine(d.luck, d.held), trialLine(ctx, newBuild, "builds.sessionNew"), medalsLine(d.medals)].filter(Boolean);
+  const weaponNames = [...new Set(d.matches.map((m) => m.weaponName))];
   mount(root,
     h("div", { class: "between" }, h("a", { href: "#/sessions", style: { fontWeight: 800 } }, t("match.back")), share.button),
     share.box,
+    h("div", { class: "se-head" },
+      h("div", {},
+        h("h1", { class: "page-title" }, fmtDateTime(s.start, L())),
+        h("div", { class: "muted" }, [fmtMinutes(s.minutes), t("common.matches", { n: d.matches.length }), weaponNames.length <= 3 ? weaponNames.join(", ") : null].filter(Boolean).join(" · "))),
+      h("div", { class: "se-side" },
+        Object.entries(s.xp).map(([rule, v]) => h("div", { class: "se-xp num" }, h("span", { class: "muted" }, t(`rulesShort.${rule}`)), h("strong", { class: v >= 0 ? "pos" : "neg" }, delta(v)))),
+        anarchyPointsChip(s.anarchyPoints),
+        h("div", { class: "session-score num" }, h("span", { class: "pos" }, s.wins), " – ", h("span", { class: "neg" }, s.losses)))),
+    threadCard(d.matches),
+    h("div", { class: "se-cards" },
+      h("div", { class: "stack" },
+        counts.length ? h("section", { class: "card" }, h("h2", {}, t("thread.counted")), counts) : null,
+        h("section", { class: "card" },
+        d.goals?.length ? [h("h2", {}, t("thread.goals")), goalBars(d.goals)] : null,
+        h("h2", {}, t("sessions.journal")), journalWidget(ctx, `session:${s.id}`, d.journal))),
+      h("section", { class: "card" },
+        h("h2", {}, t("review.title")),
+        d.reviews.length ? d.reviews.map(review) : h("p", { class: "muted" }, t("review.none")))),
     h("section", { class: "card" },
-      h("div", { class: "between" },
-        h("div", {},
-          h("h1", { class: "page-title" }, fmtDateTime(s.start, L())),
-          h("div", { class: "muted" }, `${fmtMinutes(s.minutes)} · ${d.matches.length} ${t("sessions.matches")}`)),
-        h("div", { class: "session-score" }, h("span", { class: "pos" }, s.wins), " – ", h("span", { class: "neg" }, s.losses))),
-      Object.keys(s.xp).length || s.anarchyPoints
-        ? h("div", { class: "chip-group" }, Object.entries(s.xp).map(([rule, v]) => h("span", { class: ["xp-chip", v >= 0 ? "pos" : "neg"] }, `${t(`rules.${rule}`)} ${delta(v)}`)),
-          anarchyPointsChip(s.anarchyPoints))
-        : null,
-      goalLine(d.goals, { summary: true }),
-      luckLine(d.luck, d.held),
-      trialLine(ctx, newBuild, "builds.sessionNew"),
-      medalsLine(d.medals),
-      journalWidget(ctx, `session:${s.id}`, d.journal)),
-    h("div", { class: "row" },
-      h("section", { class: "card grow" },
         h("h2", {}, t("sessions.matchesTitle")),
         h("div", { class: "table-wrap" }, h("table", { class: "data num" },
           h("thead", {}, h("tr", {}, [t("history.date"), t("history.mode"), t("history.map"), t("history.weapon"), "K/A/D", t("form.label"), t("history.result"), "XP"].map((c) => h("th", { title: c === t("form.label") ? t("form.help") : null }, c)))),
@@ -119,8 +124,5 @@ export async function render(root, ctx, id) {
               h("td", { class: m.form == null ? "dim" : m.form < 40 ? "neg" : m.form >= 60 ? "pos" : null }, m.form ?? "—"),
               h("td", {}, h("span", { class: "with-thumb" }, resultPill(m), medalMarks(m.medals))),
               h("td", { class: dx == null ? "dim" : dx >= 0 ? "pos" : "neg" }, dx == null ? "—" : delta(dx)));
-          }))))),
-      h("section", { class: "card side" },
-        h("h2", {}, t("review.title")),
-        d.reviews.length ? d.reviews.map(review) : h("p", { class: "muted" }, t("review.none")))));
+          }))))));
 }

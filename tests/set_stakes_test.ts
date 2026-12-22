@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { setStakes } from "../app/analyze/set_stakes.ts";
+import { setStakes, xSetList } from "../app/analyze/set_stakes.ts";
 import { row } from "./fixtures/rows.ts";
 import type { MatchRow } from "../app/types.ts";
 
@@ -56,4 +56,21 @@ Deno.test("set stakes: placement and unfinished sets are left out, a set must st
   const s = setStakes([...placement, ...unfinished, ...headless], new Date("2026-12-10T22:00:00Z"));
   assertEquals(s.scores.every((x) => x.n === 0), true);
   assertEquals(s.breakEven, null);
+});
+
+Deno.test("the list of sets keeps each one with its matches, its X Power before and after (1.4)", () => {
+  const list = xSetList([...xset("2026-12-09", "WLWW", 2400, 26), ...xset("2026-12-10", "LLWL", 2426, -20)]);
+  assertEquals(list.map((s) => [s.score, s.won, s.before, s.after, s.xp, s.whole]), [["3-1", true, 2400, 2426, 26, true], ["1-3", false, 2426, 2406, -20, true]]);
+  assertEquals(list[0].matches.map((m) => m.outcome), ["win", "loss", "win", "win"]);
+  assertEquals(list[0].at > list[0].start, true);
+});
+
+Deno.test("a set still going has no result, a set whose matches are missing says so", () => {
+  const going = xSetList(xset("2026-12-10", "WL", 2400, 0));
+  assertEquals([going[0].score, going[0].won, going[0].whole], ["1-1", null, true]);
+  const headless = xSetList(xset("2026-12-10", "WWW", 2400, 30).slice(1));
+  assertEquals([headless[0].score, headless[0].won, headless[0].whole], ["3-0", true, false]);
+  // The end of a set is missing, the next one starts: the first stays in the list, without a result.
+  const cut = xSetList([...xset("2026-12-09", "WWW", 2400, 30).slice(0, 2), ...xset("2026-12-10", "LLL", 2430, -28)]);
+  assertEquals(cut.map((s) => [s.score, s.won]), [["2-0", null], ["0-3", false]]);
 });

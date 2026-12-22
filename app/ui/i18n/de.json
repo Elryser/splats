@@ -271,7 +271,8 @@
     "goalSetsOne": "≈ 1 gewonnener Satz (+{g} pro gewonnenem Satz)",
     "goalSetsMany": "≈ {n} gewonnene Sätze (+{g} pro gewonnenem Satz)",
     "goalPace": "≈ {n} Sätze in deinem Tempo ({r} gewonnen), ≈ {d} pro Tag bis Saisonende ({days} T.)",
-    "goalPaceNone": "in deinem aktuellen Tempo ({r} gewonnene Sätze) steigt deine X-Macht nicht"
+    "goalPaceNone": "in deinem aktuellen Tempo ({r} gewonnene Sätze) steigt deine X-Macht nicht",
+    "matchByMatch": "Deine XP, Kampf für Kampf"
   },
   "maps": {
     "title": "Arenen & Modi",
@@ -1722,9 +1723,6 @@
   "stakes": {
     "title": "Was ein X-Satz wert ist",
     "help": "Deine gewonnene oder verlorene X-Macht je nach Endstand des Satzes, aus deinen beendeten Sätzen um Woche {week} der Saison (alle Saisons, alle 4 Modi, Median).",
-    "score": "Stand",
-    "xp": "Wahrscheinliche X-Macht",
-    "sets": "Sätze",
     "breakEven": "Um aufzusteigen, musst du mehr als {p} deiner Sätze gewinnen.",
     "yours": "Diese Sätze: {won} gewonnen, {lost} verloren ({rate}).",
     "notEnough": "Noch nicht genug beendete Sätze für eine Schätzung (mindestens 3 gewonnen und 3 verloren).",
@@ -2230,5 +2228,43 @@
     "builds": "Die Builds aller Spieler",
     "open": "Öffnen",
     "close": "Schließen"
+  },
+  "thread": {
+    "title": "Der Verlauf der Session",
+    "help": "Siege minus Niederlagen, Kampf für Kampf",
+    "pause": "Pause",
+    "counted": "Was gezählt hat",
+    "after": "Nach deiner Pause von {n} Minuten:",
+    "before": "Davor:",
+    "ruleUp": "Da hast du dir den Vorsprung geholt.",
+    "ruleDown": "Da ist die Session gekippt.",
+    "one": "nur eine Session: noch keine Regel",
+    "goals": "Ziele"
+  },
+  "xs": {
+    "start": "Start {v}",
+    "goal": "Ziel {v}",
+    "peak": "Höchstwert {v}",
+    "reached": "Ziel erreicht",
+    "title": "Jeder Punkt ist ein Satz",
+    "count": "Sätze: {n} · gewonnen {w} · verloren {l}",
+    "won": "Satz gewonnen {score}",
+    "lost": "Satz verloren {score}",
+    "yourGoal": "dein Ziel",
+    "peakWord": "Höchstwert",
+    "last": "Deine letzten Sätze",
+    "seeMatches": "Kämpfe einzeln ansehen ({n})",
+    "backToSets": "Zurück zu den Sätzen",
+    "colSet": "Satz",
+    "colMatches": "Kämpfe",
+    "colMaps": "Arenen",
+    "colAfter": "Danach",
+    "going": "läuft",
+    "placement": "Einstufung",
+    "all": "Alle Sätze ({n})",
+    "less": "Weniger anzeigen",
+    "basis": "aus {n} Sätzen",
+    "basisOne": "aus {n} Satz",
+    "cut": "Ende fehlt"
   }
 }

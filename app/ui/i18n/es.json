@@ -271,7 +271,8 @@
     "goalSetsOne": "≈ 1 set ganado (+{g} por set ganado)",
     "goalSetsMany": "≈ {n} sets ganados (+{g} por set ganado)",
     "goalPace": "≈ {n} sets a tu ritmo ({r} ganados), ≈ {d} al día hasta el fin de temporada ({days} d)",
-    "goalPaceNone": "a tu ritmo actual ({r} de sets ganados), tu poder no sube"
+    "goalPaceNone": "a tu ritmo actual ({r} de sets ganados), tu poder no sube",
+    "matchByMatch": "Tu XP, combate a combate"
   },
   "maps": {
     "title": "Mapas y modos",
@@ -288,12 +289,12 @@
     "viewCards": "Tarjetas",
     "viewTable": "Tabla",
     "refLine": "tu media en cada modo",
-    "good": "Tus escenarios",
+    "good": "Tus mapas",
     "goodHelp": "Por encima de lo que sueles hacer en estos modos, primero la diferencia más clara.",
     "work": "Por mejorar",
     "workHelp": "Por debajo de lo que sueles hacer en estos modos.",
     "few": "Aún poco jugados",
-    "fewText": "{map} es tu escenario más jugado con estos filtros. SPLATS valora un escenario a partir de {n} combates."
+    "fewText": "{map} es tu mapa más jugado con estos filtros. SPLATS valora un mapa a partir de {n} combates."
   },
   "history": {
     "title": "Historial",
@@ -1722,9 +1723,6 @@
   "stakes": {
     "title": "Lo que vale una serie X",
     "help": "Tu Poder X ganado o perdido según el resultado final de la serie, según tus series terminadas en torno a la semana {week} de la temporada (todas las temporadas, los 4 modos, mediana).",
-    "score": "Resultado",
-    "xp": "Poder X probable",
-    "sets": "Series",
     "breakEven": "Para subir, tienes que ganar más del {p} de tus series.",
     "yours": "Estas series: {won} ganadas, {lost} perdidas ({rate}).",
     "notEnough": "Aún no hay suficientes series terminadas para estimarlo (al menos 3 ganadas y 3 perdidas).",
@@ -2230,5 +2228,43 @@
     "builds": "Los equipos de todos",
     "open": "Abrir",
     "close": "Cerrar"
+  },
+  "thread": {
+    "title": "El hilo de la sesión",
+    "help": "Victorias menos derrotas, combate a combate",
+    "pause": "pausa",
+    "counted": "Lo que más pesó",
+    "after": "Tras tu pausa de {n} minutos:",
+    "before": "Antes:",
+    "ruleUp": "Ahí sacaste ventaja.",
+    "ruleDown": "Ahí se torció la sesión.",
+    "one": "una sola sesión: aún no es una regla",
+    "goals": "Objetivos"
+  },
+  "xs": {
+    "start": "inicio {v}",
+    "goal": "objetivo {v}",
+    "peak": "pico {v}",
+    "reached": "objetivo cumplido",
+    "title": "Cada punto es un set",
+    "count": "Sets: {n} · ganados {w} · perdidos {l}",
+    "won": "set ganado {score}",
+    "lost": "set perdido {score}",
+    "yourGoal": "tu objetivo",
+    "peakWord": "pico",
+    "last": "Tus últimos sets",
+    "seeMatches": "Ver los combates uno a uno ({n})",
+    "backToSets": "Volver a los sets",
+    "colSet": "Set",
+    "colMatches": "Combates",
+    "colMaps": "Mapas",
+    "colAfter": "Después",
+    "going": "en curso",
+    "placement": "clasificatorio",
+    "all": "Todos los sets ({n})",
+    "less": "Ver menos",
+    "basis": "según {n} sets",
+    "basisOne": "según {n} set",
+    "cut": "falta el final"
   }
 }

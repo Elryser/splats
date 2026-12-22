@@ -32,6 +32,20 @@ export function goalLine(goals, { summary = false } = {}) {
     summary && judged.length ? h("span", { class: "goal-held" }, t("goal.held", { n: judged.filter((g) => g.met).length, of: judged.length })) : null);
 }
 
+/** The session page's goals (1.4): one bar each, full when the target is reached (for deaths, when you stay under it). */
+export function goalBars(goals) {
+  const judged = goals.filter((g) => g.met != null);
+  return h("div", { class: "goal-bars", title: t("goal.help") },
+    goals.map((g) => {
+      const share = g.value == null || !g.target ? 0 : g.stat === "deaths" && g.value > g.target ? g.target / g.value : Math.min(1, g.value / g.target);
+      return h("div", { class: ["goal-bar", g.met == null ? null : g.met ? "met" : "missed"] },
+        h("div", { class: "goal-bar-t" }, h("span", {}, `${t(`goal.stat.${g.stat}`)} ${sign(g.stat)} ${fmt(g.stat, g.target)}`),
+          h("strong", { class: "num" }, fmt(g.stat, g.value), g.met == null ? null : g.met ? " ✓" : " ✗")),
+        h("div", { class: "goal-bar-b" }, h("i", { style: { width: `${Math.round(share * 100)}%` } })));
+    }),
+    h("p", { class: "dim small-note" }, [unitOf(goals[0]), judged.length ? t("goal.held", { n: judged.filter((g) => g.met).length, of: judged.length }) : null].filter(Boolean).join(" · ")));
+}
+
 /** Reads a target typed in the page ("3,5" or "3.5"); null when it is not a positive number. */
 function readTarget(s) {
   const v = Number(String(s).replace(/\s/g, "").replace(",", "."));

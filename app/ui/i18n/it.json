@@ -271,7 +271,8 @@
     "goalSetsOne": "≈ 1 set vinto (+{g} per set vinto)",
     "goalSetsMany": "≈ {n} set vinti (+{g} per set vinto)",
     "goalPace": "≈ {n} set al tuo ritmo ({r} vinti), ≈ {d} al giorno fino a fine stagione ({days} g)",
-    "goalPaceNone": "al tuo ritmo attuale ({r} di set vinti), il tuo potere non sale"
+    "goalPaceNone": "al tuo ritmo attuale ({r} di set vinti), il tuo potere non sale",
+    "matchByMatch": "La tua XP, partita dopo partita"
   },
   "maps": {
     "title": "Scenari e modalità",
@@ -1722,9 +1723,6 @@
   "stakes": {
     "title": "Quanto vale un set X",
     "help": "Il tuo Potere X vinto o perso secondo il punteggio finale del set, dai tuoi set conclusi intorno alla settimana {week} della stagione (tutte le stagioni, le 4 modalità, mediana).",
-    "score": "Punteggio",
-    "xp": "Potere X probabile",
-    "sets": "Set",
     "breakEven": "Per salire devi vincere più del {p} dei tuoi set.",
     "yours": "Questi set: {won} vinti, {lost} persi ({rate}).",
     "notEnough": "Non ci sono ancora abbastanza set conclusi per stimarlo (almeno 3 vinti e 3 persi).",
@@ -2230,5 +2228,43 @@
     "builds": "Le build dei giocatori",
     "open": "Apri",
     "close": "Chiudi"
+  },
+  "thread": {
+    "title": "Il filo della sessione",
+    "help": "Vittorie meno sconfitte, partita dopo partita",
+    "pause": "pausa",
+    "counted": "Cosa ha contato",
+    "after": "Dopo la tua pausa di {n} minuti:",
+    "before": "Prima:",
+    "ruleUp": "È lì che hai preso vantaggio.",
+    "ruleDown": "È lì che la sessione è scivolata.",
+    "one": "una sola sessione: non è ancora una regola",
+    "goals": "Obiettivi"
+  },
+  "xs": {
+    "start": "partenza {v}",
+    "goal": "obiettivo {v}",
+    "peak": "picco {v}",
+    "reached": "obiettivo raggiunto",
+    "title": "Ogni punto è un set",
+    "count": "Set: {n} · vinti {w} · persi {l}",
+    "won": "set vinto {score}",
+    "lost": "set perso {score}",
+    "yourGoal": "il tuo obiettivo",
+    "peakWord": "picco",
+    "last": "I tuoi ultimi set",
+    "seeMatches": "Vedi le partite una per una ({n})",
+    "backToSets": "Torna ai set",
+    "colSet": "Set",
+    "colMatches": "Partite",
+    "colMaps": "Scenari",
+    "colAfter": "Dopo",
+    "going": "in corso",
+    "placement": "piazzamento",
+    "all": "Tutti i set ({n})",
+    "less": "Riduci",
+    "basis": "in base a {n} set",
+    "basisOne": "in base a {n} set",
+    "cut": "fine mancante"
   }
 }

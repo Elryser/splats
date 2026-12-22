@@ -271,7 +271,8 @@
     "goalSetsOne": "≈ 贏1組（每贏一組+{g}）",
     "goalSetsMany": "≈ 贏{n}組（每贏一組+{g}）",
     "goalPace": "按目前節奏≈{n}組（勝率{r}），至賽季結束每天≈{d}（{days}天）",
-    "goalPaceNone": "按目前節奏（組勝率{r}），X 戰力不會上升"
+    "goalPaceNone": "按目前節奏（組勝率{r}），X 戰力不會上升",
+    "matchByMatch": "逐場 XP"
   },
   "maps": {
     "title": "場地與模式",
@@ -1722,9 +1723,6 @@
   "stakes": {
     "title": "一組 X 比賽的分量",
     "help": "按一組比賽的最終比分得失的 X 戰力，取自你在賽季第 {week} 週前後完成的各組（所有賽季、4 種規則、中位數）。",
-    "score": "比分",
-    "xp": "可能的 X 戰力",
-    "sets": "組數",
     "breakEven": "想要上分，需要贏下超過 {p} 的組。",
     "yours": "這些組：贏 {won}，輸 {lost}（{rate}）。",
     "notEnough": "已完成的組還不夠，無法估算（至少贏 3 組、輸 3 組）。",
@@ -2230,5 +2228,43 @@
     "builds": "所有玩家的配裝",
     "open": "展開",
     "close": "收起"
+  },
+  "thread": {
+    "title": "這段時間的走勢",
+    "help": "勝場減敗場，逐場累計",
+    "pause": "休息",
+    "counted": "影響最大的因素",
+    "after": "休息 {n} 分鐘之後：",
+    "before": "之前：",
+    "ruleUp": "優勢就是在這裡拉開的。",
+    "ruleDown": "這段時間就是在這裡落後的。",
+    "one": "只有一次，還不能算規律",
+    "goals": "目標"
+  },
+  "xs": {
+    "start": "起點 {v}",
+    "goal": "目標 {v}",
+    "peak": "最高 {v}",
+    "reached": "已達成目標",
+    "title": "每個點是一組",
+    "count": "組：{n} · 勝 {w} · 敗 {l}",
+    "won": "組勝 {score}",
+    "lost": "組敗 {score}",
+    "yourGoal": "你的目標",
+    "peakWord": "最高",
+    "last": "最近的組",
+    "seeMatches": "逐場查看（{n}）",
+    "backToSets": "返回組",
+    "colSet": "組",
+    "colMatches": "對戰",
+    "colMaps": "場地",
+    "colAfter": "之後",
+    "going": "進行中",
+    "placement": "定級",
+    "all": "全部組（{n}）",
+    "less": "收起",
+    "basis": "依據 {n} 組",
+    "basisOne": "依據 {n} 組",
+    "cut": "缺少結尾"
   }
 }

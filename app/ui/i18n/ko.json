@@ -271,7 +271,8 @@
     "goalSetsOne": "≈ 세트 승리 1회 (승리당 +{g})",
     "goalSetsMany": "≈ 세트 승리 {n}회 (승리당 +{g})",
     "goalPace": "지금 속도로 ≈ {n}세트 (승률 {r}), 시즌 종료까지 하루 ≈ {d} ({days}일)",
-    "goalPaceNone": "지금 속도(세트 승률 {r})로는 X파워가 오르지 않습니다"
+    "goalPaceNone": "지금 속도(세트 승률 {r})로는 X파워가 오르지 않습니다",
+    "matchByMatch": "경기별 XP"
   },
   "maps": {
     "title": "스테이지와 룰",
@@ -1722,9 +1723,6 @@
   "stakes": {
     "title": "X매치 한 세트의 무게",
     "help": "세트 최종 스코어별로 오르내린 X파워. 시즌 {week}주차 전후에 끝낸 내 세트 기준(모든 시즌, 4개 룰, 중앙값).",
-    "score": "스코어",
-    "xp": "예상 X파워",
-    "sets": "세트",
     "breakEven": "오르려면 세트의 {p}보다 많이 이겨야 합니다.",
     "yours": "해당 세트: {won}승, {lost}패 ({rate}).",
     "notEnough": "추정하기에 끝낸 세트가 아직 부족합니다(최소 3승, 3패).",
@@ -2230,5 +2228,43 @@
     "builds": "모두의 빌드",
     "open": "열기",
     "close": "닫기"
+  },
+  "thread": {
+    "title": "세션의 흐름",
+    "help": "승리에서 패배를 뺀 값, 경기마다",
+    "pause": "휴식",
+    "counted": "영향을 준 것",
+    "after": "{n}분 휴식 후:",
+    "before": "그 전:",
+    "ruleUp": "여기서 앞서 나갔어요.",
+    "ruleDown": "여기서 흐름이 기울었어요.",
+    "one": "세션 하나뿐이라 아직 경향은 아니에요",
+    "goals": "목표"
+  },
+  "xs": {
+    "start": "시작 {v}",
+    "goal": "목표 {v}",
+    "peak": "최고 {v}",
+    "reached": "목표 달성",
+    "title": "점 하나가 한 세트",
+    "count": "세트 {n} · 승 {w} · 패 {l}",
+    "won": "세트 승 {score}",
+    "lost": "세트 패 {score}",
+    "yourGoal": "목표",
+    "peakWord": "최고",
+    "last": "최근 세트",
+    "seeMatches": "경기 하나씩 보기({n})",
+    "backToSets": "세트로 돌아가기",
+    "colSet": "세트",
+    "colMatches": "경기",
+    "colMaps": "스테이지",
+    "colAfter": "이후",
+    "going": "진행 중",
+    "placement": "배치",
+    "all": "모든 세트({n})",
+    "less": "접기",
+    "basis": "{n}세트 기준",
+    "basisOne": "{n}세트 기준",
+    "cut": "끝 기록 없음"
   }
 }

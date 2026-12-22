@@ -271,7 +271,8 @@
     "goalSetsOne": "≈ 1 set won (+{g} per set won)",
     "goalSetsMany": "≈ {n} sets won (+{g} per set won)",
     "goalPace": "≈ {n} sets at your pace ({r} won), ≈ {d} a day to the season end ({days} days)",
-    "goalPaceNone": "at your current pace ({r} of sets won), your power does not climb"
+    "goalPaceNone": "at your current pace ({r} of sets won), your power does not climb",
+    "matchByMatch": "Your XP, match after match"
   },
   "maps": {
     "title": "Maps & modes",
@@ -1722,9 +1723,6 @@
   "stakes": {
     "title": "What an X set is worth",
     "help": "Your X Power won or lost by final set score, from your finished sets around week {week} of the season (every season, all 4 modes, median).",
-    "score": "Score",
-    "xp": "Likely X Power",
-    "sets": "Sets",
     "breakEven": "To climb, you need to win more than {p} of your sets.",
     "yours": "These sets: {won} won, {lost} lost ({rate}).",
     "notEnough": "Not enough finished sets yet to estimate it (at least 3 won and 3 lost).",
@@ -2230,5 +2228,43 @@
     "builds": "Everyone's builds",
     "open": "Open",
     "close": "Close"
+  },
+  "thread": {
+    "title": "How the session went",
+    "help": "Wins minus losses, match after match",
+    "pause": "break",
+    "counted": "What mattered",
+    "after": "After your {n}-minute break:",
+    "before": "Before:",
+    "ruleUp": "That is where you pulled ahead.",
+    "ruleDown": "That is where the session slipped.",
+    "one": "one session only: not a rule yet",
+    "goals": "Goals"
+  },
+  "xs": {
+    "start": "start {v}",
+    "goal": "goal {v}",
+    "peak": "peak {v}",
+    "reached": "goal reached",
+    "title": "Each dot is a set",
+    "count": "Sets: {n} · won {w} · lost {l}",
+    "won": "set won {score}",
+    "lost": "set lost {score}",
+    "yourGoal": "your goal",
+    "peakWord": "peak",
+    "last": "Your latest sets",
+    "seeMatches": "See the matches one by one ({n})",
+    "backToSets": "Back to the sets",
+    "colSet": "Set",
+    "colMatches": "Matches",
+    "colMaps": "Maps",
+    "colAfter": "After",
+    "going": "going on",
+    "placement": "placement",
+    "all": "All sets ({n})",
+    "less": "Show less",
+    "basis": "from {n} sets",
+    "basisOne": "from {n} set",
+    "cut": "end missing"
   }
 }

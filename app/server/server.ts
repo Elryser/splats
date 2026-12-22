@@ -38,7 +38,7 @@ import { type App, LoginError } from "../app.ts";
 import { checkRequest } from "./security.ts";
 import { DEFAULT_PORT, PORT_RANGE } from "../config.ts";
 import { buildOverview, currentX } from "../analyze/overview.ts";
-import { setStakes } from "../analyze/set_stakes.ts";
+import { setStakes, xSetList } from "../analyze/set_stakes.ts";
 import { withReplay } from "../analyze/replay_status.ts";
 import { rollingWinRate, TREND_GROUPS, TREND_WINDOWS } from "../analyze/trend.ts";
 import { anarchySeries } from "../analyze/anarchy_series.ts";
@@ -906,6 +906,22 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/x/stakes") {
       // What an X set is worth now, from all your X matches (every season: "the same moment" spans them).
       return json(setStakes(app.repo.allMatches({ accountId, modes: ["x"] }), new Date()));
+    }
+    // 1.4: the sets of a season per rule, for Match X: its curve has one point per set, its list one line.
+    if (req.method === "GET" && p === "/api/x/sets") {
+      const f = parseFilters(url, accountId, app.settings().patches);
+      const sets = xSetList(app.repo.allMatches({ ...f, modes: ["x"], rules: undefined }));
+      return json({
+        rules: Object.fromEntries((["zones", "tower", "rainmaker", "clams"] as const).map((rule) => {
+          const mine = sets.filter((x) => x.rule === rule);
+          const ranked = mine.filter((x) => !x.placement);
+          const powers = ranked.flatMap((x) => [x.before, x.after]).filter((v): v is number => v != null);
+          return [rule, {
+            start: powers[0] ?? null, now: powers[powers.length - 1] ?? null, peak: powers.length ? Math.max(...powers) : null,
+            sets: mine.map((x) => ({ ...x, matches: x.matches.map((m) => ({ ...m, stageName: loc.name("stage", m.stageId, m.stageName) })) })),
+          }];
+        })),
+      });
     }
     if (req.method === "GET" && p === "/api/matches") {
       const f = parseFilters(url, accountId, app.settings().patches);
