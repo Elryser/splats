@@ -2289,5 +2289,51 @@
     "hurts": "가장 아픈 스테이지",
     "helps": "가장 잘되는 스테이지",
     "others": "다른 확실한 무기"
+  },
+  "perf": {
+    "and": ", ",
+    "share": {
+      "moreKills": "처치는 몫보다 많음",
+      "lessKills": "처치는 몫보다 적음",
+      "moreDeaths": "당한 횟수는 많음",
+      "lessDeaths": "당한 횟수는 적음",
+      "even": "딱 네 명 중 한 명 몫"
+    },
+    "shareFoot": "선: 25%, 네 명 중 한 명 몫",
+    "minute": "처치 {k} 대 당한 횟수 {d}",
+    "factorNone": "아직 뚜렷한 것 없음",
+    "factorClear": "눈에 띄는 것: {what}",
+    "factorFoot": "선에 닿는 막대는 확실하지 않아요",
+    "pressure": {
+      "better": "압박 속에서 더 잘해요",
+      "worse": "압박 속에서 덜 풀려요",
+      "same": "압박 속에서도 똑같아요",
+      "unsure": "압박 속 차이는 아직 불확실"
+    },
+    "loss": {
+      "time": "대부분 시간 종료, KO는 적음",
+      "ko": "대부분 KO 패배",
+      "even": "KO와 시간 종료가 비슷함"
+    },
+    "lossFew": "아직 패배가 적어요",
+    "losses": "패배 {n}",
+    "koFast": "빠른 KO: {min}분 이전",
+    "koTitle": "KO 당하는 순간",
+    "koBetween": "주로 {a}~{b}분 사이",
+    "koSpread": "특정 시점 없음",
+    "koFew": "아직 KO가 적어요",
+    "koNone": "KO 패배 없음",
+    "koFoot": "점 하나가 KO 한 번. 오른쪽은 시간 종료 패배",
+    "koHelp": "점은 랭크 룰에서 당한 KO와 그 시점이에요. 3분 전은 주황, 이후는 밝은 색입니다.",
+    "koOf": "KO {of}번 중 {n}번이 이 1분",
+    "kos": "KO {n}번",
+    "onTime": "시간 종료",
+    "medalBest": "{rule}에서 가장 자주",
+    "medalFew": "아직 메달이 적어요",
+    "medalFoot": "메달을 받은 경기 비율",
+    "patchBest": "{v}: 가장 좋았던 패치",
+    "patchWorst": "{v}: 가장 힘들었던 패치",
+    "patchNone": "패치 간 확실한 차이 없음",
+    "patchFoot": "선: 이 조건의 평균 {rate}"
   }
 }

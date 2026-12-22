@@ -2289,5 +2289,51 @@
     "hurts": "Dove fa più male",
     "helps": "Dove funziona meglio",
     "others": "Le altre sicure"
+  },
+  "perf": {
+    "and": ", ",
+    "share": {
+      "moreKills": "più splat della tua parte",
+      "lessKills": "meno splat della tua parte",
+      "moreDeaths": "più morti",
+      "lessDeaths": "meno morti",
+      "even": "la tua parte, né più né meno"
+    },
+    "shareFoot": "La linea: 25%, un giocatore su quattro",
+    "minute": "{k} splat per {d} morti",
+    "factorNone": "Niente di netto per ora",
+    "factorClear": "Ciò che spicca: {what}",
+    "factorFoot": "Una barra che tocca la linea non prova nulla",
+    "pressure": {
+      "better": "Sotto pressione giochi meglio",
+      "worse": "Sotto pressione giochi peggio",
+      "same": "Sotto pressione giochi uguale",
+      "unsure": "Sotto pressione, uno scarto non ancora sicuro"
+    },
+    "loss": {
+      "time": "Soprattutto a tempo, senza KO",
+      "ko": "Soprattutto per KO",
+      "even": "Per KO quanto a tempo"
+    },
+    "lossFew": "Ancora poche sconfitte",
+    "losses": "Sconfitte: {n}",
+    "koFast": "KO rapido: prima di {min} minuti",
+    "koTitle": "Quando subisci il KO",
+    "koBetween": "Spesso tra {a} e {b} minuti",
+    "koSpread": "In qualsiasi momento",
+    "koFew": "Ancora pochi KO",
+    "koNone": "Nessun KO subito",
+    "koFoot": "Un punto: un KO subito. A destra, persi a tempo",
+    "koHelp": "Ogni punto è un KO subito in una modalità classificata, nel momento in cui è arrivato: arancione prima dei 3 minuti, più chiaro dopo.",
+    "koOf": "{n} KO su {of} in quel minuto",
+    "kos": "{n} KO",
+    "onTime": "a tempo",
+    "medalBest": "Più spesso in {rule}",
+    "medalFew": "Ancora poche medaglie",
+    "medalFoot": "Quota di partite in cui ne ottieni una",
+    "patchBest": "{v}: la tua patch migliore",
+    "patchWorst": "{v}: la tua patch più dura",
+    "patchNone": "Nessuno scarto sicuro tra le patch",
+    "patchFoot": "La linea: la tua media con questi filtri, {rate}"
   }
 }

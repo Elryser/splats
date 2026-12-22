@@ -2289,5 +2289,51 @@
     "hurts": "Waar het het meest pijn doet",
     "helps": "Waar het het best gaat",
     "others": "De andere zekere"
+  },
+  "perf": {
+    "and": ", ",
+    "share": {
+      "moreKills": "meer uitschakelingen dan je deel",
+      "lessKills": "minder uitschakelingen dan je deel",
+      "moreDeaths": "vaker uitgeschakeld",
+      "lessDeaths": "minder vaak uitgeschakeld",
+      "even": "precies je deel"
+    },
+    "shareFoot": "De streep: 25%, één speler op vier",
+    "minute": "{k} uitschakelingen tegen {d} keer uitgeschakeld",
+    "factorNone": "Nog niets duidelijks",
+    "factorClear": "Wat opvalt: {what}",
+    "factorFoot": "Een balk die de streep raakt bewijst niets",
+    "pressure": {
+      "better": "Onder druk speel je beter",
+      "worse": "Onder druk speel je minder",
+      "same": "Onder druk speel je hetzelfde",
+      "unsure": "Onder druk een verschil, nog niet zeker"
+    },
+    "loss": {
+      "time": "Vooral op tijd, zonder KO",
+      "ko": "Vooral door KO",
+      "even": "Even vaak door KO als op tijd"
+    },
+    "lossFew": "Nog weinig nederlagen",
+    "losses": "Nederlagen: {n}",
+    "koFast": "snelle KO: binnen {min} minuten",
+    "koTitle": "Wanneer je KO gaat",
+    "koBetween": "Vaak tussen {a} en {b} minuten",
+    "koSpread": "Op elk moment van het gevecht",
+    "koFew": "Nog weinig KO's",
+    "koNone": "Geen enkele KO",
+    "koFoot": "Een punt: één KO. Rechts: op tijd verloren",
+    "koHelp": "Elke punt is een KO in een ranglijstmodus, op het moment dat die viel: oranje vóór 3 minuten, daarna lichter.",
+    "koOf": "{n} van {of} KO's in die minuut",
+    "kos": "{n} KO",
+    "onTime": "op tijd",
+    "medalBest": "Vaakst in {rule}",
+    "medalFew": "Nog weinig medailles",
+    "medalFoot": "Deel van de gevechten waarin je er een krijgt",
+    "patchBest": "{v}: je beste patch",
+    "patchWorst": "{v}: je zwaarste patch",
+    "patchNone": "Geen zeker verschil tussen patches",
+    "patchFoot": "De streep: je gemiddelde met deze filters, {rate}"
   }
 }

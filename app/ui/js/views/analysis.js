@@ -11,6 +11,7 @@ import { buildsTab } from "./builds.js";
 import { relClass, relVerdict, relWordKey } from "../reliability.js";
 import { hasNew, retenirTab } from "./retenir.js";
 import { matchMapBlock } from "./matchmap.js";
+import { perfTiles } from "./perf.js";
 
 const MIN_N = 10;
 const TABS = [["retenir", "analysis.tabRetenir"], ["perf", "analysis.tabPerf"], ["matchups", "analysis.tabMatchups"], ["builds", "analysis.tabBuilds"]];
@@ -95,41 +96,38 @@ function factorsPlot(f) {
   return svg;
 }
 
-function perfTab(a, settings) {
-  REF = a.matchups.overall?.rate ?? null;
+/** The full cards behind the tiles of Performance (views/perf.js), each drawn when its tile is opened. */
+function perfCards(a, settings, ctx) {
   const p = a.performance;
-  if (!p.n) return h("section", { class: "card" }, h("p", { class: "muted" }, t("analysis.empty")));
   const fmtDate = (iso) => new Date(iso).toLocaleDateString(L(), { day: "numeric", month: "long", year: "numeric" });
   const first = settings.patches[0]?.version;
-  return [
-    h("div", { class: "grid-2" },
-      h("section", { class: "card" },
-        h("h2", {}, t("analysis.perMin")),
-        h("p", { class: "muted set-help" }, t("analysis.perMinHelp", { n: p.n })),
-        h("div", { class: "stat-grid" }, STATS.map((s) => stat(t(`analysis.${s}`), num(p.perMin[s], s === "paint" ? 0 : 2), t("analysis.perMinUnit"))))),
-      h("section", { class: "card" },
-        h("h2", {}, t("analysis.share")),
-        h("p", { class: "muted set-help" }, t("analysis.shareHelp")),
-        ["kills", "deaths", "paint"].map((s) => shareBar(t(`analysis.${s}`), p.share[s])))),
-    h("section", { class: "card" },
+  return {
+    trend: () => trendCard(ctx),
+    minute: () => h("section", { class: "card" },
+      h("h2", {}, t("analysis.perMin")),
+      h("p", { class: "muted set-help" }, t("analysis.perMinHelp", { n: p.n })),
+      h("div", { class: "stat-grid" }, STATS.map((s) => stat(t(`analysis.${s}`), num(p.perMin[s], s === "paint" ? 0 : 2), t("analysis.perMinUnit"))))),
+    share: () => h("section", { class: "card" },
+      h("h2", {}, t("analysis.share")),
+      h("p", { class: "muted set-help" }, t("analysis.shareHelp")),
+      ["kills", "deaths", "paint"].map((s) => shareBar(t(`analysis.${s}`), p.share[s]))),
+    factors: () => h("section", { class: "card" },
       h("h2", {}, t("analysis.factors")),
       h("p", { class: "muted set-help" }, t("analysis.factorsHelp")),
       a.factors.enough
         ? [factorsPlot(a.factors), h("p", { class: "dim", style: { fontSize: "12px", margin: 0 } }, t("analysis.factorsN", { n: a.factors.n }))]
         : h("p", { class: "muted" }, t("analysis.factorsLocked", { n: a.factors.n }))),
-    decisiveCard(a.decisive),
-    lossCard(a.lossProfile),
-    medalsCard(a.medals),
-    h("section", { class: "card" },
+    decisive: () => decisiveCard(a.decisive),
+    loss: () => lossCard(a.lossProfile),
+    medals: () => medalsCard(a.medals),
+    patches: () => h("section", { class: "card" },
       h("h2", {}, t("analysis.byPatch")),
       h("p", { class: "muted set-help" }, t("analysis.byPatchHelp")),
-      a.patches.length
-        ? h("ul", { class: "rank-list" }, a.patches.map((b) =>
-          h("li", {},
-            h("span", { class: "grow-text" }, b.version ? t("analysis.patchSince", { v: b.version, d: fmtDate(b.from) }) : t("analysis.beforeFirst", { v: first })),
-            wrCell(b.wr))))
-        : h("p", { class: "muted" }, t("analysis.empty"))),
-  ];
+      h("ul", { class: "rank-list" }, a.patches.map((b) =>
+        h("li", {},
+          h("span", { class: "grow-text" }, b.version ? t("analysis.patchSince", { v: b.version, d: fmtDate(b.from) }) : t("analysis.beforeFirst", { v: first })),
+          wrCell(b.wr))))),
+  };
 }
 
 /** Sort of each matchup card: worst and best among the weapons met often enough, or most met first. */
@@ -398,12 +396,12 @@ function trendCard(ctx) {
   const box = h("section", { class: "card" });
   const draw = async () => {
     const head = h("h2", {}, t("trend.title"));
-    if (!["x", "anarchy", "turf"].includes(filter.group)) {
+    if (!TREND_GROUPS.includes(filter.group)) {
       mount(box, head, h("p", { class: "muted" }, t("trend.pickMode", { x: t("modes.x"), a: t("modes.anarchy"), t: t("modes.turf") })));
       return;
     }
     // 1.3.30: the weapon chosen at the top of the page narrows the curve, like every other card.
-    const d = await ctx.api.get(`/api/trend?group=${filter.group}${filter.sub ? `&modes=${filter.sub}` : ""}&window=${trendWindow}${filter.rule ? `&rule=${filter.rule}` : ""}${weaponQuery(ctx)}`);
+    const d = await ctx.api.get(trendUrl(ctx));
     const weapon = d.weaponId ? (ctx.weapons ?? []).find((w) => w.id === d.weaponId)?.name ?? null : null;
     const controls = h("div", { class: "set-inline", style: { flexWrap: "wrap", marginBottom: "10px" } },
       chips([20, 50].map((w) => ({ id: String(w), label: t("trend.window", { n: w }) })), String(d.window),
@@ -445,6 +443,17 @@ function trendCard(ctx) {
   return box;
 }
 
+/** The trend the page's filters ask for: X, Anarchy or Turf only, which never mix. */
+const TREND_GROUPS = ["x", "anarchy", "turf"];
+const trendUrl = (ctx) =>
+  `/api/trend?group=${filter.group}${filter.sub ? `&modes=${filter.sub}` : ""}&window=${trendWindow}${filter.rule ? `&rule=${filter.rule}` : ""}${weaponQuery(ctx)}`;
+
+async function perfTab(a, settings, ctx) {
+  REF = a.matchups.overall?.rate ?? null;
+  const trend = TREND_GROUPS.includes(filter.group) ? await ctx.api.get(trendUrl(ctx)).catch(() => null) : null;
+  return perfTiles(a, trend, perfCards(a, settings, ctx));
+}
+
 export async function render(root, ctx, arg) {
   if (TABS.some(([id]) => id === arg)) setTab(arg);
   const draw = async () => {
@@ -482,7 +491,7 @@ export async function render(root, ctx, arg) {
       const a = await analysis();
       body = !a.performance?.n && !a.matchups?.overall?.n
         ? h("section", { class: "card" }, noMatch(widen))
-        : tab === "matchups" ? matchupsTab(a, ctx, q) : h("div", { class: "stack" }, trendCard(ctx), perfTab(a, settings));
+        : tab === "matchups" ? matchupsTab(a, ctx, q) : await perfTab(a, settings, ctx);
     }
     const fresh = tab !== "retenir" && hasNew(await insightsP);
     tintPage(filter.group);

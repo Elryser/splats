@@ -2289,5 +2289,51 @@
     "hurts": "Where it hurts most",
     "helps": "Where it works best",
     "others": "The other sure ones"
+  },
+  "perf": {
+    "and": ", ",
+    "share": {
+      "moreKills": "more splats than your share",
+      "lessKills": "fewer splats than your share",
+      "moreDeaths": "more deaths",
+      "lessDeaths": "fewer deaths",
+      "even": "your fair share, no more, no less"
+    },
+    "shareFoot": "The line: 25%, one player in four",
+    "minute": "{k} splats for {d} deaths",
+    "factorNone": "Nothing clear yet",
+    "factorClear": "What stands out: {what}",
+    "factorFoot": "A bar that touches the line proves nothing",
+    "pressure": {
+      "better": "Under pressure, you play better",
+      "worse": "Under pressure, you play worse",
+      "same": "Under pressure, you play the same",
+      "unsure": "Under pressure, a gap that isn't sure yet"
+    },
+    "loss": {
+      "time": "Mostly on time, not by KO",
+      "ko": "Mostly by KO",
+      "even": "By KO as often as on time"
+    },
+    "lossFew": "Few losses so far",
+    "losses": "Losses: {n}",
+    "koFast": "fast KO: before {min} minutes",
+    "koTitle": "When you get knocked out",
+    "koBetween": "Often between {a} and {b} minutes",
+    "koSpread": "At any point of the match",
+    "koFew": "Few KOs so far",
+    "koNone": "No KO taken",
+    "koFoot": "One dot: one KO taken. On the right, lost on time",
+    "koHelp": "Each dot is a KO taken on a ranked mode, at the moment it fell: orange before 3 minutes, lighter after.",
+    "koOf": "{n} of {of} KOs in that minute",
+    "kos": "{n} KO",
+    "onTime": "on time",
+    "medalBest": "Most often in {rule}",
+    "medalFew": "Few medals so far",
+    "medalFoot": "Share of matches where you get one",
+    "patchBest": "{v}: your best patch",
+    "patchWorst": "{v}: your hardest patch",
+    "patchNone": "No sure gap between patches",
+    "patchFoot": "The line: your average with these filters, {rate}"
   }
 }

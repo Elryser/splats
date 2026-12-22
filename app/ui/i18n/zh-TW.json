@@ -2289,5 +2289,51 @@
     "hurts": "最吃虧的場地",
     "helps": "最順手的場地",
     "others": "其他確定的武器"
+  },
+  "perf": {
+    "and": "，",
+    "share": {
+      "moreKills": "擊倒高於應占份額",
+      "lessKills": "擊倒低於應占份額",
+      "moreDeaths": "陣亡偏多",
+      "lessDeaths": "陣亡偏少",
+      "even": "正好是四人中的一份"
+    },
+    "shareFoot": "豎線：25%，四人中一人的份額",
+    "minute": "擊倒 {k}，陣亡 {d}",
+    "factorNone": "暫時沒有明顯因素",
+    "factorClear": "最明顯的是：{what}",
+    "factorFoot": "碰到豎線的條不能說明問題",
+    "pressure": {
+      "better": "壓力下你打得更好",
+      "worse": "壓力下你打得差一些",
+      "same": "壓力下你和平時一樣",
+      "unsure": "壓力下有差距，但還不確定"
+    },
+    "loss": {
+      "time": "多半是時間到，不是被 KO",
+      "ko": "多半是被 KO",
+      "even": "被 KO 和時間到各半"
+    },
+    "lossFew": "失敗場次還不多",
+    "losses": "失敗 {n} 場",
+    "koFast": "快速 KO：{min} 分鐘內",
+    "koTitle": "你被 KO 的時間",
+    "koBetween": "多在第 {a} 到 {b} 分鐘",
+    "koSpread": "沒有固定時段",
+    "koFew": "被 KO 的場次還不多",
+    "koNone": "沒有被 KO 過",
+    "koFoot": "一個點是一次被 KO，右側是時間到輸的",
+    "koHelp": "每個點是真格規則下的一次被 KO 及其時間：3 分鐘前為橙色，之後顏色更淺。",
+    "koOf": "{of} 次 KO 中有 {n} 次在這一分鐘",
+    "kos": "{n} 次 KO",
+    "onTime": "時間到",
+    "medalBest": "{rule}中最多",
+    "medalFew": "獎牌還不多",
+    "medalFoot": "獲得該獎牌的場次比例",
+    "patchBest": "{v}：你表現最好的版本",
+    "patchWorst": "{v}：你最艱難的版本",
+    "patchNone": "各版本之間沒有確定差距",
+    "patchFoot": "豎線：目前篩選下的平均 {rate}"
   }
 }

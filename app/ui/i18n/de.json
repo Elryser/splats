@@ -2289,5 +2289,51 @@
     "hurts": "Wo es am meisten wehtut",
     "helps": "Wo es am besten läuft",
     "others": "Die anderen sicheren"
+  },
+  "perf": {
+    "and": ", ",
+    "share": {
+      "moreKills": "mehr Erledigungen als dein Anteil",
+      "lessKills": "weniger Erledigungen als dein Anteil",
+      "moreDeaths": "mehr Tode",
+      "lessDeaths": "weniger Tode",
+      "even": "genau dein Anteil"
+    },
+    "shareFoot": "Die Linie: 25 %, eine Person von vier",
+    "minute": "{k} Erledigungen auf {d} Tode",
+    "factorNone": "Noch nichts Eindeutiges",
+    "factorClear": "Was auffällt: {what}",
+    "factorFoot": "Ein Balken, der die Linie berührt, beweist nichts",
+    "pressure": {
+      "better": "Unter Druck spielst du besser",
+      "worse": "Unter Druck spielst du schlechter",
+      "same": "Unter Druck spielst du genauso",
+      "unsure": "Unter Druck ein Unterschied, noch nicht sicher"
+    },
+    "loss": {
+      "time": "Meist nach Zeit, ohne K. o.",
+      "ko": "Meist durch K. o.",
+      "even": "Gleich oft durch K. o. wie nach Zeit"
+    },
+    "lossFew": "Noch wenige Niederlagen",
+    "losses": "Niederlagen: {n}",
+    "koFast": "schneller K. o.: vor {min} Minuten",
+    "koTitle": "Wann du K. o. gehst",
+    "koBetween": "Oft zwischen {a} und {b} Minuten",
+    "koSpread": "Zu jedem Zeitpunkt",
+    "koFew": "Noch wenige K. o.",
+    "koNone": "Kein K. o. kassiert",
+    "koFoot": "Ein Punkt: ein K. o. Rechts: nach Zeit verloren",
+    "koHelp": "Jeder Punkt ist ein K. o. in einem Rangmodus, zum Zeitpunkt, an dem es fiel: orange vor 3 Minuten, danach heller.",
+    "koOf": "{n} von {of} K. o. in dieser Minute",
+    "kos": "{n} K. o.",
+    "onTime": "nach Zeit",
+    "medalBest": "Am häufigsten in {rule}",
+    "medalFew": "Noch wenige Medaillen",
+    "medalFoot": "Anteil der Kämpfe, in denen du eine bekommst",
+    "patchBest": "{v}: dein bester Patch",
+    "patchWorst": "{v}: dein schwerster Patch",
+    "patchNone": "Kein sicherer Unterschied zwischen Patches",
+    "patchFoot": "Die Linie: dein Schnitt mit diesen Filtern, {rate}"
   }
 }

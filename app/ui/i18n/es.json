@@ -2289,5 +2289,51 @@
     "hurts": "Donde más duele",
     "helps": "Donde mejor funciona",
     "others": "Las otras seguras"
+  },
+  "perf": {
+    "and": ", ",
+    "share": {
+      "moreKills": "más derribos de los que te tocan",
+      "lessKills": "menos derribos de los que te tocan",
+      "moreDeaths": "más muertes",
+      "lessDeaths": "menos muertes",
+      "even": "justo tu parte, ni más ni menos"
+    },
+    "shareFoot": "La línea: 25 %, un jugador de cuatro",
+    "minute": "{k} derribos por {d} muertes",
+    "factorNone": "Nada claro por ahora",
+    "factorClear": "Lo que destaca: {what}",
+    "factorFoot": "Una barra que toca la línea no demuestra nada",
+    "pressure": {
+      "better": "Bajo presión juegas mejor",
+      "worse": "Bajo presión juegas peor",
+      "same": "Bajo presión juegas igual",
+      "unsure": "Bajo presión, una diferencia aún no segura"
+    },
+    "loss": {
+      "time": "Sobre todo por tiempo, sin KO",
+      "ko": "Sobre todo por KO",
+      "even": "Tanto por KO como por tiempo"
+    },
+    "lossFew": "Pocas derrotas por ahora",
+    "losses": "Derrotas: {n}",
+    "koFast": "KO rápido: antes de {min} minutos",
+    "koTitle": "Cuándo te hacen el KO",
+    "koBetween": "A menudo entre {a} y {b} minutos",
+    "koSpread": "En cualquier momento del combate",
+    "koFew": "Pocos KO por ahora",
+    "koNone": "Ningún KO recibido",
+    "koFoot": "Un punto: un KO recibido. A la derecha, perdidos por tiempo",
+    "koHelp": "Cada punto es un KO recibido en un modo clasificatorio, en el momento en que cayó: naranja antes de 3 minutos, más claro después.",
+    "koOf": "{n} de {of} KO en ese minuto",
+    "kos": "{n} KO",
+    "onTime": "por tiempo",
+    "medalBest": "Más a menudo en {rule}",
+    "medalFew": "Pocas medallas por ahora",
+    "medalFoot": "Parte de los combates en que consigues una",
+    "patchBest": "{v}: tu mejor parche",
+    "patchWorst": "{v}: tu parche más duro",
+    "patchNone": "Sin diferencias seguras entre parches",
+    "patchFoot": "La línea: tu media con estos filtros, {rate}"
   }
 }

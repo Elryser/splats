@@ -2289,5 +2289,51 @@
     "hurts": "特に負けているステージ",
     "helps": "特に勝てているステージ",
     "others": "ほかの確かなブキ"
+  },
+  "perf": {
+    "and": "、",
+    "share": {
+      "moreKills": "たおした数は多め",
+      "lessKills": "たおした数は少なめ",
+      "moreDeaths": "やられた数は多め",
+      "lessDeaths": "やられた数は少なめ",
+      "even": "ちょうど4分の1の働き"
+    },
+    "shareFoot": "線は25%（4人のうち1人分）",
+    "minute": "たおした{k}に対しやられた{d}",
+    "factorNone": "まだはっきりした傾向なし",
+    "factorClear": "目立つのは：{what}",
+    "factorFoot": "線にかかる棒は確かとは言えません",
+    "pressure": {
+      "better": "大事な試合のほうが強い",
+      "worse": "大事な試合では苦戦",
+      "same": "大事な試合でもいつも通り",
+      "unsure": "大事な試合の差はまだ不確か"
+    },
+    "loss": {
+      "time": "ほとんど時間切れ、KOは少なめ",
+      "ko": "ほとんどKO負け",
+      "even": "KOと時間切れが半々"
+    },
+    "lossFew": "負けはまだ少なめ",
+    "losses": "負け {n}",
+    "koFast": "早いKO：{min}分まで",
+    "koTitle": "KOされるタイミング",
+    "koBetween": "{a}〜{b}分台が多い",
+    "koSpread": "時間帯に偏りなし",
+    "koFew": "KOはまだ少なめ",
+    "koNone": "KO負けなし",
+    "koFoot": "点ひとつがKO1回。右は時間切れの負け",
+    "koHelp": "点はガチルールで受けたKOとその時刻です。3分より前はオレンジ、あとは明るい色です。",
+    "koOf": "{of}回中{n}回がこの1分間",
+    "kos": "KO {n}回",
+    "onTime": "時間切れ",
+    "medalBest": "{rule}で多い",
+    "medalFew": "表彰はまだ少なめ",
+    "medalFoot": "表彰をもらった試合の割合",
+    "patchBest": "{v}がいちばん好調",
+    "patchWorst": "{v}がいちばん苦戦",
+    "patchNone": "パッチ間に確かな差なし",
+    "patchFoot": "線はこの条件の平均 {rate}"
   }
 }

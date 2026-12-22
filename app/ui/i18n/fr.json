@@ -2289,5 +2289,51 @@
     "hurts": "Là où ça fait le plus mal",
     "helps": "Là où ça marche le mieux",
     "others": "Les autres sûres"
+  },
+  "perf": {
+    "and": ", ",
+    "share": {
+      "moreKills": "plus d'élim. que ta part",
+      "lessKills": "moins d'élim. que ta part",
+      "moreDeaths": "plus de morts",
+      "lessDeaths": "moins de morts",
+      "even": "ta juste part, ni plus ni moins"
+    },
+    "shareFoot": "Le trait : 25 %, la part d'un joueur sur quatre",
+    "minute": "{k} élim. pour {d} mort",
+    "factorNone": "Rien de net pour l'instant",
+    "factorClear": "Ce qui ressort : {what}",
+    "factorFoot": "Une barre qui touche le trait ne prouve rien",
+    "pressure": {
+      "better": "Sous pression, tu joues mieux",
+      "worse": "Sous pression, tu joues moins bien",
+      "same": "Sous pression, tu joues pareil",
+      "unsure": "Sous pression, un écart pas encore sûr"
+    },
+    "loss": {
+      "time": "Surtout au temps, sans KO",
+      "ko": "Surtout par KO",
+      "even": "Autant par KO qu'au temps"
+    },
+    "lossFew": "Encore peu de défaites",
+    "losses": "Défaites : {n}",
+    "koFast": "KO rapide : avant {min} minutes",
+    "koTitle": "Quand tu prends le KO",
+    "koBetween": "Souvent entre {a} et {b} minutes",
+    "koSpread": "À tout moment du match",
+    "koFew": "Encore peu de KO",
+    "koNone": "Aucun KO encaissé",
+    "koFoot": "Un point : un KO encaissé. À droite, perdu au temps",
+    "koHelp": "Chaque point est un KO encaissé dans une règle classée, placé au moment où il est tombé : orange avant 3 minutes, plus clair après.",
+    "koOf": "{n} KO sur {of} dans cette minute-là",
+    "kos": "{n} KO",
+    "onTime": "au temps",
+    "medalBest": "Plus souvent en {rule}",
+    "medalFew": "Encore peu de médailles",
+    "medalFoot": "Part des matchs où tu en as une",
+    "patchBest": "{v} : ton meilleur patch",
+    "patchWorst": "{v} : ton patch le plus dur",
+    "patchNone": "Pas d'écart sûr entre les patchs",
+    "patchFoot": "Le trait : ta moyenne sous ces filtres, {rate}"
   }
 }
