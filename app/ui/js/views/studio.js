@@ -13,7 +13,7 @@ import { lookTab } from "./studio_look.js";
 import { obsTab } from "./studio_obs.js";
 
 const WAITS = [0, 2, 5, 10, 15, 30], TABS = ["live", "prep", "look", "obs"];
-const ERRORS = ["obs_off", "obs_refused", "replay_off", "replay_started", "replay_failed", "no_browser", "lan_off", "read_only"];
+const ERRORS = ["obs_off", "obs_refused", "replay_off", "replay_started", "replay_failed", "no_browser", "lan_off", "read_only", "no_result", "known_result", "no_place"];
 
 export async function render(root, ctx, arg) {
   tintPage("private");
@@ -40,7 +40,7 @@ export async function render(root, ctx, arg) {
 
   // What the player is typing stays: these are made once.
   const box = (cls) => h("section", { class: ["card", cls] });
-  const head = h("div", { class: "page-head st-head" }), tabs = h("div"), old = h("div", { role: "status" }), link = h("div"), scenes = h("div"), scoreCard = box("st-score"), setCard = box(), tableCard = h("div"), sayList = h("div", { class: "st-says" }), chapterCard = box("st-chap");
+  const head = h("div", { class: "page-head st-head" }), tabs = h("div"), old = h("div", { class: "st-slot", role: "status" }), link = h("div"), scenes = h("div"), scoreCard = box("st-score"), setCard = box(), tableCard = h("div"), sayList = h("div", { class: "st-says" }), chapterCard = box("st-chap");
   const frame = h("iframe", { class: "st-frame", src: "onair.html?preview=1", title: S("preview"), tabindex: "-1", scrolling: "no" });
   const own = { value: input("", { maxlength: 14, placeholder: S("ownValue"), "aria-label": S("ownValue") }), text: input("", { maxlength: 160, placeholder: S("ownText"), "aria-label": S("ownText") }), pin: h("input", { type: "checkbox" }) };
   const ownForm = h("form", { class: "st-own", onSubmit: async (e) => {
@@ -48,6 +48,33 @@ export async function render(root, ctx, arg) {
     if (own.value.value.trim() || own.text.value.trim()) await act("/card", { value: own.value.value, text: own.text.value, pin: own.pin.checked });
   } }, own.value, own.text, h("div", { class: "st-own-foot" }, h("label", { class: "check" }, own.pin, S("pin")), h("button", { type: "submit", class: "btn-small primary" }, S("show"))));
   const markText = input("", { maxlength: 80, placeholder: S("markText"), "aria-label": S("markText") });
+
+  // ---------------------------------------------------------------- a caster who watches (1.8)
+  const watching = () => d.show.kind === "set" && (!d.show.own || d.show.watch);
+  const RESULT = /SPLATS1:/, pasteNote = h("p", { class: "st-msg" }), ask = h("div", { class: "st-slot", role: "status" });
+  let noteTimer = 0;
+  const give = async (text) => {
+    const ok = await act("/result", { text }, S("resultDone"));
+    if (ok && d.pending) say(""); // the question is on the page
+    // Said beside the field too: the top of the page can be out of sight.
+    mount(pasteNote, ok ? (d.pending ? null : S("resultDone")) : msg.textContent);
+    pasteNote.classList.toggle("bad", !ok);
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => mount(pasteNote), 9000);
+  };
+  const paste = input("", { class: "input st-paste", placeholder: S("resultPaste"), "aria-label": S("resultPaste"), autocomplete: "off", onPaste: (e) => {
+    const text = e.clipboardData?.getData("text/plain") ?? "";
+    e.preventDefault();
+    give(text);
+  }, onChange: () => {
+    // Typed or dropped rather than pasted (the panel in OBS, a phone).
+    if (paste.value.trim()) give(paste.value);
+    paste.value = "";
+  } });
+  /** A result needs its two teams: SPLATS asks only when no name tells it. */
+  const askTeams = () => h("section", { class: "card st-ask" }, h("p", {}, S("resultWho", { names: new Intl.ListFormat(L(), { type: "conjunction" }).format(d.pending.teams[0]) })),
+    h("div", { class: "st-inline" }, ["a", "b"].map((k) => h("button", { type: "button", class: "btn-small st-team-btn", style: paint(d.show[k]), onClick: () => act("/result", { side: k }, S("resultDone")) }, teamName(k))),
+      h("button", { type: "button", class: "link-btn", onClick: () => act("/result", { cancel: true }) }, S("resultSkip"))));
 
   const lit = (id) => d.show.card && d.show.card.id === id && (!d.show.card.until || Date.parse(d.show.card.until) > Date.now());
   const teamName = (k) => d.show[k].shown;
@@ -79,6 +106,7 @@ export async function render(root, ctx, arg) {
     mount(tabs, d.onPhone ? null : h("div", { class: "mx-tabs st-tabs", role: "tablist", "aria-label": S("title") }, TABS.map((k) => h("button", { type: "button", role: "tab", class: "mx-tab", "aria-selected": String(k === tab), onClick: () => go(k) }, k === "obs" ? ["OBS", h("i", { class: ["st-dot", o.state === "on" ? "ok" : o.enabled ? "bad" : null] })] : S(`tab_${k}`)))));
     // OBS kept the page it opened before the update: what is on air is not what this page shows.
     mount(old, d.obs.old && !d.onPhone ? h("section", { class: "card st-lost st-old" }, h("p", {}, S("oldScreen"))) : null);
+    mount(ask, d.pending && d.canDrive ? askTeams() : null);
     // On the live tab, one line about OBS, never the steps again.
     mount(link, d.onPhone ? (d.canDrive ? null : h("p", { class: "muted" }, S("phoneFollows"))) : o.state === "on" || o.state === "connecting" ? null
       : h("section", { class: "card st-lost" }, h("p", {}, S(o.enabled && o.state !== "bad_password" ? "unreachable" : o.enabled ? "badPassword" : "notLinked")), h("button", { type: "button", class: "btn-small", onClick: () => go("obs") }, S(o.enabled ? "seeObs" : "linkTitle"))));
@@ -118,7 +146,8 @@ export async function render(root, ctx, arg) {
         return h("li", { class: [i === d.current ? "now" : null, !g.winner && d.winner ? "off" : null] }, h("span", { class: "st-thumb" }, mapPhoto(at?.img), h("i", { class: "num" }, i + 1)), h("div", {}, h("strong", {}, at?.name ?? "—"), h("small", {}, g.rule ? t(`rules.${g.rule}`) : S("ruleAny"))),
           g.winner ? h("b", { class: "num", style: paint(s[g.winner]) }, g.a !== null && g.b !== null ? (g.ko ? t("outcome.ko") : `${g.a} – ${g.b}`) : tagOf(teamName(g.winner))) : i === d.current ? h("span", { class: "st-best" }, S(s.onAir && s.scene === "live" ? "playing" : "air.next")) : null);
       })) : h("div", { class: "st-none" }, h("p", {}, S("nothing")), d.canDrive && !d.onPhone ? h("button", { type: "button", class: "btn-small primary", onClick: () => go("prep") }, S("prepare")) : null),
-      h("p", { class: "muted small-note" }, !s.own ? S("neutral") : s.look.auto ? S("autoOn") : S("autoOff")));
+      watching() ? h("div", { class: "st-watch" }, h("p", { class: "muted small-note" }, S("neutral")), d.canDrive ? [paste, pasteNote, h("p", { class: "muted small-note" }, S("resultHow"))] : null)
+        : h("p", { class: "muted small-note" }, S(s.look.auto ? "autoOn" : "autoOff")));
     const tb = d.table, cols = ["kills", "assists", "deaths", "specials"];
     mount(tableCard, tb ? h("section", { class: "card" }, h("h2", {}, S("players", { n: tb.n })), h("div", { class: "st-tables" }, ["a", "b"].map((k) =>
       h("table", { class: "data st-table", style: { "--c": s[k].color } }, h("thead", {}, h("tr", {}, h("th", {}, teamName(k)), cols.map((c) => h("th", { class: "num" }, S(`air.${c}`))))),
@@ -143,7 +172,7 @@ export async function render(root, ctx, arg) {
       d.canDrive ? h("button", { type: "button", class: ["btn-small", on ? null : "primary"], onClick: () => (on ? act("/card", { clear: true }) : act("/card", { id: "build", text: d.gear })) }, S(on ? "hide" : "show")) : null,
       h("button", { type: "button", class: "btn-small", onClick: async (e) => {
         await copyText(d.gear);
-        e.target.textContent = t("overlay.copied");
+        e.target.textContent = S("copied");
       } }, S("buildCopy")))] : null);
   }
 
@@ -156,7 +185,7 @@ export async function render(root, ctx, arg) {
     }
     mount(chapterCard, h("div", { class: "between" }, h("h2", {}, S("chapters")), d.chapters.length ? h("button", { type: "button", class: "btn-small", onClick: async (e) => {
       await copyText(chapterLines(d.chapters, label).join("\n"));
-      e.target.textContent = t("overlay.copied");
+      e.target.textContent = S("copied");
     } }, S("copyChapters")) : null),
       d.chapters.length ? h("ol", { class: "st-chapters" }, d.chapters.map((c) => h("li", {}, h("span", { class: "num" }, stamp(c.ms)), label(c)))) : h("p", { class: "muted set-help" }, S("chaptersNone")),
       d.canDrive && d.show.onAir ? h("form", { class: "st-inline", onSubmit: (e) => { e.preventDefault(); mark(); } }, markText, h("button", { type: "submit", class: "btn-small" }, S("mark"))) : null);
@@ -199,7 +228,7 @@ export async function render(root, ctx, arg) {
     drawGear();
     drawChapters();
   }
-  mount(root, head, tabs, old, msg, body);
+  mount(root, head, tabs, old, ask, msg, body);
   draw();
 
   // ---------------------------------------------------------------- live
@@ -240,12 +269,22 @@ export async function render(root, ctx, arg) {
     e.preventDefault();
   };
   document.addEventListener("keydown", onKey);
+  // Ctrl+V anywhere on the page: the text of a result is recognized by itself.
+  const onPaste = (e) => {
+    const text = e.clipboardData?.getData("text/plain") ?? "";
+    if (!d.canDrive || d.show.kind !== "set" || !RESULT.test(text) || e.target.closest?.("input, textarea")) return;
+    e.preventDefault();
+    give(text);
+  };
+  document.addEventListener("paste", onPaste);
   return () => {
     closed = true;
     pages.look?.stop();
     live.close();
     clearInterval(slow);
     clearTimeout(msgTimer);
+    clearTimeout(noteTimer);
     document.removeEventListener("keydown", onKey);
+    document.removeEventListener("paste", onPaste);
   };
 }

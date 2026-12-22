@@ -107,7 +107,7 @@ export function prepTab(now, act) {
       return void mount(el, h("section", { class: "card" }, h("h2", {}, S("soloTitle")), h("p", { class: "muted set-help" }, S("soloHelp")),
         h("div", { class: "st-look" }, field(S("streamTitle"), text("title", { maxlength: 60 })), field(S("streamSub"), text("round", { maxlength: 60 })), field(S("note"), text("note", { maxlength: 80 }), S("noteHelp")))));
     }
-    const a = team("a"), b = team("b"), side = h("div"), format = h("div"), casters = h("div", { class: "st-casters" }), pool = h("div", { class: "st-inline" });
+    const a = team("a"), b = team("b"), side = h("div", { class: "st-inline" }), format = h("div"), casters = h("div", { class: "st-casters" }), pool = h("div", { class: "st-inline" });
     tiles = h("div", { class: "st-tiles" });
     const cast = Array.from({ length: 4 }, (_, i) => {
       const send = () => act("", { casters: cast.map((c) => ({ name: c.name.value, role: c.role.value, at: c.at.value })) });
@@ -117,7 +117,7 @@ export function prepTab(now, act) {
     parts = [a.draw, b.draw, drawTiles, () => {
       const d = now(), x = d.show;
       mount(warn, tooClose(x.a.color, x.b.color) ? S("tooClose") : tooDark(x.a.color) || tooDark(x.b.color) ? S("tooDark") : null);
-      mount(side, segment(S("own"), [["a", S("ownA")], ["b", S("ownB")], ["", S("ownNone")]], x.own ?? "", (v) => act("", { own: v || null })));
+      mount(side, segment(S("own"), [["a", S("ownA")], ["b", S("ownB")], ["", S("ownNone")]], x.own ?? "", (v) => act("", { own: v || null })), x.own ? segment(S("seat"), [["play", S("seatPlay")], ["watch", S("seatWatch")]], x.watch ? "watch" : "play", (v) => act("", { watch: v === "watch" })) : null);
       mount(format, segment(t("prep.format"), [3, 5, 7, 9].map((n) => [n, `BO${n}`]), x.bo, (v) => act("", { bo: v })));
       mount(pool, d.prep.maps.length ? h("button", { type: "button", class: "btn-small", onClick: () => {
         const drawn = drawMaps(d.prep.maps, x.games.length, d.rules);

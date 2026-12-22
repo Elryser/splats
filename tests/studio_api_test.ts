@@ -221,3 +221,47 @@ Deno.test("1.7.1: a screen that is up to date, or read outside OBS, is left alon
     app.close();
   }
 });
+
+Deno.test("1.8: a caster who watches: the result of a player fills the set, and SPLATS asks when it cannot tell the teams", async () => {
+  const app = await demo(), acc = app.accountId!;
+  try {
+    const rows = app.repo.allMatches({ accountId: acc, modes: ["private"] }).filter((m) => m.outcome === "win").slice(0, 2);
+    const text = (await handle(new Request(`http://127.0.0.1:${PORT}/api/results?keys=${rows.map((m) => m.key).join(",")}`, { headers: { host: `127.0.0.1:${PORT}` } }), app, PORT).then((r) => r.json())).text as string;
+    assertEquals([text.match(/SPLATS1:/g)?.length, text.includes(rows[0].stageName)], [2, true]);
+    // Two teams nobody knows here.
+    await call(app, "POST", "", { bo: 5, own: null, a: { name: "Rouge" }, b: { name: "Vert" } });
+    await call(app, "POST", "/scene", { scene: "live" });
+    assertEquals((await call(app, "POST", "/result", { text: "salut" })).d.code, "no_result");
+    let d = (await call(app, "POST", "/result", { text })).d;
+    assertEquals([d.pending.n, d.pending.teams.map((t: string[]) => t.length), d.score], [2, [4, 4], { a: 0, b: 0 }]);
+    // Told once: the second one follows, its players are known now.
+    d = (await call(app, "POST", "/result", { side: "b" })).d;
+    assertEquals([d.pending, d.score, d.show.scene], [null, { a: 0, b: 2 }, "between"]);
+    const air = (await call(app, "GET", "/air")).d;
+    assertEquals([air.table.n, air.table.a.length, air.table.b.length, air.leaders.length > 0], [2, 4, 4, true]);
+    assertEquals((await call(app, "POST", "/result", { text })).d.code, "known_result");
+    // Teams of the players of the set: their names, without a word typed.
+    await call(app, "POST", "/scene", { scene: "teams" });
+    assertEquals((await call(app, "GET", "/air")).d.rosters.b.map((p: { name: string }) => p.name).sort(), air.table.b.map((p: { name: string }) => p.name).sort());
+    await call(app, "POST", "/result", { cancel: true });
+  } finally {
+    app.close();
+  }
+});
+
+Deno.test("1.8: your own team while you watch: its players are known, nothing is asked; a battle played elsewhere stays out", async () => {
+  const app = await demo(), acc = app.accountId!;
+  try {
+    const m = app.repo.allMatches({ accountId: acc, modes: ["private"] }).filter((x) => x.outcome === "win").reduce((a, b) => (a.playedAt > b.playedAt ? a : b));
+    const { text } = await handle(new Request(`http://127.0.0.1:${PORT}/api/results?keys=${m.key}`, { headers: { host: `127.0.0.1:${PORT}` } }), app, PORT).then((r) => r.json());
+    const mine = app.repo.getMatch(acc, m.key)!.players.filter((p) => p.team === "mine").map((p) => p.name);
+    await call(app, "POST", "", { bo: 5, own: "b", watch: true, b: { name: "BH", players: mine } });
+    await call(app, "POST", "/scene", { scene: "live" });
+    await app.studio.onMatches(acc, [play(app)]);
+    assertEquals((await call(app, "GET", "")).d.score, { a: 0, b: 0 });
+    const d = (await call(app, "POST", "/result", { text })).d;
+    assertEquals([d.pending, d.score, d.show.watch], [null, { a: 0, b: 1 }, true]);
+  } finally {
+    app.close();
+  }
+});

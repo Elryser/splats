@@ -329,7 +329,9 @@
     "you": "jij",
     "disconnected": "verbinding verbroken",
     "equipment": "Uitrusting",
-    "seePlayer": "Spelerspagina openen"
+    "seePlayer": "Spelerspagina openen",
+    "copyResult": "Kopiëren voor de commentator",
+    "copyResultHelp": "Voor de streamer die als toeschouwer in de kamer zit: hij plakt deze tekst in zijn OBS-regie."
   },
   "search": {
     "meta": "{n} gevechten · met {w} · tegen {a}",
@@ -2626,6 +2628,10 @@
     "streamers": {
       "t": "Waar streamers om vragen",
       "x": "De spelers en hun wapens vóór de set, een afdekking tijdens het zoeken, je uitrusting in beeld en de regie in OBS."
+    },
+    "caster": {
+      "t": "Casten als toeschouwer",
+      "x": "Een speler in de kamer kopieert zijn gevecht, jij plakt het in de regie: de score en de acht spelers vullen zich in."
     }
   },
   "studio": {
@@ -2687,7 +2693,7 @@
     "newSet": "Nieuwe set",
     "newSure": "Een nieuwe set beginnen? Score en arena's beginnen opnieuw.",
     "playing": "bezig",
-    "neutral": "Je becommentarieert twee andere teams: SPLATS heeft hun gevechten niet, de score geef je met + en −.",
+    "neutral": "Je bent toeschouwer in de kamer: SPLATS heeft deze gevechten niet. Geef de arena met + of plak het resultaat van een speler die SPLATS heeft.",
     "autoOn": "Je privégevechten vullen de set vanzelf, ongeveer een minuut na elke arena. Je mag die eerst met + geven: hij telt niet dubbel.",
     "autoOff": "Automatisch invullen staat uit: geef de score met + en −.",
     "players": "De spelers van arena {n}",
@@ -2793,7 +2799,10 @@
       "replay_failed": "OBS gaf de video voor de slow motion niet.",
       "no_browser": "Deze OBS-versie heeft geen Browser-bron. Installeer OBS van de officiële site.",
       "lan_off": "OBS staat op een andere pc: open eerst de toegang in Instellingen, Telefoon.",
-      "read_only": "Dit wijzig je op de pc."
+      "read_only": "Dit wijzig je op de pc.",
+      "no_result": "Er zit geen SPLATS-resultaat in deze tekst. Kopieer hem helemaal.",
+      "known_result": "Dit gevecht zit al in de set.",
+      "no_place": "De set is afgelopen: er is geen arena meer om in te vullen."
     },
     "air": {
       "map": "Arena {n}",
@@ -2901,6 +2910,16 @@
     "players4": "De 4 spelers",
     "players4Help": "Leeg: SPLATS neemt die uit je scrims, met hun wapens.",
     "topRight": "Rechtsboven toont het spel al eigen info. Onderaan wordt niets bedekt.",
-    "oldScreen": "OBS toont nog het scherm van vóór de update. Klik in OBS op de bron SPLATS en dan op 'Verversen'. Blijft deze melding staan, sluit OBS dan en open het opnieuw."
+    "oldScreen": "OBS toont nog het scherm van vóór de update. Klik in OBS op de bron SPLATS en dan op 'Verversen'. Blijft deze melding staan, sluit OBS dan en open het opnieuw.",
+    "seat": "En jij",
+    "seatPlay": "Ik speel",
+    "seatWatch": "Ik ben toeschouwer",
+    "resultHow": "In zijn SPLATS opent hij het gevecht en klikt op 'Kopiëren voor de commentator'. Hij stuurt je de tekst, jij plakt die hier (Ctrl+V).",
+    "resultPaste": "Plak het resultaat hier",
+    "resultWho": "In welk team zitten {names}?",
+    "resultSkip": "Negeren",
+    "resultDone": "Resultaat toegevoegd aan de set.",
+    "copied": "Gekopieerd",
+    "notCopied": "Kopiëren mislukt"
   }
 }

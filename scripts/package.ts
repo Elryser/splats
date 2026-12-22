@@ -79,6 +79,16 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.8.0
+- Régie OBS, streamer en spectateur : dans Préparer, dis si tu joues ou si tu regardes la room. SPLATS n'attend plus
+  des matchs que Nintendo ne te donne pas.
+- Le résultat vient d'un joueur : il ouvre son match privé dans son SPLATS et clique sur « Copier pour le caster ». Tu
+  colles le texte dans la Régie (Ctrl+V n'importe où) : le score, la map et les huit joueurs se remplissent.
+- Tout un scrim d'un coup : le même bouton est sur la page du set, dans Équipe.
+- Si SPLATS ne sait pas qui est dans quelle équipe, il te le demande une fois par set.
+- Si Nintendo liste quand même le match d'une room que tu regardes, il remplit le set tout seul, et ne compte jamais dans
+  tes stats.
+
 NOUVEAU DANS LA 1.7.1
 - Correction, écran d'OBS : après une mise à jour de SPLATS, OBS gardait l'écran de la version d'avant (fond noir, stuff
   en texte coupé). L'écran, l'ancien overlay et le panneau dans OBS se rechargent maintenant tout seuls.

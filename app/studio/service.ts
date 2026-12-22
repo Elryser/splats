@@ -6,7 +6,8 @@ import { Localizer } from "../lexicon/localize.ts";
 import { isCoopStage, versusTwin } from "../lexicon/stages.ts";
 import { cleanObs, type ObsConfig, ObsLink } from "./obs_ws.ts";
 import { addAir, goToScene, type ObsHealth, obsHealth, obsPicture, obsScenes, playReplay, renewPages } from "./obs_actions.ts";
-import { cleanShow, currentGame, emptyShow, fillFromMatch, moment, type Scene, SCENES, setScene, type Show } from "./show.ts";
+import { firstSide, type Result } from "./result.ts";
+import { cleanShow, currentGame, emptyShow, fillFromMatch, fillFromResult, hasResult, moment, type Scene, SCENES, setScene, type Show, type Side } from "./show.ts";
 
 const OBS_KEY = "obs";
 const showKey = (acc: string) => `studio:${acc}`;
@@ -48,6 +49,8 @@ export class Studio {
   /** Alone: the match that has just ended, shown for a few seconds. */
   pop: { key: string; until: number } | null = null;
   health: ObsHealth | null = null;
+  /** 1.8: results of a player whose teams are not known yet. */
+  pending: Result[] = [];
   shots: { source: string; list: Uint8Array[]; timer: ReturnType<typeof setInterval> | null; error: string | null } = { source: "", list: [], timer: null, error: null };
   /** Until then, a reading by an old page is one it had begun before being renewed. */
   quietUntil = 0;
@@ -307,6 +310,36 @@ export class Studio {
       Deno.unrefTimer(setTimeout(() => this.tell(), POP_MS + 50));
     }
     this.tell();
+  }
+
+  /**
+   * Battles the account did not play (1.8), in the set. `known`: the names of each side, read again after each one.
+   * `side`: the player's answer for the first one that waits. What nobody can tell stays in `pending`.
+   */
+  async onResults(acc: string, list: Result[], known: (s: Show) => { a: string[]; b: string[] }, o: { side?: Side } = {}): Promise<"added" | "asked" | "known" | "full"> {
+    const s0 = this.show(acc), fresh = [...list].sort((x, y) => x.playedAt.localeCompare(y.playedAt)).filter((r) => !hasResult(s0, r));
+    this.pending = [];
+    if (!fresh.length) {
+      this.tell();
+      return "known";
+    }
+    let s = s0, added = 0, side = o.side ?? null;
+    for (const [i, r] of fresh.entries()) {
+      const first = side ?? firstSide(r, known(s));
+      side = null;
+      if (!first) {
+        this.pending = fresh.slice(i);
+        break;
+      }
+      const next = fillFromResult(s, r, first);
+      if (next) added++;
+      s = next ?? s;
+    }
+    if (added) {
+      this.write(acc, s);
+      if (s.onAir && s.look.autoScene && s.scene === "live") await this.scene(acc, "between", new Date());
+    } else this.tell();
+    return this.pending.length ? "asked" : added ? "added" : "full";
   }
 
   // ---------------------------------------------------------------- pictures, to prepare the live reading

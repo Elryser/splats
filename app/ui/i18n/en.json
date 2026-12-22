@@ -329,7 +329,9 @@
     "you": "you",
     "disconnected": "disconnected",
     "equipment": "Gear",
-    "seePlayer": "Open their page"
+    "seePlayer": "Open their page",
+    "copyResult": "Copy for the caster",
+    "copyResultHelp": "For the streamer who watches the room as a spectator: they paste this text in their OBS studio."
   },
   "search": {
     "meta": "{n} matches · with {w} · against {a}",
@@ -2626,6 +2628,10 @@
     "streamers": {
       "t": "What streamers ask for",
       "x": "The players and their weapons before the set, a cover while you queue, your gear on screen, and the studio inside OBS."
+    },
+    "caster": {
+      "t": "Casting as a spectator",
+      "x": "A player in the room copies their match, you paste it in the studio: the score and the eight players fill in."
     }
   },
   "studio": {
@@ -2687,7 +2693,7 @@
     "newSet": "New set",
     "newSure": "Start another set? The score and the maps start again.",
     "playing": "in play",
-    "neutral": "You are casting two other teams: SPLATS does not have their matches, so give the score with + and −.",
+    "neutral": "You are a spectator in the room: SPLATS does not have these battles. Give the map with +, or paste the result of a player who has SPLATS.",
     "autoOn": "Your private battles fill the set by themselves, about a minute after each map. You can give the map with + first: it will not count twice.",
     "autoOff": "Automatic filling is off: give the score with + and −.",
     "players": "The players of map {n}",
@@ -2793,7 +2799,10 @@
       "replay_failed": "OBS did not give the slow motion video.",
       "no_browser": "This version of OBS has no Browser source. Install OBS from its official site.",
       "lan_off": "OBS is on another PC: first open the access in Settings, Phone.",
-      "read_only": "This is changed on the PC."
+      "read_only": "This is changed on the PC.",
+      "no_result": "There is no SPLATS result in this text. Copy all of it.",
+      "known_result": "This match is already in the set.",
+      "no_place": "The set is over: there is no map left to fill."
     },
     "air": {
       "map": "Map {n}",
@@ -2901,6 +2910,16 @@
     "players4": "The 4 players",
     "players4Help": "Empty: SPLATS takes the ones from your scrims, with their weapons.",
     "topRight": "The game already shows its own info at the top right. At the bottom, nothing is hidden.",
-    "oldScreen": "OBS still shows the screen from before the update. In OBS, click the SPLATS source, then \"Refresh\". If this message stays, close and reopen OBS."
+    "oldScreen": "OBS still shows the screen from before the update. In OBS, click the SPLATS source, then \"Refresh\". If this message stays, close and reopen OBS.",
+    "seat": "And you",
+    "seatPlay": "I am playing",
+    "seatWatch": "I am a spectator",
+    "resultHow": "In their SPLATS, they open the match and click \"Copy for the caster\". They send you the text, you paste it here (Ctrl+V).",
+    "resultPaste": "Paste the result here",
+    "resultWho": "Which team are {names} on?",
+    "resultSkip": "Ignore",
+    "resultDone": "Result added to the set.",
+    "copied": "Copied",
+    "notCopied": "Could not copy"
   }
 }

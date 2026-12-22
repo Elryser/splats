@@ -3,7 +3,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { copyText, L, num, replayChip, resultPill } from "./common.js";
+import { casterButton, copyText, L, num, replayChip, resultPill } from "./common.js";
 import { setText } from "../set_text.js";
 import { img, weaponIcon } from "../img.js";
 import { oppName } from "./team.js";
@@ -48,7 +48,7 @@ export async function render(root, ctx, id) {
         h("span", { class: `set-score big ${s.result}` }, `${s.wins} – ${s.losses}`),
         h("span", {}, s.format ?? t("team.scrim", { n: s.matches.length })),
         h("span", { class: "muted" }, fmtDateTime(s.start, L())),
-        discordButton(s))),
+        discordButton(s), casterButton(ctx, s.matches.map((m) => m.key)))),
     h("section", { class: "card" },
       h("h2", {}, t("team.matchesTitle")),
       h("div", { class: "table-wrap" }, h("table", { class: "data num" },

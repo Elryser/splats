@@ -329,7 +329,9 @@
     "you": "你",
     "disconnected": "已斷線",
     "equipment": "裝備",
-    "seePlayer": "查看玩家頁面"
+    "seePlayer": "查看玩家頁面",
+    "copyResult": "複製給解說",
+    "copyResultHelp": "給在房間裡觀戰的實況主：把這段文字貼到他的 OBS 導播台。"
   },
   "search": {
     "meta": "{n} 場 · 同隊 {w} · 對陣 {a}",
@@ -2626,6 +2628,10 @@
     "streamers": {
       "t": "實況主需要的功能",
       "x": "開打前介紹選手和武器、配對時遮擋畫面、顯示你的裝備，還能在 OBS 裡操作。"
+    },
+    "caster": {
+      "t": "以觀戰者身分解說",
+      "x": "房間裡的玩家複製對戰，你貼到導播台：比分和八名玩家自動填好。"
     }
   },
   "studio": {
@@ -2687,7 +2693,7 @@
     "newSet": "新比賽",
     "newSure": "開始另一場比賽？比分和場地將重設。",
     "playing": "進行中",
-    "neutral": "你在解說其他兩支隊伍：SPLATS 沒有他們的對戰，請用 + 和 − 記分。",
+    "neutral": "你在房間裡是觀戰者：SPLATS 沒有這些對戰。用 + 記分，或貼上一位使用 SPLATS 的玩家的結果。",
     "autoOn": "你的私房對戰會在每局結束約一分鐘後自動填入。也可以先用 + 記分，不會重複計算。",
     "autoOff": "自動填入已關閉：請用 + 和 − 記分。",
     "players": "第 {n} 局選手",
@@ -2793,7 +2799,10 @@
       "replay_failed": "OBS 沒有提供慢動作影片。",
       "no_browser": "此 OBS 版本沒有瀏覽器來源，請從官網安裝 OBS。",
       "lan_off": "OBS 在另一台電腦上：請先在「設定」的「手機」中開啟存取。",
-      "read_only": "此項需在電腦上更改。"
+      "read_only": "此項需在電腦上更改。",
+      "no_result": "這段文字裡沒有 SPLATS 結果，請完整複製。",
+      "known_result": "這場對戰已經在裡面了。",
+      "no_place": "比賽已經結束，沒有可填的場次了。"
     },
     "air": {
       "map": "第 {n} 局",
@@ -2901,6 +2910,16 @@
     "players4": "4 名選手",
     "players4Help": "留空：SPLATS 會用訓練賽裡的選手和武器。",
     "topRight": "右上角有遊戲自己的資訊，放下面就不會擋住。",
-    "oldScreen": "OBS 顯示的還是更新前的畫面。在 OBS 中點選 SPLATS 來源，然後點選「重新整理」。如果這則提示仍在，請關閉並重新開啟 OBS。"
+    "oldScreen": "OBS 顯示的還是更新前的畫面。在 OBS 中點選 SPLATS 來源，然後點選「重新整理」。如果這則提示仍在，請關閉並重新開啟 OBS。",
+    "seat": "你自己",
+    "seatPlay": "我上場",
+    "seatWatch": "我觀戰",
+    "resultHow": "對方在自己的 SPLATS 裡開啟對戰，點選「複製給解說」，把文字傳給你，你貼到這裡（Ctrl+V）。",
+    "resultPaste": "在這裡貼上結果",
+    "resultWho": "{names} 是哪支隊伍的？",
+    "resultSkip": "忽略",
+    "resultDone": "結果已加入這場比賽。",
+    "copied": "已複製",
+    "notCopied": "無法複製"
   }
 }

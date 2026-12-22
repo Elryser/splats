@@ -258,3 +258,14 @@ Deno.test("missed matches are recorded for every list, X included, and not when 
   await sync.runOnce();
   assertEquals(JSON.parse(repo.getMeta("missed:acc")!).length, 1);
 });
+
+Deno.test("1.8: a private battle the account only watched: given to the studio, never counted, never asked again", async () => {
+  const fx = generateFixtures(42), id = fx.lists.private[0], b = [...fx.battles].find(([k]) => matchKey(k) === matchKey(id))![1];
+  for (const t of [b.detail.myTeam, ...b.detail.otherTeams]) for (const p of t.players) p.isMyself = false;
+  const repo = new Repo(openDb(":memory:")), source = new FakeSource(fx), seen: string[] = [];
+  const sync = new SyncService({ repo, archive: new Archive(await Deno.makeTempDir()), source, accountId: "acc", log: memoryLogger(), intervalMin: 5, onWatched: (r) => seen.push(r.key) });
+  const first = await sync.runOnce(), asked = source.fetchCount;
+  assertEquals([first.fetched, first.failed, seen, repo.hasMatch("acc", matchKey(id))], [259, 0, [matchKey(id)], false]);
+  const again = await sync.runOnce();
+  assertEquals([again.fetched, again.failed, source.fetchCount, seen.length], [0, 0, asked, 1]);
+});

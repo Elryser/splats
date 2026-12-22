@@ -6,11 +6,12 @@ import { makeZip } from "../diag/diagnostics.ts";
 import { obsSources } from "./obs_actions.ts";
 import { ObsError } from "./obs_ws.ts";
 import { cleanCard, emptyShow, giveGame, patchShow, SCENES, type Side, swap, undoGame } from "./show.ts";
-import { airPayload, studioPayload } from "./studio_api.ts";
+import { unpackResults } from "./result.ts";
+import { airPayload, knownNames, studioPayload } from "./studio_api.ts";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
-export const phoneMayDrive = (method: string, path: string) => method === "POST" && /^\/api\/studio\/(scene|game|card|mark|replay|swap)$/.test(path);
+export const phoneMayDrive = (method: string, path: string) => method === "POST" && /^\/api\/studio\/(scene|game|card|mark|replay|swap|result)$/.test(path);
 
 export async function studioRoute(app: App, acc: string, req: Request, url: URL, o: { port: number; remote: boolean }, body: () => Promise<Record<string, unknown>>): Promise<Response | null> {
   const p = url.pathname.slice("/api/studio".length), st = app.studio, now = new Date();
@@ -69,6 +70,18 @@ export async function studioRoute(app: App, acc: string, req: Request, url: URL,
     const s = st.show(acc);
     st.write(acc, b.undo === true ? undoGame(s, b.side as Side) : giveGame(s, b.side as Side, now));
     return await done();
+  }
+  if (p === "/result") {
+    // 1.8: pasted by a caster who only watches; or the answer to "whose team is this?".
+    const side = b.side === "a" || b.side === "b" ? b.side : undefined, list = b.cancel === true ? [] : side ? st.pending : await unpackResults(String(b.text ?? ""));
+    if (b.cancel === true) {
+      st.pending = [];
+      st.tell();
+      return await done();
+    }
+    if (!list.length) return json({ code: "no_result" }, 400);
+    const got = await st.onResults(acc, list, (s) => knownNames(app, acc, s), { side });
+    return got === "known" || got === "full" ? json({ code: got === "known" ? "known_result" : "no_place" }, 409) : await done();
   }
   if (p === "/swap") {
     st.write(acc, swap(st.show(acc), b.what === "colors" ? "colors" : "sides"));

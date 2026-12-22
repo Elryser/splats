@@ -40,7 +40,7 @@ Deno.test("the score by hand: a map to a side, taken back, and nothing after the
 
 Deno.test("a private battle fills the map in play: score, winner, and only once", () => {
   let s = fillFromMatch(start(), match())!;
-  assertEquals([s.games[0], score(s), currentGame(s)], [{ rule: "zones", stageId: "s1", winner: "a", a: 100, b: 40, ko: true, sec: 200, key: "k1", at: null }, { a: 1, b: 0 }, 1]);
+  assertEquals([s.games[0], score(s), currentGame(s)], [{ rule: "zones", stageId: "s1", winner: "a", a: 100, b: 40, ko: true, sec: 200, key: "k1", at: null, players: null }, { a: 1, b: 0 }, 1]);
   assertEquals(fillFromMatch(s, match()), null);
   // You are the other side: the scores turn round. A counterpick already planned later takes its turn now.
   s = fillFromMatch(start({ own: "b" }), match({ rule: "rainmaker", stageId: "s3", outcome: "loss", knockout: null, myScore: 30, theirScore: 55 }))!;

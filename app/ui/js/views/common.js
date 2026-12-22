@@ -91,6 +91,18 @@ export async function copyText(text) {
   }
 }
 
+/** 1.8: only a private battle that was played to the end has something for a caster. */
+export const forCaster = (m) => m.mode === "private" && (m.outcome === "win" || m.outcome === "loss");
+/** Private battles as text, for a caster who only watched the room. The button says so for 2 s. */
+export function casterButton(ctx, keys) {
+  const label = t("match.copyResult"), btn = h("button", { type: "button", class: "btn-small", title: t("match.copyResultHelp"), onClick: async () => {
+    const got = await ctx.api.get(`/api/results?keys=${keys.map(encodeURIComponent).join(",")}`).catch(() => null);
+    btn.textContent = got && await copyText(got.text) ? t("studio.copied") : t("studio.notCopied");
+    setTimeout(() => (btn.textContent = label), 2000);
+  } }, label);
+  return btn;
+}
+
 export function when(iso) {
   const d = new Date(iso), now = new Date();
   return d.toDateString() === now.toDateString() ? fmtTime(iso, L()) : fmtDateTime(iso, L());

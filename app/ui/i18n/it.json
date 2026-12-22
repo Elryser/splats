@@ -329,7 +329,9 @@
     "you": "tu",
     "disconnected": "disconnesso",
     "equipment": "Equipaggiamento",
-    "seePlayer": "Apri la sua scheda"
+    "seePlayer": "Apri la sua scheda",
+    "copyResult": "Copia per il commentatore",
+    "copyResultHelp": "Per lo streamer che guarda la stanza da spettatore: incolla questo testo nella sua Regia OBS."
   },
   "search": {
     "meta": "{n} partite · con {w} · contro {a}",
@@ -2626,6 +2628,10 @@
     "streamers": {
       "t": "Quello che chiedono gli streamer",
       "x": "I giocatori e le armi prima del set, una copertura durante la ricerca, il tuo equipaggiamento e la regia dentro OBS."
+    },
+    "caster": {
+      "t": "Commentare da spettatore",
+      "x": "Un giocatore della stanza copia la partita, tu la incolli nella Regia: punteggio e otto giocatori si riempiono da soli."
     }
   },
   "studio": {
@@ -2687,7 +2693,7 @@
     "newSet": "Nuovo set",
     "newSure": "Iniziare un altro set? Punteggio e mappe ripartono da zero.",
     "playing": "in gioco",
-    "neutral": "Commenti altre due squadre: SPLATS non ha le loro partite, il punteggio si dà con + e −.",
+    "neutral": "Sei spettatore nella stanza: SPLATS non ha queste partite. Assegna la mappa con + o incolla il risultato di un giocatore che ha SPLATS.",
     "autoOn": "Le tue partite private riempiono il set da sole, circa un minuto dopo ogni mappa. Puoi dare la mappa prima con +: non conterà due volte.",
     "autoOff": "Il riempimento automatico è spento: il punteggio si dà con + e −.",
     "players": "I giocatori della mappa {n}",
@@ -2793,7 +2799,10 @@
       "replay_failed": "OBS non ha dato il video del rallentatore.",
       "no_browser": "Questa versione di OBS non ha la fonte Browser. Installa OBS dal sito ufficiale.",
       "lan_off": "OBS è su un altro PC: apri prima l'accesso in Impostazioni, Telefono.",
-      "read_only": "Questo si cambia sul PC."
+      "read_only": "Questo si cambia sul PC.",
+      "no_result": "In questo testo non c'è un risultato di SPLATS. Copialo per intero.",
+      "known_result": "Questa partita è già nel set.",
+      "no_place": "Il set è finito: non restano mappe da riempire."
     },
     "air": {
       "map": "Mappa {n}",
@@ -2901,6 +2910,16 @@
     "players4": "I 4 giocatori",
     "players4Help": "Vuoto: SPLATS prende quelli dei tuoi scrim, con le armi.",
     "topRight": "In alto a destra il gioco mostra già le sue info. In basso non si copre nulla.",
-    "oldScreen": "OBS mostra ancora la schermata di prima dell'aggiornamento. In OBS, fai clic sulla fonte SPLATS, poi su «Aggiorna». Se questo messaggio resta, chiudi e riapri OBS."
+    "oldScreen": "OBS mostra ancora la schermata di prima dell'aggiornamento. In OBS, fai clic sulla fonte SPLATS, poi su «Aggiorna». Se questo messaggio resta, chiudi e riapri OBS.",
+    "seat": "E tu",
+    "seatPlay": "Gioco",
+    "seatWatch": "Sono spettatore",
+    "resultHow": "Nel suo SPLATS apre la partita e fa clic su «Copia per il commentatore». Ti manda il testo e lo incolli qui (Ctrl+V).",
+    "resultPaste": "Incolla qui il risultato",
+    "resultWho": "Di quale squadra sono {names}?",
+    "resultSkip": "Ignora",
+    "resultDone": "Risultato aggiunto al set.",
+    "copied": "Copiato",
+    "notCopied": "Copia non riuscita"
   }
 }

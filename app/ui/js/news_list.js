@@ -1,6 +1,7 @@
 // What to show after an update (1.5): one picture per change, real captures of SPLATS (app/ui/news), the newest
 // version first. `before`: there is a picture of how it was. Pure (tests/ui_news_test.ts).
 export const NEWS = [
+  { v: "1.8.0", id: "caster", ground: "#22E0B0", link: "#/studio/prep" },
   { v: "1.7.0", id: "mappick", ground: "#D6F53D", link: "#/studio/prep", before: true },
   { v: "1.7.0", id: "screens", ground: "#FF8A4C", link: "#/studio/look", before: true },
   { v: "1.7.0", id: "streamers", ground: "#B49CFF", link: "#/studio" },

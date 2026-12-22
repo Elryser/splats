@@ -329,7 +329,9 @@
     "you": "du",
     "disconnected": "Verbindung getrennt",
     "equipment": "Ausrüstung",
-    "seePlayer": "Spielerseite öffnen"
+    "seePlayer": "Spielerseite öffnen",
+    "copyResult": "Für den Kommentator kopieren",
+    "copyResultHelp": "Für den Streamer, der im Raum zuschaut: Er fügt diesen Text in seine OBS-Regie ein."
   },
   "search": {
     "meta": "{n} Kämpfe · mit {w} · gegen {a}",
@@ -2626,6 +2628,10 @@
     "streamers": {
       "t": "Was Streamer brauchen",
       "x": "Die Spieler und ihre Waffen vor dem Set, eine Abdeckung bei der Suche, deine Ausrüstung im Bild und die Regie in OBS."
+    },
+    "caster": {
+      "t": "Als Zuschauer kommentieren",
+      "x": "Ein Spieler im Raum kopiert sein Match, du fügst es in der Regie ein: Punkte und alle acht Spieler sind da."
     }
   },
   "studio": {
@@ -2687,7 +2693,7 @@
     "newSet": "Neues Set",
     "newSure": "Ein neues Set beginnen? Punkte und Arenen beginnen von vorn.",
     "playing": "läuft",
-    "neutral": "Du kommentierst zwei andere Teams: SPLATS hat ihre Kämpfe nicht, die Punkte gibst du mit + und −.",
+    "neutral": "Du schaust im Raum nur zu: SPLATS hat diese Kämpfe nicht. Gib die Arena mit + oder füge das Ergebnis eines Spielers ein, der SPLATS hat.",
     "autoOn": "Deine privaten Kämpfe füllen das Set von selbst, etwa eine Minute nach jeder Arena. Du kannst sie vorher mit + geben: Sie zählt nicht doppelt.",
     "autoOff": "Automatisches Füllen ist aus: Punkte gibst du mit + und −.",
     "players": "Die Spieler von Arena {n}",
@@ -2793,7 +2799,10 @@
       "replay_failed": "OBS hat das Video für die Zeitlupe nicht geliefert.",
       "no_browser": "Diese OBS-Version hat keine Browser-Quelle. Installiere OBS von der offiziellen Seite.",
       "lan_off": "OBS ist auf einem anderen PC: Öffne zuerst den Zugang in Einstellungen, Handy.",
-      "read_only": "Das wird am PC geändert."
+      "read_only": "Das wird am PC geändert.",
+      "no_result": "In diesem Text steckt kein SPLATS-Ergebnis. Kopier ihn vollständig.",
+      "known_result": "Dieses Match ist schon im Set.",
+      "no_place": "Das Set ist vorbei: Es gibt keine Arena mehr zu füllen."
     },
     "air": {
       "map": "Arena {n}",
@@ -2901,6 +2910,16 @@
     "players4": "Die 4 Spieler",
     "players4Help": "Leer: SPLATS nimmt die aus deinen Scrims, mit ihren Waffen.",
     "topRight": "Oben rechts zeigt das Spiel schon eigene Infos. Unten wird nichts verdeckt.",
-    "oldScreen": "OBS zeigt noch das Bild von vor dem Update. Klick in OBS auf die Quelle SPLATS und dann auf „Aktualisieren“. Bleibt diese Meldung, schließe OBS und öffne es wieder."
+    "oldScreen": "OBS zeigt noch das Bild von vor dem Update. Klick in OBS auf die Quelle SPLATS und dann auf „Aktualisieren“. Bleibt diese Meldung, schließe OBS und öffne es wieder.",
+    "seat": "Und du",
+    "seatPlay": "Ich spiele",
+    "seatWatch": "Ich schaue zu",
+    "resultHow": "In seinem SPLATS öffnet er das Match und klickt auf „Für den Kommentator kopieren“. Er schickt dir den Text, du fügst ihn hier ein (Strg+V).",
+    "resultPaste": "Ergebnis hier einfügen",
+    "resultWho": "In welchem Team sind {names}?",
+    "resultSkip": "Ignorieren",
+    "resultDone": "Ergebnis zum Set hinzugefügt.",
+    "copied": "Kopiert",
+    "notCopied": "Kopieren nicht möglich"
   }
 }

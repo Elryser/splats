@@ -5,7 +5,7 @@ import { h, mount } from "../dom.js";
 import { buildsLink } from "./builds.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { crownChip, delta, L, medalIcon, num, replayChip, replayNote, xpDelta } from "./common.js";
+import { casterButton, crownChip, delta, forCaster, L, medalIcon, num, replayChip, replayNote, xpDelta } from "./common.js";
 import { img, weaponIcon } from "../img.js";
 import { duelSides, METRICS, territory } from "../duel.js";
 import { journalWidget } from "./journal.js";
@@ -131,7 +131,7 @@ export function duelView(m, ctx, { story, gearCell, openSheet }) {
           : h("span", { class: "dim" }, t("medals.none")))),
       h("section", { class: "card" }, h("h2", {}, t("match.replayCode")),
         h("div", { class: "du-replay" }, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, t("match.noReplayCode")), replayNote(m.replay)),
-        reviewLink(m) ? h("div", {}, reviewLink(m)) : null,
+        reviewLink(m) || forCaster(m) ? h("div", { class: "match-links" }, reviewLink(m), forCaster(m) ? casterButton(ctx, [m.key]) : null) : null,
         self ? h("div", {}, buildsLink(ctx, self.weaponId, t("builds.matchLink"))) : null),
       h("section", { class: "card" }, journalWidget(ctx, `match:${m.key}`, m.journal))),
   ];

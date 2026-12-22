@@ -2,6 +2,7 @@
 // streaming alone. Pure: every change gives a new show; it is kept in the settings (meta "studio:<account>") by
 // service.ts, and drawn by the page of the studio and by the screen given to OBS.
 import type { Outcome, Rule } from "../types.ts";
+import { cleanPlayer, type Result, type ResultPlayer } from "./result.ts";
 
 /** 1.7: "teams" shows the players before a set, "hide" covers the game. The first five keep their keys. */
 export const SCENES = ["start", "live", "between", "pause", "end", "teams", "hide"] as const;
@@ -19,7 +20,10 @@ export type ShowGame = {
   key: string | null;
   /** When it was given by hand: a match already under way then is that same map. */
   at: string | null;
+  /** The eight players, when the battle is not one of this account (1.8: read by a player, sent to the caster). */
+  players: SeenPlayer[] | null;
 };
+export type SeenPlayer = ResultPlayer & { side: Side };
 /** `players`: the names given by hand, none for those of the private battles. */
 export type ShowTeam = { name: string; color: string; logo: string | null; players: string[] };
 export type Moment = { at: string; kind: "start" | "map" | "between" | "end" | "mark"; n?: number; text?: string; ms: number | null };
@@ -43,7 +47,10 @@ export type Show = {
   kind: "set" | "solo"; onAir: boolean; startedAt: string | null; title: string; round: string; bo: number;
   a: ShowTeam; b: ShowTeam;
   /** Your side in the set; null when you only comment. */
-  own: Side | null; teamId: number | null; opponentId: string | null;
+  own: Side | null;
+  /** You are in the room as a spectator (1.8): your private battles are not those of the set. */
+  watch: boolean;
+  teamId: number | null; opponentId: string | null;
   games: ShowGame[]; casters: { name: string; role: string; at: string }[]; scene: Scene; until: string | null; note: string;
   card: Card | null; moments: Moment[]; look: Look;
 };
@@ -62,7 +69,7 @@ const LOGO = /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/, LOGO_MAX = 
 const MAX_MOMENTS = 200;
 
 export const needed = (bo: number) => (bo + 1) / 2;
-const noGame = (): ShowGame => ({ rule: null, stageId: null, winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null });
+const noGame = (): ShowGame => ({ rule: null, stageId: null, winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null });
 const LOOK: Look = {
   style: "block", photo: true, flip: false, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, session: true, xp: true, last: true, goal: true, pop: true, set: true, lang: "",
 };
@@ -72,7 +79,7 @@ export function emptyShow(): Show {
     kind: "set", onAir: false, startedAt: null, title: "", round: "", bo: 5,
     // Blue and yellow: easy to tell apart for every eye.
     a: { name: "", color: "#4F7BFF", logo: null, players: [] }, b: { name: "", color: "#FFC23D", logo: null, players: [] },
-    own: "a", teamId: null, opponentId: null, games: Array.from({ length: 5 }, noGame), casters: [], scene: "start", until: null, note: "",
+    own: "a", watch: false, teamId: null, opponentId: null, games: Array.from({ length: 5 }, noGame), casters: [], scene: "start", until: null, note: "",
     card: null, moments: [], look: { ...LOOK },
   };
 }
@@ -87,9 +94,10 @@ const cleanTeam = (raw: unknown, cur: ShowTeam): ShowTeam => {
 };
 const cleanGame = (raw: unknown): ShowGame => {
   const g = obj(raw), winner = g.winner === "a" || g.winner === "b" ? g.winner : null;
+  const players = (Array.isArray(g.players) ? g.players : []).slice(0, 8).map(obj).filter((p) => p.side === "a" || p.side === "b").map((p) => ({ ...cleanPlayer(p as unknown as ResultPlayer), side: p.side as Side }));
   return {
     rule: RULES.find((r) => r === g.rule) ?? null, stageId: text(g.stageId, 80) || null, winner,
-    a: winner ? count(g.a) : null, b: winner ? count(g.b) : null, ko: !!winner && g.ko === true, sec: winner ? count(g.sec) : null, key: winner ? text(g.key, 120) || null : null, at: winner ? date(g.at) : null,
+    a: winner ? count(g.a) : null, b: winner ? count(g.b) : null, ko: !!winner && g.ko === true, sec: winner ? count(g.sec) : null, key: winner ? text(g.key, 120) || null : null, at: winner ? date(g.at) : null, players: winner && players.length ? players : null,
   };
 };
 const fit = (games: ShowGame[], bo: number) => Array.from({ length: bo }, (_, i) => games[i] ?? noGame());
@@ -113,7 +121,7 @@ export function cleanShow(raw: unknown): Show {
   const r = obj(raw), d = emptyShow(), bo = one(BEST_OF, r.bo, d.bo);
   return {
     kind: r.kind === "solo" ? "solo" : "set", onAir: r.onAir === true, startedAt: date(r.startedAt), title: text(r.title, 60), round: text(r.round, 60), bo,
-    a: cleanTeam(r.a, d.a), b: cleanTeam(r.b, d.b), own: r.own === "a" || r.own === "b" || r.own === null ? r.own : d.own,
+    a: cleanTeam(r.a, d.a), b: cleanTeam(r.b, d.b), own: r.own === "a" || r.own === "b" || r.own === null ? r.own : d.own, watch: r.watch === true,
     teamId: count(r.teamId), opponentId: text(r.opponentId, 80) || null, games: fit(Array.isArray(r.games) ? r.games.map(cleanGame) : [], bo),
     casters: cleanCasters(r.casters), scene: one(SCENES, r.scene, d.scene), until: date(r.until), note: text(r.note, 80),
     card: cleanCard(r.card, date(obj(r.card).until)),
@@ -137,7 +145,7 @@ export function patchShow(s: Show, raw: Raw): Show {
   });
   return {
     ...s, bo, games, kind: raw.kind === "solo" || raw.kind === "set" ? raw.kind : s.kind, title: text(raw.title, 60, s.title), round: text(raw.round, 60, s.round),
-    a: cleanTeam(raw.a, s.a), b: cleanTeam(raw.b, s.b), own: raw.own === undefined ? s.own : raw.own === "a" || raw.own === "b" ? raw.own : null,
+    a: cleanTeam(raw.a, s.a), b: cleanTeam(raw.b, s.b), own: raw.own === undefined ? s.own : raw.own === "a" || raw.own === "b" ? raw.own : null, watch: bool(raw.watch, s.watch),
     teamId: raw.teamId === undefined ? s.teamId : count(raw.teamId), opponentId: raw.opponentId === undefined ? s.opponentId : text(raw.opponentId, 80) || null,
     casters: raw.casters === undefined ? s.casters : cleanCasters(raw.casters), note: text(raw.note, 80, s.note), look: cleanLook(raw.look, s.look),
   };
@@ -162,7 +170,7 @@ export function giveGame(s: Show, side: Side, now: Date): Show {
 /** Takes back the last map won by that side. The map stays in the set, to play again. */
 export function undoGame(s: Show, side: Side): Show {
   const i = s.games.findLastIndex((g) => g.winner === side);
-  return i < 0 ? s : withGame(s, i, { winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null });
+  return i < 0 ? s : withGame(s, i, { winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null });
 }
 
 /** The two teams change places on the score, or their colours. */
@@ -174,21 +182,38 @@ export type MatchFacts = {
 };
 /** The private battle just played becomes the map in play; null when it is not one of the show. */
 export function fillFromMatch(s: Show, m: MatchFacts): Show | null {
-  if (!s.onAir || s.kind !== "set" || !s.own || !s.look.auto || !s.startedAt) return null;
+  if (!s.onAir || s.kind !== "set" || !s.own || s.watch || !s.look.auto || !s.startedAt) return null;
+  if (m.playedAt < s.startedAt || (m.outcome !== "win" && m.outcome !== "loss") || s.games.some((g) => g.key === m.key)) return null;
+  const mine = s.own, winner: Side = (m.outcome === "win") === (mine === "a") ? "a" : "b";
+  return place(s, m, { winner, a: mine === "a" ? m.myScore : m.theirScore, b: mine === "a" ? m.theirScore : m.myScore, ko: !!m.knockout, sec: m.durationSec, players: null });
+}
+
+/** When a battle began, from its key ("20261222T200200_…"). */
+const began = (key: string) => Date.parse(key.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)_.*$/, "$1-$2-$3T$4:$5:$6Z"));
+/** The same battle, even dated a little apart by another player of the room. */
+export const hasResult = (s: Show, r: { key: string }) => s.games.some((g) => g.key && (g.key === r.key || Math.abs(began(g.key) - began(r.key)) < 60_000));
+/** A battle this account did not play (1.8), `first` being the side of the team that sent it. null: already there, or no map left. */
+export function fillFromResult(s: Show, r: Result, first: Side): Show | null {
+  if (s.kind !== "set" || hasResult(s, r)) return null;
+  const second: Side = first === "a" ? "b" : "a", [x, y] = r.score;
+  return place(s, r, {
+    winner: r.winner === 0 ? first : second, a: first === "a" ? x : y, b: first === "a" ? y : x, ko: r.ko, sec: r.sec,
+    players: r.teams.flatMap((t, i) => t.map((p) => ({ ...p, side: i ? second : first }))),
+  });
+}
+
+/** Puts a battle on its map: the one given by hand while it was played, else the next one of the set. */
+function place(s: Show, m: { key: string; playedAt: string; rule: Rule; stageId: string }, g: Partial<ShowGame>): Show | null {
   // Given by hand while SplatNet had not sent it yet: the same map, now with its score and its players.
   const byHand = s.games.findIndex((g) => g.winner && !g.key && g.at !== null && m.playedAt < g.at);
   const i = byHand >= 0 ? byHand : currentGame(s);
   if (i === null) return null;
-  if (m.playedAt < s.startedAt || (m.outcome !== "win" && m.outcome !== "loss") || s.games.some((g) => g.key === m.key)) return null;
   const same = (g: ShowGame) => g.rule === m.rule && g.stageId === m.stageId;
   let games = s.games;
   // Played earlier than planned: the two maps change places.
   const later = same(games[i]) ? -1 : games.findIndex((g, k) => k > i && !g.winner && same(g));
   if (later > 0) games = games.map((g, k) => (k === i ? s.games[later] : k === later ? s.games[i] : g));
-  const mine = s.own, winner: Side = (m.outcome === "win") === (mine === "a") ? "a" : "b";
-  return withGame({ ...s, games }, i, {
-    rule: m.rule, stageId: m.stageId, winner, a: mine === "a" ? m.myScore : m.theirScore, b: mine === "a" ? m.theirScore : m.myScore, ko: !!m.knockout, sec: m.durationSec, key: m.key, at: null,
-  });
+  return withGame({ ...s, games }, i, { ...g, rule: m.rule, stageId: m.stageId, key: m.key, at: null });
 }
 
 /** Another scene; the first one puts the show on air. `min`: a countdown, on the scenes where nothing is played. */

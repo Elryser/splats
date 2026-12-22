@@ -53,6 +53,8 @@ import { cleanMark, markPeriods, marksKey, MAX_MARKS, readMarks } from "../analy
 import { cleanTrial, readTrials, startTrial, stopTrial, trialReport, trialsKey } from "../analyze/trials.ts";
 import { prepPayload, savePrep } from "../team/prep_api.ts";
 import { phoneMayWrite } from "./phone.ts";
+import { dict } from "../i18n_server.ts";
+import { packResult, resultOf } from "../studio/result.ts";
 import { studioRoute } from "../studio/routes.ts";
 import { seasonOf } from "../analyze/seasons.ts";
 
@@ -1031,6 +1033,15 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         total: app.repo.countMatches(f),
         items: app.repo.listMatches(f, { limit, offset }).map((m) => withReplay(localizeRow(m, loc), patches, now)),
       });
+    }
+    // 1.8: private battles as lines of text, for a caster who watched them (studio/result.ts).
+    if (req.method === "GET" && p === "/api/results") {
+      const keys = (url.searchParams.get("keys") ?? "").split(",").filter(Boolean).slice(0, 12), d = dict(app.settings().lang), out: string[] = [];
+      for (const m of keys.map((k) => app.repo.getMatch(accountId, k))) {
+        const r = m ? resultOf(m) : null;
+        if (r) out.push(`${[loc.name("stage", r.stageId, m!.stageName), d.rules[r.rule], r.score.every((x) => x !== null) ? r.score.join(" – ") : null].filter(Boolean).join(" · ")}\n${await packResult(r)}`);
+      }
+      return out.length ? json({ text: out.join("\n") }) : json({ code: "not_found" }, 404);
     }
     const mmr = /^\/api\/matches\/([\w-]+)\/mmr$/.exec(p);
     if (req.method === "POST" && mmr) {

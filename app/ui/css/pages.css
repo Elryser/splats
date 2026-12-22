@@ -899,6 +899,10 @@ button.st-map:hover { outline: 2px solid var(--muted); outline-offset: 2px; } .s
 /* The "OBS" tab (1.7) */
 .st-linked { flex-direction: row; align-items: center; gap: 16px; } .st-linked > div { flex: 1; } .st-linked h2, .st-linked p { margin: 0; } .st-ok { width: 16px; height: 16px; border-radius: 50%; background: var(--level); }
 .st-lost { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; padding-bottom: 16px; } .st-lost p { margin: 0; font-weight: 700; } .st-lost .btn-small { flex: none; }
+.match-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* A caster who watches the room (1.8): the result of a player, and whose team it is. */
+.st-watch { display: grid; gap: 10px; } .st-watch p { margin: 0; } .st-paste { width: 100%; min-height: 48px; box-sizing: border-box; border-style: dashed; }
+.st-slot:empty { display: none; } .st-ask { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; border: 2px solid var(--lime, #D6F53D); } .st-ask p { flex: 1 1 260px; margin: 0; font-size: 17px; font-weight: 800; } .st-team-btn { background: var(--c); border-color: var(--c); color: var(--ink); }
 .st-grid.solo { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); }
 @media (max-width: 1239px) { .st-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .st-grid:not(.solo) > div:last-child { grid-column: 1 / -1; } .st-lookgrid { grid-template-columns: minmax(0, 1.3fr) minmax(310px, 1fr); } }
 @media (max-width: 860px) {

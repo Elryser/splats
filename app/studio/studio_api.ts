@@ -28,6 +28,8 @@ const nameOf = (s: Show, side: Side, lang: AppLang) => s[side].name || dict(lang
 function played(app: App, acc: string, s: Show): PlayedGame[] {
   return s.games.flatMap((g, i) => {
     if (!g.winner) return [];
+    // 1.8: read by a player of the room, for the caster who only watches.
+    if (g.players) return [{ n: i + 1, winner: g.winner, a: g.a, b: g.b, ko: g.ko, sec: g.sec, players: g.players.map(({ nameId, ...p }) => ({ ...p, id: `n:${p.name}#${nameId ?? ""}` })) }];
     const m = g.key ? app.repo.getMatch(acc, g.key) : null, own = s.own ?? "a";
     const players: PlayedPlayer[] = (m?.players ?? []).map((p) => ({
       id: idOf(p), name: p.name, side: p.team === "mine" ? own : other(own), weaponId: p.weaponId, weaponName: p.weaponName,
@@ -81,17 +83,24 @@ function selfId(app: App, acc: string, s: Show): string | null {
 /** Who plays, on each side: typed, else in this set, else the team's starters, else the latest private battle. */
 function rosters(app: App, acc: string, s: Show, loc: Localizer) {
   const own = s.own, rows = app.repo.teamRows({ accountId: acc, modes: ["private"] }), keys = s.teamId ? teamMatchKeys(app.repo, acc, s.teamId) : null;
-  const m = app.repo.getMatch(acc, s.games.findLast((g) => g.key)?.key ?? ""), team = s.teamId ? app.repo.teams(acc).find((t) => t.id === s.teamId) : null;
+  const latest = s.games.findLast((g) => g.key), seen = latest?.players ?? null, m = seen ? null : app.repo.getMatch(acc, latest?.key ?? ""), team = s.teamId ? app.repo.teams(acc).find((t) => t.id === s.teamId) : null;
   const side = (k: Side) => {
     const mine = own === k, theirs = s.opponentId && own ? opponentsNamed(app.repo, acc).rowsOf(s.opponentId) : [];
     return rosterOf({
-      auto: own !== null, typed: s[k].players, rows: own === null ? rows : mine ? rows.filter((r) => r.team === "mine" && (!keys || keys.has(r.key))) : theirs,
+      auto: own !== null || !!seen, typed: s[k].players, rows: own === null ? rows : mine ? rows.filter((r) => r.team === "mine" && (!keys || keys.has(r.key))) : theirs,
       starters: mine && team ? team.members.filter((x) => !x.sub).map((x) => x.name) : [],
-      playing: own && m ? m.players.filter((p) => (p.team === "mine") === mine).map(({ name, weaponId, weaponName }) => ({ name, weaponId, weaponName })) : [],
+      playing: seen ? seen.filter((p) => p.side === k) : own && m ? m.players.filter((p) => (p.team === "mine") === mine).map(({ name, weaponId, weaponName }) => ({ name, weaponId, weaponName })) : [],
     }).map((p) => ({ ...p, weapons: p.weapons.map((w) => ({ name: loc.name("weapon", w.weaponId, w.weaponName), img: loc.img("weapon", w.weaponId) })) }));
   };
   // Two teams that are not yours: only the names given by hand, never players of someone else.
-  return own === null && !s.a.players.some(Boolean) && !s.b.players.some(Boolean) ? { a: [], b: [] } : { a: side("a"), b: side("b") };
+  return own === null && !seen && !s.a.players.some(Boolean) && !s.b.players.some(Boolean) ? { a: [], b: [] } : { a: side("a"), b: side("b") };
+}
+
+/** The names SPLATS knows on each side: typed, seen in this set, else those of the scrims of your team. */
+export function knownNames(app: App, acc: string, s: Show): { a: string[]; b: string[] } {
+  const r = rosters(app, acc, s, new Localizer(app.repo.lexicon(), app.settings().lang)), seen = s.games.flatMap((g) => g.players ?? []);
+  const of = (k: Side) => [...new Set([...s[k].players, ...seen.filter((p) => p.side === k).map((p) => p.name), ...r[k].map((p) => p.name)].filter(Boolean))];
+  return { a: of("a"), b: of("b") };
 }
 
 /** What a viewer asks about: the weapon and the gear of the latest match. */
@@ -233,6 +242,8 @@ export async function studioPayload(app: App, acc: string, o: { remote: boolean;
     })(), table: table(games, loc), chapters: chapters(s),
     rules: RULES, stages: stageList(app.repo, acc, loc).map((x) => ({ ...x, img: loc.stagePhoto(x.id, has) })), prep: prepFor(app.repo, acc, loc),
     teams: app.repo.teams(acc).map((t) => ({ id: t.id, name: t.name })), opponents: opponentsNamed(app.repo, acc).list.slice(0, 40).map(({ id, name, lead, matches }) => ({ id, name, lead, matches })),
+    /** 1.8: results waiting for the player to say whose team is whose; the names of the first one. */
+    pending: app.studio.pending.length ? { n: app.studio.pending.length, teams: app.studio.pending[0].teams.map((t) => t.map((p) => p.name)) } : null,
     /** The phone changes the show only when the player allowed it on the PC. */
     canDrive: !o.remote || cfg.remote, onPhone: o.remote, replaying: app.studio.replaying,
     obs: { ...cfg, hasPassword: !!password, state: app.studio.link.state, version: app.studio.link.version, old: app.studio.old, scenes: scenes?.scenes ?? [], current: scenes?.current ?? null, health: app.studio.health },

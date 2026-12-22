@@ -43,6 +43,7 @@ import { friendAlert, friendArrivals } from "./coach/friend_alerts.ts";
 import { lossSoundFile, removeCustomSound, saveCustomSound, soundDir } from "./coach/sound.ts";
 import type { Speaker } from "./news/deepcut.ts";
 import { Studio } from "./studio/service.ts";
+import { knownNames } from "./studio/studio_api.ts";
 
 export type StopLoss = {
   lossStreak: number;
@@ -399,6 +400,11 @@ export async function createApp(
     const sync = new SyncService({
       repo, archive, source, accountId: id, log, intervalMin: settings().syncIntervalMin, images,
       live: () => app.studio.live(id),
+      onWatched: (r) => {
+        const s = app.studio.show(id);
+        if (!s.onAir || s.kind !== "set" || !s.look.auto || r.playedAt < (s.startedAt ?? "")) return;
+        app.studio.onResults(id, [...app.studio.pending, r], (x) => knownNames(app, id, x)).catch((e) => log.warn("studio update failed", e));
+      },
       onNewMatches: (keys) => {
         app.studio.onMatches(id, keys).catch((e) => log.warn("studio update failed", e));
         if (demo) seedDemoMmr(repo, id);

@@ -3,7 +3,7 @@ import { h, mount } from "../dom.js";
 import { buildsLink } from "./builds.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { crownChip, crownIcon, L, medalIcon, modal, num, replayChip, replayNote, resultPill, tintPage } from "./common.js";
+import { casterButton, crownChip, forCaster, crownIcon, L, medalIcon, modal, num, replayChip, replayNote, resultPill, tintPage } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
@@ -194,7 +194,7 @@ function classicView(m, ctx) {
           ? m.awards.map((x) => h("span", { class: ["medal-chip", x.gold ? "gold" : "silver", x.kind] }, x.kind ? medalIcon(x.kind) : null, x.name))
           : h("span", { class: "dim" }, t("medals.none"))),
       h("div", { class: "between" },
-        h("span", {}, `${t("match.replayCode")} : `, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, t("match.noReplayCode")), " ", replayNote(m.replay)), reviewLink(m)),
+        h("span", {}, `${t("match.replayCode")} : `, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, t("match.noReplayCode")), " ", replayNote(m.replay)), h("span", { class: "match-links" }, forCaster(m) ? casterButton(ctx, [m.key]) : null, reviewLink(m))),
       journalWidget(ctx, `match:${m.key}`, m.journal)),
     storyCard(m),
     teams.map(([id, title]) => {

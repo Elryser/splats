@@ -6,6 +6,7 @@ import { imageKey } from "../images/cache.ts";
 import { matchKey } from "./match_key.ts";
 import { attachReplays } from "./replays.ts";
 import { normalizeVs } from "./normalize.ts";
+import { isWatched, type Result, watchedResult } from "../studio/result.ts";
 import { recomputeXp } from "./xp.ts";
 import { learn } from "../lexicon/learn.ts";
 import type { ImageCache } from "../images/cache.ts";
@@ -44,6 +45,8 @@ export type SyncDeps = {
   intervalMin: number;
   now?: () => number;
   onNewMatches?: (keys: string[]) => void;
+  /** 1.8: a private battle listed by SplatNet although the account did not play it: a spectator of the room. */
+  onWatched?: (r: Result) => void;
   images?: ImageCache | null;
   /** 1.6: the studio is on air: the next match is looked for every 30 seconds. */
   live?: () => boolean;
@@ -70,6 +73,9 @@ export function readMissed(raw: string | null): Missed[] {
     return [];
   }
 }
+
+/** SplatNet lists 50 private battles: older ones never come back. */
+const MAX_WATCHED = 100;
 
 export class SyncService {
   private state: SyncState = "idle";
@@ -104,6 +110,15 @@ export class SyncService {
       progress: this.progress,
       fastCheck: this.fast,
     };
+  }
+
+  /** The private battles of the lists that the account only watched (1.8). */
+  private watched(): Set<string> {
+    try {
+      return new Set(JSON.parse(this.d.repo.getMeta(`watched:${this.d.accountId}`) ?? "[]"));
+    } catch {
+      return new Set();
+    }
   }
 
   /** Keeps the profile with image URLs replaced by cache keys, and teaches the lexicon its weapon names. */
@@ -214,7 +229,7 @@ export class SyncService {
         if (!unique.has(key)) unique.set(key, id);
       }
       const todo = [...unique].filter(([key]) => {
-        if (repo.hasMatch(accountId, key)) {
+        if (repo.hasMatch(accountId, key) || this.watched().has(key)) {
           result.skipped++;
           return false;
         }
@@ -235,6 +250,15 @@ export class SyncService {
         try {
           const info = await source.fetchBattle(id);
           await archive.write(accountId, key, info);
+          if (isWatched(info)) {
+            // Not one of the player's matches: it counts nowhere, and is not asked again.
+            repo.setMeta(`watched:${accountId}`, JSON.stringify([...this.watched(), key].slice(-MAX_WATCHED)));
+            log.info(`match ${key}: watched, not played`);
+            const r = watchedResult(info);
+            if (r) this.d.onWatched?.(r);
+            this.progress = { done: this.progress.done + 1, total: todo.length };
+            continue;
+          }
           const m = normalizeVs(info, accountId, (w) => log.warn(w), source.lang);
           learn(repo, this.d.images ?? null, source.lang, info);
           if (repo.insertMatch(m)) {
@@ -340,7 +364,7 @@ export class SyncService {
     const known = (id: string) => {
       try {
         const key = matchKey(id);
-        return this.failedKeys.has(key) || this.d.repo.hasMatch(this.d.accountId, key);
+        return this.failedKeys.has(key) || this.watched().has(key) || this.d.repo.hasMatch(this.d.accountId, key);
       } catch {
         return true;
       }
