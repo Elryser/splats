@@ -11,6 +11,7 @@ import { chatById, pickChat } from "./deepcut_chats.js";
 import { applyTheme, earlyTheme } from "./theme.js";
 import { activeEvent, countryOf } from "./events.js";
 import { errorCard, loading } from "./views/states.js";
+import { pauseFromAlerts } from "./views/pause.js";
 
 earlyTheme();
 
@@ -73,7 +74,6 @@ const ctx = {
   },
   setLang: async (l) => {
     await setLang(l);
-    search = null; // rebuilt with the new placeholder
     route();
   },
 };
@@ -128,50 +128,24 @@ function syncLabel(s) {
   return t("status.ok", { ago: ago(sync.lastSyncAt) });
 }
 
-// Player search: players met in stored matches.
-function searchBox() {
-  const input = h("input", { class: "search", type: "search", placeholder: t("header.searchPlaceholder"), "aria-label": t("header.searchPlaceholder"), autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": "search-results" });
-  const list = h("div", { class: "search-results", id: "search-results", role: "listbox", hidden: true });
-  let timer = null, seq = 0, hits = [];
-  const close = () => {
-    list.hidden = true;
-    input.setAttribute("aria-expanded", "false");
-  };
-  const open = (id) => {
-    close();
-    input.value = "";
-    ctx.navigate(`#/player/${encodeURIComponent(id)}`);
-  };
-  const show = (q) => {
-    const items = hits.map((p) =>
-      h("button", { type: "button", class: "search-hit", role: "option", onClick: () => open(p.id) },
-        h("span", { class: "hit-name" }, h("strong", {}, p.name), h("span", { class: "dim" }, p.nameId ? ` #${p.nameId}` : "")),
-        h("span", { class: "hit-meta num" }, t("search.meta", { n: p.encounters, w: p.with, a: p.against }))));
-    mount(list, items.length ? items : h("p", { class: "muted search-empty" }, t("search.none", { q })));
-    list.hidden = false;
-    input.setAttribute("aria-expanded", "true");
-  };
-  input.addEventListener("input", () => {
-    clearTimeout(timer);
-    const q = input.value.trim();
-    if (!q) return close();
-    timer = setTimeout(async () => {
-      const mine = ++seq;
-      try {
-        const r = await api.get(`/api/players?q=${encodeURIComponent(q)}`);
-        if (mine !== seq) return;
-        hits = r;
-        show(q);
-      } catch { /* engine busy: next keystroke retries */ }
-    }, 200);
-  });
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") close();
-    if (e.key === "Enter" && hits[0] && !list.hidden) open(hits[0].id);
-  });
-  input.addEventListener("blur", () => setTimeout(close, 150));
-  return h("div", { class: "search-box" }, input, list);
+/** Search everything (1.4): a button that looks like a field, Ctrl+K from anywhere. The search itself: views/palette.js. */
+const openSearch = async () => {
+  if (currentView === "welcome") return;
+  closeMenu(false);
+  const { openPalette } = await import("./views/palette.js");
+  openPalette(ctx, { view: currentView, reload: route, resync: resyncNow });
+};
+function searchButton() {
+  return h("button", { type: "button", class: "search-btn", onClick: openSearch, "aria-haspopup": "dialog", "aria-keyshortcuts": "Control+K" },
+    h("svg", { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2.4, "stroke-linecap": "round", "aria-hidden": "true" }, h("path", { d: "M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M16 16l4.5 4.5" })),
+    h("span", {}, t("pal.open")), h("kbd", {}, `${t("pal.kCtrl")} K`));
 }
+addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
+    e.preventDefault(); // the browser's own Ctrl+K goes to its address bar
+    openSearch();
+  }
+});
 
 function accountMenu(acc) {
   const menu = h("div", { class: "menu", role: "menu", hidden: true });
@@ -251,7 +225,9 @@ async function pollAlerts() {
   const fresh = lastAlertAt == null ? [] : alerts.filter((a) => a.at > lastAlertAt);
   if (alerts[0]) lastAlertAt = alerts[0].at > (lastAlertAt ?? "") ? alerts[0].at : lastAlertAt;
   else lastAlertAt ??= "";
-  for (const a of fresh.reverse()) toast(a.title, a.body);
+  // 1.4: a losing streak opens the break screen (also when the page is opened within its 5 minutes); no toast on top.
+  const paused = currentView !== "welcome" && pauseFromAlerts(ctx, alerts);
+  for (const a of fresh.reverse()) if (!paused || !/^stoploss:[^:]+:streak:/.test(a.key)) toast(a.title, a.body);
 }
 
 function toast(title, body) {
@@ -267,7 +243,6 @@ function toast(title, body) {
 }
 
 let headerKey = null;
-let search = null;
 let resyncBtn = null;
 
 function resyncButton() {
@@ -327,6 +302,7 @@ function openMenu(current) {
   h("button", { type: "button", class: "menu-close", "aria-label": t("nav.close"), onClick: () => closeMenu() },
     h("svg", { width: 22, height: 22, viewBox: "0 0 16 16", "aria-hidden": "true" },
       h("path", { d: "M3 3l10 10M13 3L3 13", stroke: "currentColor", "stroke-width": "2.4", "stroke-linecap": "round" }))),
+  h("button", { type: "button", class: "menu-search", onClick: openSearch }, t("pal.open")),
   h("nav", { class: "menu-big", "aria-label": t("nav.main") }, NAV.map((v) => link(v, t(`nav.${v}`)))),
   ctx.status?.account
     ? h("div", { class: "menu-small" }, link("profile", t("account.profile")), link("settings", t("account.settings")))
@@ -356,7 +332,6 @@ function renderHeader(current) {
     return;
   }
   headerKey = key;
-  search ??= searchBox();
   resyncBtn = resyncButton();
   mount(shell.header,
     h("header", { class: "topbar" },
@@ -366,7 +341,7 @@ function renderHeader(current) {
         s?.demo ? h("span", { class: "badge", title: t("app.demoBadge") }, t("app.demoShort")) : null,
         h("nav", { class: "nav", "aria-label": t("nav.main") },
           NAV.map((v) => h("a", { href: `#/${v}`, "aria-current": v === (NAV_OF[current] ?? current) ? "page" : null }, t(`nav.${v}`)))),
-        search,
+        searchButton(),
         resyncBtn,
         acc ? friendsMenu(s.accountId) : null,
         acc ? accountMenu(acc) : null,

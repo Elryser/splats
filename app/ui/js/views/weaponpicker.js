@@ -2,8 +2,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { weaponIcon } from "../img.js";
-
-const fold = (s) => String(s ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+import { fold } from "../fold.js";
 
 export function matchWeapons(weapons, q) {
   const f = fold(q.trim());

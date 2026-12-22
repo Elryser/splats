@@ -21,7 +21,6 @@
     "close": "關閉選單"
   },
   "header": {
-    "searchPlaceholder": "搜尋遇過的玩家…",
     "searchSoon": "即將推出",
     "alerts": "同步狀態",
     "level": "等級",
@@ -478,7 +477,7 @@
     "winStreak": "{n} 連勝",
     "lossStreak": "{n} 連敗",
     "open": "開啟時段",
-    "stopLoss": "已觸發停損：休息 10 分鐘吧。"
+    "stopLoss": "已觸發停損：休息 5 分鐘吧。"
   },
   "journal": {
     "feel": "感覺",
@@ -905,7 +904,7 @@
     "notify": {
       "streakTitle": "停損：{n} 連敗",
       "xpTitle": "停損：{rule} −{n} XP",
-      "body": "時段：{w} 勝 – {l} 敗。休息 10 分鐘？",
+      "body": "時段：{w} 勝 – {l} 敗。休息 5 分鐘？",
       "rotationTitle": "日程：{mode} · {rule}",
       "goalTitle": "已達成目標：{rule} {xp}",
       "goalBody": "你現在的 X 實力：{xp}。在 XP 頁面設定下一個目標。",
@@ -2354,5 +2353,49 @@
     "patchWorst": "{v}：你最艱難的版本",
     "patchNone": "各版本之間沒有確定差距",
     "patchFoot": "豎線：目前篩選下的平均 {rate}"
+  },
+  "sets": {
+    "sessions": "時段與提醒",
+    "backup": "備份",
+    "phone": "手機",
+    "share": "Discord 與 OBS",
+    "updates": "更新",
+    "nav": "設定分類",
+    "search": "搜尋設定",
+    "none": "沒有符合「{q}」的設定。",
+    "preview": "你會看到的畫面",
+    "previewOpen": "全螢幕查看",
+    "previewNote": "提醒不會阻止任何操作：由你決定。"
+  },
+  "pause": {
+    "setting": "休息畫面",
+    "settingHelp": "連敗後，開啟的 SPLATS 頁面上墨水會在 5 分鐘內流盡，可用按鈕關閉。僅儲存在此裝置上。",
+    "text": "喘口氣。墨水流盡後再回去。",
+    "done": "好了，可以回去了。",
+    "stat": "休息 5 分鐘以上後：{n} 場 {rate}，{word}",
+    "go": "回去繼續",
+    "off": "不再顯示此畫面"
+  },
+  "pal": {
+    "open": "搜尋",
+    "placeholder": "武器、場地、玩家、頁面…",
+    "weapons": "武器",
+    "maps": "場地",
+    "players": "玩家",
+    "pages": "前往",
+    "actions": "操作",
+    "buildsWith": "{weapon}的配裝",
+    "matchesWith": "我用{weapon}的對戰",
+    "filterWith": "用{weapon}篩選此頁",
+    "keepFilters": "保留已選模式和賽季",
+    "lastSession": "我最近的時段",
+    "lastMatch": "我最近一場對戰",
+    "none": "沒有符合「{q}」的結果。",
+    "choose": "選擇",
+    "enter": "開啟",
+    "anywhere": "隨處可用",
+    "kEnter": "Enter",
+    "kEsc": "Esc",
+    "kCtrl": "Ctrl"
   }
 }

@@ -7,6 +7,10 @@ import { fmtDateTime } from "../format.js";
 import { L } from "./common.js";
 import { qrSvg } from "../qr.js";
 import { applyTheme, THEMES } from "../theme.js";
+import { searchItems } from "../palette.js";
+import { SECTIONS, SETTINGS } from "../settings_index.js";
+import { pageHead } from "./filterbar.js";
+import { pauseScreen, showPause } from "./pause.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams"];
 const MODES = ["x", "anarchy_series"];
@@ -51,7 +55,7 @@ function soundPicker(ctx) {
   return box;
 }
 
-export async function render(root, ctx) {
+export async function render(root, ctx, arg) {
   const s = await ctx.api.get("/api/settings");
   const msg = h("span", { class: "dim", "aria-live": "polite" });
   const save = async (patch) => {
@@ -82,7 +86,7 @@ export async function render(root, ctx) {
       : h("label", { class: "set-check" }, el, label);
   };
   const row = (label, control, help) =>
-    h("div", { class: "set-row" }, h("div", {}, h("strong", {}, label), help ? h("p", { class: "muted set-help" }, help) : null), control);
+    h("div", { class: "set-row", "data-label": label }, h("div", {}, h("strong", {}, label), help ? h("p", { class: "muted set-help" }, help) : null), control);
   const sl = () => ({ ...s.stopLoss });
   // 1.3.18: the colours, first of the card and shown as small samples (black by default, the former purple).
   const themePicker = () => {
@@ -122,6 +126,7 @@ export async function render(root, ctx) {
       row(t("settings.lossStreak"), h("div", { class: "set-inline" },
         check(s.stopLoss.lossStreakOn, (v) => save({ stopLoss: { ...sl(), lossStreakOn: v } }), t("settings.on")),
         num(s.stopLoss.lossStreak, 2, 10, (v) => save({ stopLoss: { ...sl(), lossStreak: v } }), t("settings.lossStreak"))), t("settings.lossStreakHelp")),
+      row(t("pause.setting"), check(pauseScreen.get() === "on", (v) => { pauseScreen.set(v ? "on" : "off"); msg.textContent = t("settings.saved"); }, t("settings.on")), t("pause.settingHelp")),
       row(t("settings.xpDrop"), h("div", { class: "set-inline" },
         check(s.stopLoss.xpDropOn, (v) => save({ stopLoss: { ...sl(), xpDropOn: v } }), t("settings.on")),
         num(s.stopLoss.xpDrop, 10, 300, (v) => save({ stopLoss: { ...sl(), xpDrop: v } }), t("settings.xpDrop"))), t("settings.xpDropHelp")),
@@ -132,7 +137,6 @@ export async function render(root, ctx) {
       row(t("settings.lossSound"), h("div", { class: "set-inline" }, check(s.lossSound, (v) => save({ lossSound: v }), t("settings.on")), soundPicker(ctx)),
         t("settings.lossSoundHelp")),
       row(t("settings.focus"), check(s.focus, (v) => save({ focus: v }), t("settings.on")), t("settings.focusHelp")),
-      row(t("settings.bestMapAlerts"), check(s.bestMapAlerts, (v) => save({ bestMapAlerts: v }), t("settings.on")), t("settings.bestMapAlertsHelp")),
       row(t("settings.notify"), check(s.notify, (v) => save({ notify: v }), t("settings.on")), t("settings.notifyHelp")));
   const alerts = h("section", { class: "card" },
       h("h2", {}, t("settings.rotationAlerts")),
@@ -143,13 +147,68 @@ export async function render(root, ctx) {
             const key = `${m}:${r}`;
             const next = v ? [...new Set([...s.rotationAlerts, key])] : s.rotationAlerts.filter((x) => x !== key);
             save({ rotationAlerts: next });
-          }, t(`rules.${r}`)))))));
-  // 1.3.16: two columns on a PC (what you play with on the left; updates, data and sharing on the right), one on a phone.
+          }, t(`rules.${r}`)))))),
+      row(t("settings.bestMapAlerts"), check(s.bestMapAlerts, (v) => save({ bestMapAlerts: v }), t("settings.on")), t("settings.bestMapAlertsHelp")));
+  // 1.4: one section at a time, its own address (#/settings/sessions), and a search over every setting.
+  const cards = {
+    general: () => general,
+    sessions: () => [sessions, pausePreview(ctx, () => s.stopLoss.lossStreak)],
+    rotations: () => alerts,
+    backup: () => backupCard(ctx),
+    phone: () => phoneCard(ctx),
+    share: async () => [await discordCard(ctx), overlayCard()],
+    patches: () => patchesCard(s, save, msg),
+    updates: () => updateCard(ctx),
+  };
+  let current = cards[arg] ? arg : "general";
+  const body = h("div", { class: "sets-body" });
+  const nav = h("nav", { class: "sets-nav", "aria-label": t("sets.nav") }, SECTIONS.map((x) =>
+    h("button", { type: "button", "data-id": x.id, onClick: () => open(x.id) }, t(x.key))));
+  const search = h("input", { class: "input sets-q", type: "search", placeholder: t("sets.search"), "aria-label": t("sets.search"), autocomplete: "off" });
+  const index = SETTINGS.map((x) => ({ group: "settings", ...x, label: t(x.key), also: [x.help ? t(x.help) : "", t(SECTIONS.find((y) => y.id === x.section).key)].join(" ") }));
+  /** Shows a section; `label`: the setting to bring into view (from a search). */
+  const open = async (id, label = null) => {
+    current = id;
+    search.value = "";
+    history.replaceState(null, "", `#/settings/${id}`);
+    for (const b of nav.children) b.setAttribute("aria-current", b.dataset.id === id ? "page" : "false");
+    const content = await cards[id]();
+    if (current !== id) return;
+    mount(body, content);
+    const el = label ? [...body.querySelectorAll("[data-label]")].find((x) => x.dataset.label === label) : null;
+    if (!el) return;
+    el.classList.add("found");
+    el.scrollIntoView({ block: "center" });
+    el.querySelector("input, select, button")?.focus({ preventScroll: true });
+  };
+  search.addEventListener("input", () => {
+    const q = search.value.trim();
+    if (!q) return open(current);
+    const found = searchItems(index, q, 12)[0]?.items ?? [];
+    mount(body, h("section", { class: "card" }, found.length
+      ? h("div", { class: "sets-found" }, found.map((x) => h("button", { type: "button", onClick: () => open(x.section, x.label) },
+        h("strong", {}, x.label), h("span", { class: "muted" }, t(SECTIONS.find((y) => y.id === x.section).key)), x.help ? h("span", { class: "dim" }, t(x.help)) : null)))
+      : h("p", { class: "muted" }, t("sets.none", { q }))));
+  });
   mount(root,
-    h("div", { class: "between" }, h("h1", { class: "page-title" }, t("settings.title")), msg),
-    h("div", { class: "settings-cols" },
-      h("div", { class: "settings-col" }, general, sessions, alerts, patchesCard(s, save, msg)),
-      h("div", { class: "settings-col" }, await updateCard(ctx), backupCard(ctx), await phoneCard(ctx), await discordCard(ctx), overlayCard())));
+    pageHead(t("settings.title"), h("div", { class: "head-side" }, msg, search)),
+    h("div", { class: "sets" }, nav, body));
+  const asked = ctx.showSetting ?? null; // from the search of the whole app
+  ctx.showSetting = null;
+  await open(current, asked);
+}
+
+/** What a losing streak shows (1.4), small, with the threshold set beside it; and the real screen, sped up. */
+function pausePreview(ctx, streak) {
+  const title = () => t("session.lossStreak", { n: streak() });
+  const mini = h("div", { class: "pz-mini", "aria-hidden": "true" });
+  const draw = () => mount(mini, h("strong", {}, title()), h("span", {}, "4:12"));
+  draw();
+  const card = h("section", { class: "card" }, h("h2", {}, t("sets.preview")), mini,
+    h("div", {}, h("button", { type: "button", class: "btn-small", onClick: () => showPause(ctx, { title: title(), demo: true }) }, t("sets.previewOpen"))),
+    h("p", { class: "muted small-note", style: { margin: 0 } }, t("sets.previewNote")));
+  card.addEventListener("pointerenter", draw);
+  return card;
 }
 
 async function phoneCard(ctx) {

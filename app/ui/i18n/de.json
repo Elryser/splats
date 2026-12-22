@@ -21,7 +21,6 @@
     "close": "Menü schließen"
   },
   "header": {
-    "searchPlaceholder": "Einen Spieler suchen, den du getroffen hast…",
     "searchSoon": "Bald verfügbar",
     "alerts": "Synchronisierungsstatus",
     "level": "Level",
@@ -478,7 +477,7 @@
     "winStreak": "{n} Siege in Folge",
     "lossStreak": "{n} Niederlagen in Folge",
     "open": "Session öffnen",
-    "stopLoss": "Stop-Loss erreicht: Eine Pause von 10 Minuten tut dir gut."
+    "stopLoss": "Stop-Loss erreicht: Eine Pause von 5 Minuten tut dir gut."
   },
   "journal": {
     "feel": "Gefühl",
@@ -905,7 +904,7 @@
     "notify": {
       "streakTitle": "Stop-Loss: {n} Niederlagen in Folge",
       "xpTitle": "Stop-Loss: −{n} XP in {rule}",
-      "body": "Session: {w} S – {l} N. Eine Pause von 10 Minuten?",
+      "body": "Session: {w} S – {l} N. Eine Pause von 5 Minuten?",
       "rotationTitle": "Rotation: {mode} · {rule}",
       "goalTitle": "Ziel erreicht: {xp} in {rule}",
       "goalBody": "Deine X-Power jetzt: {xp}. Lege das nächste Ziel auf der XP-Seite fest.",
@@ -2354,5 +2353,49 @@
     "patchWorst": "{v}: dein schwerster Patch",
     "patchNone": "Kein sicherer Unterschied zwischen Patches",
     "patchFoot": "Die Linie: dein Schnitt mit diesen Filtern, {rate}"
+  },
+  "sets": {
+    "sessions": "Sessions und Warnungen",
+    "backup": "Sicherung",
+    "phone": "Handy",
+    "share": "Discord und OBS",
+    "updates": "Updates",
+    "nav": "Einstellungsbereiche",
+    "search": "Einstellung suchen",
+    "none": "Keine Einstellung passt zu „{q}“.",
+    "preview": "Das siehst du dann",
+    "previewOpen": "Groß ansehen",
+    "previewNote": "Eine Warnung sperrt nichts: Sie sagt Bescheid, du entscheidest."
+  },
+  "pause": {
+    "setting": "Pausenbildschirm",
+    "settingHelp": "Nach einer Niederlagenserie läuft auf der offenen SPLATS-Seite 5 Minuten lang die Farbe aus. Ein Knopf schließt sie. Gilt für dieses Gerät.",
+    "text": "Atme durch. Die Farbe läuft aus, dann geht es weiter.",
+    "done": "Fertig, du kannst weitermachen.",
+    "stat": "Nach 5 Min. Pause oder mehr: {rate} aus {n} Kämpfen, {word}",
+    "go": "Weiter geht's",
+    "off": "Diesen Bildschirm nicht mehr zeigen"
+  },
+  "pal": {
+    "open": "Suchen",
+    "placeholder": "Eine Waffe, eine Arena, ein Name, eine Seite…",
+    "weapons": "Waffen",
+    "maps": "Arenen",
+    "players": "Spieler",
+    "pages": "Gehe zu",
+    "actions": "Aktionen",
+    "buildsWith": "Builds mit {weapon}",
+    "matchesWith": "Meine Kämpfe mit {weapon}",
+    "filterWith": "Diese Seite filtern: {weapon}",
+    "keepFilters": "Modus und Saison bleiben",
+    "lastSession": "Meine letzte Session",
+    "lastMatch": "Mein letzter Kampf",
+    "none": "Nichts passt zu „{q}“.",
+    "choose": "wählen",
+    "enter": "öffnen",
+    "anywhere": "von überall",
+    "kEnter": "Enter",
+    "kEsc": "Esc",
+    "kCtrl": "Strg"
   }
 }

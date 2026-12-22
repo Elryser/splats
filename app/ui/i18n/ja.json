@@ -21,7 +21,6 @@
     "close": "メニューを閉じる"
   },
   "header": {
-    "searchPlaceholder": "対戦したプレイヤーを検索…",
     "searchSoon": "近日公開",
     "alerts": "同期の状態",
     "level": "ランク",
@@ -478,7 +477,7 @@
     "winStreak": "{n}連勝",
     "lossStreak": "{n}連敗",
     "open": "セッションを開く",
-    "stopLoss": "ストップロスに到達：10分休憩しましょう。"
+    "stopLoss": "ストップロスに到達：5分休憩しましょう。"
   },
   "journal": {
     "feel": "手ごたえ",
@@ -905,7 +904,7 @@
     "notify": {
       "streakTitle": "ストップロス：{n}連敗",
       "xpTitle": "ストップロス：{rule}で−{n} XP",
-      "body": "セッション：{w}勝 {l}敗。10分休憩しませんか？",
+      "body": "セッション：{w}勝 {l}敗。5分休憩しませんか？",
       "rotationTitle": "スケジュール：{mode} · {rule}",
       "goalTitle": "目標達成：{rule}で{xp}",
       "goalBody": "現在のXパワー：{xp}。次の目標はXPページで設定できます。",
@@ -2354,5 +2353,49 @@
     "patchWorst": "{v}がいちばん苦戦",
     "patchNone": "パッチ間に確かな差なし",
     "patchFoot": "線はこの条件の平均 {rate}"
+  },
+  "sets": {
+    "sessions": "セッションと通知",
+    "backup": "バックアップ",
+    "phone": "スマホ",
+    "share": "DiscordとOBS",
+    "updates": "アップデート",
+    "nav": "設定の項目",
+    "search": "設定を探す",
+    "none": "「{q}」に合う設定はありません。",
+    "preview": "表示される画面",
+    "previewOpen": "大きく表示",
+    "previewNote": "通知は何も止めません。決めるのはあなたです。"
+  },
+  "pause": {
+    "setting": "休憩画面",
+    "settingHelp": "連敗すると、開いているSPLATSの画面でインクが5分かけて減ります。ボタンで閉じられます。この端末に保存されます。",
+    "text": "ひと息つきましょう。インクが空になったら再開です。",
+    "done": "準備完了、再開できます。",
+    "stat": "5分以上の休憩後：{n}戦で{rate}、{word}",
+    "go": "再開する",
+    "off": "この画面を今後表示しない"
+  },
+  "pal": {
+    "open": "検索",
+    "placeholder": "ブキ、ステージ、プレイヤー、ページ…",
+    "weapons": "ブキ",
+    "maps": "ステージ",
+    "players": "プレイヤー",
+    "pages": "移動",
+    "actions": "操作",
+    "buildsWith": "{weapon}のギア",
+    "matchesWith": "{weapon}を使った試合",
+    "filterWith": "このページを{weapon}で絞る",
+    "keepFilters": "モードとシーズンはそのまま",
+    "lastSession": "最近のセッション",
+    "lastMatch": "最近の試合",
+    "none": "「{q}」に合うものはありません。",
+    "choose": "選ぶ",
+    "enter": "開く",
+    "anywhere": "どこからでも",
+    "kEnter": "Enter",
+    "kEsc": "Esc",
+    "kCtrl": "Ctrl"
   }
 }

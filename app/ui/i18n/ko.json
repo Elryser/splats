@@ -21,7 +21,6 @@
     "close": "메뉴 닫기"
   },
   "header": {
-    "searchPlaceholder": "만난 플레이어 검색…",
     "searchSoon": "곧 제공",
     "alerts": "동기화 상태",
     "level": "랭크",
@@ -478,7 +477,7 @@
     "winStreak": "{n}연승",
     "lossStreak": "{n}연패",
     "open": "세션 열기",
-    "stopLoss": "스톱로스 도달: 10분 쉬는 게 좋겠어요."
+    "stopLoss": "스톱로스 도달: 5분 쉬는 게 좋겠어요."
   },
   "journal": {
     "feel": "느낌",
@@ -905,7 +904,7 @@
     "notify": {
       "streakTitle": "스톱로스: {n}연패",
       "xpTitle": "스톱로스: {rule}에서 −{n} XP",
-      "body": "세션: {w}승 {l}패. 10분 쉴까요?",
+      "body": "세션: {w}승 {l}패. 5분 쉴까요?",
       "rotationTitle": "스케줄: {mode} · {rule}",
       "goalTitle": "목표 달성: {rule} {xp}",
       "goalBody": "현재 X 파워: {xp}. 다음 목표는 XP 페이지에서 정하세요.",
@@ -2354,5 +2353,49 @@
     "patchWorst": "{v}: 가장 힘들었던 패치",
     "patchNone": "패치 간 확실한 차이 없음",
     "patchFoot": "선: 이 조건의 평균 {rate}"
+  },
+  "sets": {
+    "sessions": "세션과 알림",
+    "backup": "백업",
+    "phone": "휴대폰",
+    "share": "Discord와 OBS",
+    "updates": "업데이트",
+    "nav": "설정 항목",
+    "search": "설정 찾기",
+    "none": "'{q}'에 맞는 설정이 없어요.",
+    "preview": "이렇게 보여요",
+    "previewOpen": "크게 보기",
+    "previewNote": "알림은 아무것도 막지 않아요. 결정은 직접 하세요."
+  },
+  "pause": {
+    "setting": "휴식 화면",
+    "settingHelp": "연패하면 열려 있는 SPLATS 화면에서 잉크가 5분 동안 줄어들어요. 버튼으로 닫을 수 있어요. 이 기기에 저장됩니다.",
+    "text": "잠깐 숨을 돌리세요. 잉크가 다 빠지면 다시 시작해요.",
+    "done": "이제 다시 해도 좋아요.",
+    "stat": "5분 이상 쉰 뒤: {n}판 {rate}, {word}",
+    "go": "다시 하러 가기",
+    "off": "이 화면 다시 보지 않기"
+  },
+  "pal": {
+    "open": "검색",
+    "placeholder": "무기, 스테이지, 플레이어, 페이지…",
+    "weapons": "무기",
+    "maps": "스테이지",
+    "players": "플레이어",
+    "pages": "이동",
+    "actions": "실행",
+    "buildsWith": "{weapon} 빌드",
+    "matchesWith": "{weapon} 경기",
+    "filterWith": "이 페이지를 {weapon}(으)로 필터",
+    "keepFilters": "선택한 모드와 시즌 유지",
+    "lastSession": "최근 세션",
+    "lastMatch": "최근 경기",
+    "none": "'{q}'에 맞는 것이 없어요.",
+    "choose": "선택",
+    "enter": "열기",
+    "anywhere": "어디서나",
+    "kEnter": "Enter",
+    "kEsc": "Esc",
+    "kCtrl": "Ctrl"
   }
 }

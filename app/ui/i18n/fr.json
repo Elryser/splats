@@ -21,7 +21,6 @@
     "close": "Fermer le menu"
   },
   "header": {
-    "searchPlaceholder": "Rechercher un joueur croisé…",
     "searchSoon": "Bientôt disponible",
     "alerts": "État de la synchro",
     "level": "Niveau",
@@ -478,7 +477,7 @@
     "winStreak": "{n} victoires d'affilée",
     "lossStreak": "{n} défaites d'affilée",
     "open": "Voir la session",
-    "stopLoss": "Stop-loss atteint : une pause de 10 minutes te fera du bien."
+    "stopLoss": "Stop-loss atteint : une pause de 5 minutes te fera du bien."
   },
   "journal": {
     "feel": "Ressenti",
@@ -905,7 +904,7 @@
     "notify": {
       "streakTitle": "Stop-loss : {n} défaites d'affilée",
       "xpTitle": "Stop-loss : −{n} XP en {rule}",
-      "body": "Session : {w} V – {l} D. Une pause de 10 minutes ?",
+      "body": "Session : {w} V – {l} D. Une pause de 5 minutes ?",
       "rotationTitle": "Rotation : {mode} · {rule}",
       "goalTitle": "Objectif atteint : {xp} en {rule}",
       "goalBody": "Ton XP actuelle : {xp}. Fixe le suivant dans la page XP.",
@@ -2354,5 +2353,49 @@
     "patchWorst": "{v} : ton patch le plus dur",
     "patchNone": "Pas d'écart sûr entre les patchs",
     "patchFoot": "Le trait : ta moyenne sous ces filtres, {rate}"
+  },
+  "sets": {
+    "sessions": "Sessions et alertes",
+    "backup": "Sauvegarde",
+    "phone": "Téléphone",
+    "share": "Discord et OBS",
+    "updates": "Mises à jour",
+    "nav": "Rubriques des réglages",
+    "search": "Chercher un réglage",
+    "none": "Aucun réglage ne correspond à « {q} ».",
+    "preview": "Ce que tu verras",
+    "previewOpen": "Voir en grand",
+    "previewNote": "Une alerte ne bloque rien : elle te prévient, tu décides."
+  },
+  "pause": {
+    "setting": "Écran de pause",
+    "settingHelp": "Après une série de défaites, l'encre se vide pendant 5 minutes sur la page SPLATS ouverte. Un bouton la ferme. Choix gardé sur cet appareil.",
+    "text": "Souffle un peu. L'encre se vide, puis tu y retournes.",
+    "done": "C'est bon, tu peux y retourner.",
+    "stat": "Après 5 min de pause ou plus : {rate} sur {n} matchs, {word}",
+    "go": "J'y retourne",
+    "off": "Ne plus afficher cet écran"
+  },
+  "pal": {
+    "open": "Chercher",
+    "placeholder": "Une arme, une map, un joueur, une page…",
+    "weapons": "Armes",
+    "maps": "Maps",
+    "players": "Joueurs",
+    "pages": "Aller à",
+    "actions": "Faire",
+    "buildsWith": "Builds avec : {weapon}",
+    "matchesWith": "Mes matchs avec : {weapon}",
+    "filterWith": "Filtrer cette page sur : {weapon}",
+    "keepFilters": "Garde le mode et la saison choisis",
+    "lastSession": "Ma dernière session",
+    "lastMatch": "Mon dernier match",
+    "none": "Rien ne correspond à « {q} ».",
+    "choose": "choisir",
+    "enter": "ouvrir",
+    "anywhere": "depuis n'importe où",
+    "kEnter": "Entrée",
+    "kEsc": "Échap",
+    "kCtrl": "Ctrl"
   }
 }

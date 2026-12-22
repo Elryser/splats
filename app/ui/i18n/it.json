@@ -21,7 +21,6 @@
     "close": "Chiudi il menu"
   },
   "header": {
-    "searchPlaceholder": "Cerca un giocatore incontrato…",
     "searchSoon": "Presto disponibile",
     "alerts": "Stato della sincronizzazione",
     "level": "Livello",
@@ -478,7 +477,7 @@
     "winStreak": "{n} vittorie di fila",
     "lossStreak": "{n} sconfitte di fila",
     "open": "Apri la sessione",
-    "stopLoss": "Stop-loss raggiunto: una pausa di 10 minuti ti farà bene."
+    "stopLoss": "Stop-loss raggiunto: una pausa di 5 minuti ti farà bene."
   },
   "journal": {
     "feel": "Sensazione",
@@ -905,7 +904,7 @@
     "notify": {
       "streakTitle": "Stop-loss: {n} sconfitte di fila",
       "xpTitle": "Stop-loss: −{n} XP in {rule}",
-      "body": "Sessione: {w} V – {l} S. Una pausa di 10 minuti?",
+      "body": "Sessione: {w} V – {l} S. Una pausa di 5 minuti?",
       "rotationTitle": "Rotazione: {mode} · {rule}",
       "goalTitle": "Obiettivo raggiunto: {xp} in {rule}",
       "goalBody": "La tua Energia X ora: {xp}. Imposta la prossima nella pagina XP.",
@@ -2354,5 +2353,49 @@
     "patchWorst": "{v}: la tua patch più dura",
     "patchNone": "Nessuno scarto sicuro tra le patch",
     "patchFoot": "La linea: la tua media con questi filtri, {rate}"
+  },
+  "sets": {
+    "sessions": "Sessioni e avvisi",
+    "backup": "Backup",
+    "phone": "Telefono",
+    "share": "Discord e OBS",
+    "updates": "Aggiornamenti",
+    "nav": "Sezioni delle impostazioni",
+    "search": "Cerca un'impostazione",
+    "none": "Nessuna impostazione corrisponde a «{q}».",
+    "preview": "Cosa vedrai",
+    "previewOpen": "Vedi a schermo intero",
+    "previewNote": "Un avviso non blocca nulla: ti avverte, decidi tu."
+  },
+  "pause": {
+    "setting": "Schermata di pausa",
+    "settingHelp": "Dopo una serie di sconfitte, l'inchiostro si svuota per 5 minuti nella pagina di SPLATS aperta. Un pulsante la chiude. Scelta salvata su questo dispositivo.",
+    "text": "Prendi fiato. L'inchiostro si svuota, poi torni in campo.",
+    "done": "Ci siamo, puoi tornare in campo.",
+    "stat": "Dopo 5 min di pausa o più: {rate} su {n} partite, {word}",
+    "go": "Ci torno",
+    "off": "Non mostrare più questa schermata"
+  },
+  "pal": {
+    "open": "Cerca",
+    "placeholder": "Un'arma, uno scenario, un giocatore, una pagina…",
+    "weapons": "Armi",
+    "maps": "Scenari",
+    "players": "Giocatori",
+    "pages": "Vai a",
+    "actions": "Fai",
+    "buildsWith": "Build con {weapon}",
+    "matchesWith": "Le mie partite con {weapon}",
+    "filterWith": "Filtra questa pagina: {weapon}",
+    "keepFilters": "Mantiene modalità e stagione scelte",
+    "lastSession": "La mia ultima sessione",
+    "lastMatch": "La mia ultima partita",
+    "none": "Nulla corrisponde a «{q}».",
+    "choose": "scegli",
+    "enter": "apri",
+    "anywhere": "da ovunque",
+    "kEnter": "Invio",
+    "kEsc": "Esc",
+    "kCtrl": "Ctrl"
   }
 }

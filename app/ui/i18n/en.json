@@ -21,7 +21,6 @@
     "close": "Close the menu"
   },
   "header": {
-    "searchPlaceholder": "Search a player you met…",
     "searchSoon": "Coming soon",
     "alerts": "Sync status",
     "level": "Level",
@@ -478,7 +477,7 @@
     "winStreak": "{n} wins in a row",
     "lossStreak": "{n} losses in a row",
     "open": "Open the session",
-    "stopLoss": "Stop-loss reached: a 10-minute break will do you good."
+    "stopLoss": "Stop-loss reached: a 5-minute break will do you good."
   },
   "journal": {
     "feel": "Feel",
@@ -905,7 +904,7 @@
     "notify": {
       "streakTitle": "Stop-loss: {n} losses in a row",
       "xpTitle": "Stop-loss: −{n} XP in {rule}",
-      "body": "Session: {w} W – {l} L. Take a 10-minute break?",
+      "body": "Session: {w} W – {l} L. Take a 5-minute break?",
       "rotationTitle": "Rotation: {mode} · {rule}",
       "goalTitle": "Goal reached: {xp} in {rule}",
       "goalBody": "Your X Power now: {xp}. Set the next one on the XP page.",
@@ -2354,5 +2353,49 @@
     "patchWorst": "{v}: your hardest patch",
     "patchNone": "No sure gap between patches",
     "patchFoot": "The line: your average with these filters, {rate}"
+  },
+  "sets": {
+    "sessions": "Sessions and alerts",
+    "backup": "Backup",
+    "phone": "Phone",
+    "share": "Discord and OBS",
+    "updates": "Updates",
+    "nav": "Settings sections",
+    "search": "Search settings",
+    "none": "No setting matches “{q}”.",
+    "preview": "What you will see",
+    "previewOpen": "See it full size",
+    "previewNote": "An alert never blocks anything: it tells you, you decide."
+  },
+  "pause": {
+    "setting": "Break screen",
+    "settingHelp": "After a losing streak, the ink drains for 5 minutes on the open SPLATS page. One button closes it. Kept on this device.",
+    "text": "Take a breath. The ink drains, then you go back in.",
+    "done": "All set, you can go back in.",
+    "stat": "After a break of 5 min or more: {rate} over {n} matches, {word}",
+    "go": "Back to it",
+    "off": "Don't show this screen again"
+  },
+  "pal": {
+    "open": "Search",
+    "placeholder": "A weapon, a map, a player, a page…",
+    "weapons": "Weapons",
+    "maps": "Maps",
+    "players": "Players",
+    "pages": "Go to",
+    "actions": "Do",
+    "buildsWith": "Builds with {weapon}",
+    "matchesWith": "My matches with {weapon}",
+    "filterWith": "Filter this page on {weapon}",
+    "keepFilters": "Keeps the mode and season you chose",
+    "lastSession": "My latest session",
+    "lastMatch": "My latest match",
+    "none": "Nothing matches “{q}”.",
+    "choose": "choose",
+    "enter": "open",
+    "anywhere": "from anywhere",
+    "kEnter": "Enter",
+    "kEsc": "Esc",
+    "kCtrl": "Ctrl"
   }
 }

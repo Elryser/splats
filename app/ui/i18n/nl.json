@@ -21,7 +21,6 @@
     "close": "Menu sluiten"
   },
   "header": {
-    "searchPlaceholder": "Zoek een speler die je bent tegengekomen…",
     "searchSoon": "Binnenkort",
     "alerts": "Synchronisatiestatus",
     "level": "Level",
@@ -478,7 +477,7 @@
     "winStreak": "{n} keer op rij gewonnen",
     "lossStreak": "{n} keer op rij verloren",
     "open": "Sessie openen",
-    "stopLoss": "Stop-loss bereikt: een pauze van 10 minuten zal je goed doen."
+    "stopLoss": "Stop-loss bereikt: een pauze van 5 minuten zal je goed doen."
   },
   "journal": {
     "feel": "Gevoel",
@@ -905,7 +904,7 @@
     "notify": {
       "streakTitle": "Stop-loss: {n} keer op rij verloren",
       "xpTitle": "Stop-loss: −{n} XP in {rule}",
-      "body": "Sessie: {w} W – {l} V. Een pauze van 10 minuten?",
+      "body": "Sessie: {w} W – {l} V. Een pauze van 5 minuten?",
       "rotationTitle": "Rotatie: {mode} · {rule}",
       "goalTitle": "Doel bereikt: {xp} in {rule}",
       "goalBody": "Je X-kracht nu: {xp}. Stel het volgende doel in op de XP-pagina.",
@@ -2354,5 +2353,49 @@
     "patchWorst": "{v}: je zwaarste patch",
     "patchNone": "Geen zeker verschil tussen patches",
     "patchFoot": "De streep: je gemiddelde met deze filters, {rate}"
+  },
+  "sets": {
+    "sessions": "Sessies en meldingen",
+    "backup": "Back-up",
+    "phone": "Telefoon",
+    "share": "Discord en OBS",
+    "updates": "Updates",
+    "nav": "Instellingensecties",
+    "search": "Zoek een instelling",
+    "none": "Geen instelling gevonden voor ‘{q}’.",
+    "preview": "Wat je zult zien",
+    "previewOpen": "Groot bekijken",
+    "previewNote": "Een melding blokkeert niets: hij waarschuwt, jij beslist."
+  },
+  "pause": {
+    "setting": "Pauzescherm",
+    "settingHelp": "Na een reeks nederlagen loopt de inkt 5 minuten lang leeg op de open SPLATS-pagina. Eén knop sluit het. Bewaard op dit apparaat.",
+    "text": "Even ademhalen. De inkt loopt leeg, daarna ga je weer.",
+    "done": "Klaar, je kunt weer verder.",
+    "stat": "Na 5 min pauze of meer: {rate} over {n} gevechten, {word}",
+    "go": "Ik ga verder",
+    "off": "Dit scherm niet meer tonen"
+  },
+  "pal": {
+    "open": "Zoeken",
+    "placeholder": "Een wapen, arena, speler of pagina…",
+    "weapons": "Wapens",
+    "maps": "Arena's",
+    "players": "Spelers",
+    "pages": "Ga naar",
+    "actions": "Doen",
+    "buildsWith": "Builds met {weapon}",
+    "matchesWith": "Mijn gevechten met {weapon}",
+    "filterWith": "Deze pagina filteren op {weapon}",
+    "keepFilters": "Houdt de gekozen modus en het seizoen",
+    "lastSession": "Mijn laatste sessie",
+    "lastMatch": "Mijn laatste gevecht",
+    "none": "Niets gevonden voor ‘{q}’.",
+    "choose": "kiezen",
+    "enter": "openen",
+    "anywhere": "vanaf elke plek",
+    "kEnter": "Enter",
+    "kEsc": "Esc",
+    "kCtrl": "Ctrl"
   }
 }
