@@ -2,9 +2,11 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { chips, L, num, pager, pageSize, pct } from "./common.js";
+import { chips, L, num, pager, pageSize, pct, tintPage } from "./common.js";
 import { img, weaponIcon } from "../img.js";
 import { heatGrid } from "./maps.js";
+import { emptyState } from "./states.js";
+import { boLength, poolCell, poolPicks } from "../team_pool.js";
 
 let tab = "sets";
 /** Pages of the sets list, the opponents and the compos (10, 20 or 50 a page). */
@@ -52,27 +54,62 @@ function pageOf(list, key, at) {
   return { p, size, shown: list.slice(p * size, (p + 1) * size) };
 }
 
-function setsTab(d, redraw) {
+/** The sets as rows (1.4): one square per match, its rule on it, green won and orange lost; the unplayed ones dashed. */
+function setsTab(d, redraw, heat) {
   const showTeam = !d.team && d.teams.length > 0;
-  if (!d.sets.length) return h("section", { class: "card" }, h("p", { class: "muted" }, t("team.noSets")));
+  if (!d.sets.length) return h("section", { class: "card" }, emptyState({ title: t("team.noSets"), text: t("team.setsHelp") }));
   const { p, size, shown } = pageOf(d.sets, "teamSets", setsPage);
   setsPage = p;
-  return h("section", { class: "card" },
-    h("p", { class: "muted set-help" }, t("team.setsHelp")),
-    h("div", { class: "table-wrap" }, h("table", { class: "data" },
-      h("thead", {}, h("tr", {}, [t("team.when"), showTeam ? t("team.pick") : null, t("team.opponent"), t("team.format"), t("team.score"), t("team.rules")]
-        .filter((c) => c != null).map((c) => h("th", {}, c)))),
-      h("tbody", {}, shown.map((s) =>
-        h("tr", { class: "clickable", onClick: () => (location.hash = `#/set/${encodeURIComponent(s.id)}`) },
-          h("td", {}, fmtDateTime(s.start, L())),
-          showTeam ? h("td", { class: "muted" }, d.teams.find((x) => x.id === s.team)?.name ?? "—") : null,
-          h("td", {}, h("strong", {}, oppName(s.opponent))),
-          h("td", {}, s.format ?? t("team.scrim", { n: s.matches.length })),
-          h("td", {}, score(s)),
-          h("td", { class: "muted" }, [...new Set(s.matches.map((m) => t(`rulesShort.${m.rule}`)))].join(" · "))))))),
-    d.sets.length > 10
-      ? pager({ list: "teamSets", page: setsPage, size, total: d.sets.length, onPage: (x) => { setsPage = x; redraw(); }, onSize: () => { setsPage = 0; redraw(); } })
-      : null);
+  const square = (m) => m
+    ? h("span", { class: ["ts-sq", m.outcome], title: `${t(`rules.${m.rule}`)} · ${t(`outcome.${m.outcome}Long`)}` }, h("span", { "data-i": t(`rulesShort.${m.rule}`).slice(0, 1) }, t(`rulesShort.${m.rule}`)))
+    : h("span", { class: "ts-sq empty" });
+  return h("div", { class: "stack" },
+    h("section", { class: "card" },
+      h("div", { class: "between" }, h("h2", {}, t("team.lastSets")), h("span", { class: "dim small-note" }, t("team.squareHelp"))),
+      h("div", { class: "ts" }, shown.map((s) => {
+        const played = [...s.matches].sort((a, b) => a.playedAt.localeCompare(b.playedAt));
+        const n = boLength(s.format, played.length);
+        return h("a", { class: "ts-row", href: `#/set/${encodeURIComponent(s.id)}` },
+          h("span", { class: "ts-who" }, h("strong", {}, oppName(s.opponent)),
+            h("span", { class: "muted" }, [fmtDateTime(s.start, L()), showTeam ? d.teams.find((x) => x.id === s.team)?.name : null].filter(Boolean).join(" · "))),
+          h("span", { class: "tag-pill" }, s.format ?? t("team.scrim", { n: played.length })),
+          h("span", { class: ["ts-sqs", n > 9 ? "many" : null] }, Array.from({ length: n }, (_, i) => square(played[i]))),
+          score(s));
+      })),
+      d.sets.length > 10
+        ? pager({ list: "teamSets", page: setsPage, size, total: d.sets.length, onPage: (x) => { setsPage = x; redraw(); }, onSize: () => { setsPage = 0; redraw(); } })
+        : null,
+      h("p", { class: "muted small-note", style: { margin: 0 } }, t("team.setsHelp"))),
+    heat?.rows.length ? h("div", { class: "tp-row" }, poolCard(heat), picksCard(heat)) : null);
+}
+
+/** Wins and losses per map and rule in private battles; coloured from 5 matches and 3 games of difference. */
+function poolCard(heat) {
+  const box = h("section", { class: "card" });
+  let all = false;
+  const draw = () => {
+    const rows = all ? heat.rows : heat.rows.slice(0, 8);
+    mount(box,
+      h("div", { class: "between" }, h("h2", {}, t("team.pool")), h("span", { class: "dim small-note" }, t("team.poolHelp"))),
+      h("div", { class: "tp", style: { "--n": heat.rules.length } },
+        h("span", {}), heat.rules.map((r) => h("span", { class: "tp-h" }, t(`rulesShort.${r}`))),
+        rows.map((row) => [h("strong", { class: "tp-map" }, row.stageName),
+          row.cells.map((c) => h("span", { class: ["tp-c", "num", poolCell(c.wr)] }, c.wr.n ? `${c.wr.wins} – ${c.wr.losses}` : "—"))])),
+      heat.rows.length > 8 ? h("button", { type: "button", class: "btn-small", style: { alignSelf: "flex-start" }, onClick: () => { all = !all; draw(); } }, all ? t("profile.showLess") : t("profile.showAll", { n: heat.rows.length })) : null);
+  };
+  draw();
+  return box;
+}
+
+function picksCard(heat) {
+  const p = poolPicks(heat);
+  const lines = (list, title, cls) => list.length
+    ? h("div", { class: "tp-list" }, h("span", { class: cls }, title), list.slice(0, 5).map((x) => h("p", {}, h("strong", {}, x.stage), h("span", { class: "muted" }, ` · ${x.rules.map((r) => t(`rulesShort.${r}`)).join(", ")}`))))
+    : null;
+  return h("section", { class: "card" }, h("h2", {}, t("team.picks")),
+    p.ask.length || p.avoid.length
+      ? [lines(p.ask, t("team.ask"), "pos"), lines(p.avoid, t("team.avoid"), "neg"), h("p", { class: "dim small-note", style: { margin: "auto 0 0" } }, t("team.picksNote"))]
+      : h("p", { class: "muted" }, t("team.picksNone")));
 }
 
 /** All modes or one: narrows the roster and the compos. Hidden when the matches have a single mode. */
@@ -261,6 +298,7 @@ export async function render(root, ctx) {
       const s = ps.toString();
       return `/api/team${s ? `?${s}` : ""}`;
     };
+    tintPage("private");
     let d;
     try {
       d = await ctx.api.get(q(teamId));
@@ -270,30 +308,30 @@ export async function render(root, ctx) {
       d = await ctx.api.get(q(null));
     }
     let body;
+    const heat = tab === "maps" || tab === "sets" ? await ctx.api.get(`/api/heatmap?group=private${d.team ? `&team=${d.team.id}` : ""}`) : null;
     if (tab === "roster") body = rosterTab(d, draw);
     else if (tab === "comps") body = compsTab(d, draw);
     else if (tab === "opponents") body = opponentsTab(d, ctx, draw);
     else if (tab === "maps") {
       body = h("section", { class: "card" },
         h("p", { class: "muted", style: { margin: 0, fontSize: "12px" } }, t(d.team ? "team.mapsHelpTeam" : "team.mapsHelp")),
-        heatGrid(await ctx.api.get(`/api/heatmap?group=private${d.team ? `&team=${d.team.id}` : ""}`)));
-    } else body = setsTab(d, draw);
+        heatGrid(heat));
+    } else body = setsTab(d, draw, heat);
     const ts = d.totals;
     mount(root,
-      h("div", { class: "between" },
-        h("h1", { class: "page-title" }, d.team ? d.team.name : t("team.title"),
-          d.team?.event ? h("span", { class: "muted page-sub" }, ` · ${d.team.event}`) : null),
-        h("div", { class: "stats-line num" },
-          h("span", {}, `${t("team.sets")} `, h("strong", {}, `${ts.sets.wins} – ${ts.sets.losses}`)),
-          h("span", {}, `${t("team.matches")} `, h("strong", {}, `${ts.matches.wins} – ${ts.matches.losses}`)))),
+      h("div", { class: "page-head" },
+        h("div", {},
+          h("h1", { class: "page-title" }, d.team ? d.team.name : t("team.title"),
+            d.team?.event ? h("span", { class: "muted page-sub" }, ` · ${d.team.event}`) : null),
+          h("div", { class: "muted num" }, `${t("team.sets")} ${ts.sets.wins} – ${ts.sets.losses} · ${t("team.matches")} ${ts.matches.wins} – ${ts.matches.losses}`)),
+        h("div", { class: "mx-tabs", role: "tablist", "aria-label": t("analysis.tabs") },
+          [["sets", "team.tabSets"], ["roster", "team.tabRoster"], ["comps", "team.tabComps"], ["opponents", "team.tabOpponents"], ["maps", "team.tabMaps"]].map(([id, key]) =>
+            h("button", { type: "button", role: "tab", class: "mx-tab", "aria-selected": id === tab ? "true" : "false", onClick: () => { tab = id; draw(); } }, t(key))))),
       teamBar(d, ctx, draw),
       d.team?.members.length
         ? h("p", { class: "muted", style: { margin: "0 0 12px" } }, `${t("team.members")} : `, d.team.members.map((m) => m.name).join(" · "))
         : null,
       editing ? teamForm(d, ctx, draw) : null,
-      h("div", { style: { marginBottom: "16px" } },
-        chips([{ id: "sets", label: t("team.tabSets") }, { id: "roster", label: t("team.tabRoster") }, { id: "comps", label: t("team.tabComps") }, { id: "opponents", label: t("team.tabOpponents") }, { id: "maps", label: t("team.tabMaps") }],
-          tab, (x) => { tab = x; draw(); }, t("analysis.tabs"))),
       body);
   };
   await draw();

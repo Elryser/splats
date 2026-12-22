@@ -505,3 +505,32 @@ button.sg-cell { background: var(--ink); cursor: pointer; }
   /* Figures two a line on the other pages. */
   .card > .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
 }
+
+/* Team: sets as rows of squares, the map pool --------------------------------------------------------------- */
+.ts { display: flex; flex-direction: column; }
+.ts-row { display: grid; grid-template-columns: 190px 76px minmax(0, 1fr) 74px; align-items: center; gap: 16px; padding: 12px 8px; margin: 0 -8px; border-top: 1px solid var(--border); color: var(--text); }
+.ts-row:hover { color: var(--text); background: var(--surface-2); border-radius: 12px; }
+.ts-who { display: flex; flex-direction: column; min-width: 0; font-size: 12px; } .ts-who strong { font-size: 15px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-row .tag-pill { justify-self: start; white-space: nowrap; }
+.ts-sqs { display: flex; gap: 6px; min-width: 0; }
+.ts-sq { flex: 1 1 0; min-width: 0; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--dim-2); color: var(--bg); container-type: inline-size; overflow: hidden; }
+.ts-sq span { font-size: 12px; font-weight: 900; white-space: nowrap; }
+@container (max-width: 74px) { .ts-sq span { font-size: 10px; letter-spacing: -0.03em; } }
+/* Too narrow for its name: the mode's first letter. */
+@container (max-width: 66px) { .ts-sq span { font-size: 0; } .ts-sq span::before { content: attr(data-i); font-size: 12px; letter-spacing: 0; } }
+.ts-sq.win { background: var(--win); } .ts-sq.loss { background: var(--loss); } .ts-sq.empty { background: none; border: 2px dashed var(--border-strong); }
+.ts-sqs.many { gap: 3px; }
+.ts-row .set-score { font-size: 21px; font-weight: 900; text-align: right; white-space: nowrap; }
+.tp-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 20px; }
+.tp { display: grid; grid-template-columns: minmax(110px, 1.7fr) repeat(var(--n), minmax(0, 1fr)); gap: 6px; align-items: center; }
+.tp-h { font-size: 12px; font-weight: 800; color: var(--dim); text-align: center; overflow: hidden; text-overflow: ellipsis; }
+.tp-map { font-size: 14px; font-weight: 800; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+.tp-c { height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); font-size: 13px; font-weight: 900; white-space: nowrap; }
+.tp-c.ask { background: var(--win); color: var(--bg); } .tp-c.avoid { background: var(--loss); color: var(--bg); } .tp-c.none { color: var(--dim-2); background: none; border: 1px solid var(--border); }
+.tp-list { display: flex; flex-direction: column; gap: 5px; } .tp-list > span { font-size: 13px; font-weight: 800; } .tp-list p { margin: 0; font-size: 14.5px; }
+@media (max-width: 1000px) { .tp-row { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .ts-row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 10px; }
+  .ts-sqs { grid-column: 1 / -1; order: 4; gap: 4px; } .ts-sq { height: 28px; }
+  .tp { grid-template-columns: minmax(84px, 1.4fr) repeat(var(--n), minmax(0, 1fr)); gap: 4px; } .tp-map { font-size: 12px; } .tp-h { font-size: 10px; } .tp-c { font-size: 11.5px; height: 32px; }
+}
