@@ -43,6 +43,7 @@ export async function openPalette(ctx, app) {
     ...["home", "rotations", "sessions", "xp", "maps", "analysis", "team", "history"].map((v) => page(`#/${v}`, t(`nav.${v}`))),
     page("#/analysis/retenir", t("analysis.tabRetenir"), an, "chart"), page("#/analysis/perf", t("analysis.tabPerf"), an, "chart"),
     page("#/analysis/matchups", t("analysis.tabMatchups"), an, "chart"), page("#/analysis/builds", t("analysis.tabBuilds"), an, "chart"),
+    page("#/analysis/review", t("analysis.tabReview"), an, "chart"), page("#/prep", t("prep.title"), t("nav.team")),
     page("#/week/day-0", t("week.titleDay"), t("nav.sessions"), "wave"), page("#/week/week-0", t("week.title"), t("nav.sessions"), "wave"),
     page("#/week/month-0", t("week.titleMonth"), t("nav.sessions"), "wave"), page("#/week/season-0", t("week.titleSeason"), t("nav.sessions"), "wave"),
     page("#/profile", t("profile.title")), page("#/settings", t("settings.title"), null, "gear"),

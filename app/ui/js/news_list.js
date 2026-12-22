@@ -1,0 +1,29 @@
+// What to show after an update (1.5): one picture per change, real captures of SPLATS (app/ui/news), the newest
+// version first. `before`: there is a picture of how it was. Pure (tests/ui_news_test.ts).
+export const NEWS = [
+  { v: "1.5.0", id: "matchups", ground: "#22E0B0", link: "#/analysis/matchups", before: true },
+  { v: "1.5.0", id: "review", ground: "#FF8A4C", link: "#/analysis/review" },
+  { v: "1.5.0", id: "marks", ground: "#D6F53D", link: "#/analysis/perf" },
+  { v: "1.5.0", id: "trial", ground: "#F4F4F6", link: "#/sessions" },
+  { v: "1.5.0", id: "prep", ground: "#B49CFF", link: "#/prep" },
+  { v: "1.4.0", id: "duel", ground: "#D6F53D", link: "#/history", before: true },
+  { v: "1.4.0", id: "thread", ground: "#22E0B0", link: "#/sessions", before: true },
+  { v: "1.4.0", id: "maps", ground: "#B49CFF", link: "#/maps", before: true },
+  { v: "1.4.0", id: "search", ground: "#FF8A4C", link: null },
+];
+/** More would not be read. */
+export const NEWS_MAX = 6;
+
+const parts = (v) => String(v).split(".").map((x) => Number.parseInt(x, 10) || 0);
+export function newer(a, b) {
+  const x = parts(a), y = parts(b);
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  return false;
+}
+
+/** What came after `from` and up to `to` (the version that runs), newest first. */
+export const newsSince = (from, to, list = NEWS) =>
+  list.filter((n) => newer(n.v, from) && !newer(n.v, to)).sort((a, b) => (newer(a.v, b.v) ? -1 : newer(b.v, a.v) ? 1 : 0)).slice(0, NEWS_MAX);
+
+/** The pictures exist in French and in English. */
+export const newsPicture = (id, lang, before = false) => `news/${id}${before ? "-before" : ""}-${String(lang).startsWith("fr") ? "fr" : "en"}.webp`;

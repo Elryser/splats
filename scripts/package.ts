@@ -79,6 +79,25 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.5.0
+- Revue de match, mort par mort : tu regardes ton replay sur la Switch, et sur la page SPLATS (PC ou téléphone) tu
+  touches ce qui t'a tué à chaque mort : mal placé, duel perdu, pris à revers, spécial adverse, seul contre deux,
+  trop pressé. SPLATS ne voit pas la vidéo, il compte : au bout de 10 matchs, la cause qui revient le plus. Dans
+  Analyse, Revue, depuis un match ou depuis une session. Ta consigne revient en notification au début de la session.
+- Repères : ajoute à la main ce que tu changes (sensi, manette, connexion…) dans Analyse, Performance. Ton win %
+  avant et après chaque repère, et si l'écart est sûr.
+- Essai : dis ce que tu testes dans Sessions, un seul petit réglage. Tes matchs sont marqués tout seuls, et la
+  comparaison avec et sans dit combien de matchs il manque pour être sûr.
+- Équipe, Préparer un set : les maps du tournoi, ton bilan sur chacune, quoi demander ou éviter, ce que joue
+  l'adversaire, et une feuille à copier.
+- Matchups : la carte et le détail d'une arme sur un seul écran ; tout le reste est rangé dessous, une ligne par
+  sujet avec son chiffre.
+- Sur téléphone, les filtres tiennent sur une ligne et s'ouvrent dans un volet.
+- Nouveautés : après une mise à jour, les changements en images, avec avant et maintenant. À revoir dans Réglages,
+  Mises à jour.
+- Le téléphone peut maintenant enregistrer une chose, la revue d'un match. Tout le reste s'y lit seulement.
+- Corrigé : l'en-tête passait sur deux lignes vers 1000 px de large.
+
 NOUVEAU DANS LA 1.4.0
 - Match : la page devient un duel. Une bande d'encre partagée selon le score, pourquoi ce match, puis les deux
   équipes face à face sur le chiffre de ton choix (élim. + assists, morts, spéciaux, encrage). Le bouton

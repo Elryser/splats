@@ -1058,6 +1058,7 @@ body.modal-open { overflow: hidden; }
   .heat .stage { font-size: 11px; line-height: 1.2; gap: 0; padding: 0 2px 0 0; overflow-wrap: break-word; min-width: 0; }
   .heat .stage .stage-thumb { display: none; }
   .heat .cell { min-height: 42px; border-radius: 7px; }
+  .heat.wide { grid-template-columns: minmax(0, 1.5fr) repeat(var(--n, 5), minmax(0, 1fr)) !important; } .heat.wide .hd { font-size: 8.5px; letter-spacing: -0.03em; } .heat.wide .stage { font-size: 10.5px; letter-spacing: -0.02em; }
   .heat .cell .p { font-size: 13px; }
 }
 

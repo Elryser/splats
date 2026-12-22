@@ -514,12 +514,13 @@ function renderBanner() {
 
 let updateBannerKey = null;
 let updatedShown = false;
-/** Once after an update: "SPLATS went from 0.9.0 to 0.9.1". */
-function updatedNotice() {
+/** Once after an update: what is new in pictures, or "SPLATS went from 0.9.0 to 0.9.1" when there is none. */
+async function updatedNotice() {
   const from = ctx.status?.update?.updatedFrom;
-  if (!from || updatedShown || ctx.status?.readOnly) return;
+  if (!from || updatedShown || ctx.status?.readOnly || currentView === "welcome") return;
   updatedShown = true;
-  toast(t("update.updated", { from, v: ctx.status.version }), "");
+  const { newsAfter } = await import("./views/news.js");
+  if (!newsAfter(from, ctx.status.version)) toast(t("update.updated", { from, v: ctx.status.version }), "");
   api.post("/api/update/seen").catch(() => {});
 }
 

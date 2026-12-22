@@ -146,12 +146,13 @@ export async function updateCard(ctx) {
       }
     });
     const line = stateLine(s);
+    const news = h("button", { type: "button", class: "btn-small", onClick: async () => (await import("./views/news.js")).newsAgain(s.current) }, t("news.again"));
     mount(body,
       h("p", { class: "muted" }, t("update.current", { v: s.current }),
         s.checkedAt ? h("span", { class: "dim" }, ` · ${t("update.lastCheck", { t: fmtDateTime(s.checkedAt, getLang()) })}`) : null),
       line ? h("p", { class: s.state === "error" ? "error" : "", "aria-live": "polite" }, line) : null,
       s.state === "downloading" ? progressBar(s.progress) : null,
-      h("div", { class: "set-inline", style: { margin: "10px 0" } }, install, check),
+      h("div", { class: "set-inline", style: { margin: "10px 0", flexWrap: "wrap" } }, install, check, news),
       canInstall && s.latest?.notes
         ? h("details", { class: "update-notes", open: true }, h("summary", {}, t("update.notes")), h("pre", {}, s.latest.notes))
         : null,

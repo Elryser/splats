@@ -2508,5 +2508,90 @@
     "past": "Beendete Tests",
     "inSession": "Test „{name}“: {n} Matches dieser Session",
     "inSessionOne": "Test „{name}“: {n} Match dieser Session"
+  },
+  "prep": {
+    "title": "Set vorbereiten",
+    "opp": "Gegner",
+    "anyOpp": "Noch unbekannt",
+    "format": "Format",
+    "maps": "Turnier-Arenen",
+    "mapsHelp": "Hake die Arenen jedes Modus an, wie im Turnierregelwerk.",
+    "mapsPick": "Turnier-Arenen wählen",
+    "mapsN": "Turnier-Arenen: {n}",
+    "chosen": "{n} gewählt",
+    "chosenOne": "{n} gewählt",
+    "none": "Alle abwählen",
+    "take": "nehmen",
+    "leave": "meiden",
+    "free": "egal",
+    "vs": "gegen sie {w} – {l}",
+    "vsNone": "nie gegen sie gespielt",
+    "rec": "eure Bilanz {w} – {l}",
+    "mapRule": "{map} in {rule}",
+    "allMaps": "Keine Turnier-Arena gewählt: Hier sind die deutlichsten.",
+    "legend": "Gestrichelt: euer Schnitt in privaten Kämpfen ({rate}). Blasse Tinte: noch nicht sicher.",
+    "empty": "Noch kein privater Kampf in einem Rangmodus",
+    "emptyText": "Spiel Scrims mit deinem Team: Jede gespielte Arena füllt diese Seite.",
+    "sheet": "Dein Spickzettel fürs Match",
+    "sheetNone": "Noch sticht keine Arena heraus: Es braucht mehr Scrims.",
+    "copy": "Kopieren",
+    "s": {
+      "ask": "Verlangt {map}",
+      "next": "Danach {map}",
+      "avoid": "Meidet {map}",
+      "weapon": "Rechnet mit {weapon}",
+      "weaponWhy": "in {n} von {of} Matches gesehen"
+    },
+    "play": "Was sie spielen",
+    "playHelp": "In euren {n} Matches gegen sie",
+    "playHelpOne": "In eurem {n} Match gegen sie"
+  },
+  "news": {
+    "label": "Neuigkeiten",
+    "in": "Neu in {v}",
+    "compare": "Vorher oder jetzt",
+    "before": "Vorher",
+    "now": "Jetzt",
+    "altBefore": "{what}: wie es vorher war",
+    "open": "Seite öffnen",
+    "next": "Weiter",
+    "end": "Los geht's",
+    "again": "Neuigkeiten erneut ansehen",
+    "matchups": {
+      "t": "Matchups passt auf einen Bildschirm",
+      "x": "Zuerst die Waffenkarte. Der Rest zeigt seine Zahl und öffnet sich bei Bedarf."
+    },
+    "review": {
+      "t": "Deine Tode durchgehen",
+      "x": "Du schaust das Replay auf der Switch und tippst an, was dich erwischt hat. Nach 10 Matches zeigt SPLATS, was wiederkehrt."
+    },
+    "marks": {
+      "t": "Deine Marken auf der Kurve",
+      "x": "Notiere den Tag, an dem du Empfindlichkeit oder Controller wechselst. SPLATS vergleicht die Siegquote davor und danach und sagt, ob es sicher ist."
+    },
+    "trial": {
+      "t": "Ein Test, der sich selbst markiert",
+      "x": "Sag in Sessions, was du testest: Deine Matches werden markiert, bis du stoppst, und dann verglichen."
+    },
+    "prep": {
+      "t": "Ein Set vorbereiten",
+      "x": "Wähle Gegner und Turnier-Arenen: SPLATS sagt nach euren Scrims, was ihr nehmt und was ihr meidet."
+    },
+    "duel": {
+      "t": "Ein Match ist ein Duell",
+      "x": "Der Stand wird zum Tintenband, jeder Spieler hat sein Gegenüber. Du siehst sofort, wer den Ausschlag gab."
+    },
+    "thread": {
+      "t": "Der Verlauf deiner Session",
+      "x": "Siege minus Niederlagen, Match für Match. Du erkennst, wann der Abend kippt."
+    },
+    "maps": {
+      "t": "Vier Behälter pro Arena",
+      "x": "Einer pro Modus, dein Schnitt gestrichelt. Die alte Tabelle ist einen Klick entfernt."
+    },
+    "search": {
+      "t": "Strg + K durchsucht alles",
+      "x": "Waffen, Arenen, Spieler, Seiten, Einstellungen. Auf dem Handy im Menü."
+    }
   }
 }

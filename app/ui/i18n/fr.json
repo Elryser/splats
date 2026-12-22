@@ -2508,5 +2508,90 @@
     "past": "Essais terminés",
     "inSession": "Essai « {name} » : {n} matchs de cette session",
     "inSessionOne": "Essai « {name} » : {n} match de cette session"
+  },
+  "prep": {
+    "title": "Préparer un set",
+    "opp": "Adversaire",
+    "anyOpp": "Pas encore connu",
+    "format": "Format",
+    "maps": "Maps du tournoi",
+    "mapsHelp": "Coche les maps de chaque mode, comme sur le règlement du tournoi.",
+    "mapsPick": "Choisir les maps du tournoi",
+    "mapsN": "Maps du tournoi : {n}",
+    "chosen": "{n} choisies",
+    "chosenOne": "{n} choisie",
+    "none": "Tout décocher",
+    "take": "à prendre",
+    "leave": "à laisser",
+    "free": "au choix",
+    "vs": "contre eux {w} – {l}",
+    "vsNone": "jamais jouée contre eux",
+    "rec": "votre bilan {w} – {l}",
+    "mapRule": "{map} en {rule}",
+    "allMaps": "Aucune map de tournoi choisie : voici celles qui penchent le plus.",
+    "legend": "Pointillés : votre moyenne en privé ({rate}). Encre pâle : pas encore sûr.",
+    "empty": "Pas encore de match privé en classé",
+    "emptyText": "Joue des scrims avec ton équipe : chaque map jouée remplit cette page.",
+    "sheet": "Ta feuille pour le match",
+    "sheetNone": "Aucune map ne se détache encore : il faut plus de scrims.",
+    "copy": "Copier",
+    "s": {
+      "ask": "Demandez {map}",
+      "next": "Ensuite, {map}",
+      "avoid": "Évitez {map}",
+      "weapon": "Prévoyez leur {weapon}",
+      "weaponWhy": "vue dans {n} matchs sur {of}"
+    },
+    "play": "Ce qu'ils jouent",
+    "playHelp": "Sur vos {n} matchs contre eux",
+    "playHelpOne": "Sur votre {n} match contre eux"
+  },
+  "news": {
+    "label": "Nouveautés",
+    "in": "Nouveau dans la {v}",
+    "compare": "Avant ou maintenant",
+    "before": "Avant",
+    "now": "Maintenant",
+    "altBefore": "{what} : comment c'était avant",
+    "open": "Ouvrir la page",
+    "next": "Suivant",
+    "end": "C'est parti",
+    "again": "Revoir les nouveautés",
+    "matchups": {
+      "t": "Matchups tient sur un écran",
+      "x": "La carte des armes d'abord. Le reste montre son chiffre et s'ouvre si tu en as besoin."
+    },
+    "review": {
+      "t": "Revoir ses morts",
+      "x": "Tu regardes le replay sur ta Switch et tu touches ce qui t'a tué. Au bout de 10 matchs, SPLATS montre ce qui revient."
+    },
+    "marks": {
+      "t": "Tes repères sur la courbe",
+      "x": "Note le jour où tu changes de sensi ou de manette. SPLATS compare ton win % avant et après, et dit si c'est sûr."
+    },
+    "trial": {
+      "t": "Un essai qui se marque tout seul",
+      "x": "Dis ce que tu testes dans Sessions : tes matchs sont marqués jusqu'à ce que tu arrêtes, puis comparés."
+    },
+    "prep": {
+      "t": "Préparer un set",
+      "x": "Choisis l'adversaire et les maps du tournoi : SPLATS dit quoi prendre et quoi laisser, d'après vos scrims."
+    },
+    "duel": {
+      "t": "Un match, c'est un duel",
+      "x": "Le score devient une bande d'encre et chaque joueur a son vis-à-vis. Tu vois tout de suite qui a pesé."
+    },
+    "thread": {
+      "t": "Le fil de ta session",
+      "x": "Tes victoires moins tes défaites, match après match. Tu repères le moment où la soirée bascule."
+    },
+    "maps": {
+      "t": "Quatre réservoirs par map",
+      "x": "Un par mode, avec ta moyenne en pointillés. Le tableau d'avant reste à un clic."
+    },
+    "search": {
+      "t": "Ctrl + K cherche partout",
+      "x": "Armes, maps, joueurs, pages, réglages. Sur téléphone, c'est dans le menu."
+    }
   }
 }

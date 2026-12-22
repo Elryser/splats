@@ -2508,5 +2508,90 @@
     "past": "Finished trials",
     "inSession": "Trial “{name}”: {n} matches of this session",
     "inSessionOne": "Trial “{name}”: {n} match of this session"
+  },
+  "prep": {
+    "title": "Get ready for a set",
+    "opp": "Opponent",
+    "anyOpp": "Not known yet",
+    "format": "Format",
+    "maps": "Tournament maps",
+    "mapsHelp": "Tick the maps of each mode, as in the tournament's rules.",
+    "mapsPick": "Choose the tournament maps",
+    "mapsN": "Tournament maps: {n}",
+    "chosen": "{n} chosen",
+    "chosenOne": "{n} chosen",
+    "none": "Untick all",
+    "take": "take it",
+    "leave": "leave it",
+    "free": "either way",
+    "vs": "against them {w} – {l}",
+    "vsNone": "never played against them",
+    "rec": "your record {w} – {l}",
+    "mapRule": "{map} in {rule}",
+    "allMaps": "No tournament map chosen: here are the ones that lean the most.",
+    "legend": "Dashes: your average in private battles ({rate}). Pale ink: not sure yet.",
+    "empty": "No private battle on a ranked mode yet",
+    "emptyText": "Play scrims with your team: every map played fills this page.",
+    "sheet": "Your sheet for the match",
+    "sheetNone": "No map stands out yet: it takes more scrims.",
+    "copy": "Copy",
+    "s": {
+      "ask": "Ask for {map}",
+      "next": "Then {map}",
+      "avoid": "Avoid {map}",
+      "weapon": "Expect their {weapon}",
+      "weaponWhy": "seen in {n} of {of} matches"
+    },
+    "play": "What they play",
+    "playHelp": "Over your {n} matches against them",
+    "playHelpOne": "Over your {n} match against them"
+  },
+  "news": {
+    "label": "What's new",
+    "in": "New in {v}",
+    "compare": "Before or now",
+    "before": "Before",
+    "now": "Now",
+    "altBefore": "{what}: how it was before",
+    "open": "Open the page",
+    "next": "Next",
+    "end": "Let's go",
+    "again": "See what's new again",
+    "matchups": {
+      "t": "Matchups fits on one screen",
+      "x": "The weapon map first. The rest shows its figure and opens when you need it."
+    },
+    "review": {
+      "t": "Review your deaths",
+      "x": "Watch the replay on your Switch and tap what killed you. After 10 matches, SPLATS shows what comes back."
+    },
+    "marks": {
+      "t": "Your marks on the curve",
+      "x": "Note the day you change your sensitivity or controller. SPLATS compares your win % before and after, and says if it is sure."
+    },
+    "trial": {
+      "t": "A trial that marks itself",
+      "x": "Say what you are trying in Sessions: your matches are marked until you stop, then compared."
+    },
+    "prep": {
+      "t": "Get ready for a set",
+      "x": "Pick the opponent and the tournament maps: SPLATS says what to take and what to leave, from your scrims."
+    },
+    "duel": {
+      "t": "A match is a duel",
+      "x": "The score becomes a band of ink and every player faces another. You see at once who weighed in."
+    },
+    "thread": {
+      "t": "The thread of your session",
+      "x": "Your wins minus your losses, match after match. You spot the moment the evening turns."
+    },
+    "maps": {
+      "t": "Four vials per map",
+      "x": "One per mode, with your average as dashes. The old table is one click away."
+    },
+    "search": {
+      "t": "Ctrl + K searches everything",
+      "x": "Weapons, maps, players, pages, settings. On the phone, it is in the menu."
+    }
   }
 }

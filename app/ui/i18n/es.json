@@ -2508,5 +2508,90 @@
     "past": "Pruebas terminadas",
     "inSession": "Prueba «{name}»: {n} partidas de esta sesión",
     "inSessionOne": "Prueba «{name}»: {n} partida de esta sesión"
+  },
+  "prep": {
+    "title": "Preparar un set",
+    "opp": "Rival",
+    "anyOpp": "Aún no se sabe",
+    "format": "Formato",
+    "maps": "Mapas del torneo",
+    "mapsHelp": "Marca los mapas de cada modo, como en las reglas del torneo.",
+    "mapsPick": "Elegir los mapas del torneo",
+    "mapsN": "Mapas del torneo: {n}",
+    "chosen": "{n} elegidos",
+    "chosenOne": "{n} elegido",
+    "none": "Desmarcar todo",
+    "take": "a elegir",
+    "leave": "a evitar",
+    "free": "a tu elección",
+    "vs": "contra ellos {w} – {l}",
+    "vsNone": "nunca jugado contra ellos",
+    "rec": "vuestro balance {w} – {l}",
+    "mapRule": "{map} en {rule}",
+    "allMaps": "Ningún mapa de torneo elegido: estos son los más marcados.",
+    "legend": "Línea de puntos: vuestra media en privadas ({rate}). Tinta pálida: aún no es seguro.",
+    "empty": "Aún no hay partidas privadas en modos competitivos",
+    "emptyText": "Juega scrims con tu equipo: cada mapa jugado llena esta página.",
+    "sheet": "Tu hoja para el partido",
+    "sheetNone": "Aún no destaca ningún mapa: hacen falta más scrims.",
+    "copy": "Copiar",
+    "s": {
+      "ask": "Pedid {map}",
+      "next": "Luego, {map}",
+      "avoid": "Evitad {map}",
+      "weapon": "Contad con su {weapon}",
+      "weaponWhy": "vista en {n} de {of} partidas"
+    },
+    "play": "Lo que juegan",
+    "playHelp": "En vuestras {n} partidas contra ellos",
+    "playHelpOne": "En vuestra {n} partida contra ellos"
+  },
+  "news": {
+    "label": "Novedades",
+    "in": "Nuevo en la {v}",
+    "compare": "Antes o ahora",
+    "before": "Antes",
+    "now": "Ahora",
+    "altBefore": "{what}: cómo era antes",
+    "open": "Abrir la página",
+    "next": "Siguiente",
+    "end": "Vamos",
+    "again": "Volver a ver las novedades",
+    "matchups": {
+      "t": "Matchups cabe en una pantalla",
+      "x": "Primero el mapa de armas. Lo demás enseña su cifra y se abre si lo necesitas."
+    },
+    "review": {
+      "t": "Repasa tus muertes",
+      "x": "Mira la repetición en tu Switch y toca lo que te eliminó. Tras 10 partidas, SPLATS muestra lo que se repite."
+    },
+    "marks": {
+      "t": "Tus marcas en la curva",
+      "x": "Apunta el día en que cambias la sensibilidad o el mando. SPLATS compara tu % de victorias antes y después, y dice si es seguro."
+    },
+    "trial": {
+      "t": "Una prueba que se marca sola",
+      "x": "Di qué pruebas en Sesiones: tus partidas se marcan hasta que pares y luego se comparan."
+    },
+    "prep": {
+      "t": "Preparar un set",
+      "x": "Elige el rival y los mapas del torneo: SPLATS dice qué elegir y qué evitar, según vuestros scrims."
+    },
+    "duel": {
+      "t": "Una partida es un duelo",
+      "x": "El marcador es una banda de tinta y cada jugador tiene su rival enfrente. Ves al momento quién pesó."
+    },
+    "thread": {
+      "t": "El hilo de tu sesión",
+      "x": "Victorias menos derrotas, partida a partida. Ves el momento en que la noche cambia."
+    },
+    "maps": {
+      "t": "Cuatro depósitos por mapa",
+      "x": "Uno por modo, con tu media en línea de puntos. La tabla de antes sigue a un clic."
+    },
+    "search": {
+      "t": "Ctrl + K busca en todo",
+      "x": "Armas, mapas, jugadores, páginas, ajustes. En el teléfono, está en el menú."
+    }
   }
 }

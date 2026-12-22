@@ -114,7 +114,7 @@ function cardsView(heat) {
 function nintendoGrid(d) {
   if (!d.rows.length) return h("p", { class: "muted" }, t("maps.nintendoEmpty"));
   return h("div", { class: "table-wrap" },
-    h("div", { class: "heat", style: heatColumns(d.rules.length) },
+    h("div", { class: ["heat", d.rules.length > 4 ? "wide" : null], style: heatColumns(d.rules.length) },
       h("div", {}),
       d.rules.map((r) => h("div", { class: "hd" }, t(`rulesShort.${r}`))),
       d.rows.map((row) => [
@@ -141,7 +141,7 @@ export function heatGrid(heat) {
   const refs = ruleRefs(heat);
   return heat.rows.length
     ? h("div", { class: "table-wrap" },
-      h("div", { class: "heat", style: heatColumns(heat.rules.length) },
+      h("div", { class: ["heat", heat.rules.length > 4 ? "wide" : null], style: heatColumns(heat.rules.length) },
         h("div", {}),
         heat.rules.map((r) => h("div", { class: "hd" }, t(`rulesShort.${r}`))),
         heat.rows.map((row) => [

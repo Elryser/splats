@@ -2508,5 +2508,90 @@
     "past": "Afgeronde tests",
     "inSession": "Test ‘{name}’: {n} matches van deze sessie",
     "inSessionOne": "Test ‘{name}’: {n} match van deze sessie"
+  },
+  "prep": {
+    "title": "Set voorbereiden",
+    "opp": "Tegenstander",
+    "anyOpp": "Nog niet bekend",
+    "format": "Format",
+    "maps": "Toernooi-arena's",
+    "mapsHelp": "Vink de arena's van elke modus aan, zoals in het toernooireglement.",
+    "mapsPick": "Toernooi-arena's kiezen",
+    "mapsN": "Toernooi-arena's: {n}",
+    "chosen": "{n} gekozen",
+    "chosenOne": "{n} gekozen",
+    "none": "Alles uitvinken",
+    "take": "kiezen",
+    "leave": "laten liggen",
+    "free": "om het even",
+    "vs": "tegen hen {w} – {l}",
+    "vsNone": "nooit tegen hen gespeeld",
+    "rec": "jullie balans {w} – {l}",
+    "mapRule": "{map} in {rule}",
+    "allMaps": "Geen toernooi-arena gekozen: dit zijn de duidelijkste.",
+    "legend": "Stippellijn: jullie gemiddelde in privégevechten ({rate}). Bleke inkt: nog niet zeker.",
+    "empty": "Nog geen privégevecht in een rangmodus",
+    "emptyText": "Speel scrims met je team: elke gespeelde arena vult deze pagina.",
+    "sheet": "Je spiekbriefje voor de match",
+    "sheetNone": "Nog springt geen arena eruit: er zijn meer scrims nodig.",
+    "copy": "Kopiëren",
+    "s": {
+      "ask": "Vraag om {map}",
+      "next": "Daarna {map}",
+      "avoid": "Vermijd {map}",
+      "weapon": "Reken op {weapon}",
+      "weaponWhy": "gezien in {n} van {of} matches"
+    },
+    "play": "Wat ze spelen",
+    "playHelp": "In jullie {n} matches tegen hen",
+    "playHelpOne": "In jullie {n} match tegen hen"
+  },
+  "news": {
+    "label": "Wat is er nieuw",
+    "in": "Nieuw in {v}",
+    "compare": "Voorheen of nu",
+    "before": "Voorheen",
+    "now": "Nu",
+    "altBefore": "{what}: hoe het voorheen was",
+    "open": "Pagina openen",
+    "next": "Volgende",
+    "end": "Aan de slag",
+    "again": "Nieuws opnieuw bekijken",
+    "matchups": {
+      "t": "Matchups past op één scherm",
+      "x": "Eerst de wapenkaart. De rest toont zijn cijfer en gaat open als je het nodig hebt."
+    },
+    "review": {
+      "t": "Bekijk je doden",
+      "x": "Je bekijkt de replay op je Switch en tikt aan wat je uitschakelde. Na 10 matches toont SPLATS wat terugkomt."
+    },
+    "marks": {
+      "t": "Je markeringen op de curve",
+      "x": "Noteer de dag waarop je je gevoeligheid of controller verandert. SPLATS vergelijkt je win % ervoor en erna en zegt of het zeker is."
+    },
+    "trial": {
+      "t": "Een test die zichzelf markeert",
+      "x": "Zeg in Sessies wat je test: je matches worden gemarkeerd tot je stopt en dan vergeleken."
+    },
+    "prep": {
+      "t": "Een set voorbereiden",
+      "x": "Kies de tegenstander en de toernooi-arena's: SPLATS zegt op basis van jullie scrims wat je kiest en wat niet."
+    },
+    "duel": {
+      "t": "Een match is een duel",
+      "x": "De score wordt een inktband en elke speler heeft een tegenspeler. Je ziet meteen wie het verschil maakte."
+    },
+    "thread": {
+      "t": "Het verloop van je sessie",
+      "x": "Winst min verlies, match na match. Je ziet wanneer de avond omslaat."
+    },
+    "maps": {
+      "t": "Vier reservoirs per arena",
+      "x": "Eén per modus, met je gemiddelde als stippellijn. De oude tabel is één klik weg."
+    },
+    "search": {
+      "t": "Ctrl + K doorzoekt alles",
+      "x": "Wapens, arena's, spelers, pagina's, instellingen. Op de telefoon staat het in het menu."
+    }
   }
 }

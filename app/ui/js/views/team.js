@@ -307,6 +307,7 @@ export async function render(root, ctx) {
       teamId = null; // deleted meanwhile
       d = await ctx.api.get(q(null));
     }
+    ctx.teamId = teamId; // "Get ready for a set" keeps the same team
     let body;
     const heat = tab === "maps" || tab === "sets" ? await ctx.api.get(`/api/heatmap?group=private${d.team ? `&team=${d.team.id}` : ""}`) : null;
     if (tab === "roster") body = rosterTab(d, draw);
@@ -327,7 +328,7 @@ export async function render(root, ctx) {
         h("div", { class: "mx-tabs", role: "tablist", "aria-label": t("analysis.tabs") },
           [["sets", "team.tabSets"], ["roster", "team.tabRoster"], ["comps", "team.tabComps"], ["opponents", "team.tabOpponents"], ["maps", "team.tabMaps"]].map(([id, key]) =>
             h("button", { type: "button", role: "tab", class: "mx-tab", "aria-selected": id === tab ? "true" : "false", onClick: () => { tab = id; draw(); } }, t(key))))),
-      teamBar(d, ctx, draw),
+      h("div", { class: "between" }, teamBar(d, ctx, draw), h("a", { class: "btn-small primary pp-go", href: "#/prep" }, t("prep.title"))),
       d.team?.members.length
         ? h("p", { class: "muted", style: { margin: "0 0 12px" } }, `${t("team.members")} : `, d.team.members.map((m) => m.name).join(" · "))
         : null,

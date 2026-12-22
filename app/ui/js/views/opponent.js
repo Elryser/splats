@@ -20,6 +20,7 @@ export async function render(root, ctx, id) {
       h("div", { class: "stats-line num" },
         h("span", {}, `${t("team.sets")} `, h("strong", {}, `${o.sets.filter((s) => s.result === "win").length} – ${o.sets.filter((s) => s.result === "loss").length}`)),
         h("span", {}, `${t("team.matches")} `, h("strong", {}, `${o.matches.wins} – ${o.matches.losses}`)))),
+    h("div", {}, h("a", { class: "btn-small primary pp-go", href: `#/prep/${encodeURIComponent(o.id)}` }, t("prep.title"))),
     h("p", { class: "muted" }, o.theirPlayers.slice(0, 8).map((p) => `${p.name} (${p.matches})`).join(" · ")),
     h("div", { class: "grid-2" },
       h("section", { class: "card" },
