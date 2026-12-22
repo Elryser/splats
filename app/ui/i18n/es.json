@@ -1055,7 +1055,8 @@
     "session": "Mejor sesión (victorias − derrotas)",
     "xp": "Poder X máx. · {rule}",
     "seriesPower": "Poder de arma (Serie) máx.",
-    "none": "Todavía no hay récords."
+    "none": "Todavía no hay récords.",
+    "fresh": "en verde: batidos en los últimos 7 días"
   },
   "week": {
     "title": "Resumen semanal",

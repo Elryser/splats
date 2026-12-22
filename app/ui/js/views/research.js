@@ -1,5 +1,6 @@
 // 1.2 additions players asked for: Best Nine (Profile), solo vs duo in X (X page),
 // "punishment matchmaking" checked (session detail). Friends online: friends_menu.js (top bar).
+import { vial } from "./vial.js";
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { num, pct } from "./common.js";
@@ -15,7 +16,17 @@ function nineSpark(history) {
     h("polyline", { class: "line-me", fill: "none", points: history.map((p, i) => `${x(i)},${y(p.total)}`).join(" ") }));
 }
 
-export async function drawBestNine(card, ctx) {
+/** The nine as vials, 3 by 3 (the Profile, 1.4): the ink is the weapon's power between the ninth's and the first's. */
+function nineGrid(nine) {
+  const max = nine[0].power, min = Math.min(...nine.map((w) => w.power));
+  return h("ol", { class: "nine-grid" }, nine.map((w, i) =>
+    h("li", { class: ["wave-on", i ? null : "first"] },
+      vial({ w: 160, h: 104, rate: 0.52 + 0.2 * (max > min ? (w.power - min) / (max - min) : 1), cls: ["nine-ink"], rc: 18 }),
+      weaponIcon(w.img, w.name, 32), h("span", { class: "nine-n num" }, i + 1),
+      h("span", { class: "nine-name" }, w.name), h("strong", { class: "num" }, num(w.power, 1), w.from === "matches" ? "*" : ""))));
+}
+
+export async function drawBestNine(card, ctx, { grid = false } = {}) {
   const b = await ctx.api.get("/api/best-nine").catch(() => null);
   if (!b) return mount(card, h("h2", {}, t("nine.title")), h("p", { class: "muted" }, t("nine.empty")));
   const seen = b.nine.some((w) => w.from === "matches");
@@ -23,7 +34,7 @@ export async function drawBestNine(card, ctx) {
     h("div", { class: "between" },
       h("h2", {}, t("nine.title")),
       h("span", { class: "nine-total num" }, b.total == null ? "—" : num(b.total, 1))),
-    b.nine.length
+    b.nine.length && grid ? nineGrid(b.nine) : b.nine.length
       ? h("ol", { class: "nine-list" }, b.nine.map((w) =>
         h("li", {}, weaponIcon(w.img, w.name, 30), h("span", { class: "grow-text" }, w.name),
           h("span", { class: "num" }, num(w.power, 1), w.from === "matches" ? "*" : ""))))

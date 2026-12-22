@@ -1055,7 +1055,8 @@
     "session": "Beste sessie (zeges − nederlagen)",
     "xp": "Hoogste X-kracht · {rule}",
     "seriesPower": "Hoogste wapenkracht (Serie)",
-    "none": "Nog geen records."
+    "none": "Nog geen records.",
+    "fresh": "in groen: verbroken in de afgelopen 7 dagen"
   },
   "week": {
     "title": "Weekoverzicht",

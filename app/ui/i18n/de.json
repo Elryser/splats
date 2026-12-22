@@ -1055,7 +1055,8 @@
     "session": "Beste Session (Siege − Niederlagen)",
     "xp": "Höchste X-Stärke · {rule}",
     "seriesPower": "Höchste Serien-Waffenstärke",
-    "none": "Noch keine Rekorde."
+    "none": "Noch keine Rekorde.",
+    "fresh": "grün: in den letzten 7 Tagen gebrochen"
   },
   "week": {
     "title": "Wochenrückblick",

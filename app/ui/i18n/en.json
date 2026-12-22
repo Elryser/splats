@@ -1055,7 +1055,8 @@
     "session": "Best session (wins − losses)",
     "xp": "Peak X Power · {rule}",
     "seriesPower": "Peak Series weapon power",
-    "none": "No record yet."
+    "none": "No record yet.",
+    "fresh": "in green: beaten in the last 7 days"
   },
   "week": {
     "title": "Weekly review",

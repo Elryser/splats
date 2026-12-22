@@ -1,7 +1,6 @@
 import { h, mount } from "../dom.js";
 import { buildsLink } from "./builds.js";
 import { drawBestNine } from "./research.js";
-import { rulesTable } from "./matchx.js";
 import { t } from "../i18n.js";
 import { chips, L, modal, num, pct } from "./common.js";
 import { nameplate } from "./nameplate.js";
@@ -56,64 +55,55 @@ function divisionPicker(ctx) {
 export async function render(root, ctx) {
   const p = await ctx.api.get("/api/profile");
   const stat = (label, value, cls) => h("div", { class: `stat ${cls ?? ""}` }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"));
-  const recordsEl = h("section", { class: "card" });
-  const weaponsCard = h("section", { class: "card" });
+  const recordsEl = h("section", { class: "card pf-records" });
+  const weaponsCard = h("section", { class: "card", id: "weapons" });
   const nineCard = h("section", { class: "card" });
+  // 1.4: who you are, then your season's best and your records side by side, then what you have piled up. The X Power
+  // per rule is on the Match X page, with its curve.
   mount(root,
     h("h1", { class: "page-title" }, t("profile.title")),
-    h("section", { class: "card profile-head" },
-      h("div", { class: "profile-id" },
-        h("span", { class: "avatar avatar-lg", "aria-hidden": "true" }, img(p.icon, "", initials(p.name))),
-        nameplate(p, { size: "lg" })),
-      h("div", { class: "stat-grid" },
+    h("section", { class: "card pf-head" },
+      h("div", { class: "pf-id" },
+        h("div", { class: "profile-id" },
+          h("span", { class: "avatar avatar-lg", "aria-hidden": "true" }, img(p.icon, "", initials(p.name))),
+          nameplate(p, { size: "lg" })),
+        divisionPicker(ctx)),
+      h("div", { class: "pf-stats" },
         stat(t("profile.level"), p.level, "level-stat"),
         stat(t("profile.rank"), p.udemae),
-        stat(t("profile.rankMax"), p.udemaeMax),
         stat(t("profile.wins"), p.wins == null ? null : num(p.wins)),
-        stat(t("profile.badges"), p.badges.count ? num(p.badges.count) : null),
-        stat(t("profile.tracked"), num(p.tracked.matches)),
         stat(t("profile.trackedWr"), p.tracked.wr.n ? pct(p.tracked.wr.rate) : null),
+        stat(t("profile.badges"), p.badges.count ? num(p.badges.count) : null),
+        stat(t("profile.rankMax"), p.udemaeMax),
+        stat(t("profile.tracked"), num(p.tracked.matches)),
         stat(t("profile.paint"), p.paint == null ? null : num(p.paint)),
-        stat(t("profile.since"), dateOf(p.since, { year: "numeric", month: "long" })))),
-    // 1.3.10: two independent columns, so a short card never leaves a hole beside a tall one.
-    h("div", { class: "row" },
-      h("div", { class: "stack grow" },
-        h("section", { class: "card" },
-          h("div", { class: "between" }, h("h2", {}, t("profile.xpTitle")), divisionPicker(ctx)),
-          rulesTable(p),
-          p.wins == null ? h("p", { class: "muted" }, t("profile.waitingSync")) : null),
-        h("section", { class: "card" },
-          h("h2", {}, t("profile.trophiesTitle")),
-          h("div", { class: "trophy-grid" },
-            trophyBlock(t("profile.trophiesOpen"), p.trophies?.open),
-            trophyBlock(t("profile.trophiesChallenge"), p.trophies?.challenge)),
-          h("p", { class: "muted small-note" }, t("profile.trophiesHelp")))),
-      h("div", { class: "stack side" },
-        h("section", { class: "card" },
-          h("h2", {}, t("profile.weaponsTitle")),
-          p.weapons.length
-            ? h("ul", { class: "weapon-list" }, p.weapons.map((w) =>
-              h("li", {}, weaponIcon(w.img, w.name, 36), h("span", { class: "grow-text" }, w.name),
-                h("span", { class: "num muted" }, t("common.matches", { n: w.matches })),
-                h("span", { class: "num" }, w.wr.n ? pct(w.wr.rate) : "—"))))
-            : h("p", { class: "muted" }, t("profile.noWeapons")),
-          p.frequentWeapons.length
-            ? h("div", {}, h("p", { class: "muted", style: { margin: "4px 0 8px" } }, t("profile.frequent")),
-              h("div", { class: "chip-group" }, p.frequentWeapons.map((w) => h("span", { class: "weapon-chip" }, weaponIcon(w.img, w.name, 24), w.name))))
-            : null),
-        h("section", { class: "card" },
-          h("h2", {}, t("profile.weaponPowerTitle")),
-          h("div", { class: "stat-grid" },
-            stat(t("profile.weaponPowerMeasured"), p.weaponPower?.measured == null ? null : num(p.weaponPower.measured)),
-            stat(t("profile.weaponPowerMax"), p.weaponPower?.max == null ? null : num(p.weaponPower.max, 1))),
-          h("p", { class: "muted small-note" }, t("profile.weaponPowerHelp"))))),
-    nineCard,
-    recordsEl,
+        stat(t("profile.since"), dateOf(p.since, { year: "numeric", month: "short" }))),
+      p.wins == null ? h("p", { class: "muted small-note" }, t("profile.waitingSync")) : null),
+    h("div", { class: "pf-row" }, nineCard, recordsEl),
+    h("div", { class: "pf-row low" },
+      h("section", { class: "card" },
+        h("h2", {}, t("profile.trophiesTitle")),
+        h("div", { class: "trophy-grid" },
+          trophyBlock(t("profile.trophiesOpen"), p.trophies?.open),
+          trophyBlock(t("profile.trophiesChallenge"), p.trophies?.challenge)),
+        h("p", { class: "muted small-note" }, t("profile.trophiesHelp"))),
+      h("section", { class: "card" },
+        h("h2", {}, t("profile.weaponsTitle")),
+        p.weapons.length
+          ? h("ul", { class: "pf-weapons" }, p.weapons.slice(0, 6).map((w) =>
+            h("li", {}, weaponIcon(w.img, w.name, 40),
+              h("span", {}, h("strong", {}, w.name), h("span", { class: "muted num" }, `${t("common.matches", { n: w.matches })} · ${w.wr.n ? pct(w.wr.rate) : "—"}`)))))
+          : h("p", { class: "muted" }, t("profile.noWeapons")),
+        p.frequentWeapons.length
+          ? h("div", {}, h("p", { class: "muted small-note", style: { margin: "0 0 8px" } }, t("profile.frequent")),
+            h("div", { class: "chip-group" }, p.frequentWeapons.map((w) => h("span", { class: "weapon-chip" }, weaponIcon(w.img, w.name, 24), w.name))))
+          : null,
+        h("p", { class: "muted small-note num" }, `${t("profile.weaponPowerTitle")} · ${t("profile.weaponPowerMeasured")} : ${p.weaponPower?.measured == null ? "—" : num(p.weaponPower.measured)} · ${t("profile.weaponPowerMax")} : ${p.weaponPower?.max == null ? "—" : num(p.weaponPower.max, 1)}`))),
     weaponsCard,
     badgesCard(p));
   drawRecords(recordsEl, ctx);
   drawWeapons(weaponsCard, ctx);
-  drawBestNine(nineCard, ctx);
+  drawBestNine(nineCard, ctx, { grid: true });
 }
 
 // ---------- Records ----------
@@ -122,21 +112,19 @@ async function drawRecords(card, ctx) {
   const list = await ctx.api.get("/api/records").catch(() => []);
   const label = (r) => r.id.startsWith("xp:") ? t("records.xp", { rule: t(`rules.${r.id.slice(3)}`) }) : t(`records.${r.id}`);
   const value = (r) => r.id.startsWith("xp:") || r.id === "seriesPower" ? num(r.value, 1) : num(r.value);
+  // Beaten in the last 7 days: in green, so a new one is seen at once.
+  const fresh = (r) => Date.now() - Date.parse(r.at) < 7 * 86_400_000;
   mount(card,
-    h("h2", {}, t("records.title")),
+    h("div", { class: "between" }, h("h2", {}, t("records.title")), list.some(fresh) ? h("span", { class: "muted small-note" }, t("records.fresh")) : null),
     h("p", { class: "muted set-help" }, t("records.help")),
     list.length
-      ? h("ul", { class: "rank-list records" }, list.map((r) => h("li", {},
-        h("span", { class: "grow-text" }, label(r),
-          h("span", { class: "dim", style: { display: "block", fontSize: "12px" } },
-            [new Date(r.at).toLocaleDateString(L(), { day: "numeric", month: "short", year: "numeric" }), r.weaponName].filter(Boolean).join(" · "))),
-        r.key
-          ? h("a", { class: "num record-val", href: `#/match/${encodeURIComponent(r.key)}` }, value(r))
-          : h("strong", { class: "num record-val" }, value(r)))))
+      ? h("ul", { class: "pf-recs" }, list.map((r) => {
+        const body = [h("span", { class: "pf-rec-l" }, label(r)), h("strong", { class: "num" }, value(r)),
+          h("span", { class: "dim" }, [new Date(r.at).toLocaleDateString(L(), { day: "numeric", month: "short", year: "numeric" }), r.weaponName].filter(Boolean).join(" · "))];
+        return h("li", { class: fresh(r) ? "fresh" : null }, r.key ? h("a", { href: `#/match/${encodeURIComponent(r.key)}` }, body) : h("div", {}, body));
+      }))
       : h("p", { class: "muted" }, t("records.none")));
 }
-
-// ---------- X Ranking ----------
 
 // ---------- Weapons ----------
 

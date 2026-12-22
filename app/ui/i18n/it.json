@@ -1055,7 +1055,8 @@
     "session": "Sessione migliore (vittorie − sconfitte)",
     "xp": "Potenza X max · {rule}",
     "seriesPower": "Potenza arma (Serie) max",
-    "none": "Nessun record per ora."
+    "none": "Nessun record per ora.",
+    "fresh": "in verde: battuti negli ultimi 7 giorni"
   },
   "week": {
     "title": "Bilancio della settimana",
