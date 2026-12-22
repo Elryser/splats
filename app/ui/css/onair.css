@@ -11,10 +11,10 @@ html, body { margin: 0; background: transparent; overflow: hidden; }
 
 /* Corners, and the way in from the nearest edge. */
 .oa { position: absolute; opacity: 0; transition: opacity .35s, transform .5s cubic-bezier(.2, .9, .25, 1); }
-.oa[data-at^="t"] { top: 36px; } .oa[data-at^="b"] { bottom: 36px; }
+.oa[data-at^="t"] { top: var(--top, 36px); } .oa[data-at^="b"] { bottom: 36px; }
 .oa[data-at$="l"] { left: 36px; transform: translateX(-70px) scale(var(--size)); } .oa[data-at$="r"] { right: 36px; transform: translateX(70px) scale(var(--size)); }
 .oa[data-at="tl"] { transform-origin: 0 0; } .oa[data-at="tr"] { transform-origin: 100% 0; } .oa[data-at="bl"] { transform-origin: 0 100%; } .oa[data-at="br"] { transform-origin: 100% 100%; }
-.low-bar .oa-card[data-at="br"], .low-bar .oa-build[data-at="br"], .low-bar .oa-pop[data-at="br"] { bottom: 196px; }
+.low-bar .oa-card[data-at="br"], .low-bar .oa-build[data-at="br"], .low-bar .oa-pop[data-at="br"] { bottom: calc(68px + 128px * var(--bar, 1)); }
 .oa.on { opacity: 1; } .oa[data-at].on { transform: scale(var(--size)); }
 
 .oa-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

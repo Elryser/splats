@@ -2900,6 +2900,7 @@
     "casterAt": "@ handle",
     "players4": "The 4 players",
     "players4Help": "Empty: SPLATS takes the ones from your scrims, with their weapons.",
-    "topRight": "The game already shows its own info at the top right. At the bottom, nothing is hidden."
+    "topRight": "The game already shows its own info at the top right. At the bottom, nothing is hidden.",
+    "oldScreen": "OBS still shows the screen from before the update. In OBS, click the SPLATS source, then \"Refresh\". If this message stays, close and reopen OBS."
   }
 }

@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { corners, countdown, glow, headline, inkOn, layers, mix, paint, sayWidth, tagOf, VIEWS, viewed } from "../app/ui/js/onair_view.js";
+import { corners, countdown, glow, headline, inkOn, layers, mix, paint, sayWidth, tagOf, topOf, VIEWS, viewed } from "../app/ui/js/onair_view.js";
 
 // 1.6: what OBS's screen shows, scene by scene.
 const look = { score: true, casters: true, session: true, xp: true, last: true, goal: false, pop: true, place: "tl" };
@@ -83,4 +83,11 @@ Deno.test("OBS before 31 has the browser of 2022: nothing newer in what it draws
   assertEquals(css.match(/color-mix|:has\(|@container|@scope|@starting-style|oklch|oklab|subgrid|light-dark|\d[ds]v[hw]|(^|[{;\s])&/g), null);
   const js = `${await read("js/onair.js")}${await read("js/onair_view.js")}${await read("js/dom.js")}${await read("js/i18n.js")}`;
   assertEquals(js.match(/\.(toSorted|toReversed|toSpliced)\(|\.with\(|Object\.groupBy|Promise\.withResolvers|new Set\([^)]*\)\.(union|intersection|difference)/g), null);
+});
+
+Deno.test("1.7.1: in play, what goes in a top corner stays under the game's own display", () => {
+  // On 1080 lines: the players and the clock end at 120, the special gauge at 216, the counts and penalties at 262.
+  assertEquals(["card", "build", "pop", "bar"].map((k) => [Number(topOf("tl", k, true)) > 262, Number(topOf("tr", k, true)) > 262]), Array(4).fill([true, true]));
+  // The score is narrow enough to stay beside the players; a full screen hides the game.
+  assertEquals([topOf("tl", "score", true), topOf("tr", "card", false), topOf("br", "card", true)], [null, null, null]);
 });

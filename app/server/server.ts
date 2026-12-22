@@ -36,7 +36,7 @@ import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type App, LoginError } from "../app.ts";
 import { checkRequest } from "./security.ts";
-import { DEFAULT_PORT, PORT_RANGE } from "../config.ts";
+import { APP_VERSION, DEFAULT_PORT, PORT_RANGE } from "../config.ts";
 import { buildOverview, currentX } from "../analyze/overview.ts";
 import { setStakes, xSetList } from "../analyze/set_stakes.ts";
 import { matchupDetail } from "../analyze/matchups.ts";
@@ -149,22 +149,32 @@ async function body(req: Request): Promise<Record<string, unknown>> {
   }
 }
 
-async function serveStatic(pathname: string): Promise<Response> {
+/**
+ * The files of the pages. A page is never kept, and the address of its scripts and styles carries the version
+ * (/v/1.7.1/js/app.js): after an update no file of the version before can come out of a browser's cache. The others
+ * (texts, pictures) are asked again each time, and answered "same as before" when they are.
+ */
+async function serveStatic(pathname: string, ifNoneMatch: string | null = null): Promise<Response> {
   let rel: string;
   try {
     rel = decodeURIComponent(pathname);
   } catch {
     return new Response("Not found", { status: 404 });
   }
+  rel = rel.replace(/^\/v\/[^/]+\/(?=(js|css|fonts|brand|art)\/)/, "/");
   if (rel === "/" || rel === "") rel = "/index.html";
   const file = normalize(join(UI_DIR, rel));
   if (!file.startsWith(UI_DIR) || rel.includes("..")) return new Response("Not found", { status: 404 });
   try {
-    const data = await Deno.readFile(file);
     const type = TYPES[extname(file)] ?? "application/octet-stream";
-    return new Response(data, {
-      headers: { "content-type": type, "cache-control": type.startsWith("text/html") ? "no-store" : "max-age=300", "x-content-type-options": "nosniff" },
-    });
+    if (type.startsWith("text/html")) {
+      const page = (await Deno.readTextFile(file)).replace(/\b(src|href)="(?=(js|css)\/)/g, `$1="v/${APP_VERSION}/`);
+      return new Response(page, { headers: { "content-type": type, "cache-control": "no-store", "x-content-type-options": "nosniff" } });
+    }
+    const st = await Deno.stat(file), etag = `"${APP_VERSION}-${st.size.toString(36)}-${(st.mtime?.getTime() ?? 0).toString(36)}"`;
+    if (!st.isFile) return new Response("Not found", { status: 404 });
+    const headers = { "content-type": type, "cache-control": "no-cache", etag, "x-content-type-options": "nosniff" };
+    return ifNoneMatch === etag ? new Response(null, { status: 304, headers }) : new Response(await Deno.readFile(file), { headers });
   } catch {
     return new Response("Not found", { status: 404 });
   }
@@ -305,7 +315,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
   const url = new URL(req.url);
   const p = url.pathname;
   if (p.startsWith("/img/")) return req.method === "GET" ? await serveImage(app, p) : new Response(null, { status: 405 });
-  if (!p.startsWith("/api/")) return req.method === "GET" ? await serveStatic(p) : new Response(null, { status: 405 });
+  if (!p.startsWith("/api/")) return req.method === "GET" ? await serveStatic(p, req.headers.get("if-none-match")) : new Response(null, { status: 405 });
 
   // The phone gateway already refuses changes; this keeps any other read-only caller from making them.
   if (opts.readOnly && req.method !== "GET" && req.method !== "HEAD" && !phoneMayWrite(req.method, p)) return json({ code: "read_only" }, 403);
@@ -886,7 +896,8 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "GET" && p === "/api/overlay") {
       const x = app.schedules.current(new Date()).find((sl) => sl.mode === "x");
-      return json(overlayPayload(app, accountId, loc, (x?.rule as Rule | undefined) ?? null));
+      app.studio.seen(req.headers.get("user-agent"), url.searchParams.get("v"));
+      return json({ ...overlayPayload(app, accountId, loc, (x?.rule as Rule | undefined) ?? null), version: APP_VERSION });
     }
     if (req.method === "GET" && p === "/api/discord") return json(publicDiscord(readDiscord(app.repo)));
     if (req.method === "POST" && p === "/api/discord") {

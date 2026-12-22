@@ -1,6 +1,7 @@
 // The studio's addresses (1.6), all under /api/studio. The phone reads them all, and changes the show only (scene,
 // score, card, moment, slow motion) when the player allowed it: see phoneMayDrive.
 import type { App } from "../app.ts";
+import { APP_VERSION } from "../config.ts";
 import { makeZip } from "../diag/diagnostics.ts";
 import { obsSources } from "./obs_actions.ts";
 import { ObsError } from "./obs_ws.ts";
@@ -17,7 +18,10 @@ export async function studioRoute(app: App, acc: string, req: Request, url: URL,
     if (p === "" || p === "/air") app.schedules.refresh().catch(() => {}); // the maps of the moment; it asks no more than it must
     if (p === "") return json(await studioPayload(app, acc, o, now));
     if (p === "/live") return st.stream();
-    if (p === "/air") return json(airPayload(app, acc, now, { example: url.searchParams.has("example") }));
+    if (p === "/air") {
+      st.seen(req.headers.get("user-agent"), url.searchParams.get("v"));
+      return json({ ...airPayload(app, acc, now, { example: url.searchParams.has("example") }), version: APP_VERSION });
+    }
     if (p === "/obs") return json({ state: st.link.state, health: st.health, replaying: st.replaying });
     if (p === "/sources") return json({ sources: st.link.state === "on" ? await obsSources(st.link).catch(() => []) : [] });
     if (p === "/pictures.zip" && !o.remote) {

@@ -2900,6 +2900,7 @@
     "casterAt": "@ Name",
     "players4": "Die 4 Spieler",
     "players4Help": "Leer: SPLATS nimmt die aus deinen Scrims, mit ihren Waffen.",
-    "topRight": "Oben rechts zeigt das Spiel schon eigene Infos. Unten wird nichts verdeckt."
+    "topRight": "Oben rechts zeigt das Spiel schon eigene Infos. Unten wird nichts verdeckt.",
+    "oldScreen": "OBS zeigt noch das Bild von vor dem Update. Klick in OBS auf die Quelle SPLATS und dann auf „Aktualisieren“. Bleibt diese Meldung, schließe OBS und öffne es wieder."
   }
 }

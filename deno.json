@@ -37,6 +37,6 @@
   ],
   "lock": {
     "path": "vendor/s3si/deno.lock",
-    "frozen": false
+    "frozen": true
   }
 }

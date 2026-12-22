@@ -81,7 +81,7 @@ Deno.test("the overlay endpoint gives the session, the X Power on rotation and t
   const a = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
   await a.sync!.runOnce();
   const o = await (await handle(new Request("http://127.0.0.1:47321/api/overlay", { headers: { host: "127.0.0.1:47321" } }), a, 47321)).json();
-  assertEquals(Object.keys(o).sort(), ["last", "name", "session", "xp"]);
+  assertEquals(Object.keys(o).sort(), ["last", "name", "session", "version", "xp"]);
   assertEquals(typeof o.session.wins, "number");
   assertEquals(typeof o.last.stageName, "string");
   assertEquals(["zones", "tower", "rainmaker", "clams"].includes(o.xp.rule), true);

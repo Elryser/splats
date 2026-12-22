@@ -56,6 +56,22 @@ export async function addAir(l: ObsLink, url: string, scene?: string): Promise<s
   return sceneName;
 }
 
+/**
+ * SPLATS's pages given to OBS, whatever the name of their source: each one loads itself again, without OBS's cache (the
+ * button "Refresh cache of current page"). Says how many. Only for pages older than 1.7.1: the others do it alone.
+ */
+export async function renewPages(l: ObsLink): Promise<number> {
+  const inputs = (await l.request("GetInputList", { inputKind: "browser_source" })).inputs as Data[] ?? [];
+  let n = 0;
+  for (const inputName of inputs.map((x) => String(x.inputName))) {
+    const s = (await l.request("GetInputSettings", { inputName }).catch(refused(NOT_FOUND)))?.inputSettings as Data | undefined;
+    if (!/^http:\/\/[^/]+:\d+\/(onair|overlay)\.html\b/.test(String(s?.url ?? ""))) continue;
+    await l.request("PressInputPropertiesButton", { inputName, propertyName: "refreshnocache" });
+    n++;
+  }
+  return n;
+}
+
 export const goToScene = (l: ObsLink, sceneName: string) => l.request("SetCurrentProgramScene", { sceneName });
 
 /**

@@ -5,7 +5,7 @@ import type { Repo } from "../db/repo.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { isCoopStage, versusTwin } from "../lexicon/stages.ts";
 import { cleanObs, type ObsConfig, ObsLink } from "./obs_ws.ts";
-import { addAir, goToScene, type ObsHealth, obsHealth, obsPicture, obsScenes, playReplay } from "./obs_actions.ts";
+import { addAir, goToScene, type ObsHealth, obsHealth, obsPicture, obsScenes, playReplay, renewPages } from "./obs_actions.ts";
 import { cleanShow, currentGame, emptyShow, fillFromMatch, moment, type Scene, SCENES, setScene, type Show } from "./show.ts";
 
 const OBS_KEY = "obs";
@@ -19,6 +19,8 @@ const POP_MS = 14_000, BEAT_MS = 25_000, HEALTH_MS = 3000;
 const LINGER_MS = 60_000;
 /** The pictures kept to prepare the live reading: one every 2 seconds, 15 minutes at most. */
 const SHOT_MS = 2000, MAX_SHOTS = 450;
+/** A page of OBS from before 1.7.1 reads again every 20 seconds at most: silent for longer, it is gone. */
+const OLD_MS = 25_000, QUIET_MS = 6000;
 
 /** What is remembered about OBS: how to reach it, the scene of each moment, the slow motion, the phone as a remote. */
 export type ObsPrefs = ObsConfig & { map: Partial<Record<Scene, string>>; speed: number; remote: boolean };
@@ -47,6 +49,11 @@ export class Studio {
   pop: { key: string; until: number } | null = null;
   health: ObsHealth | null = null;
   shots: { source: string; list: Uint8Array[]; timer: ReturnType<typeof setInterval> | null; error: string | null } = { source: "", list: [], timer: null, error: null };
+  /** Until then, a reading by an old page is one it had begun before being renewed. */
+  quietUntil = 0;
+  private oldAt = 0;
+  private oldTimer: ReturnType<typeof setTimeout> | null = null;
+  private renewed = false;
   private pages = new Set<{ send: (text: string) => void; close: () => void }>();
   private linger: ReturnType<typeof setTimeout> | null = null;
   private pulse: ReturnType<typeof setInterval> | null = null;
@@ -54,8 +61,10 @@ export class Studio {
   constructor(private app: App) {
     this.link = new ObsLink({
       onState: (s) => {
-        if (s === "on") this.look();
-        else this.health = null;
+        if (s === "on") {
+          this.look();
+          this.renew();
+        } else this.health = null;
         this.tell();
       },
       onEvent: (type, data) => {
@@ -66,6 +75,35 @@ export class Studio {
         }
       },
     });
+  }
+
+  // ---------------------------------------------------------------- OBS after an update
+
+  /** OBS shows a page it opened before the update (1.7.1): its screen is the one of the version before. */
+  get old() {
+    return Date.now() - this.oldAt < OLD_MS;
+  }
+  /** A screen has just been read; `v` is the version the page was made with, which it says since 1.7.1. */
+  seen(agent: string | null, v: string | null) {
+    if (v !== null || !/\bOBS\//.test(agent ?? "") || Date.now() < this.quietUntil) return;
+    const known = this.old;
+    this.oldAt = Date.now();
+    if (this.oldTimer !== null) clearTimeout(this.oldTimer);
+    Deno.unrefTimer(this.oldTimer = setTimeout(() => this.tell(), OLD_MS + 50));
+    if (!known) this.tell();
+    this.renew();
+  }
+  /** Through the link, and once: a source renewed again and again would blink on air. */
+  private renew() {
+    if (this.renewed || !this.old || this.link.state !== "on") return;
+    this.renewed = true;
+    renewPages(this.link).then((n) => {
+      if (!n) return;
+      this.oldAt = 0;
+      this.quietUntil = Date.now() + QUIET_MS;
+      this.app.log.info("OBS: the screen opened before the update was renewed", { sources: n });
+      this.tell();
+    }).catch((e) => this.app.log.warn("OBS: renewing the screen failed", e));
   }
 
   /** The pages read again: they only receive a number. */

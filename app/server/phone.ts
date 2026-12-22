@@ -90,8 +90,9 @@ export function lanHandler(app: App, mainPort: number, settings: () => PhoneSett
     }
     if (BLOCKED.some((b) => url.pathname === b || url.pathname.startsWith(`${b}/`))) return new Response(JSON.stringify({ code: "read_only" }), { status: 403 });
     // Same answers as the PC app, seen as if asked locally (the host check is for other websites, not the phone).
+    const kept = Object.fromEntries(["user-agent", "if-none-match"].map((k) => [k, req.headers.get(k)]).filter(([, v]) => v !== null)) as Record<string, string>;
     const local = new Request(`http://127.0.0.1:${mainPort}${url.pathname}${url.search}`, reads
-      ? { headers: { host: `127.0.0.1:${mainPort}` } }
+      ? { headers: { host: `127.0.0.1:${mainPort}`, ...kept } }
       : { method: "POST", body: (await req.text()).slice(0, MAX_WRITE), headers: { host: `127.0.0.1:${mainPort}`, "content-type": "application/json", "x-splats": "1" } });
     const res = await handle(local, app, mainPort, { readOnly: true });
     return res;

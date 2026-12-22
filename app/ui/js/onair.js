@@ -4,7 +4,8 @@
 // &example=1 the one of its look tab: any screen, asked by the page, filled with an example (1.7).
 import { h, mount } from "./dom.js";
 import { getLang, setLang, t } from "./i18n.js";
-import { corners, countdown, glow, headline, layers, paint, sayWidth, tagOf, viewed } from "./onair_view.js";
+import { BUILT, keepFresh } from "./fresh.js";
+import { corners, countdown, glow, headline, layers, paint, sayWidth, tagOf, topOf, viewed } from "./onair_view.js";
 
 const params = new URLSearchParams(location.search), part = params.get("part"), preview = params.has("preview"), example = preview && params.has("example");
 const root = document.getElementById("air");
@@ -164,6 +165,8 @@ function draw(d) {
   const on = layers(d, { part, preview }), at = corners(d.look.place, d.kind === "set" ? d.look.style : "block"), was = last;
   Object.assign(document.documentElement.dataset, { theme: d.theme, colors: d.colors });
   stage.style.setProperty("--size", d.look.size / 100);
+  stage.style.setProperty("--bar", d.look.size / 100);
+  els.build.style.setProperty("--size", Math.min(1.3, d.look.size / 100)); // larger, it would meet the bar
   // Alone: the colour of a win, and SPLATS's purple.
   const [a, b] = d.kind === "set" ? [d.a.color, d.b.color] : [getComputedStyle(document.documentElement).getPropertyValue("--win").trim(), "#5B3BE8"];
   for (const [k, v] of Object.entries({ "--a": a, "--b": b, "--a-glow": glow(a, 0.36), "--b-glow": glow(b, 0.3) })) stage.style.setProperty(k, v);
@@ -180,6 +183,9 @@ function draw(d) {
     }
     if (at[k]) el.dataset.at = at[k];
     if (k === "bar") el.dataset.at = d.look.place;
+    const top = topOf(el.dataset.at, k, d.scene === "live" || d.replay);
+    if (top === null) el.style.removeProperty("--top");
+    else el.style.setProperty("--top", `${top}px`);
     if (on[k]) void el.offsetWidth; // the entrance plays from its start
     el.classList.toggle("on", on[k]);
   }
@@ -220,9 +226,10 @@ async function read() {
   if (busy) return void (again = true);
   busy = true;
   try {
-    const res = await fetch(`/api/studio/air${example ? "?example=1" : ""}`);
+    const res = await fetch(`/api/studio/air?v=${BUILT ?? ""}${example ? "&example=1" : ""}`);
     if (res.ok) {
       got = await res.json();
+      keepFresh(got.version); // SPLATS updated itself: OBS keeps this page open, it loads itself again
       if (got.lang !== lang) await setLang(lang = got.lang);
       show();
     }

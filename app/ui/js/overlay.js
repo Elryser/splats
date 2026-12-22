@@ -1,5 +1,6 @@
 // OBS overlay: refreshes every 15 seconds; the address chooses what is shown.
 import { h, mount } from "./dom.js";
+import { BUILT, keepFresh } from "./fresh.js";
 import { getLang, setLang, t } from "./i18n.js";
 
 const params = new URLSearchParams(location.search);
@@ -41,8 +42,11 @@ function draw(o) {
 
 async function tick() {
   try {
-    const res = await fetch("/api/overlay");
-    if (res.ok) draw(await res.json());
+    const res = await fetch(`/api/overlay?v=${BUILT ?? ""}`);
+    if (!res.ok) return;
+    const o = await res.json();
+    keepFresh(o.version);
+    draw(o);
   } catch { /* engine restarting: keep the last picture */ }
 }
 

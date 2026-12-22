@@ -235,7 +235,7 @@ export async function studioPayload(app: App, acc: string, o: { remote: boolean;
     teams: app.repo.teams(acc).map((t) => ({ id: t.id, name: t.name })), opponents: opponentsNamed(app.repo, acc).list.slice(0, 40).map(({ id, name, lead, matches }) => ({ id, name, lead, matches })),
     /** The phone changes the show only when the player allowed it on the PC. */
     canDrive: !o.remote || cfg.remote, onPhone: o.remote, replaying: app.studio.replaying,
-    obs: { ...cfg, hasPassword: !!password, state: app.studio.link.state, version: app.studio.link.version, scenes: scenes?.scenes ?? [], current: scenes?.current ?? null, health: app.studio.health },
+    obs: { ...cfg, hasPassword: !!password, state: app.studio.link.state, version: app.studio.link.version, old: app.studio.old, scenes: scenes?.scenes ?? [], current: scenes?.current ?? null, health: app.studio.health },
     shots: { on: !!app.studio.shots.timer, n: app.studio.shots.list.length, source: app.studio.shots.source, error: app.studio.shots.error },
     // OBS on a second PC reads the screen through the address of the phone.
     urls: { here: `http://127.0.0.1:${o.port}/onair.html`, dock: `http://127.0.0.1:${o.port}/?dock=1#/studio`, lan: ph.enabled ? lanAddresses().slice(0, 1).map((ip) => `http://${ip}:${PHONE_PORT}/onair.html?k=${ph.key}`)[0] ?? null : null },

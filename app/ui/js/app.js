@@ -6,6 +6,7 @@ import { img, initials } from "./img.js";
 import { createTicker } from "./ticker.js";
 import { updateBanner } from "./update.js";
 import { friendsMenu } from "./friends_menu.js";
+import { keepFresh } from "./fresh.js";
 import { blurBehind } from "./backdrop.js";
 import { chatById, pickChat } from "./deepcut_chats.js";
 import { applyColors, applyTheme, earlyTheme } from "./theme.js";
@@ -66,6 +67,7 @@ const ctx = {
   async refreshStatus() {
     const prevAccount = ctx.status?.accountId;
     ctx.status = await api.get("/api/status");
+    keepFresh(ctx.status.version); // left open during an update (the panel in OBS, the phone)
     pollAlerts();
     if (prevAccount && prevAccount !== ctx.status.accountId) {
       ctx.weapons = null; // another account plays other weapons

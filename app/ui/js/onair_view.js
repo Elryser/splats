@@ -24,6 +24,13 @@ export function corners(place, style = "block") {
   return { score: place, casters: place === "bl" ? "tl" : "bl", card, pop: card, build: card };
 }
 
+/**
+ * The game keeps its top edge: the players and the clock (to 120 px of the 1080), the special gauge on the right (216),
+ * the counts of the two teams and their penalties under the clock (262). What opens in a top corner goes under them all,
+ * in play only. null: where the CSS puts it.
+ */
+export const topOf = (at, layer, live) => (live && at?.[0] === "t" && ["card", "build", "pop", "bar"].includes(layer) ? 264 : null);
+
 /** What the look tab can show without going on air (1.7), and how each one is made from the show. */
 export const VIEWS = { set: ["live", "say", "intro", "start", "teams", "between", "pause", "end", "hide"], solo: ["live", "pop", "build", "start", "pause", "end", "hide"] };
 export function viewed(d, view, now) {

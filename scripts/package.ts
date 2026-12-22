@@ -34,7 +34,7 @@ await Deno.copyFile(resolve(arg("launcher")), join(out, "SPLATS.exe"));
 // GPL-3.0: the app's TypeScript is already its source; the launcher's C source and the build scripts go with it.
 await Deno.mkdir(join(out, "source", "launcher"), { recursive: true });
 await Deno.mkdir(join(out, "source", "scripts"), { recursive: true });
-for (const f of ["launcher.c", "launcher.rc", "build.sh", "make_icon.py"]) {
+for (const f of ["launcher.c", "launcher.rc", "build.sh", "requirements.txt", "make_icon.py"]) {
   await Deno.copyFile(join(root, "launcher", f), join(out, "source", "launcher", f));
 }
 await Deno.copyFile(join(root, "scripts", "package.ts"), join(out, "source", "scripts", "package.ts"));
@@ -78,6 +78,16 @@ CE QUE FAIT SPLATS
 - Page Match X : top 500 et méta des deux divisions, place théorique, meilleur joueur par arme.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
+
+NOUVEAU DANS LA 1.7.1
+- Correction, écran d'OBS : après une mise à jour de SPLATS, OBS gardait l'écran de la version d'avant (fond noir, stuff
+  en texte coupé). L'écran, l'ancien overlay et le panneau dans OBS se rechargent maintenant tout seuls.
+- Cette fois encore : si OBS est relié, SPLATS actualise l'écran lui-même. Sinon, dans OBS, clique sur la source SPLATS
+  puis sur Actualiser, ou ferme et rouvre OBS. La Régie te le dit tant que ce n'est pas fait.
+- Correction, écran d'OBS : en haut de l'image, le stuff, les phrases et la barre du stream solo ne couvrent plus les
+  icônes des joueurs, le chrono, les compteurs ni la jauge de spécial. Ils se placent juste en dessous.
+- SPLATS.exe et l'installateur affichent le bon numéro de version dans Windows.
+- Sécurité : chaque outil et chaque module qui sert à fabriquer SPLATS est fixé et contrôlé à chaque version.
 
 NOUVEAU DANS LA 1.7.0
 - Correction, Régie OBS et Préparer un set : la liste des maps mélangeait celles de Salmon Run (maps en double,

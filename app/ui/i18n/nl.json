@@ -2900,6 +2900,7 @@
     "casterAt": "@ account",
     "players4": "De 4 spelers",
     "players4Help": "Leeg: SPLATS neemt die uit je scrims, met hun wapens.",
-    "topRight": "Rechtsboven toont het spel al eigen info. Onderaan wordt niets bedekt."
+    "topRight": "Rechtsboven toont het spel al eigen info. Onderaan wordt niets bedekt.",
+    "oldScreen": "OBS toont nog het scherm van vóór de update. Klik in OBS op de bron SPLATS en dan op 'Verversen'. Blijft deze melding staan, sluit OBS dan en open het opnieuw."
   }
 }

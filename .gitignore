@@ -5,3 +5,4 @@ node_modules/
 *.exe
 !launcher/*.ico
 *.pdb
+launcher/version.h

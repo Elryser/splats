@@ -1,8 +1,9 @@
 #include <windows.h>
+#include "version.h"
 1 ICON "splats.ico"
 1 VERSIONINFO
-FILEVERSION 0,1,0,0
-PRODUCTVERSION 0,1,0,0
+FILEVERSION SPLATS_VERSION_NUMBERS
+PRODUCTVERSION SPLATS_VERSION_NUMBERS
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
@@ -10,9 +11,9 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "SPLATS"
       VALUE "FileDescription", "SPLATS - tracker Splatoon 3"
-      VALUE "FileVersion", "0.1.0"
+      VALUE "FileVersion", SPLATS_VERSION
       VALUE "ProductName", "SPLATS"
-      VALUE "ProductVersion", "0.1.0"
+      VALUE "ProductVersion", SPLATS_VERSION
       VALUE "LegalCopyright", "GPL-3.0"
     END
   END

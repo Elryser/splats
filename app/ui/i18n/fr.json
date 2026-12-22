@@ -2900,6 +2900,7 @@
     "casterAt": "@ réseau",
     "players4": "Les 4 joueurs",
     "players4Help": "Vide : SPLATS prend ceux de tes scrims, avec leurs armes.",
-    "topRight": "En haut à droite, le jeu affiche déjà ses infos. En bas, rien n'est caché."
+    "topRight": "En haut à droite, le jeu affiche déjà ses infos. En bas, rien n'est caché.",
+    "oldScreen": "OBS montre encore l'écran d'avant la mise à jour. Dans OBS, clique sur la source SPLATS, puis sur « Actualiser ». Si ce message reste, ferme et rouvre OBS."
   }
 }

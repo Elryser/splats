@@ -31,7 +31,7 @@ export function getLang() {
 
 export async function setLang(l) {
   lang = normLang(l);
-  dict = await (await fetch(`i18n/${dictOf(lang)}.json`)).json();
+  dict = await (await fetch(`i18n/${dictOf(lang)}.json`, { cache: "no-cache" })).json();
   document.documentElement.lang = lang;
 }
 

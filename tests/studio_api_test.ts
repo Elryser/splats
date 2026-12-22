@@ -3,6 +3,7 @@ import { fakeObs, until } from "./_fake_obs.ts";
 import { type App, createApp } from "../app/app.ts";
 import { handle } from "../app/server/server.ts";
 import { lanHandler, readPhone, savePhone } from "../app/server/phone.ts";
+import { APP_VERSION } from "../app/config.ts";
 import { LOCAL_META } from "../app/backup/backup.ts";
 import type { NormalizedMatch } from "../app/types.ts";
 
@@ -176,4 +177,47 @@ Deno.test("1.7: the teams of a scrim fill themselves; the phone may turn the sid
   const solo = (await call(app, "GET", "/air")).d.solo;
   assertEquals([solo.rotation.now.stages.length, solo.rotation.next.mode], [2, solo.rotation.now.mode]);
   app.close();
+});
+
+/** What OBS's browser says of itself. */
+const IN_OBS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.6533.120 Safari/537.36 OBS/31.0.0";
+const read = (app: App, path: string, agent: string) => handle(new Request(`http://127.0.0.1:${PORT}${path}`, { headers: { host: `127.0.0.1:${PORT}`, "user-agent": agent } }), app, PORT).then((r) => r.json());
+
+Deno.test("1.7.1: a screen OBS opened before the update is renewed once through the link", async () => {
+  const pages: Record<string, string> = { "SPLATS": `http://127.0.0.1:${PORT}/onair.html`, "Mon bandeau": `http://localhost:${PORT}/overlay.html?parts=xp`, "Alertes": "https://example.org/alerts" };
+  const obs = fakeObs({ on: (t, d) => {
+    if (t === "GetInputList") return { inputs: Object.keys(pages).map((inputName) => ({ inputName, inputKind: "browser_source" })) };
+    if (t === "GetInputSettings") return { inputSettings: { url: pages[String(d.inputName)] } };
+  } });
+  const app = await demo();
+  try {
+    // Seen before the link is back: said to the player, then done as soon as OBS answers.
+    await read(app, "/api/studio/air", IN_OBS);
+    assertEquals((await call(app, "GET", "")).d.obs.old, true);
+    await call(app, "POST", "/obs", { enabled: true, port: obs.port });
+    await until(() => obs.named("PressInputPropertiesButton").length === 2 && !app.studio.old);
+    assertEquals(obs.named("PressInputPropertiesButton"), [{ inputName: "SPLATS", propertyName: "refreshnocache" }, { inputName: "Mon bandeau", propertyName: "refreshnocache" }]);
+    assertEquals((await call(app, "GET", "")).d.obs.old, false);
+    // Never again and again: a source renewed in a loop would blink on air.
+    app.studio.quietUntil = 0;
+    await read(app, "/api/studio/air", IN_OBS);
+    assertEquals([obs.named("PressInputPropertiesButton").length, app.studio.old], [2, true]);
+  } finally {
+    app.close();
+    await obs.stop();
+  }
+});
+
+Deno.test("1.7.1: a screen that is up to date, or read outside OBS, is left alone; it is told the version of SPLATS", async () => {
+  const app = await demo();
+  try {
+    const d = await read(app, `/api/studio/air?v=${APP_VERSION}`, IN_OBS);
+    await read(app, "/api/studio/air", IN_OBS.replace(/ OBS.*/, ""));
+    await read(app, `/api/overlay?v=${APP_VERSION}`, IN_OBS);
+    assertEquals([d.version, app.studio.old], [APP_VERSION, false]);
+    assertEquals((await read(app, "/api/overlay", IN_OBS)).version, APP_VERSION);
+    assertEquals(app.studio.old, true);
+  } finally {
+    app.close();
+  }
 });

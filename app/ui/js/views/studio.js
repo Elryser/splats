@@ -40,7 +40,7 @@ export async function render(root, ctx, arg) {
 
   // What the player is typing stays: these are made once.
   const box = (cls) => h("section", { class: ["card", cls] });
-  const head = h("div", { class: "page-head st-head" }), tabs = h("div"), link = h("div"), scenes = h("div"), scoreCard = box("st-score"), setCard = box(), tableCard = h("div"), sayList = h("div", { class: "st-says" }), chapterCard = box("st-chap");
+  const head = h("div", { class: "page-head st-head" }), tabs = h("div"), old = h("div", { role: "status" }), link = h("div"), scenes = h("div"), scoreCard = box("st-score"), setCard = box(), tableCard = h("div"), sayList = h("div", { class: "st-says" }), chapterCard = box("st-chap");
   const frame = h("iframe", { class: "st-frame", src: "onair.html?preview=1", title: S("preview"), tabindex: "-1", scrolling: "no" });
   const own = { value: input("", { maxlength: 14, placeholder: S("ownValue"), "aria-label": S("ownValue") }), text: input("", { maxlength: 160, placeholder: S("ownText"), "aria-label": S("ownText") }), pin: h("input", { type: "checkbox" }) };
   const ownForm = h("form", { class: "st-own", onSubmit: async (e) => {
@@ -77,6 +77,8 @@ export async function render(root, ctx, arg) {
   function drawTabs() {
     const o = d.obs;
     mount(tabs, d.onPhone ? null : h("div", { class: "mx-tabs st-tabs", role: "tablist", "aria-label": S("title") }, TABS.map((k) => h("button", { type: "button", role: "tab", class: "mx-tab", "aria-selected": String(k === tab), onClick: () => go(k) }, k === "obs" ? ["OBS", h("i", { class: ["st-dot", o.state === "on" ? "ok" : o.enabled ? "bad" : null] })] : S(`tab_${k}`)))));
+    // OBS kept the page it opened before the update: what is on air is not what this page shows.
+    mount(old, d.obs.old && !d.onPhone ? h("section", { class: "card st-lost st-old" }, h("p", {}, S("oldScreen"))) : null);
     // On the live tab, one line about OBS, never the steps again.
     mount(link, d.onPhone ? (d.canDrive ? null : h("p", { class: "muted" }, S("phoneFollows"))) : o.state === "on" || o.state === "connecting" ? null
       : h("section", { class: "card st-lost" }, h("p", {}, S(o.enabled && o.state !== "bad_password" ? "unreachable" : o.enabled ? "badPassword" : "notLinked")), h("button", { type: "button", class: "btn-small", onClick: () => go("obs") }, S(o.enabled ? "seeObs" : "linkTitle"))));
@@ -197,7 +199,7 @@ export async function render(root, ctx, arg) {
     drawGear();
     drawChapters();
   }
-  mount(root, head, tabs, msg, body);
+  mount(root, head, tabs, old, msg, body);
   draw();
 
   // ---------------------------------------------------------------- live

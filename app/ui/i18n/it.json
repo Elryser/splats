@@ -2900,6 +2900,7 @@
     "casterAt": "@ social",
     "players4": "I 4 giocatori",
     "players4Help": "Vuoto: SPLATS prende quelli dei tuoi scrim, con le armi.",
-    "topRight": "In alto a destra il gioco mostra già le sue info. In basso non si copre nulla."
+    "topRight": "In alto a destra il gioco mostra già le sue info. In basso non si copre nulla.",
+    "oldScreen": "OBS mostra ancora la schermata di prima dell'aggiornamento. In OBS, fai clic sulla fonte SPLATS, poi su «Aggiorna». Se questo messaggio resta, chiudi e riapri OBS."
   }
 }
