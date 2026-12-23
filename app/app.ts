@@ -4,7 +4,7 @@ import { Localizer } from "./lexicon/localize.ts";
 import { postDueRecaps } from "./share/discord_service.ts";
 import { autoBackup, checkCopyDir, copyBackup, type CopyDirError, makeBackup, restoreBackup, writeLocalBackup } from "./backup/backup.ts";
 import { refreshDatamine, refreshTitles } from "./lexicon/datamine.ts";
-import { type AppLang, appLangOf, isAppLang } from "./lang.ts";
+import { LOCALES, type AppLang, appLangOf, isAppLang } from "./lang.ts";
 import { goalAlerts } from "./coach/goal_alerts.ts";
 import { cueKey } from "./analyze/deaths.ts";
 import { goalsPayload } from "./analyze/analysis_api.ts";
@@ -17,7 +17,7 @@ import { Notifier } from "./coach/notifier.ts";
 import { stopLossAlerts } from "./coach/stoploss.ts";
 import { bestMapAlerts, bestStages, dueRotationAlerts } from "./coach/rotation_alerts.ts";
 import { buildSessions } from "./analyze/sessions.ts";
-import { sessionForm } from "./coach/coach_api.ts";
+import { sessionForm, sessionGoals } from "./coach/coach_api.ts";
 import { buildFatigue, pauseGain } from "./analyze/fatigue.ts";
 import { buildRecords, newRecords } from "./analyze/personal_records.ts";
 import { join } from "node:path";
@@ -34,14 +34,19 @@ import { Repo } from "./db/repo.ts";
 import { Archive } from "./collect/archive.ts";
 import { SyncService } from "./collect/sync.ts";
 import { FakeSource } from "./collect/fake_source.ts";
-import { DEFAULT_START, DEMO_AWARD_NAMES, DEMO_WEAPON_INFO, demoFestivalsJson, demoMetaState, demoSchedulesJson, generateFixtures } from "./demo/fixtures.ts";
+import { demoBadgeTable, demoBadgeText } from "./demo/badges.ts";
+import { DEFAULT_START, DEMO_AWARD_NAMES, DEMO_WEAPON_INFO, WEAPONS as DEMO_WEAPONS, demoFestivalsJson, demoMetaState, demoSchedulesJson, generateFixtures } from "./demo/fixtures.ts";
 import { Schedules } from "./schedules/schedules.ts";
 import { SourceError, type SplatnetSource } from "./collect/source.ts";
 import type { RankedRule, RawFriend, RawXRanking, XRegion } from "./collect/records.ts";
 import { bestNineOf, friendNamesKey } from "./analyze/research_api.ts";
 import { friendAlert, friendArrivals } from "./coach/friend_alerts.ts";
 import { lossSoundFile, removeCustomSound, saveCustomSound, soundDir, unlockSoundFile } from "./coach/sound.ts";
-import { achAlert, countAch, topOf } from "./coach/achievements.ts";
+import { achAlert, achInput, achText, countAch, topOf } from "./coach/achievements.ts";
+import { countDefis, defiAlerts, defiText, saText } from "./coach/challenges.ts";
+import { weekNotice } from "./coach/week_notice.ts";
+import { askVoices, choose, cleanVoice, endLine, matchLines, type MatchTalk, nextLine, quietNow, sampleLine, speak, type VoiceSettings, voiceState } from "./coach/voice.ts";
+import { forecast } from "./analyze/forecast.ts";
 import { SET_GAP_MIN } from "./team/sets.ts";
 import type { Speaker } from "./news/deepcut.ts";
 import { Studio } from "./studio/service.ts";
@@ -88,6 +93,10 @@ export type Settings = {
   lossSound: boolean;
   /** A sound with an achievement, played by the PC (1.9). */
   unlockSound: boolean;
+  /** The week in one notification, Sunday at 20:00 (1.9.1). */
+  weekNotice: boolean;
+  /** What the PC says between two matches (1.9.1): off until asked for. */
+  voice: VoiceSettings;
   /** SPLATS' background: black (default) or one of the others (1.3.18, 1.6). */
   theme: typeof THEMES[number];
   /** 1.6: the pair of a win and a loss; "safe" is made for colour blindness. */
@@ -238,6 +247,9 @@ export type App = {
   clearSound(): Promise<void>;
   /** Plays the stop-loss sound, or the one of a gold achievement, on the PC now. */
   testSound(kind?: "loss" | "unlock"): Promise<void>;
+  /** The voice (1.9.1): the voices of the PC and how the last try went; `scan` asks the launcher for the list again. */
+  voice(scan?: boolean): Promise<Awaited<ReturnType<typeof voiceState>> & { preview: string }>;
+  testVoice(): Promise<void>;
   /** Counts the achievements again after something that is not a match: a review, a goal, a note (1.9). */
   checkAchievements(id: string): void;
   /** Friend ids the player wants a notification for when they come online (1.3). */
@@ -296,6 +308,11 @@ export async function createApp(
   if (demo) for (const [lang, names] of Object.entries(DEMO_AWARD_NAMES)) repo.setMeta(`awards:${lang}`, JSON.stringify({ at: "2026-12-09T00:00:00Z", names }));
   if (demo) repo.setMeta("weaponInfo", JSON.stringify({ at: "2026-12-09T00:00:00Z", weapons: DEMO_WEAPON_INFO }));
   if (demo) {
+    const table = demoBadgeTable(DEMO_WEAPONS.map((w) => w[0]));
+    repo.setMeta("badgeInfo", JSON.stringify({ at: "2026-12-09T00:00:00Z", table }));
+    for (const l of LOCALES) repo.setMeta(`badgeText:${l}`, JSON.stringify({ at: "2026-12-09T00:00:00Z", text: demoBadgeText(table, l.startsWith("fr")) }));
+  }
+  if (demo) {
     for (const region of ["ATLANTIC", "PACIFIC"] as XRegion[]) {
       for (const rule of RANKED_RULES as RankedRule[]) repo.setMeta(`top500meta:${region}:${rule}`, JSON.stringify(demoMetaState(region, rule)));
     }
@@ -329,6 +346,8 @@ export async function createApp(
     focus: repo.getMeta("focus") === "1",
     lossSound: repo.getMeta("lossSound") !== "0",
     unlockSound: repo.getMeta("unlockSound") !== "0",
+    weekNotice: repo.getMeta("weekNotice") !== "0",
+    voice: cleanVoice(readJson<Record<string, unknown>>(repo.getMeta("voice"), {})),
     theme: THEMES.find((x) => x === repo.getMeta("theme")) ?? "black",
     colors: COLORS.find((x) => x === repo.getMeta("colors")) ?? "lime",
     eventThemes: repo.getMeta("eventThemes") !== "0",
@@ -428,24 +447,54 @@ export async function createApp(
 
   /** When a session or a private set that was still going will be over: it is counted then, with no new match. */
   const overAt = new Map<string, number>();
-  /** Counts the achievements; how many were announced: one notification and one sound, whatever their number. */
-  async function tellAchievements(id: string, matches: number): Promise<number> {
+  type Told = MatchTalk["done"] & { sound: boolean };
+  /** Counts the achievements, the week's challenges and the season's; what was announced: one sound, whatever their number. */
+  async function tellAchievements(id: string, matches: number): Promise<Told> {
     const st = settings(), over = Date.parse(repo.lastMatchEnd(id) ?? "") + Math.max(st.sessionGapMin, SET_GAP_MIN) * 60_000 + 30_000;
     if (over > Date.now()) overAt.set(id, over);
-    const loud = countAch(repo, id, st.sessionGapMin, matches);
-    if (!loud.length) return 0;
-    const sound = st.unlockSound && !demo ? await unlockSoundFile(paths.data, topOf(loud).tier).catch(() => null) : null;
-    await notifier.send(id, achAlert(loud, st.lang), st.notify, sound);
-    app.studio.onAchievements(id, loud.map((a) => a.id));
-    return loud.length;
+    const loc = new Localizer(repo.lexicon(), st.lang), d = dict(st.lang);
+    const now = new Date(), all = achInput(repo, id, st.sessionGapMin, now); // read once for both
+    const loud = countAch(repo, id, st.sessionGapMin, matches, now, all), news = countDefis(repo, id, st.sessionGapMin, matches, now, all);
+    const more = defiAlerts(news, st.lang, loc), alerts = [...(loud.length ? [{ ...achAlert(loud, st.lang), tier: topOf(loud).tier }] : []), ...more];
+    const sound = alerts.length && st.unlockSound && !demo ? await unlockSoundFile(paths.data, topOf(alerts).tier).catch(() => null) : null;
+    for (const [i, a] of alerts.entries()) await notifier.send(id, { key: a.key, title: a.title, body: a.body }, st.notify, i ? null : sound);
+    if (loud.length) app.studio.onAchievements(id, loud.map((a) => a.id));
+    const words = (l: typeof news.challenges) => l.map((c) => defiText(c, st.lang, loc, d).name);
+    return { challenges: words(news.challenges), near: words(news.near), achievements: loud.map((a) => achText(a, st.lang, d).name), season: news.season.map((x) => saText(x, d)), sound: !!sound };
+  }
+
+  /** A session that did better than the forecast: said once, at its tenth match or when it is over. */
+  async function tellForecast(id: string, rows: ReturnType<typeof repo.allMatches>) {
+    const st = settings(), end = Date.parse(repo.lastMatchEnd(id) ?? "");
+    if (!(Date.now() - end < 60 * 60_000)) return null;
+    const f = forecast(rows, st.sessionGapMin, new Date()), j = f.judged[f.judged.length - 1], [cur] = buildSessions(rows.filter((r) => r.mode !== "private" && r.outcome !== "excluded"), st.sessionGapMin, new Date());
+    const mine = j && cur && j.id === cur.id ? j : null, t = dict(st.lang).prono;
+    if (mine?.who === "you") await notifier.send(id, { key: `prono:${j.id}`, title: t.notify, body: fill(t.notifyBody, { a: j.wins, n: j.n, b: j.call }) }, st.notify);
+    return { live: f.live, judged: mine };
+  }
+
+  // ---------- the voice (1.9.1)
+  /** The match the voice spoke about last: never twice about the same one. */
+  let spokenOf = "";
+  const canSpeak = (v: VoiceSettings) => v.on && !demo && !quietNow(v, new Date());
+  const say = (text: string, wait = 0) => {
+    if (!text) return;
+    const go = () => speak(paths.run, text, settings().voice, settings().lang).catch((e) => log.warn("voice not written", e));
+    if (wait) setTimeout(go, wait); // after the sound of an achievement or of a losing streak
+    else go();
+  };
+  function talkOf(id: string, rows: ReturnType<typeof repo.allMatches>, done: MatchTalk["done"], more: Partial<MatchTalk> = {}): MatchTalk | null {
+    const st = settings(), sorted = [...rows].sort((a, b) => a.playedAt.localeCompare(b.playedAt)), [session] = buildSessions(sorted, st.sessionGapMin, new Date());
+    if (!session) return null;
+    return { rows: sorted, session, lossStreak: st.stopLoss.lossStreak, tooLong: false, done, goals: sessionGoals(repo, id, session, sorted), forecast: null, judged: null, cue: null, ...more };
   }
 
   /** After new matches: achievements, stop-loss alerts for the account's current session, and reached XP goals. */
   async function coach(id: string, matches: number) {
     const st = settings();
-    const told = await tellAchievements(id, matches).catch((e) => {
+    const told = await tellAchievements(id, matches).catch((e): Told => {
       log.warn("achievements not counted", e);
-      return 0;
+      return { challenges: [], near: [], achievements: [], season: [], sound: false };
     });
     for (const a of goalAlerts(goalsPayload(repo, id).rules, st.lang)) await notifier.send(id, a, st.notify);
     const rows = repo.allMatches({ accountId: id });
@@ -459,11 +508,46 @@ export async function createApp(
     const form = sessionForm(rows, cur);
     const fat = buildFatigue(rows, st.sessionGapMin);
     const extra = { formLow: form.formLow, held: form.held, ideal: fat.idealLength, pause: pauseGain(fat) };
+    let tooLong = false, noise = told.sound;
     for (const a of stopLossAlerts(cur, st.stopLoss, st.lang, extra)) {
       const sound = a.sound === "loss" && st.lossSound && !demo ? await lossSoundFile(paths.data).catch(() => null) : null;
-      await notifier.send(id, a, st.notify, sound);
+      const sent = await notifier.send(id, a, st.notify, sound);
+      if (sent && sound) noise = true;
+      if (sent && a.key.endsWith(":ideal")) tooLong = true;
     }
-    await recordAlerts(id, rows, told > 0);
+    await recordAlerts(id, rows, told.achievements.length > 0);
+    const fc = await tellForecast(id, rows).catch((e) => (log.warn("forecast not made", e), null));
+    // 1.9.1: one sentence about the match that has just ended, not about old ones coming in.
+    const v = st.voice, last = cur.keys[cur.keys.length - 1];
+    if (!canSpeak(v) || !cur.current || matches > 3 || spokenOf === last || Date.now() - Date.parse(cur.end) > 8 * 60_000) return;
+    spokenOf = last;
+    const tenth = fc?.judged && fc.judged.n === 10 && rows.filter((r) => cur.keys.includes(r.key) && r.mode !== "private" && r.outcome !== "excluded").length === 10;
+    const talk = talkOf(id, rows, told, { tooLong, forecast: fc?.live?.n === 1 ? fc.live : null, judged: tenth ? fc!.judged : null, cue: cue && cur.keys.length === 1 ? cue : null });
+    if (talk) say(choose(matchLines(talk, st.lang), v), noise ? 3500 : 0);
+  }
+
+  /** A session that has just ended: its achievements, the forecast, and its summary aloud. */
+  async function sessionOver(id: string) {
+    const st = settings(), rows = repo.allMatches({ accountId: id });
+    const told = await tellAchievements(id, 0);
+    await tellForecast(id, rows);
+    const [s] = buildSessions(rows, st.sessionGapMin, new Date());
+    if (s && !s.current && s.keys.length > 1 && canSpeak(st.voice) && st.voice.topics.includes("end") && Date.now() - Date.parse(s.end) < 60 * 60_000) say(endLine(st.lang, s), told.sound ? 3500 : 0);
+  }
+
+  /** Ten minutes before the maps change, while a session is being played: the next ones of the same mode. */
+  let nextSaid = "";
+  function sayNext(id: string, now = new Date()) {
+    const st = settings();
+    if (!canSpeak(st.voice) || !st.voice.topics.includes("next")) return;
+    const end = Date.parse(repo.lastMatchEnd(id) ?? "");
+    if (!(now.getTime() - end < st.sessionGapMin * 60_000)) return;
+    const last = repo.allMatches({ accountId: id }).reduce((a, r) => (r.playedAt > a.playedAt ? r : a)), slots = schedules.all(now).filter((s) => s.mode === last.mode);
+    const next = slots.find((s) => Date.parse(s.start) > now.getTime() && Date.parse(s.start) - now.getTime() <= 10 * 60_000);
+    if (!next || nextSaid === `${next.mode}${next.start}`) return;
+    nextSaid = `${next.mode}${next.start}`;
+    const loc = new Localizer(repo.lexicon(), st.lang), d = dict(st.lang);
+    say(nextLine(st.lang, Math.max(1, Math.round((Date.parse(next.start) - now.getTime()) / 60_000)), d.rules[next.rule] ?? next.rule, next.stages.map((x) => loc.name("stage", x.id, x.name))));
   }
 
   /** New personal records since the last count (the first count only remembers, it announces nothing). */
@@ -565,6 +649,8 @@ export async function createApp(
         focus: typeof s.focus === "boolean" ? s.focus : cur.focus,
         lossSound: typeof s.lossSound === "boolean" ? s.lossSound : cur.lossSound,
         unlockSound: typeof s.unlockSound === "boolean" ? s.unlockSound : cur.unlockSound,
+        weekNotice: typeof s.weekNotice === "boolean" ? s.weekNotice : cur.weekNotice,
+        voice: s.voice === undefined ? cur.voice : cleanVoice(s.voice, cur.voice),
         theme: THEMES.find((x) => x === s.theme) ?? cur.theme,
         colors: COLORS.find((x) => x === s.colors) ?? cur.colors,
         eventThemes: typeof s.eventThemes === "boolean" ? s.eventThemes : cur.eventThemes,
@@ -583,6 +669,8 @@ export async function createApp(
       repo.setMeta("focus", next.focus ? "1" : "0");
       repo.setMeta("lossSound", next.lossSound ? "1" : "0");
       repo.setMeta("unlockSound", next.unlockSound ? "1" : "0");
+      repo.setMeta("weekNotice", next.weekNotice ? "1" : "0");
+      repo.setMeta("voice", JSON.stringify(next.voice));
       repo.setMeta("theme", next.theme);
       repo.setMeta("colors", next.colors);
       repo.setMeta("eventThemes", next.eventThemes ? "1" : "0");
@@ -741,6 +829,19 @@ export async function createApp(
     },
     async testSound(kind = "loss") {
       await notifier.play(await (kind === "unlock" ? unlockSoundFile(paths.data, "o") : lossSoundFile(paths.data)));
+    },
+    async voice(scan = false) {
+      if (scan) {
+        await Deno.remove(join(paths.run, "voice")).catch(() => {});
+        await askVoices(paths.run);
+      }
+      const id = app.accountId, st = settings(), talk = id ? talkOf(id, repo.allMatches({ accountId: id }), { challenges: [], near: [], achievements: [], season: [] }) : null;
+      return { ...await voiceState(paths.run), preview: talk ? choose(matchLines(talk, st.lang), st.voice) : "" };
+    },
+    async testVoice() {
+      await Deno.remove(join(paths.run, "voice")).catch(() => {});
+      const st = settings();
+      await speak(paths.run, sampleLine(st.lang), st.voice, st.lang);
     },
     checkAchievements: (id) => void tellAchievements(id, 0).catch((e) => log.warn("achievements not counted", e)),
     friendWatch() {
@@ -1139,6 +1240,15 @@ export async function createApp(
             log.warn("discord recap not posted", e);
           });
       }
+      if (id && !demo) {
+        try {
+          sayNext(id);
+          const a = st.weekNotice ? weekNotice(repo, id, st.sessionGapMin, st.lang, new Localizer(repo.lexicon(), st.lang)) : null;
+          if (a) notifier.send(id, a, st.notify).catch(() => {});
+        } catch (e) {
+          log.warn("weekly review not made", e);
+        }
+      }
       if (!id || (!st.rotationAlerts.length && !st.bestMapAlerts)) return;
       const rec = repo.stageRuleRecords(id);
       const slots = schedules.all(new Date());
@@ -1157,7 +1267,7 @@ export async function createApp(
       for (const [id, at] of overAt) {
         if (Date.now() < at) continue;
         overAt.delete(id);
-        if (syncs.has(id)) app.checkAchievements(id);
+        if (syncs.has(id)) sessionOver(id).catch((e) => log.warn("session's end not counted", e));
       }
     }, 60_000)
     : null;

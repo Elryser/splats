@@ -661,7 +661,9 @@
     "colors_mint": "Minze und Pink",
     "colors_safe": "Farbenblind",
     "unlockSound": "Ton für Erfolge",
-    "unlockSoundHelp": "Spielt der PC, wenn du einen Erfolg freischaltest, auch bei geschlossenem Fenster. Er steigt mit der Stufe, und es gibt nur einen pro Match."
+    "unlockSoundHelp": "Spielt der PC, wenn du einen Erfolg freischaltest, auch bei geschlossenem Fenster. Er steigt mit der Stufe, und es gibt nur einen pro Match.",
+    "weekNotice": "Rückblick am Sonntagabend",
+    "weekNoticeHelp": "Deine Woche in einer Benachrichtigung, sonntags um 20 Uhr, nie während einer Session. PC aus: Sie kommt beim nächsten Start."
   },
   "season": {
     "pick": "Saison",
@@ -1130,7 +1132,8 @@
     "sgBest": "Dein bester Tag",
     "sgDay": "Dieser Tag",
     "sgRule": "Meistgespielter Modus",
-    "sgOpen": "Sessions öffnen"
+    "sgOpen": "Sessions öffnen",
+    "defis": "Geschaffte Herausforderungen"
   },
   "bench": {
     "title": "Du gegen die anderen {weapon}-Spieler deiner Kämpfe",
@@ -2639,6 +2642,30 @@
     "achievements": {
       "t": "200 Erfolge zum Freischalten",
       "x": "Von Bronze bis Diamant, mit allem, was du schon geschafft hast. Ein Ton beim Freischalten und ein Bild zum Teilen. Deine Rekorde stehen daneben."
+    },
+    "defis": {
+      "t": "Jeden Montag drei Herausforderungen",
+      "x": "Aus deinen eigenen Matches: deine schlechteste Map, eine Stufe über normal, etwas Neues. Sonntagabend deine Woche in einer Benachrichtigung."
+    },
+    "season": {
+      "t": "Eine Saison, 30 Erfolge, ein Abzeichen",
+      "x": "Nur die Matches der Saison zählen. Am 1. März beginnt alles neu, dein Abzeichen bleibt im Profil."
+    },
+    "gamebadges": {
+      "t": "Die Abzeichen des Spiels und deine Meisterschaft",
+      "x": "Die du hast, die dir fehlen, und die nächsten. Daneben ein Rang für jede Waffe und jede Map."
+    },
+    "forecast": {
+      "t": "Schlag die Prognose",
+      "x": "Vor deiner Session sagt SPLATS, wie viele von 10 Matches du gewinnst. Der Stand zwischen euch reicht bis zu deinen ersten Matches zurück."
+    },
+    "ghost": {
+      "t": "Tritt gegen deinen Geist an",
+      "x": "Das bist du, eine Saison früher, am selben Tag. In X-Kämpfen, Modus für Modus."
+    },
+    "voice": {
+      "t": "SPLATS kann mit dir sprechen",
+      "x": "Ein Satz zwischen zwei Matches, von deinem PC gesprochen. Anfangs aus: Du schaltest sie in den Einstellungen ein und wählst die Themen."
     }
   },
   "studio": {
@@ -3233,6 +3260,24 @@
         "a": "Runde Zahl",
         "o": "Schuld beglichen",
         "d": "Tornado"
+      },
+      "badges": {
+        "b": "Angesteckt",
+        "a": "Volle Vitrine",
+        "o": "Dreihundert Abzeichen",
+        "d": "Wand voller Abzeichen"
+      },
+      "stars5": {
+        "b": "Fünf Sterne",
+        "a": "Sichere Hand",
+        "o": "Sternbild",
+        "d": "Galaxie"
+      },
+      "stars10": {
+        "b": "Die eine Waffe",
+        "a": "Doppelleben",
+        "o": "Vierfache Meisterschaft",
+        "d": "Der ganze Himmel"
       }
     },
     "d": {
@@ -3293,7 +3338,12 @@
       "festOne": "Ein Splatfest-Match gewinnen",
       "fest": "{n} Splatfest-Matches gewinnen",
       "weeks": "{n} Wochen lang jede Woche spielen",
-      "wins": "{n} Matches gewinnen, alle Modi"
+      "wins": "{n} Matches gewinnen, alle Modi",
+      "badges": "{n} Abzeichen des Spiels besitzen",
+      "stars5One": "Eine Waffe auf 5★ bringen",
+      "stars5": "{n} Waffen auf 5★ bringen",
+      "stars10One": "Eine Waffe auf 10★ bringen",
+      "stars10": "{n} Waffen auf 10★ bringen"
     },
     "s": {
       "alive": {
@@ -3421,5 +3471,252 @@
     "match": "Match ansehen",
     "share": "Teilen",
     "points": "{n} Punkte"
+  },
+  "defi": {
+    "one": {
+      "sets": "Ein X-Set in {name} gewinnen",
+      "ko": "Ein Match per K.o. gewinnen"
+    },
+    "many": {
+      "map": "{n} Matches auf {name} gewinnen",
+      "rule": "{n} Matches in {name} gewinnen",
+      "sets": "{n} X-Sets in {name} gewinnen",
+      "foe": "{n} Matches gegen diese Waffe gewinnen: {name}",
+      "specials": "In {n} Matches je {m} Spezialwaffen einsetzen",
+      "ka": "In {n} Matches je {m} Kills und Assists schaffen",
+      "deaths": "{n} Matches mit höchstens {m} Toden beenden",
+      "paint": "In {n} Matches je {m} Punkte einfärben",
+      "weapon": "{n} Matches ohne {name} gewinnen",
+      "weapons": "Mit {n} verschiedenen Waffen gewinnen",
+      "maps": "Auf {n} verschiedenen Maps gewinnen",
+      "ko": "{n} Matches per K.o. gewinnen",
+      "after": "{n} Matches direkt nach einer Niederlage gewinnen",
+      "modes": "In allen 4 Rangmodi gewinnen"
+    },
+    "why": {
+      "map": "Deine schwerste Map: {v} % Siege.",
+      "rule": "Dein schwerster Modus: {v} % Siege.",
+      "sets": "Dein niedrigster Modus: {v} XP.",
+      "foe": "Sie hat dich in 3 Monaten {v}-mal geschlagen.",
+      "avg": "Sonst liegst du bei {v} pro Match.",
+      "weapon": "Du spielst sie in {v} % deiner Matches.",
+      "after": "Davon gewinnst du {v} %."
+    },
+    "sa": {
+      "place": "Die Einstufung in allen 4 Modi abschließen",
+      "sets10": "10 X-Sets gewinnen",
+      "sets30": "30 X-Sets gewinnen",
+      "run": "3 X-Sets in Folge gewinnen",
+      "clean": "5 X-Sets 3:0 gewinnen",
+      "xp100": "100 XP seit der Einstufung holen",
+      "up2": "In 2 Modi 50 XP holen",
+      "up4": "In allen 4 Modi 50 XP holen",
+      "best": "Den XP-Bestwert der letzten Saison schlagen",
+      "series": "5 Anarchie-Serien schaffen",
+      "wins50": "50 Matches gewinnen",
+      "wins150": "150 Matches gewinnen",
+      "wins300": "300 Matches gewinnen",
+      "maps10": "Auf 10 Maps gewinnen",
+      "maps25": "Auf 25 Maps gewinnen",
+      "weapons5": "Mit 5 Waffen gewinnen",
+      "weapons12": "Mit 12 Waffen gewinnen",
+      "modes": "5-mal an einem Tag in allen 4 Modi gewinnen",
+      "fest": "5 Splatfest-Matches gewinnen",
+      "team": "5 Sets mit deinem Team spielen",
+      "week1": "Eine Woche Herausforderungen schaffen",
+      "week4": "4 Wochen Herausforderungen schaffen",
+      "week8": "8 Wochen Herausforderungen schaffen",
+      "back1": "Eine deiner schlechtesten Maps zurückholen",
+      "back3": "3 deiner schlechtesten Maps zurückholen",
+      "review": "10 Matches Tod für Tod ansehen",
+      "fewer": "Pro Match einmal weniger sterben",
+      "promise": "10 Session-Ziele erreichen",
+      "stop": "5-mal nach 2 Niederlagen aufhören",
+      "green": "10 Sessions im Plus beenden"
+    },
+    "notify": "Herausforderung geschafft",
+    "notifyWeek": "Volle Woche: 3 von 3",
+    "notifySeason": "Saisonerfolg freigeschaltet",
+    "notifyTier": "Saisonabzeichen: {tier} ({n} Erfolge)"
+  },
+  "say": {
+    "won": "Gewonnen.",
+    "lost": "Verloren.",
+    "score": "{a} zu {b}.",
+    "session": "{w} Siege und {l} Niederlagen in dieser Session.",
+    "setWon": "Set gewonnen, {a} zu {b}.",
+    "setLost": "Set verloren, {a} zu {b}.",
+    "xpUp": "{n} Punkte mehr.",
+    "xpDown": "{n} Punkte weniger.",
+    "decisive": "Entscheidungsmatch.",
+    "decisiveRate": "Davon hast du {w} von {n} gewonnen.",
+    "deathsHigh": "{n} Tode, {d} mehr als sonst. Spiel etwas weiter hinten.",
+    "deathsLow": "Tode: {n}. Viel besser als sonst.",
+    "noDeath": "Kein einziger Tod. Weiter so.",
+    "specials": "{n} Spezialwaffen, besser als sonst.",
+    "kills": "{n} Kills. Dein Schnitt liegt bei {m}.",
+    "paint": "{n} Punkte eingefärbt, deutlich mehr als sonst.",
+    "streakLoss": "{n} Niederlagen in Folge. Mach 5 Minuten Pause.",
+    "streakWin": "{n} Siege in Folge.",
+    "ideal": "Deine ideale Dauer ist vorbei. Noch eins, oder Schluss?",
+    "defi": "Herausforderung geschafft: {name}.",
+    "defiNear": "Noch einmal für deine Herausforderung: {name}.",
+    "ach": "Erfolg freigeschaltet: {name}.",
+    "season": "Saisonerfolg: {name}.",
+    "goal": "{stat}: {v} pro Match. Dein Ziel ist {t}.",
+    "goalMet": "{stat}: {v} pro Match, das Ziel {t} ist erreicht.",
+    "next": "In {n} Minuten: {rule}, auf {a} und {b}.",
+    "forecast": "Prognose: {n} von 10. Mach es besser.",
+    "forecastWon": "{a} Siege von {n}, ich sagte {b}. Gut gespielt.",
+    "forecastEnd": "{a} Siege von {n}, ich sagte {b}.",
+    "cue": "Dein Merksatz: {text}",
+    "end": "Session vorbei: {w} Siege, {l} Niederlagen.",
+    "sample": "Set gewonnen, 3 zu 1. 11 Punkte mehr. Noch eins?"
+  },
+  "voice": {
+    "title": "Die Stimme",
+    "on": "SPLATS spricht mit dir",
+    "onHelp": "Dein PC sagt zwischen zwei Matches einen Satz, auch bei geschlossenem Fenster: Du hörst ihn an der Konsole. Nimmt OBS den PC-Ton auf, hören ihn auch deine Zuschauer.",
+    "who": "Stimme",
+    "auto": "Die deiner Sprache",
+    "whoHelp": "Das sind die Stimmen von Windows. Weitere fügst du in Windows hinzu: Einstellungen, Zeit und Sprache, Spracherkennung.",
+    "rate": "Tempo",
+    "volume": "Lautstärke",
+    "amount": "Nach einem Match",
+    "amount1": "Ein Satz",
+    "amount2": "Zwei Sätze",
+    "amount3": "Drei Sätze",
+    "amountHelp": "Sie behält immer das Nützlichste.",
+    "topics": "Sie darf sprechen über",
+    "t": {
+      "result": "Ergebnis und Stand",
+      "set": "Set-Ende, XP und Entscheidungsmatch",
+      "play": "Dein Spiel, verglichen mit sonst",
+      "break": "Pausen und Niederlagenserien",
+      "goals": "Herausforderungen, Erfolge und Ziele",
+      "forecast": "Prognose der Session",
+      "next": "Nächste Maps, 10 Minuten vorher",
+      "end": "Zusammenfassung nach der Session"
+    },
+    "quiet": "Nachts still",
+    "quietFrom": "von",
+    "quietTo": "bis",
+    "preview": "Nach deinem letzten Match hätte sie gesagt",
+    "previewNone": "Nichts: Diese Themen sind aus, oder es gibt noch kein Match.",
+    "test": "Anhören",
+    "tested": "Gesendet: Sie spricht in wenigen Sekunden am PC.",
+    "saidOk": "Sie hat gesprochen. Nichts gehört? Prüfe Lautstärke und Audioausgabe des PCs.",
+    "saidNone": "Auf diesem PC gibt es keine Stimme in deiner Sprache. Füge sie in Windows hinzu: Einstellungen, Zeit und Sprache, Spracherkennung.",
+    "saidError": "Windows konnte nicht sprechen. Prüfe die Audioausgabe oder wähle eine andere Stimme."
+  },
+  "hub": {
+    "week": "Diese Woche",
+    "season": "Saison",
+    "mastery": "Meisterschaft",
+    "badges": "Abzeichen des Spiels",
+    "all": "Alle Erfolge",
+    "daysLeft": "Noch {n} Tage",
+    "lastDay": "Letzter Tag",
+    "weekDone": "Volle Woche",
+    "weekHelp": "Jeden Montag drei neue Herausforderungen, aus deinen eigenen Matches.",
+    "weekEmpty": "Spiel ein paar Matches: Die nächsten kommen aus deinem Spiel.",
+    "swap": "Tauschen",
+    "swapHelp": "Ein Tausch pro Woche",
+    "swapNone": "Diese Woche gibt es nichts anderes.",
+    "doneOn": "Geschafft: {day}",
+    "weeks": "Deine Wochen dieser Saison",
+    "weeksFull": "Volle Wochen: {a}. Eine verpasste Woche löscht nichts.",
+    "weekAlt": "Woche {n}: {a} von 3 Herausforderungen",
+    "review": "Wochenrückblick ansehen",
+    "day": "Tag {a} von {b}. Am {date} beginnt alles bei null, das Abzeichen bleibt.",
+    "g": {
+      "rank": "Rang",
+      "play": "Spielen",
+      "grow": "Besser werden"
+    },
+    "out": "von {n}",
+    "won": "Geschafft",
+    "more": "noch {n}",
+    "fact": "Fertig",
+    "past": "Deine früheren Saisons",
+    "pastHelp": "Gezählt aus den Matches, die SPLATS gespeichert hat.",
+    "noTier": "ohne Abzeichen",
+    "maps": "Maps",
+    "weapons": "Waffen",
+    "mapsHelp": "Deine Siegquote, Map für Map und Modus für Modus.",
+    "weaponsHelp": "Deine Siege mit jeder Waffe, seit Spielbeginn.",
+    "ruleWins": "{n} Siege",
+    "ruleRate": "{p} % aus {n} Matches",
+    "mapsCount": "{a} von 25 Maps",
+    "mapsEmpty": "Spiel Rangmatches: Deine Maps erscheinen hier.",
+    "cell": "{map}, {rule}: {w} Siege aus {n}",
+    "nextTier": "{tier} in {n} Siegen",
+    "nextRate": "{tier}: {what}",
+    "top": "Der höchste Rang",
+    "moreWeapons": "Alle {n} Waffen ansehen",
+    "badgesN": "{n} Abzeichen des Spiels",
+    "badgesOf": "In Splatoon 3 sind {n} für dich erreichbar, davon {w} für Waffen.",
+    "nStar": "{name} auf {n}★",
+    "nStarLeft": "Noch {n} Punkte",
+    "nStars4": "{n} Waffen auf 4★",
+    "nNow": "Du bist bei {n}",
+    "nLevel": "Level {n}",
+    "nTop": "Top {n} in X-Kämpfen",
+    "nTopNow": "Deine beste Platzierung: {n}, in {rule}",
+    "nPower": "{n} XP in einem Modus",
+    "families": "Nach Gruppe",
+    "fam": {
+      "weapons": "Waffen",
+      "specials": "Spezialwaffen",
+      "battles": "Kämpfe",
+      "fest": "Splatfeste",
+      "salmon": "Salmon Run",
+      "story": "Story",
+      "cards": "Karten und Turniere",
+      "shops": "Läden und Ausrüstung"
+    },
+    "famOpen": "{name}: ansehen, was du hast und was fehlt",
+    "have": "Hast du ({n})",
+    "missing": "Fehlt noch ({n})",
+    "starRow": "Waffen auf {n}★",
+    "noTable": "Die vollständige Liste kommt mit den Namen des Spiels, einmal pro Woche. Bis dahin siehst du deine.",
+    "badgeAch": "Die passenden SPLATS-Erfolge",
+    "seasonBadges": "Saisonabzeichen"
+  },
+  "prono": {
+    "title": "Prognose",
+    "said": "SPLATS sieht dich bei {n} von 10",
+    "ifNow": "Wenn du jetzt spielst: {what}",
+    "live": "Du stehst bei {a} von {b}",
+    "you": "Du",
+    "score": "Du {a}, SPLATS {b}",
+    "last": "Letzte Session: {a} von {n}, SPLATS sagte {b}",
+    "off": "Im Schnitt liegt er um {v} von 10 Matches daneben",
+    "help": "Er zählt die ersten 10 Matches jeder Session, mit dem Wissen von kurz davor.",
+    "need": "Noch {n} Matches, dann macht SPLATS eine Prognose.",
+    "chart": "Deine letzten Sessions gegen die Prognose",
+    "notify": "Du hast die Prognose geschlagen",
+    "notifyBody": "{a} Siege von {n}, SPLATS sagte {b}."
+  },
+  "ghost": {
+    "title": "Dein Geist",
+    "ahead": "{n} XP vor deinem Geist",
+    "behind": "{n} XP hinter deinem Geist",
+    "even": "Gleichauf mit deinem Geist",
+    "help": "Dein Geist bist du am selben Tag: {season}.",
+    "you": "Du, {xp}",
+    "it": "Dein Geist, {xp}",
+    "end": "Er endet bei {xp}",
+    "notYet": "Dein Geist beginnt diesen Modus erst an Tag {n}.",
+    "noMine": "Spiel diesen Modus in X: Dein Geist steht schon bei {xp}.",
+    "none": "SPLATS hat kein X-Match einer früheren Saison in diesem Modus. Dein Geist kommt nächste Saison.",
+    "alt": "Deine XP Tag für Tag in {rule} und die deines Geists"
+  },
+  "sunday": {
+    "title": "Deine Woche in Kürze",
+    "record": "{w} Siege, {l} Niederlagen.",
+    "xp": "{n} XP in {rule}.",
+    "defis": "{a} von 3 Herausforderungen.",
+    "map": "Beste Map: {name}."
   }
 }

@@ -122,8 +122,21 @@ jobs:
             Start-Sleep -Seconds 1
           }
           Get-Content (Join-Path $env:LOCALAPPDATA "SPLATS\logs\engine.log") -ErrorAction SilentlyContinue | Select-Object -Last 20
+          # 1.9.1: the voice. This machine may have no audio output: what matters is an answer, and a launcher still there.
+          $run = Join-Path $env:LOCALAPPDATA "SPLATS\run"
+          if ($ok) {
+            Set-Content -Path (Join-Path $run "say.tmp") -Value '{"list":"1","text":"Set won 3 to 1.","langs":"409;809","rate":"1","volume":"80"}' -Encoding utf8NoBOM
+            Move-Item (Join-Path $run "say.tmp") (Join-Path $run "say.json")
+            for ($i = 0; $i -lt 30 -and -not (Test-Path (Join-Path $run "voice")); $i++) { Start-Sleep -Seconds 1 }
+            $said = Get-Content (Join-Path $run "voice") -ErrorAction SilentlyContinue
+            Write-Host "voice: $said"; Get-Content (Join-Path $run "voices.txt") -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 4
+            $alive = Get-Process -Name SPLATS -ErrorAction SilentlyContinue
+          }
           Stop-Process -Name SPLATS -Force -ErrorAction SilentlyContinue
           if (-not $ok) { throw "launcher did not start the engine" }
+          if (-not $said) { throw "the launcher did not answer about the voice" }
+          if (-not $alive) { throw "the voice brought the launcher down" }
           Start-Sleep -Seconds 2
           if (Get-Process -Name deno -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$env:SPLATS_DEST*" }) { throw "engine survived the launcher" }
           Write-Host "launcher smoke test passed"

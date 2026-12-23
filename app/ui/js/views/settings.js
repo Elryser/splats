@@ -11,6 +11,7 @@ import { searchItems } from "../palette.js";
 import { SECTIONS, SETTINGS } from "../settings_index.js";
 import { pageHead } from "./filterbar.js";
 import { pauseScreen, showPause } from "./pause.js";
+import { voiceCard } from "./voice.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams"];
 const MODES = ["x", "anarchy_series"];
@@ -161,6 +162,7 @@ export async function render(root, ctx, arg) {
           await ctx.api.post("/api/sound/test?kind=unlock").catch(() => null);
           msg.textContent = t("settings.soundTested");
         } }, t("settings.soundTest"))), t("settings.unlockSoundHelp")),
+      row(t("settings.weekNotice"), check(s.weekNotice, (v) => save({ weekNotice: v }), t("settings.on")), t("settings.weekNoticeHelp")),
       row(t("settings.focus"), check(s.focus, (v) => save({ focus: v }), t("settings.on")), t("settings.focusHelp")),
       row(t("settings.notify"), check(s.notify, (v) => save({ notify: v }), t("settings.on")), t("settings.notifyHelp")));
   const alerts = h("section", { class: "card" },
@@ -178,6 +180,7 @@ export async function render(root, ctx, arg) {
   const cards = {
     general: () => general,
     sessions: () => [sessions, pausePreview(ctx, () => s.stopLoss.lossStreak)],
+    voice: () => voiceCard(ctx, s, { row, check, save }),
     rotations: () => alerts,
     backup: () => backupCard(ctx),
     phone: () => phoneCard(ctx),

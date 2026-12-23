@@ -79,6 +79,21 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.9.1
+- La page Succès a six onglets : Cette semaine, Saison, Maîtrise, Badges du jeu, Tous les succès, Records.
+- Cette semaine : trois défis chaque lundi, tirés de tes propres matchs (ta map la plus dure, un cran au-dessus
+  d'habitude, un changement). Un défi par semaine se change. Une semaine ratée n'efface rien.
+- Saison : 30 succès qui repartent de zéro à chaque saison X. Le badge gagné (bronze, argent, or) reste dans ton Profil,
+  et tes saisons passées sont comptées sur les matchs que SPLATS a gardés.
+- Maîtrise : un rang pour chaque arme (tes victoires depuis le début du jeu) et pour chaque map dans chaque mode.
+- Badges du jeu : ceux que tu as, ceux qui te manquent, et les plus proches. La liste se télécharge avec les noms du jeu.
+- 12 succès de plus, sur les badges du jeu et les étoiles de tes armes : 212 en tout.
+- Sessions, pronostic : combien de tes 10 prochains matchs SPLATS te voit gagner, et le score entre toi et lui.
+- Match X, ton fantôme : ton XP face à la tienne de la saison passée, au même jour.
+- Bilan du dimanche soir : ta semaine en une notification, à 20 h, jamais pendant une session. À couper dans Réglages.
+- La voix : ton PC dit une phrase entre deux matchs. Coupée au départ. Dans Réglages, La voix : la voix, la vitesse, le
+  volume, ce dont elle parle, combien de phrases, et les heures où elle se tait.
+
 NOUVEAU DANS LA 1.9.0
 - Succès : 200 à débloquer, 50 par rang (bronze, argent, or, diamant), en 9 familles, dont 12 secrets. Chaque badge
   affiche son chiffre à battre, et son contour se remplit à mesure que tu avances.

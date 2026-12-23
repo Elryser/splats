@@ -661,7 +661,9 @@
     "colors_mint": "Mint and pink",
     "colors_safe": "Colour-blind",
     "unlockSound": "Achievement sound",
-    "unlockSoundHelp": "Played by the PC when you unlock an achievement, even with the window closed. It climbs with the tier, and there is only one per match."
+    "unlockSoundHelp": "Played by the PC when you unlock an achievement, even with the window closed. It climbs with the tier, and there is only one per match.",
+    "weekNotice": "Sunday evening review",
+    "weekNoticeHelp": "Your week in one notification, Sunday at 8 pm, never during a session. PC off: it comes at the next start."
   },
   "season": {
     "pick": "Season",
@@ -1130,7 +1132,8 @@
     "sgBest": "Your best day",
     "sgDay": "That day",
     "sgRule": "Most played mode",
-    "sgOpen": "Open the sessions"
+    "sgOpen": "Open the sessions",
+    "defis": "Challenges done"
   },
   "bench": {
     "title": "You against the other {weapon} players in your matches",
@@ -2639,6 +2642,30 @@
     "achievements": {
       "t": "200 achievements to unlock",
       "x": "From bronze to diamond, counting what you have already done. A sound when you unlock one, and a picture to share. Your records are next to them."
+    },
+    "defis": {
+      "t": "Three challenges every Monday",
+      "x": "Drawn from your own matches: your worst map, one notch above your usual, a change of habits. On Sunday evening, your week in one notification."
+    },
+    "season": {
+      "t": "One season, 30 achievements, one badge",
+      "x": "Only the season's matches count. On 1 March everything starts over, and your badge stays on your Profile."
+    },
+    "gamebadges": {
+      "t": "The game's badges, and your mastery",
+      "x": "The ones you have, the ones you lack, and the closest. Next to them, a tier for each weapon and each map."
+    },
+    "forecast": {
+      "t": "Beat the forecast",
+      "x": "Before your session, SPLATS says how many matches out of 10 you will win. The score between you and it goes back to your first matches."
+    },
+    "ghost": {
+      "t": "Race your ghost",
+      "x": "It is you, a season earlier, on the same day. In X Battle, mode by mode."
+    },
+    "voice": {
+      "t": "SPLATS can talk to you",
+      "x": "A sentence between two matches, spoken by your PC. Off at first: you turn it on in Settings, and choose what it talks about."
     }
   },
   "studio": {
@@ -3233,6 +3260,24 @@
         "a": "Round number",
         "o": "Debt settled",
         "d": "Tornado"
+      },
+      "badges": {
+        "b": "Pinned",
+        "a": "Full display",
+        "o": "Three hundred badges",
+        "d": "Wall of badges"
+      },
+      "stars5": {
+        "b": "Five stars",
+        "a": "Steady hand",
+        "o": "Constellation",
+        "d": "Galaxy"
+      },
+      "stars10": {
+        "b": "One true weapon",
+        "a": "Double life",
+        "o": "Four masteries",
+        "d": "The whole sky"
       }
     },
     "d": {
@@ -3293,7 +3338,12 @@
       "festOne": "Win a Splatfest match",
       "fest": "Win {n} Splatfest matches",
       "weeks": "Play every week for {n} weeks",
-      "wins": "Win {n} matches, all modes"
+      "wins": "Win {n} matches, all modes",
+      "badges": "Own {n} of the game's badges",
+      "stars5One": "Raise a weapon to 5★",
+      "stars5": "Raise {n} weapons to 5★",
+      "stars10One": "Raise a weapon to 10★",
+      "stars10": "Raise {n} weapons to 10★"
     },
     "s": {
       "alive": {
@@ -3421,5 +3471,252 @@
     "match": "See the match",
     "share": "Share",
     "points": "{n} points"
+  },
+  "defi": {
+    "one": {
+      "sets": "Win an X set in {name}",
+      "ko": "Win a match by KO"
+    },
+    "many": {
+      "map": "Win {n} matches on {name}",
+      "rule": "Win {n} matches in {name}",
+      "sets": "Win {n} X sets in {name}",
+      "foe": "Win {n} matches against this weapon: {name}",
+      "specials": "Use {m} specials in {n} matches",
+      "ka": "Get {m} splats and assists in {n} matches",
+      "deaths": "Finish {n} matches with {m} deaths or fewer",
+      "paint": "Ink {m} points in {n} matches",
+      "weapon": "Win {n} matches without {name}",
+      "weapons": "Win with {n} different weapons",
+      "maps": "Win on {n} different maps",
+      "ko": "Win {n} matches by KO",
+      "after": "Win {n} matches right after a defeat",
+      "modes": "Win in all 4 ranked modes"
+    },
+    "why": {
+      "map": "Your hardest map: {v}% wins.",
+      "rule": "Your hardest mode: {v}% wins.",
+      "sets": "Your lowest mode: {v} XP.",
+      "foe": "It beat you {v} times in 3 months.",
+      "avg": "You usually make {v} per match.",
+      "weapon": "You play it in {v}% of your matches.",
+      "after": "You win {v}% of those."
+    },
+    "sa": {
+      "place": "Finish placement in all 4 modes",
+      "sets10": "Win 10 X sets",
+      "sets30": "Win 30 X sets",
+      "run": "Win 3 X sets in a row",
+      "clean": "Win 5 X sets 3–0",
+      "xp100": "Gain 100 XP since placement",
+      "up2": "Gain 50 XP in 2 modes",
+      "up4": "Gain 50 XP in all 4 modes",
+      "best": "Beat last season's best XP",
+      "series": "Win 5 Anarchy Series",
+      "wins50": "Win 50 matches",
+      "wins150": "Win 150 matches",
+      "wins300": "Win 300 matches",
+      "maps10": "Win on 10 maps",
+      "maps25": "Win on 25 maps",
+      "weapons5": "Win with 5 weapons",
+      "weapons12": "Win with 12 weapons",
+      "modes": "Win in all 4 modes on the same day, 5 times",
+      "fest": "Win 5 Splatfest matches",
+      "team": "Play 5 sets with your team",
+      "week1": "Finish a week of challenges",
+      "week4": "Finish 4 weeks of challenges",
+      "week8": "Finish 8 weeks of challenges",
+      "back1": "Take back one of your worst maps",
+      "back3": "Take back 3 of your worst maps",
+      "review": "Review 10 matches, death by death",
+      "fewer": "Die one time less per match",
+      "promise": "Meet 10 session goals",
+      "stop": "Stop 5 times after 2 defeats",
+      "green": "Finish 10 sessions in the green"
+    },
+    "notify": "Challenge done",
+    "notifyWeek": "Full week: 3 challenges out of 3",
+    "notifySeason": "Season achievement unlocked",
+    "notifyTier": "Season badge: {tier} ({n} achievements)"
+  },
+  "say": {
+    "won": "Won.",
+    "lost": "Lost.",
+    "score": "{a} to {b}.",
+    "session": "{w} wins and {l} losses this session.",
+    "setWon": "Set won {a} to {b}.",
+    "setLost": "Set lost {a} to {b}.",
+    "xpUp": "Up {n} points.",
+    "xpDown": "Down {n} points.",
+    "decisive": "Deciding match.",
+    "decisiveRate": "You won {w} of {n} of those.",
+    "deathsHigh": "{n} deaths, {d} more than usual. Play a step further back.",
+    "deathsLow": "Deaths: {n}. Much better than usual.",
+    "noDeath": "No deaths. Keep it up.",
+    "specials": "{n} specials, better than usual.",
+    "kills": "{n} splats. Your average is {m}.",
+    "paint": "{n} points inked, well above usual.",
+    "streakLoss": "{n} losses in a row. Take a 5-minute break.",
+    "streakWin": "{n} wins in a row.",
+    "ideal": "You are past your ideal length. One more, or stop here?",
+    "defi": "Challenge done: {name}.",
+    "defiNear": "Once more for your challenge: {name}.",
+    "ach": "Achievement unlocked: {name}.",
+    "season": "Season achievement: {name}.",
+    "goal": "{stat}: {v} per match. Your goal is {t}.",
+    "goalMet": "{stat}: {v} per match, the goal of {t} is met.",
+    "next": "In {n} minutes: {rule}, on {a} and {b}.",
+    "forecast": "Forecast: {n} out of 10. Prove me wrong.",
+    "forecastWon": "{a} wins out of {n}, I said {b}. Well played.",
+    "forecastEnd": "{a} wins out of {n}, I said {b}.",
+    "cue": "Your cue: {text}",
+    "end": "Session over: {w} wins, {l} losses.",
+    "sample": "Set won 3 to 1. Up 11 points. Another one?"
+  },
+  "voice": {
+    "title": "The voice",
+    "on": "SPLATS talks to you",
+    "onHelp": "Your PC says a sentence between two matches, even with the window closed: you hear it from the console. If OBS captures the PC's sound, your viewers hear it too.",
+    "who": "Voice",
+    "auto": "The one for your language",
+    "whoHelp": "These are Windows' voices. You can add more in Windows: Settings, Time & language, Speech.",
+    "rate": "Speed",
+    "volume": "Volume",
+    "amount": "After a match",
+    "amount1": "One sentence",
+    "amount2": "Two sentences",
+    "amount3": "Three sentences",
+    "amountHelp": "It always keeps what matters most.",
+    "topics": "It may talk about",
+    "t": {
+      "result": "Result and score",
+      "set": "End of a set, XP and deciding match",
+      "play": "Your play, against your usual",
+      "break": "Breaks and losing streaks",
+      "goals": "Challenges, achievements and goals",
+      "forecast": "The session's forecast",
+      "next": "Next maps, 10 minutes ahead",
+      "end": "Summary once the session is over"
+    },
+    "quiet": "Quiet at night",
+    "quietFrom": "from",
+    "quietTo": "to",
+    "preview": "After your last match, it would have said",
+    "previewNone": "Nothing: those topics are off, or there is no match yet.",
+    "test": "Listen",
+    "tested": "Sent: it speaks on the PC in a few seconds.",
+    "saidOk": "It spoke. Heard nothing? Check the PC's volume and audio output.",
+    "saidNone": "No voice in your language on this PC. Add one in Windows: Settings, Time & language, Speech.",
+    "saidError": "Windows could not speak. Check the PC's audio output, or pick another voice."
+  },
+  "hub": {
+    "week": "This week",
+    "season": "Season",
+    "mastery": "Mastery",
+    "badges": "Game badges",
+    "all": "All achievements",
+    "daysLeft": "{n} days left",
+    "lastDay": "Last day",
+    "weekDone": "Full week",
+    "weekHelp": "Three new challenges every Monday, drawn from your own matches.",
+    "weekEmpty": "Play a few matches: next Monday's challenges will come from your own play.",
+    "swap": "Change this one",
+    "swapHelp": "One change a week",
+    "swapNone": "Nothing else to offer this week.",
+    "doneOn": "Done {day}",
+    "weeks": "Your weeks this season",
+    "weeksFull": "Full weeks: {a}. A missed week takes nothing away.",
+    "weekAlt": "Week {n}: {a} challenges out of 3",
+    "review": "See the week's review",
+    "day": "Day {a} of {b}. On {date} everything starts from zero, and you keep the badge.",
+    "g": {
+      "rank": "Ranked",
+      "play": "Playing",
+      "grow": "Improving"
+    },
+    "out": "of {n}",
+    "won": "Won",
+    "more": "{n} to go",
+    "fact": "Done",
+    "past": "Your past seasons",
+    "pastHelp": "Counted from the matches SPLATS has kept.",
+    "noTier": "no badge",
+    "maps": "Maps",
+    "weapons": "Weapons",
+    "mapsHelp": "Your win rate, map by map and mode by mode.",
+    "weaponsHelp": "Your wins with each weapon, since the start of the game.",
+    "ruleWins": "{n} wins",
+    "ruleRate": "{p}% over {n} matches",
+    "mapsCount": "{a} maps out of 25",
+    "mapsEmpty": "Play ranked matches: your maps show up here.",
+    "cell": "{map}, {rule}: {w} wins out of {n}",
+    "nextTier": "{tier} in {n} wins",
+    "nextRate": "{tier}: {what}",
+    "top": "The highest tier",
+    "moreWeapons": "See all {n} weapons",
+    "badgesN": "{n} game badges",
+    "badgesOf": "Splatoon 3 has {n} within your reach, {w} of them for weapons.",
+    "nStar": "{name} at {n}★",
+    "nStarLeft": "{n} points to go",
+    "nStars4": "{n} weapons at 4★",
+    "nNow": "You are at {n}",
+    "nLevel": "Level {n}",
+    "nTop": "Top {n} in X Battle",
+    "nTopNow": "Your best place: {n}, in {rule}",
+    "nPower": "{n} XP in one mode",
+    "families": "By family",
+    "fam": {
+      "weapons": "Weapons",
+      "specials": "Specials",
+      "battles": "Battles",
+      "fest": "Splatfests",
+      "salmon": "Salmon Run",
+      "story": "Story",
+      "cards": "Cards and tournaments",
+      "shops": "Shops and gear"
+    },
+    "famOpen": "{name}: see what you have and what is missing",
+    "have": "You have these ({n})",
+    "missing": "Still missing ({n})",
+    "starRow": "Weapons at {n}★",
+    "noTable": "The full list of badges comes with the game's names, once a week. Until then, here are yours.",
+    "badgeAch": "The SPLATS achievements that go with them",
+    "seasonBadges": "Season badges"
+  },
+  "prono": {
+    "title": "Forecast",
+    "said": "SPLATS sees you at {n} out of 10",
+    "ifNow": "If you play now: {what}",
+    "live": "You are at {a} out of {b}",
+    "you": "You",
+    "score": "You {a}, SPLATS {b}",
+    "last": "Last session: {a} out of {n}, SPLATS said {b}",
+    "off": "On average it is off by {v} matches out of 10",
+    "help": "It counts the first 10 matches of each session, with what it knew just before.",
+    "need": "{n} more matches and SPLATS will make a forecast.",
+    "chart": "Your last sessions against the forecast",
+    "notify": "You beat the forecast",
+    "notifyBody": "{a} wins out of {n}, SPLATS said {b}."
+  },
+  "ghost": {
+    "title": "Your ghost",
+    "ahead": "{n} XP ahead of your ghost",
+    "behind": "{n} XP behind your ghost",
+    "even": "Level with your ghost",
+    "help": "Your ghost is you on the same day: {season}.",
+    "you": "You, {xp}",
+    "it": "Your ghost, {xp}",
+    "end": "It ends at {xp}",
+    "notYet": "Your ghost only starts this mode on day {n}.",
+    "noMine": "Play this mode in X: your ghost is already at {xp}.",
+    "none": "SPLATS has no X match from a past season in this mode. Your ghost will come next season.",
+    "alt": "Your XP day by day in {rule}, and your ghost's"
+  },
+  "sunday": {
+    "title": "Your week in short",
+    "record": "{w} wins, {l} losses.",
+    "xp": "{n} XP in {rule}.",
+    "defis": "{a} challenges out of 3.",
+    "map": "Best map: {name}."
   }
 }

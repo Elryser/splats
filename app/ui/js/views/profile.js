@@ -283,6 +283,7 @@ function badgesCard(p) {
     mount(card,
       h("div", { class: "between" },
         h("h2", {}, t("profile.badgesTitle", { n: num(p.badges.count) })),
+        p.badges.count ? h("a", { class: "btn-small", href: "#/achievements/badges", style: { marginLeft: "auto" } }, t("hub.badges")) : null,
         p.badges.count > 36
           ? h("button", { type: "button", class: "btn-small", onClick: () => { all = !all; draw(); } }, all ? t("profile.showLess") : t("profile.showAll", { n: num(p.badges.count) }))
           : null),

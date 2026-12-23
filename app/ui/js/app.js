@@ -255,7 +255,7 @@ async function unlocked(a) {
   const card = await api.get(`/api/achievements/card?ids=${encodeURIComponent(a.key.split(":").pop())}`).catch(() => null);
   if (!card) return toast(a.title, a.body);
   document.querySelector(".ach-pop")?.remove();
-  const el = h("a", { class: "ach-pop", href: "#/achievements", role: "status", onClick: () => el.remove() }, achPill(card));
+  const el = h("a", { class: "ach-pop", href: "#/achievements/all", role: "status", onClick: () => el.remove() }, achPill(card));
   document.body.append(el);
   setTimeout(() => el.remove(), 9000);
 }
@@ -265,7 +265,7 @@ function tellQuiet() {
   const q = ctx.status?.ach, old = document.querySelector(".toasts .ach-quiet");
   if (!q || ctx.status.readOnly || dock || ["welcome", "profile", "achievements"].includes(currentView)) return old?.remove();
   if (old) return;
-  const card = quietCard(q, h("a", { class: "ach-go", href: "#/achievements" }, t("ach.look")));
+  const card = quietCard(q, h("a", { class: "ach-go", href: "#/achievements/all" }, t("ach.look")));
   card.append(h("button", { type: "button", class: "toast-close", "aria-label": t("common.close"), onClick: () => {
     card.remove();
     ctx.status.ach = null;

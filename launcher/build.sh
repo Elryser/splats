@@ -10,5 +10,5 @@ version="$(sed -n 's/^export const APP_VERSION = "\([0-9][0-9.]*\)".*/\1/p' "$co
 IFS=. read -r major minor patch <<< "$version"
 printf '// Written by build.sh.\n#define SPLATS_VERSION_NUMBERS %d,%d,%d,0\n#define SPLATS_VERSION "%s"\n' "$major" "$minor" "${patch:-0}" "$version" > version.h
 "${PYTHON:-python3}" -m ziglang cc -target x86_64-windows-gnu -O2 -municode -Wl,--subsystem,windows -Wall -Wextra \
-  launcher.c launcher.rc -o "${1:-SPLATS.exe}" -lshell32 -luser32 -ladvapi32 -lwinmm
+  launcher.c launcher.rc -o "${1:-SPLATS.exe}" -lshell32 -luser32 -ladvapi32 -lwinmm -lole32
 echo "built ${1:-SPLATS.exe} $version"

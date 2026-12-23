@@ -7,6 +7,7 @@ import { delta, L, pager, pageSize, pct } from "./common.js";
 import { goalBlock } from "./goal.js";
 import { fatigueCard } from "./fatigue.js";
 import { trialBlock } from "./trial.js";
+import { pronoCard } from "./prono.js";
 
 let page = 0;
 
@@ -100,16 +101,18 @@ function journalBlock(journal) {
 export async function render(root, ctx, arg) {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(arg ?? "") ? arg : null;
   if (day) page = 0;
-  const [fat, journal, goal, trials] = await Promise.all([
+  const [fat, journal, goal, trials, prono] = await Promise.all([
     ctx.api.get("/api/fatigue"),
     ctx.api.get("/api/journal/summary").catch(() => ({ feel: [], tags: [] })),
     ctx.api.get("/api/goal").catch(() => null),
     ctx.api.get("/api/trials").catch(() => null),
+    day ? null : ctx.api.get("/api/forecast").catch(() => null),
   ]);
   const lang = L();
   mount(root,
     h("div", { class: "between" }, h("h1", { class: "page-title" }, t("sessions.title")),
       h("a", { class: "btn-small primary", href: "#/week/week-0" }, t("week.reviews"))),
+    pronoCard(prono),
     h("div", { class: "row sessions-layout" },
       h("div", { class: "grow stack" }, sessionsCard(ctx, day), fatigueCard(fat, lang)),
       h("section", { class: "card side session-side" },

@@ -7,6 +7,7 @@ import { type AppLang, DATAMINE_FILES } from "../lang.ts";
 import { titleTable } from "./titles.ts";
 import { newsText } from "../news/deepcut.ts";
 import type { LexName } from "./extract.ts";
+import { badgeTexts, readBadgeTable } from "../analyze/game_badges.ts";
 
 const REPO = "https://raw.githubusercontent.com/Leanny/splat3/main/data";
 const API = "https://api.github.com/repos/Leanny/splat3/contents/data/mush";
@@ -72,15 +73,16 @@ export async function refreshDatamine(
 ): Promise<boolean> {
   const metaKey = `datamine:${lang}`;
   const last = Date.parse(repo.getMeta(metaKey) ?? "");
-  // Once a week, unless the weapon table (1.3.8) is still missing: an older install gets it at once.
+  // Once a week, unless the weapon table (1.3.8) or the badges (1.9.1) are still missing: an older install gets them at once.
   const fresh = Number.isFinite(last) && now.getTime() - last < REFRESH_DAYS * 86400000;
-  if (fresh && repo.weaponInfo().size) return false;
+  if (fresh && repo.weaponInfo().size && repo.getMeta(`badgeText:${lang}`) !== null) return false;
   const v = await latestVersion(fetchJson);
-  const [text, main, sub, special] = await Promise.all([
+  const [text, main, sub, special, badges] = await Promise.all([
     fetchJson(`${REPO}/language/${DATAMINE_FILES[lang]}.json`),
     fetchJson(`${REPO}/mush/${v}/WeaponInfoMain.json`),
     fetchJson(`${REPO}/mush/${v}/WeaponInfoSub.json`),
     fetchJson(`${REPO}/mush/${v}/WeaponInfoSpecial.json`),
+    fetchJson(`${REPO}/mush/${v}/BadgeInfo.json`).catch(() => null), // the names do not wait for it
   ]);
   const rows = (x: unknown) => (Array.isArray(x) ? x as Row[] : []);
   const names = await datamineNames((text ?? {}) as Text, { main: rows(main), sub: rows(sub), special: rows(special) });
@@ -88,6 +90,7 @@ export async function refreshDatamine(
   storeTitles(repo, lang, text as Text, now);
   storeAwards(repo, lang, (text ?? {}) as Text, now);
   storeWeaponInfo(repo, rows(main), now);
+  storeBadges(repo, lang, (text ?? {}) as Text, badges, rows(special), now);
   const news = newsText((text ?? {}) as Text);
   if (Object.keys(news).length) repo.setMeta(`news:${lang}`, JSON.stringify({ at: now.toISOString(), news }));
   repo.setMeta(metaKey, now.toISOString());
@@ -105,6 +108,14 @@ function storeWeaponInfo(repo: Repo, main: Row[], now: Date) {
     weapons[r.Id] = { range: r.Range, family: r.__RowId.split("_")[0] };
   }
   if (Object.keys(weapons).length) repo.setMeta("weaponInfo", JSON.stringify({ at: now.toISOString(), weapons }));
+}
+
+/** The game's badges (1.9.1): their table, and a sentence for each in the game's own words. */
+function storeBadges(repo: Repo, lang: AppLang, text: Text, badges: unknown, special: Row[], now: Date) {
+  const table = readBadgeTable(badges);
+  if (table.length) repo.setMeta("badgeInfo", JSON.stringify({ at: now.toISOString(), table: table.map((b) => [b.id, b.cat, b.a, b.b, b.name]) }));
+  // Kept even when empty: the names are not downloaded again for them before next week.
+  if (table.length || repo.getMeta(`badgeText:${lang}`) === null) repo.setMeta(`badgeText:${lang}`, JSON.stringify({ at: now.toISOString(), text: badgeTexts(text, table, special) }));
 }
 
 /** The medal names of the language (CommonMsg/VS/VSAwardName), keyed by the game's own award ids. */

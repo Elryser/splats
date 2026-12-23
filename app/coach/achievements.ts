@@ -77,13 +77,13 @@ export function achInput(repo: Repo, acc: string, gapMin: number, now = new Date
       wins: p?.winCountTotal, rankMax: p?.udemaeMax, xMax: p?.xMax,
       seriesPower: Math.max(0, p?.extras?.weaponPower?.max ?? 0, ...weapons.map((w) => w.powerMax ?? 0)),
       weapons: weapons.map((w) => ({ id: w.id, win: w.win })), places,
+      badges: p?.extras?.badges.length ?? 0, stars: weapons.map((w) => w.level),
     },
   };
 }
 
 /** Counts again; `matches`: how many new ones (0: a review, a goal, a session that has just ended). */
-export function countAch(repo: Repo, acc: string, gapMin: number, matches: number, now = new Date()): Achievement[] {
-  const input = achInput(repo, acc, gapMin, now);
+export function countAch(repo: Repo, acc: string, gapMin: number, matches: number, now = new Date(), input = achInput(repo, acc, gapMin, now)): Achievement[] {
   if (!input.rows.length) return []; // before the first sync there is nothing to call a first count
   const { state, loud } = settle(readAch(repo, acc), achievements(input), now, matches);
   save(repo, acc, state);

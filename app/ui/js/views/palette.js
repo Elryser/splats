@@ -46,7 +46,8 @@ export async function openPalette(ctx, app) {
     page("#/analysis/review", t("analysis.tabReview"), an, "chart"), page("#/prep", t("prep.title"), t("nav.team")), page("#/studio", t("studio.title"), t("settings.title")),
     page("#/week/day-0", t("week.titleDay"), t("nav.sessions"), "wave"), page("#/week/week-0", t("week.title"), t("nav.sessions"), "wave"),
     page("#/week/month-0", t("week.titleMonth"), t("nav.sessions"), "wave"), page("#/week/season-0", t("week.titleSeason"), t("nav.sessions"), "wave"),
-    page("#/profile", t("profile.title")), page("#/achievements", t("ach.title"), t("profile.title")), page("#/achievements/records", t("records.title"), t("ach.title")), page("#/settings", t("settings.title"), null, "gear"),
+    page("#/profile", t("profile.title")), page("#/achievements", t("ach.title"), t("profile.title")), page("#/achievements/records", t("records.title"), t("ach.title")),
+    page("#/achievements/season", t("hub.season"), t("ach.title")), page("#/achievements/mastery", t("hub.mastery"), t("ach.title")), page("#/achievements/badges", t("hub.badges"), t("ach.title")), page("#/achievements/all", t("hub.all"), t("ach.title")), page("#/settings", t("settings.title"), null, "gear"),
   ];
   const actions = [
     { group: "actions", label: t("pal.lastSession"), lead: () => glyph("wave"), run: async () => {

@@ -1,10 +1,11 @@
-// The achievements (1.9): what is about to fall, then the 50 lines, bronze to diamond from left to right. The records,
-// which had their card in the profile, are the other half of the page.
+// The achievements (1.9): what is about to fall, then every line, bronze to diamond from left to right. Since 1.9.1 the
+// page also holds the week's challenges, the season, mastery and the game's badges (views/hub.js), and the records.
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { FAMILIES, latest, nearest, progressOf, TIERS, waiting } from "../ach_list.js";
 import { badge } from "../ach_badge.js";
 import { drawAchievement } from "../ach_share.js";
+import { drawGameBadges, drawMastery, drawSeason, drawWeek, seasonBadges } from "./hub.js";
 import { L, modal, num } from "./common.js";
 
 let fam = "all", st = "all"; // kept while the page is left and opened again
@@ -89,18 +90,30 @@ function list(ctx, d) {
   ];
 }
 
-export async function render(root, ctx, arg) {
-  const rec = arg === "records", d = await ctx.api.get("/api/achievements"), records = rec ? h("section", { class: "card" }) : null;
-  mount(root,
-    h("div", { class: "ach-head" },
-      h("div", {}, h("a", { class: "ach-back", href: "#/profile" }, h("svg", { width: 18, height: 18, viewBox: "0 0 18 18", "aria-hidden": "true" }, h("path", { d: "M11 3L5 9l6 6", fill: "none", stroke: "currentColor", "stroke-width": 2.6, "stroke-linecap": "round", "stroke-linejoin": "round" })), t("profile.title")),
-        h("h1", { class: "page-title" }, t("ach.title")),
-        h("p", { class: "ach-sum num" }, h("strong", {}, num(d.points)), `${t("ach.pointsOf", { n: num(d.pointsMax) })} · ${t("ach.countOf", { a: d.done, b: d.total })}`)),
-      h("nav", { class: "ach-seg", "aria-label": t("ach.title") }, [["", "ach.title"], ["/records", "records.title"]].map(([p, key]) => h("a", { href: `#/achievements${p}`, "aria-current": (p !== "") === rec ? "page" : null }, t(key))))),
-    rec ? records : list(ctx, d));
-  if (rec) await drawRecords(records, ctx);
+/** The page's tabs (1.9.1): its address says which one, #/achievements alone is the week. */
+const TABS = [["week", "hub.week"], ["season", "hub.season"], ["mastery", "hub.mastery"], ["badges", "hub.badges"], ["all", "hub.all"], ["records", "records.title"]];
+const DRAW = { week: drawWeek, season: drawSeason, mastery: drawMastery, badges: drawGameBadges };
+
+async function drawAll(box, ctx) {
+  const d = await ctx.api.get("/api/achievements");
+  mount(box,
+    h("div", { class: "ach-head" }, h("div", {}, h("h1", { class: "page-title" }, t("ach.title")),
+      h("p", { class: "ach-sum num" }, h("strong", {}, num(d.points)), `${t("ach.pointsOf", { n: num(d.pointsMax) })} · ${t("ach.countOf", { a: d.done, b: d.total })}`))),
+    list(ctx, d));
   // Seen: no longer new the next time. A phone only reads.
-  if (!rec && !ctx.status?.readOnly && (d.quiet || d.items.some((a) => a.isNew))) ctx.api.post("/api/achievements/seen").then(() => ctx.refreshStatus()).catch(() => {});
+  if (!ctx.status?.readOnly && (d.quiet || d.items.some((a) => a.isNew))) ctx.api.post("/api/achievements/seen").then(() => ctx.refreshStatus()).catch(() => {});
+}
+
+export async function render(root, ctx, arg) {
+  const tab = TABS.some(([id]) => id === arg) ? arg : "week", box = tab === "records" ? h("section", { class: "card" }) : h("div", { class: tab === "all" ? "stack" : "hub-box" });
+  const nav = h("nav", { class: "ach-seg", "aria-label": t("ach.title") }, TABS.map(([id, key]) => h("a", { href: id === "week" ? "#/achievements" : `#/achievements/${id}`, "aria-current": id === tab ? "page" : null }, t(key))));
+  mount(root,
+    h("div", { class: "hub-bar" }, h("a", { class: "ach-back", href: "#/profile" }, h("svg", { width: 18, height: 18, viewBox: "0 0 18 18", "aria-hidden": "true" }, h("path", { d: "M11 3L5 9l6 6", fill: "none", stroke: "currentColor", "stroke-width": 2.6, "stroke-linecap": "round", "stroke-linejoin": "round" })), t("profile.title")), nav),
+    box);
+  // On a phone the tabs scroll: the open one stays in sight.
+  const on = nav.querySelector('[aria-current="page"]');
+  nav.scrollLeft = Math.max(0, on.offsetLeft - nav.offsetLeft - 60);
+  await (tab === "records" ? drawRecords(box, ctx) : tab === "all" ? drawAll(box, ctx) : DRAW[tab](box, ctx));
 }
 
 // ---------------------------------------------------------------- in the profile
@@ -111,13 +124,14 @@ export async function drawAchievements(box, ctx) {
   const row = matchMedia("(max-width: 720px)").matches ? 3 : 4, near = nearest(d.items, row), last = latest(d.items, 12 - (near.length ? row : 0));
   const tiles = (title, items, note) => (items.length ? h("section", {}, h("h3", {}, title), h("ul", { class: "pf-tiles" }, items.map((a) => h("li", { title: a.desc }, badge(a, 80, alt(a)), h("strong", {}, a.name), h("span", { class: "num" }, note(a)))))) : null);
   mount(box,
-    h("div", { class: "between" }, h("div", {}, h("h2", {}, t("ach.title")), h("p", { class: "num" }, t("ach.line", { p: num(d.points), a: d.done, b: d.total }))), h("a", { class: "ach-go", href: "#/achievements" }, t("ach.all", { n: d.total }))),
+    h("div", { class: "between" }, h("div", {}, h("h2", {}, t("ach.title")), h("p", { class: "num" }, t("ach.line", { p: num(d.points), a: d.done, b: d.total }))), h("a", { class: "ach-go", href: "#/achievements/all" }, t("ach.all", { n: d.total }))),
     near.length || last.length ? null : h("p", { class: "muted" }, t("ach.empty")),
     tiles(t("ach.near"), near, (a) => {
       const p = progressOf(a);
       return p ? `${n1(p.value)} / ${n1(p.max)}` : t("ach.todo");
     }),
-    tiles(t("ach.last"), last, (a) => (a.at ? dayOf(a.at) : t("ach.before"))));
+    tiles(t("ach.last"), last, (a) => (a.at ? dayOf(a.at) : t("ach.before"))),
+    await seasonBadges(ctx));
 }
 
 // ---------------------------------------------------------------- records

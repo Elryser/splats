@@ -661,7 +661,9 @@
     "colors_mint": "Menta e rosa",
     "colors_safe": "Daltonico",
     "unlockSound": "Suono degli obiettivi",
-    "unlockSoundHelp": "Riprodotto dal PC quando sblocchi un obiettivo, anche a finestra chiusa. Sale con il grado, e ce n'è uno solo per partita."
+    "unlockSoundHelp": "Riprodotto dal PC quando sblocchi un obiettivo, anche a finestra chiusa. Sale con il grado, e ce n'è uno solo per partita.",
+    "weekNotice": "Riepilogo della domenica sera",
+    "weekNoticeHelp": "La tua settimana in una notifica, domenica alle 20, mai durante una sessione. PC spento: arriva al prossimo avvio."
   },
   "season": {
     "pick": "Stagione",
@@ -1130,7 +1132,8 @@
     "sgBest": "La tua giornata migliore",
     "sgDay": "Quel giorno",
     "sgRule": "Modalità più giocata",
-    "sgOpen": "Apri le sessioni"
+    "sgOpen": "Apri le sessioni",
+    "defis": "Sfide superate"
   },
   "bench": {
     "title": "Tu contro gli altri {weapon} delle tue partite",
@@ -2639,6 +2642,30 @@
     "achievements": {
       "t": "200 obiettivi da sbloccare",
       "x": "Dal bronzo al diamante, contando ciò che hai già fatto. Un suono quando ne sblocchi uno e un'immagine da condividere. I tuoi record sono accanto."
+    },
+    "defis": {
+      "t": "Tre sfide ogni lunedì",
+      "x": "Tratte dalle tue partite: la tua mappa peggiore, un gradino sopra il solito, un cambio. La domenica sera, la tua settimana in una notifica."
+    },
+    "season": {
+      "t": "Una stagione, 30 obiettivi, un distintivo",
+      "x": "Contano solo le partite della stagione. Il 1° marzo si riparte da zero e il distintivo resta nel Profilo."
+    },
+    "gamebadges": {
+      "t": "I distintivi del gioco e la tua maestria",
+      "x": "Quelli che hai, quelli che mancano e i più vicini. Accanto, un grado per ogni arma e ogni mappa."
+    },
+    "forecast": {
+      "t": "Batti il pronostico",
+      "x": "Prima della sessione, SPLATS dice quante partite su 10 vincerai. Il punteggio tra voi risale alle tue prime partite."
+    },
+    "ghost": {
+      "t": "Sfida il tuo fantasma",
+      "x": "Sei tu, una stagione prima, lo stesso giorno. In Partita X, modalità per modalità."
+    },
+    "voice": {
+      "t": "SPLATS può parlarti",
+      "x": "Una frase tra due partite, detta dal tuo PC. All'inizio è spenta: la attivi nelle Impostazioni e scegli di cosa parla."
     }
   },
   "studio": {
@@ -3233,6 +3260,24 @@
         "a": "Cifra tonda",
         "o": "Debito saldato",
         "d": "Tornado"
+      },
+      "badges": {
+        "b": "Appuntato",
+        "a": "Vetrina piena",
+        "o": "Trecento distintivi",
+        "d": "Muro di distintivi"
+      },
+      "stars5": {
+        "b": "Cinque stelle",
+        "a": "Mano ferma",
+        "o": "Costellazione",
+        "d": "Galassia"
+      },
+      "stars10": {
+        "b": "L'arma giusta",
+        "a": "Doppia vita",
+        "o": "Quattro maestrie",
+        "d": "Il cielo intero"
       }
     },
     "d": {
@@ -3293,7 +3338,12 @@
       "festOne": "Vinci una partita del Festival",
       "fest": "Vinci {n} partite del Festival",
       "weeks": "Gioca ogni settimana per {n} settimane",
-      "wins": "Vinci {n} partite, tutte le modalità"
+      "wins": "Vinci {n} partite, tutte le modalità",
+      "badges": "Avere {n} distintivi del gioco",
+      "stars5One": "Portare un'arma a 5★",
+      "stars5": "Portare {n} armi a 5★",
+      "stars10One": "Portare un'arma a 10★",
+      "stars10": "Portare {n} armi a 10★"
     },
     "s": {
       "alive": {
@@ -3421,5 +3471,252 @@
     "match": "Vedi la partita",
     "share": "Condividi",
     "points": "{n} punti"
+  },
+  "defi": {
+    "one": {
+      "sets": "Vincere un set X in {name}",
+      "ko": "Vincere una partita per KO"
+    },
+    "many": {
+      "map": "Vincere {n} partite su {name}",
+      "rule": "Vincere {n} partite in {name}",
+      "sets": "Vincere {n} set X in {name}",
+      "foe": "Vincere {n} partite contro quest'arma: {name}",
+      "specials": "Usare {m} armi speciali in {n} partite",
+      "ka": "Fare {m} splat e assist in {n} partite",
+      "deaths": "Finire {n} partite con {m} morti o meno",
+      "paint": "Colorare {m} punti in {n} partite",
+      "weapon": "Vincere {n} partite senza {name}",
+      "weapons": "Vincere con {n} armi diverse",
+      "maps": "Vincere su {n} mappe diverse",
+      "ko": "Vincere {n} partite per KO",
+      "after": "Vincere {n} partite subito dopo una sconfitta",
+      "modes": "Vincere nelle 4 modalità classificate"
+    },
+    "why": {
+      "map": "La tua mappa più dura: {v}% di vittorie.",
+      "rule": "La tua modalità più dura: {v}% di vittorie.",
+      "sets": "La tua modalità più bassa: {v} XP.",
+      "foe": "Ti ha battuto {v} volte in 3 mesi.",
+      "avg": "Di solito sei a {v} a partita.",
+      "weapon": "La usi nel {v}% delle partite.",
+      "after": "Ne vinci il {v}%."
+    },
+    "sa": {
+      "place": "Finire il piazzamento nelle 4 modalità",
+      "sets10": "Vincere 10 set X",
+      "sets30": "Vincere 30 set X",
+      "run": "Vincere 3 set X di fila",
+      "clean": "Vincere 5 set X per 3–0",
+      "xp100": "Guadagnare 100 XP dal piazzamento",
+      "up2": "Guadagnare 50 XP in 2 modalità",
+      "up4": "Guadagnare 50 XP nelle 4 modalità",
+      "best": "Superare il tuo XP massimo della scorsa stagione",
+      "series": "Superare 5 serie Anarchia",
+      "wins50": "Vincere 50 partite",
+      "wins150": "Vincere 150 partite",
+      "wins300": "Vincere 300 partite",
+      "maps10": "Vincere su 10 mappe",
+      "maps25": "Vincere su 25 mappe",
+      "weapons5": "Vincere con 5 armi",
+      "weapons12": "Vincere con 12 armi",
+      "modes": "Vincere nelle 4 modalità lo stesso giorno, 5 volte",
+      "fest": "Vincere 5 partite del Festival",
+      "team": "Giocare 5 set con la tua squadra",
+      "week1": "Completare una settimana di sfide",
+      "week4": "Completare 4 settimane di sfide",
+      "week8": "Completare 8 settimane di sfide",
+      "back1": "Riprenderti una delle tue mappe peggiori",
+      "back3": "Riprenderti 3 delle tue mappe peggiori",
+      "review": "Rivedere 10 partite morte per morte",
+      "fewer": "Morire una volta in meno a partita",
+      "promise": "Raggiungere 10 obiettivi di sessione",
+      "stop": "Fermarti 5 volte dopo 2 sconfitte",
+      "green": "Finire 10 sessioni in positivo"
+    },
+    "notify": "Sfida superata",
+    "notifyWeek": "Settimana completa: 3 sfide su 3",
+    "notifySeason": "Obiettivo di stagione sbloccato",
+    "notifyTier": "Distintivo di stagione: {tier} ({n} obiettivi)"
+  },
+  "say": {
+    "won": "Vinto.",
+    "lost": "Perso.",
+    "score": "{a} a {b}.",
+    "session": "{w} vittorie e {l} sconfitte in questa sessione.",
+    "setWon": "Set vinto {a} a {b}.",
+    "setLost": "Set perso {a} a {b}.",
+    "xpUp": "{n} punti in più.",
+    "xpDown": "{n} punti in meno.",
+    "decisive": "Partita decisiva.",
+    "decisiveRate": "Ne hai vinti {w} su {n}.",
+    "deathsHigh": "{n} morti, {d} più del solito. Gioca un po' più indietro.",
+    "deathsLow": "Morti: {n}. Molto meglio del solito.",
+    "noDeath": "Nessuna morte. Continua così.",
+    "specials": "{n} armi speciali, meglio del solito.",
+    "kills": "{n} splat. La tua media è {m}.",
+    "paint": "{n} punti colorati, ben più del solito.",
+    "streakLoss": "{n} sconfitte di fila. Fai una pausa di 5 minuti.",
+    "streakWin": "{n} vittorie di fila.",
+    "ideal": "Hai superato la tua durata ideale. Un'altra, o ci fermiamo?",
+    "defi": "Sfida superata: {name}.",
+    "defiNear": "Ancora una volta per la tua sfida: {name}.",
+    "ach": "Obiettivo sbloccato: {name}.",
+    "season": "Obiettivo di stagione: {name}.",
+    "goal": "{stat}: {v} a partita. Il tuo obiettivo è {t}.",
+    "goalMet": "{stat}: {v} a partita, obiettivo di {t} raggiunto.",
+    "next": "Tra {n} minuti: {rule}, su {a} e {b}.",
+    "forecast": "Pronostico: {n} su 10. Fai di meglio.",
+    "forecastWon": "{a} vittorie su {n}, io dicevo {b}. Ben fatto.",
+    "forecastEnd": "{a} vittorie su {n}, io dicevo {b}.",
+    "cue": "Il tuo promemoria: {text}",
+    "end": "Sessione finita: {w} vittorie, {l} sconfitte.",
+    "sample": "Set vinto 3 a 1. 11 punti in più. Un altro?"
+  },
+  "voice": {
+    "title": "La voce",
+    "on": "SPLATS ti parla",
+    "onHelp": "Il PC dice una frase tra due partite, anche a finestra chiusa: la senti dalla console. Se OBS cattura l'audio del PC, la sentono anche i tuoi spettatori.",
+    "who": "Voce",
+    "auto": "Quella della tua lingua",
+    "whoHelp": "Sono le voci di Windows. Puoi aggiungerne in Windows: Impostazioni, Data/ora e lingua, Riconoscimento vocale.",
+    "rate": "Velocità",
+    "volume": "Volume",
+    "amount": "Dopo una partita",
+    "amount1": "Una frase",
+    "amount2": "Due frasi",
+    "amount3": "Tre frasi",
+    "amountHelp": "Tiene sempre la cosa più utile.",
+    "topics": "Può parlare di",
+    "t": {
+      "result": "Risultato e punteggio",
+      "set": "Fine del set, XP e partita decisiva",
+      "play": "Il tuo gioco, rispetto al solito",
+      "break": "Pause e serie di sconfitte",
+      "goals": "Sfide, obiettivi e traguardi",
+      "forecast": "Pronostico della sessione",
+      "next": "Prossime mappe, 10 minuti prima",
+      "end": "Riepilogo a fine sessione"
+    },
+    "quiet": "Zitta di notte",
+    "quietFrom": "dalle",
+    "quietTo": "alle",
+    "preview": "Dopo la tua ultima partita avrebbe detto",
+    "previewNone": "Niente: questi argomenti sono disattivati o non ci sono ancora partite.",
+    "test": "Ascolta",
+    "tested": "Inviato: parla sul PC tra pochi secondi.",
+    "saidOk": "Ha parlato. Non hai sentito nulla? Controlla volume e uscita audio del PC.",
+    "saidNone": "Su questo PC non c'è una voce nella tua lingua. Aggiungila in Windows: Impostazioni, Data/ora e lingua, Riconoscimento vocale.",
+    "saidError": "Windows non è riuscito a parlare. Controlla l'uscita audio o scegli un'altra voce."
+  },
+  "hub": {
+    "week": "Questa settimana",
+    "season": "Stagione",
+    "mastery": "Maestria",
+    "badges": "Distintivi del gioco",
+    "all": "Tutti gli obiettivi",
+    "daysLeft": "Mancano {n} giorni",
+    "lastDay": "Ultimo giorno",
+    "weekDone": "Settimana completa",
+    "weekHelp": "Tre nuove sfide ogni lunedì, tratte dalle tue partite.",
+    "weekEmpty": "Gioca qualche partita: le sfide di lunedì prossimo nasceranno dal tuo gioco.",
+    "swap": "Cambia questa sfida",
+    "swapHelp": "Un solo cambio a settimana",
+    "swapNone": "Non c'è altro da proporre questa settimana.",
+    "doneOn": "Superata: {day}",
+    "weeks": "Le tue settimane della stagione",
+    "weeksFull": "Settimane complete: {a}. Una settimana saltata non cancella nulla.",
+    "weekAlt": "Settimana {n}: {a} sfide su 3",
+    "review": "Vedi il riepilogo della settimana",
+    "day": "Giorno {a} di {b}. Il {date} si riparte da zero e il distintivo resta tuo.",
+    "g": {
+      "rank": "Classifica",
+      "play": "Giocare",
+      "grow": "Migliorare"
+    },
+    "out": "su {n}",
+    "won": "Vinto",
+    "more": "ancora {n}",
+    "fact": "Fatto",
+    "past": "Le tue stagioni passate",
+    "pastHelp": "Contate sulle partite che SPLATS ha conservato.",
+    "noTier": "senza distintivo",
+    "maps": "Mappe",
+    "weapons": "Armi",
+    "mapsHelp": "La tua percentuale di vittorie, mappa per mappa e modalità per modalità.",
+    "weaponsHelp": "Le tue vittorie con ogni arma, dall'inizio del gioco.",
+    "ruleWins": "{n} vittorie",
+    "ruleRate": "{p}% su {n} partite",
+    "mapsCount": "{a} mappe su 25",
+    "mapsEmpty": "Gioca partite classificate: le tue mappe appariranno qui.",
+    "cell": "{map}, {rule}: {w} vittorie su {n}",
+    "nextTier": "{tier} tra {n} vittorie",
+    "nextRate": "{tier}: {what}",
+    "top": "Il grado più alto",
+    "moreWeapons": "Vedi tutte le {n} armi",
+    "badgesN": "{n} distintivi del gioco",
+    "badgesOf": "In Splatoon 3 ce ne sono {n} alla tua portata, {w} per le armi.",
+    "nStar": "{name} a {n}★",
+    "nStarLeft": "Ancora {n} punti",
+    "nStars4": "{n} armi a 4★",
+    "nNow": "Sei a {n}",
+    "nLevel": "Livello {n}",
+    "nTop": "Top {n} nelle partite X",
+    "nTopNow": "Il tuo miglior posto: {n}, in {rule}",
+    "nPower": "{n} XP in una modalità",
+    "families": "Per famiglia",
+    "fam": {
+      "weapons": "Armi",
+      "specials": "Armi speciali",
+      "battles": "Partite",
+      "fest": "Festival",
+      "salmon": "Salmon Run",
+      "story": "Storia",
+      "cards": "Carte e tornei",
+      "shops": "Negozi e abbigliamento"
+    },
+    "famOpen": "{name}: vedi cosa hai e cosa manca",
+    "have": "Li hai ({n})",
+    "missing": "Ti mancano ({n})",
+    "starRow": "Armi a {n}★",
+    "noTable": "L'elenco completo arriva con i nomi del gioco, una volta a settimana. Intanto, ecco i tuoi.",
+    "badgeAch": "Gli obiettivi SPLATS collegati",
+    "seasonBadges": "Distintivi di stagione"
+  },
+  "prono": {
+    "title": "Pronostico",
+    "said": "SPLATS ti vede a {n} su 10",
+    "ifNow": "Se giochi adesso: {what}",
+    "live": "Sei a {a} su {b}",
+    "you": "Tu",
+    "score": "Tu {a}, SPLATS {b}",
+    "last": "Ultima sessione: {a} su {n}, SPLATS diceva {b}",
+    "off": "In media sbaglia di {v} partite su 10",
+    "help": "Conta le prime 10 partite di ogni sessione, con ciò che sapeva subito prima.",
+    "need": "Ancora {n} partite e SPLATS farà un pronostico.",
+    "chart": "Le tue ultime sessioni contro il pronostico",
+    "notify": "Hai battuto il pronostico",
+    "notifyBody": "{a} vittorie su {n}, SPLATS diceva {b}."
+  },
+  "ghost": {
+    "title": "Il tuo fantasma",
+    "ahead": "{n} XP davanti al tuo fantasma",
+    "behind": "{n} XP dietro al tuo fantasma",
+    "even": "Alla pari con il tuo fantasma",
+    "help": "Il tuo fantasma sei tu, lo stesso giorno: {season}.",
+    "you": "Tu, {xp}",
+    "it": "Il tuo fantasma, {xp}",
+    "end": "Finirà a {xp}",
+    "notYet": "Il tuo fantasma inizia questa modalità solo al giorno {n}.",
+    "noMine": "Gioca questa modalità in X: il tuo fantasma è già a {xp}.",
+    "none": "SPLATS non ha partite X di una stagione passata in questa modalità. Il fantasma arriverà nella prossima.",
+    "alt": "I tuoi XP giorno per giorno in {rule} e quelli del fantasma"
+  },
+  "sunday": {
+    "title": "La tua settimana in breve",
+    "record": "{w} vittorie, {l} sconfitte.",
+    "xp": "{n} XP in {rule}.",
+    "defis": "{a} sfide su 3.",
+    "map": "Mappa migliore: {name}."
   }
 }

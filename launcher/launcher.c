@@ -9,9 +9,13 @@
 #ifndef _UNICODE
 #define _UNICODE
 #endif
+#define COBJMACROS
 #include <windows.h>
 #include <shellapi.h>
 #include <mmsystem.h>
+#include <initguid.h>
+#include <objbase.h>
+#include <sapi.h>
 #include <stdio.h>
 #include <wchar.h>
 
@@ -309,6 +313,122 @@ static void playEngineSound(const wchar_t *path) {
   else PlaySoundW(path, NULL, SND_FILENAME | SND_ASYNC | SND_NODEFAULT); /* a WAV still plays without MCI */
 }
 
+/* ---------- the voice (1.9.1): what the engine asks to say, with the voices of Windows ---------- */
+
+/* The voices added in Windows' settings are in the second place; both work the same way. */
+static const wchar_t *VOICE_PLACES[] = {L"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech_OneCore\\Voices", L"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices"};
+static ISpVoice *g_voice = NULL;
+static BOOL g_com = FALSE;
+
+/* Calls fn for each voice (its id, its languages "40C;C", its name) until it returns TRUE; that voice is returned, to be released. */
+static ISpObjectToken *eachVoice(BOOL (*fn)(const wchar_t *id, const wchar_t *langs, const wchar_t *name, void *arg), void *arg) {
+  for (int i = 0; i < 2; i++) {
+    ISpObjectTokenCategory *cat = NULL;
+    IEnumSpObjectTokens *all = NULL;
+    ISpObjectToken *t = NULL;
+    if (FAILED(CoCreateInstance(&CLSID_SpObjectTokenCategory, NULL, CLSCTX_ALL, &IID_ISpObjectTokenCategory, (void **)&cat))) continue;
+    if (SUCCEEDED(ISpObjectTokenCategory_SetId(cat, VOICE_PLACES[i], FALSE)) && SUCCEEDED(ISpObjectTokenCategory_EnumTokens(cat, NULL, NULL, &all)) && all) {
+      while (IEnumSpObjectTokens_Next(all, 1, &t, NULL) == S_OK && t) {
+        WCHAR *id = NULL, *name = NULL, *langs = NULL;
+        ISpDataKey *attr = NULL;
+        ISpObjectToken_GetId(t, &id);
+        ISpObjectToken_GetStringValue(t, NULL, &name);
+        if (SUCCEEDED(ISpObjectToken_OpenKey(t, L"Attributes", &attr)) && attr) {
+          ISpDataKey_GetStringValue(attr, L"Language", &langs);
+          ISpDataKey_Release(attr);
+        }
+        BOOL stop = id && fn(id, langs ? langs : L"", name ? name : id, arg);
+        CoTaskMemFree(id);
+        CoTaskMemFree(name);
+        CoTaskMemFree(langs);
+        if (stop) break;
+        ISpObjectToken_Release(t);
+        t = NULL;
+      }
+      IEnumSpObjectTokens_Release(all);
+    }
+    ISpObjectTokenCategory_Release(cat);
+    if (t) return t;
+  }
+  return NULL;
+}
+
+static BOOL listVoice(const wchar_t *id, const wchar_t *langs, const wchar_t *name, void *arg) {
+  wchar_t line[700];
+  char utf[2100];
+  DWORD put;
+  swprintf(line, 700, L"%.300ls\t%.40ls\t%.200ls\n", id, langs, name);
+  int n = WideCharToMultiByte(CP_UTF8, 0, line, -1, utf, sizeof utf, NULL, NULL);
+  if (n > 1) WriteFile((HANDLE)arg, utf, (DWORD)(n - 1), &put, NULL);
+  return FALSE;
+}
+static BOOL voiceIs(const wchar_t *id, const wchar_t *langs, const wchar_t *name, void *arg) {
+  (void)langs; (void)name;
+  return _wcsicmp(id, (const wchar_t *)arg) == 0;
+}
+/* arg: one language, "40C". */
+static BOOL voiceSpeaks(const wchar_t *id, const wchar_t *langs, const wchar_t *name, void *arg) {
+  (void)id; (void)name;
+  size_t n = wcslen((const wchar_t *)arg);
+  for (const wchar_t *p = langs; *p;) {
+    size_t len = wcscspn(p, L";");
+    if (len == n && _wcsnicmp(p, (const wchar_t *)arg, n) == 0) return TRUE;
+    p += len + (p[len] == L';');
+  }
+  return FALSE;
+}
+
+/* <data>\run\say.json: { "list": "1" } writes the voices in run\voices.txt; { "text", "voice", "langs", "rate", "volume" }
+   says the text, over whatever was being said. run\voice then holds "ok", "none" (no voice for this language) or "error". */
+static void sayEngineText(void) {
+  wchar_t file[MAX_PATH], out[MAX_PATH], tmp[MAX_PATH];
+  joinPath(file, MAX_PATH, g_runDir, L"say.json");
+  if (!fileExists(file)) return;
+  static char buf[8193];
+  static wchar_t wide[8193], text[1200];
+  int got = readSmallFile(file, buf, sizeof buf);
+  DeleteFileW(file); /* valid or not, never said twice */
+  int n = got > 0 ? MultiByteToWideChar(CP_UTF8, 0, buf, got, wide, 8192) : 0;
+  if (n <= 0) return;
+  wide[n] = 0;
+  if (!g_com) g_com = SUCCEEDED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED));
+  wchar_t v[300];
+  if (jsonString(wide, L"list", v, 300)) {
+    joinPath(out, MAX_PATH, g_runDir, L"voices.txt");
+    joinPath(tmp, MAX_PATH, g_runDir, L"voices.tmp");
+    HANDLE f = CreateFileW(tmp, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (f != INVALID_HANDLE_VALUE) {
+      ISpObjectToken *none = eachVoice(listVoice, f);
+      if (none) ISpObjectToken_Release(none);
+      CloseHandle(f);
+      MoveFileExW(tmp, out, MOVEFILE_REPLACE_EXISTING);
+    }
+  }
+  if (!jsonString(wide, L"text", text, 1200) || !text[0]) return;
+  joinPath(out, MAX_PATH, g_runDir, L"voice");
+  ISpObjectToken *t = jsonString(wide, L"voice", v, 300) && v[0] ? eachVoice(voiceIs, v) : NULL;
+  wchar_t langs[64];
+  if (!t && jsonString(wide, L"langs", langs, 64)) {
+    wchar_t *next = NULL;
+    for (wchar_t *l = wcstok(langs, L";", &next); l && !t; l = wcstok(NULL, L";", &next)) t = eachVoice(voiceSpeaks, l);
+  }
+  if (!t) {
+    writeSmallFile(out, "none");
+    return;
+  }
+  HRESULT hr = g_voice ? S_OK : CoCreateInstance(&CLSID_SpVoice, NULL, CLSCTX_ALL, &IID_ISpVoice, (void **)&g_voice);
+  if (SUCCEEDED(hr) && g_voice) {
+    ISpVoice_Speak(g_voice, NULL, SPF_PURGEBEFORESPEAK | SPF_ASYNC, NULL);
+    hr = ISpVoice_SetVoice(g_voice, t);
+    int rate = jsonString(wide, L"rate", v, 300) ? _wtoi(v) : 0, volume = jsonString(wide, L"volume", v, 300) ? _wtoi(v) : 100;
+    ISpVoice_SetRate(g_voice, rate < -10 ? -10 : rate > 10 ? 10 : rate);
+    ISpVoice_SetVolume(g_voice, (USHORT)(volume < 0 ? 0 : volume > 100 ? 100 : volume));
+    if (SUCCEEDED(hr)) hr = ISpVoice_Speak(g_voice, text, SPF_ASYNC | SPF_IS_NOT_XML, NULL);
+  }
+  ISpObjectToken_Release(t);
+  writeSmallFile(out, SUCCEEDED(hr) ? "ok" : "error");
+}
+
 /* Shows the oldest pending notification from <data>\run\notify (one per timer tick), then deletes the file. */
 static void showEngineNotification(void) {
   wchar_t dir[MAX_PATH], pattern[MAX_PATH], file[MAX_PATH];
@@ -520,6 +640,11 @@ static void showMenu(void) {
 static void quit(void) {
   g_quitting = TRUE;
   if (g_soundOpen) mciSendStringW(L"close splatsnd", NULL, 0, NULL);
+  if (g_voice) {
+    ISpVoice_Speak(g_voice, NULL, SPF_PURGEBEFORESPEAK | SPF_ASYNC, NULL);
+    ISpVoice_Release(g_voice);
+    g_voice = NULL;
+  }
   Shell_NotifyIconW(NIM_DELETE, &g_nid);
   if (g_job) CloseHandle(g_job); /* JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE stops the engine */
   PostQuitMessage(0);
@@ -566,6 +691,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     } else if (wp == TIMER_AUTOSTART_SYNC) {
       syncAutostartFromFile();
       showEngineNotification();
+      sayEngineText();
     }
     return 0;
   case WM_ENDSESSION:

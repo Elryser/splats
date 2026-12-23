@@ -661,7 +661,9 @@
     "colors_mint": "Mint en roze",
     "colors_safe": "Kleurenblind",
     "unlockSound": "Geluid bij prestaties",
-    "unlockSoundHelp": "Afgespeeld door de pc als je een prestatie behaalt, ook met het venster dicht. Het stijgt met de rang, en er is er maar één per match."
+    "unlockSoundHelp": "Afgespeeld door de pc als je een prestatie behaalt, ook met het venster dicht. Het stijgt met de rang, en er is er maar één per match.",
+    "weekNotice": "Overzicht op zondagavond",
+    "weekNoticeHelp": "Je week in één melding, zondag om 20.00 uur, nooit tijdens een sessie. Pc uit: hij komt bij de volgende start."
   },
   "season": {
     "pick": "Seizoen",
@@ -1130,7 +1132,8 @@
     "sgBest": "Je beste dag",
     "sgDay": "Die dag",
     "sgRule": "Meest gespeelde modus",
-    "sgOpen": "Sessies openen"
+    "sgOpen": "Sessies openen",
+    "defis": "Uitdagingen gehaald"
   },
   "bench": {
     "title": "Jij tegen de andere {weapon}-spelers in je gevechten",
@@ -2639,6 +2642,30 @@
     "achievements": {
       "t": "200 prestaties om te behalen",
       "x": "Van brons tot diamant, met alles wat je al hebt gedaan. Een geluid als je er een behaalt en een plaatje om te delen. Je records staan ernaast."
+    },
+    "defis": {
+      "t": "Elke maandag drie uitdagingen",
+      "x": "Uit je eigen matches: je slechtste map, een stapje boven normaal, iets anders. Zondagavond je week in één melding."
+    },
+    "season": {
+      "t": "Eén seizoen, 30 prestaties, één badge",
+      "x": "Alleen matches van het seizoen tellen. Op 1 maart begint alles opnieuw en blijft je badge op je Profiel."
+    },
+    "gamebadges": {
+      "t": "De badges uit het spel, en je meesterschap",
+      "x": "Wat je hebt, wat je mist en wat het dichtst bij is. Daarnaast een rang per wapen en per map."
+    },
+    "forecast": {
+      "t": "Versla de voorspelling",
+      "x": "Voor je sessie zegt SPLATS hoeveel van de 10 matches je wint. De stand tussen jullie gaat terug tot je eerste matches."
+    },
+    "ghost": {
+      "t": "Neem het op tegen je geest",
+      "x": "Dat ben jij, een seizoen eerder, op dezelfde dag. Bij X-matches, per modus."
+    },
+    "voice": {
+      "t": "SPLATS kan tegen je praten",
+      "x": "Een zin tussen twee matches, uitgesproken door je pc. Staat eerst uit: je zet hem aan bij Instellingen en kiest waarover hij praat."
     }
   },
   "studio": {
@@ -3233,6 +3260,24 @@
         "a": "Rond getal",
         "o": "Schuld vereffend",
         "d": "Tornado"
+      },
+      "badges": {
+        "b": "Opgespeld",
+        "a": "Volle vitrine",
+        "o": "Driehonderd badges",
+        "d": "Muur vol badges"
+      },
+      "stars5": {
+        "b": "Vijf sterren",
+        "a": "Vaste hand",
+        "o": "Sterrenbeeld",
+        "d": "Melkweg"
+      },
+      "stars10": {
+        "b": "Eén echt wapen",
+        "a": "Dubbelleven",
+        "o": "Viervoudig meester",
+        "d": "De hele hemel"
       }
     },
     "d": {
@@ -3293,7 +3338,12 @@
       "festOne": "Win een Splatfest-match",
       "fest": "Win {n} Splatfest-matches",
       "weeks": "Speel {n} weken lang elke week",
-      "wins": "Win {n} matches, alle modi"
+      "wins": "Win {n} matches, alle modi",
+      "badges": "{n} badges uit het spel hebben",
+      "stars5One": "Een wapen naar 5★ brengen",
+      "stars5": "{n} wapens naar 5★ brengen",
+      "stars10One": "Een wapen naar 10★ brengen",
+      "stars10": "{n} wapens naar 10★ brengen"
     },
     "s": {
       "alive": {
@@ -3421,5 +3471,252 @@
     "match": "Match bekijken",
     "share": "Delen",
     "points": "{n} punten"
+  },
+  "defi": {
+    "one": {
+      "sets": "Een X-set winnen in {name}",
+      "ko": "Een match winnen met KO"
+    },
+    "many": {
+      "map": "{n} matches winnen op {name}",
+      "rule": "{n} matches winnen in {name}",
+      "sets": "{n} X-sets winnen in {name}",
+      "foe": "{n} matches winnen tegen dit wapen: {name}",
+      "specials": "{m} specials gebruiken in {n} matches",
+      "ka": "{m} splats en assists halen in {n} matches",
+      "deaths": "{n} matches afronden met {m} deaths of minder",
+      "paint": "{m} punten inkten in {n} matches",
+      "weapon": "{n} matches winnen zonder {name}",
+      "weapons": "Winnen met {n} verschillende wapens",
+      "maps": "Winnen op {n} verschillende maps",
+      "ko": "{n} matches winnen met KO",
+      "after": "{n} matches winnen direct na een nederlaag",
+      "modes": "Winnen in alle 4 ranked modi"
+    },
+    "why": {
+      "map": "Je lastigste map: {v}% winst.",
+      "rule": "Je lastigste modus: {v}% winst.",
+      "sets": "Je laagste modus: {v} XP.",
+      "foe": "Het versloeg je {v} keer in 3 maanden.",
+      "avg": "Normaal zit je op {v} per match.",
+      "weapon": "Je speelt het in {v}% van je matches.",
+      "after": "Daarvan win je {v}%."
+    },
+    "sa": {
+      "place": "De plaatsing afronden in alle 4 modi",
+      "sets10": "10 X-sets winnen",
+      "sets30": "30 X-sets winnen",
+      "run": "3 X-sets op rij winnen",
+      "clean": "5 X-sets winnen met 3–0",
+      "xp100": "100 XP winnen sinds je plaatsing",
+      "up2": "50 XP winnen in 2 modi",
+      "up4": "50 XP winnen in alle 4 modi",
+      "best": "Je beste XP van vorig seizoen verslaan",
+      "series": "5 Anarchie-series halen",
+      "wins50": "50 matches winnen",
+      "wins150": "150 matches winnen",
+      "wins300": "300 matches winnen",
+      "maps10": "Winnen op 10 maps",
+      "maps25": "Winnen op 25 maps",
+      "weapons5": "Winnen met 5 wapens",
+      "weapons12": "Winnen met 12 wapens",
+      "modes": "5 keer op één dag winnen in alle 4 modi",
+      "fest": "5 Splatfest-matches winnen",
+      "team": "5 sets spelen met je team",
+      "week1": "Een week uitdagingen afronden",
+      "week4": "4 weken uitdagingen afronden",
+      "week8": "8 weken uitdagingen afronden",
+      "back1": "Een van je slechtste maps terugpakken",
+      "back3": "3 van je slechtste maps terugpakken",
+      "review": "10 matches death voor death terugkijken",
+      "fewer": "Eén keer minder doodgaan per match",
+      "promise": "10 sessiedoelen halen",
+      "stop": "5 keer stoppen na 2 nederlagen",
+      "green": "10 sessies in de plus afsluiten"
+    },
+    "notify": "Uitdaging gehaald",
+    "notifyWeek": "Volle week: 3 van 3 uitdagingen",
+    "notifySeason": "Seizoensprestatie behaald",
+    "notifyTier": "Seizoensbadge: {tier} ({n} prestaties)"
+  },
+  "say": {
+    "won": "Gewonnen.",
+    "lost": "Verloren.",
+    "score": "{a} tegen {b}.",
+    "session": "{w} winst en {l} verlies in deze sessie.",
+    "setWon": "Set gewonnen, {a} tegen {b}.",
+    "setLost": "Set verloren, {a} tegen {b}.",
+    "xpUp": "{n} punten erbij.",
+    "xpDown": "{n} punten eraf.",
+    "decisive": "Beslissende match.",
+    "decisiveRate": "Daarvan won je er {w} van {n}.",
+    "deathsHigh": "{n} deaths, {d} meer dan normaal. Speel een stap verder naar achteren.",
+    "deathsLow": "Deaths: {n}. Veel beter dan normaal.",
+    "noDeath": "Geen enkele death. Ga zo door.",
+    "specials": "{n} specials, beter dan normaal.",
+    "kills": "{n} splats. Je gemiddelde is {m}.",
+    "paint": "{n} punten geïnkt, veel meer dan normaal.",
+    "streakLoss": "{n} nederlagen op rij. Neem 5 minuten pauze.",
+    "streakWin": "{n} keer winst op rij.",
+    "ideal": "Je ideale duur is voorbij. Nog een, of stoppen?",
+    "defi": "Uitdaging gehaald: {name}.",
+    "defiNear": "Nog één keer voor je uitdaging: {name}.",
+    "ach": "Prestatie behaald: {name}.",
+    "season": "Seizoensprestatie: {name}.",
+    "goal": "{stat}: {v} per match. Je doel is {t}.",
+    "goalMet": "{stat}: {v} per match, het doel van {t} is gehaald.",
+    "next": "Over {n} minuten: {rule}, op {a} en {b}.",
+    "forecast": "Voorspelling: {n} van de 10. Doe het beter.",
+    "forecastWon": "{a} keer winst van {n}, ik zei {b}. Goed gespeeld.",
+    "forecastEnd": "{a} keer winst van {n}, ik zei {b}.",
+    "cue": "Je aandachtspunt: {text}",
+    "end": "Sessie voorbij: {w} winst, {l} verlies.",
+    "sample": "Set gewonnen, 3 tegen 1. 11 punten erbij. Nog een?"
+  },
+  "voice": {
+    "title": "De stem",
+    "on": "SPLATS praat tegen je",
+    "onHelp": "Je pc zegt een zin tussen twee matches, ook met het venster dicht: je hoort hem bij de console. Als OBS het pc-geluid opneemt, horen je kijkers hem ook.",
+    "who": "Stem",
+    "auto": "Die van je taal",
+    "whoHelp": "Dit zijn de stemmen van Windows. Je voegt er meer toe in Windows: Instellingen, Tijd en taal, Spraak.",
+    "rate": "Snelheid",
+    "volume": "Volume",
+    "amount": "Na een match",
+    "amount1": "Eén zin",
+    "amount2": "Twee zinnen",
+    "amount3": "Drie zinnen",
+    "amountHelp": "Hij kiest altijd het nuttigste.",
+    "topics": "Hij mag praten over",
+    "t": {
+      "result": "Uitslag en stand",
+      "set": "Einde van een set, XP en beslissende match",
+      "play": "Je spel, vergeleken met normaal",
+      "break": "Pauzes en verliesreeksen",
+      "goals": "Uitdagingen, prestaties en doelen",
+      "forecast": "Voorspelling van de sessie",
+      "next": "Volgende maps, 10 minuten van tevoren",
+      "end": "Samenvatting na de sessie"
+    },
+    "quiet": "'s Nachts stil",
+    "quietFrom": "van",
+    "quietTo": "tot",
+    "preview": "Na je laatste match had hij gezegd",
+    "previewNone": "Niets: deze onderwerpen staan uit, of er is nog geen match.",
+    "test": "Luisteren",
+    "tested": "Verstuurd: hij praat over een paar seconden op de pc.",
+    "saidOk": "Hij heeft gepraat. Niets gehoord? Kijk naar het volume en de audio-uitvoer van de pc.",
+    "saidNone": "Geen stem in je taal op deze pc. Voeg er een toe in Windows: Instellingen, Tijd en taal, Spraak.",
+    "saidError": "Windows kon niet praten. Kijk naar de audio-uitvoer, of kies een andere stem."
+  },
+  "hub": {
+    "week": "Deze week",
+    "season": "Seizoen",
+    "mastery": "Meesterschap",
+    "badges": "Badges uit het spel",
+    "all": "Alle prestaties",
+    "daysLeft": "Nog {n} dagen",
+    "lastDay": "Laatste dag",
+    "weekDone": "Volle week",
+    "weekHelp": "Elke maandag drie nieuwe uitdagingen, uit je eigen matches.",
+    "weekEmpty": "Speel een paar matches: maandag komen de uitdagingen uit je eigen spel.",
+    "swap": "Deze wisselen",
+    "swapHelp": "Eén wissel per week",
+    "swapNone": "Deze week is er niets anders.",
+    "doneOn": "Gehaald: {day}",
+    "weeks": "Je weken dit seizoen",
+    "weeksFull": "Volle weken: {a}. Een gemiste week wist niets.",
+    "weekAlt": "Week {n}: {a} van 3 uitdagingen",
+    "review": "Weekoverzicht bekijken",
+    "day": "Dag {a} van {b}. Op {date} begint alles opnieuw en houd je de badge.",
+    "g": {
+      "rank": "Ranked",
+      "play": "Spelen",
+      "grow": "Beter worden"
+    },
+    "out": "van {n}",
+    "won": "Behaald",
+    "more": "nog {n}",
+    "fact": "Klaar",
+    "past": "Je vorige seizoenen",
+    "pastHelp": "Geteld uit de matches die SPLATS heeft bewaard.",
+    "noTier": "zonder badge",
+    "maps": "Maps",
+    "weapons": "Wapens",
+    "mapsHelp": "Je winstpercentage, per map en per modus.",
+    "weaponsHelp": "Je overwinningen met elk wapen, sinds het begin van het spel.",
+    "ruleWins": "{n} keer winst",
+    "ruleRate": "{p}% over {n} matches",
+    "mapsCount": "{a} van 25 maps",
+    "mapsEmpty": "Speel ranked matches: je maps verschijnen hier.",
+    "cell": "{map}, {rule}: {w} van {n} gewonnen",
+    "nextTier": "{tier} over {n} keer winst",
+    "nextRate": "{tier}: {what}",
+    "top": "De hoogste rang",
+    "moreWeapons": "Alle {n} wapens bekijken",
+    "badgesN": "{n} badges uit het spel",
+    "badgesOf": "Splatoon 3 heeft er {n} binnen je bereik, waarvan {w} voor wapens.",
+    "nStar": "{name} op {n}★",
+    "nStarLeft": "Nog {n} punten",
+    "nStars4": "{n} wapens op 4★",
+    "nNow": "Je zit op {n}",
+    "nLevel": "Level {n}",
+    "nTop": "Top {n} in X-matches",
+    "nTopNow": "Je beste plek: {n}, in {rule}",
+    "nPower": "{n} XP in één modus",
+    "families": "Per groep",
+    "fam": {
+      "weapons": "Wapens",
+      "specials": "Specials",
+      "battles": "Matches",
+      "fest": "Splatfests",
+      "salmon": "Salmon Run",
+      "story": "Verhaal",
+      "cards": "Kaarten en toernooien",
+      "shops": "Winkels en uitrusting"
+    },
+    "famOpen": "{name}: bekijk wat je hebt en wat ontbreekt",
+    "have": "Heb je ({n})",
+    "missing": "Ontbreekt nog ({n})",
+    "starRow": "Wapens op {n}★",
+    "noTable": "De volledige lijst komt met de namen uit het spel, één keer per week. Tot dan zie je hier de jouwe.",
+    "badgeAch": "De bijbehorende SPLATS-prestaties",
+    "seasonBadges": "Seizoensbadges"
+  },
+  "prono": {
+    "title": "Voorspelling",
+    "said": "SPLATS ziet je op {n} van de 10",
+    "ifNow": "Als je nu speelt: {what}",
+    "live": "Je staat op {a} van {b}",
+    "you": "Jij",
+    "score": "Jij {a}, SPLATS {b}",
+    "last": "Laatste sessie: {a} van {n}, SPLATS zei {b}",
+    "off": "Gemiddeld zit hij er {v} van de 10 matches naast",
+    "help": "Hij telt de eerste 10 matches van elke sessie, met wat hij vlak daarvoor wist.",
+    "need": "Nog {n} matches en SPLATS doet een voorspelling.",
+    "chart": "Je laatste sessies tegen de voorspelling",
+    "notify": "Je hebt de voorspelling verslagen",
+    "notifyBody": "{a} keer winst van {n}, SPLATS zei {b}."
+  },
+  "ghost": {
+    "title": "Je geest",
+    "ahead": "{n} XP voor je geest",
+    "behind": "{n} XP achter je geest",
+    "even": "Gelijk met je geest",
+    "help": "Je geest ben jij op dezelfde dag: {season}.",
+    "you": "Jij, {xp}",
+    "it": "Je geest, {xp}",
+    "end": "Hij eindigt op {xp}",
+    "notYet": "Je geest begint pas op dag {n} aan deze modus.",
+    "noMine": "Speel deze modus in X: je geest staat al op {xp}.",
+    "none": "SPLATS heeft geen X-match uit een vorig seizoen in deze modus. Je geest komt volgend seizoen.",
+    "alt": "Je XP per dag in {rule}, en die van je geest"
+  },
+  "sunday": {
+    "title": "Je week in het kort",
+    "record": "{w} winst, {l} verlies.",
+    "xp": "{n} XP in {rule}.",
+    "defis": "{a} van 3 uitdagingen.",
+    "map": "Beste map: {name}."
   }
 }

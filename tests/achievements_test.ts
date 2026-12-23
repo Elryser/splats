@@ -18,11 +18,11 @@ const eight = (r: MatchRow, foes = "e", self: Partial<TeamRow> = {}, foe: Partia
   player(r, { isSelf: true, uid: "me", ...self }), ...["a", "b", "c"].map((u) => player(r, { uid: u })), ...[1, 2, 3, 4].map((i) => player(r, { team: "other1", uid: `${foes}${i}`, ...foe })),
 ];
 
-Deno.test("200 achievements: 50 per tier, ids once, every line in a family, each step above the one before", () => {
-  assertEquals([LINES.length, ACH_IDS.length, new Set(ACH_IDS).size], [50, 200, 200]);
+Deno.test("212 achievements: 53 per tier, ids once, every line in a family, each step above the one before", () => {
+  assertEquals([LINES.length, ACH_IDS.length, new Set(ACH_IDS).size], [53, 212, 212]);
   const list = achievements(input([]));
-  for (const t of TIERS) assertEquals(list.filter((a) => a.tier === t).length, 50);
-  assertEquals(list.reduce((a, x) => a + POINTS[x.tier], 0), 8500);
+  for (const t of TIERS) assertEquals(list.filter((a) => a.tier === t).length, 53);
+  assertEquals(list.reduce((a, x) => a + POINTS[x.tier], 0), 9010);
   assert(LINES.every((l) => FAMILIES.includes(l.fam)));
   assert(list.every((a) => !a.done && a.value === 0 && a.pct === 0), "nothing without a match");
 });
@@ -104,6 +104,11 @@ Deno.test("what Nintendo knows counts too, without a date", () => {
   const g = (id: string) => [a.get(id)!.done, a.get(id)!.at];
   assertEquals([g("wins.o"), g("rank.o"), g("xp.o"), g("summit.d"), g("main.a"), g("classes.b")], Array(6).fill([true, null]));
   assertEquals([a.get("rank.d")!.value, a.get("maps.b")!.value, a.get("maps.d")!.value, a.get("classes.d")!.value], [12, 2, 1, 2]);
+});
+
+Deno.test("the game's badges and the stars of the weapons", () => {
+  const a = run([], { game: { badges: 236, stars: [10, 5, 7, 4, 0] } }), v = (id: string) => [a.get(id)!.value, a.get(id)!.done];
+  assertEquals([v("badges.a"), v("badges.o"), v("stars5.b"), v("stars5.a"), v("stars10.b"), v("stars10.a")], [[150, true], [236, false], [1, true], [3, false], [1, true], [1, false]]);
 });
 
 Deno.test("reviews, notes, weeks in a row, a season above the last", () => {

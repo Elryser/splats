@@ -1,4 +1,4 @@
-// Achievements (1.9): 50 lines of 4, from bronze to diamond. Everything is counted from what SPLATS keeps (matches,
+// Achievements (1.9): 53 lines of 4, from bronze to diamond (the game's own badges since 1.9.1). Everything is counted from what SPLATS keeps (matches,
 // sets, reviews, goals) and from what Nintendo tells since the start of the game (wins per weapon, best rank, best X
 // Power): what was done before SPLATS counts too, only its date is unknown. Pure: the caller reads the database, and
 // app/coach/achievements.ts decides what is announced.
@@ -35,6 +35,9 @@ export type GameTotals = {
   weapons?: { id: string; win: number }[];
   /** "stageId|rule" where a match was won. */
   places?: string[];
+  /** The game's badges you have, and the stars of each weapon (1.9.1). */
+  badges?: number;
+  stars?: number[];
 };
 export type AchInput = {
   rows: MatchRow[];
@@ -52,7 +55,7 @@ export type AchInput = {
 };
 
 /** Where a number stands, with the moment it reached each value: it only goes up. */
-class Meter {
+export class Meter {
   private own = 0;
   private known = 0;
   private log: { v: number; at: string; key?: string }[] = [];
@@ -71,6 +74,10 @@ class Meter {
   }
   get value() {
     return Math.max(this.own, this.known);
+  }
+  /** How many times it went up between two moments: the season's own share (1.9.1). */
+  during(from: string, to: string) {
+    return this.log.filter((x) => x.at >= from && x.at < to).length;
   }
   reach(target: number): { at: string | null; key?: string } | null {
     const hit = this.log.find((x) => x.v >= target);
@@ -150,6 +157,9 @@ export const LINES: Line[] = [
   line("fest", "more", [1, 10, 3, 100]),
   line("weeks", "more", [4, 8, 26, 52]),
   line("wins", "more", [100, 500, 1500, 5000]),
+  line("badges", "more", [50, 150, 300, 600]),
+  line("stars5", "places", [1, 5, 15, 40], ["5★", "5×5★", "15×5★", "40×5★"]),
+  line("stars10", "places", [1, 2, 4, 8], ["10★", "2×10★", "4×10★", "8×10★"]),
 
   line("s1", "secret", [1, 1, 1, 1], ["?", "?", "?", "?"]),
   line("s2", "secret", [1, 1, 1, 1], ["?", "?", "?", "?"]),
@@ -491,13 +501,16 @@ export function measure(d: AchInput): Meters {
     const c = weaponClass(id);
     if (c !== "unknown") perClass.set(c, (perClass.get(c) ?? 0) + v);
   }
+  one("badges").base(game.badges);
+  one("stars5").base((game.stars ?? []).filter((x) => x >= 5).length);
+  one("stars10").base((game.stars ?? []).filter((x) => x >= 10).length);
   one("weapons").base(total.size);
   one("main").base(Math.max(0, ...total.values()));
   many("classes").forEach((x, i) => x.base(i < 3 ? perClass.size : [...perClass.values()].filter((v) => v >= 20).length));
   return m;
 }
 
-/** The 200 achievements as they stand. */
+/** The achievements as they stand. */
 export function achievements(d: AchInput): Achievement[] {
   const meters = measure(d);
   // X Power the four rules bring to each step of "in the 4 modes": the step before counts as the start.

@@ -18,7 +18,7 @@ import { matchStory } from "../analyze/match_story.ts";
 import { risingWeapons } from "../analyze/rising.ts";
 import { readMissed } from "../collect/sync.ts";
 import { buildRecords } from "../analyze/personal_records.ts";
-import { buildPeriod, PERIODS } from "../analyze/weekly.ts";
+import { buildPeriod, PERIODS, weekStart } from "../analyze/weekly.ts";
 import { listSeasons, seasonById } from "../analyze/seasons.ts";
 import { buildModeSummary, type ModeGroupId } from "../analyze/mode_summary.ts";
 import { buildFatigue } from "../analyze/fatigue.ts";
@@ -30,6 +30,8 @@ import { playerDetail, searchPlayers, weaponList } from "../analyze/players.ts";
 import { bestNineOf, duoOf, friendsWithRecords } from "../analyze/research_api.ts";
 import { SOUND_MAX_BYTES } from "../coach/sound.ts";
 import { achCard, achPayload, readAch, seenAch } from "../coach/achievements.ts";
+import { seasonPayload, swapDefi, weekDone, weekPayload } from "../coach/challenges.ts";
+import { badgeFamilyPayload, badgesPayload, forecastPayload, ghostPayload, masteryPayload, usualContext } from "../analyze/hub_api.ts";
 import { imageKey, validKey } from "../images/cache.ts";
 import type { RotationSlot } from "../schedules/schedules.ts";
 import { weaponsForRotation } from "../analyze/rotation_weapons.ts";
@@ -355,6 +357,13 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "POST" && p === "/api/sound/test") {
       await app.testSound(url.searchParams.get("kind") === "unlock" ? "unlock" : "loss");
+      return json({ ok: true });
+    }
+    // The voice (1.9.1): the PC's voices, what it would say, and a try.
+    if (req.method === "GET" && p === "/api/voice") return json(await app.voice());
+    if (req.method === "POST" && p === "/api/voice/scan") return json(await app.voice(true));
+    if (req.method === "POST" && p === "/api/voice/test") {
+      await app.testVoice();
       return json({ ok: true });
     }
     if (req.method === "POST" && p === "/api/sound") {
@@ -721,6 +730,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         weapons: w.weapons.map((x) => ({ ...x, weaponName: loc.name("weapon", x.weaponId, x.weaponName), weaponImg: loc.img("weapon", x.weaponId) })),
         seriesPower: w.seriesPower ? { ...w.seriesPower, weaponName: loc.name("weapon", w.seriesPower.weaponId, w.seriesPower.weaponName) } : null,
         records,
+        defis: period === "week" ? weekDone(app.repo, accountId, weekStart(new Date(), offset)) : null,
       });
     }
     if (req.method === "GET" && p === "/api/achievements") return json(achPayload(app.repo, accountId, loc, app.settings().sessionGapMin, app.settings().lang));
@@ -732,6 +742,27 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       seenAch(app.repo, accountId);
       return json({ ok: true });
     }
+    // 1.9.1: the week's challenges, the season, mastery, the game's badges, the forecast and the ghost.
+    if (req.method === "GET" && p === "/api/challenges") return json(weekPayload(app.repo, accountId, loc, app.settings().sessionGapMin, app.settings().lang));
+    if (req.method === "POST" && p === "/api/challenges/swap") {
+      const i = Number((await body(req)).index);
+      if (!Number.isInteger(i) || !swapDefi(app.repo, accountId, i, app.settings().sessionGapMin)) return json({ code: "no_swap" }, 409);
+      return json(weekPayload(app.repo, accountId, loc, app.settings().sessionGapMin, app.settings().lang));
+    }
+    if (req.method === "GET" && p === "/api/season") return json(seasonPayload(app.repo, accountId, app.settings().sessionGapMin, app.settings().lang));
+    if (req.method === "GET" && p === "/api/mastery") return json(masteryPayload(app.repo, accountId, loc));
+    if (req.method === "GET" && p === "/api/badges") return json(badgesPayload(app.repo, accountId, loc, app.settings().xRegion));
+    if (req.method === "GET" && p === "/api/badges/family") {
+      const f = badgeFamilyPayload(app.repo, accountId, app.settings().lang, app.settings().xRegion, url.searchParams.get("id") ?? "");
+      return f ? json(f) : json({ code: "not_found" }, 404);
+    }
+    if (req.method === "GET" && p === "/api/forecast") {
+      const now = new Date(), rows = app.repo.allMatches({ accountId }), slots = app.schedules.all(now);
+      const on = (mode: string) => slots.find((s) => s.mode === mode && Date.parse(s.start) <= now.getTime() && Date.parse(s.end) > now.getTime())?.rule ?? null;
+      const next = usualContext(rows, (g) => on(g === "x" ? "x" : g === "anarchy" ? "anarchy_series" : "turf"), now);
+      return json(forecastPayload(rows, app.settings().sessionGapMin, now, next, loc, app.settings().lang));
+    }
+    if (req.method === "GET" && p === "/api/ghost") return json(ghostPayload(app.repo.allMatches({ accountId }), new Date(), app.settings().lang));
     if (req.method === "GET" && p === "/api/records") {
       return json(buildRecords(app.repo.allMatches({ accountId }), app.settings().sessionGapMin).map((r) => ({
         ...r, weaponName: r.weaponId ? loc.name("weapon", r.weaponId, r.weaponName ?? "") : null,

@@ -661,7 +661,9 @@
     "colors_mint": "Menthe et rose",
     "colors_safe": "Daltonien",
     "unlockSound": "Son des succès",
-    "unlockSoundHelp": "Joué par le PC quand tu débloques un succès, même fenêtre fermée. Le son monte avec le rang, et il n'y en a qu'un par match."
+    "unlockSoundHelp": "Joué par le PC quand tu débloques un succès, même fenêtre fermée. Le son monte avec le rang, et il n'y en a qu'un par match.",
+    "weekNotice": "Bilan du dimanche soir",
+    "weekNoticeHelp": "Ta semaine en une notification, le dimanche à 20 h, jamais pendant une session. PC éteint : elle arrive au prochain lancement."
   },
   "season": {
     "pick": "Saison",
@@ -1130,7 +1132,8 @@
     "sgBest": "Ta meilleure journée",
     "sgDay": "Cette journée",
     "sgRule": "Mode le plus joué",
-    "sgOpen": "Ouvrir les sessions"
+    "sgOpen": "Ouvrir les sessions",
+    "defis": "Défis réussis"
   },
   "bench": {
     "title": "Toi contre les autres {weapon} de tes parties",
@@ -2639,6 +2642,30 @@
     "achievements": {
       "t": "200 succès à débloquer",
       "x": "Du bronze au diamant, avec ce que tu as déjà fait. Un son quand tu en débloques un, et une image à partager. Tes records sont à côté."
+    },
+    "defis": {
+      "t": "Trois défis chaque lundi",
+      "x": "Tirés de tes propres matchs : ta pire map, un cran au-dessus d'habitude, un changement. Le dimanche soir, ta semaine en une notification."
+    },
+    "season": {
+      "t": "Une saison, 30 succès, un badge",
+      "x": "Seuls les matchs de la saison comptent. Le 1er mars tout repart de zéro, et ton badge reste dans ton Profil."
+    },
+    "gamebadges": {
+      "t": "Les badges du jeu, et ta maîtrise",
+      "x": "Ceux que tu as, ceux qui te manquent, et les plus proches. À côté, un rang pour chaque arme et chaque map."
+    },
+    "forecast": {
+      "t": "Bats le pronostic",
+      "x": "Avant ta session, SPLATS dit combien de matchs sur 10 tu vas gagner. Le score entre toi et lui remonte à tes premiers matchs."
+    },
+    "ghost": {
+      "t": "Bats-toi contre ton fantôme",
+      "x": "C'est toi, une saison plus tôt, au même jour. Dans Match X, mode par mode."
+    },
+    "voice": {
+      "t": "SPLATS peut te parler",
+      "x": "Une phrase entre deux matchs, dite par ton PC. Coupée au départ : tu l'actives dans les Réglages, et tu choisis de quoi elle parle."
     }
   },
   "studio": {
@@ -3233,6 +3260,24 @@
         "a": "Compte rond",
         "o": "Dette réglée",
         "d": "Tornade"
+      },
+      "badges": {
+        "b": "Épinglé",
+        "a": "Vitrine garnie",
+        "o": "Trois cents badges",
+        "d": "Mur de badges"
+      },
+      "stars5": {
+        "b": "Cinq étoiles",
+        "a": "Main sûre",
+        "o": "Constellation",
+        "d": "Galaxie"
+      },
+      "stars10": {
+        "b": "Une seule arme",
+        "a": "Double vie",
+        "o": "Quatre maîtrises",
+        "d": "Ciel complet"
       }
     },
     "d": {
@@ -3293,7 +3338,12 @@
       "festOne": "Gagner un match de Festival",
       "fest": "Gagner {n} matchs de Festival",
       "weeks": "Jouer chaque semaine pendant {n} semaines",
-      "wins": "Gagner {n} matchs, tous modes"
+      "wins": "Gagner {n} matchs, tous modes",
+      "badges": "Avoir {n} badges du jeu",
+      "stars5One": "Monter une arme au niveau 5★",
+      "stars5": "Monter {n} armes au niveau 5★",
+      "stars10One": "Monter une arme au niveau 10★",
+      "stars10": "Monter {n} armes au niveau 10★"
     },
     "s": {
       "alive": {
@@ -3421,5 +3471,252 @@
     "match": "Voir le match",
     "share": "Partager",
     "points": "{n} points"
+  },
+  "defi": {
+    "one": {
+      "sets": "Gagner un set X en {name}",
+      "ko": "Gagner un match par KO"
+    },
+    "many": {
+      "map": "Gagner {n} matchs sur {name}",
+      "rule": "Gagner {n} matchs en {name}",
+      "sets": "Gagner {n} sets X en {name}",
+      "foe": "Gagner {n} matchs contre cette arme : {name}",
+      "specials": "Utiliser {m} spéciaux dans {n} matchs",
+      "ka": "Faire {m} élim. et assist. dans {n} matchs",
+      "deaths": "Finir {n} matchs avec {m} morts ou moins",
+      "paint": "Encrer {m} points dans {n} matchs",
+      "weapon": "Gagner {n} matchs sans {name}",
+      "weapons": "Gagner avec {n} armes différentes",
+      "maps": "Gagner sur {n} maps différentes",
+      "ko": "Gagner {n} matchs par KO",
+      "after": "Gagner {n} matchs juste après une défaite",
+      "modes": "Gagner dans les 4 modes classés"
+    },
+    "why": {
+      "map": "C'est ta map la plus dure : {v} % de victoires.",
+      "rule": "C'est ton mode le plus dur : {v} % de victoires.",
+      "sets": "C'est ton mode le plus bas : {v} XP.",
+      "foe": "Elle t'a battu {v} fois en 3 mois.",
+      "avg": "D'habitude, tu en es à {v} par match.",
+      "weapon": "Tu l'as dans {v} % de tes matchs.",
+      "after": "Dans ce cas-là, tu gagnes {v} % du temps."
+    },
+    "sa": {
+      "place": "Finir le placement dans les 4 modes",
+      "sets10": "Gagner 10 sets X",
+      "sets30": "Gagner 30 sets X",
+      "run": "Gagner 3 sets X d'affilée",
+      "clean": "Gagner 5 sets X 3 à 0",
+      "xp100": "Gagner 100 XP depuis ton placement",
+      "up2": "Gagner 50 XP dans 2 modes",
+      "up4": "Gagner 50 XP dans les 4 modes",
+      "best": "Dépasser l'XP max de ta saison passée",
+      "series": "Réussir 5 séries en Anarchie",
+      "wins50": "Gagner 50 matchs",
+      "wins150": "Gagner 150 matchs",
+      "wins300": "Gagner 300 matchs",
+      "maps10": "Gagner sur 10 maps",
+      "maps25": "Gagner sur 25 maps",
+      "weapons5": "Gagner avec 5 armes",
+      "weapons12": "Gagner avec 12 armes",
+      "modes": "Gagner dans les 4 modes le même jour, 5 fois",
+      "fest": "Gagner 5 matchs de Festival",
+      "team": "Jouer 5 sets avec ton équipe",
+      "week1": "Finir une semaine de défis",
+      "week4": "Finir 4 semaines de défis",
+      "week8": "Finir 8 semaines de défis",
+      "back1": "Reprendre une de tes pires maps",
+      "back3": "Reprendre 3 de tes pires maps",
+      "review": "Revoir 10 matchs mort par mort",
+      "fewer": "Mourir une fois de moins par match",
+      "promise": "Tenir 10 objectifs de session",
+      "stop": "S'arrêter 5 fois après 2 défaites",
+      "green": "Finir 10 sessions en positif"
+    },
+    "notify": "Défi réussi",
+    "notifyWeek": "Semaine complète : 3 défis sur 3",
+    "notifySeason": "Succès de saison débloqué",
+    "notifyTier": "Badge de saison : {tier} ({n} succès)"
+  },
+  "say": {
+    "won": "Gagné.",
+    "lost": "Perdu.",
+    "score": "{a} à {b}.",
+    "session": "{w} victoires et {l} défaites dans cette session.",
+    "setWon": "Set gagné {a} à {b}.",
+    "setLost": "Set perdu {a} à {b}.",
+    "xpUp": "{n} points de plus.",
+    "xpDown": "{n} points de moins.",
+    "decisive": "Match décisif.",
+    "decisiveRate": "Tu en as gagné {w} sur {n}.",
+    "deathsHigh": "{n} morts, {d} de plus que d'habitude. Joue un cran plus loin.",
+    "deathsLow": "Morts : {n}. Bien mieux que d'habitude.",
+    "noDeath": "Aucune mort. Continue comme ça.",
+    "specials": "{n} spéciaux, mieux que d'habitude.",
+    "kills": "{n} éliminations. Ta moyenne est à {m}.",
+    "paint": "{n} points encrés, bien plus que d'habitude.",
+    "streakLoss": "{n} défaites d'affilée. Fais une pause de 5 minutes.",
+    "streakWin": "{n} victoires d'affilée.",
+    "ideal": "Tu as passé ta durée idéale. Encore un, ou on s'arrête ?",
+    "defi": "Défi réussi : {name}.",
+    "defiNear": "Plus qu'une fois pour ton défi : {name}.",
+    "ach": "Succès débloqué : {name}.",
+    "season": "Succès de saison : {name}.",
+    "goal": "{stat} : {v} par match. Ton objectif est à {t}.",
+    "goalMet": "{stat} : {v} par match, l'objectif de {t} est tenu.",
+    "next": "Dans {n} minutes : {rule}, sur {a} et {b}.",
+    "forecast": "Pronostic : {n} sur 10. À toi de faire mieux.",
+    "forecastWon": "{a} victoires sur {n}, je disais {b}. Bien joué.",
+    "forecastEnd": "{a} victoires sur {n}, je disais {b}.",
+    "cue": "Ta consigne : {text}",
+    "end": "Session finie : {w} victoires, {l} défaites.",
+    "sample": "Set gagné 3 à 1. 11 points de plus. On enchaîne ?"
+  },
+  "voice": {
+    "title": "La voix",
+    "on": "SPLATS te parle",
+    "onHelp": "Ton PC dit une phrase entre deux matchs, même fenêtre fermée : tu l'entends depuis la console. Si OBS capte le son du PC, tes viewers l'entendent aussi.",
+    "who": "Voix",
+    "auto": "Celle de ta langue",
+    "whoHelp": "Ce sont les voix de Windows. Tu peux en ajouter dans Windows : Paramètres, Heure et langue, Voix.",
+    "rate": "Vitesse",
+    "volume": "Volume",
+    "amount": "Après un match",
+    "amount1": "Une phrase",
+    "amount2": "Deux phrases",
+    "amount3": "Trois phrases",
+    "amountHelp": "Elle garde toujours le plus utile.",
+    "topics": "Elle a le droit de parler de",
+    "t": {
+      "result": "Résultat et score",
+      "set": "Fin de set, XP et match décisif",
+      "play": "Ton jeu, comparé à d'habitude",
+      "break": "Pauses et séries de défaites",
+      "goals": "Défis, succès et objectifs",
+      "forecast": "Pronostic de la session",
+      "next": "Maps suivantes, 10 minutes avant",
+      "end": "Résumé quand la session est finie"
+    },
+    "quiet": "Se taire la nuit",
+    "quietFrom": "de",
+    "quietTo": "à",
+    "preview": "Après ton dernier match, elle aurait dit",
+    "previewNone": "Rien : ces sujets sont coupés, ou il n'y a pas encore de match.",
+    "test": "Écouter",
+    "tested": "Envoyé : elle parle sur le PC dans quelques secondes.",
+    "saidOk": "Elle a parlé. Tu n'as rien entendu ? Regarde le volume et la sortie audio du PC.",
+    "saidNone": "Aucune voix dans ta langue sur ce PC. Ajoute-la dans Windows : Paramètres, Heure et langue, Voix.",
+    "saidError": "Windows n'a pas réussi à parler. Regarde la sortie audio du PC, ou choisis une autre voix."
+  },
+  "hub": {
+    "week": "Cette semaine",
+    "season": "Saison",
+    "mastery": "Maîtrise",
+    "badges": "Badges du jeu",
+    "all": "Tous les succès",
+    "daysLeft": "Il reste {n} jours",
+    "lastDay": "Dernier jour",
+    "weekDone": "Semaine complète",
+    "weekHelp": "Trois nouveaux défis chaque lundi, tirés de tes propres matchs.",
+    "weekEmpty": "Joue quelques matchs : les défis de lundi prochain seront tirés de ton jeu.",
+    "swap": "Changer ce défi",
+    "swapHelp": "Un seul changement par semaine",
+    "swapNone": "Rien d'autre à proposer cette semaine.",
+    "doneOn": "Réussi {day}",
+    "weeks": "Tes semaines de la saison",
+    "weeksFull": "Semaines complètes : {a}. Une semaine ratée n'efface rien.",
+    "weekAlt": "Semaine {n} : {a} défis sur 3",
+    "review": "Voir le bilan de la semaine",
+    "day": "Jour {a} sur {b}. Le {date}, tout repart de zéro et tu gardes le badge.",
+    "g": {
+      "rank": "Classement",
+      "play": "Jouer",
+      "grow": "Progresser"
+    },
+    "out": "sur {n}",
+    "won": "Gagné",
+    "more": "encore {n}",
+    "fact": "Fait",
+    "past": "Tes saisons passées",
+    "pastHelp": "Comptées sur les matchs que SPLATS a gardés.",
+    "noTier": "sans badge",
+    "maps": "Maps",
+    "weapons": "Armes",
+    "mapsHelp": "Ton pourcentage de victoires, map par map et mode par mode.",
+    "weaponsHelp": "Tes victoires avec chaque arme, depuis le début du jeu.",
+    "ruleWins": "{n} victoires",
+    "ruleRate": "{p} % sur {n} matchs",
+    "mapsCount": "{a} maps sur 25",
+    "mapsEmpty": "Joue des matchs classés : tes maps s'affichent ici.",
+    "cell": "{map}, {rule} : {w} victoires sur {n} matchs",
+    "nextTier": "{tier} dans {n} victoires",
+    "nextRate": "{tier} : {what}",
+    "top": "Le plus haut rang",
+    "moreWeapons": "Voir les {n} armes",
+    "badgesN": "{n} badges du jeu",
+    "badgesOf": "Il y en a {n} à ta portée dans Splatoon 3, dont {w} pour les armes.",
+    "nStar": "{name} au niveau {n}★",
+    "nStarLeft": "Encore {n} points",
+    "nStars4": "{n} armes au niveau 4★",
+    "nNow": "Tu en es à {n}",
+    "nLevel": "Niveau {n}",
+    "nTop": "Top {n} en matchs X",
+    "nTopNow": "Ta meilleure place : {n}, en {rule}",
+    "nPower": "{n} XP dans un mode",
+    "families": "Par famille",
+    "fam": {
+      "weapons": "Armes",
+      "specials": "Spéciaux",
+      "battles": "Matchs",
+      "fest": "Festivals",
+      "salmon": "Salmon Run",
+      "story": "Histoire",
+      "cards": "Cartes et tournois",
+      "shops": "Boutiques et équipement"
+    },
+    "famOpen": "{name} : voir ce que tu as et ce qu'il te manque",
+    "have": "Tu les as ({n})",
+    "missing": "Il te manque ({n})",
+    "starRow": "Armes au niveau {n}★",
+    "noTable": "La liste complète des badges arrive avec les noms du jeu, une fois par semaine. En attendant, voici ceux que tu as.",
+    "badgeAch": "Les succès SPLATS qui vont avec",
+    "seasonBadges": "Badges de saison"
+  },
+  "prono": {
+    "title": "Pronostic",
+    "said": "SPLATS te voit à {n} sur 10",
+    "ifNow": "Si tu joues maintenant : {what}",
+    "live": "Tu en es à {a} sur {b}",
+    "you": "Toi",
+    "score": "Toi {a}, SPLATS {b}",
+    "last": "Dernière session : {a} sur {n}, SPLATS disait {b}",
+    "off": "En moyenne, il se trompe de {v} matchs sur 10",
+    "help": "Il compte les 10 premiers matchs de chaque session, avec ce qu'il savait juste avant.",
+    "need": "Encore {n} matchs et SPLATS te fera un pronostic.",
+    "chart": "Tes dernières sessions contre le pronostic",
+    "notify": "Tu as battu le pronostic",
+    "notifyBody": "{a} victoires sur {n}, SPLATS disait {b}."
+  },
+  "ghost": {
+    "title": "Ton fantôme",
+    "ahead": "{n} XP devant ton fantôme",
+    "behind": "{n} XP derrière ton fantôme",
+    "even": "À égalité avec ton fantôme",
+    "help": "Ton fantôme, c'est toi au même jour : {season}.",
+    "you": "Toi, {xp}",
+    "it": "Ton fantôme, {xp}",
+    "end": "Il finira à {xp}",
+    "notYet": "Ton fantôme ne commence ce mode qu'au jour {n}.",
+    "noMine": "Joue ce mode en X : ton fantôme est déjà à {xp}.",
+    "none": "SPLATS n'a pas de match X d'une saison passée dans ce mode. Ton fantôme arrivera la saison prochaine.",
+    "alt": "Ton XP jour après jour en {rule}, et celle de ton fantôme"
+  },
+  "sunday": {
+    "title": "Ta semaine en bref",
+    "record": "{w} victoires, {l} défaites.",
+    "xp": "{n} XP en {rule}.",
+    "defis": "{a} défis sur 3.",
+    "map": "Meilleure map : {name}."
   }
 }

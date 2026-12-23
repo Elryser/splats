@@ -8,6 +8,7 @@ import { seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { xpChart } from "./xpchart.js";
 import { pageHead } from "./filterbar.js";
 import { emptyState } from "./states.js";
+import { ghostCard } from "./ghost.js";
 import { ruleGauges, setChart, setsCard, worthCard } from "./xsets.js";
 import { drawMetaTab, drawRankingTab, drawTop500Tab, pastSeasonsTable, rulesTable, tabBar } from "./matchx.js";
 
@@ -88,7 +89,7 @@ export async function render(root, ctx) {
     }
     const picker = await seasonPicker(ctx, draw);
     const sq = seasonQuery(ctx);
-    const [series, list, overview, goals, profile, sets, stakes] = await Promise.all([
+    const [series, list, overview, goals, profile, sets, stakes, ghost] = await Promise.all([
       ctx.api.get(`/api/xp?rule=${rule}${sq}`),
       ctx.api.get(`/api/matches?modes=x&rules=${rule}&limit=100${sq}`),
       ctx.api.get("/api/overview"),
@@ -96,6 +97,7 @@ export async function render(root, ctx) {
       ctx.api.get("/api/profile").catch(() => null),
       ctx.api.get(`/api/x/sets?${sq.slice(1)}`),
       ctx.api.get("/api/x/stakes").catch(() => null),
+      ctx.api.get("/api/ghost").catch(() => null),
     ]);
     const current = ctx.seasons?.find((x) => x.current)?.id === ctx.season;
     const r = overview.rules.find((x) => x.rule === rule);
@@ -141,6 +143,7 @@ export async function render(root, ctx) {
             : emptyState({ title: t("xp.noSeasonData"), text: current ? t("mx.notPlayed") : null }),
           current ? goalBlock(ctx, goals, draw) : null),
         current && stakes ? worthCard(stakes) : null),
+      current ? ghostCard(ghost, rule) : null,
       mine.length || list.total ? setsCard(mine, { total: list.total, matchTable }) : null,
       current ? duoCard : null,
       profile?.rules?.length

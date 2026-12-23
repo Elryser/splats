@@ -1,50 +1,12 @@
 // Achievements in the running app (1.9): the first sync is silent, a match just played is said once with one sound.
 import { join } from "node:path";
 import { assert_ as assert, assertEquals } from "./_assert.ts";
-import { type AccountBackend, type App, createApp } from "../app/app.ts";
-import { handle } from "../app/server/server.ts";
-import { FakeSource } from "../app/collect/fake_source.ts";
-import { matchKey } from "../app/collect/match_key.ts";
-import { DEFAULT_START, generateFixtures } from "../app/demo/fixtures.ts";
+import { createApp } from "../app/app.ts";
+import { call, player, settled } from "./_player.ts";
 import { ACH_IDS, LINES, TIERS } from "../app/analyze/achievements.ts";
 import { achCard, achText } from "../app/coach/achievements.ts";
 import { LOCALES } from "../app/ui/js/i18n.js";
 import { lossChime, unlockChime } from "../app/coach/sound.ts";
-
-const PORT = 47321;
-// deno-lint-ignore no-explicit-any
-const call = async (app: App, method: string, path: string, body?: unknown): Promise<any> =>
-  await (await handle(new Request(`http://127.0.0.1:${PORT}${path}`, { method, headers: { host: `127.0.0.1:${PORT}`, "x-splats": "1", "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) }), app, PORT)).json();
-const settled = (ms = 60) => new Promise((r) => setTimeout(r, ms));
-
-/** An account whose newest match ended a moment ago and is kept back until `play()`. */
-async function player(edit: (self: { kill: number; death: number }) => void) {
-  const probe = generateFixtures(42), newest = [...probe.battles.values()].map((v) => Date.parse(v.detail.playedTime)).sort((a, b) => b - a)[0];
-  const fx = generateFixtures(42, DEFAULT_START + Date.now() - 6 * 60_000 - newest);
-  const [id, last] = [...fx.battles].sort((a, b) => Date.parse(b[1].detail.playedTime) - Date.parse(a[1].detail.playedTime))[0];
-  // deno-lint-ignore no-explicit-any
-  edit((last.detail.myTeam.players as any[]).find((p) => p.isMyself).result);
-  // The same match is in several lists, under an id of its own in each.
-  const held = (Object.values(fx.lists) as string[][]).map((l) => ({ l, ids: l.filter((x) => matchKey(x) === matchKey(id)) }));
-  for (const { l, ids } of held) for (const x of ids) l.splice(l.indexOf(x), 1);
-  const dir = await Deno.makeTempDir(), src = new FakeSource(fx);
-  const backend: AccountBackend = { isLoggedIn: () => Promise.resolve(true), startLogin: () => Promise.reject(), finishLogin: () => Promise.resolve(), makeSource: () => src };
-  await Deno.mkdir(`${dir}/accounts/default`, { recursive: true });
-  const app = await createApp({ dataDir: dir, startTimers: false, backend });
-  const told = async () => {
-    const out: Record<string, string>[] = [];
-    try {
-      for await (const f of Deno.readDir(`${dir}/run/notify`)) if (f.name.endsWith(".json")) out.push(JSON.parse(await Deno.readTextFile(`${dir}/run/notify/${f.name}`)));
-    } catch { /* nothing was said */ }
-    return out;
-  };
-  const play = async () => {
-    for (const { l, ids } of held) l.unshift(...ids);
-    await app.sync!.runOnce();
-    await settled(900); // the first time, the sound is made
-  };
-  return { app, dir, told, play };
-}
 
 Deno.test("first sync: dozens of achievements, no notification, no sound, one message in the page until it is seen", async () => {
   const { app, told } = await player(() => {});
@@ -54,7 +16,7 @@ Deno.test("first sync: dozens of achievements, no notification, no sound, one me
   assert(s.ach.n > 20 && s.ach.first, JSON.stringify(s.ach));
   assertEquals((await told()).filter((x) => /unlock/.test(x.sound ?? "") || /[Ss]uccès/.test(x.title ?? "")), []);
   const d = await call(app, "GET", "/api/achievements");
-  assertEquals([d.total, d.done, d.items.some((a: { isNew: boolean }) => a.isNew)], [200, s.ach.n, false]);
+  assertEquals([d.total, d.done, d.items.some((a: { isNew: boolean }) => a.isNew)], [212, s.ach.n, false]);
   assert(d.items.filter((a: { fam: string; done: boolean }) => a.fam === "secret" && !a.done).every((a: { name: string | null; desc: string | null; id: string }) => a.name === null && a.desc === null), "a secret stays one");
   await call(app, "POST", "/api/achievements/seen");
   assertEquals((await call(app, "GET", "/api/status")).ach, null);
@@ -105,7 +67,7 @@ Deno.test("a review counts at once, without waiting for a match", async () => {
   app.close();
 });
 
-Deno.test("in words: a name and a sentence for each of the 200, in every language, nothing left to fill", () => {
+Deno.test("in words: a name and a sentence for each of the 212, in every language, nothing left to fill", () => {
   for (const [lang] of LOCALES) {
     const names = new Set<string>();
     for (const l of LINES) {
@@ -115,7 +77,7 @@ Deno.test("in words: a name and a sentence for each of the 200, in every languag
         names.add(x.name);
       });
     }
-    assertEquals([lang, names.size], [lang, 200], "no name twice");
+    assertEquals([lang, names.size], [lang, 212], "no name twice");
   }
   assertEquals(achText({ line: "clean", tier: "b", say: 1 }, "fr-FR").desc, "Gagner un set X sans perdre un match");
   assertEquals(achText({ line: "fewer", tier: "b", say: 0.3 }, "fr-FR").desc, "Mourir 0,3 fois de moins par match, sur 50 matchs");

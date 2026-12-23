@@ -1,5 +1,6 @@
 // Deterministic, realistic SplatNet 3 data for tests and --demo mode.
 // Shapes follow app/collect/source.ts (copied from s3si.ts types).
+import { demoBadgeTable, demoOwned } from "./badges.ts";
 import type { RawFriend, RawStageRecord, RawWeaponRecord, RawXRanking, RankedRule, XRegion } from "../collect/records.ts";
 import type {
 
@@ -54,6 +55,8 @@ export const STAGES: [number, string][] = [
 ];
 
 // [id, name, sub, special]
+/** The demo's weapon stars: the main weapon at 10, the others from 5 down to none. */
+const demoStars = (i: number) => (i === 0 ? 10 : Math.max(0, 5 - (i % 6)));
 export const WEAPONS: [number, string, string, string][] = [
   [50, ".52 Gal", "Splash Wall", "Killer Wail 5.1"],
   [40, "Splattershot", "Suction Bomb", "Trizooka"],
@@ -450,7 +453,7 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     anarchyPower: 1834.2,
     extras: {
       trophies: { open: { attend: 412, gold: 18, silver: 77, bronze: 160 }, challenge: { attend: 22, gold: 1, silver: 4, bronze: 9 } },
-      badges: Array.from({ length: 24 }, (_, i) => ({ id: btoa(`Badge-${5000 + i}`), img: null, desc: null })),
+      badges: demoOwned(demoBadgeTable(WEAPONS.map((w) => w[0])), new Map(WEAPONS.map((w, i) => [w[0], demoStars(i)]))).map((n) => ({ id: btoa(`Badge-${n}`), img: null, desc: null })),
       weaponPower: { measured: 2, max: 2241.7 },
       xRankNow: { zones: 4821, tower: null, rainmaker: null, clams: 6390 },
       xMaxDates: {
@@ -473,8 +476,8 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     subImg: null,
     specialName: special,
     specialImg: null,
-    level: i === 0 ? 10 : Math.max(0, 5 - (i % 6)),
-    expToLevelUp: i === 0 ? 0 : 400 + i * 37,
+    level: demoStars(i),
+    expToLevelUp: i === 0 ? 0 : [0, 41_000, 270_000, 32_000, 18_400, 9_600][i % 6] + i * 370,
     win: i === 0 ? 2840 : Math.round(900 / (i + 1)),
     paint: i === 0 ? 3_912_550 : Math.round(410_000 / (i + 1)),
     vibes: i === 0 ? 5.5 : Math.round((4 - i * 0.3) * 10) / 10,
