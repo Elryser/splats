@@ -1,33 +1,34 @@
 // What SPLATS answers aloud (1.9.1): every question of lang/<language>.json, with the player's own matches. The sentences
 // are in the same file ("say"), the figures come from the calculations of the pages. Nothing is written or played here:
 // what has to be done (start a break, keep a match, open a page...) is given back to service.ts.
-import type { App } from "../app.ts";
-import { dict } from "../i18n_server.ts";
-import { Localizer } from "../lexicon/localize.ts";
-import type { MatchRow, Rule } from "../types.ts";
-import type { RankedRule } from "../collect/records.ts";
-import type { AppLang } from "../lang.ts";
-import type { RotationMode, RotationSlot } from "../schedules/schedules.ts";
-import { buildSessions, type Session } from "../analyze/sessions.ts";
-import { buildFatigue, pauseGain } from "../analyze/fatigue.ts";
-import { buildRecords } from "../analyze/personal_records.ts";
-import { currentX } from "../analyze/overview.ts";
-import { goalsPayload } from "../analyze/analysis_api.ts";
-import { insightsPayload } from "../analyze/insights_api.ts";
-import { forecast } from "../analyze/forecast.ts";
-import { ghosts } from "../analyze/ghost.ts";
-import { lossProfile } from "../analyze/loss_profile.ts";
-import { buildMatchups, recurring, teammates } from "../analyze/matchups.ts";
-import { weaponsForRotation } from "../analyze/rotation_weapons.ts";
-import { readGaps, rankProgress } from "../analyze/rank_points.ts";
-import { periodStart } from "../analyze/weekly.ts";
-import { winRate } from "../analyze/stats.ts";
-import { cueKey } from "../analyze/deaths.ts";
-import { sessionForm, sessionGoals } from "../coach/coach_api.ts";
-import { seasonPayload, weekPayload } from "../coach/challenges.ts";
-import { achPayload } from "../coach/achievements.ts";
-import { choose, endLine, matchLines, type Mood, type Part, type Pick, TOPICS, VOICE_DEFAULT, WAYS } from "../coach/voice.ts";
+import type { App } from "splats/app.ts";
+import { dict } from "splats/i18n_server.ts";
+import { Localizer } from "splats/lexicon/localize.ts";
+import type { MatchRow, Rule } from "splats/types.ts";
+import type { RankedRule } from "splats/collect/records.ts";
+import type { AppLang } from "splats/lang.ts";
+import type { RotationMode, RotationSlot } from "splats/schedules/schedules.ts";
+import { buildSessions, type Session } from "splats/analyze/sessions.ts";
+import { buildFatigue, pauseGain } from "splats/analyze/fatigue.ts";
+import { buildRecords } from "splats/analyze/personal_records.ts";
+import { currentX } from "splats/analyze/overview.ts";
+import { goalsPayload } from "splats/analyze/analysis_api.ts";
+import { insightsPayload } from "splats/analyze/insights_api.ts";
+import { forecast } from "splats/analyze/forecast.ts";
+import { ghosts } from "splats/analyze/ghost.ts";
+import { lossProfile } from "splats/analyze/loss_profile.ts";
+import { buildMatchups, recurring, teammates } from "splats/analyze/matchups.ts";
+import { weaponsForRotation } from "splats/analyze/rotation_weapons.ts";
+import { readGaps, rankProgress } from "splats/analyze/rank_points.ts";
+import { periodStart } from "splats/analyze/weekly.ts";
+import { winRate } from "splats/analyze/stats.ts";
+import { cueKey } from "splats/analyze/deaths.ts";
+import { sessionForm, sessionGoals } from "splats/coach/coach_api.ts";
+import { seasonPayload, weekPayload } from "splats/coach/challenges.ts";
+import { achPayload } from "splats/coach/achievements.ts";
+import { choose, endLine, matchLines, type Mood, type Part, type Pick, TOPICS, VOICE_DEFAULT, WAYS } from "splats/coach/voice.ts";
 import { tell } from "./langs.ts";
+import { NO_SPACE } from "./say.ts";
 import type { Said, Speech } from "./understand.ts";
 
 /** What "yes" and "no" answer. */
@@ -49,6 +50,10 @@ export type Talk = {
   nth: number;
   /** A break is running. */
   paused: boolean;
+  /** 1.9.2: "the maps in Anarchy": the mode said with the question. */
+  mode?: string;
+  /** The matches the question is about ("my worst map in Clam Blitz"); all of them when it does not say. */
+  within?: (rows: MatchRow[]) => MatchRow[];
 };
 
 const RANKED: Rule[] = ["zones", "tower", "rainmaker", "clams"];
@@ -67,13 +72,14 @@ export async function answer(said: Said, c: Talk): Promise<Reply> {
   const part = (mood: Mood, key: string, vars?: Record<string, unknown>): Part => ({ mood, text: say(key, vars) });
   const only = (mood: Mood, key: string, vars?: Record<string, unknown>): Reply => ({ parts: [part(mood, key, vars)] });
 
-  const rows = [...app.repo.allMatches({ accountId: id })].sort((a, b) => a.playedAt.localeCompare(b.playedAt)), last = rows.at(-1) ?? null;
+  const rows = [...app.repo.allMatches({ accountId: id })].sort((a, b) => a.playedAt.localeCompare(b.playedAt)), last = rows.at(-1) ?? null, scope = c.within?.(rows) ?? rows;
   const sessions = buildSessions(rows, st.sessionGapMin, now), cur = sessions[0]?.current ? sessions[0] : null;
   const slots = app.schedules.all(now), at = now.getTime(), n0 = (v: number) => Math.round(v).toLocaleString(lang, { useGrouping: false });
-  const mode: RotationMode = cur && last && ["x", "anarchy_series", "anarchy_open", "turf"].includes(last.mode) ? last.mode as RotationMode : "x";
+  const asked = c.mode === "anarchy" ? "anarchy_series" : c.mode;
+  const mode: RotationMode = ["x", "anarchy_series", "anarchy_open", "turf", "challenge", "fest"].includes(asked ?? "") ? asked as RotationMode : cur && last && ["x", "anarchy_series", "anarchy_open", "turf"].includes(last.mode) ? last.mode as RotationMode : "x";
   const onNow = (m: RotationMode) => slots.find((s) => s.mode === m && Date.parse(s.start) <= at), onNext = (m: RotationMode) => slots.filter((s) => s.mode === m && Date.parse(s.start) > at);
   const rule = said.slots.rule ?? (cur && last && RANKED.includes(last.rule) ? last.rule : null) ?? (RANKED.includes(onNow("x")?.rule as Rule) ? onNow("x")!.rule : "zones");
-  const ruleName = (r: Rule) => d.rules[r] ?? r, stage = (s: { id: string; name: string }) => loc.name("stage", s.id, s.name), weapon = (w: { weaponId: string; weaponName: string }) => loc.name("weapon", w.weaponId, w.weaponName);
+  const ruleName = (r: Rule) => d.rulesShort[r as "zones"] ?? d.rules[r] ?? r, stage = (s: { id: string; name: string }) => loc.name("stage", s.id, s.name), weapon = (w: { weaponId: string; weaponName: string }) => loc.name("weapon", w.weaponId, w.weaponName);
   const maps = (s: RotationSlot) => ({ rule: ruleName(s.rule), a: stage(s.stages[0]), b: stage(s.stages[1] ?? s.stages[0]) });
   const clock = (t: Date) => t.toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" });
   const lasts = (ms: number) => spell(lang, ms), names = (x: string[]) => new Intl.ListFormat(lang, { type: "conjunction" }).format(x);
@@ -163,6 +169,7 @@ export async function answer(said: Said, c: Talk): Promise<Reply> {
     }
     case "now": {
       const s = onNow(mode);
+      if (s?.rule === "turf" && l.say.nowTurf) return only("even", "nowTurf", { ...maps(s), mode: d.modes[s.mode], left: lasts(Date.parse(s.end) - at) });
       return s ? { parts: [part("even", "now", { ...maps(s), mode: d.modes[s.mode], left: lasts(Date.parse(s.end) - at) }), ...howGood(s)] } : only("even", "later");
     }
     case "next": {
@@ -230,14 +237,14 @@ export async function answer(said: Said, c: Talk): Promise<Reply> {
     }
     case "best":
     case "worst": {
-      const ranked = rows.filter((r) => decided(r) && RANKED.includes(r.rule)), by = (key: (r: MatchRow) => string) => [...Map.groupBy(ranked, key).values()].map((g) => ({ map: loc.name("stage", g[0].stageId, g[0].stageName), rule: ruleName(g[0].rule), w: rate(g) }))
+      const ranked = scope.filter((r) => decided(r) && RANKED.includes(r.rule)), by = (key: (r: MatchRow) => string) => [...Map.groupBy(ranked, key).values()].map((g) => ({ map: loc.name("stage", g[0].stageId, g[0].stageName), rule: ruleName(g[0].rule), w: rate(g) }))
         .filter((x) => x.w.n >= MIN).sort((a, b) => (said.ask === "best" ? b.w.rate! - a.w.rate! : a.w.rate! - b.w.rate!) || b.w.n - a.w.n);
       // A map in a rule; with few matches, the map in every rule.
       const cells = by((r) => `${r.stageId}|${r.rule}`), all = cells.length ? cells : by((r) => r.stageId), x = list(all), next = all[c.nth + 1], mood = said.ask === "best" ? "up" : "even";
       return x ? { parts: [part(mood, cells.length ? said.ask : "map", seen("best", x.w, x)), ...(next && !c.nth && cells.length ? [part("even", "bestNext", next)] : [])] } : only("even", c.nth ? "noMore" : "few");
     }
     case "arsenal": {
-      const all = bestWeapons(rows, MIN), x = list(all), next = all[c.nth + 1];
+      const all = bestWeapons(scope, MIN), x = list(all), next = all[c.nth + 1];
       return x ? { parts: [part("up", "arsenal", seen("arsenal", x.w, { name: weapon(x) })), ...(next && !c.nth ? [part("even", "arsenalNext", { name: weapon(next), p: pct(next.w.rate!) })] : [])] } : only("even", "few");
     }
     case "with": {
@@ -249,7 +256,7 @@ export async function answer(said: Said, c: Talk): Promise<Reply> {
       return x ? { parts: [part("even", "foe", { name: weapon(x), p: pct(x.wr.rate!) }), ...(easy && !c.nth && easy !== x ? [part("up", "foeEasy", { name: weapon(easy), p: pct(easy.wr.rate!) })] : [])] } : only("even", "few");
     }
     case "why": {
-      const h = lossProfile(rows.filter((r) => r.mode !== "private").slice(-150)).headline, v = cur ? luck() : null;
+      const h = lossProfile(scope.filter((r) => r.mode !== "private").slice(-150)).headline, v = cur ? luck() : null;
       const all: Reply[] = [...(v ? [v] : []), ...(h ? [only("even", `why.${h.kind}`, { rule: ruleName(h.rule), k: h.n, n: h.of })] : []), ...findings("worse").map(tip)], x = list(all);
       return x ?? (all.length ? only("even", "noMore") : await answer({ ...said, ask: "foe" }, c));
     }
@@ -258,7 +265,7 @@ export async function answer(said: Said, c: Talk): Promise<Reply> {
       return list(all) ?? (all.length ? only("even", "noMore") : await answer({ ...said, ask: "foe" }, c));
     }
     case "better": {
-      const mine = rows.filter(decided), a = rate(mine.slice(-50)), b = rate(mine.slice(-150, -50));
+      const mine = scope.filter(decided), a = rate(mine.slice(-50)), b = rate(mine.slice(-150, -50));
       if (b.n < 50) return only("even", "few");
       const gap = a.rate! - b.rate!, key = gap >= 0.03 ? "betterUp" : gap <= -0.03 ? "betterDown" : "betterEven";
       return only(gap >= 0.03 ? "up" : gap <= -0.03 ? "soft" : "even", key, { p: pct(a.rate!), q: pct(b.rate!) });
@@ -376,7 +383,8 @@ export function spell(lang: AppLang, ms: number): string {
   // Past an hour and a half, to the nearest five minutes.
   const min = Math.max(1, Math.round(ms / 60_000)), five = Math.round(min / 5) * 5, v = min >= 90 ? { hours: Math.floor(five / 60), minutes: five % 60 } : { minutes: min };
   // deno-lint-ignore no-explicit-any
-  return new (Intl as any).DurationFormat(lang, { style: "long" }).format(v);
+  const s: string = new (Intl as any).DurationFormat(lang, { style: "long" }).format(v);
+  return NO_SPACE.test(lang) ? s.replaceAll(" ", "") : s;
 }
 function bestWeapons(rows: MatchRow[], min: number) {
   const by = new Map<string, MatchRow[]>();

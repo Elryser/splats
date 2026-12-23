@@ -97,11 +97,11 @@ static int enginePort(void) {
    own in <data>\window (its size and zoom are kept, nothing mixes with the user's browsing). <data>\run\window holds
    "browser" when the settings page or the installer chose a browser tab instead; without Edge, the default browser.
    The window may speak (1.9.1, Edge's natural voices) without having been clicked first: hence the last option. */
-static void openUi(void) {
+static void openUi(const wchar_t *page) {
   int port = enginePort();
   if (!port) port = 47321;
-  wchar_t url[64], p[MAX_PATH];
-  swprintf(url, 64, L"http://127.0.0.1:%d/", port);
+  wchar_t url[240], p[MAX_PATH];
+  swprintf(url, 240, page[0] ? L"http://127.0.0.1:%d/#/%ls" : L"http://127.0.0.1:%d/", port, page);
   char buf[16];
   joinPath(p, MAX_PATH, g_runDir, L"window");
   BOOL browser = readSmallFile(p, buf, sizeof buf) > 0 && !strncmp(buf, "browser", 7);
@@ -114,6 +114,25 @@ static void openUi(void) {
     if ((INT_PTR)ShellExecuteW(NULL, L"open", L"msedge.exe", args, NULL, SW_SHOWNORMAL) > 32) return;
   }
   ShellExecuteW(NULL, L"open", url, NULL, NULL, SW_SHOWNORMAL);
+}
+
+/* <data>\run\show (1.9.2): a page the player asked SPLATS for ("analysis/builds", or an empty line) while none of its
+   windows was open. */
+static void showAsked(void) {
+  wchar_t file[MAX_PATH], page[170];
+  char buf[170];
+  joinPath(file, MAX_PATH, g_runDir, L"show");
+  if (!fileExists(file)) return;
+  int n = readSmallFile(file, buf, sizeof buf), at = 0;
+  DeleteFileW(file);
+  for (int i = 0; i < n && buf[i] != '\n' && buf[i] != '\r'; i++) {
+    char c = buf[i];
+    /* Only what the address of a page holds: this goes on a command line. */
+    if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || strchr("/_-.", c))) return;
+    page[at++] = (wchar_t)c;
+  }
+  page[at] = 0;
+  openUi(page);
 }
 
 /* After an update, the version Windows shows for an installed SPLATS (Settings > Apps) follows the new one. */
@@ -871,12 +890,12 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
   }
   switch (msg) {
   case WM_TRAY:
-    if (LOWORD(lp) == WM_LBUTTONUP) openUi();
+    if (LOWORD(lp) == WM_LBUTTONUP) openUi(L"");
     else if (LOWORD(lp) == WM_RBUTTONUP || LOWORD(lp) == WM_CONTEXTMENU) showMenu();
     return 0;
   case WM_COMMAND:
     switch (LOWORD(wp)) {
-    case ID_OPEN: openUi(); break;
+    case ID_OPEN: openUi(L""); break;
     case ID_AUTOSTART: {
       BOOL on = !autostartEnabled();
       setAutostart(on);
@@ -899,7 +918,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     } else if (wp == TIMER_OPEN) {
       if (enginePort()) {
         KillTimer(h, TIMER_OPEN);
-        openUi();
+        openUi(L"");
       } else if (++g_openTicks >= OPEN_WAIT_TICKS) {
         KillTimer(h, TIMER_OPEN);
       }
@@ -907,6 +926,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
       syncAutostartFromFile();
       showEngineNotification();
       sayEngineText();
+      showAsked();
       syncMicro();
     }
     return 0;
@@ -938,13 +958,15 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show) {
 
   g_mutex = CreateMutexW(NULL, TRUE, L"Local\\SPLATS");
   if (GetLastError() == ERROR_ALREADY_EXISTS) {
-    openUi(); /* already running: just bring the interface up */
+    openUi(L""); /* already running: just bring the interface up */
     return 0;
   }
 
   g_talking = CreateEventW(NULL, TRUE, FALSE, L"Local\\SPLATS-talking");
   wchar_t old[MAX_PATH]; /* what the last SPLATS showed on Discord: the engine says it again if it still holds */
   joinPath(old, MAX_PATH, g_runDir, L"discord.json");
+  DeleteFileW(old);
+  joinPath(old, MAX_PATH, g_runDir, L"show");
   DeleteFileW(old);
   g_job = CreateJobObjectW(NULL, NULL);
   JOBOBJECT_EXTENDED_LIMIT_INFORMATION lim;
@@ -998,6 +1020,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show) {
       if (on[r - WAIT_OBJECT_0] == change) {
         FindNextChangeNotification(change);
         sayEngineText();
+        showAsked();
         syncMicro();
       } else talking(FALSE);
       continue;

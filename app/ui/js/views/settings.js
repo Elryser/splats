@@ -13,6 +13,7 @@ import { pageHead } from "./filterbar.js";
 import { pauseScreen, showPause } from "./pause.js";
 import { voiceCard } from "./voice.js";
 import { microCard } from "./micro.js";
+import { accessCard } from "./access.js";
 import { statusCard } from "./dstatus.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams"];
@@ -180,7 +181,7 @@ export async function render(root, ctx, arg) {
       row(t("settings.bestMapAlerts"), check(s.bestMapAlerts, (v) => save({ bestMapAlerts: v }), t("settings.on")), t("settings.bestMapAlertsHelp")));
   // 1.4: one section at a time, its own address (#/settings/sessions), and a search over every setting.
   const cards = {
-    general: () => general,
+    general: () => [general, accessCard(ctx, s, { row, check, save })],
     sessions: () => [sessions, pausePreview(ctx, () => s.stopLoss.lossStreak)],
     voice: () => [voiceCard(ctx, s, { row, check, save }), microCard(ctx, s, { row, check, save })],
     rotations: () => alerts,

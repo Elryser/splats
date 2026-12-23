@@ -102,12 +102,15 @@ typedef struct {
   int key;            /* the function key of the shortcut (Ctrl+Shift+F..), 0: none */
   char wake[600];     /* SPLATS's name as Vosk writes it: "|ce plat|plat|" */
   char stops[600];    /* what is obeyed while SPLATS itself is talking */
+  char loose[600];    /* the words after which anything may come ("search ..."): the sentence is heard again without the list */
+  int always;         /* every sentence is (the player has their own language model) */
 } Config;
 static Config g_cfg;
 static char *g_phrases = NULL; /* "a b c|d e f": what may be said */
 static int g_ready = 0, g_rebuild = 0, g_connected = 0, g_paused = 0, g_busy = 0, g_live = 0, g_level = 0, g_webTalk = 0;
 static int g_openFor = 0;           /* asked window without the name, to start once SPLATS has stopped talking */
 static long long g_openAsked = 0, g_openUntil = 0;
+static int g_openLoose = 0;         /* ... for the search: whatever is said */
 static char g_mic[16] = "off", g_code[20] = "";
 static char g_dir[1024], g_portFile[1100];
 
@@ -246,7 +249,7 @@ static void setMic(const char *s, long code) {
 
 /* One order: "name<tab>value<tab>value". */
 static void obey(char *line) {
-  char *f[8] = {0};
+  char *f[10] = {0};
   int n = 0;
   if (!strncmp(line, "phrases\t", 8)) {
     lock();
@@ -257,7 +260,7 @@ static void obey(char *line) {
     unlock();
     return;
   }
-  for (char *p = line; p && n < 8; n++) {
+  for (char *p = line; p && n < 10; n++) {
     f[n] = p;
     p = strchr(p, '\t');
     if (p) *p++ = 0;
@@ -272,8 +275,14 @@ static void obey(char *line) {
     g_cfg.key = atoi(ARG(4));
     snprintf(g_cfg.wake, sizeof g_cfg.wake, "%s", ARG(5));
     snprintf(g_cfg.stops, sizeof g_cfg.stops, "%s", ARG(6));
-  } else if (!strcmp(f[0], "open")) g_openFor = atoi(ARG(1)), g_openAsked = now(), g_openUntil = 0;
-  else if (!strcmp(f[0], "shut")) g_openFor = 0, g_openUntil = 0;
+    snprintf(g_cfg.loose, sizeof g_cfg.loose, "%s", ARG(7));
+    g_cfg.always = atoi(ARG(8));
+  } else if (!strcmp(f[0], "open")) {
+    g_openLoose = !strcmp(ARG(2), "free");
+    g_openFor = g_openLoose ? 0 : atoi(ARG(1));
+    g_openAsked = now();
+    g_openUntil = g_openLoose ? now() + atoi(ARG(1)) : 0; /* the player has just clicked: at once */
+  } else if (!strcmp(f[0], "shut")) g_openFor = g_openLoose = 0, g_openUntil = 0;
   else if (!strcmp(f[0], "talk")) g_webTalk = atoi(ARG(1));
   else if (!strcmp(f[0], "pause")) g_paused = atoi(ARG(1));
   else if (!strcmp(f[0], "live")) g_live = atoi(ARG(1));
@@ -356,6 +365,7 @@ static VoskModel *(*v_model)(const char *);
 static void (*v_modelFree)(VoskModel *);
 static int (*v_word)(VoskModel *, const char *);
 static VoskRecognizer *(*v_new)(VoskModel *, float, const char *);
+static VoskRecognizer *(*v_newLoose)(VoskModel *, float);
 static void (*v_words)(VoskRecognizer *, int);
 static int (*v_accept)(VoskRecognizer *, const short *, int);
 static const char *(*v_result)(VoskRecognizer *);
@@ -385,6 +395,7 @@ static int loadVosk(void) {
   GET(v_modelFree, "vosk_model_free");
   GET(v_word, "vosk_model_find_word");
   GET(v_new, "vosk_recognizer_new_grm");
+  GET(v_newLoose, "vosk_recognizer_new");
   GET(v_words, "vosk_recognizer_set_words");
   GET(v_accept, "vosk_recognizer_accept_waveform_s");
   GET(v_result, "vosk_recognizer_result");
@@ -938,12 +949,66 @@ static int says(const char *text, const char *list, int whole) {
   }
   return 0;
 }
-static void tellHeard(const char *json, int name, int open, int talking) {
+/* The sentence being said: only in memory, and forgotten as soon as it is over. */
+#define KEPT (RATE * 14)
+static short g_kept[KEPT];
+static int g_keptN = 0;
+static void keep(const short *pcm, int n) {
+  if (n > KEPT) pcm += n - KEPT, n = KEPT;
+  int drop = g_keptN + n - KEPT;
+  if (drop > 0) memmove(g_kept, g_kept + drop, (size_t)(g_keptN - drop) * sizeof *g_kept), g_keptN -= drop;
+  memcpy(g_kept + g_keptN, pcm, (size_t)n * sizeof *pcm);
+  g_keptN += n;
+}
+static int loudest(const short *p, int n) {
+  int top = 0;
+  for (int i = 0; i < n; i++) {
+    int a = p[i] < 0 ? -p[i] : p[i];
+    if (a > top) top = a;
+  }
+  return top;
+}
+/* Whether Vosk is unsure of a word, or heard one that is not in the list. */
+static int doubtful(const char *json) {
+  static const char KEY[] = "\"conf\" : ";
+  for (const char *p = json; (p = strstr(p, KEY));) {
+    p += sizeof KEY - 1;
+    if (atof(p) < 0.6) return 1;
+  }
+  return strstr(json, "[unk]") != NULL;
+}
+/* The same sentence heard without the list: a player's name, a note, a question that was not foreseen. */
+static void hearLoose(char *out, size_t cap) {
+  out[0] = 0;
+  VoskRecognizer *r = v_newLoose && g_model ? v_newLoose(g_model, RATE) : NULL;
+  if (!r) return;
+  const int step = RATE / 10, top = loudest(g_kept, g_keptN);
+  int from = 0;
+  char piece[600];
+  while (from + step < g_keptN && loudest(g_kept + from, step) * 12 < top) from += step; /* the silence before it */
+  from = from > 3 * step ? from - 3 * step : 0;
+  for (int i = from, last = 0; !last; i += 2 * step) {
+    last = i + 2 * step >= g_keptN;
+    int over = v_accept(r, g_kept + i, last ? g_keptN - i : 2 * step);
+    if (!over && !last) continue;
+    textOf(last ? v_final(r) : v_result(r), "text", piece, sizeof piece);
+    size_t n = strlen(out);
+    if (piece[0]) snprintf(out + n, cap - n, n ? " %s" : "%s", piece);
+  }
+  v_free(r);
+}
+
+static void tellHeard(const char *json, int name, int open, int talking, const char *loose) {
   Buf b = {0};
   char head[100];
   snprintf(head, sizeof head, "{\"name\":%s,\"open\":%s,\"talking\":%s,\"heard\":", name ? "true" : "false", open ? "true" : "false", talking ? "true" : "false");
   adds(&b, head);
   adds(&b, json && json[0] ? json : "null");
+  if (loose && loose[0]) {
+    adds(&b, ",\"free\":\"");
+    addJson(&b, loose);
+    adds(&b, "\"");
+  }
   adds(&b, "}");
   post("heard", b.p);
   free(b.p);
@@ -952,13 +1017,13 @@ static void tellHeard(const char *json, int name, int open, int talking) {
 static long long g_armed = 0, g_askAt = 0;
 /* A sentence is over. What was not said to SPLATS is forgotten here. */
 static void sentence(const char *json, int talking) {
-  char text[1000];
+  char text[1000], loose[1000] = "";
   textOf(json, "text", text, sizeof text);
   if (!text[0]) return;
   Config c;
   lock();
   c = g_cfg;
-  int open = now() < g_openUntil;
+  int open = now() < g_openUntil, any = open && g_openLoose;
   unlock();
   int name = says(text, c.wake, 0);
   if (says(text, c.wake, 1)) { /* its name alone: the question comes after */
@@ -968,8 +1033,14 @@ static void sentence(const char *json, int talking) {
   }
   /* While it talks, the microphone hears it too: only its name or "stop" gets through. */
   if (talking ? !name && !says(text, c.stops, 0) : !name && !open && now() >= g_armed) return;
-  tellHeard(json, name || now() < g_armed, open, talking);
+  if (!talking && (any || c.always || doubtful(json) || says(text, c.loose, 0))) hearLoose(loose, sizeof loose);
+  tellHeard(json, name || now() < g_armed, open, talking, loose);
   g_armed = g_askAt = 0;
+  if (any) {
+    lock();
+    g_openLoose = 0;
+    unlock();
+  }
 }
 
 static void listenLoop(void) {
@@ -1022,6 +1093,7 @@ static void listenLoop(void) {
         continue;
       }
       open = 1;
+      g_keptN = 0;
       v_reset(g_rec);
       setMic("on", 0);
     }
@@ -1039,6 +1111,7 @@ static void listenLoop(void) {
     }
     int talking = isTalking();
     if (wasTalking && !talking) { /* what it heard of SPLATS itself */
+      g_keptN = 0;
       v_reset(g_rec);
       talkEnd = now();
     }
@@ -1054,7 +1127,8 @@ static void listenLoop(void) {
       peak = 0;
       levelAt = now() + 130;
     }
-    if (v_accept(g_rec, pcm, n)) sentence(v_result(g_rec), talking), partAt = now() + 200;
+    keep(pcm, n);
+    if (v_accept(g_rec, pcm, n)) sentence(v_result(g_rec), talking), g_keptN = 0, partAt = now() + 200;
     else if (now() > partAt) {
       partAt = now() + 200;
       textOf(v_partial(g_rec), "partial", part, sizeof part);
@@ -1065,7 +1139,7 @@ static void listenLoop(void) {
     }
     if (g_askAt && now() > g_askAt) {
       g_askAt = 0;
-      tellHeard(NULL, 1, 0, 0); /* "yes?" */
+      tellHeard(NULL, 1, 0, 0, NULL); /* "yes?" */
     }
     lock();
     /* The window to answer without its name starts when SPLATS has stopped talking (or has not started). */

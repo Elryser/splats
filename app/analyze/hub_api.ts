@@ -54,7 +54,7 @@ export function badgesPayload(repo: Repo, acc: string, loc: Localizer, region: D
 }
 
 /**
- * One family (1.10: every badge is a picture, the ones you lack too, with what it asks for). For weapons, a line per star:
+ * One family (1.9.2: every badge is a picture, the ones you lack too, with what it asks for). For weapons, a line per star:
  * their badges, a hundred and more by star, come when the line is opened (badgeStarPayload).
  */
 export function badgeFamilyPayload(repo: Repo, acc: string, lang: AppLang, region: Division, family: string) {

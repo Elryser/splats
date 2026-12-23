@@ -13,6 +13,8 @@ export type Heard = {
   text: string;
   /** How sure Vosk is of each word, 0 to 1. */
   words: { word: string; conf: number }[];
+  /** The same sound heard without the list (1.9.2), after a word that calls for it ("search..."): a player's name, a note. */
+  free?: string;
 };
 export type MicroState = {
   linked: boolean;
@@ -28,7 +30,8 @@ export type MicroState = {
   /** The shortcut was refused: another program has it. */
   keyTaken: boolean;
 };
-export type Orders = { model: string; device: string; mask: number; key: number; wake: string[]; stops: string[] };
+/** `loose`: the words after which anything may be said; `always`: every sentence is also heard without the list. */
+export type Orders = { model: string; device: string; mask: number; key: number; wake: string[]; stops: string[]; loose?: string[]; always?: boolean };
 
 type Hooks = { heard?: (h: Heard) => void; flip?: (paused: boolean) => void; state?: (s: MicroState) => void; ready?: (r: { kept: number; left: number }) => void };
 const MICS: MicState[] = ["on", "off", "missing", "denied", "error", "nofile"];
@@ -61,7 +64,7 @@ export class MicroLink {
     const o = this.orders;
     if (!o || !this.to) return;
     const list = (l: string[]) => `|${l.map((x) => field(x).replaceAll("|", " ")).join("|")}|`;
-    this.send("set", o.model, o.device, String(o.mask), String(o.key), list(o.wake), list(o.stops));
+    this.send("set", o.model, o.device, String(o.mask), String(o.key), list(o.wake), list(o.stops), list(o.loose ?? []), o.always ? "1" : "0");
     if (all && this.phrases.length) this.send("phrases", this.phrases.map((x) => x.replaceAll("|", " ")).join("|"));
   }
   private send(...f: string[]): void {
@@ -69,7 +72,7 @@ export class MicroLink {
   }
 
   /** It may answer without SPLATS's name for a while, once SPLATS has stopped talking. */
-  open = (ms: number) => this.send("open", String(ms));
+  open = (ms: number, free = false) => this.send("open", String(ms), ...(free ? ["free"] : []));
   shut = () => this.send("shut");
   /** A window of SPLATS is talking (the voices of Windows: the launcher tells the program itself). */
   talk = (on: boolean) => this.send("talk", on ? "1" : "0");
@@ -150,7 +153,7 @@ export class MicroLink {
     } else if (what === "heard") {
       const h = (body.heard && typeof body.heard === "object" ? body.heard : {}) as { text?: unknown; result?: unknown };
       const words = (Array.isArray(h.result) ? h.result as Record<string, unknown>[] : []).filter((w) => typeof w?.word === "string").map((w) => ({ word: String(w.word), conf: Number(w.conf) || 0 }));
-      this.on.heard?.({ name: yes("name"), open: yes("open"), talking: yes("talking"), text: typeof h.text === "string" ? h.text.slice(0, 500) : "", words });
+      this.on.heard?.({ name: yes("name"), open: yes("open"), talking: yes("talking"), text: typeof h.text === "string" ? h.text.slice(0, 500) : "", words, ...(typeof body.free === "string" && body.free ? { free: body.free.slice(0, 500) } : {}) });
     }
   }
 }

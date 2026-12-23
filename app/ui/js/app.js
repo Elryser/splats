@@ -15,6 +15,7 @@ import { errorCard, loading } from "./views/states.js";
 import { pauseFromAlerts } from "./views/pause.js";
 import { achPill } from "./ach_badge.js";
 import { followVoice } from "./voice_live.js";
+import { tellAlerts, tellSaid } from "./captions.js";
 import { quietCard } from "./views/achievements.js";
 
 earlyTheme();
@@ -71,7 +72,8 @@ const ctx = {
   async refreshStatus() {
     const prevAccount = ctx.status?.accountId;
     ctx.status = await api.get("/api/status");
-    followVoice(api, ctx.status);
+    followVoice(api, ctx.status, driven);
+    tellLast();
     keepFresh(ctx.status.version); // left open during an update (the panel in OBS, the phone)
     pollAlerts();
     if (prevAccount && prevAccount !== ctx.status.accountId) {
@@ -147,7 +149,7 @@ const openSearch = async () => {
   if (currentView === "welcome") return;
   closeMenu(false);
   const { openPalette } = await import("./views/palette.js");
-  openPalette(ctx, { view: currentView, reload: route, resync: resyncNow });
+  openPalette(ctx, { view: currentView, reload: route, resync: resyncNow, tell: toast });
 };
 function searchButton() {
   return h("button", { type: "button", class: "search-btn", onClick: openSearch, "aria-haspopup": "dialog", "aria-keyshortcuts": "Control+K" },
@@ -246,10 +248,22 @@ async function pollAlerts() {
   else lastAlertAt ??= "";
   // 1.4: a losing streak opens the break screen (also when the page is opened within its 5 minutes); no toast on top.
   const paused = currentView !== "welcome" && pauseFromAlerts(ctx, alerts);
+  // 1.9.2: what cannot be heard is seen, and felt on the phone.
+  if (currentView !== "welcome") tellAlerts(fresh, ctx.status?.settings?.access);
   for (const a of fresh.reverse()) {
     if (a.key.startsWith("ach:")) unlocked(a);
     else if (!paused || !/^stoploss:[^:]+:streak:/.test(a.key)) toast(a.title, a.body);
   }
+}
+
+/** The phone does not follow the voice as it speaks: it writes its last sentence when it hears of it. */
+let saidLast = null;
+function tellLast() {
+  const { said, settings: st, readOnly } = ctx.status, first = saidLast === null;
+  if (!said || said.n === saidLast) return void (saidLast ??= said?.n ?? 0);
+  saidLast = said.n;
+  if (first || !readOnly || Date.now() - Date.parse(said.at) > 40_000) return;
+  tellSaid(said, st.access);
 }
 
 /** 1.9: achievements just unlocked, as a badge that opens. The sound comes from the PC, once, page open or not. */
@@ -671,12 +685,31 @@ async function updateEvent() {
 }
 ctx.refreshEvent = updateEvent;
 
+/** What the assistant may ask of the window (voice_live.js, 1.9.2). */
+const driven = {
+  ctx, t, reload: () => route(), openSearch: () => openSearch(),
+  /** Something was changed in the settings: the window follows. */
+  async settings() {
+    await ctx.refreshStatus();
+    const st = ctx.status?.settings;
+    if (!st) return;
+    applyTheme(st.theme);
+    applyColors(st.colors);
+    if (st.lang !== getLang()) await setLang(st.lang);
+    await route();
+  },
+};
+try {
+  const z = Number(localStorage.getItem("splats.zoom"));
+  if (z >= 0.8 && z <= 1.6 && z !== 1) document.documentElement.style.zoom = String(z);
+} catch { /* storage unavailable */ }
+
 async function start() {
   let lang = defaultLang();
   try {
     const s = await api.get("/api/status");
     ctx.status = s;
-    followVoice(api, s);
+    followVoice(api, s, driven);
     if (s.settings?.theme) applyTheme(s.settings.theme);
     if (s.settings?.colors) applyColors(s.settings.colors);
     if (s.settings?.lang && localStorage.getItem("splats.langChosen")) lang = s.settings.lang;

@@ -48,6 +48,7 @@ import { weekNotice } from "./coach/week_notice.ts";
 import { askVoices, choose, cleanVoice, endLine, hush, inWords, matchLines, type MatchTalk, nextLine, type Part, quietNow, sampleLine, speak, varied, type VoiceSettings, voiceState, WEB } from "./coach/voice.ts";
 import { VoiceRoom } from "./coach/voice_live.ts";
 import { cleanMicro, Micro, type MicroSettings } from "./micro/service.ts";
+import { type AccessSettings, cleanAccess } from "./coach/access.ts";
 import { cleanPresence, Presence, type PresenceSettings, shown as shownStatus } from "./share/presence.ts";
 import { forecast } from "./analyze/forecast.ts";
 import { SET_GAP_MIN } from "./team/sets.ts";
@@ -104,6 +105,8 @@ export type Settings = {
   micro: MicroSettings;
   /** The Discord status (1.9.1). */
   presence: PresenceSettings;
+  /** Playing without the sound (1.9.2): subtitles, lights, vibrations. */
+  access: AccessSettings;
   /** SPLATS' background: black (default) or one of the others (1.3.18, 1.6). */
   theme: typeof THEMES[number];
   /** 1.6: the pair of a win and a loss; "safe" is made for colour blindness. */
@@ -364,6 +367,7 @@ export async function createApp(
     voice: cleanVoice(readJson<Record<string, unknown>>(repo.getMeta("voice"), {})),
     micro: cleanMicro(readJson<Record<string, unknown>>(repo.getMeta("micro"), {})),
     presence: cleanPresence(readJson<Record<string, unknown>>(repo.getMeta("presence"), {})),
+    access: cleanAccess(readJson<Record<string, unknown>>(repo.getMeta("access"), {})),
     theme: THEMES.find((x) => x === repo.getMeta("theme")) ?? "black",
     colors: COLORS.find((x) => x === repo.getMeta("colors")) ?? "lime",
     eventThemes: repo.getMeta("eventThemes") !== "0",
@@ -473,7 +477,7 @@ export async function createApp(
     const now = new Date(), all = achInput(repo, id, st.sessionGapMin, now); // read once for both
     const loud = countAch(repo, id, st.sessionGapMin, matches, now, all), news = countDefis(repo, id, st.sessionGapMin, matches, now, all);
     const more = defiAlerts(news, st.lang, loc), alerts = [...(loud.length ? [{ ...achAlert(loud, st.lang), tier: topOf(loud).tier }] : []), ...more];
-    const sound = alerts.length && st.unlockSound && !demo ? await unlockSoundFile(paths.data, topOf(alerts).tier).catch(() => null) : null;
+    const sound = alerts.length && st.unlockSound && st.access.sound && !demo ? await unlockSoundFile(paths.data, topOf(alerts).tier).catch(() => null) : null;
     for (const [i, a] of alerts.entries()) await notifier.send(id, { key: a.key, title: a.title, body: a.body }, st.notify, i ? null : sound);
     if (loud.length) app.studio.onAchievements(id, loud.map((a) => a.id));
     const words = (l: typeof news.challenges) => l.map((c) => defiText(c, st.lang, loc, d).name);
@@ -493,12 +497,19 @@ export async function createApp(
   // ---------- the voice (1.9.1)
   /** The match the voice spoke about last: never twice about the same one. */
   let spokenOf = "";
-  const canSpeak = (v: VoiceSettings) => v.on && !demo && !quietNow(v, new Date()) && !app.micro.hushed();
+  /** What is said without having been asked: aloud while the voice may speak, in writing while the player reads it (1.9.2). */
+  const aloud = (v: VoiceSettings) => v.on && !quietNow(v, new Date());
+  const tells = () => !demo && !app.micro.hushed() && (aloud(settings().voice) || settings().access.captions);
   const pick = varied(), shown = varied(), voiceRoom = new VoiceRoom();
-  const say = (parts: Part[], wait = 0) => {
+  /** `asked`: an answer, given even while the voice says nothing by itself. */
+  const say = (parts: Part[], wait = 0, asked = false, light: string | null = null) => {
     if (!parts.length) return;
     const go = () => {
-      const { voice: v, lang } = settings(), pc = () => void speak(paths.run, parts, v, lang).catch((e) => log.warn("voice not written", e));
+      const { voice: v, lang, access } = settings();
+      // 1.9.2: written on screen, with the voice or in its place.
+      if (access.captions || (light && (access.flash || access.vibrate))) voiceRoom.write(parts, light);
+      if (!access.sound || (!asked && !aloud(v))) return;
+      const pc = () => void speak(paths.run, parts, v, lang).catch((e) => log.warn("voice not written", e));
       if (v.id?.startsWith(WEB)) voiceRoom.say({ parts, voice: v.id.slice(WEB.length), rate: v.rate, volume: v.volume }, pc);
       else pc();
     };
@@ -545,7 +556,7 @@ export async function createApp(
     const extra = { formLow: form.formLow, held: form.held, ideal: fat.idealLength, pause: pauseGain(fat) };
     let tooLong = false, noise = told.sound;
     for (const a of stopLossAlerts(cur, st.stopLoss, st.lang, extra)) {
-      const sound = a.sound === "loss" && st.lossSound && !demo ? await lossSoundFile(paths.data).catch(() => null) : null;
+      const sound = a.sound === "loss" && st.lossSound && st.access.sound && !demo ? await lossSoundFile(paths.data).catch(() => null) : null;
       const sent = await notifier.send(id, a, st.notify, sound);
       if (sent && sound) noise = true;
       if (sent && a.key.endsWith(":ideal")) tooLong = true;
@@ -554,13 +565,13 @@ export async function createApp(
     const fc = await tellForecast(id, rows).catch((e) => (log.warn("forecast not made", e), null));
     // 1.9.1: one sentence about the match that has just ended, not about old ones coming in.
     const v = st.voice, last = cur.keys[cur.keys.length - 1];
-    if (!canSpeak(v) || !cur.current || matches > 3 || spokenOf === last || Date.now() - Date.parse(cur.end) > 8 * 60_000) return;
+    if (!tells() || !cur.current || matches > 3 || spokenOf === last || Date.now() - Date.parse(cur.end) > 8 * 60_000) return;
     spokenOf = last;
     const tenth = fc?.judged && fc.judged.n === 10 && rows.filter((r) => cur.keys.includes(r.key) && r.mode !== "private" && r.outcome !== "excluded").length === 10;
     const talk = talkOf(id, rows, told, { tooLong, forecast: fc?.live?.n === 1 ? fc.live : null, judged: tenth ? fc!.judged : null, cue: cue && cur.keys.length === 1 ? cue : null });
     if (!talk) return;
     const lines = matchLines(talk, st.lang, pick), parts = choose(lines, v), tired = lines.some((l) => l.topic === "break" && l.mood === "soft" && parts.some((p) => p.text === l.text));
-    say([...parts, ...(tired ? app.micro.offerBreak() : [])], noise ? 3500 : 0);
+    say([...parts, ...(tired ? app.micro.offerBreak() : app.micro.coach())], noise ? 3500 : 0); // 1.9.2: a word of the coach, now and then
   }
 
   /** A session that has just ended: its achievements, the forecast, and its summary aloud. */
@@ -570,14 +581,14 @@ export async function createApp(
     const told = await tellAchievements(id, 0);
     await tellForecast(id, rows);
     const [s] = buildSessions(rows, st.sessionGapMin, new Date());
-    if (s && !s.current && s.keys.length > 1 && canSpeak(st.voice) && st.voice.topics.includes("end") && Date.now() - Date.parse(s.end) < 60 * 60_000) say(endLine(st.lang, s, pick), told.sound ? 3500 : 0);
+    if (s && !s.current && s.keys.length > 1 && tells() && st.voice.topics.includes("end") && Date.now() - Date.parse(s.end) < 60 * 60_000) say(endLine(st.lang, s, pick), told.sound ? 3500 : 0);
   }
 
   /** Ten minutes before the maps change, while a session is being played: the next ones of the same mode. */
   let nextSaid = "";
   function sayNext(id: string, now = new Date()) {
     const st = settings();
-    if (!canSpeak(st.voice) || !st.voice.topics.includes("next")) return;
+    if (!tells() || !st.voice.topics.includes("next")) return;
     const end = Date.parse(repo.lastMatchEnd(id) ?? "");
     if (!(now.getTime() - end < st.sessionGapMin * 60_000)) return;
     const last = repo.allMatches({ accountId: id }).reduce((a, r) => (r.playedAt > a.playedAt ? r : a)), slots = schedules.all(now).filter((s) => s.mode === last.mode);
@@ -692,6 +703,7 @@ export async function createApp(
         voice: s.voice === undefined ? cur.voice : cleanVoice(s.voice, cur.voice),
         micro: s.micro === undefined ? cur.micro : cleanMicro(s.micro, cur.micro),
         presence: s.presence === undefined ? cur.presence : cleanPresence(s.presence, cur.presence),
+        access: s.access === undefined ? cur.access : cleanAccess(s.access, cur.access),
         theme: THEMES.find((x) => x === s.theme) ?? cur.theme,
         colors: COLORS.find((x) => x === s.colors) ?? cur.colors,
         eventThemes: typeof s.eventThemes === "boolean" ? s.eventThemes : cur.eventThemes,
@@ -714,6 +726,7 @@ export async function createApp(
       repo.setMeta("voice", JSON.stringify(next.voice));
       repo.setMeta("micro", JSON.stringify(next.micro));
       repo.setMeta("presence", JSON.stringify(next.presence));
+      repo.setMeta("access", JSON.stringify(next.access));
       repo.setMeta("theme", next.theme);
       repo.setMeta("colors", next.colors);
       repo.setMeta("eventThemes", next.eventThemes ? "1" : "0");
@@ -887,7 +900,7 @@ export async function createApp(
     },
     async testVoice() {
       await Deno.remove(join(paths.run, "voice")).catch(() => {});
-      say(sampleLine(settings().lang, pick));
+      say(sampleLine(settings().lang, pick), 0, true);
     },
     voiceRoom,
     discordKnown: discord.available(),
@@ -1073,12 +1086,17 @@ export async function createApp(
 
   app.studio = new Studio(app);
   app.micro = new Micro(app, {
-    say: (parts) => say(parts),
+    say: (parts, light) => say(parts, 0, true, light),
     stop: () => {
       voiceRoom.hush();
       hush(paths.run).catch((e) => log.warn("voice not stopped", e));
     },
-    open: (page) => voiceRoom.open(page),
+    window: (order) => voiceRoom.order(order),
+    // The launcher opens the window, or brings it in front of the others.
+    show: (page = "") => {
+      const file = join(paths.run, "show"); // whole or not at all: it is read as soon as it is there
+      Deno.writeTextFile(`${file}.tmp`, `${page}\n`).then(() => Deno.rename(`${file}.tmp`, file)).catch((e) => log.warn("window not opened", e));
+    },
   });
   voiceRoom.onTalk = (on) => app.micro.link.talk(on);
 

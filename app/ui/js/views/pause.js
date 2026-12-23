@@ -7,6 +7,7 @@ import { pct } from "./common.js";
 import { relWordKey, sumWr } from "../reliability.js";
 import { pauseAlert, pauseLeft, PAUSE_S } from "../pause_rules.js";
 import { remembered } from "./filterbar.js";
+import { tellAlerts } from "../captions.js";
 
 const seen = (() => {
   const KEY = "splats.pauseSeen";
@@ -77,6 +78,7 @@ export function showPause(ctx, { title, at = new Date().toISOString(), key = nul
     box.classList.add("done");
     mount(text, t("pause.done"));
     clearInterval(timer);
+    if (!demo) tellAlerts([{ key: "pause:over", title: t("pause.done"), body: "" }], ctx.status?.settings?.access); // 1.9.2: seen and felt too
   };
   const onKey = (e) => {
     if (e.key === "Escape") close();

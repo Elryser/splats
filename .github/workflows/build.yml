@@ -175,8 +175,8 @@ jobs:
           $told = "$env:RUNNER_TEMP\discord.txt"
           $null = Start-Process "$env:RUNNER_TEMP\discord.exe" -NoNewWindow -RedirectStandardOutput $told
           Remove-Item (Join-Path $run "port") -ErrorAction SilentlyContinue
-          # The release does not have the program yet: it comes from this build. Its SHA-256 is checked like any other.
-          $env:SPLATS_MICRO = ([Uri](Resolve-Path "dist-launcher\SPLATS-micro.exe").Path).AbsoluteUri
+          # The release does not have SPLATS's own two files yet: they come from this build. Their SHA-256 are checked like any other.
+          $env:SPLATS_MICRO = ([Uri](Resolve-Path "dist-launcher").Path).AbsoluteUri
           Start-Process -FilePath "$env:SPLATS_DEST\SPLATS.exe" -ArgumentList "--no-open"
           WaitFor { (Api "/api/status").version } "the engine" 60
           Set-Content (Join-Path $run "discord.tmp") -NoNewline -Encoding utf8NoBOM -Value "123`n{`"cmd`":`"SET_ACTIVITY`",`"args`":{`"pid`":%PID%,`"activity`":null},`"nonce`":`"1`"}"
@@ -190,16 +190,38 @@ jobs:
           if ($said[1] -notmatch "^1 .*SET_ACTIVITY.*`"pid`":$((Get-Process SPLATS).Id),") { throw "Discord: wrong status" }
           Remove-Item (Join-Path $run "discord.json")
           WaitFor { @(Get-Content $told)[-1] -eq "closed" -and -not (Get-Content (Join-Path $run "discord")) } "the status taken away"
-          # The microphone: nothing before it is asked for, then installed, started, stopped, taken away.
-          if (Test-Path $dir) { throw "something that listens came with SPLATS" }
-          $null = Api "/api/micro/install" "Post" @{}
-          WaitFor { $s = Api "/api/micro"; $s.pack.ready -or $s.pack.error } "the download" 240
+          # The assistant (1.9.2): nothing before it is asked for. To write to it: one small file, and nothing that listens.
+          if (Test-Path $dir) { throw "something of the assistant came with SPLATS" }
+          $null = Api "/api/micro/install" "Post" @{ level = "text" }
+          WaitFor { $s = Api "/api/micro"; $null -eq $s.pack.progress -and ($s.pack.brain -or $s.pack.error) } "the assistant"
+          if (-not (Api "/api/micro").pack.brain) { throw "assistant: $((Api "/api/micro").pack.error)" }
+          if (Get-ChildItem $dir -Recurse -Include *.exe, *.dll) { throw "what listens came with the assistant" }
+          $size = (Get-ChildItem $dir -Recurse -File | Measure-Object Length -Sum).Sum
+          Write-Host "the assistant: $([math]::Round((Get-Item dist-launcher\SPLATS-voix.zip).Length / 1KB)) KB to download, $([math]::Round($size / 1KB)) KB on the disk"
+          # It answers from its own folder, with the rights SPLATS.exe gives the engine and no more (the demo's matches).
+          $demo = "$env:SPLATS_DEST\demo-data"
+          Copy-Item -Recurse $dir "$demo\micro"
+          $env:DENO_DIR = "$env:SPLATS_DEST\deno_dir"
+          $w = Start-Process -FilePath "$env:SPLATS_DEST\runtime\deno.exe" -PassThru -NoNewWindow -ArgumentList @("run", "--cached-only", "--no-prompt", "--allow-net", "--allow-read", "--allow-write", "--allow-env", "--allow-sys", "--allow-run=explorer.exe", "`"$env:SPLATS_DEST\app\main.ts`"", "--demo", "--data", "`"$demo`"", "--port", "47403")
+          $script:at = "47403"
+          $script:log = "$demo\logs\engine.log"
+          WaitFor { (Api "/api/status").sync.state -eq "ok" } "the demo" 60
+          $null = Api "/api/settings" "Post" @{ lang = "en-US"; micro = @{ text = $true } }
+          $r = Api "/api/micro/ask" "Post" @{ text = "what is my win rate in Tower Control?" }
+          Write-Host "> what is my win rate in Tower Control?`n  $(($r.parts | ForEach-Object text) -join ' ')"
+          if ("$($r.parts.text)" -notmatch "\d+ ?%") { throw "the assistant did not answer" }
+          WaitFor { Select-String -Path $script:log -Pattern "pages read" -Quiet } "the pages read" 60
+          Stop-Process -Id $w.Id -Force
+          $script:at = $script:log = $null
+          Remove-Item -Recurse -Force "$demo\micro"
+          # To talk to it as well: the rest is downloaded, started, stopped, taken away.
+          $null = Api "/api/micro/install" "Post" @{ level = "voice" }
+          WaitFor { $s = Api "/api/micro"; $null -eq $s.pack.progress -and ($s.pack.ready -or $s.pack.error) } "the download" 240
           $s = Api "/api/micro"
           if ($s.pack.error -eq "download") { Write-Host "::warning::Vosk's site did not answer: the microphone was not tried" }
           elseif (-not $s.pack.ready) { throw "micro: $($s.pack.error)" }
           else {
             Get-ChildItem $dir | Format-Table Name, Length
-            $demo = "$env:SPLATS_DEST\demo-data"
             Copy-Item -Recurse $dir "$demo\micro"
             $null = Api "/api/settings" "Post" @{ micro = @{ on = $true } }
             WaitFor { (Api "/api/micro").linked } "the program that listens, started by SPLATS"
@@ -211,7 +233,6 @@ jobs:
             if (Test-Path $dir) { throw "files left after taking it away" }
             if (Get-Process SPLATS-micro -ErrorAction SilentlyContinue) { throw "the program that listens survived" }
             # With an account (the demo's): the sentences of the language, then the microphone, which this machine does not have.
-            $env:DENO_DIR = "$env:SPLATS_DEST\deno_dir"
             $e = Start-Process -FilePath "$env:SPLATS_DEST\runtime\deno.exe" -PassThru -NoNewWindow -ArgumentList @("run", "--cached-only", "-A", "`"$env:SPLATS_DEST\app\main.ts`"", "--demo", "--data", "`"$demo`"", "--port", "47402")
             $script:at = "47402"
             $script:log = "$demo\logs\engine.log"
@@ -406,6 +427,7 @@ jobs:
             dist/SPLATS-*-win64.zip
             dist/SPLATS-*-win64.zip.sha256
             dist-launcher/SPLATS-micro.exe
+            dist-launcher/SPLATS-voix.zip
           prerelease: false
           make_latest: true
 
@@ -418,5 +440,6 @@ jobs:
             dist/SPLATS-*-Setup.exe
             dist/SPLATS-*-win64.zip
             dist-launcher/SPLATS-micro.exe
+            dist-launcher/SPLATS-voix.zip
           body_path: dist/RELEASE_NOTES.md
           prerelease: true

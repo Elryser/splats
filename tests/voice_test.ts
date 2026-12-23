@@ -156,13 +156,17 @@ Deno.test("a window that talks: the microphone knows when it starts and when it 
   assertEquals(talk.length, 5);
   await wait(90);
   assertEquals(talk, [true, false, true, false, true, false]);
-  // Asked aloud: the open windows show a page; hush cuts them short.
-  assertEquals(room.open("sessions"), true);
-  assertEquals((await b.read()).value, 'event: page\ndata: "sessions"\n\n');
+  // Asked aloud: the open windows do it; hush cuts them short.
+  assertEquals(room.order({ do: "open", page: "sessions" }), true);
+  assertEquals((await b.read()).value, 'event: do\ndata: {"do":"open","page":"sessions"}\n\n');
+  // In writing, for those who do not hear: the whole sentence at once, and whether it is an alarm; kept for the phone.
+  room.write([{ text: "Trois défaites.", mood: "soft" }, { text: "On souffle ?", mood: "even" }], "loss");
+  const written = JSON.parse((await b.read()).value!.replace(/^event: caption\ndata: /, ""));
+  assertEquals([written.n, written.text, written.light, room.written!.text], [1, "Trois défaites. On souffle ?", "loss", "Trois défaites. On souffle ?"]);
   room.hush();
   assertEquals((await b.read()).value, "event: hush\ndata: 1\n\n");
   await b.cancel();
-  assertEquals(room.open("sessions"), false);
+  assertEquals(room.order({ do: "open", page: "sessions" }), false);
   room.close();
 });
 

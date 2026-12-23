@@ -8,10 +8,12 @@ import { searchItems } from "../palette.js";
 import { SECTIONS, settingsHere } from "../settings_index.js";
 import { relClass, relVerdict, sumWr } from "../reliability.js";
 import { applyColors, applyTheme, COLORS, THEMES } from "../theme.js";
+import { canAsk, isQuestion, micButton, talkBox } from "./ask.js";
 
 const ICONS = {
   page: "M5 4h9l5 5v11H5zM14 4v5h5", chart: "M5 19v-6M12 19V5M19 19v-9", list: "M4 7h16M4 12h16M4 17h10", filter: "M4 7h16M7 12h10M10 17h4",
   gear: "M4 8h9M17 8h3M4 16h3M11 16h9M15 8a2 2 0 1 0 0-.01M9 16a2 2 0 1 0 0-.01", sync: "M20 11a8 8 0 0 0-14-5L4 8M4 3v5h5M4 13a8 8 0 0 0 14 5l2-2M20 21v-5h-5", wave: "M2.5 14c2.4-5 4.7-5 7 0s4.7 5 7 0 3.6-4.4 5-3",
+  talk: "M4 5h16v11h-9l-5 4v-4H4zM8 9.5h8M8 12.5h5",
 };
 const glyph = (name) => h("span", { class: "pal-ico", "aria-hidden": "true" },
   h("svg", { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, h("path", { d: ICONS[name] })));
@@ -21,7 +23,7 @@ const FILTERED = ["analysis", "history", "maps"];
 
 let closeOpen = null;
 
-/** @param {{ view: string, reload: () => void, resync: () => void }} app what only the shell can do */
+/** @param {{ view: string, reload: () => void, resync: () => void, tell: (title: string, body: string) => void }} app what only the shell can do */
 export async function openPalette(ctx, app) {
   if (closeOpen) return closeOpen();
   const back = document.activeElement;
@@ -70,14 +72,16 @@ export async function openPalette(ctx, app) {
   ];
   let weapons = [], maps = [], players = [], shown = [], active = 0, seq = 0, timer = 0;
 
-  const input = h("input", { class: "pal-q", type: "text", placeholder: t("pal.placeholder"), "aria-label": t("pal.placeholder"), autocomplete: "off", spellcheck: "false", role: "combobox", "aria-expanded": "true", "aria-controls": "pal-list", "aria-autocomplete": "list" });
+  const helper = canAsk(ctx.status), hint = t(helper ? "pal.placeholderAsk" : "pal.placeholder");
+  const input = h("input", { class: "pal-q", type: "text", placeholder: hint, "aria-label": t("pal.placeholder"), autocomplete: "off", spellcheck: "false", role: "combobox", "aria-expanded": "true", "aria-controls": "pal-list", "aria-autocomplete": "list" });
   const list = h("div", { class: "pal-list", id: "pal-list", role: "listbox", "aria-label": t("pal.open") });
   const key = (k) => h("kbd", {}, k);
+  const talk = helper ? talkBox(ctx, { clear: () => (input.value = "", draw(), input.focus()), close: () => close(), gone: (text) => app.tell("SPLATS", text) }) : null;
   const box = h("div", { class: "pal", role: "dialog", "aria-modal": "true", "aria-label": t("pal.open") },
     h("div", { class: "pal-head" },
       h("svg", { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "var(--win)", "stroke-width": 2.4, "stroke-linecap": "round", "aria-hidden": "true" }, h("path", { d: "M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M16 16l4.5 4.5" })),
-      input, h("button", { type: "button", class: "pal-esc", onClick: () => close(), "aria-label": t("common.close") }, t("pal.kEsc"))),
-    list,
+      input, micButton(ctx, input), h("button", { type: "button", class: "pal-esc", onClick: () => close(), "aria-label": t("common.close") }, t("pal.kEsc"))),
+    talk?.box, list,
     h("div", { class: "pal-foot" }, h("span", {}, key("↑"), key("↓"), t("pal.choose")), h("span", {}, key(t("pal.kEnter")), t("pal.enter")), h("span", {}, key(t("pal.kCtrl")), key("K"), t("pal.anywhere"))));
   const backdrop = h("div", { class: "pal-back", onPointerdown: (e) => e.target === backdrop && close() }, box);
   const close = () => {
@@ -90,6 +94,7 @@ export async function openPalette(ctx, app) {
   closeOpen = close;
 
   const run = (item) => {
+    if (item?.stay) return item.run();
     close();
     item?.run();
   };
@@ -118,15 +123,23 @@ export async function openPalette(ctx, app) {
       if (acts) acts.items = [...more, ...acts.items];
       else groups.push({ group: "actions", items: more });
     }
+    // 1.9.2: a question goes to SPLATS first; a name is looked for first.
+    if (talk && q) {
+      const one = { group: "ask", items: [{ label: t("pal.askThis", { q }), sub: t("pal.askSub"), lead: () => glyph("talk"), stay: true, run: () => talk.ask(q) }] };
+      if (isQuestion(q) || talk.talking() || !groups.length) groups.unshift(one);
+      else groups.push(one);
+    }
+    // While they talk, the rest leaves the room to the answers.
+    if (talk?.talking() && !q) groups.length = 0;
     shown = groups.flatMap((g) => g.items);
     let i = 0;
     mount(list, shown.length
       ? groups.map((g) => [h("p", { class: "pal-group", role: "presentation" }, t(`pal.${g.group}`)), g.items.map((item) => {
         const k = i++;
-        return h("div", { class: "pal-item", role: "option", id: `pal-${k}`, "aria-selected": "false", onPointermove: () => active !== k && mark(k), onClick: () => run(item) },
+        return h("div", { class: "pal-item", "data-group": g.group, role: "option", id: `pal-${k}`, "aria-selected": "false", onPointermove: () => active !== k && mark(k), onClick: () => run(item) },
           item.lead(), h("span", { class: "pal-text" }, h("strong", {}, item.label), item.sub ? h("span", {}, item.sub) : null), item.end ? h("span", { class: "pal-end num" }, item.end()) : null);
       })])
-      : h("p", { class: "muted pal-none" }, t("pal.none", { q })));
+      : q ? h("p", { class: "muted pal-none" }, t("pal.none", { q })) : h("p", { class: "muted pal-none" }, t("pal.askMore")));
     mark(0);
   };
   const askPlayers = () => {
@@ -157,8 +170,9 @@ export async function openPalette(ctx, app) {
     else if (e.key === "ArrowUp") mark(active - 1);
     else if (e.key === "Enter" && e.target === input) run(shown[active]);
     else if (e.key === "Tab") {
-      // Two stops only, the field and its close button: the focus stays in the box.
-      (document.activeElement === input ? box.querySelector(".pal-esc") : input).focus();
+      // The field and the buttons of the box, one after the other: the focus stays in it.
+      const stops = [input, ...box.querySelectorAll("button")], i = stops.indexOf(document.activeElement);
+      stops[(i + (e.shiftKey ? stops.length - 1 : 1)) % stops.length].focus();
     } else return;
     e.preventDefault();
     e.stopPropagation();

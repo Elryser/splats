@@ -15,7 +15,7 @@
 .ach-pill > b { flex: none; padding: 0 2em 0 1.6em; font-size: 1.1em; font-weight: 900; color: var(--t); }
 @keyframes ach-open { from { max-width: 7em; } } @keyframes ach-round { from { stroke-dasharray: 0 100; } } @keyframes ach-fill { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ach-pill, .ach-pill path { animation: none !important; } }
-.ach-pop { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; border-radius: 56px; max-width: calc(100vw - 24px); } .ach-pop:hover { color: inherit; } .ach-pop:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.ach-pop { position: fixed; left: 50%; bottom: calc(24px + var(--cap, 0px)); transform: translateX(-50%); z-index: 60; border-radius: 56px; max-width: calc(100vw - 24px); } .ach-pop:hover { color: inherit; } .ach-pop:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 .oa-ach { left: 50%; bottom: 60px; transform: translateX(-50%); } .low-bar .oa-ach { bottom: calc(76px + 128px * var(--bar, 1)); }
 
 /* Told in the page: the first count, a long absence */

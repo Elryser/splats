@@ -1,4 +1,4 @@
-// The game's badges as pictures (1.10): in colour when you have them, faded when you lack them. What a badge asks for shows
+// The game's badges as pictures (1.9.2): in colour when you have them, faded when you lack them. What a badge asks for shows
 // above it under the mouse, with the keyboard, or with a tap. The pictures come from the engine the first time they are seen.
 import { h, mount } from "./dom.js";
 import { t } from "./i18n.js";

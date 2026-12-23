@@ -59,7 +59,7 @@ export class ImageCache {
   }
 
   private opening = new Map<string, Promise<Uint8Array>>();
-  /** An image only fetched once it is looked at (1.10: the game's badges, there are 1,500 of them); then kept like the others. */
+  /** An image only fetched once it is looked at (1.9.2: the game's badges, there are 1,500 of them); then kept like the others. */
   open(key: string, url: string): Promise<Uint8Array> {
     const now = this.opening.get(key);
     if (now) return now;

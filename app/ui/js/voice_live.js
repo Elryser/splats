@@ -1,5 +1,7 @@
 // The natural voices (1.9.1): the ones this browser has and Windows does not. While the player has chosen one, this window
 // listens for the engine's sentences and says them, even behind another window. The engine falls back on Windows' voice.
+import { hush as hushCaptions, tellSaid } from "./captions.js";
+
 const WEB = "web:", synth = globalThis.speechSynthesis;
 let ear = null, heard = 0, kept = [];
 
@@ -62,9 +64,25 @@ async function say(api, told) {
   }
 }
 
-/** Follows the settings: called with each status. Also open while the player may talk to SPLATS: it shows the page they ask for. */
-export function followVoice(api, status) {
-  const want = !status.readOnly && (!!synth && !!status.settings?.voice?.id?.startsWith(WEB) || !!status.settings?.micro?.on);
+/** The next natural voice of the language, kept in the settings. */
+async function nextVoice(api, status) {
+  const l = naturalVoices(await browserVoices(), status.settings.lang), cur = l.findIndex((v) => WEB + v.name === status.settings.voice.id), v = l[(cur + 1) % Math.max(1, l.length)];
+  if (!v || l.length < 2) return { ok: false };
+  await api.post("/api/settings", { voice: { ...status.settings.voice, id: WEB + v.name } });
+  return { ok: true, name: shortName(v.name) };
+}
+/** What was asked aloud or in writing is done by the pack's own script (voice/pilot.js), which comes and goes with it. */
+async function obey(api, order, env) {
+  const m = await import("/api/micro/pilot.js"), done = await m.obey(order, { ...env, nextVoice: () => nextVoice(api, env.ctx.status) }).catch((e) => ({ ok: false, error: String(e) }));
+  if (order.n) await api.post("/api/micro/shown", { ...done, n: order.n });
+}
+
+/**
+ * Follows the settings: called with each status. Also open while the player may talk or write to SPLATS: it does what they
+ * ask for. `env`: what only the window's shell can do.
+ */
+export function followVoice(api, status, env = {}) {
+  const want = !status.readOnly && (!!synth && !!status.settings?.voice?.id?.startsWith(WEB) || !!status.settings?.micro?.on || !!status.settings?.micro?.text || !!status.settings?.access?.captions || !!status.settings?.access?.flash);
   if (want === !!ear) return;
   if (!want) {
     ear.close();
@@ -74,7 +92,9 @@ export function followVoice(api, status) {
   heard = 0;
   ear = new EventSource("/api/voice/live");
   ear.addEventListener("message", (e) => say(api, JSON.parse(e.data)).catch(() => {}));
-  ear.addEventListener("hush", () => (synth?.cancel(), over(api)));
-  ear.addEventListener("page", (e) => (location.hash = `#/${JSON.parse(e.data)}`));
+  ear.addEventListener("hush", () => (synth?.cancel(), hushCaptions(), over(api)));
+  // 1.9.2: what the PC says, written on screen.
+  ear.addEventListener("caption", (e) => tellSaid(JSON.parse(e.data), env.ctx?.status?.settings?.access));
+  ear.addEventListener("do", (e) => obey(api, JSON.parse(e.data), env).catch(() => {}));
   ear.addEventListener("open", () => (heard = 0)); // the engine has started again: its numbers too
 }

@@ -222,6 +222,9 @@ async function status(app: App) {
     update: updateSummary(app),
     // 1.9.1: whether this SPLATS has a number at Discord, for the player's status.
     discord: app.discordKnown,
+    // 1.9.2: what the voice said last, for the phone's subtitles; whether SPLATS can be written to, or talked to.
+    said: app.settings().access.captions || app.settings().access.vibrate ? app.voiceRoom.written : null,
+    assistant: app.micro.level(),
     settings: app.settings(),
   };
 }
@@ -264,7 +267,7 @@ async function serveImage(app: App, p: string): Promise<Response> {
   }
 }
 
-/** A badge of the game's table that has never been looked at (1.10): fetched now, from where the table comes from. */
+/** A badge of the game's table that has never been looked at (1.9.2): fetched now, from where the table comes from. */
 async function badgePicture(app: App, key: string, missing: unknown): Promise<Uint8Array<ArrayBuffer>> {
   const name = /^badge\/(\w+)\.png$/.exec(key)?.[1];
   if (!name || !badgeTable(app.repo).some((b) => b.name === name)) throw missing;
@@ -393,17 +396,41 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (p === "/api/micro") {
       if (req.method === "GET") return json(app.micro.state(url.searchParams.get("level") === "1"));
       if (req.method === "DELETE") {
-        await app.micro.uninstall();
+        await app.micro.uninstall(url.searchParams.get("only") === "voice" ? "voice" : undefined);
         return json(app.micro.state());
       }
     }
     if (req.method === "POST" && p === "/api/micro/install") {
-      app.micro.install().catch((e) => app.log.warn("micro not installed", e));
+      const level = (await body(req).catch(() => null))?.level === "text" ? "text" : "voice";
+      app.micro.install(level).catch((e) => app.log.warn("micro not installed", e));
       return json(app.micro.state());
     }
     if (req.method === "POST" && p === "/api/micro/pause") {
       app.micro.sleep((await body(req))?.on === true);
       return json(app.micro.state());
+    }
+    // 1.9.2: a question in writing; what a window did with an order; the microphone of the search; the pack's own scripts.
+    if (req.method === "POST" && p === "/api/micro/ask") {
+      const text = String((await body(req))?.text ?? "").trim();
+      return text ? json(await app.micro.ask(text) ?? { code: "not_installed" }) : json({ code: "bad_request" }, 400);
+    }
+    if (req.method === "POST" && p === "/api/micro/shown") {
+      app.micro.shown(await body(req) ?? {});
+      return json({ ok: true });
+    }
+    if (req.method === "POST" && p === "/api/micro/dictate") {
+      app.micro.dictate((await body(req))?.on === true);
+      return json({ ok: true });
+    }
+    // The player's own language model: its key comes in, and never goes out again.
+    const ai = /^\/api\/micro\/ai(?:\/(models|test))?$/.exec(p);
+    if (ai && (ai[1] === "models" ? req.method === "GET" : ai[1] === "test" ? req.method === "POST" : req.method === "GET" || req.method === "POST")) {
+      return json(await app.micro.ai((ai[1] as "models" | "test" | undefined) ?? (req.method === "POST" ? "save" : "view"), req.method === "POST" ? await body(req) ?? {} : {}) ?? { code: "not_installed" });
+    }
+    const script = req.method === "GET" ? /^\/api\/micro\/(pilot|read)\.js$/.exec(p)?.[1] : null;
+    if (script) {
+      const file = join(app.micro.pack.voiceDir, ...(script === "read" ? ["pages", "read.js"] : ["pilot.js"])), js = await Deno.readTextFile(file).catch(() => null);
+      return js === null ? json({ code: "not_installed" }, 404) : new Response(js, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" } });
     }
     // A page of another site can ask for this address, but not with this header: it would take the program's place.
     if (req.method === "GET" && p === "/api/micro/live") return req.headers.get("x-splats") === "1" ? app.micro.link.stream() : json({ code: "forbidden" }, 403);

@@ -523,7 +523,7 @@ input[type="checkbox"] { accent-color: var(--win); }
 .set-inline { display: flex; align-items: center; gap: 10px; }
 .set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .set-grid > div { display: flex; flex-direction: column; gap: 8px; }
-.toasts { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 50; max-width: 360px; }
+.toasts { position: fixed; right: 20px; bottom: calc(20px + var(--cap, 0px)); transition: bottom 0.18s; display: flex; flex-direction: column; gap: 10px; z-index: 50; max-width: 360px; }
 .toast { position: relative; background: var(--surface); border: 2px solid var(--loss); border-radius: 14px; padding: 12px 40px 12px 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
 .toast p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 .toast-close { position: absolute; top: 6px; right: 8px; border: 0; background: transparent; font-size: 20px; cursor: pointer; color: var(--muted); }

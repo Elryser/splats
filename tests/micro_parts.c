@@ -16,7 +16,7 @@ static void check(int ok, const char *what) {
 }
 
 static void orders(size_t cut) {
-  static const char *SENT[] = {": hello\n\n", "data: set\tfr-0.22\t\t3\t9\t|ce plat|plat|\t|stop|\n\n", "data: phrases\tla suite|et apres\n\n", ": still here\n\n", "data: open\t6000\n\n"};
+  static const char *SENT[] = {": hello\n\n", "data: set\tfr-0.22\t\t3\t9\t|ce plat|plat|\t|stop|\t|cherche|\t1\n\n", "data: phrases\tla suite|et apres\n\n", ": still here\n\n", "data: open\t6000\n\n"};
   Buf all = {0};
   for (size_t i = 0; i < sizeof SENT / sizeof SENT[0]; i++) { /* each as the engine's server sends it */
     char size[20];
@@ -35,7 +35,7 @@ static void orders(size_t cut) {
     pieces(&raw, &line, &left);
   }
   snprintf(what, sizeof what, "orders, %u bytes at a time", (unsigned)cut);
-  check(!strcmp(g_cfg.model, "fr-0.22") && !g_cfg.device[0] && g_cfg.mask == 3 && g_cfg.key == 9 && !strcmp(g_cfg.wake, "|ce plat|plat|") && !strcmp(g_cfg.stops, "|stop|") && g_ready &&
+  check(!strcmp(g_cfg.model, "fr-0.22") && !g_cfg.device[0] && g_cfg.mask == 3 && g_cfg.key == 9 && !strcmp(g_cfg.wake, "|ce plat|plat|") && !strcmp(g_cfg.stops, "|stop|") && !strcmp(g_cfg.loose, "|cherche|") && g_cfg.always == 1 && g_ready &&
           g_phrases && !strcmp(g_phrases, "la suite|et apres") && g_openFor == 6000 && !raw.n && !left,
         what);
   free(raw.p), free(line.p), free(all.p);

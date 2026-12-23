@@ -32,14 +32,21 @@ export class VoiceRoom {
     this.cur = { n, taken: false, back, timer: setTimeout(() => this.fail(n), this.take) };
     for (const p of [...this.pages]) p.send(`data: ${JSON.stringify({ n, ...told })}\n\n`);
   }
+  /** The last sentences, for a screen that cannot be told at once (the phone asks for them). */
+  written: { n: number; text: string; at: string; light: string | null } | null = null;
+  /** The same in writing (1.9.2): the subtitles of the open windows, with a light around the page when it is an alarm. */
+  write(parts: Part[], light: string | null = null): void {
+    this.written = { n: (this.written?.n ?? 0) + 1, text: parts.map((p) => p.text).join(" "), at: new Date().toISOString(), light };
+    for (const p of [...this.pages]) p.send(`event: caption\ndata: ${JSON.stringify(this.written)}\n\n`);
+  }
   /** Cuts short what a window is saying. */
   hush(): void {
     this.drop();
     for (const p of [...this.pages]) p.send("event: hush\ndata: 1\n\n");
   }
-  /** Shows a page in the open windows (1.9.1, asked aloud); false: there is none. */
-  open(page: string): boolean {
-    for (const p of [...this.pages]) p.send(`event: page\ndata: ${JSON.stringify(page)}\n\n`);
+  /** Gives the open windows an order (asked aloud: a page, a filter, a button...); false: there is none. */
+  order(what: Record<string, unknown>): boolean {
+    for (const p of [...this.pages]) p.send(`event: do\ndata: ${JSON.stringify(what)}\n\n`);
     return this.pages.size > 0;
   }
   /** A window asks for the sentence: only the first one gets it. */

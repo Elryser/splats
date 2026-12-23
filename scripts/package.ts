@@ -1,10 +1,12 @@
 // Assembles the Windows app folder:
 //   deno run -A scripts/package.ts --out dist/SPLATS --deno <deno.exe> --launcher <SPLATS.exe> [--micro <SPLATS-micro.exe>] [--notes <file>]
 // --micro: the program that listens (1.9.1). It is not in the folder: SPLATS downloads it from the release when the player
-// asks for it, and only takes the file whose SHA-256 is written here.
+// asks for it, and only takes the file whose SHA-256 is written here. So is the assistant (1.9.2): the folder voice/, packed
+// next to that program as SPLATS-voix.zip.
 // --notes writes this version's "what's new" (the release text the updater shows).
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { deflateRawSync } from "node:zlib";
 import { APP_VERSION, DISCORD_APP_ID } from "../app/config.ts";
 
 function arg(name: string): string {
@@ -41,10 +43,56 @@ for (const f of ["launcher.c", "micro.c", "launcher.rc", "micro.rc", "build.sh",
 }
 await Deno.copyFile(join(root, "scripts", "package.ts"), join(out, "source", "scripts", "package.ts"));
 
+/** A folder as a zip; the .json files without their line breaks. */
+async function zipOf(dir: string): Promise<Uint8Array<ArrayBuffer>> {
+  const enc = new TextEncoder(), parts: Uint8Array[] = [], list: Uint8Array[] = [];
+  const crcTable = Uint32Array.from({ length: 256 }, (_, n) => Array.from({ length: 8 }).reduce<number>((c) => (c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1), n) >>> 0);
+  let at = 0;
+  const walk = async (d: string, rel: string): Promise<void> => {
+    for (const e of (await Array.fromAsync(Deno.readDir(d))).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+      const path = join(d, e.name), name = `${rel}${e.name}`;
+      if (e.isDirectory) {
+        await walk(path, `${name}/`);
+        continue;
+      }
+      const raw = name.endsWith(".json") ? enc.encode(JSON.stringify(JSON.parse(await Deno.readTextFile(path)))) : await Deno.readFile(path), body = new Uint8Array(deflateRawSync(raw, { level: 9 })), id = enc.encode(name);
+      const crc = (raw.reduce((c, b) => crcTable[(c ^ b) & 255] ^ (c >>> 8), 0xffffffff) ^ 0xffffffff) >>> 0;
+      const head = new DataView(new ArrayBuffer(30)), entry = new DataView(new ArrayBuffer(46));
+      // The same fields in both, 2 bytes further in the list at the end.
+      for (const [v, sig, o] of [[head, 0x04034b50, 0], [entry, 0x02014b50, 2]] as const) {
+        v.setUint32(0, sig, true);
+        v.setUint16(4, 20, true);
+        v.setUint16(4 + o, 20, true);
+        v.setUint16(6 + o, 0x800, true); // names in UTF-8
+        v.setUint16(8 + o, 8, true);
+        v.setUint32(10 + o, 0x5a210000, true); // 1 January 2025: the same content, the same file
+        v.setUint32(14 + o, crc, true);
+        v.setUint32(18 + o, body.length, true);
+        v.setUint32(22 + o, raw.length, true);
+        v.setUint16(26 + o, id.length, true);
+      }
+      entry.setUint32(42, at, true);
+      parts.push(new Uint8Array(head.buffer), id, body);
+      list.push(new Uint8Array(entry.buffer), id);
+      at += 30 + id.length + body.length;
+    }
+  };
+  await walk(dir, "");
+  const end = new DataView(new ArrayBuffer(22)), size = list.reduce((a, x) => a + x.length, 0);
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, list.length / 2, true);
+  end.setUint16(10, list.length / 2, true);
+  end.setUint32(12, size, true);
+  end.setUint32(16, at, true);
+  return new Uint8Array(await new Blob([...parts, ...list, new Uint8Array(end.buffer)] as BlobPart[]).arrayBuffer());
+}
+
 const micro = optArg("micro");
 if (micro) {
-  const bytes = await Deno.readFile(resolve(micro)), hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  await Deno.writeTextFile(join(out, "app", "micro", "program.json"), JSON.stringify({ sha256: [...hash].map((b) => b.toString(16).padStart(2, "0")).join(""), size: bytes.length }));
+  const sealed = async (bytes: Uint8Array<ArrayBuffer>) => ({ sha256: [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join(""), size: bytes.length });
+  const voice = await zipOf(join(root, "voice"));
+  await Deno.writeFile(join(dirname(resolve(micro)), "SPLATS-voix.zip"), voice);
+  await Deno.writeTextFile(join(out, "app", "micro", "program.json"), JSON.stringify({ ...await sealed(await Deno.readFile(resolve(micro))), voice: await sealed(voice) }));
 }
 
 // Pre-fill the module cache so the app starts offline with --cached-only.
