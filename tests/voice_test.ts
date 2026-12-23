@@ -71,10 +71,15 @@ Deno.test("the launcher's file: the text, the voice, the languages; its answers 
   const run = await Deno.makeTempDir();
   await speak(run, "Set gagné", { ...VOICE_DEFAULT, rate: 2, volume: 70 }, "fr-FR");
   assertEquals(JSON.parse(await Deno.readTextFile(join(run, "say.json"))), { text: "Set gagné", voice: "", langs: "40C;80C;C0C;100C", rate: "2", volume: "70" });
-  assertEquals(await voiceState(run), { voices: null, said: null });
+  assertEquals(await voiceState(run), { voices: null, said: null, code: null });
   await Deno.writeTextFile(join(run, "voices.txt"), "HKLM\\A\t40C;C\tMicrosoft Hortense\nHKLM\\B\t409\tMicrosoft Zira\nbad line\n");
   await Deno.writeTextFile(join(run, "voice"), "none");
   const st = await voiceState(run);
   assertEquals([st.said, st.voices!.length, st.voices!.map((v) => speaks(v, "fr-CA")), st.voices!.map((v) => speaks(v, "en-GB"))], ["none", 2, [true, false], [false, true]]);
+  for (const [text, said, code] of [["error 8004503A", "error", "8004503A"], ["ok", "ok", null], ["error <b>", "error", null], ["", null, null]]) {
+    await Deno.writeTextFile(join(run, "voice"), text!);
+    const x = await voiceState(run);
+    assertEquals([x.said, x.code], [said, code]);
+  }
   await Deno.remove(run, { recursive: true });
 });

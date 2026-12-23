@@ -51,7 +51,7 @@ export function t(key, vars) {
   let s = lookup(dict, key, vars);
   if (typeof s !== "string") return key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
-  return s;
+  return s.replace(/(\d) %/g, "$1\u00a0%"); // a number keeps its sign when the line breaks
 }
 
 /** The language picker used by Settings and the welcome screen. */

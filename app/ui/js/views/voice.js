@@ -48,7 +48,7 @@ export function voiceCard(ctx, s, { row, check, save }) {
       await wait(1500);
       const r = await ctx.api.get("/api/voice").catch(() => null);
       if (!r?.said) continue;
-      said.textContent = t({ ok: "voice.saidOk", none: "voice.saidNone", error: "voice.saidError" }[r.said]);
+      said.textContent = t({ ok: "voice.saidOk", none: "voice.saidNone", error: "voice.saidError" }[r.said]) + (r.code ? ` (${r.code})` : "");
       break;
     }
     b.disabled = false;

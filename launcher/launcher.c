@@ -379,7 +379,8 @@ static BOOL voiceSpeaks(const wchar_t *id, const wchar_t *langs, const wchar_t *
 }
 
 /* <data>\run\say.json: { "list": "1" } writes the voices in run\voices.txt; { "text", "voice", "langs", "rate", "volume" }
-   says the text, over whatever was being said. run\voice then holds "ok", "none" (no voice for this language) or "error". */
+   says the text, over whatever was being said. run\voice then holds "ok", "none" (no voice for this language) or "error" and
+   Windows' own number for it. */
 static void sayEngineText(void) {
   wchar_t file[MAX_PATH], out[MAX_PATH], tmp[MAX_PATH];
   joinPath(file, MAX_PATH, g_runDir, L"say.json");
@@ -426,7 +427,9 @@ static void sayEngineText(void) {
     if (SUCCEEDED(hr)) hr = ISpVoice_Speak(g_voice, text, SPF_ASYNC | SPF_IS_NOT_XML, NULL);
   }
   ISpObjectToken_Release(t);
-  writeSmallFile(out, SUCCEEDED(hr) ? "ok" : "error");
+  char said[32] = "ok";
+  if (FAILED(hr)) snprintf(said, sizeof said, "error %08lX", (unsigned long)hr);
+  writeSmallFile(out, said);
 }
 
 /* Shows the oldest pending notification from <data>\run\notify (one per timer tick), then deletes the file. */

@@ -158,12 +158,13 @@ export const speak = (run: string, text: string, s: VoiceSettings, lang: AppLang
 export const askVoices = (run: string) => write(run, { list: "1" });
 
 const read = (run: string, name: string) => Deno.readTextFile(join(run, name)).catch(() => null);
-export async function voiceState(run: string): Promise<{ voices: PcVoice[] | null; said: "ok" | "none" | "error" | null }> {
+export async function voiceState(run: string): Promise<{ voices: PcVoice[] | null; said: "ok" | "none" | "error" | null; code: string | null }> {
   const [list, said] = await Promise.all([read(run, "voices.txt"), read(run, "voice")]);
   const voices = list == null ? null : list.split("\n").map((l) => l.split("\t")).filter((x) => x.length === 3 && x[0])
     .map(([id, langs, name]) => ({ id, langs: langs.split(";").filter(Boolean), name: name.trim() }));
-  const s = said?.trim();
-  return { voices, said: s === "ok" || s === "none" || s === "error" ? s : null };
+  // "error 8004503A": Windows' own number, shown to the player so that it can be told.
+  const [s, code] = said?.trim().split(" ") ?? [];
+  return { voices, said: s === "ok" || s === "none" || s === "error" ? s : null, code: /^[0-9A-F]{8}$/.test(code ?? "") ? code : null };
 }
 /** Whether a voice speaks this language, whatever the country. */
 export function speaks(v: PcVoice, lang: AppLang): boolean {

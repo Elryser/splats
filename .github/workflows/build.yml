@@ -60,6 +60,8 @@ jobs:
           python -m pip install --quiet --require-hashes --only-binary :all: -r launcher/requirements.txt
           mkdir -p dist-launcher
           PYTHON=python bash launcher/build.sh "$PWD/dist-launcher/SPLATS.exe"
+          python -m ziglang cc -target x86_64-windows-gnu -O2 -Wall tests/launcher_voice.c -o "$RUNNER_TEMP/voice.exe" -lshell32 -luser32 -ladvapi32 -lwinmm -lole32
+          "$RUNNER_TEMP/voice.exe"
 
       - name: Check that SPLATS.exe says its version
         shell: pwsh
