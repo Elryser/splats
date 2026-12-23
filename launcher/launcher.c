@@ -551,22 +551,32 @@ static BOOL pipeSend(int op, const char *json) {
   memcpy(out + 8, json, n);
   return WriteFile(g_pipe, out, n + 8, &put, NULL) && put == n + 8;
 }
-/* The next message, if there is one: its kind, -1 when there is none, -2 when Discord has closed the pipe. */
+/* The next message, once it has come whole: its kind, -1 when there is none, -2 when Discord has closed the pipe. What
+   comes is read at once, even in pieces: a program at the other end may wait for that before it sends the rest. */
+static char g_got[16384];
+static DWORD g_gotLen = 0;
 static int pipeRead(char *out, DWORD cap) {
-  DWORD there = 0, got = 0, head[2];
-  if (!PeekNamedPipe(g_pipe, head, 8, &got, &there, NULL)) return -2;
-  if (got < 8 || there < 8 + head[1]) return -1;
-  if (!ReadFile(g_pipe, head, 8, &got, NULL)) return -2;
-  DWORD left = head[1], n = 0;
-  while (left) {
-    char skip[256];
-    DWORD want = n + 1 < cap ? min(left, cap - 1 - n) : min(left, sizeof skip);
-    if (!ReadFile(g_pipe, n + 1 < cap ? out + n : skip, want, &got, NULL) || !got) return -2;
-    if (n + 1 < cap) n += got;
-    left -= got;
+  for (int late = 0;;) {
+    DWORD head[2], there = 0, n = 0;
+    if (g_gotLen >= 8) {
+      memcpy(head, g_got, 8);
+      if (head[1] > sizeof g_got - 8) return -2; /* not Discord */
+      if (g_gotLen >= 8 + head[1]) {
+        n = min(head[1], cap - 1);
+        memcpy(out, g_got + 8, n);
+        out[n] = 0;
+        g_gotLen -= 8 + head[1];
+        memmove(g_got, g_got + 8 + head[1], g_gotLen);
+        return (int)head[0];
+      }
+    }
+    if (!PeekNamedPipe(g_pipe, NULL, 0, NULL, &there, NULL)) return -2;
+    if (there) {
+      if (!ReadFile(g_pipe, g_got + g_gotLen, min(there, (DWORD)sizeof g_got - g_gotLen), &n, NULL) || !n) return -2;
+      g_gotLen += n;
+    } else if (!g_gotLen || ++late > 50) return -1; /* nothing; or the rest is late: next time */
+    else Sleep(10);
   }
-  out[n] = 0;
-  return (int)head[0];
 }
 /* A string of Discord's JSON, as it is (its escapes are kept: the engine reads it). */
 static void rawString(const char *json, const char *key, char *out, size_t cap) {
@@ -622,6 +632,7 @@ static DWORD WINAPI discordLoop(LPVOID arg) {
       snprintf(app, sizeof app, "%.39s", want);
       snprintf(cmd, sizeof cmd, "{\"v\":1,\"client_id\":\"%s\"}", app);
       ready = sent[0] = 0;
+      g_gotLen = 0;
       pipeSend(0, cmd);
     }
     int kind;

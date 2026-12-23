@@ -2,7 +2,7 @@
 // are in the same file ("say"), the figures come from the calculations of the pages. Nothing is written or played here:
 // what has to be done (start a break, keep a match, open a page...) is given back to service.ts.
 import type { App } from "../app.ts";
-import { dict, fill } from "../i18n_server.ts";
+import { dict } from "../i18n_server.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import type { MatchRow, Rule } from "../types.ts";
 import type { RankedRule } from "../collect/records.ts";
@@ -27,6 +27,7 @@ import { sessionForm, sessionGoals } from "../coach/coach_api.ts";
 import { seasonPayload, weekPayload } from "../coach/challenges.ts";
 import { achPayload } from "../coach/achievements.ts";
 import { choose, endLine, matchLines, type Mood, type Part, type Pick, TOPICS, VOICE_DEFAULT, WAYS } from "../coach/voice.ts";
+import { tell } from "./langs.ts";
 import type { Said, Speech } from "./understand.ts";
 
 /** What "yes" and "no" answer. */
@@ -60,7 +61,7 @@ const pct = (v: number) => Math.round(v * 100);
 export async function answer(said: Said, c: Talk): Promise<Reply> {
   const { app, id, now, l } = c, st = app.settings(), lang = st.lang, d = dict(lang), loc = new Localizer(app.repo.lexicon(), lang);
   const say = (key: string, vars: Record<string, unknown> = {}) => {
-    const ways = l.say[key].split(WAYS), s = fill(ways[Math.min(ways.length - 1, c.pick(`m.${key}`, ways.length))], vars as Record<string, string>);
+    const ways = l.say[key].split(WAYS), s = tell(lang, ways[Math.min(ways.length - 1, c.pick(`m.${key}`, ways.length))], vars);
     return s.charAt(0).toLocaleUpperCase(lang) + s.slice(1);
   };
   const part = (mood: Mood, key: string, vars?: Record<string, unknown>): Part => ({ mood, text: say(key, vars) });

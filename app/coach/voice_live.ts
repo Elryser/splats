@@ -7,6 +7,8 @@ export type Told = { n: number; parts: Part[]; voice: string; rate: number; volu
 type Page = { send: (t: string) => void; close: () => void };
 /** How long a window has to take the sentence, then to start saying it. */
 export const TAKE_MS = 2500, START_MS = 6000;
+/** No answer of SPLATS lasts longer. */
+const LONGEST_MS = 60_000;
 
 export class VoiceRoom {
   private pages = new Set<Page>();
@@ -17,7 +19,9 @@ export class VoiceRoom {
   last: "web" | "back" | null = null;
   /** Told when a window starts and stops talking: the microphone hears it too. */
   onTalk: (on: boolean) => void = () => {};
-  constructor(private take = TAKE_MS, private start = START_MS) {}
+  /** Runs while a window talks: closed or frozen in the middle of a sentence, it would never say it has finished. */
+  private talking: ReturnType<typeof setTimeout> | null = null;
+  constructor(private take = TAKE_MS, private start = START_MS, private longest = LONGEST_MS) {}
 
   /** Hands a sentence over; `back` says it with Windows if no window does. */
   say(told: Omit<Told, "n">, back: () => void): void {
@@ -53,12 +57,19 @@ export class VoiceRoom {
     else {
       this.drop();
       this.last = "web";
+      if (this.talking !== null) clearTimeout(this.talking);
+      this.talking = setTimeout(this.over, this.longest);
       this.onTalk(true);
     }
     return true;
   }
   /** The window has finished. */
-  over = () => this.onTalk(false);
+  over = (): void => {
+    if (this.talking === null) return;
+    clearTimeout(this.talking);
+    this.talking = null;
+    this.onTalk(false);
+  };
   private fail(n: number) {
     if (this.cur?.n !== n) return;
     const { back } = this.cur;
@@ -104,6 +115,7 @@ export class VoiceRoom {
   }
   private leave(p: Page) {
     this.pages.delete(p);
+    if (!this.pages.size) this.over();
     if (this.pages.size || this.pulse === null) return;
     clearInterval(this.pulse);
     this.pulse = null;

@@ -167,18 +167,10 @@ jobs:
             Get-Content (Join-Path $env:LOCALAPPDATA "SPLATS\logs\engine.log") -ErrorAction SilentlyContinue | Select-Object -Last 15
             throw "timed out: $what"
           }
-          # In place of the Discord app: a pipe that greets, then keeps what SPLATS asks it to show.
-          $discord = Start-Job {
-            $p = New-Object System.IO.Pipes.NamedPipeServerStream("discord-ipc-0", "InOut", 1, "Byte", "Asynchronous")
-            function Frame { $h = New-Object byte[] 8; $n = 0; while ($n -lt 8) { $n += $p.Read($h, $n, 8 - $n) }; $len = [BitConverter]::ToInt32($h, 4); $b = New-Object byte[] $len; $n = 0; while ($n -lt $len) { $n += $p.Read($b, $n, $len - $n) }; "$([BitConverter]::ToInt32($h, 0)) " + [Text.Encoding]::UTF8.GetString($b) }
-            $p.WaitForConnection()
-            Frame
-            $r = [Text.Encoding]::UTF8.GetBytes('{"cmd":"DISPATCH","data":{"v":1,"user":{"id":"42","username":"tester","global_name":"T\u00e9st \"x\"","avatar":"abc"}},"evt":"READY","nonce":null}')
-            $p.Write([BitConverter]::GetBytes([int]1), 0, 4); $p.Write([BitConverter]::GetBytes([int]$r.Length), 0, 4); $p.Write($r, 0, $r.Length); $p.Flush()
-            Frame
-            Start-Sleep 3
-          }
-          Start-Sleep 3
+          # In place of the Discord app: a program that greets on its pipe, then writes down what SPLATS asks it to show.
+          python -m ziglang cc -target x86_64-windows-gnu -O2 -Wall tests/launcher_discord.c -o "$env:RUNNER_TEMP\discord.exe"
+          $told = "$env:RUNNER_TEMP\discord.txt"
+          $null = Start-Process "$env:RUNNER_TEMP\discord.exe" -NoNewWindow -RedirectStandardOutput $told
           Remove-Item (Join-Path $run "port") -ErrorAction SilentlyContinue
           # The release does not have the program yet: it comes from this build. Its SHA-256 is checked like any other.
           $env:SPLATS_MICRO = ([Uri](Resolve-Path "dist-launcher\SPLATS-micro.exe").Path).AbsoluteUri
@@ -188,14 +180,13 @@ jobs:
           Move-Item (Join-Path $run "discord.tmp") (Join-Path $run "discord.json")
           WaitFor { (Get-Content (Join-Path $run "discord")) -match "^ok" } "linked with Discord"
           Get-Content (Join-Path $run "discord") -Encoding utf8
-          Start-Sleep 2
-          $said = @(Receive-Job $discord)
-          $said
-          $pidOf = (Get-Process SPLATS).Id
+          WaitFor { @(Get-Content $told).Count -ge 2 } "a status"
+          Get-Content $told
+          $said = @(Get-Content $told)
           if ($said[0] -ne '0 {"v":1,"client_id":"123"}') { throw "Discord: wrong greeting" }
-          if ($said[1] -notmatch "^1 .*SET_ACTIVITY.*`"pid`":$pidOf,") { throw "Discord: wrong status" }
+          if ($said[1] -notmatch "^1 .*SET_ACTIVITY.*`"pid`":$((Get-Process SPLATS).Id),") { throw "Discord: wrong status" }
           Remove-Item (Join-Path $run "discord.json")
-          WaitFor { -not (Get-Content (Join-Path $run "discord")) } "the status taken away"
+          WaitFor { @(Get-Content $told)[-1] -eq "closed" -and -not (Get-Content (Join-Path $run "discord")) } "the status taken away"
           # The microphone: nothing before it is asked for, then installed, started, stopped, taken away.
           if (Test-Path $dir) { throw "something that listens came with SPLATS" }
           $null = Api "/api/micro/install" "Post" @{}

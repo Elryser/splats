@@ -128,6 +128,44 @@ Deno.test("a natural voice: the first window says it, Windows when none does", a
   await reader.cancel();
 });
 
+Deno.test("a window that talks: the microphone knows when it starts and when it ends, even if the window goes away", async () => {
+  const talk: boolean[] = [], told = { parts: [{ text: "A", mood: "up" as const }], voice: "Denise", rate: 0, volume: 80 }, wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const room = new VoiceRoom(30, 30, 60), open = () => room.stream().body!.pipeThrough(new TextDecoderStream()).getReader();
+  room.onTalk = (on) => talk.push(on);
+  const says = async (r: ReadableStreamDefaultReader<string>) => {
+    room.say(told, () => {});
+    for (;;) {
+      const v = (await r.read()).value!;
+      if (!v.startsWith("data:")) continue;
+      const { n } = JSON.parse(v.slice(6));
+      return room.claim(n) && room.done(n, true);
+    }
+  };
+  const a = open();
+  assertEquals(await says(a), true);
+  room.over();
+  await wait(80);
+  assertEquals(talk, [true, false]); // said once
+  // Closed in the middle of a sentence: nobody will say it is over.
+  await says(a);
+  await a.cancel();
+  assertEquals(talk, [true, false, true, false]);
+  // A window that has frozen.
+  const b = open();
+  await says(b);
+  assertEquals(talk.length, 5);
+  await wait(90);
+  assertEquals(talk, [true, false, true, false, true, false]);
+  // Asked aloud: the open windows show a page; hush cuts them short.
+  assertEquals(room.open("sessions"), true);
+  assertEquals((await b.read()).value, 'event: page\ndata: "sessions"\n\n');
+  room.hush();
+  assertEquals((await b.read()).value, "event: hush\ndata: 1\n\n");
+  await b.cancel();
+  assertEquals(room.open("sessions"), false);
+  room.close();
+});
+
 Deno.test("the launcher's file: the text, the voice, the languages; its answers are read back", async () => {
   const run = await Deno.makeTempDir();
   await speak(run, [{ text: "Set gagné", mood: "even" }], { ...VOICE_DEFAULT, rate: 2, volume: 70 }, "fr-FR");

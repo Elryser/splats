@@ -10,7 +10,7 @@ import type { Part, Pick } from "../coach/voice.ts";
 import { varied, WAYS } from "../coach/voice.ts";
 import { fill } from "../i18n_server.ts";
 import { answer, type Question, type Reply } from "./answers.ts";
-import { speechOf } from "./langs.ts";
+import { speechOf, tell } from "./langs.ts";
 import { type Heard, MicroLink } from "./link.ts";
 import { Pack } from "./pack.ts";
 import { list, phrases, type Said, sentences, type Speech, spoken, understand, Understanding, wakeWords, ways } from "./understand.ts";
@@ -156,7 +156,7 @@ export class Micro {
   }
   private line(key: string, vars: Record<string, unknown> = {}): string {
     const all = this.l!.say[key].split(WAYS);
-    return fill(all[this.pick(`m.${key}`, all.length)], vars as Record<string, string>);
+    return tell(this.settings.lang, all[this.pick(`m.${key}`, all.length)], vars);
   }
   /** Says it, then listens for a while without asking for its name. */
   private speak(r: Reply, follow = FOLLOW_MS): void {

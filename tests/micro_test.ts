@@ -2,7 +2,7 @@
 import { assert_ as assert, assertEquals } from "./_assert.ts";
 import { type App, createApp } from "../app/app.ts";
 import { answer, spell } from "../app/micro/answers.ts";
-import { SPEECH } from "../app/micro/langs.ts";
+import { SPEECH, tell } from "../app/micro/langs.ts";
 import { type MicroState, MicroLink } from "../app/micro/link.ts";
 import { MODELS, Pack, VOSK } from "../app/micro/pack.ts";
 import { cleanMicro, Micro, MICRO_DEFAULT } from "../app/micro/service.ts";
@@ -85,6 +85,19 @@ Deno.test("every language can say and be asked the same things", () => {
     // Each sentence is understood as what it is.
     const said = sentences(l, MAPS, GUNS), u = new Understanding(l, said), first = new Map(said.map((x) => [x.text, x.ask]).reverse() as [string, string][]);
     for (const x of said) if (first.get(x.text) === x.ask) assertEquals(u.find(x.text)?.said.ask, x.ask, `${lang}: ${x.text}`);
+  }
+});
+
+Deno.test("one or several: as the language says it", () => {
+  const all = (lang: AppLang, text: string, l: number[]) => l.map((n) => tell(lang, text, { n })).join(", ");
+  assertEquals(all("fr-FR", "{n} {n#mort|morts}", [0, 1, 2]), "0 mort, 1 mort, 2 morts");
+  assertEquals(all("en-US", "{n} {n#death|deaths}", [0, 1, 2]), "0 deaths, 1 death, 2 deaths");
+  assertEquals(all("ru-RU", "{n} {n#победа|победы|побед}", [1, 3, 5, 11, 21, 22]), "1 победа, 3 победы, 5 побед, 11 побед, 21 победа, 22 победы");
+  assertEquals(tell("fr-FR", "{n#C'est|Ce sont} {n} {n#point|points}", { n: "1" }), "C'est 1 point"); // a figure already written out
+  // Each language has all its forms, everywhere.
+  for (const lang of UI_LANGS) {
+    const forms = { ru: 3, ja: 0, ko: 0, "zh-CN": 0, "zh-TW": 0 }[lang as string] ?? 2;
+    for (const [k, v] of Object.entries(SPEECH[lang].say)) for (const [, name, f] of (v as string).matchAll(/\{(\w+)#([^}]*)\}/g)) assert(f.split("|").length === forms && v.includes(`{${name}}`), `${lang} ${k}: ${v}`);
   }
 });
 
