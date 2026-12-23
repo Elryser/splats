@@ -220,7 +220,9 @@ async function withApp(fn: (app: App, now: Date) => Promise<void>) {
     await app.sync!.syncNow();
     await app.schedules.refresh();
     const end = Math.max(...app.repo.allMatches({ accountId: app.accountId! }).map((r) => Date.parse(r.playedAt)));
-    await fn(app, new Date(end + 6 * 60_000));
+    // A few minutes after the last match, which the demo puts an hour ago: never before the rotation of the moment.
+    const first = Math.min(...app.schedules.all(new Date(0)).map((s) => Date.parse(s.start)));
+    await fn(app, new Date(Math.max(end + 6 * 60_000, first + 60_000)));
   } finally {
     app.close();
     await Deno.remove(dir, { recursive: true });
