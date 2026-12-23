@@ -3716,7 +3716,9 @@
     "tipHave": "Obtenu",
     "tipMissing": "Il te manque",
     "starNow": "Tu es au niveau {n}★",
-    "noWords": "La description de ce badge arrive avec les noms du jeu, une fois par semaine."
+    "noWords": "La description de ce badge arrive avec les noms du jeu, une fois par semaine.",
+    "or": "ou",
+    "tipTwin": "Une seule des deux divisions te le donnera : la première où tu y arrives."
   },
   "prono": {
     "title": "Pronostic",

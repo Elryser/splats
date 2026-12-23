@@ -42,10 +42,23 @@ export function badgeNumber(id: string): number | null {
   }
 }
 
-/** Some X badges exist once per division: only yours can be had, besides those you already have. */
-export function reachable(table: BadgeDef[], region: "ATLANTIC" | "PACIFIC", owned: Set<number>): BadgeDef[] {
-  const other = region === "PACIFIC" ? /_Atlantic_/ : /_Pacific_/;
-  return table.filter((b) => owned.has(b.id) || !other.test(b.name));
+export type Division = "ATLANTIC" | "PACIFIC";
+/** The division of a badge that exists once in each. */
+export const divisionOf = (b: BadgeDef): Division | null => (/_Atlantic_/.test(b.name) ? "ATLANTIC" : /_Pacific_/.test(b.name) ? "PACIFIC" : null);
+/** The same step in both divisions has the same name but for that. */
+export const stepOf = (b: BadgeDef) => b.name.replace(/_(Atlantic|Pacific)_/, "_");
+/** Which of two steps is the harder one: a better place, more wins. */
+const HARDER: Record<string, (b: BadgeDef) => number> = { XRank_Revised: (b) => -b.b, WinCount_HighXPower: (b) => b.b, XPower: () => 0 };
+
+/**
+ * What can be had, with what you have. The X badges exist once per division, but each step is only given once: in the
+ * division where you first reach it. With "top 30,000" from one, neither the other's nor an easier one can still come;
+ * the next steps can, from either. The three old ones without a division (XRank) were replaced by those.
+ */
+export function reachable(table: BadgeDef[], owned: Set<number>): BadgeDef[] {
+  const best = new Map<string, number>(), revised = table.some((b) => b.cat === "XRank_Revised");
+  for (const b of table) if (owned.has(b.id) && HARDER[b.cat]) best.set(b.cat, Math.max(best.get(b.cat) ?? -Infinity, HARDER[b.cat](b)));
+  return table.filter((b) => owned.has(b.id) || !(b.cat === "XRank" ? revised : HARDER[b.cat] && best.has(b.cat) && HARDER[b.cat](b) <= best.get(b.cat)!));
 }
 
 /** Points from one star to the next, as far as they are known. */
@@ -69,9 +82,9 @@ export type BadgeState = {
   rankNow: Partial<Record<Rule, number | null>>;
 };
 
-/** The nearest badges, the closest first. */
-export function nearBadges(table: BadgeDef[], owned: Set<number>, s: BadgeState, max = 6): NearBadge[] {
-  const todo = table.filter((b) => !owned.has(b.id)), of = (cat: string) => todo.filter((b) => b.cat === cat);
+/** The nearest badges, the closest first; of a badge that exists in both divisions, yours. */
+export function nearBadges(table: BadgeDef[], owned: Set<number>, s: BadgeState, division: Division = "ATLANTIC", max = 6): NearBadge[] {
+  const todo = table.filter((b) => !owned.has(b.id)), of = (cat: string) => todo.filter((b) => b.cat === cat).sort((a, b) => Number(divisionOf(b) === division) - Number(divisionOf(a) === division));
   const out: { b: NearBadge; near: number }[] = [];
   const stars = new Map(of("WeaponLevel").map((b) => [`${b.a}|${b.b}`, b.name])), mine: { b: NearBadge; near: number }[] = [];
   for (const w of s.weapons) {
@@ -104,7 +117,9 @@ export type FamilyCount = { id: BadgeFamily; have: number; all: number };
 export function familyCounts(table: BadgeDef[], owned: Set<number>): FamilyCount[] {
   return BADGE_FAMILIES.map((id) => {
     const l = table.filter((b) => familyOf(b.cat) === id);
-    return { id, have: l.filter((b) => owned.has(b.id)).length, all: l.length };
+    const have = l.filter((b) => owned.has(b.id)).length;
+    // A step still open in both divisions is one badge to win.
+    return { id, have, all: have + new Set(l.filter((b) => !owned.has(b.id)).map(stepOf)).size };
   });
 }
 

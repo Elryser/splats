@@ -3716,7 +3716,9 @@
     "tipHave": "Ottenuto",
     "tipMissing": "Ti manca",
     "starNow": "Sei al livello {n}★",
-    "noWords": "La descrizione di questo distintivo arriva con i nomi del gioco, una volta a settimana."
+    "noWords": "La descrizione di questo distintivo arriva con i nomi del gioco, una volta a settimana.",
+    "or": "o",
+    "tipTwin": "Te lo darà solo uno dei due gruppi: il primo in cui ci riesci."
   },
   "prono": {
     "title": "Pronostico",

@@ -7,7 +7,7 @@ import type { AppLang } from "../lang.ts";
 import { type Dict, dict } from "../i18n_server.ts";
 import { storedWeaponRecords } from "./weapon_records.ts";
 import { MAP_BRONZE, MAP_STEPS, mapMastery, WEAPON_WINS, weaponMastery } from "./mastery.ts";
-import { type BadgeDef, type BadgeFamily, BADGE_FAMILIES, badgeKey, badgeNumber, familyCounts, familyOf, nearBadges, reachable, starPct } from "./game_badges.ts";
+import { type BadgeDef, type BadgeFamily, BADGE_FAMILIES, badgeKey, badgeNumber, type Division, divisionOf, familyCounts, familyOf, nearBadges, reachable, starPct, stepOf } from "./game_badges.ts";
 import { weaponNumber } from "./weapon_class.ts";
 import { forecast, type ForecastContext } from "./forecast.ts";
 import { ghosts } from "./ghost.ts";
@@ -40,13 +40,13 @@ function badgeWords(repo: Repo, lang: AppLang): Record<string, string> {
   }
 }
 
-export function badgesPayload(repo: Repo, acc: string, loc: Localizer, region: "ATLANTIC" | "PACIFIC") {
+export function badgesPayload(repo: Repo, acc: string, loc: Localizer, region: Division) {
   const p = repo.getProfile(acc), mine = p?.extras?.badges ?? [], owned = new Set(mine.map((b) => badgeNumber(b.id)).filter((n): n is number => n != null));
-  const table = reachable(badgeTable(repo), region, owned), weapons = storedWeaponRecords(repo, acc).records;
-  const near = nearBadges(table, owned, { level: repo.getAccount(acc)?.level ?? null, weapons, xMax: p?.xMax ?? {}, rankNow: p?.extras?.xRankNow ?? {} });
+  const table = reachable(badgeTable(repo), owned), weapons = storedWeaponRecords(repo, acc).records;
+  const near = nearBadges(table, owned, { level: repo.getAccount(acc)?.level ?? null, weapons, xMax: p?.xMax ?? {}, rankNow: p?.extras?.xRankNow ?? {} }, region);
   const families = familyCounts(table, owned);
   return {
-    have: mine.length, all: table.length, weapons: families.find((f) => f.id === "weapons")!.all, families,
+    have: mine.length, all: families.reduce((a, f) => a + f.all, 0), weapons: families.find((f) => f.id === "weapons")!.all, families,
     near: near.map(({ badge, ...n }) => ({ ...n, img: img(badgeKey(badge)) })).map((n) => (n.kind === "star" ? { ...n, name: loc.name("weapon", n.weapon, weapons.find((w) => w.id === n.weapon)?.name ?? "") } : n)),
     /** Without the game's table: the badges as SplatNet gives them. */
     mine: table.length ? null : mine.map((b) => ({ img: img(b.img), text: b.desc })),
@@ -57,15 +57,17 @@ export function badgesPayload(repo: Repo, acc: string, loc: Localizer, region: "
  * One family (1.10: every badge is a picture, the ones you lack too, with what it asks for). For weapons, a line per star:
  * their badges, a hundred and more by star, come when the line is opened (badgeStarPayload).
  */
-export function badgeFamilyPayload(repo: Repo, acc: string, lang: AppLang, region: "ATLANTIC" | "PACIFIC", family: string) {
+export function badgeFamilyPayload(repo: Repo, acc: string, lang: AppLang, region: Division, family: string) {
   const id = BADGE_FAMILIES.find((f) => f === family) as BadgeFamily | undefined;
   if (!id) return null;
-  const { mine, owned } = ownedBadges(repo, acc), list = reachable(badgeTable(repo), region, owned).filter((b) => familyOf(b.cat) === id), words = badgeWords(repo, lang);
+  const { mine, owned } = ownedBadges(repo, acc), list = reachable(badgeTable(repo), owned).filter((b) => familyOf(b.cat) === id), words = badgeWords(repo, lang);
   const stars = list.filter((b) => b.cat === "WeaponLevel"), rest = list.filter((b) => b.cat !== "WeaponLevel"), now = whereYouAre(repo, acc);
+  const lacking = rest.filter((b) => !owned.has(b.id)), one = (b: BadgeDef) => ({ img: img(badgeKey(b.name)), text: words[b.id] ?? null, now: now(b), division: divisionOf(b) });
   return {
     id,
-    have: rest.filter((b) => owned.has(b.id)).map((b) => ({ img: img(mine.get(b.id)?.img ?? badgeKey(b.name)), text: words[b.id] ?? mine.get(b.id)?.desc ?? null })),
-    missing: rest.filter((b) => !owned.has(b.id)).map((b) => ({ img: img(badgeKey(b.name)), text: words[b.id] ?? null, now: now(b) })),
+    have: rest.filter((b) => owned.has(b.id)).map((b) => ({ img: img(mine.get(b.id)?.img ?? badgeKey(b.name)), text: words[b.id] ?? mine.get(b.id)?.desc ?? null, division: divisionOf(b) })),
+    // The same step in both divisions: yours, with the other one beside it.
+    missing: [...Map.groupBy(lacking, stepOf).values()].map((l) => l.sort((a, b) => Number(divisionOf(b) === region) - Number(divisionOf(a) === region)).map(one)).map(([b, or]) => (or ? { ...b, or } : b)),
     stars: id !== "weapons" ? null : [...new Set(stars.map((b) => b.b))].sort((a, b) => a - b).map((star) => ({ star, have: stars.filter((b) => b.b === star && owned.has(b.id)).length, all: stars.filter((b) => b.b === star).length })),
   };
 }

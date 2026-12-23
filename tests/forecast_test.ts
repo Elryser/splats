@@ -60,14 +60,29 @@ const T = readBadgeTable([
 
 Deno.test("badges: numbers, families, only the division played", () => {
   assertEquals([badgeNumber(btoa("Badge-1000506")), badgeNumber("nope"), T.length], [1000506, null, 9]);
-  assertEquals(reachable(T, "ATLANTIC", new Set()).length, 8);
-  assertEquals(reachable(T, "ATLANTIC", new Set([3101320])).length, 9, "one already won in the other division stays");
   const c = familyCounts(T, new Set([1000500]));
-  assertEquals(c.map((f) => [f.id, f.have, f.all]).filter((x) => x[2]), [["weapons", 1, 4], ["specials", 0, 1], ["battles", 0, 3], ["salmon", 0, 1]]);
+  assertEquals(c.map((f) => [f.id, f.have, f.all]).filter((x) => x[2]), [["weapons", 1, 4], ["specials", 0, 1], ["battles", 0, 2], ["salmon", 0, 1]]);
+});
+
+Deno.test("badges: a step of the X badges is given once, by the division where it is first reached", () => {
+  const x = (id: number, cat: string, div: string, lv: number, b: number) => ({ Id: id, Category: cat, Name: `${cat}_${div}_Lv0${lv}`, Sub1_Int: 0, Sub2_Int: b }), tops = [50000, 30000, 10000, 5000];
+  const X = readBadgeTable([...tops.flatMap((n, i) => [x(100 + i, "XRank_Revised", "Atlantic", i, n), x(200 + i, "XRank_Revised", "Pacific", i, n)]), x(300, "XPower", "Atlantic", 0, 0), x(301, "XPower", "Pacific", 0, 0),
+    ...[15, 70, 350].flatMap((n, i) => [x(400 + i, "WinCount_HighXPower", "Atlantic", i, n), x(500 + i, "WinCount_HighXPower", "Pacific", i, n)]), { Id: 9, Category: "XRank", Name: "XRank_Lv00", Sub1_Int: 3000, Sub2_Int: 0 }]);
+  const open = (...owned: number[]) => reachable(X, new Set(owned)).filter((b) => !owned.includes(b.id)).map((b) => b.id).sort();
+  assertEquals(open().length, 16, "nothing yet: both divisions, without the old badge");
+  // Top 50,000 and 30,000 in one division: gone in the other; the next ones are open in both.
+  assertEquals(open(100, 101).filter((id) => id < 300), [102, 103, 202, 203]);
+  assertEquals(open(201).filter((id) => id < 300), [102, 103, 202, 203], "an easier step cannot come after");
+  assertEquals([open(300).includes(301), open(401).filter((id) => id >= 400)], [false, [402, 502]]);
+  assertEquals(open(9).includes(9), false, "an old one you have stays yours");
+  const f = familyCounts(reachable(X, new Set([100, 101, 300])), new Set([100, 101, 300])).find((c) => c.id === "battles")!;
+  assertEquals([f.have, f.all], [3, 8], "a step open in both divisions counts once");
+  const near = nearBadges(reachable(X, new Set([100])), new Set([100]), { level: null, weapons: [], xMax: { zones: { rank: 31000 } }, rankNow: {} }, "PACIFIC");
+  assertEquals(near.map((b) => [b.kind, b.badge]), [["top", "XRank_Revised_Pacific_Lv01"]]);
 });
 
 Deno.test("badges: the nearest ones, with a share only when the points are known", () => {
-  const near = (over = {}) => nearBadges(reachable(T, "ATLANTIC", new Set([1000500])), new Set([1000500]), { level: 587, weapons: [{ id: btoa("Weapon-50"), level: 4, expToLevelUp: 41_000 }], xMax: { zones: { rank: 11240 } }, rankNow: {}, ...over });
+  const near = (over = {}) => nearBadges(reachable(T, new Set([1000500])), new Set([1000500]), { level: 587, weapons: [{ id: btoa("Weapon-50"), level: 4, expToLevelUp: 41_000 }], xMax: { zones: { rank: 11240 } }, rankNow: {}, ...over });
   const l = near();
   assertEquals(l.map((b) => b.kind), ["level", "star", "top", "stars4"]);
   assertEquals(l[1], { kind: "star", badge: "WeaponLevel_A_00_Lv01", weapon: btoa("Weapon-50"), star: 5, left: 41_000, pct: 95 });

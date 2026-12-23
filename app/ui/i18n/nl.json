@@ -3716,7 +3716,9 @@
     "tipHave": "Behaald",
     "tipMissing": "Heb je nog niet",
     "starNow": "Je staat op {n}★",
-    "noWords": "De beschrijving van deze badge komt met de namen uit het spel, één keer per week."
+    "noWords": "De beschrijving van deze badge komt met de namen uit het spel, één keer per week.",
+    "or": "of",
+    "tipTwin": "Je krijgt hem maar van één van de twee competities: de eerste waarin het je lukt."
   },
   "prono": {
     "title": "Voorspelling",

@@ -3716,7 +3716,9 @@
     "tipHave": "Conseguido",
     "tipMissing": "Te falta",
     "starNow": "Vas por {n}★",
-    "noWords": "La descripción de esta insignia llega con los nombres del juego, una vez por semana."
+    "noWords": "La descripción de esta insignia llega con los nombres del juego, una vez por semana.",
+    "or": "o",
+    "tipTwin": "Solo te la dará una de las dos divisiones: la primera en la que lo consigas."
   },
   "prono": {
     "title": "Pronóstico",

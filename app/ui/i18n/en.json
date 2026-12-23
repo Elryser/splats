@@ -3716,7 +3716,9 @@
     "tipHave": "You have it",
     "tipMissing": "You don't have it yet",
     "starNow": "You are at {n}★",
-    "noWords": "This badge's description comes with the game's names, once a week."
+    "noWords": "This badge's description comes with the game's names, once a week.",
+    "or": "or",
+    "tipTwin": "Only one of the two divisions will give it to you: the first one where you get there."
   },
   "prono": {
     "title": "Forecast",

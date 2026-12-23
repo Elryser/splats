@@ -3716,7 +3716,9 @@
     "tipHave": "Hast du",
     "tipMissing": "Fehlt dir noch",
     "starNow": "Du bist bei {n}★",
-    "noWords": "Die Beschreibung dieses Abzeichens kommt mit den Namen aus dem Spiel, einmal pro Woche."
+    "noWords": "Die Beschreibung dieses Abzeichens kommt mit den Namen aus dem Spiel, einmal pro Woche.",
+    "or": "oder",
+    "tipTwin": "Nur eine der beiden Gruppen gibt es dir: die erste, in der du es schaffst."
   },
   "prono": {
     "title": "Prognose",

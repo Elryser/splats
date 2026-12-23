@@ -165,7 +165,7 @@ export async function drawGameBadges(box, ctx) {
     if (!open) return mount(detail);
     const f = await ctx.api.get(`/api/badges/family?id=${id}`).catch(() => null);
     if (!f || open !== id) return;
-    const words = (x) => ({ ...x, more: soFar(x.now) });
+    const words = (x) => ({ ...x, more: soFar(x.now), or: x.or ? { ...x.or, more: soFar(x.or.now) } : undefined });
     mount(detail, h("section", { class: "card" }, h("h2", {}, t(`hub.fam.${id}`)), f.stars ? h("ul", { class: "hb-fams hb-stars" }, f.stars.map(star)) : null, both(f.have, f.missing.map(words))));
     detail.scrollIntoView({ block: "nearest" });
   };

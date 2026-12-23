@@ -21,7 +21,8 @@ function showTip(el, x) {
   on = el;
   off = new AbortController();
   tip = h("div", { class: ["gb-tip", x.have ? "have" : null], id: "gb-tip", role: "tooltip" },
-    h("strong", {}, x.text), h("span", {}, x.have ? MARK() : null, x.have ? t("hub.tipHave") : t("hub.tipMissing"), x.have || !x.more ? null : h("em", {}, ` · ${x.more}`)));
+    h("strong", {}, x.text), h("span", {}, x.have ? MARK() : null, x.have ? t("hub.tipHave") : t("hub.tipMissing"), x.have || !x.more ? null : h("em", {}, `· ${x.more}`)),
+    x.division ? h("span", {}, t(`profile.division.${x.division}`)) : null, x.pair ? h("span", {}, t("hub.tipTwin")) : null);
   document.body.append(tip);
   el.setAttribute("aria-describedby", "gb-tip");
   const r = el.getBoundingClientRect(), w = tip.offsetWidth, tall = tip.offsetHeight, wide = document.documentElement.clientWidth;
@@ -48,16 +49,20 @@ export function badgePic(x, size = 64) {
   return mount(box, im);
 }
 
-/** @param {{ img: string | null, text: string | null, have?: boolean, more?: string | null, mark?: string, fam?: string, draw?: () => Node }[]} items */
+/**
+ * `or`: the same badge of the other division, of which only one can be had.
+ * @param {{ img: string | null, text: string | null, have?: boolean, more?: string | null, division?: string, or?: object, mark?: string, fam?: string, draw?: () => Node }[]} items
+ */
 export function badgeGrid(items, size = 64) {
-  return h("ul", { class: "gb", style: { "--s": `${size}px` } }, items.map((x0) => {
-    const x = { ...x0, text: x0.text || t("hub.noWords") };
-    const b = h("button", { type: "button", class: ["gb-b", x.have ? "have" : null], "aria-label": `${x.text} (${x.have ? t("hub.tipHave") : t("hub.tipMissing")})` }, badgePic(x, size));
+  const one = (x0, pair = false) => {
+    const x = { ...x0, pair, text: x0.text || t("hub.noWords") }, where = x.division ? `, ${t(`profile.division.${x.division}`)}` : "";
+    const b = h("button", { type: "button", class: ["gb-b", x.have ? "have" : null], "aria-label": `${x.text}${where} (${x.have ? t("hub.tipHave") : t("hub.tipMissing")})` }, badgePic(x, size));
     b.addEventListener("pointerenter", (e) => e.pointerType !== "touch" && showTip(b, x));
     b.addEventListener("pointerleave", (e) => e.pointerType !== "touch" && hideTip());
     b.addEventListener("focus", () => b.matches(":focus-visible") && showTip(b, x));
     b.addEventListener("blur", hideTip);
     b.addEventListener("click", () => showTip(b, x));
-    return h("li", {}, b);
-  }));
+    return b;
+  };
+  return h("ul", { class: "gb", style: { "--s": `${size}px` } }, items.map((x) => (x.or ? h("li", { class: "gb-two" }, one(x, true), h("span", { class: "gb-or" }, t("hub.or")), one(x.or, true)) : h("li", {}, one(x)))));
 }
