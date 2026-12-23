@@ -3,6 +3,10 @@
     "splats": "plat / plaats / splash / plaats plaats",
     "coach": "coach / trainer"
   },
+  "called": {
+    "splats": "Splats",
+    "coach": "Coach"
+  },
   "calls": "{name} / (hé|hey|oké) {name}",
   "fill": "eh / nou / dus / even / alsjeblieft / zeg eens / kun je me zeggen / weet je",
   "rules": {

@@ -30,7 +30,7 @@ export const SETTINGS = [
   { section: "voice", key: "voice.who", help: "voice.whoHelp" },
   { section: "voice", key: "voice.topics" },
   { section: "voice", key: "voice.quiet" },
-  { section: "voice", key: "micro.title", help: "micro.help" },
+  { section: "voice", key: "micro.title", help: "micro.help", vars: { name: "Splats" } },
   { section: "voice", key: "micro.call", help: "micro.callHelp" },
   { section: "voice", key: "micro.live", help: "micro.liveHelp" },
   { section: "voice", key: "micro.key", help: "micro.keyHelp" },

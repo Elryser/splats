@@ -39,7 +39,7 @@ Deno.test("what Vosk is given: every pair of words that follow each other, not e
   const { said, names } = french(), p = phrases(FR, "splats", said), pairs = (l: string[]) => new Set(l.flatMap((x) => ["<", ...x.split(" "), ">"].map((w, i, a) => `${a[i - 1] ?? ""} ${w}`).slice(1)));
   const have = pairs(p);
   for (const x of said) for (const pair of pairs([x.text, `${names[0]} ${x.text}`])) assert(have.has(pair), pair);
-  assert(p.length < said.length, `${p.length} of ${said.length}`);
+  assert(p.length < said.length * names.length / 15, `${p.length} of ${said.length} × ${names.length}`);
   assert(p.includes("[unk]"));
 });
 

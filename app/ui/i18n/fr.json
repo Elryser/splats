@@ -3784,7 +3784,7 @@
   },
   "micro": {
     "title": "Lui parler",
-    "help": "Dis « Splats », puis ta question, sans lâcher la manette. Ton PC te répond à voix haute.",
+    "help": "Dis « {name} », puis ta question, sans lâcher la manette. Ton PC te répond à voix haute.",
     "installHelp": "Rien ne peut écouter sur ton PC avant ça. SPLATS télécharge de quoi comprendre ta langue. Le son reste chez toi : il n'est ni gardé, ni envoyé.",
     "install": "Installer ({n} Mo)",
     "installing": "Téléchargement : {p} %",

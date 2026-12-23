@@ -1,7 +1,11 @@
 {
   "names": {
-    "splats": "ce plat / plat / plate / plates / ce plates",
+    "splats": "ce plat / plat / plate / plates / ce plates / slate / splash",
     "coach": "coach"
+  },
+  "called": {
+    "splats": "Splats",
+    "coach": "Coach"
   },
   "calls": "{name} / (hé|dis|ok) {name}",
   "fill": "euh / alors / bon / donc / s'il te plaît / dis-moi / tu peux me dire / est-ce que tu sais",

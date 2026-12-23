@@ -1,7 +1,11 @@
 {
   "names": {
     "splats": "platz / splat / platt / platz platz",
-    "coach": "coach / trainer"
+    "coach": "coach / couch / trainer"
+  },
+  "called": {
+    "splats": "Splats",
+    "coach": "Coach"
   },
   "calls": "{name} / (hey|he|okay) {name}",
   "fill": "äh / ähm / also / bitte / mal / sag mal / kannst du mir sagen / weißt du",

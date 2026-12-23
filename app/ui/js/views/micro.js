@@ -12,12 +12,11 @@ const GROUPS = {
   grow: ["last", "why", "tip", "best", "worst", "foe", "better", "with"],
   more: ["note", "friends", "defis", "ach", "ghost", "open", "repeat", "hush", "sleep"],
 };
-const NAMES = { splats: "Splats", coach: "Coach" };
 
 /** `row` and `check`: the settings page's own; `save`: keeps a change. */
 export function microCard(ctx, s, { row, check, save }) {
   if (ctx.status?.readOnly) return null; // from a phone: the microphone is the PC's
-  const box = h("section", { class: "card mic" }), body = h("div", { class: "stack" });
+  const box = h("section", { class: "card mic" }), body = h("div", { class: "stack" }), help = h("p", { class: "muted set-help" });
   let st = null, drawn = "", sure = false;
   const v = () => s.micro;
   const keep = async (part) => {
@@ -60,7 +59,7 @@ export function microCard(ctx, s, { row, check, save }) {
     mount(heard, h("div", {}, h("span", { class: "muted small-note" }, t("micro.heard")), h("p", {}, x?.text || t("micro.notHeard"))), x ? h("div", {}, h("span", { class: "muted small-note" }, t("micro.answered")), h("p", {}, x.answer)) : null,
       st.pauseUntil ? h("p", { class: "muted small-note" }, t("micro.pause", { time: fmtTime(st.pauseUntil, L()) })) : null);
   };
-  const say = (key) => t("micro.trySay", { name: NAMES[v().name], q: st.asks[key] });
+  const say = (key) => t("micro.trySay", { name: st.called[v().name], q: st.asks[key] });
   const pick = (value, options, label, change) => {
     const el = h("select", { class: "input", "aria-label": label }, options.map(([id, text]) => h("option", { value: id, selected: id === value }, text)));
     el.addEventListener("change", () => change(el.value));
@@ -74,7 +73,7 @@ export function microCard(ctx, s, { row, check, save }) {
         state,
         h("div", { class: "vo-say mic-try" }, h("div", {}, h("span", { class: "muted small-note" }, t("micro.try")), h("p", {}, say("session"))), heard),
         row(t("micro.device"), pick(v().device, [["", t("micro.deviceAuto")], ...st.devices.map((d) => [d.id, d.name]), ...(v().device && !known ? [[v().device, "…"]] : [])], t("micro.device"), (x) => keep({ device: x }))),
-        row(t("micro.name"), pick(v().name, Object.entries(NAMES), t("micro.name"), (x) => keep({ name: x })), t("micro.nameHelp")),
+        row(t("micro.name"), pick(v().name, Object.entries(st.called), t("micro.name"), (x) => keep({ name: x })), t("micro.nameHelp")),
         row(t("micro.call"), check(v().call, (x) => keep({ call: x }), t("settings.on")), t("micro.callHelp")),
         row(t("micro.live"), check(v().live, (x) => keep({ live: x }), t("settings.on")), t("micro.liveHelp")),
         row(t("micro.key"), pick(String(v().key), [["0", t("micro.keyNone")], ...Array.from({ length: 12 }, (_, i) => [String(i + 1), `Ctrl + Maj + F${i + 1}`.replace("Maj", L().startsWith("fr") ? "Maj" : "Shift")])], t("micro.key"), (x) => keep({ key: Number(x) })), st.keyTaken && v().key ? t("micro.keyTaken") : t("micro.keyHelp")),
@@ -97,6 +96,7 @@ export function microCard(ctx, s, { row, check, save }) {
     if (ready) drawState();
     if (key === drawn && !force) return;
     drawn = key;
+    help.textContent = t("micro.help", { name: st.called[v().name] });
     mount(body, ready ? full() : empty());
   }
   let was = null;
@@ -110,7 +110,7 @@ export function microCard(ctx, s, { row, check, save }) {
     was = st?.pack.progress ?? null;
     draw();
   }
-  mount(box, h("h2", {}, t("micro.title")), h("p", { class: "muted set-help" }, t("micro.help")), body);
+  mount(box, h("h2", {}, t("micro.title")), help, body);
   (async () => {
     await look();
     for (;;) {

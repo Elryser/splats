@@ -282,6 +282,35 @@ static void obey(char *line) {
   tellState();
 }
 
+/* What has come of the engine's stream: its pieces ("1a2\r\n", that many bytes, an empty line), and in them one order a
+   line. What is not whole yet stays in `raw` and `line`. */
+static void pieces(Buf *raw, Buf *line, long *left) {
+  size_t at = 0;
+  while (at < raw->n) {
+    if (*left <= 0) {
+      char *nl = memchr(raw->p + at, '\n', raw->n - at);
+      if (!nl) break;
+      if (nl - (raw->p + at) > 1) *left = strtol(raw->p + at, NULL, 16);
+      at = (size_t)(nl + 1 - raw->p);
+      continue;
+    }
+    size_t take = raw->n - at < (size_t)*left ? raw->n - at : (size_t)*left;
+    for (size_t i = 0; i < take; i++) {
+      char c = raw->p[at + i];
+      if (c != '\n') {
+        add(line, &c, 1);
+        continue;
+      }
+      if (line->n > 6 && !strncmp(line->p, "data: ", 6)) obey(line->p + 6);
+      line->n = 0;
+    }
+    at += take;
+    *left -= (long)take;
+  }
+  memmove(raw->p, raw->p + at, raw->n - at + 1);
+  raw->n -= at;
+}
+
 static void hello(void);
 /* The engine's orders, as server-sent events; the microphone stays closed while there is no engine. */
 static void liveLoop(void) {
@@ -292,7 +321,7 @@ static void liveLoop(void) {
     if (s == NO_SOCK) continue;
     int n = snprintf(got, sizeof got, "GET /api/micro/live HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nX-Splats: 1\r\nAccept: text/event-stream\r\n\r\n", g_port);
     int ok = sendAll(s, got, n), inBody = 0;
-    long left = 0; /* of the current chunk; -2: its closing line break */
+    long left = 0; /* of the current chunk */
     raw.n = line.n = 0;
     while (ok && (n = (int)recv(s, got, sizeof got, 0)) > 0) {
       add(&raw, got, n);
@@ -310,30 +339,7 @@ static void liveLoop(void) {
         hello();
         tellState();
       }
-      size_t at = 0;
-      while (at < raw.n) {
-        if (left <= 0) { /* "1a2\r\n": the size of the next chunk, after the line break that closed the last one */
-          char *nl = memchr(raw.p + at, '\n', raw.n - at);
-          if (!nl) break;
-          left = strtol(raw.p + at, NULL, 16);
-          at = (size_t)(nl + 1 - raw.p);
-          continue;
-        }
-        size_t take = raw.n - at < (size_t)left ? raw.n - at : (size_t)left;
-        for (size_t i = 0; i < take; i++) {
-          char c = raw.p[at + i];
-          if (c != '\n') {
-            add(&line, &c, 1);
-            continue;
-          }
-          if (line.n > 6 && !strncmp(line.p, "data: ", 6)) obey(line.p + 6);
-          line.n = 0;
-        }
-        at += take;
-        left -= (long)take;
-      }
-      memmove(raw.p, raw.p + at, raw.n - at + 1);
-      raw.n -= at;
+      pieces(&raw, &line, &left);
     }
     closesocket(s);
     lock();

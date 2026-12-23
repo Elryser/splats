@@ -3784,7 +3784,7 @@
   },
   "micro": {
     "title": "Talk to it",
-    "help": "Say \"Splats\", then your question, without putting the controller down. Your PC answers out loud.",
+    "help": "Say \"{name}\", then your question, without putting the controller down. Your PC answers out loud.",
     "installHelp": "Nothing on your PC can listen before this. SPLATS downloads what it needs to understand your language. The sound stays with you: never kept, never sent.",
     "install": "Install ({n} MB)",
     "installing": "Downloading: {p}%",

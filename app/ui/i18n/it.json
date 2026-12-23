@@ -3784,7 +3784,7 @@
   },
   "micro": {
     "title": "Parlagli",
-    "help": "Di' «Splats», poi la tua domanda, senza posare il controller. Il PC ti risponde a voce.",
+    "help": "Di' «{name}», poi la tua domanda, senza posare il controller. Il PC ti risponde a voce.",
     "installHelp": "Prima di questo nulla può ascoltare sul tuo PC. SPLATS scarica il necessario per capire la tua lingua. L'audio resta da te: non viene né conservato né inviato.",
     "install": "Installa ({n} MB)",
     "installing": "Download: {p}%",

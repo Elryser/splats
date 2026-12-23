@@ -3784,7 +3784,7 @@
   },
   "micro": {
     "title": "Mit ihm sprechen",
-    "help": "Sag „Splats“ und dann deine Frage, ohne den Controller wegzulegen. Dein PC antwortet laut.",
+    "help": "Sag „{name}“ und dann deine Frage, ohne den Controller wegzulegen. Dein PC antwortet laut.",
     "installHelp": "Vorher kann auf deinem PC nichts zuhören. SPLATS lädt herunter, was es für deine Sprache braucht. Der Ton bleibt bei dir: Er wird weder gespeichert noch gesendet.",
     "install": "Installieren ({n} MB)",
     "installing": "Wird heruntergeladen: {p} %",

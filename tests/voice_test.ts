@@ -1,7 +1,7 @@
 // The voice (1.9.1): off by default, the most useful sentence, and what the launcher is given.
 import { join } from "node:path";
 import { assert_ as assert, assertEquals } from "./_assert.ts";
-import { choose, cleanVoice, endLine, inWords, matchLines, type MatchTalk, nextLine, quietNow, sampleLine, speak, speaks, toned, TOPICS, varied, VOICE_DEFAULT, VOICE_LANGS, voiceState, WAYS } from "../app/coach/voice.ts";
+import { choose, cleanVoice, endLine, hush, inWords, matchLines, type MatchTalk, nextLine, quietNow, sampleLine, speak, speaks, toned, TOPICS, varied, VOICE_DEFAULT, VOICE_LANGS, voiceState, WAYS } from "../app/coach/voice.ts";
 import { VoiceRoom } from "../app/coach/voice_live.ts";
 import { buildSessions } from "../app/analyze/sessions.ts";
 import { LOCALES } from "../app/lang.ts";
@@ -171,6 +171,9 @@ Deno.test("the launcher's file: the text, the voice, the languages; its answers 
   await speak(run, [{ text: "Set gagné", mood: "even" }], { ...VOICE_DEFAULT, rate: 2, volume: 70 }, "fr-FR");
   assertEquals(JSON.parse(await Deno.readTextFile(join(run, "say.json"))), { text: "<pitch middle='0'><rate speed='0'>Set gagné</rate></pitch>", xml: "1", voice: "", langs: "40C;80C;C0C;100C", rate: "2", volume: "70" });
   assertEquals(await voiceState(run), { voices: null, said: null, code: null });
+  // "Stop", then its answer, at the same moment: the last one stays, whole.
+  await Promise.all([...Array(20).keys()].flatMap((i) => [hush(run), speak(run, [{ text: `Set ${i}`, mood: "even" }], VOICE_DEFAULT, "fr-FR")]));
+  assertEquals(JSON.parse(await Deno.readTextFile(join(run, "say.json"))).text, "<pitch middle='0'><rate speed='0'>Set 19</rate></pitch>");
   await Deno.writeTextFile(join(run, "voices.txt"), "HKLM\\A\t40C;C\tMicrosoft Hortense\nHKLM\\B\t409\tMicrosoft Zira\nbad line\n");
   await Deno.writeTextFile(join(run, "voice"), "none");
   const st = await voiceState(run);

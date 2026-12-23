@@ -3,6 +3,10 @@
     "splats": "splat / splits / plots / flats / blasts / slats / platz",
     "coach": "coach"
   },
+  "called": {
+    "splats": "Splats",
+    "coach": "Coach"
+  },
   "calls": "{name} / (hey|ok|okay|yo) {name}",
   "fill": "uh / um / so / well / please / tell me / can you tell me / do you know",
   "rules": {

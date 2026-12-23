@@ -6,7 +6,9 @@ import type { Rule } from "../types.ts";
 export type Slots = { rule?: Rule; map?: string; weapon?: string; page?: string; n?: number };
 export type Said = { ask: string; slots: Slots; text: string };
 export type Speech = {
+  /** Its two names, as Vosk writes what it hears of them; then as the page writes them. */
   names: Record<string, string>;
+  called: Record<string, string>;
   calls: string;
   /** Words that say nothing: "euh", "s'il te plaît". */
   fill: string;
@@ -172,7 +174,7 @@ export function understand(u: Understanding, names: string[], heard: { text: str
   const from = (name: { from: number; to: number } | undefined): Understood => {
     const after = real(name ? words.slice(name.to) : words), said = after.length ? after : before, early = !name || !after.length || real(words.slice(0, name.from)).length <= BEFORE;
     const rest = said.map((w) => w.word).join(" "), found = rest ? u.find(rest) : null, score = found?.score ?? 0, conf = mean(said), nameConf = name ? mean(words.slice(name.from, name.to)) : null;
-    const ok = early ? score >= (after.length ? 0.7 : 0.85) && conf >= 0.55 && (nameConf ?? 1) >= 0.35 : score >= 0.95 && said.length >= 3 && conf >= 0.85;
+    const ok = early ? score >= (after.length ? 0.7 : 0.85) && conf >= 0.55 && (nameConf ?? 1) >= (score >= 0.95 && conf >= 0.9 ? 0.2 : 0.35) : score >= 0.95 && said.length >= 3 && conf >= 0.85;
     return { said: ok ? found!.said : null, missed: !ok && early && !!after.length && after.length <= 6 && (nameConf ?? 0) >= 0.95 && conf >= 0.6, score, nameConf, conf, rest };
   };
   const last = from(at.at(-1)), first = at.length > 1 ? from(at[0]) : last;

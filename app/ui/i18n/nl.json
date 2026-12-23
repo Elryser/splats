@@ -3784,7 +3784,7 @@
   },
   "micro": {
     "title": "Praat ertegen",
-    "help": "Zeg \"Splats\" en dan je vraag, zonder de controller neer te leggen. Je pc antwoordt hardop.",
+    "help": "Zeg \"{name}\" en dan je vraag, zonder de controller neer te leggen. Je pc antwoordt hardop.",
     "installHelp": "Hiervoor kan niets op je pc meeluisteren. SPLATS downloadt wat nodig is om je taal te begrijpen. Het geluid blijft bij jou: niet bewaard, niet verstuurd.",
     "install": "Installeren ({n} MB)",
     "installing": "Downloaden: {p}%",

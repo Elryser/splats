@@ -296,6 +296,7 @@ export class Micro {
     return {
       available: this.pack.available(), settings, pack: this.pack.state(lang), sizes: this.pack.sizes(lang), lang: uiLang(lang), ...st,
       level: Date.now() - this.link.level.at < 1500 ? this.link.level.v : 0, heard: this.heard, pauseUntil: this.pause ? new Date(this.pause.until).toISOString() : null, hushed: this.hushed(),
+      called: l.called,
       // One sentence for each thing it understands, to show what can be asked.
       asks: Object.fromEntries(Object.entries(l.ask).map(([k, v]) => [k, this.example(l, l.shown?.[k] ?? ways(list(v)[0])[0])])),
     };

@@ -3784,7 +3784,7 @@
   },
   "micro": {
     "title": "Háblale",
-    "help": "Di «Splats» y luego tu pregunta, sin soltar el mando. Tu PC te responde en voz alta.",
+    "help": "Di «{name}» y luego tu pregunta, sin soltar el mando. Tu PC te responde en voz alta.",
     "installHelp": "Antes de esto nada puede escuchar en tu PC. SPLATS descarga lo necesario para entender tu idioma. El sonido se queda contigo: ni se guarda ni se envía.",
     "install": "Instalar ({n} MB)",
     "installing": "Descargando: {p} %",
