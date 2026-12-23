@@ -89,10 +89,12 @@ export function microCard(ctx, s, { row, check, save }) {
     ];
   };
 
+  /** Installed; an update of the program alone is brought by itself. */
+  const there = () => st.pack.ready || (st.pack.old && !st.pack.error);
   /** Drawn again when something other than its state has changed: a list open under the mouse stays open. */
   function draw(force = false) {
     if (!st) return;
-    const ready = st.pack.ready, key = JSON.stringify([ready, st.available, st.pack, s.micro, st.devices, st.keyTaken, st.lang]);
+    const ready = there(), key = JSON.stringify([ready, st.available, st.pack, s.micro, st.devices, st.keyTaken, st.lang]);
     if (ready) drawState();
     if (key === drawn && !force) return;
     drawn = key;

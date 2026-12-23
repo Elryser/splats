@@ -5,7 +5,7 @@ import { t } from "../i18n.js";
 import { pct } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { searchItems } from "../palette.js";
-import { SECTIONS, SETTINGS } from "../settings_index.js";
+import { SECTIONS, settingsHere } from "../settings_index.js";
 import { relClass, relVerdict, sumWr } from "../reliability.js";
 import { applyColors, applyTheme, COLORS, THEMES } from "../theme.js";
 
@@ -105,7 +105,7 @@ export async function openPalette(ctx, app) {
     const q = input.value.trim();
     // Nothing typed: where to go and what to do. Else the weapons found first, with what the best one opens.
     const groups = q
-      ? searchItems([...weapons, ...maps, ...players, ...pages, ...SETTINGS.map(setting), ...actions], q, { weapons: 4, maps: 4, players: 5, pages: 6, actions: 3 })
+      ? searchItems([...weapons, ...maps, ...players, ...pages, ...settingsHere(ctx.status).map(setting), ...actions], q, { weapons: 4, maps: 4, players: 5, pages: 6, actions: 3 })
       : [{ group: "pages", items: pages.slice(0, 8) }, { group: "actions", items: actions.slice(0, 3) }];
     const w = groups[0]?.group === "weapons" ? groups[0].items[0] : null;
     if (w) {

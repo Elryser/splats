@@ -40,6 +40,8 @@ export type PackState = {
   model: string | null;
   /** Everything is there for this language of the app and this version of SPLATS. */
   ready: boolean;
+  /** Only the program is from an older SPLATS: it is brought up to date by itself, as soon as it is turned on. */
+  old: boolean;
   /** 0 to 1 while downloading. */
   progress: number | null;
   error: PackError | null;
@@ -90,10 +92,11 @@ export class Pack {
   /** Megabytes to download, and what it takes once installed. */
   sizes(lang: AppLang): { download: number; disk: number } {
     const mb = (n: number) => Math.round(n / 1e6);
-    return { download: mb(this.missing(lang).reduce((a, x) => a + x.item.size, 0)), disk: mb(VOSK.disk + MODELS[uiLang(lang)].disk + (this.program?.size ?? 0)) };
+    return { download: Math.max(1, mb(this.missing(lang).reduce((a, x) => a + x.item.size, 0))), disk: mb(VOSK.disk + MODELS[uiLang(lang)].disk + (this.program?.size ?? 0)) };
   }
   state(lang: AppLang): PackState {
-    return { model: this.have.model ?? null, ready: this.available() && !!this.have.model && !this.missing(lang).length, progress: this.progress, error: this.error };
+    const there = this.available() && !!this.have.model, l = this.missing(lang);
+    return { model: this.have.model ?? null, ready: there && !l.length, old: there && l.length === 1 && l[0].kind === "program", progress: this.progress, error: this.error };
   }
 
   /** Downloads what is missing for a language. `free` stops the program, whose files are about to be replaced. */

@@ -45,3 +45,5 @@ export const SETTINGS = [
   { section: "patches", key: "settings.patches", help: "settings.patchesHelp" },
   { section: "updates", key: "sets.updates" },
 ];
+/** What this window can set: the microphone and the Discord status are the PC's, and the second needs a SPLATS that Discord knows. */
+export const settingsHere = (status) => SETTINGS.filter((x) => !((status?.readOnly && /^(micro|dstatus)\./.test(x.key)) || (!status?.discord && x.key.startsWith("dstatus."))));

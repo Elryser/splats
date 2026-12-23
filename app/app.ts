@@ -262,6 +262,7 @@ export type App = {
   /** Talking to SPLATS (1.9.1). */
   micro: Micro;
   /** The Discord status (1.9.1): what it shows now, or what it would show for the last match. */
+  discordKnown: boolean;
   presence(): Promise<{ available: boolean; link: Awaited<ReturnType<Presence["link"]>>; live: boolean; shows: ReturnType<typeof shownStatus> }>;
   /** Counts the achievements again after something that is not a match: a review, a goal, a note (1.9). */
   checkAchievements(id: string): void;
@@ -889,6 +890,7 @@ export async function createApp(
       say(sampleLine(settings().lang, pick));
     },
     voiceRoom,
+    discordKnown: discord.available(),
     async presence() {
       const { presence: p, lang } = settings(), { session, last } = lastSession();
       return { available: discord.available(), link: await discord.link(), live: !!session?.current, shows: shownStatus({ ...p, on: true, quietPrivate: !!session?.current && p.quietPrivate }, session && { ...session, current: true }, last, lang) };

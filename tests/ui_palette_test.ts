@@ -1,6 +1,6 @@
 import { assertEquals } from "./_assert.ts";
 import { searchItems } from "../app/ui/js/palette.js";
-import { SECTIONS, SETTINGS } from "../app/ui/js/settings_index.js";
+import { SECTIONS, SETTINGS, settingsHere } from "../app/ui/js/settings_index.js";
 import { lookup } from "../app/ui/js/i18n.js";
 
 type Item = { id: string; group: string; label: string; also?: string };
@@ -26,6 +26,13 @@ Deno.test("a name that starts with the words comes first, then a word inside, th
 Deno.test("each group is cut to its best results; nothing typed gives nothing", () => {
   assertEquals(ids("a", 1).every((g) => g[1].length === 1), true);
   assertEquals(ids("  "), []);
+});
+
+Deno.test("a search only finds what this window can set", () => {
+  const has = (status: unknown, key: string) => settingsHere(status).some((x: { key: string }) => x.key === key);
+  assertEquals([has({ discord: true }, "dstatus.title"), has({ discord: true }, "micro.title"), has({ discord: true }, "discord.title")], [true, true, true]);
+  assertEquals([has({ discord: false }, "dstatus.title"), has({ discord: false }, "micro.title")], [false, true]); // SPLATS has no number at Discord yet
+  assertEquals([has({ discord: true, readOnly: true }, "dstatus.title"), has({ discord: true, readOnly: true }, "micro.key"), has({ readOnly: true }, "voice.title")], [false, false, SETTINGS.some((x: { key: string }) => x.key === "voice.title")]); // a phone
 });
 
 Deno.test("every setting that can be searched has a section and its words in the dictionary", async () => {

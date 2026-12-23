@@ -8,7 +8,7 @@ import { L } from "./common.js";
 import { qrSvg } from "../qr.js";
 import { applyColors, applyTheme, COLORS, THEMES } from "../theme.js";
 import { searchItems } from "../palette.js";
-import { SECTIONS, SETTINGS } from "../settings_index.js";
+import { SECTIONS, settingsHere } from "../settings_index.js";
 import { pageHead } from "./filterbar.js";
 import { pauseScreen, showPause } from "./pause.js";
 import { voiceCard } from "./voice.js";
@@ -195,7 +195,7 @@ export async function render(root, ctx, arg) {
   const nav = h("nav", { class: "sets-nav", "aria-label": t("sets.nav") }, SECTIONS.map((x) =>
     h("button", { type: "button", "data-id": x.id, onClick: () => open(x.id) }, t(x.key))));
   const search = h("input", { class: "input sets-q", type: "search", placeholder: t("sets.search"), "aria-label": t("sets.search"), autocomplete: "off" });
-  const index = SETTINGS.map((x) => ({ group: "settings", ...x, label: t(x.key), also: [x.help ? t(x.help, x.vars) : "", t(SECTIONS.find((y) => y.id === x.section).key)].join(" ") }));
+  const index = settingsHere(ctx.status).map((x) => ({ group: "settings", ...x, label: t(x.key), also: [x.help ? t(x.help, x.vars) : "", t(SECTIONS.find((y) => y.id === x.section).key)].join(" ") }));
   /** Shows a section; `label`: the setting to bring into view (from a search). */
   const open = async (id, label = null) => {
     current = id;

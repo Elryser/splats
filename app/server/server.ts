@@ -219,6 +219,8 @@ async function status(app: App) {
     // 1.9: achievements to be told in the page, without a sound (the first count, a long absence).
     ach: app.accountId ? readAch(app.repo, app.accountId)?.quiet ?? null : null,
     update: updateSummary(app),
+    // 1.9.1: whether this SPLATS has a number at Discord, for the player's status.
+    discord: app.discordKnown,
     settings: app.settings(),
   };
 }

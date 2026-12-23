@@ -282,7 +282,7 @@ Deno.test("installed on demand: checked, changed with the language, taken away; 
     for (const [k, item] of [["vosk", VOSK], ["fr", MODELS.fr], ["en", MODELS.en]] as const) Object.assign(item, { size: files[k].length, sha256: await sha256(files[k]) });
     const program = { sha256: await sha256(exe), size: exe.length }, free = () => (freed.push(1), Promise.resolve());
     const p = new Pack(dir, log, get, program);
-    assertEquals(p.state("fr-FR"), { model: null, ready: false, progress: null, error: null });
+    assertEquals(p.state("fr-FR"), { model: null, ready: false, old: false, progress: null, error: null });
     assertEquals(await p.install("fr-FR", free), true);
     assertEquals([p.state("fr-FR").ready, urls.length, freed.length], [true, 3, 3]);
     assertMatch(urls[0], /splats-releases\/releases\/download\/v[\d.]+\/SPLATS-micro\.exe$/);
@@ -294,7 +294,8 @@ Deno.test("installed on demand: checked, changed with the language, taken away; 
     await q.install("en-US", free);
     assertEquals([urls.length, q.state("en-US").ready, await has("en-us-0.15"), await has("fr-0.22")], [4, true, true, false]);
     // A new version of SPLATS brings a new program.
-    assertEquals(new Pack(dir, log, get, { ...program, sha256: "0".repeat(64) }).state("en-US").ready, false);
+    const next = new Pack(dir, log, get, { ...program, sha256: "0".repeat(64) });
+    assertEquals([next.state("en-US").ready, next.state("en-US").old, next.state("fr-FR").old, next.sizes("en-US").download], [false, true, false, 1]);
     // Not the right file: nothing is installed.
     Object.assign(MODELS.fr, { sha256: "0".repeat(64) });
     assertEquals([await q.install("fr-FR", free), q.state("fr-FR").error, await has("fr-0.22"), await has("en-us-0.15")], [false, "bad_hash", false, true]);
