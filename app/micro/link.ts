@@ -37,6 +37,7 @@ const field = (s: string) => s.replace(/[\t\r\n]+/g, " ");
 
 export class MicroLink {
   private to: ((line: string) => void) | null = null;
+  private end: () => void = () => {};
   private pulse: ReturnType<typeof setInterval> | null = null;
   private orders: Orders | null = null;
   private phrases: string[] = [];
@@ -93,7 +94,13 @@ export class MicroLink {
             this.leave(mine);
           }
         };
+        this.end(); // the last one, if it is still there
         this.to = mine;
+        this.end = () => {
+          try {
+            c.close();
+          } catch { /* already gone */ }
+        };
         mine(": hello\n\n");
         if (this.st.paused) this.send("pause", "1");
         this.brief(true);
@@ -114,6 +121,8 @@ export class MicroLink {
   }
   close(): void {
     this.leave(this.to);
+    this.end();
+    this.end = () => {};
   }
 
   /** A post of the program. */

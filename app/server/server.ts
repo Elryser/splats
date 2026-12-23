@@ -1196,9 +1196,13 @@ export async function startServer(opts: { app: App; basePort?: number }): Promis
       return {
         port,
         close: async () => {
-          opts.app.studio.dropPages(); // a page that follows the studio would keep the server open
-          await server.shutdown();
-          await phone.stop();
+          // What stays open would keep the server open: the pages that follow the studio or the voice, the program that hears.
+          opts.app.studio.dropPages();
+          opts.app.voiceRoom.close();
+          opts.app.micro.close();
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          await Promise.race([Promise.all([server.shutdown(), phone.stop()]), new Promise((r) => (timer = setTimeout(r, 5000)))]); // an update never waits for good
+          clearTimeout(timer);
         },
       };
     } catch (e) {

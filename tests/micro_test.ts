@@ -9,6 +9,7 @@ import { cleanMicro, Micro, MICRO_DEFAULT } from "../app/micro/service.ts";
 import { cut, list, phrases, sentences, shortNames, spoken, understand, Understanding, wakeWords, ways } from "../app/micro/understand.ts";
 import { type AppLang, UI_LANGS, type UiLang } from "../app/lang.ts";
 import { createLogger } from "../app/log.ts";
+import { startServer } from "../app/server/server.ts";
 import { sha256 } from "../app/update/updater.ts";
 import type { Part } from "../app/coach/voice.ts";
 import { join } from "node:path";
@@ -257,6 +258,25 @@ Deno.test("the program's orders and news", async () => {
   link.close();
   assertEquals([link.state().linked, link.state().mic], [false, "off"]);
   await reader.cancel();
+});
+
+Deno.test("SPLATS stops for its update even with a window that listens to the voice and the program that hears", async () => {
+  const dir = await Deno.makeTempDir(), app = await createApp({ demo: true, dataDir: dir, startTimers: false }), server = await startServer({ app, basePort: 47860 });
+  try {
+    const open = await Promise.all(["voice/live", "micro/live"].map((x) => fetch(`http://127.0.0.1:${server.port}/api/${x}`, { headers: { "x-splats": "1" } })));
+    const ends = open.map(async (r) => {
+      for await (const _ of r.body!) { /* until it is closed */ }
+    });
+    assertEquals([open.map((r) => r.status), app.micro.link.state().linked], [[200, 200], true]);
+    const t = Date.now();
+    await server.close();
+    await Promise.all(ends);
+    assert(Date.now() - t < 2000, `${Date.now() - t} ms`);
+    assertEquals(app.micro.link.state().linked, false);
+  } finally {
+    app.close();
+    await Deno.remove(dir, { recursive: true });
+  }
 });
 
 /** A small zip, stored. */
