@@ -63,6 +63,14 @@ jobs:
           python -m ziglang cc -target x86_64-windows-gnu -O2 -Wall tests/launcher_voice.c -o "$RUNNER_TEMP/voice.exe" -lshell32 -luser32 -ladvapi32 -lwinmm -lole32
           "$RUNNER_TEMP/voice.exe"
 
+      - name: Natural voices of Microsoft Edge (for information)
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          $edge = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe").'(default)'
+          deno run -A tests/edge_voice.ts $edge
+
       - name: Check that SPLATS.exe says its version
         shell: pwsh
         run: |

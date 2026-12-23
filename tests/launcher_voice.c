@@ -6,6 +6,29 @@
 
 static const GUID WAVE = {0xC31ADBAE, 0x527F, 0x4FF5, {0xA2, 0x30, 0xF6, 0x2B, 0xB6, 0x1F, 0xF7, 0x0C}};
 
+/* The height of the voice in the last sound, in Hz: the middle one of its voiced moments. */
+static int g_pitch;
+static int byHeight(const void *a, const void *b) { return *(const int *)a - *(const int *)b; }
+static int height(const short *s, int n) {
+  static int found[4000];
+  int count = 0;
+  for (int at = 0; at + 1200 < n && count < 4000; at += 441) {
+    double best = 0, all = 1;
+    int lag = 0;
+    for (int i = 0; i < 800; i++) all += (double)s[at + i] * s[at + i];
+    if (all / 800 < 90000) continue; /* silence */
+    for (int l = 60; l < 315; l++) { /* 70 to 367 Hz */
+      double sum = 0, other = 1;
+      for (int i = 0; i < 800; i++) sum += (double)s[at + i] * s[at + i + l], other += (double)s[at + i + l] * s[at + i + l];
+      double like = sum * (sum < 0 ? 0 : sum) / (all * other);
+      if (like > best * 1.05) best = like, lag = l;
+    }
+    if (best > 0.6) found[count++] = 22050 / lag;
+  }
+  qsort(found, count, sizeof found[0], byHeight);
+  return count ? found[count / 2] : 0;
+}
+
 /* Hands the request to the launcher, and returns how many milliseconds of sound came out (-1: it refused). */
 static int spoken(const char *json) {
   WAVEFORMATEX f = {WAVE_FORMAT_PCM, 1, 22050, 44100, 2, 16, 0};
@@ -28,7 +51,13 @@ static int spoken(const char *json) {
   ISpVoice_WaitUntilDone(g_voice, 20000);
   IStream_Stat(mem, &st, STATFLAG_NONAME);
   int ms = strcmp(said, "ok") ? -1 : (int)(st.cbSize.QuadPart * 1000 / 44100);
-  printf("%-22s %6d ms   %.120s\n", said, ms, json);
+  HGLOBAL h = NULL;
+  g_pitch = 0;
+  if (ms > 0 && SUCCEEDED(GetHGlobalFromStream(mem, &h))) {
+    g_pitch = height(GlobalLock(h), (int)(st.cbSize.QuadPart / 2));
+    GlobalUnlock(h);
+  }
+  printf("%-15s %6d ms %4d Hz   %.150s\n", said, ms, g_pitch, json);
   ISpStream_Release(out);
   IStream_Release(mem);
   return ms;
@@ -62,6 +91,13 @@ int main(void) {
   }
   int slow = spoken("{\"text\":\"Set won 3 to 1, plus 24 points.\",\"langs\":\"409;809\",\"rate\":\"0\",\"volume\":\"80\"}");
   int fast = spoken("{\"text\":\"Set won 3 to 1, plus 24 points.\",\"langs\":\"409;809\",\"rate\":\"6\",\"volume\":\"80\"}");
+  /* The tone: the tags are followed, not read aloud. */
+  int even = spoken("{\"text\":\"<pitch middle='0'><rate speed='0'>Set won 3 to 1, plus 24 points.</rate></pitch>\",\"xml\":\"1\",\"langs\":\"409;809\",\"rate\":\"0\",\"volume\":\"80\"}");
+  int up = spoken("{\"text\":\"<pitch middle='3'><rate speed='1'>Set won 3 to 1, plus 24 points.</rate></pitch>\",\"xml\":\"1\",\"langs\":\"409;809\",\"rate\":\"0\",\"volume\":\"80\"}"), upAt = g_pitch;
+  int soft = spoken("{\"text\":\"<pitch middle='-2'><rate speed='-1'>Set won 3 to 1, plus 24 points.</rate></pitch>\",\"xml\":\"1\",\"langs\":\"409;809\",\"rate\":\"0\",\"volume\":\"80\"}"), softAt = g_pitch;
+  int two = spoken("{\"text\":\"<pitch middle='0'><rate speed='0'>You &amp; me</rate></pitch><silence msec='250'/><pitch middle='0'><rate speed='0'>Well done!</rate></pitch>\",\"xml\":\"1\",\"langs\":\"409;809\",\"rate\":\"0\",\"volume\":\"80\"}");
+  printf("cheerful %d Hz, gentle %d Hz\n", upAt, softAt);
+  if (abs(even - slow) > slow / 5 || up >= even || soft <= even || two < 500 || two > 5000) g_bad++;
   int nobody = spoken("{\"text\":\"Bonjour\",\"langs\":\"0\"}");
   if (slow < 1000 || fast < 300 || fast >= slow || nobody != -1) g_bad++;
   printf(g_bad ? "voice test FAILED (%d)\n" : "voice test passed\n", g_bad);

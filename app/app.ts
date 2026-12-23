@@ -45,7 +45,8 @@ import { lossSoundFile, removeCustomSound, saveCustomSound, soundDir, unlockSoun
 import { achAlert, achInput, achText, countAch, topOf } from "./coach/achievements.ts";
 import { countDefis, defiAlerts, defiText, saText } from "./coach/challenges.ts";
 import { weekNotice } from "./coach/week_notice.ts";
-import { askVoices, choose, cleanVoice, endLine, matchLines, type MatchTalk, nextLine, quietNow, sampleLine, speak, type VoiceSettings, voiceState } from "./coach/voice.ts";
+import { askVoices, choose, cleanVoice, endLine, inWords, matchLines, type MatchTalk, nextLine, type Part, quietNow, sampleLine, speak, varied, type VoiceSettings, voiceState, WEB } from "./coach/voice.ts";
+import { VoiceRoom } from "./coach/voice_live.ts";
 import { forecast } from "./analyze/forecast.ts";
 import { SET_GAP_MIN } from "./team/sets.ts";
 import type { Speaker } from "./news/deepcut.ts";
@@ -248,7 +249,9 @@ export type App = {
   /** Plays the stop-loss sound, or the one of a gold achievement, on the PC now. */
   testSound(kind?: "loss" | "unlock"): Promise<void>;
   /** The voice (1.9.1): the voices of the PC and how the last try went; `scan` asks the launcher for the list again. */
-  voice(scan?: boolean): Promise<Awaited<ReturnType<typeof voiceState>> & { preview: string }>;
+  voice(scan?: boolean): Promise<Awaited<ReturnType<typeof voiceState>> & { preview: string; web: VoiceRoom["last"] }>;
+  /** The windows that can speak with a natural voice. */
+  voiceRoom: VoiceRoom;
   testVoice(): Promise<void>;
   /** Counts the achievements again after something that is not a match: a review, a goal, a note (1.9). */
   checkAchievements(id: string): void;
@@ -477,9 +480,14 @@ export async function createApp(
   /** The match the voice spoke about last: never twice about the same one. */
   let spokenOf = "";
   const canSpeak = (v: VoiceSettings) => v.on && !demo && !quietNow(v, new Date());
-  const say = (text: string, wait = 0) => {
-    if (!text) return;
-    const go = () => speak(paths.run, text, settings().voice, settings().lang).catch((e) => log.warn("voice not written", e));
+  const pick = varied(), shown = varied(), voiceRoom = new VoiceRoom();
+  const say = (parts: Part[], wait = 0) => {
+    if (!parts.length) return;
+    const go = () => {
+      const { voice: v, lang } = settings(), pc = () => void speak(paths.run, parts, v, lang).catch((e) => log.warn("voice not written", e));
+      if (v.id?.startsWith(WEB)) voiceRoom.say({ parts, voice: v.id.slice(WEB.length), rate: v.rate, volume: v.volume }, pc);
+      else pc();
+    };
     if (wait) setTimeout(go, wait); // after the sound of an achievement or of a losing streak
     else go();
   };
@@ -523,7 +531,7 @@ export async function createApp(
     spokenOf = last;
     const tenth = fc?.judged && fc.judged.n === 10 && rows.filter((r) => cur.keys.includes(r.key) && r.mode !== "private" && r.outcome !== "excluded").length === 10;
     const talk = talkOf(id, rows, told, { tooLong, forecast: fc?.live?.n === 1 ? fc.live : null, judged: tenth ? fc!.judged : null, cue: cue && cur.keys.length === 1 ? cue : null });
-    if (talk) say(choose(matchLines(talk, st.lang), v), noise ? 3500 : 0);
+    if (talk) say(choose(matchLines(talk, st.lang, pick), v), noise ? 3500 : 0);
   }
 
   /** A session that has just ended: its achievements, the forecast, and its summary aloud. */
@@ -532,7 +540,7 @@ export async function createApp(
     const told = await tellAchievements(id, 0);
     await tellForecast(id, rows);
     const [s] = buildSessions(rows, st.sessionGapMin, new Date());
-    if (s && !s.current && s.keys.length > 1 && canSpeak(st.voice) && st.voice.topics.includes("end") && Date.now() - Date.parse(s.end) < 60 * 60_000) say(endLine(st.lang, s), told.sound ? 3500 : 0);
+    if (s && !s.current && s.keys.length > 1 && canSpeak(st.voice) && st.voice.topics.includes("end") && Date.now() - Date.parse(s.end) < 60 * 60_000) say(endLine(st.lang, s, pick), told.sound ? 3500 : 0);
   }
 
   /** Ten minutes before the maps change, while a session is being played: the next ones of the same mode. */
@@ -547,7 +555,7 @@ export async function createApp(
     if (!next || nextSaid === `${next.mode}${next.start}`) return;
     nextSaid = `${next.mode}${next.start}`;
     const loc = new Localizer(repo.lexicon(), st.lang), d = dict(st.lang);
-    say(nextLine(st.lang, Math.max(1, Math.round((Date.parse(next.start) - now.getTime()) / 60_000)), d.rules[next.rule] ?? next.rule, next.stages.map((x) => loc.name("stage", x.id, x.name))));
+    say(nextLine(st.lang, Math.max(2, Math.round((Date.parse(next.start) - now.getTime()) / 60_000)), d.rules[next.rule] ?? next.rule, next.stages.map((x) => loc.name("stage", x.id, x.name)), pick));
   }
 
   /** New personal records since the last count (the first count only remembers, it announces nothing). */
@@ -836,13 +844,13 @@ export async function createApp(
         await askVoices(paths.run);
       }
       const id = app.accountId, st = settings(), talk = id ? talkOf(id, repo.allMatches({ accountId: id }), { challenges: [], near: [], achievements: [], season: [] }) : null;
-      return { ...await voiceState(paths.run), preview: talk ? choose(matchLines(talk, st.lang), st.voice) : "" };
+      return { ...await voiceState(paths.run), preview: talk ? inWords(choose(matchLines(talk, st.lang, shown), st.voice)) : "", web: st.voice.id?.startsWith(WEB) ? voiceRoom.last : null };
     },
     async testVoice() {
       await Deno.remove(join(paths.run, "voice")).catch(() => {});
-      const st = settings();
-      await speak(paths.run, sampleLine(st.lang), st.voice, st.lang);
+      say(sampleLine(settings().lang, pick));
     },
+    voiceRoom,
     checkAchievements: (id) => void tellAchievements(id, 0).catch((e) => log.warn("achievements not counted", e)),
     friendWatch() {
       if (!app.accountId) return [];
@@ -1012,6 +1020,7 @@ export async function createApp(
     },
     close() {
       app.studio.stop();
+      app.voiceRoom.close();
       for (const id of [...syncs.keys()]) stopAccount(id);
       repo.db.close();
     },

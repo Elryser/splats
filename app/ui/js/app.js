@@ -14,6 +14,7 @@ import { activeEvent, countryOf } from "./events.js";
 import { errorCard, loading } from "./views/states.js";
 import { pauseFromAlerts } from "./views/pause.js";
 import { achPill } from "./ach_badge.js";
+import { followVoice } from "./voice_live.js";
 import { quietCard } from "./views/achievements.js";
 
 earlyTheme();
@@ -70,6 +71,7 @@ const ctx = {
   async refreshStatus() {
     const prevAccount = ctx.status?.accountId;
     ctx.status = await api.get("/api/status");
+    followVoice(api, ctx.status);
     keepFresh(ctx.status.version); // left open during an update (the panel in OBS, the phone)
     pollAlerts();
     if (prevAccount && prevAccount !== ctx.status.accountId) {
@@ -674,6 +676,7 @@ async function start() {
   try {
     const s = await api.get("/api/status");
     ctx.status = s;
+    followVoice(api, s);
     if (s.settings?.theme) applyTheme(s.settings.theme);
     if (s.settings?.colors) applyColors(s.settings.colors);
     if (s.settings?.lang && localStorage.getItem("splats.langChosen")) lang = s.settings.lang;

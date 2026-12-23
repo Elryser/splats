@@ -91,8 +91,11 @@ NOUVEAU DANS LA 1.9.1
 - Sessions, pronostic : combien de tes 10 prochains matchs SPLATS te voit gagner, et le score entre toi et lui.
 - Match X, ton fantôme : ton XP face à la tienne de la saison passée, au même jour.
 - Bilan du dimanche soir : ta semaine en une notification, à 20 h, jamais pendant une session. À couper dans Réglages.
-- La voix : ton PC dit une phrase entre deux matchs. Coupée au départ. Dans Réglages, La voix : la voix, la vitesse, le
-  volume, ce dont elle parle, combien de phrases, et les heures où elle se tait.
+- La voix : ton PC te dit une phrase entre deux matchs, comme un pote à côté de toi. Coupée au départ. Elle a plusieurs
+  façons de dire chaque chose, et un ton qui suit : content quand tu gagnes, plus doux quand tu perds.
+  Dans Réglages, La voix : la voix, la vitesse, le volume, ses sujets, combien de phrases, et les heures où elle se tait.
+  Les voix naturelles de Microsoft Edge parlent tant que la fenêtre SPLATS est ouverte (la phrase passe par Microsoft) ;
+  celles de Windows parlent même fenêtre fermée.
 
 NOUVEAU DANS LA 1.9.0
 - Succès : 200 à débloquer, 50 par rang (bronze, argent, or, diamant), en 9 familles, dont 12 secrets. Chaque badge

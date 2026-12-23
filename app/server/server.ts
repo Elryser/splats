@@ -366,6 +366,12 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       await app.testVoice();
       return json({ ok: true });
     }
+    // A natural voice speaks from an open window of this PC, never from a phone.
+    if (p === "/api/voice/live" && req.method === "GET") return opts.readOnly ? json({ code: "read_only" }, 403) : app.voiceRoom.stream();
+    if (req.method === "POST" && (p === "/api/voice/claim" || p === "/api/voice/done")) {
+      const b = await body(req), n = Number(b?.n);
+      return json({ go: p === "/api/voice/claim" ? app.voiceRoom.claim(n) : app.voiceRoom.done(n, b?.ok === true) });
+    }
     if (req.method === "POST" && p === "/api/sound") {
       if (Number(req.headers.get("content-length") ?? 0) > SOUND_MAX_BYTES) return json({ code: "sound_too_big" }, 413);
       const bytes = new Uint8Array(await req.arrayBuffer());

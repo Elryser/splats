@@ -43,7 +43,7 @@
 
 /* The voice (settings) */
 .vo-topics { display: flex; flex-wrap: wrap; gap: 8px; } .vo-topics button { min-height: 44px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 999px; background: transparent; color: var(--muted); font: 700 14px/1.2 var(--font); cursor: pointer; } .vo-topics [aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
-.vo-range { display: flex; align-items: center; gap: 14px; } .vo-range input { width: 200px; max-width: 48vw; accent-color: var(--win); height: 44px; } .vo-say { padding: 18px 22px; border-radius: 20px; background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; } .vo-say p { margin: 0; font-size: 19px; line-height: 1.35; font-weight: 800; } .vo-off { opacity: .6; } .vo-off + p:empty, .stack > [role="status"]:empty { display: none; }
+.vo-range { display: flex; align-items: center; gap: 14px; } .vo-range input { width: 200px; max-width: 48vw; accent-color: var(--win); height: 44px; } .vo-say { padding: 18px 22px; border-radius: 20px; background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; } .vo-say button { align-self: flex-start; margin-top: 6px; } .vo-say p { margin: 0; font-size: 19px; line-height: 1.35; font-weight: 800; } .vo-off { opacity: .6; } .vo-off + p:empty, .stack > p:empty { display: none; }
 
 @media (max-width: 720px) {
   .hub-box { gap: 24px; } .hub-box h1 { font-size: 38px; } .hb-top p, .hb-season p { font-size: 15px; } .hub-bar .ach-seg { width: 100%; overflow-x: auto; scrollbar-width: none; box-sizing: border-box; } .hub-bar .ach-seg > * { flex: none; padding: 0 16px; }

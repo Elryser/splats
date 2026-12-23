@@ -90,7 +90,8 @@ static int enginePort(void) {
 
 /* 1.3.14: SPLATS opens in its own window, Microsoft Edge in app mode (no tabs, no address bar), with a profile of its
    own in <data>\window (its size and zoom are kept, nothing mixes with the user's browsing). <data>\run\window holds
-   "browser" when the settings page or the installer chose a browser tab instead; without Edge, the default browser. */
+   "browser" when the settings page or the installer chose a browser tab instead; without Edge, the default browser.
+   The window may speak (1.9.1, Edge's natural voices) without having been clicked first: hence the last option. */
 static void openUi(void) {
   int port = enginePort();
   if (!port) port = 47321;
@@ -103,7 +104,7 @@ static void openUi(void) {
     wchar_t profile[MAX_PATH];
     static wchar_t args[2 * MAX_PATH];
     joinPath(profile, MAX_PATH, g_data, L"window");
-    swprintf(args, sizeof args / sizeof args[0], L"--app=%ls --user-data-dir=\"%ls\" --no-first-run --no-default-browser-check", url, profile);
+    swprintf(args, sizeof args / sizeof args[0], L"--app=%ls --user-data-dir=\"%ls\" --no-first-run --no-default-browser-check --autoplay-policy=no-user-gesture-required", url, profile);
     /* "msedge.exe" alone: Windows finds Edge through its App Paths entry, wherever it is installed. */
     if ((INT_PTR)ShellExecuteW(NULL, L"open", L"msedge.exe", args, NULL, SW_SHOWNORMAL) > 32) return;
   }
@@ -379,7 +380,7 @@ static BOOL voiceSpeaks(const wchar_t *id, const wchar_t *langs, const wchar_t *
 }
 
 /* <data>\run\say.json: { "list": "1" } writes the voices in run\voices.txt; { "text", "voice", "langs", "rate", "volume" }
-   says the text, over whatever was being said. run\voice then holds "ok", "none" (no voice for this language) or "error" and
+   says the text (with SAPI's tags for the tone when "xml" is there), over whatever was being said. run\voice then holds "ok", "none" (no voice for this language) or "error" and
    Windows' own number for it. */
 static void sayEngineText(void) {
   wchar_t file[MAX_PATH], out[MAX_PATH], tmp[MAX_PATH];
@@ -424,7 +425,7 @@ static void sayEngineText(void) {
     int rate = jsonString(wide, L"rate", v, 300) ? _wtoi(v) : 0, volume = jsonString(wide, L"volume", v, 300) ? _wtoi(v) : 100;
     ISpVoice_SetRate(g_voice, rate < -10 ? -10 : rate > 10 ? 10 : rate);
     ISpVoice_SetVolume(g_voice, (USHORT)(volume < 0 ? 0 : volume > 100 ? 100 : volume));
-    if (SUCCEEDED(hr)) hr = ISpVoice_Speak(g_voice, text, SPF_ASYNC | SPF_IS_NOT_XML, NULL);
+    if (SUCCEEDED(hr)) hr = ISpVoice_Speak(g_voice, text, SPF_ASYNC | (jsonString(wide, L"xml", v, 300) ? SPF_IS_XML : SPF_IS_NOT_XML), NULL);
   }
   ISpObjectToken_Release(t);
   char said[32] = "ok";

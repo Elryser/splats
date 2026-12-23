@@ -9,7 +9,7 @@ import { phoneMayDrive } from "../studio/routes.ts";
 export const PHONE_PORT = 47322;
 const COOKIE = "splats_k";
 /** Routes the phone never gets: whole-data downloads and diagnostics. */
-const BLOCKED = ["/api/backup", "/api/export.csv", "/api/diag", "/api/studio/pictures.zip"];
+const BLOCKED = ["/api/voice/live", "/api/backup", "/api/export.csv", "/api/diag", "/api/studio/pictures.zip"];
 
 /**
  * What a phone may write: POST /api/deaths/<match>, a short list of known words; and, since 1.6, the show of the

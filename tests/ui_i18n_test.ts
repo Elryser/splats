@@ -9,7 +9,11 @@ Deno.test("every dictionary has exactly the French keys, with the same {placehol
   const frKeys = keys(fr).sort();
   const get = (o: Record<string, unknown>, k: string) =>
     k.split(".").reduce<unknown>((x, p) => (x as Record<string, unknown> | undefined)?.[p], o) as string;
-  const vars = (s: string) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
+  // The voice has several ways of saying a thing (" // "), which need not repeat every value.
+  const vars = (s: string) => {
+    const all = [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    return (String(s).includes(" // ") ? [...new Set(all)] : all).join(",");
+  };
   for (const l of ["en", "es", "de", "it", "nl", "ru", "ja", "ko", "zh-CN", "zh-TW"]) {
     const d = load(l);
     const ks = keys(d).sort();

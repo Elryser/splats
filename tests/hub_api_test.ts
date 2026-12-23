@@ -115,14 +115,30 @@ Deno.test("the voice: silent until turned on, then one sentence about the match 
   assertEquals(await said(dir), null, "old matches coming in say nothing");
   await play();
   const x = await said(dir);
-  assertEquals([x.text, x.langs, x.volume], ["Aucune mort. Continue comme ça.", "40C;80C;C0C;100C", "80"]);
+  const ways = ["Zéro mort ! Intouchable.", "Pas une seule mort. Alors là, chapeau !"]; // any of the two
+  assertEquals([ways.some((w) => x.text.includes(`>${w}<`)), x.xml, x.langs, x.volume], [true, "1", "40C;80C;C0C;100C", "80"]);
   await Deno.remove(join(dir, "run", "say.json"));
   await app.sync!.runOnce();
   assertEquals(await said(dir), null, "never twice about the same match");
   const v = await call(app, "GET", "/api/voice");
-  assertEquals([v.voices, v.preview], [null, "Aucune mort. Continue comme ça."]);
+  assertEquals([v.voices, ways.includes(v.preview), v.web], [null, true, null]);
   await call(app, "POST", "/api/voice/test");
-  assert((await said(dir)).text.startsWith("Set gagné 3 à 1."));
+  await new Promise((r) => setTimeout(r, 200));
+  assert((await said(dir)).text.startsWith("<pitch middle='"));
+  // A natural voice: an open window says it, and the file for Windows stays unwritten; without a window, Windows speaks.
+  await Deno.remove(join(dir, "run", "say.json"));
+  await call(app, "POST", "/api/settings", { voice: { id: "web:Microsoft Denise Online (Natural) - French (France)" } });
+  const reader = app.voiceRoom.stream().body!.pipeThrough(new TextDecoderStream()).getReader();
+  await reader.read();
+  await call(app, "POST", "/api/voice/test");
+  const told = JSON.parse((await reader.read()).value!.slice(6));
+  assertEquals([told.voice, told.parts.length, told.volume], ["Microsoft Denise Online (Natural) - French (France)", 1, 80]);
+  assertEquals([await call(app, "POST", "/api/voice/claim", { n: told.n }), await call(app, "POST", "/api/voice/claim", { n: told.n }), await call(app, "POST", "/api/voice/done", { n: told.n, ok: true })], [{ go: true }, { go: false }, { go: true }]);
+  assertEquals([await said(dir), (await call(app, "GET", "/api/voice")).web], [null, "web"]);
+  await reader.cancel();
+  await call(app, "POST", "/api/voice/test");
+  await new Promise((r) => setTimeout(r, 200));
+  assertEquals([(await said(dir)).voice, (await call(app, "GET", "/api/voice")).web], ["", "back"]);
   await call(app, "POST", "/api/voice/scan");
   assertEquals(await said(dir), { list: "1" });
   app.close();
