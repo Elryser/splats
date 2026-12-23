@@ -10,7 +10,7 @@ import type { Part, Pick } from "../coach/voice.ts";
 import { varied, WAYS } from "../coach/voice.ts";
 import { fill } from "../i18n_server.ts";
 import { answer, type Question, type Reply } from "./answers.ts";
-import { speechOf } from "./langs.ts";
+import { speechOf, tell } from "./langs.ts";
 import { type Heard, MicroLink } from "./link.ts";
 import { Pack } from "./pack.ts";
 import { list, phrases, type Said, sentences, type Speech, spoken, understand, Understanding, wakeWords, ways } from "./understand.ts";
@@ -156,7 +156,7 @@ export class Micro {
   }
   private line(key: string, vars: Record<string, unknown> = {}): string {
     const all = this.l!.say[key].split(WAYS);
-    return fill(all[this.pick(`m.${key}`, all.length)], vars as Record<string, string>);
+    return tell(this.settings.lang, all[this.pick(`m.${key}`, all.length)], vars);
   }
   /** Says it, then listens for a while without asking for its name. */
   private speak(r: Reply, follow = FOLLOW_MS): void {
@@ -296,6 +296,7 @@ export class Micro {
     return {
       available: this.pack.available(), settings, pack: this.pack.state(lang), sizes: this.pack.sizes(lang), lang: uiLang(lang), ...st,
       level: Date.now() - this.link.level.at < 1500 ? this.link.level.v : 0, heard: this.heard, pauseUntil: this.pause ? new Date(this.pause.until).toISOString() : null, hushed: this.hushed(),
+      called: l.called,
       // One sentence for each thing it understands, to show what can be asked.
       asks: Object.fromEntries(Object.entries(l.ask).map(([k, v]) => [k, this.example(l, l.shown?.[k] ?? ways(list(v)[0])[0])])),
     };

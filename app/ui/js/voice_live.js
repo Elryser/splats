@@ -37,6 +37,9 @@ export function utterances(told, voice, make = (t) => new SpeechSynthesisUtteran
   });
 }
 
+/** It has finished, or was cut short: the microphone (1.9.1) may listen again. */
+const over = (api) => api.post("/api/voice/over").catch(() => {});
+
 async function say(api, told) {
   if (told.n <= heard) return;
   heard = told.n;
@@ -52,15 +55,16 @@ async function say(api, told) {
   synth.cancel();
   kept = utterances(told, voice); // kept: a sentence forgotten by the page is cut short
   kept[0].onstart = () => answer(true);
+  kept[kept.length - 1].onend = () => over(api);
   for (const u of kept) {
-    u.onerror = () => answer(false);
+    u.onerror = () => (answer(false), over(api));
     synth.speak(u);
   }
 }
 
-/** Follows the settings: called with each status. */
+/** Follows the settings: called with each status. Also open while the player may talk to SPLATS: it shows the page they ask for. */
 export function followVoice(api, status) {
-  const want = !!synth && !status.readOnly && !!status.settings?.voice?.id?.startsWith(WEB);
+  const want = !status.readOnly && (!!synth && !!status.settings?.voice?.id?.startsWith(WEB) || !!status.settings?.micro?.on);
   if (want === !!ear) return;
   if (!want) {
     ear.close();
@@ -70,5 +74,7 @@ export function followVoice(api, status) {
   heard = 0;
   ear = new EventSource("/api/voice/live");
   ear.addEventListener("message", (e) => say(api, JSON.parse(e.data)).catch(() => {}));
+  ear.addEventListener("hush", () => (synth?.cancel(), over(api)));
+  ear.addEventListener("page", (e) => (location.hash = `#/${JSON.parse(e.data)}`));
   ear.addEventListener("open", () => (heard = 0)); // the engine has started again: its numbers too
 }

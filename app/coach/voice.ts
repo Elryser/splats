@@ -194,10 +194,16 @@ export function sampleLine(lang: AppLang, pick: Pick = FIRST): Part[] {
 
 // ---------------------------------------------------------------- with the launcher
 export type PcVoice = { id: string; langs: string[]; name: string };
-const write = async (run: string, payload: Record<string, string>) => {
-  await Deno.mkdir(run, { recursive: true });
-  await Deno.writeTextFile(join(run, "say.tmp"), JSON.stringify(payload));
-  await Deno.rename(join(run, "say.tmp"), join(run, "say.json"));
+/** One after the other: "stop" and the answer that follows it go through the same file. */
+let before: Promise<void> = Promise.resolve();
+const write = (run: string, payload: Record<string, string>): Promise<void> => {
+  const mine = before.then(async () => {
+    await Deno.mkdir(run, { recursive: true });
+    await Deno.writeTextFile(join(run, "say.tmp"), JSON.stringify(payload));
+    await Deno.rename(join(run, "say.tmp"), join(run, "say.json"));
+  });
+  before = mine.catch(() => {});
+  return mine;
 };
 /** The tone for the voices of Windows: a little higher and quicker, or lower and slower; a breath between two things. */
 const TONE: Record<Mood, [pitch: number, rate: number]> = { up: [3, 1], soft: [-2, -1], even: [0, 0] };
@@ -216,6 +222,8 @@ export const WEB = "web:";
 /** Says something on the PC, in place of what was being said. */
 export const speak = (run: string, parts: Part[], s: VoiceSettings, lang: AppLang) =>
   write(run, { text: toned(parts), xml: "1", voice: s.id?.startsWith(WEB) ? "" : s.id ?? "", langs: VOICE_LANGS[lang], rate: String(s.rate), volume: String(s.volume) });
+/** Cuts it short. */
+export const hush = (run: string) => write(run, { hush: "1" });
 /** Asks the launcher which voices the PC has. */
 export const askVoices = (run: string) => write(run, { list: "1" });
 

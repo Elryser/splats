@@ -12,6 +12,8 @@ import { SECTIONS, SETTINGS } from "../settings_index.js";
 import { pageHead } from "./filterbar.js";
 import { pauseScreen, showPause } from "./pause.js";
 import { voiceCard } from "./voice.js";
+import { microCard } from "./micro.js";
+import { statusCard } from "./dstatus.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams"];
 const MODES = ["x", "anarchy_series"];
@@ -180,11 +182,11 @@ export async function render(root, ctx, arg) {
   const cards = {
     general: () => general,
     sessions: () => [sessions, pausePreview(ctx, () => s.stopLoss.lossStreak)],
-    voice: () => voiceCard(ctx, s, { row, check, save }),
+    voice: () => [voiceCard(ctx, s, { row, check, save }), microCard(ctx, s, { row, check, save })],
     rotations: () => alerts,
     backup: () => backupCard(ctx),
     phone: () => phoneCard(ctx),
-    share: async () => [await discordCard(ctx), overlayCard()],
+    share: async () => [await statusCard(ctx, s, { row, check, save }), await discordCard(ctx), overlayCard()],
     patches: () => patchesCard(s, save, msg),
     updates: () => updateCard(ctx),
   };
@@ -193,7 +195,7 @@ export async function render(root, ctx, arg) {
   const nav = h("nav", { class: "sets-nav", "aria-label": t("sets.nav") }, SECTIONS.map((x) =>
     h("button", { type: "button", "data-id": x.id, onClick: () => open(x.id) }, t(x.key))));
   const search = h("input", { class: "input sets-q", type: "search", placeholder: t("sets.search"), "aria-label": t("sets.search"), autocomplete: "off" });
-  const index = SETTINGS.map((x) => ({ group: "settings", ...x, label: t(x.key), also: [x.help ? t(x.help) : "", t(SECTIONS.find((y) => y.id === x.section).key)].join(" ") }));
+  const index = SETTINGS.map((x) => ({ group: "settings", ...x, label: t(x.key), also: [x.help ? t(x.help, x.vars) : "", t(SECTIONS.find((y) => y.id === x.section).key)].join(" ") }));
   /** Shows a section; `label`: the setting to bring into view (from a search). */
   const open = async (id, label = null) => {
     current = id;
@@ -215,7 +217,7 @@ export async function render(root, ctx, arg) {
     const found = searchItems(index, q, 12)[0]?.items ?? [];
     mount(body, h("section", { class: "card" }, found.length
       ? h("div", { class: "sets-found" }, found.map((x) => h("button", { type: "button", onClick: () => open(x.section, x.label) },
-        h("strong", {}, x.label), h("span", { class: "muted" }, t(SECTIONS.find((y) => y.id === x.section).key)), x.help ? h("span", { class: "dim" }, t(x.help)) : null)))
+        h("strong", {}, x.label), h("span", { class: "muted" }, t(SECTIONS.find((y) => y.id === x.section).key)), x.help ? h("span", { class: "dim" }, t(x.help, x.vars)) : null)))
       : h("p", { class: "muted" }, t("sets.none", { q }))));
   });
   mount(root,

@@ -6,7 +6,9 @@ import type { Rule } from "../types.ts";
 export type Slots = { rule?: Rule; map?: string; weapon?: string; page?: string; n?: number };
 export type Said = { ask: string; slots: Slots; text: string };
 export type Speech = {
+  /** Its two names, as Vosk writes what it hears of them; then as the page writes them. */
   names: Record<string, string>;
+  called: Record<string, string>;
   calls: string;
   /** Words that say nothing: "euh", "s'il te plaît". */
   fill: string;
@@ -167,9 +169,14 @@ export function understand(u: Understanding, names: string[], heard: { text: str
       break;
     }
   }
-  const real = (l: HeardWord[]) => l.filter((w) => w.word !== "[unk]"), last = at.at(-1), after = real(last ? words.slice(last.to) : words), before = real(words.slice(0, at[0]?.from ?? 0));
-  const said = after.length ? after : before, early = !last || !after.length || real(words.slice(0, last.from)).length <= BEFORE;
-  const rest = said.map((w) => w.word).join(" "), found = rest ? u.find(rest) : null, score = found?.score ?? 0, conf = mean(said), nameConf = last ? mean(words.slice(last.from, last.to)) : null;
-  const ok = early ? score >= (after.length ? 0.7 : 0.85) && conf >= 0.55 && (nameConf ?? 1) >= 0.35 : score >= 0.95 && said.length >= 3 && conf >= 0.85;
-  return { said: ok ? found!.said : null, missed: !ok && early && !!after.length && after.length <= 6 && (nameConf ?? 0) >= 0.95 && conf >= 0.6, score, nameConf, conf, rest };
+  const real = (l: HeardWord[]) => l.filter((w) => w.word !== "[unk]"), before = real(words.slice(0, at[0]?.from ?? 0));
+  // Its name may come back in the sentence ("Splats, when is Splat Zones?"): read from the first one, and from the last.
+  const from = (name: { from: number; to: number } | undefined): Understood => {
+    const after = real(name ? words.slice(name.to) : words), said = after.length ? after : before, early = !name || !after.length || real(words.slice(0, name.from)).length <= BEFORE;
+    const rest = said.map((w) => w.word).join(" "), found = rest ? u.find(rest) : null, score = found?.score ?? 0, conf = mean(said), nameConf = name ? mean(words.slice(name.from, name.to)) : null;
+    const ok = early ? score >= (after.length ? 0.7 : 0.85) && conf >= 0.55 && (nameConf ?? 1) >= (score >= 0.95 && conf >= 0.9 ? 0.2 : 0.35) : score >= 0.95 && said.length >= 3 && conf >= 0.85;
+    return { said: ok ? found!.said : null, missed: !ok && early && !!after.length && after.length <= 6 && (nameConf ?? 0) >= 0.95 && conf >= 0.6, score, nameConf, conf, rest };
+  };
+  const last = from(at.at(-1)), first = at.length > 1 ? from(at[0]) : last;
+  return (first.said && !last.said) || (!!first.said === !!last.said && first.score > last.score) ? first : last;
 }

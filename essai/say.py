@@ -6,15 +6,17 @@ for l in out:
     a=l.split("#")[0].rsplit(None,1)
     if len(a)==2: V.setdefault(a[1].strip().replace("_","-"),[]).append(a[0].strip())
 print({k:v for k,v in V.items() if k[:2] in("fr","en","de","es","it","nl","ru","ja","ko","zh")})
-PICK={"fr":["fr-FR","fr-CA"],"en":["en-US","en-GB"],"de":["de-DE"],"es":["es-ES","es-MX"],"it":["it-IT"],"nl":["nl-NL","nl-BE"],"ru":["ru-RU"],"ja":["ja-JP"],"ko":["ko-KR"],"zh-CN":["zh-CN"]}
-NAME={"fr":(["Splats","Splatt"],["Coach"]),"en":(["Splats"],["Coach"]),"de":(["Splats"],["Coach"]),"es":(["Splats"],["Coach"]),"it":(["Splats"],["Coach"]),"nl":(["Splats"],["Coach"]),"ru":(["Сплатс"],["Тренер"]),"ja":(["スプラッツ"],["コーチ"]),"ko":(["스플래츠"],["코치"]),"zh-CN":(["斯普拉茨","Splats"],["教练"])}
+WANT={"fr":["Thomas","Jacques","Amélie"],"de":["Anna","Reed"],"es":["Mónica","Paulina"],"ja":["Kyoko","Reed"],"ko":["Yuna","Reed"],"zh-CN":["Tingting","Reed"]}
+LOC={"fr":["fr-FR","fr-CA"],"de":["de-DE"],"es":["es-ES","es-MX"],"ja":["ja-JP"],"ko":["ko-KR"],"zh-CN":["zh-CN"]}
+NAME={"fr":(["Splats","Splatt"],["Coach"]),"en":(["Splats"],["Coach"]),"de":(["Splats"],["Coach"]),"es":(["Splats"],["Coach"]),"it":(["Splats"],["Coach"]),"nl":(["Splats"],["Coach"]),"ru":(["Сплатс"],["Тренер"]),"ja":(["スプラッツ"],["コーチ"]),"ko":(["스플래츠"],["코치"]),"zh-CN":(["斯普拉茨"],["教练"])}
 FUN={"Albert","Bad News","Bahh","Bells","Boing","Bubbles","Cellos","Good News","Jester","Organ","Superstar","Trinoids","Whisper","Wobble","Zarvox","Fred","Junior","Kathy","Ralph"}
 os.makedirs("sons",exist_ok=True);jobs=[];res=[]
 for lang,(a,b) in NAME.items():
+    if lang not in WANT: continue
     D=json.load(open(f"essai/noms/said-{lang}.json"));by={}
     for s in D["said"]:
         if not s["slots"].get("map") and not s["slots"].get("weapon"): by.setdefault(s["ask"],[]).append(s)
-    voices=[v for loc in PICK[lang] for v in V.get(loc,[]) if v.split(" (")[0] not in FUN][:(4 if lang=="fr" else 2)]
+    voices=[v for w in WANT[lang] for loc in LOC[lang] for v in V.get(loc,[]) if v.split(" (")[0]==w][:3]
     print(lang,voices)
     for ask,l in by.items():
         for v in voices:

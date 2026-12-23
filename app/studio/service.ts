@@ -69,7 +69,10 @@ export class Studio {
         if (s === "on") {
           this.look();
           this.renew();
-        } else this.health = null;
+        } else {
+          this.health = null;
+          app.micro.onAir(false);
+        }
         this.tell();
       },
       onEvent: (type, data) => {
@@ -223,7 +226,10 @@ export class Studio {
     return next;
   }
   private look() {
-    obsHealth(this.link).then((x) => (this.health = x)).catch(() => {});
+    obsHealth(this.link).then((x) => {
+      this.health = x;
+      this.app.micro.onAir(!!x?.streaming); // nobody talks to SPLATS on air (1.9.1)
+    }).catch(() => {});
   }
   /** The time of the video being made: the stream's, else the recording's. */
   private async videoMs(): Promise<number | null> {

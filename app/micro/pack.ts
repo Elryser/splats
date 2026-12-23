@@ -68,13 +68,21 @@ export class Pack {
     } catch { /* not installed */ }
   }
 
+  /** Where the program comes from. The build tries it before its release exists, from a file: its SHA-256 decides anyway. */
+  private from(): string {
+    let file: string | undefined;
+    try {
+      file = Deno.env.get("SPLATS_MICRO");
+    } catch { /* not allowed to look: the release */ }
+    return file || `https://github.com/${UPDATE_REPO}/releases/download/v${APP_VERSION}/${EXE}`;
+  }
   /** Whether this copy of SPLATS can listen at all (the packaged app). */
   available = () => !!this.program;
   static id = (lang: AppLang) => MODELS[uiLang(lang)].id;
   private missing(lang: AppLang): { kind: keyof Have; item: Item }[] {
     const m = MODELS[uiLang(lang)], p = this.program;
     return [
-      ...(p && this.have.program !== p.sha256 ? [{ kind: "program" as const, item: { id: p.sha256, url: `https://github.com/${UPDATE_REPO}/releases/download/v${APP_VERSION}/${EXE}`, ...p, disk: p.size } }] : []),
+      ...(p && this.have.program !== p.sha256 ? [{ kind: "program" as const, item: { id: p.sha256, url: this.from(), ...p, disk: p.size } }] : []),
       ...(this.have.vosk !== VOSK.id ? [{ kind: "vosk" as const, item: VOSK }] : []),
       ...(this.have.model !== m.id ? [{ kind: "model" as const, item: m }] : []),
     ];

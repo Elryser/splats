@@ -592,7 +592,8 @@
     "done": "Reviewed",
     "note": "Note",
     "notePlaceholder": "what you take from it…",
-    "none": "Nothing to review in this session."
+    "none": "Nothing to review in this session.",
+    "asked": "Saved by voice"
   },
   "settings": {
     "title": "Settings",
@@ -2664,8 +2665,8 @@
       "x": "It is you, a season earlier, on the same day. In X Battle, mode by mode."
     },
     "voice": {
-      "t": "SPLATS can talk to you",
-      "x": "A sentence between two matches, like a friend sitting next to you. Off at first: you turn it on in Settings, and choose its voice and its topics."
+      "t": "SPLATS talks to you, and you can talk back",
+      "x": "A sentence between two matches, like a friend sitting next to you. And say \"Splats\" to ask what's next, how your XP is doing or for a tip. Both are off at first: Settings, The voice."
     }
   },
   "studio": {
@@ -3748,5 +3749,93 @@
     "xp": "{n} XP in {rule}.",
     "defis": "{a} challenges out of 3.",
     "map": "Best map: {name}."
+  },
+  "dstatus": {
+    "title": "Your Discord status",
+    "help": "While you play, your friends see your match under your name. It goes away by itself when your session ends.",
+    "off": "Not linked yet",
+    "offHelp": "Nothing to type: SPLATS asks the Discord app open on this PC.",
+    "linked": "Linked to {name}",
+    "open": "Discord is open on this PC.",
+    "closed": "Discord is closed. The status comes back as soon as you open it.",
+    "waiting": "SPLATS is looking for Discord…",
+    "error": "Discord refused: {msg}",
+    "link": "Link Discord",
+    "unlink": "Unlink",
+    "shows": "What it shows",
+    "mode": "Mode and rule",
+    "score": "Set score",
+    "scoreHelp": "Updated after every match",
+    "xp": "X Power of the session",
+    "xpHelp": "The total since your first match",
+    "buttonOpt": "\"Discover SPLATS\" button",
+    "buttonHelp": "Your friends see it, you don't: Discord hides it from its owner.",
+    "private": "Stay quiet during private battles",
+    "privateHelp": "Nobody knows you're playing a scrim.",
+    "seen": "What your friends see",
+    "plays": "Playing SPLATS",
+    "example": "Example, with your last match",
+    "nothing": "Nothing more. The status shows here once Discord is linked and you're playing.",
+    "elapsed": "{t} elapsed",
+    "set": "Set: {a} to {b}",
+    "session": "Session: {w} of {n}",
+    "playing": "In a session",
+    "button": "Discover SPLATS"
+  },
+  "micro": {
+    "title": "Talk to it",
+    "help": "Say \"{name}\", then your question, without putting the controller down. Your PC answers out loud.",
+    "installHelp": "Nothing on your PC can listen before this. SPLATS downloads what it needs to understand your language. The sound stays with you: never kept, never sent.",
+    "install": "Install ({n} MB)",
+    "installing": "Downloading: {p}%",
+    "err": {
+      "download": "The download failed. Check your connection and try again.",
+      "bad_hash": "The file received isn't the expected one: SPLATS threw it away. Try again later.",
+      "not_writable": "Can't write to the disk. An antivirus may be blocking the program that listens."
+    },
+    "na": "Only available in the installed version of SPLATS.",
+    "on": "SPLATS listens to you",
+    "onHelp": "You can also turn it off from the SPLATS icon near the clock, or by telling it \"stop listening\".",
+    "st": {
+      "on": "Microphone on: it can hear you.",
+      "starting": "Getting ready…",
+      "paused": "Microphone off.",
+      "call": "Off, you're in a voice call. It comes back by itself afterwards.",
+      "live": "Off, you're live. It comes back by itself afterwards.",
+      "missing": "No microphone found. Plug one in, it will see it by itself.",
+      "denied": "Windows is blocking the microphone. In Windows Settings: Privacy & security, Microphone, then allow desktop apps.",
+      "error": "The microphone doesn't respond ({code}). Another program may be keeping it to itself."
+    },
+    "reopen": "Turn it back on",
+    "device": "Microphone",
+    "deviceAuto": "The one Windows uses",
+    "name": "You call it",
+    "nameHelp": "If it doesn't hear you well, try the other one.",
+    "call": "Turn off in voice calls",
+    "callHelp": "Discord, TeamSpeak, or a call in your browser. The microphone comes back as soon as you hang up.",
+    "live": "Turn off while live",
+    "liveHelp": "As soon as OBS or Streamlabs is streaming. The microphone comes back when the stream ends.",
+    "key": "Shortcut",
+    "keyHelp": "Turns the microphone on or off, even with SPLATS behind another window.",
+    "keyNone": "None",
+    "keyTaken": "Another program already uses this shortcut.",
+    "try": "Try it",
+    "trySay": "\"{name}, {q}?\"",
+    "heard": "It heard",
+    "answered": "It answered",
+    "notHeard": "Nothing yet.",
+    "what": "What you can say",
+    "whatHelp": "These are examples, it understands several ways to say them. After an answer, go on without saying its name: \"{a}\", \"{b}\", \"{c}\".",
+    "g": {
+      "play": "While you play",
+      "you": "Where you stand",
+      "grow": "To get better",
+      "more": "And also"
+    },
+    "remove": "Uninstall",
+    "removeHelp": "Removes everything that listens and frees {n} MB.",
+    "removeSure": "Remove it all?",
+    "credit": "Offline speech recognition: Vosk, free software.",
+    "pause": "Break running: it calls you at {time}."
   }
 }

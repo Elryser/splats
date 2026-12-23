@@ -7,6 +7,8 @@ export type Told = { n: number; parts: Part[]; voice: string; rate: number; volu
 type Page = { send: (t: string) => void; close: () => void };
 /** How long a window has to take the sentence, then to start saying it. */
 export const TAKE_MS = 2500, START_MS = 6000;
+/** No answer of SPLATS lasts longer. */
+const LONGEST_MS = 60_000;
 
 export class VoiceRoom {
   private pages = new Set<Page>();
@@ -15,7 +17,11 @@ export class VoiceRoom {
   private n = 0;
   /** Who said the last sentence: the page ("web"), or Windows in its place ("back"). */
   last: "web" | "back" | null = null;
-  constructor(private take = TAKE_MS, private start = START_MS) {}
+  /** Told when a window starts and stops talking: the microphone hears it too. */
+  onTalk: (on: boolean) => void = () => {};
+  /** Runs while a window talks: closed or frozen in the middle of a sentence, it would never say it has finished. */
+  private talking: ReturnType<typeof setTimeout> | null = null;
+  constructor(private take = TAKE_MS, private start = START_MS, private longest = LONGEST_MS) {}
 
   /** Hands a sentence over; `back` says it with Windows if no window does. */
   say(told: Omit<Told, "n">, back: () => void): void {
@@ -25,6 +31,16 @@ export class VoiceRoom {
     const n = ++this.n;
     this.cur = { n, taken: false, back, timer: setTimeout(() => this.fail(n), this.take) };
     for (const p of [...this.pages]) p.send(`data: ${JSON.stringify({ n, ...told })}\n\n`);
+  }
+  /** Cuts short what a window is saying. */
+  hush(): void {
+    this.drop();
+    for (const p of [...this.pages]) p.send("event: hush\ndata: 1\n\n");
+  }
+  /** Shows a page in the open windows (1.9.1, asked aloud); false: there is none. */
+  open(page: string): boolean {
+    for (const p of [...this.pages]) p.send(`event: page\ndata: ${JSON.stringify(page)}\n\n`);
+    return this.pages.size > 0;
   }
   /** A window asks for the sentence: only the first one gets it. */
   claim(n: number): boolean {
@@ -41,9 +57,19 @@ export class VoiceRoom {
     else {
       this.drop();
       this.last = "web";
+      if (this.talking !== null) clearTimeout(this.talking);
+      this.talking = setTimeout(this.over, this.longest);
+      this.onTalk(true);
     }
     return true;
   }
+  /** The window has finished. */
+  over = (): void => {
+    if (this.talking === null) return;
+    clearTimeout(this.talking);
+    this.talking = null;
+    this.onTalk(false);
+  };
   private fail(n: number) {
     if (this.cur?.n !== n) return;
     const { back } = this.cur;
@@ -89,6 +115,7 @@ export class VoiceRoom {
   }
   private leave(p: Page) {
     this.pages.delete(p);
+    if (!this.pages.size) this.over();
     if (this.pages.size || this.pulse === null) return;
     clearInterval(this.pulse);
     this.pulse = null;

@@ -31,7 +31,7 @@ def hear(r,b):
         if r.AcceptWaveform(b[i:i+6400]): o.append(json.loads(r.Result()))
     o.append(json.loads(r.FinalResult()));return [q for q in o if q["text"]]
 L=json.load(open("sons/liste.json"));out=[]
-for lang in sys.argv[1:] or MOD:
+for lang in sys.argv[1:] or [l for l in MOD if any(x['lang']==l for x in L)]:
     D=json.load(open(f"essai/noms/said-{lang}.json"));M=vosk.Model(f"m/vosk-model-small-{MOD[lang]}")
     miss=sorted({w for s in D["said"] if not s["slots"].get("map") and not s["slots"].get("weapon") for w in s["text"].split() if not known(M,w)});no={s["ask"] for s in D["said"]}-{s["ask"] for s in D["said"] if all(known(M,w) for w in s["text"].split())}
     maps={s["slots"]["map"] for s in D["said"] if s["ask"]=="map" and all(known(M,w) for w in s["text"].split())}
@@ -42,5 +42,5 @@ for lang in sys.argv[1:] or MOD:
         T=[x for x in L if x["lang"]==lang and x["name"]==name]
         for i,x in enumerate(T):
             b=pcm(x["file"]);x["heard"]=hear(R,b);out.append(x)
-            if i%12==0: print("   LIBRE",x["said"],"→"," / ".join(q["text"] for q in hear(F,b)))
+            if i%7==0: print("   LIBRE",x["said"],"→"," / ".join(q["text"] for q in hear(F,b)))
 json.dump(out,open("essai/noms/res.json","w"),ensure_ascii=False)

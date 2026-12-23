@@ -592,7 +592,8 @@
     "done": "Revu",
     "note": "Note",
     "notePlaceholder": "ce que tu retiens…",
-    "none": "Rien à revoir sur cette session."
+    "none": "Rien à revoir sur cette session.",
+    "asked": "Noté à la voix"
   },
   "settings": {
     "title": "Réglages",
@@ -2664,8 +2665,8 @@
       "x": "C'est toi, une saison plus tôt, au même jour. Dans Match X, mode par mode."
     },
     "voice": {
-      "t": "SPLATS peut te parler",
-      "x": "Une phrase entre deux matchs, comme un pote à côté de toi. Coupée au départ : tu l'actives dans les Réglages, et tu choisis sa voix et ses sujets."
+      "t": "SPLATS te parle, et tu peux lui répondre",
+      "x": "Une phrase entre deux matchs, comme un pote à côté de toi. Et dis « Splats » pour lui demander la suite, ton XP ou un conseil. Les deux sont coupés au départ : Réglages, La voix."
     }
   },
   "studio": {
@@ -3748,5 +3749,93 @@
     "xp": "{n} XP en {rule}.",
     "defis": "{a} défis sur 3.",
     "map": "Meilleure map : {name}."
+  },
+  "dstatus": {
+    "title": "Ton statut Discord",
+    "help": "Pendant que tu joues, tes amis voient ton match sous ton pseudo. Il disparaît tout seul à la fin de ta session.",
+    "off": "Pas encore relié",
+    "offHelp": "Rien à taper : SPLATS demande à l'appli Discord ouverte sur ce PC.",
+    "linked": "Relié à {name}",
+    "open": "Discord est ouvert sur ce PC.",
+    "closed": "Discord est fermé. Le statut reviendra dès que tu l'ouvriras.",
+    "waiting": "SPLATS cherche Discord…",
+    "error": "Discord a refusé : {msg}",
+    "link": "Relier Discord",
+    "unlink": "Délier",
+    "shows": "Ce qu'il montre",
+    "mode": "Mode et règle",
+    "score": "Score du set",
+    "scoreHelp": "Mis à jour après chaque match",
+    "xp": "XP de la session",
+    "xpHelp": "Le total depuis ton premier match",
+    "buttonOpt": "Bouton « Découvrir SPLATS »",
+    "buttonHelp": "Tes amis le voient, toi non : Discord le cache à son auteur.",
+    "private": "Se taire pendant les parties privées",
+    "privateHelp": "Personne ne sait que tu fais un scrim.",
+    "seen": "Ce que tes amis voient",
+    "plays": "Joue à SPLATS",
+    "example": "Exemple, avec ton dernier match",
+    "nothing": "Rien de plus. Le statut apparaît ici dès que Discord est relié et que tu joues.",
+    "elapsed": "{t} écoulées",
+    "set": "Set : {a} à {b}",
+    "session": "Session : {w} sur {n}",
+    "playing": "En pleine session",
+    "button": "Découvrir SPLATS"
+  },
+  "micro": {
+    "title": "Lui parler",
+    "help": "Dis « {name} », puis ta question, sans lâcher la manette. Ton PC te répond à voix haute.",
+    "installHelp": "Rien ne peut écouter sur ton PC avant ça. SPLATS télécharge de quoi comprendre ta langue. Le son reste chez toi : il n'est ni gardé, ni envoyé.",
+    "install": "Installer ({n} Mo)",
+    "installing": "Téléchargement : {p} %",
+    "err": {
+      "download": "Le téléchargement a échoué. Vérifie ta connexion et réessaie.",
+      "bad_hash": "Le fichier reçu n'est pas celui attendu : SPLATS l'a jeté. Réessaie plus tard.",
+      "not_writable": "Impossible d'écrire sur le disque. Un antivirus bloque peut-être le programme qui écoute."
+    },
+    "na": "Disponible seulement dans la version installée de SPLATS.",
+    "on": "SPLATS t'écoute",
+    "onHelp": "Tu peux aussi le couper depuis l'icône SPLATS près de l'horloge, ou en lui disant « arrête d'écouter ».",
+    "st": {
+      "on": "Micro ouvert : il t'entend.",
+      "starting": "Il se prépare…",
+      "paused": "Micro coupé.",
+      "call": "Coupé, tu es en vocal. Il revient tout seul après.",
+      "live": "Coupé, tu es en live. Il revient tout seul après.",
+      "missing": "Aucun micro trouvé. Branches-en un, il le verra tout seul.",
+      "denied": "Windows bloque le micro. Dans les Paramètres de Windows : Confidentialité et sécurité, Microphone, puis autorise les applications de bureau.",
+      "error": "Le micro ne répond pas ({code}). Un autre programme le garde peut-être pour lui."
+    },
+    "reopen": "Rouvrir le micro",
+    "device": "Micro",
+    "deviceAuto": "Celui de Windows",
+    "name": "Tu l'appelles",
+    "nameHelp": "S'il ne t'entend pas bien, essaie l'autre.",
+    "call": "Se couper en vocal",
+    "callHelp": "Discord, TeamSpeak, ou un appel dans ton navigateur. Le micro se rouvre dès que tu raccroches.",
+    "live": "Se couper en live",
+    "liveHelp": "Dès qu'OBS ou Streamlabs diffuse. Le micro se rouvre à la fin du live.",
+    "key": "Raccourci",
+    "keyHelp": "Ouvre ou coupe le micro, même quand SPLATS est derrière une autre fenêtre.",
+    "keyNone": "Aucun",
+    "keyTaken": "Un autre programme utilise déjà ce raccourci.",
+    "try": "Essaie",
+    "trySay": "« {name}, {q} ? »",
+    "heard": "Il a entendu",
+    "answered": "Il a répondu",
+    "notHeard": "Rien pour l'instant.",
+    "what": "Ce que tu peux lui dire",
+    "whatHelp": "Ce sont des exemples, il comprend plusieurs façons de le dire. Après une réponse, continue sans redire son nom : « {a} », « {b} », « {c} ».",
+    "g": {
+      "play": "Pendant que tu joues",
+      "you": "Où tu en es",
+      "grow": "Pour progresser",
+      "more": "Et aussi"
+    },
+    "remove": "Désinstaller",
+    "removeHelp": "Enlève tout ce qui écoute et libère {n} Mo.",
+    "removeSure": "Tout enlever ?",
+    "credit": "Reconnaissance vocale hors ligne : Vosk, un logiciel libre.",
+    "pause": "Pause en cours : il te prévient à {time}."
   }
 }

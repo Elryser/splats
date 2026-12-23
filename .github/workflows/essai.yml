@@ -23,7 +23,7 @@ jobs:
       - run: |
           pip install -q vosk==0.3.45 numpy
           mkdir m && cd m
-          for x in fr-0.22 en-us-0.15 de-0.15 es-0.42 it-0.22 nl-0.22 ja-0.22 ko-0.22 ru-0.22 cn-0.22; do
+          for x in fr-0.22 de-0.15 es-0.42 ja-0.22 ko-0.22 cn-0.22; do
             curl -sSfL -o m.zip --retry 3 https://alphacephei.com/vosk/models/vosk-model-small-$x.zip && unzip -q m.zip && rm m.zip
           done
       - run: python essai/hear.py 2>&1 | grep -v WARNING

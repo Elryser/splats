@@ -2,7 +2,7 @@
 // are in the same file ("say"), the figures come from the calculations of the pages. Nothing is written or played here:
 // what has to be done (start a break, keep a match, open a page...) is given back to service.ts.
 import type { App } from "../app.ts";
-import { dict, fill } from "../i18n_server.ts";
+import { dict } from "../i18n_server.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import type { MatchRow, Rule } from "../types.ts";
 import type { RankedRule } from "../collect/records.ts";
@@ -27,6 +27,7 @@ import { sessionForm, sessionGoals } from "../coach/coach_api.ts";
 import { seasonPayload, weekPayload } from "../coach/challenges.ts";
 import { achPayload } from "../coach/achievements.ts";
 import { choose, endLine, matchLines, type Mood, type Part, type Pick, TOPICS, VOICE_DEFAULT, WAYS } from "../coach/voice.ts";
+import { tell } from "./langs.ts";
 import type { Said, Speech } from "./understand.ts";
 
 /** What "yes" and "no" answer. */
@@ -60,14 +61,14 @@ const pct = (v: number) => Math.round(v * 100);
 export async function answer(said: Said, c: Talk): Promise<Reply> {
   const { app, id, now, l } = c, st = app.settings(), lang = st.lang, d = dict(lang), loc = new Localizer(app.repo.lexicon(), lang);
   const say = (key: string, vars: Record<string, unknown> = {}) => {
-    const ways = l.say[key].split(WAYS), s = fill(ways[Math.min(ways.length - 1, c.pick(`m.${key}`, ways.length))], vars as Record<string, string>);
+    const ways = l.say[key].split(WAYS), s = tell(lang, ways[Math.min(ways.length - 1, c.pick(`m.${key}`, ways.length))], vars);
     return s.charAt(0).toLocaleUpperCase(lang) + s.slice(1);
   };
   const part = (mood: Mood, key: string, vars?: Record<string, unknown>): Part => ({ mood, text: say(key, vars) });
   const only = (mood: Mood, key: string, vars?: Record<string, unknown>): Reply => ({ parts: [part(mood, key, vars)] });
 
   const rows = [...app.repo.allMatches({ accountId: id })].sort((a, b) => a.playedAt.localeCompare(b.playedAt)), last = rows.at(-1) ?? null;
-  const sessions = buildSessions(rows, st.sessionGapMin, now), cur = sessions[0]?.current ? sessions[0] : null, inSession = (s: Session) => rows.filter((r) => s.keys.includes(r.key));
+  const sessions = buildSessions(rows, st.sessionGapMin, now), cur = sessions[0]?.current ? sessions[0] : null;
   const slots = app.schedules.all(now), at = now.getTime(), n0 = (v: number) => Math.round(v).toLocaleString(lang, { useGrouping: false });
   const mode: RotationMode = cur && last && ["x", "anarchy_series", "anarchy_open", "turf"].includes(last.mode) ? last.mode as RotationMode : "x";
   const onNow = (m: RotationMode) => slots.find((s) => s.mode === m && Date.parse(s.start) <= at), onNext = (m: RotationMode) => slots.filter((s) => s.mode === m && Date.parse(s.start) > at);
@@ -372,8 +373,8 @@ const json = <T>(s: string | null, dflt: T): T => {
 const page = (p: string, last: MatchRow | null, s: Session | undefined) => (p === "last" ? (last ? `match/${last.key}` : "history") : p === "session" ? (s ? `session/${s.id}` : "sessions") : p);
 /** "1 heure et 20 minutes": at least a minute. */
 export function spell(lang: AppLang, ms: number): string {
-  const min = Math.max(1, Math.round(ms / 60_000)), v = min >= 90 ? { hours: Math.floor(min / 60), minutes: Math.round(min % 60 / 5) * 5 } : { minutes: min };
-  if (v.minutes === 60) Object.assign(v, { hours: v.hours! + 1, minutes: 0 });
+  // Past an hour and a half, to the nearest five minutes.
+  const min = Math.max(1, Math.round(ms / 60_000)), five = Math.round(min / 5) * 5, v = min >= 90 ? { hours: Math.floor(five / 60), minutes: five % 60 } : { minutes: min };
   // deno-lint-ignore no-explicit-any
   return new (Intl as any).DurationFormat(lang, { style: "long" }).format(v);
 }

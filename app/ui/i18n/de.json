@@ -592,7 +592,8 @@
     "done": "Angesehen",
     "note": "Notiz",
     "notePlaceholder": "was du daraus mitnimmst…",
-    "none": "Nichts zum Ansehen in dieser Session."
+    "none": "Nichts zum Ansehen in dieser Session.",
+    "asked": "Per Sprache gemerkt"
   },
   "settings": {
     "title": "Einstellungen",
@@ -2664,8 +2665,8 @@
       "x": "Das bist du, eine Saison früher, am selben Tag. In X-Kämpfen, Modus für Modus."
     },
     "voice": {
-      "t": "SPLATS kann mit dir sprechen",
-      "x": "Ein Satz zwischen zwei Matches, wie von einem Kumpel neben dir. Anfangs aus: Du schaltest sie in den Einstellungen ein und wählst Stimme und Themen."
+      "t": "SPLATS spricht mit dir, und du kannst antworten",
+      "x": "Ein Satz zwischen zwei Matches, wie von einem Kumpel neben dir. Und sag „Splats“, um zu fragen, was als Nächstes kommt, wie deine XP steht, oder nach einem Tipp. Beides ist anfangs aus: Einstellungen, Die Stimme."
     }
   },
   "studio": {
@@ -3748,5 +3749,93 @@
     "xp": "{n} XP in {rule}.",
     "defis": "{a} von 3 Herausforderungen.",
     "map": "Beste Map: {name}."
+  },
+  "dstatus": {
+    "title": "Dein Discord-Status",
+    "help": "Während du spielst, sehen deine Freunde dein Match unter deinem Namen. Am Ende der Session verschwindet er von selbst.",
+    "off": "Noch nicht verbunden",
+    "offHelp": "Nichts einzutippen: SPLATS fragt die Discord-App, die auf diesem PC läuft.",
+    "linked": "Verbunden mit {name}",
+    "open": "Discord läuft auf diesem PC.",
+    "closed": "Discord ist geschlossen. Der Status kommt zurück, sobald du es öffnest.",
+    "waiting": "SPLATS sucht Discord …",
+    "error": "Discord hat abgelehnt: {msg}",
+    "link": "Discord verbinden",
+    "unlink": "Trennen",
+    "shows": "Was er zeigt",
+    "mode": "Modus und Regel",
+    "score": "Set-Stand",
+    "scoreHelp": "Nach jedem Match aktualisiert",
+    "xp": "X-Power der Session",
+    "xpHelp": "Die Summe seit deinem ersten Match",
+    "buttonOpt": "Knopf „SPLATS entdecken“",
+    "buttonHelp": "Deine Freunde sehen ihn, du nicht: Discord verbirgt ihn vor dir.",
+    "private": "Bei privaten Kämpfen schweigen",
+    "privateHelp": "Niemand erfährt, dass du ein Scrim spielst.",
+    "seen": "Was deine Freunde sehen",
+    "plays": "Spielt SPLATS",
+    "example": "Beispiel mit deinem letzten Match",
+    "nothing": "Sonst nichts. Der Status erscheint hier, sobald Discord verbunden ist und du spielst.",
+    "elapsed": "{t} vergangen",
+    "set": "Set: {a} zu {b}",
+    "session": "Session: {w} von {n}",
+    "playing": "Mitten in einer Session",
+    "button": "SPLATS entdecken"
+  },
+  "micro": {
+    "title": "Mit ihm sprechen",
+    "help": "Sag „{name}“ und dann deine Frage, ohne den Controller wegzulegen. Dein PC antwortet laut.",
+    "installHelp": "Vorher kann auf deinem PC nichts zuhören. SPLATS lädt herunter, was es für deine Sprache braucht. Der Ton bleibt bei dir: Er wird weder gespeichert noch gesendet.",
+    "install": "Installieren ({n} MB)",
+    "installing": "Wird heruntergeladen: {p} %",
+    "err": {
+      "download": "Der Download ist fehlgeschlagen. Prüfe deine Verbindung und versuch es noch einmal.",
+      "bad_hash": "Die empfangene Datei ist nicht die erwartete: SPLATS hat sie verworfen. Versuch es später noch einmal.",
+      "not_writable": "Auf die Festplatte kann nicht geschrieben werden. Vielleicht blockiert ein Virenschutz das Programm, das zuhört."
+    },
+    "na": "Nur in der installierten Version von SPLATS verfügbar.",
+    "on": "SPLATS hört dir zu",
+    "onHelp": "Du kannst es auch über das SPLATS-Symbol neben der Uhr abschalten oder indem du „hör nicht mehr zu“ sagst.",
+    "st": {
+      "on": "Mikrofon offen: Es hört dich.",
+      "starting": "Wird vorbereitet …",
+      "paused": "Mikrofon aus.",
+      "call": "Aus, du bist in einem Sprachchat. Danach kommt es von selbst zurück.",
+      "live": "Aus, du bist live. Danach kommt es von selbst zurück.",
+      "missing": "Kein Mikrofon gefunden. Schließ eins an, es wird von selbst erkannt.",
+      "denied": "Windows blockiert das Mikrofon. In den Windows-Einstellungen: Datenschutz und Sicherheit, Mikrofon, dann Desktop-Apps zulassen.",
+      "error": "Das Mikrofon antwortet nicht ({code}). Vielleicht belegt es ein anderes Programm."
+    },
+    "reopen": "Wieder einschalten",
+    "device": "Mikrofon",
+    "deviceAuto": "Das von Windows",
+    "name": "Du nennst es",
+    "nameHelp": "Wenn es dich nicht gut versteht, versuch den anderen.",
+    "call": "In Sprachchats abschalten",
+    "callHelp": "Discord, TeamSpeak oder ein Anruf im Browser. Das Mikrofon geht wieder an, sobald du auflegst.",
+    "live": "Live abschalten",
+    "liveHelp": "Sobald OBS oder Streamlabs überträgt. Nach dem Stream geht das Mikrofon wieder an.",
+    "key": "Tastenkürzel",
+    "keyHelp": "Schaltet das Mikrofon ein oder aus, auch wenn SPLATS hinter einem anderen Fenster liegt.",
+    "keyNone": "Keins",
+    "keyTaken": "Ein anderes Programm nutzt dieses Kürzel schon.",
+    "try": "Probier es",
+    "trySay": "„{name}, {q}?“",
+    "heard": "Es hat gehört",
+    "answered": "Es hat geantwortet",
+    "notHeard": "Noch nichts.",
+    "what": "Was du sagen kannst",
+    "whatHelp": "Das sind Beispiele, es versteht mehrere Formulierungen. Nach einer Antwort sprichst du ohne seinen Namen weiter: „{a}“, „{b}“, „{c}“.",
+    "g": {
+      "play": "Während du spielst",
+      "you": "Wo du stehst",
+      "grow": "Um besser zu werden",
+      "more": "Und außerdem"
+    },
+    "remove": "Deinstallieren",
+    "removeHelp": "Entfernt alles, was zuhört, und gibt {n} MB frei.",
+    "removeSure": "Alles entfernen?",
+    "credit": "Spracherkennung ohne Internet: Vosk, freie Software.",
+    "pause": "Pause läuft: Es meldet sich um {time}."
   }
 }

@@ -372,6 +372,36 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const b = await body(req), n = Number(b?.n);
       return json({ go: p === "/api/voice/claim" ? app.voiceRoom.claim(n) : app.voiceRoom.done(n, b?.ok === true) });
     }
+    if (req.method === "POST" && p === "/api/voice/over") {
+      app.voiceRoom.over();
+      return json({ ok: true });
+    }
+    // The Discord status (1.9.1); its settings go with the others.
+    if (req.method === "GET" && p === "/api/presence") return opts.readOnly ? json({ code: "read_only" }, 403) : json(await app.presence());
+    // Talking to SPLATS (1.9.1): the settings page, then the program that listens. Never from a phone.
+    if (p.startsWith("/api/micro") && opts.readOnly) return json({ code: "read_only" }, 403);
+    if (p === "/api/micro") {
+      if (req.method === "GET") return json(app.micro.state(url.searchParams.get("level") === "1"));
+      if (req.method === "DELETE") {
+        await app.micro.uninstall();
+        return json(app.micro.state());
+      }
+    }
+    if (req.method === "POST" && p === "/api/micro/install") {
+      app.micro.install().catch((e) => app.log.warn("micro not installed", e));
+      return json(app.micro.state());
+    }
+    if (req.method === "POST" && p === "/api/micro/pause") {
+      app.micro.sleep((await body(req))?.on === true);
+      return json(app.micro.state());
+    }
+    // A page of another site can ask for this address, but not with this header: it would take the program's place.
+    if (req.method === "GET" && p === "/api/micro/live") return req.headers.get("x-splats") === "1" ? app.micro.link.stream() : json({ code: "forbidden" }, 403);
+    const micro = req.method === "POST" ? /^\/api\/micro\/(hello|state|ready|key|level|flip|heard)$/.exec(p)?.[1] : null;
+    if (micro) {
+      app.micro.link.take(micro, (await body(req)) ?? {});
+      return json({ ok: true });
+    }
     if (req.method === "POST" && p === "/api/sound") {
       if (Number(req.headers.get("content-length") ?? 0) > SOUND_MAX_BYTES) return json({ code: "sound_too_big" }, 413);
       const bytes = new Uint8Array(await req.arrayBuffer());
