@@ -992,7 +992,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show) {
     DWORD n = 0;
     if (change != INVALID_HANDLE_VALUE) on[n++] = change;
     if (g_saying && g_voice) on[n++] = ISpVoice_SpeakCompleteEvent(g_voice);
-    DWORD r = MsgWaitForMultipleObjects(n, on, FALSE, INFINITE, QS_ALLINPUT);
+    /* INPUTAVAILABLE: a message that a voice of Windows has already seen while it started still wakes this up. */
+    DWORD r = MsgWaitForMultipleObjectsEx(n, on, INFINITE, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
     if (r < WAIT_OBJECT_0 + n) {
       if (on[r - WAIT_OBJECT_0] == change) {
         FindNextChangeNotification(change);

@@ -267,6 +267,9 @@ jobs:
           Get-Process -Name deno -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dest*" } | Stop-Process -Force
           WaitFor { (Api "/api/update").state -eq "ready" } "the restarted engine to see the staged update"
           $port = (Get-Content $portFile).Trim()
+          # A window that follows the voice stays open: it must not keep the old version running (1.9.1).
+          $null = Start-Process curl.exe -ArgumentList "-sN", "http://127.0.0.1:$port/api/voice/live" -WindowStyle Hidden
+          Start-Sleep -Seconds 1
           $r = Invoke-RestMethod "http://127.0.0.1:$port/api/update/restart" -Method Post -Headers @{ "X-SPLATS" = "1" } -ContentType "application/json" -Body "{}"
           if (-not $r.restarting) { throw "restart refused" }
           WaitFor { (Api "/api/status").version -eq "9.9.10" } "version 9.9.10 after the engine's exit code"
