@@ -3712,7 +3712,11 @@
     "starRow": "Armas al nivel {n}★",
     "noTable": "La lista completa llega con los nombres del juego, una vez por semana. Mientras, aquí están las tuyas.",
     "badgeAch": "Los logros de SPLATS que los acompañan",
-    "seasonBadges": "Insignias de temporada"
+    "seasonBadges": "Insignias de temporada",
+    "tipHave": "Conseguido",
+    "tipMissing": "Te falta",
+    "starNow": "Vas por {n}★",
+    "noWords": "La descripción de esta insignia llega con los nombres del juego, una vez por semana."
   },
   "prono": {
     "title": "Pronóstico",

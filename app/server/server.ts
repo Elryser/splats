@@ -31,7 +31,8 @@ import { bestNineOf, duoOf, friendsWithRecords } from "../analyze/research_api.t
 import { SOUND_MAX_BYTES } from "../coach/sound.ts";
 import { achCard, achPayload, readAch, seenAch } from "../coach/achievements.ts";
 import { seasonPayload, swapDefi, weekDone, weekPayload } from "../coach/challenges.ts";
-import { badgeFamilyPayload, badgesPayload, forecastPayload, ghostPayload, masteryPayload, usualContext } from "../analyze/hub_api.ts";
+import { badgeFamilyPayload, badgesPayload, badgeStarPayload, badgeTable, forecastPayload, ghostPayload, masteryPayload, usualContext } from "../analyze/hub_api.ts";
+import { badgeAddress } from "../analyze/game_badges.ts";
 import { imageKey, validKey } from "../images/cache.ts";
 import type { RotationSlot } from "../schedules/schedules.ts";
 import { weaponsForRotation } from "../analyze/rotation_weapons.ts";
@@ -248,7 +249,7 @@ async function serveImage(app: App, p: string): Promise<Response> {
   } catch { /* bad escape */ }
   if (!key) return new Response(null, { status: 404 });
   try {
-    const bytes = await Deno.readFile(app.images.file(key));
+    const bytes = await Deno.readFile(app.images.file(key)).catch((e) => badgePicture(app, key, e));
     const ext = key.split(".").pop()!.toLowerCase();
     const headers: Record<string, string> = {
       "content-type": ext === "svg" ? IMG_TYPES.svg : sniff(bytes, IMG_TYPES[ext] ?? "application/octet-stream"),
@@ -261,6 +262,13 @@ async function serveImage(app: App, p: string): Promise<Response> {
   } catch {
     return new Response(null, { status: 404 });
   }
+}
+
+/** A badge of the game's table that has never been looked at (1.10): fetched now, from where the table comes from. */
+async function badgePicture(app: App, key: string, missing: unknown): Promise<Uint8Array<ArrayBuffer>> {
+  const name = /^badge\/(\w+)\.png$/.exec(key)?.[1];
+  if (!name || !badgeTable(app.repo).some((b) => b.name === name)) throw missing;
+  return new Uint8Array(await app.images.open(key, badgeAddress(name)));
 }
 
 function imgUrl(url: string | null | undefined): string | null {
@@ -790,6 +798,10 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/season") return json(seasonPayload(app.repo, accountId, app.settings().sessionGapMin, app.settings().lang));
     if (req.method === "GET" && p === "/api/mastery") return json(masteryPayload(app.repo, accountId, loc));
     if (req.method === "GET" && p === "/api/badges") return json(badgesPayload(app.repo, accountId, loc, app.settings().xRegion));
+    if (req.method === "GET" && p === "/api/badges/stars") {
+      const f = badgeStarPayload(app.repo, accountId, loc, Number(url.searchParams.get("n")));
+      return f ? json(f) : json({ code: "not_found" }, 404);
+    }
     if (req.method === "GET" && p === "/api/badges/family") {
       const f = badgeFamilyPayload(app.repo, accountId, app.settings().lang, app.settings().xRegion, url.searchParams.get("id") ?? "");
       return f ? json(f) : json({ code: "not_found" }, 404);

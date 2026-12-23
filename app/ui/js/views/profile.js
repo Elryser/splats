@@ -5,6 +5,7 @@ import { drawBestNine } from "./research.js";
 import { t } from "../i18n.js";
 import { chips, L, modal, num, pct } from "./common.js";
 import { nameplate } from "./nameplate.js";
+import { badgeGrid } from "../badge_grid.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { fmtDateTimeShort } from "../format.js";
 
@@ -288,7 +289,7 @@ function badgesCard(p) {
           ? h("button", { type: "button", class: "btn-small", onClick: () => { all = !all; draw(); } }, all ? t("profile.showLess") : t("profile.showAll", { n: num(p.badges.count) }))
           : null),
       p.badges.count
-        ? h("div", { class: "badge-grid" }, items.map((b) => h("span", { class: "badge-cell", title: b.desc ?? "" }, img(b.img, b.desc ?? "", "", "badge-img"))))
+        ? badgeGrid(items.map((b) => ({ img: b.img, text: b.desc, have: true })), 56)
         : h("p", { class: "muted" }, t("profile.noBadges")));
   };
   draw();

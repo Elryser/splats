@@ -3712,7 +3712,11 @@
     "starRow": "Wapens op {n}★",
     "noTable": "De volledige lijst komt met de namen uit het spel, één keer per week. Tot dan zie je hier de jouwe.",
     "badgeAch": "De bijbehorende SPLATS-prestaties",
-    "seasonBadges": "Seizoensbadges"
+    "seasonBadges": "Seizoensbadges",
+    "tipHave": "Behaald",
+    "tipMissing": "Heb je nog niet",
+    "starNow": "Je staat op {n}★",
+    "noWords": "De beschrijving van deze badge komt met de namen uit het spel, één keer per week."
   },
   "prono": {
     "title": "Voorspelling",

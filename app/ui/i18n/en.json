@@ -3712,7 +3712,11 @@
     "starRow": "Weapons at {n}★",
     "noTable": "The full list of badges comes with the game's names, once a week. Until then, here are yours.",
     "badgeAch": "The SPLATS achievements that go with them",
-    "seasonBadges": "Season badges"
+    "seasonBadges": "Season badges",
+    "tipHave": "You have it",
+    "tipMissing": "You don't have it yet",
+    "starNow": "You are at {n}★",
+    "noWords": "This badge's description comes with the game's names, once a week."
   },
   "prono": {
     "title": "Forecast",

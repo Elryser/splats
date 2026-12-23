@@ -58,6 +58,25 @@ export class ImageCache {
     return key;
   }
 
+  private opening = new Map<string, Promise<Uint8Array>>();
+  /** An image only fetched once it is looked at (1.10: the game's badges, there are 1,500 of them); then kept like the others. */
+  open(key: string, url: string): Promise<Uint8Array> {
+    const now = this.opening.get(key);
+    if (now) return now;
+    const job = this.fetchBytes(url).then(async (bytes) => {
+      await this.keep(key, bytes);
+      return bytes;
+    }).finally(() => this.opening.delete(key));
+    this.opening.set(key, job);
+    return job;
+  }
+  private async keep(key: string, bytes: Uint8Array): Promise<void> {
+    const file = this.file(key), tmp = `${file}.tmp`;
+    await Deno.mkdir(dirname(file), { recursive: true });
+    await Deno.writeFile(tmp, bytes);
+    await Deno.rename(tmp, file);
+  }
+
   async drain(concurrency = 4): Promise<{ ok: number; failed: number }> {
     const jobs = [...this.queue];
     this.queue.clear();
@@ -66,12 +85,7 @@ export class ImageCache {
       for (let job = jobs.shift(); job; job = jobs.shift()) {
         const [key, url] = job;
         try {
-          const bytes = await this.fetchBytes(url);
-          const file = this.file(key);
-          await Deno.mkdir(dirname(file), { recursive: true });
-          const tmp = `${file}.tmp`;
-          await Deno.writeFile(tmp, bytes);
-          await Deno.rename(tmp, file);
+          await this.keep(key, await this.fetchBytes(url));
           this.failed.delete(key);
           ok++;
         } catch (e) {

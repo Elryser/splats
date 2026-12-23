@@ -55,6 +55,13 @@ Deno.test("image cache skips a key whose url failed until a new url arrives", as
   assertEquals(c.has(key), true);
 });
 
+Deno.test("an image looked at for the first time is fetched once, then read from the disk", async () => {
+  const { c, calls } = cache((u) => u.includes("gone")), [a, b] = await Promise.all([c.open("badge/One.png", "https://x/One.png"), c.open("badge/One.png", "https://x/One.png")]);
+  assertEquals([a.length, b.length, calls.length, c.has("badge/One.png")], [4, 4, 1, true]);
+  assertEquals(await c.open("badge/Two.png", "https://x/gone").then(() => "", (e) => e.message), "403");
+  assertEquals(c.has("badge/Two.png"), false);
+});
+
 const PORT = 47321;
 const get = (path: string) => new Request(`http://127.0.0.1:${PORT}${path}`, { headers: { host: `127.0.0.1:${PORT}` } });
 
@@ -120,4 +127,17 @@ Deno.test("mode icons are wanted under stable keys", async () => {
   assertEquals(wantModeIcons(c), ["mode_icon/x.svg", "mode_icon/bankara.svg", "mode_icon/regular.svg", "mode_icon/private.svg", "mode_icon/event.svg"]);
   await c.drain();
   assertEquals(calls.every((u) => u.startsWith("https://raw.githubusercontent.com/misenhower/splatoon3.ink/")), true);
+});
+
+Deno.test("a badge's picture comes from the game's table only, and is kept", async () => {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false }), calls: string[] = [];
+  (app.images as unknown as { fetchBytes: (u: string) => Promise<Uint8Array> }).fetchBytes = (u) => (calls.push(u), Promise.resolve(new Uint8Array([0x89, 0x50, 0x4e, 0x47])));
+  const see = async (name: string) => {
+    const r = await handle(get(`/img/badge/${name}.png`), app, PORT);
+    await r.body?.cancel();
+    return r.status;
+  };
+  assertEquals([await see("PlayerRank_Lv00"), await see("PlayerRank_Lv00"), await see("Unknown_Lv00"), await see("..%2FPlayerRank_Lv00")], [200, 200, 404, 404]);
+  assertEquals(calls, ["https://raw.githubusercontent.com/Leanny/splat3/main/images/badge/Badge_PlayerRank_Lv00.png"]);
+  app.close();
 });

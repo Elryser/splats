@@ -3712,7 +3712,11 @@
     "starRow": "{n}★武器",
     "noTable": "完整列表每週隨遊戲名稱更新。在此之前先顯示你已有的。",
     "badgeAch": "相關的SPLATS成就",
-    "seasonBadges": "賽季徽章"
+    "seasonBadges": "賽季徽章",
+    "tipHave": "已獲得",
+    "tipMissing": "尚未獲得",
+    "starNow": "你現在是{n}★",
+    "noWords": "這個徽章的說明每週會和遊戲中的名稱一起下載。"
   },
   "prono": {
     "title": "預測",

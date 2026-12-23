@@ -3,6 +3,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { badge } from "../ach_badge.js";
+import { badgeGrid, badgePic } from "../badge_grid.js";
 import { img, weaponIcon } from "../img.js";
 import { L, num, pct } from "./common.js";
 
@@ -127,16 +128,36 @@ function near(b) {
   if (b.kind === "top") return { fam: "x", mark: K(b.n), name: t("hub.nTop", { n: num(b.n) }), text: t("hub.nTopNow", { n: num(b.rank), rule: t(`rules.${b.rule}`) }), pct: b.pct };
   return { fam: "x", mark: "2000", name: t("hub.nPower", { n: num(b.n) }), text: t("hub.nNow", { n: num(b.have, 1) }), pct: b.pct };
 }
+/** How far a badge you lack is, when the engine knows. */
+const soFar = (m) => (!m ? null : m.rule ? t("hub.nTopNow", { n: num(m.n), rule: t(`rules.${m.rule}`) }) : t("hub.nNow", { n: num(m.n) }));
+const CHEVRON = () => h("svg", { width: 14, height: 14, viewBox: "0 0 14 14", "aria-hidden": "true" }, h("path", { d: "M3 5l4 4 4-4", fill: "none", stroke: "currentColor", "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+/** The badges you have, then the ones you lack, each under its title. */
+const both = (have, missing) => [
+  have.length ? h("section", {}, h("h3", {}, t("hub.have", { n: num(have.length) })), badgeGrid(have.map((x) => ({ ...x, have: true })))) : null,
+  missing.length ? h("section", {}, h("h3", {}, t("hub.missing", { n: num(missing.length) })), badgeGrid(missing)) : null,
+];
 
 export async function drawGameBadges(box, ctx) {
   const [d, ach] = await Promise.all([ctx.api.get("/api/badges"), ctx.api.get("/api/achievements").catch(() => null)]);
   const lines = ach ? ["badges", "stars5", "stars10"].map((l) => ach.items.filter((a) => a.line === l)).filter((l) => l.length) : [];
   const detail = h("div", { class: "hb-detail", "aria-live": "polite" }), rows = new Map();
   let open = null;
-  // A badge whose picture is not there is told in words.
-  const mine = (l) => {
-    const seen = l.filter((x) => x.img), told = l.filter((x) => !x.img && x.text);
-    return [seen.length ? h("ul", { class: "hb-have" }, seen.map((x) => h("li", { title: x.text ?? "" }, img(x.img, x.text ?? "", "", "badge-img")))) : null, told.length ? h("ul", { class: "hb-miss" }, told.map((x) => h("li", {}, x.text))) : null];
+  /** A line that opens what it counts under itself. */
+  const line = (name, x, aria, onClick) => h("button", { type: "button", "aria-expanded": "false", "aria-label": `${aria} (${num(x.have)} / ${num(x.all)})`, onClick },
+    h("span", {}, name), h("i", { "aria-hidden": "true" }, h("b", { style: { width: `${x.all ? x.have / x.all * 100 : 0}%` } })), h("strong", { class: "num" }, `${num(x.have)} / ${num(x.all)}`), CHEVRON());
+  /** The weapons, one star at a time: a hundred and more badges each. */
+  const star = (s) => {
+    const under = h("div", { class: "hb-under" }), name = t("hub.starRow", { n: s.star });
+    const b = line(name, s, t("hub.famOpen", { name }), async () => {
+      const on = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", String(on));
+      if (!on) return mount(under);
+      const f = await ctx.api.get(`/api/badges/stars?n=${s.star}`).catch(() => null);
+      if (!f || b.getAttribute("aria-expanded") !== "true") return;
+      const words = (x) => ({ ...x, fam: "places", mark: `${s.star}★`, text: t("hub.nStar", { name: x.name, n: s.star }), more: x.left ? t("hub.nStarLeft", { n: num(x.left) }) : x.level == null ? null : t("hub.starNow", { n: x.level }) });
+      mount(under, both(f.have.map(words), f.missing.map(words)));
+    });
+    return h("li", {}, b, under);
   };
   const toggle = async (id) => {
     open = open === id ? null : id;
@@ -144,16 +165,12 @@ export async function drawGameBadges(box, ctx) {
     if (!open) return mount(detail);
     const f = await ctx.api.get(`/api/badges/family?id=${id}`).catch(() => null);
     if (!f || open !== id) return;
-    mount(detail, h("section", { class: "card" }, h("h2", {}, t(`hub.fam.${id}`)),
-      f.stars ? h("ul", { class: "hb-stars" }, f.stars.map((s) => h("li", {}, h("span", {}, t("hub.starRow", { n: s.star })), h("i", { "aria-hidden": "true" }, h("b", { style: { width: `${s.have / s.all * 100}%` } })), h("strong", { class: "num" }, `${num(s.have)} / ${num(s.all)}`)))) : null,
-      f.have.length ? [h("h3", {}, t("hub.have", { n: num(f.have.length) })), mine(f.have)] : null,
-      f.missing.length ? [h("h3", {}, t("hub.missing", { n: num(f.missing.length) })), h("ul", { class: "hb-miss" }, f.missing.map((x) => h("li", {}, x)))] : null));
+    const words = (x) => ({ ...x, more: soFar(x.now) });
+    mount(detail, h("section", { class: "card" }, h("h2", {}, t(`hub.fam.${id}`)), f.stars ? h("ul", { class: "hb-fams hb-stars" }, f.stars.map(star)) : null, both(f.have, f.missing.map(words))));
     detail.scrollIntoView({ block: "nearest" });
   };
   const row = (f) => {
-    const b = h("button", { type: "button", "aria-expanded": "false", "aria-label": `${t("hub.famOpen", { name: t(`hub.fam.${f.id}`) })} (${num(f.have)} / ${num(f.all)})`, onClick: () => toggle(f.id) },
-      h("span", {}, t(`hub.fam.${f.id}`)), h("i", { "aria-hidden": "true" }, h("b", { style: { width: `${f.all ? f.have / f.all * 100 : 0}%` } })), h("strong", { class: "num" }, `${num(f.have)} / ${num(f.all)}`),
-      h("svg", { width: 14, height: 14, viewBox: "0 0 14 14", "aria-hidden": "true" }, h("path", { d: "M3 5l4 4 4-4", fill: "none", stroke: "currentColor", "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round" })));
+    const name = t(`hub.fam.${f.id}`), b = line(name, f, t("hub.famOpen", { name }), () => toggle(f.id));
     rows.set(f.id, b);
     return h("li", {}, b);
   };
@@ -161,10 +178,11 @@ export async function drawGameBadges(box, ctx) {
     h("div", { class: "hb-top" }, h("div", {}, h("h1", {}, t("hub.badgesN", { n: num(d.have) })), h("p", {}, d.mine ? t("hub.noTable") : t("hub.badgesOf", { n: num(d.all), w: num(d.weapons) })))),
     d.near.length ? h("section", { class: "ach-fam" }, h("h2", {}, t("ach.near")), h("div", { class: "hb-near" }, d.near.map((b) => {
       const x = near(b);
-      return h("article", {}, badge({ ...x, tier: "w", done: false }, 104, `${x.name}, ${x.text}`), h("div", {}, h("h3", {}, x.name), h("span", { class: "muted" }, x.text)));
+      return h("article", {}, badgePic({ ...x, img: b.img }, 92), h("div", {}, h("h3", {}, x.name), h("span", { class: "muted" }, x.text),
+        x.pct == null ? null : h("i", { class: "hb-way", "aria-hidden": "true" }, h("b", { style: { width: `${x.pct}%` } }))));
     }))) : null,
-    d.mine ? mine(d.mine) : h("div", { class: "hb-two" },
+    d.mine ? badgeGrid(d.mine.map((x) => ({ ...x, have: true }))) : h("div", { class: "hb-two" },
       h("section", {}, h("h2", {}, t("hub.families")), h("ul", { class: "hb-fams" }, d.families.map(row))),
-      lines.length ? h("section", { class: "hb-lines" }, h("h2", {}, t("hub.badgeAch")), lines.map((l) => h("div", {}, h("h3", {}, l.find((a) => !a.done)?.desc ?? l[3].desc), h("div", {}, l.map((a) => badge(a, 84, `${a.desc}, ${tierName(a.tier)}, ${pct(a.pct / 100)}`)))))) : null),
+      lines.length ? h("section", { class: "hb-lines" }, h("h2", {}, t("hub.badgeAch")), lines.map((l) => h("div", {}, h("h3", {}, l.find((a) => !a.done)?.desc ?? l[3].desc), badgeGrid(l.map((a) => ({ text: a.desc, have: a.done, more: `${num(a.value)} / ${num(a.max)}`, draw: () => badge(a, 84) })), 84)))) : null),
     detail);
 }

@@ -1,12 +1,14 @@
 // What the pages of 1.9.1 ask for: mastery, the game's badges, the forecast of the session and the ghost.
 import type { Repo } from "../db/repo.ts";
 import type { Localizer } from "../lexicon/localize.ts";
-import type { MatchRow, Rule } from "../types.ts";
+import { type MatchRow, RANKED_RULES, type Rule } from "../types.ts";
+import type { RankedRule } from "../collect/records.ts";
 import type { AppLang } from "../lang.ts";
 import { type Dict, dict } from "../i18n_server.ts";
 import { storedWeaponRecords } from "./weapon_records.ts";
 import { MAP_BRONZE, MAP_STEPS, mapMastery, WEAPON_WINS, weaponMastery } from "./mastery.ts";
-import { type BadgeDef, type BadgeFamily, BADGE_FAMILIES, badgeNumber, familyCounts, familyOf, nearBadges, reachable } from "./game_badges.ts";
+import { type BadgeDef, type BadgeFamily, BADGE_FAMILIES, badgeKey, badgeNumber, familyCounts, familyOf, nearBadges, reachable, starPct } from "./game_badges.ts";
+import { weaponNumber } from "./weapon_class.ts";
 import { forecast, type ForecastContext } from "./forecast.ts";
 import { ghosts } from "./ghost.ts";
 import type { Season } from "./seasons.ts";
@@ -45,25 +47,57 @@ export function badgesPayload(repo: Repo, acc: string, loc: Localizer, region: "
   const families = familyCounts(table, owned);
   return {
     have: mine.length, all: table.length, weapons: families.find((f) => f.id === "weapons")!.all, families,
-    near: near.map((n) => (n.kind === "star" ? { ...n, name: loc.name("weapon", n.weapon, weapons.find((w) => w.id === n.weapon)?.name ?? "") } : n)),
+    near: near.map(({ badge, ...n }) => ({ ...n, img: img(badgeKey(badge)) })).map((n) => (n.kind === "star" ? { ...n, name: loc.name("weapon", n.weapon, weapons.find((w) => w.id === n.weapon)?.name ?? "") } : n)),
     /** Without the game's table: the badges as SplatNet gives them. */
     mine: table.length ? null : mine.map((b) => ({ img: img(b.img), text: b.desc })),
   };
 }
 
-/** One family: the badges you have, with their pictures, and the words of those you lack; for weapons, star by star. */
+/**
+ * One family (1.10: every badge is a picture, the ones you lack too, with what it asks for). For weapons, a line per star:
+ * their badges, a hundred and more by star, come when the line is opened (badgeStarPayload).
+ */
 export function badgeFamilyPayload(repo: Repo, acc: string, lang: AppLang, region: "ATLANTIC" | "PACIFIC", family: string) {
   const id = BADGE_FAMILIES.find((f) => f === family) as BadgeFamily | undefined;
   if (!id) return null;
-  const mine = new Map((repo.getProfile(acc)?.extras?.badges ?? []).map((b) => [badgeNumber(b.id), b])), owned = new Set([...mine.keys()].filter((n): n is number => n != null));
-  const list = reachable(badgeTable(repo), region, owned).filter((b) => familyOf(b.cat) === id), words = badgeWords(repo, lang);
-  const have = list.filter((b) => owned.has(b.id)), stars = list.filter((b) => b.cat === "WeaponLevel");
+  const { mine, owned } = ownedBadges(repo, acc), list = reachable(badgeTable(repo), region, owned).filter((b) => familyOf(b.cat) === id), words = badgeWords(repo, lang);
+  const stars = list.filter((b) => b.cat === "WeaponLevel"), rest = list.filter((b) => b.cat !== "WeaponLevel"), now = whereYouAre(repo, acc);
   return {
     id,
-    have: have.map((b) => ({ img: img(mine.get(b.id)?.img), text: words[b.id] ?? mine.get(b.id)?.desc ?? null })),
-    missing: list.filter((b) => !owned.has(b.id) && b.cat !== "WeaponLevel" && words[b.id]).map((b) => words[b.id]),
+    have: rest.filter((b) => owned.has(b.id)).map((b) => ({ img: img(mine.get(b.id)?.img ?? badgeKey(b.name)), text: words[b.id] ?? mine.get(b.id)?.desc ?? null })),
+    missing: rest.filter((b) => !owned.has(b.id)).map((b) => ({ img: img(badgeKey(b.name)), text: words[b.id] ?? null, now: now(b) })),
     stars: id !== "weapons" ? null : [...new Set(stars.map((b) => b.b))].sort((a, b) => a - b).map((star) => ({ star, have: stars.filter((b) => b.b === star && owned.has(b.id)).length, all: stars.filter((b) => b.b === star).length })),
   };
+}
+/** How far a badge you lack is, for those SPLATS can tell: your level, your weapons at 4 stars, your best place and power. */
+function whereYouAre(repo: Repo, acc: string): (b: BadgeDef) => { n: number; rule?: Rule } | null {
+  const p = repo.getProfile(acc), level = repo.getAccount(acc)?.level ?? null, stars4 = storedWeaponRecords(repo, acc).records.filter((w) => w.level >= 4).length;
+  const best = (f: (rule: RankedRule) => number | null | undefined, up: boolean) => RANKED_RULES.map((rule) => ({ rule, n: f(rule as RankedRule) ?? 0 })).filter((x) => x.n > 0).sort((a, b) => (up ? b.n - a.n : a.n - b.n))[0] ?? null;
+  const top = best((r) => [p?.xMax?.[r]?.rank, p?.extras?.xRankNow?.[r]].filter((n) => !!n).sort((a, b) => a! - b!)[0], false), power = best((r) => p?.xMax?.[r]?.power, true);
+  return (b) => {
+    if (b.cat === "PlayerRank") return level ? { n: level } : null;
+    if (b.cat === "VariousWeaponLevel") return { n: stars4 };
+    if (b.cat === "XRank" || b.cat === "XRank_Revised") return top;
+    if (b.cat === "XPower") return power && { ...power, n: Math.floor(power.n) };
+    return null;
+  };
+}
+const ownedBadges = (repo: Repo, acc: string) => {
+  const mine = new Map((repo.getProfile(acc)?.extras?.badges ?? []).map((b) => [badgeNumber(b.id), b]));
+  return { mine, owned: new Set([...mine.keys()].filter((n): n is number => n != null)) };
+};
+
+/** The badges of the weapons at one star: the ones you have, then those you lack, the nearest first. */
+export function badgeStarPayload(repo: Repo, acc: string, loc: Localizer, star: number) {
+  const { mine, owned } = ownedBadges(repo, acc), list = badgeTable(repo).filter((b) => b.cat === "WeaponLevel" && b.b === star);
+  if (!list.length) return null;
+  const known = new Map(storedWeaponRecords(repo, acc).records.map((w) => [weaponNumber(w.id), w]));
+  const all = list.map((b) => {
+    const w = known.get(b.a), id = btoa(`Weapon-${b.a}`), level = w?.level ?? 0, left = level === star - 1 ? w?.expToLevelUp ?? null : null;
+    return { have: owned.has(b.id), img: img(mine.get(b.id)?.img ?? badgeKey(b.name)), name: loc.name("weapon", id, w?.name ?? ""), level: w ? level : null, left, pct: left == null ? null : starPct(star, left) };
+  }).filter((b) => b.name).sort((a, b) => a.name.localeCompare(b.name));
+  const near = (b: typeof all[number]) => (b.level ?? -1) * 1e8 - (b.left ?? 0);
+  return { star, have: all.filter((b) => b.have), missing: all.filter((b) => !b.have).sort((a, b) => near(b) - near(a)) };
 }
 
 const RECENT = 60 * 86_400_000;

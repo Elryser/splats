@@ -3712,7 +3712,11 @@
     "starRow": "{n}★ 무기",
     "noTable": "전체 목록은 일주일에 한 번 게임 이름과 함께 받습니다. 그때까지 보유한 배지를 보여 줍니다.",
     "badgeAch": "관련 SPLATS 업적",
-    "seasonBadges": "시즌 배지"
+    "seasonBadges": "시즌 배지",
+    "tipHave": "획득함",
+    "tipMissing": "아직 없음",
+    "starNow": "현재 {n}★",
+    "noWords": "이 배지의 설명은 일주일에 한 번 게임 속 이름과 함께 받아 와요."
   },
   "prono": {
     "title": "예상",

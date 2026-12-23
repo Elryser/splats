@@ -28,6 +28,10 @@ export function readBadgeTable(rows: unknown): BadgeDef[] {
   return out;
 }
 
+/** A badge's picture: its name in the store, and where the game's tables come from too (Leanny/splat3). */
+export const badgeKey = (name: string) => `badge/${name}.png`;
+export const badgeAddress = (name: string) => `https://raw.githubusercontent.com/Leanny/splat3/main/images/badge/Badge_${name}.png`;
+
 /** "QmFkZ2UtMTAwMDUwNg==" → 1000506. */
 export function badgeNumber(id: string): number | null {
   try {
@@ -46,12 +50,17 @@ export function reachable(table: BadgeDef[], region: "ATLANTIC" | "PACIFIC", own
 
 /** Points from one star to the next, as far as they are known. */
 const STAR_POINTS: Record<number, number> = { 4: 100_000, 5: 1_000_000 };
+/** How far the next star is, in hundredths; null when the way there is not known. */
+export const starPct = (star: number, left: number) => (STAR_POINTS[star] ? Math.max(0, Math.min(99, Math.floor((1 - left / STAR_POINTS[star]) * 100))) : null);
 export type NearBadge =
-  | { kind: "star"; weapon: string; star: number; left: number; pct: number | null }
-  | { kind: "stars4"; n: number; have: number; pct: number }
-  | { kind: "level"; n: number; have: number; pct: number }
-  | { kind: "top"; n: number; rank: number; rule: Rule; pct: number }
-  | { kind: "power"; n: number; have: number; rule: Rule; pct: number };
+  & { /** The badge's name in the game's table: its picture. */ badge: string }
+  & (
+    | { kind: "star"; weapon: string; star: number; left: number; pct: number | null }
+    | { kind: "stars4"; n: number; have: number; pct: number }
+    | { kind: "level"; n: number; have: number; pct: number }
+    | { kind: "top"; n: number; rank: number; rule: Rule; pct: number }
+    | { kind: "power"; n: number; have: number; rule: Rule; pct: number }
+  );
 export type BadgeState = {
   level: number | null;
   weapons: { id: string; level: number; expToLevelUp: number | null }[];
@@ -64,26 +73,27 @@ export type BadgeState = {
 export function nearBadges(table: BadgeDef[], owned: Set<number>, s: BadgeState, max = 6): NearBadge[] {
   const todo = table.filter((b) => !owned.has(b.id)), of = (cat: string) => todo.filter((b) => b.cat === cat);
   const out: { b: NearBadge; near: number }[] = [];
-  const stars = new Set(of("WeaponLevel").map((b) => `${b.a}|${b.b}`)), mine: { b: NearBadge; near: number }[] = [];
+  const stars = new Map(of("WeaponLevel").map((b) => [`${b.a}|${b.b}`, b.name])), mine: { b: NearBadge; near: number }[] = [];
   for (const w of s.weapons) {
     const n = weaponNumber(w.id), star = w.level + 1;
     if (n == null || star < 4 || star > 10 || !w.expToLevelUp || !stars.has(`${n}|${star}`)) continue;
-    const all = STAR_POINTS[star], pct = all ? Math.max(0, Math.min(99, Math.floor((1 - w.expToLevelUp / all) * 100))) : null;
-    mine.push({ b: { kind: "star", weapon: w.id, star, left: w.expToLevelUp, pct }, near: pct ?? Math.max(0, 1 - w.expToLevelUp / 1_000_000) * 100 });
+    const pct = starPct(star, w.expToLevelUp);
+    mine.push({ b: { kind: "star", badge: stars.get(`${n}|${star}`)!, weapon: w.id, star, left: w.expToLevelUp, pct }, near: pct ?? Math.max(0, 1 - w.expToLevelUp / 1_000_000) * 100 });
   }
   const have4 = s.weapons.filter((w) => w.level >= 4).length, next = <T extends { a: number }>(l: T[], v: number) => l.filter((x) => x.a > v).sort((a, b) => a.a - b.a)[0];
   const many = next(of("VariousWeaponLevel"), have4);
-  if (many && have4) out.push({ b: { kind: "stars4", n: many.a, have: have4, pct: Math.floor(have4 / many.a * 100) }, near: have4 / many.a * 100 });
+  if (many && have4) out.push({ b: { kind: "stars4", badge: many.name, n: many.a, have: have4, pct: Math.floor(have4 / many.a * 100) }, near: have4 / many.a * 100 });
   const lv = s.level == null ? null : next(of("PlayerRank"), s.level);
-  if (lv) out.push({ b: { kind: "level", n: lv.a, have: s.level!, pct: Math.floor(s.level! / lv.a * 100) }, near: s.level! / lv.a * 100 });
+  if (lv) out.push({ b: { kind: "level", badge: lv.name, n: lv.a, have: s.level!, pct: Math.floor(s.level! / lv.a * 100) }, near: s.level! / lv.a * 100 });
   // The best place, now or ever, of the four modes.
   const ranks = RANKED_RULES.map((rule) => ({ rule, rank: Math.min(s.rankNow[rule] ?? Infinity, s.xMax[rule]?.rank ?? Infinity) })).sort((a, b) => a.rank - b.rank);
   const top = of("XRank_Revised").filter((b) => b.b < ranks[0].rank).sort((a, b) => b.b - a.b)[0];
-  if (top && Number.isFinite(ranks[0].rank)) out.push({ b: { kind: "top", n: top.b, rank: ranks[0].rank, rule: ranks[0].rule, pct: Math.floor(top.b / ranks[0].rank * 100) }, near: top.b / ranks[0].rank * 100 });
+  if (top && Number.isFinite(ranks[0].rank)) out.push({ b: { kind: "top", badge: top.name, n: top.b, rank: ranks[0].rank, rule: ranks[0].rule, pct: Math.floor(top.b / ranks[0].rank * 100) }, near: top.b / ranks[0].rank * 100 });
   const powers = RANKED_RULES.map((rule) => ({ rule, xp: s.xMax[rule]?.power ?? 0 })).sort((a, b) => b.xp - a.xp)[0];
-  if (of("XPower").length && powers.xp >= 1500 && powers.xp < 2000) {
+  const power = of("XPower")[0];
+  if (power && powers.xp >= 1500 && powers.xp < 2000) {
     const pct = Math.floor((powers.xp - 1500) / 5);
-    out.push({ b: { kind: "power", n: 2000, have: powers.xp, rule: powers.rule, pct }, near: pct });
+    out.push({ b: { kind: "power", badge: power.name, n: 2000, have: powers.xp, rule: powers.rule, pct }, near: pct });
   }
   // The stars of a hundred weapons would hide the rest: they fill what the others leave, three at least.
   const others = out.sort((a, b) => b.near - a.near).slice(0, max - 3);

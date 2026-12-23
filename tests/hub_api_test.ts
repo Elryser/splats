@@ -31,6 +31,15 @@ Deno.test("the pages of the demo: three challenges, thirty season achievements, 
   assert(b.near.length === 6 && b.near.some((x: { kind: string }) => x.kind !== "star"));
   const f = await call(app, "GET", "/api/badges/family?id=weapons");
   assertEquals([f.stars.length, f.stars[0].all, (await call(app, "GET", "/api/badges/family?id=nope")).code], [7, 174, "not_found"]);
+  // 1.10: every badge is a picture with what it asks for, the ones you lack too; the weapons' come star by star.
+  const all = [f, await call(app, "GET", "/api/badges/family?id=battles"), await call(app, "GET", "/api/badges/family?id=specials")].flatMap((x) => [...x.have, ...x.missing]);
+  assert(all.length > 80 && all.every((x) => /^\/img\/badge\/\w+\.png$/.test(x.img) && x.text), JSON.stringify(all.find((x) => !x.text)));
+  assert(b.near.every((x: { img: string; badge?: string }) => x.img.startsWith("/img/badge/") && !x.badge));
+  const level = (await call(app, "GET", "/api/badges/family?id=battles")).missing.find((x: { img: string }) => x.img.includes("PlayerRank"));
+  assertEquals(level.now.n, 600);
+  const star = await call(app, "GET", "/api/badges/stars?n=5");
+  assertEquals([star.have.length, star.have.length + star.missing.length <= 174, star.have.every((x: { have: boolean }) => x.have), star.missing[0].level], [f.stars[1].have, true, true, 4]);
+  assertEquals((await call(app, "GET", "/api/badges/stars?n=3")).code, "not_found");
   const m = await call(app, "GET", "/api/mastery");
   assertEquals([m.weapons[0].tier, m.maps[0].cells.length], ["d", 4]);
   const p = await call(app, "GET", "/api/forecast");

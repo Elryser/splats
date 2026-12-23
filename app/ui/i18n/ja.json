@@ -3712,7 +3712,11 @@
     "starRow": "{n}★のブキ",
     "noTable": "全リストはゲームの名前と一緒に週1回届きます。それまでは持っているものを表示します。",
     "badgeAch": "関連するSPLATSの実績",
-    "seasonBadges": "シーズンバッジ"
+    "seasonBadges": "シーズンバッジ",
+    "tipHave": "獲得済み",
+    "tipMissing": "まだ持っていない",
+    "starNow": "いま★{n}",
+    "noWords": "このバッジの説明は、週に一度、ゲーム内の名前と一緒に届きます。"
   },
   "prono": {
     "title": "予想",

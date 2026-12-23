@@ -70,9 +70,9 @@ Deno.test("badges: the nearest ones, with a share only when the points are known
   const near = (over = {}) => nearBadges(reachable(T, "ATLANTIC", new Set([1000500])), new Set([1000500]), { level: 587, weapons: [{ id: btoa("Weapon-50"), level: 4, expToLevelUp: 41_000 }], xMax: { zones: { rank: 11240 } }, rankNow: {}, ...over });
   const l = near();
   assertEquals(l.map((b) => b.kind), ["level", "star", "top", "stars4"]);
-  assertEquals(l[1], { kind: "star", weapon: btoa("Weapon-50"), star: 5, left: 41_000, pct: 95 });
+  assertEquals(l[1], { kind: "star", badge: "WeaponLevel_A_00_Lv01", weapon: btoa("Weapon-50"), star: 5, left: 41_000, pct: 95 });
   const six = near({ weapons: [{ id: btoa("Weapon-50"), level: 5, expToLevelUp: 270_000 }] }).find((b) => b.kind === "star");
-  assertEquals(six, { kind: "star", weapon: btoa("Weapon-50"), star: 6, left: 270_000, pct: null });
+  assertEquals(six, { kind: "star", badge: "WeaponLevel_A_00_Lv02", weapon: btoa("Weapon-50"), star: 6, left: 270_000, pct: null });
   assertEquals(near({ weapons: [{ id: btoa("Weapon-50"), level: 2, expToLevelUp: 100 }] }).some((b) => b.kind === "star"), false, "three stars give no badge");
 });
 

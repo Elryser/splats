@@ -3712,7 +3712,11 @@
     "starRow": "Armes au niveau {n}★",
     "noTable": "La liste complète des badges arrive avec les noms du jeu, une fois par semaine. En attendant, voici ceux que tu as.",
     "badgeAch": "Les succès SPLATS qui vont avec",
-    "seasonBadges": "Badges de saison"
+    "seasonBadges": "Badges de saison",
+    "tipHave": "Obtenu",
+    "tipMissing": "Il te manque",
+    "starNow": "Tu es au niveau {n}★",
+    "noWords": "La description de ce badge arrive avec les noms du jeu, une fois par semaine."
   },
   "prono": {
     "title": "Pronostic",
