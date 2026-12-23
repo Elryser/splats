@@ -1,17 +1,8 @@
 name: essai
 on: { push: { branches: [essai-micro] } }
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 jobs:
-  voix:
-    runs-on: macos-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - run: python3 essai/ko_say.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with: { name: sons, path: sons, retention-days: 1 }
   ecoute:
-    needs: voix
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -19,13 +10,16 @@ jobs:
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed
         with: { deno-version: v2.9.6 }
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with: { name: sons, path: sons }
+        with: { name: sons, path: sons, run-id: 51361390762, github-token: "${{ github.token }}" }
       - run: |
+          python - <<'P'
+          import json
+          L=[x for x in json.load(open("sons/liste.json")) if x["lang"]=="ko" and x["voice"]=="Yuna"]
+          json.dump([{"ask":x["ask"],"slots":x["slots"],"text":x["said"].split(" ",1)[1],"called":x["said"].split(" ",1)[0],"voice":"Yuna","name":x["name"],"file":x["file"]} for x in L],open("sons/liste.json","w"),ensure_ascii=False);print(len(L))
+          P
           pip install -q vosk==0.3.45 numpy sherpa-onnx==1.12.40
           curl -sSfL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-mimic3-ko_KO-kss_low.tar.bz2 | tar xj && mv vits-mimic3-ko_KO-kss_low kss && ls kss
           mkdir m && cd m
-          for x in ko-0.22; do
-            curl -sSfL -o m.zip --retry 3 https://alphacephei.com/vosk/models/vosk-model-small-$x.zip && unzip -q m.zip && rm m.zip
-          done
+          curl -sSfL -o m.zip --retry 3 https://alphacephei.com/vosk/models/vosk-model-small-ko-0.22.zip && unzip -q m.zip && rm m.zip
       - run: python essai/ko_hear.py 2>&1 | grep -v WARNING
       - run: deno run -A essai/ko_judge.ts

@@ -6,7 +6,7 @@ try: # une deuxième voix naturelle, libre
     import sherpa_onnx as so
     d="kss";t=so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(vits=so.OfflineTtsVitsModelConfig(model=[os.path.join(d,f) for f in os.listdir(d) if f.endswith(".onnx")][0],tokens=d+"/tokens.txt",data_dir=d+"/espeak-ng-data"))))
     extra=[]
-    for x in L:
+    for x in L+[{**y,"called":"코치님","file":y["file"].replace(".wav","n.wav")} for y in L if y["name"]=="coach"]:
         a=t.generate(f"{x['called']}, {x['text']}.",sid=0,speed=1.0);y=np.array(a.samples,np.float32);n=int(len(y)*16000/a.sample_rate);y=np.interp(np.arange(n)*a.sample_rate/16000,np.arange(len(y)),y)
         f=x["file"].replace(".wav","k.wav");w=wave.open(f,"wb");w.setnchannels(1);w.setsampwidth(2);w.setframerate(16000);w.writeframes((np.clip(y,-1,1)*32767).astype(np.int16).tobytes());w.close();extra.append({**x,"voice":"KSS","file":f})
     L+=extra
