@@ -21,7 +21,7 @@ export const NXAPI_CLIENT_ID: string | null = "oBOatY3U3O3t-JQG5x3D7Q";
  * SPLATS's own number at Discord (discord.com/developers/applications, "Application ID"), for the player's status (1.9.1).
  * Public, not a secret. null: no Discord status, its settings are not shown.
  */
-export const DISCORD_APP_ID: string | null = null;
+export const DISCORD_APP_ID: string | null = "1585338035724095551";
 
 export type Paths = {
   data: string;
