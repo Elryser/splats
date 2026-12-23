@@ -346,7 +346,10 @@ jobs:
           }
           if (-not $ok) { Get-Content (Join-Path $env:LOCALAPPDATA "SPLATS\logs\engine.log") -Tail 20 -ErrorAction SilentlyContinue; throw "the installed SPLATS did not start, or Start with Windows does not point at it" }
           # Uninstalled while running: the uninstaller quits SPLATS, removes the whole folder and Start with Windows,
-          # and keeps the data.
+          # and keeps the data, except what listens (1.9.1).
+          $micro = Join-Path $env:LOCALAPPDATA "SPLATS\micro"
+          New-Item -ItemType Directory -Force $micro | Out-Null
+          Set-Content (Join-Path $micro "libvosk.dll") "x"
           Start-Process (Join-Path $app "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"
           for ($i = 0; $i -lt 60; $i++) {
             if (-not (Test-Path $app) -and -not (Test-Path $key)) { break }
@@ -358,6 +361,7 @@ jobs:
           if (Test-Path $desktop) { throw "desktop shortcut left" }
           if (Get-Process -Name SPLATS -ErrorAction SilentlyContinue) { throw "SPLATS still running after uninstall" }
           if (-not (Test-Path (Join-Path $run "window"))) { throw "the uninstall removed the data" }
+          if (Test-Path $micro) { throw "the uninstall left what listens" }
           Write-Host "installer smoke test passed"
 
       # The artifact is the app folder itself: downloading it from the Actions page gives one zip to extract.
