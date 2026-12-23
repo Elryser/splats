@@ -1,6 +1,10 @@
 // What to show after an update (1.5): one picture per change, real captures of SPLATS (app/ui/news), the newest
 // version first. `before`: there is a picture of how it was. Pure (tests/ui_news_test.ts).
 export const NEWS = [
+  { v: "1.9.2", id: "ask", ground: "#D6F53D", link: "#/settings/voice" },
+  { v: "1.9.2", id: "drive", ground: "#5CB8FF", link: "#/settings/voice" },
+  { v: "1.9.2", id: "badgepics", ground: "#F5C83F", link: "#/achievements/badges" },
+  { v: "1.9.2", id: "silent", ground: "#FF8A4C", link: "#/settings/general" },
   { v: "1.9.1", id: "defis", ground: "#D6F53D", link: "#/achievements" },
   { v: "1.9.1", id: "season", ground: "#22E0B0", link: "#/achievements/season" },
   { v: "1.9.1", id: "gamebadges", ground: "#F5C83F", link: "#/achievements/badges" },

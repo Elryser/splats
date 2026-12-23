@@ -2678,6 +2678,22 @@
     "voice": {
       "t": "SPLATS talks to you, and you can talk back",
       "x": "A sentence between two matches, like a friend sitting next to you. And say \"Splats\" to ask what's next, how your XP is doing or for a tip. Both are off at first: Settings, The voice."
+    },
+    "ask": {
+      "t": "Ask it anything",
+      "x": "In writing with Ctrl + K, or out loud. The assistant knows every page and counts your own matches. Go on with \"and in Tower?\". You install it in Settings, The voice."
+    },
+    "drive": {
+      "t": "It drives SPLATS, and it coaches you",
+      "x": "\"Open the builds\", \"search for Manta Maria\", \"coach me\". Its advice comes from your matches and from experienced players, and it checks later whether it helped."
+    },
+    "badgepics": {
+      "t": "The game's badges as pictures",
+      "x": "The ones you have, and the ones you lack. Hover over one to see what it takes. A step of the X rankings already earned in one division is no longer offered in the other."
+    },
+    "silent": {
+      "t": "SPLATS without the sound",
+      "x": "For deaf and hard-of-hearing players: large subtitles, even over another window, coloured alerts and your phone's vibration. In Settings, General."
     }
   },
   "studio": {

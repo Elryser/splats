@@ -132,8 +132,32 @@ CE QUE FAIT SPLATS
   objectif de session.
 - Best Nine et son historique, X en solo ou en duo, amis en ligne, médailles (premier KO, objectif).
 - Page Match X : top 500 et méta des deux divisions, place théorique, meilleur joueur par arme.
+- Un assistant à qui écrire ou parler : il répond sur toutes les pages, coache et pilote SPLATS (à installer si tu en veux).
+- Jouer sans le son : sous-titres, alertes en couleur et vibrations, pour les joueurs sourds ou malentendants.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
+
+NOUVEAU DANS LA 1.9.2
+- L'assistant : pose-lui n'importe quelle question, à la voix ou par écrit. Il lit toutes les pages, jusqu'aux petits chiffres,
+  et calcule sur tes matchs : « combien de morts en moyenne en Tour avec le Calibre 2000 ? », « et en Zones ? », « pourquoi ? ».
+  Dis-le comme tu veux, dans les onze langues de l'interface. À l'écrit, les noms anglais du jeu passent aussi (« .52 Gal »).
+- Il coache : un conseil tiré de tes matchs, ou de ce que font les joueurs expérimentés, avec sa réponse. Il regarde plus tard
+  si le conseil a servi. « Coache-moi » pour faire le point, ou « comment battre un fusil ? », « comment on joue en Tour ? ».
+  Dans Réglages, La voix, Ses conseils : souvent, de temps en temps, ou seulement si tu demandes.
+- Il pilote SPLATS : « ouvre les builds », « filtre en Palourdes », « cherche Manta Maria » puis « ouvre le premier »,
+  « descends », « mets le thème violet ». « Affiche les numéros » pour cliquer à la voix sur tout ce qui est à l'écran.
+- Lui écrire, sans micro : Ctrl+K, ta question, Entrée. C'est moins de 1 Mo à télécharger. Lui parler : environ 60 Mo de plus,
+  et un petit micro apparaît dans la recherche pour dicter ce que tu cherches.
+- Rien de tout ça n'est sur ton PC avant que tu l'installes (Réglages, La voix, Ton assistant), et tout s'enlève d'un clic.
+  Le son n'est jamais gardé, et ce que vous vous dites non plus.
+- Avec une IA, si tu en as une (facultatif) : OpenAI, Claude, Gemini, Mistral, ou un modèle sur ton PC, avec ta propre clé.
+  Des réponses plus variées, et de l'aide quand SPLATS ne comprend pas. Les chiffres viennent toujours de SPLATS, et aucun
+  pseudo n'est envoyé. La clé reste sur ce PC, hors des sauvegardes. Limite par mois au choix. Ton fournisseur peut te facturer.
+- Jouer sans le son, dans Réglages, Général : malentendant ou sourd, au choix. De grands sous-titres pour tout ce que SPLATS
+  dit, même par-dessus une autre fenêtre, le tour de la page qui s'allume en couleur (rien ne clignote), et la vibration du
+  téléphone (Android).
+- Badges du jeu : en images, ceux qui te manquent aussi. Passe dessus pour voir ce qu'il faut faire.
+- Badges du Match X : un palier que tu as dans une division n'est plus proposé dans l'autre, les suivants le restent.
 
 NOUVEAU DANS LA 1.9.1
 - La page Succès a six onglets : Cette semaine, Saison, Maîtrise, Badges du jeu, Tous les succès, Records.

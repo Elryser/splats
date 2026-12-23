@@ -130,6 +130,9 @@ export class Conversation {
     const met = loc.known("weapon").sort((a, b) => numberOf(a) - numberOf(b)).slice(0, 400).map((w) => ({ id: w, name: loc.name("weapon", w, "") })).filter((w) => w.name), abilities = loc.known("power").map((p) => ({ id: p, name: loc.name("power", p, "") })).filter((p) => p.name);
     const key = JSON.stringify([lang, maps, weapons, met.length, abilities.length]);
     if (key === this.built) return false;
+    // Another language: what was read, found or asked in the one before is of no use.
+    if (this.lang && this.lang !== lang) Object.assign(this, { seen: [], entries: [], toured: null, prev: null, asked: null, reading: null });
+    if (this.data) this.data.coach = null;
     this.built = key;
     this.lang = lang;
     this.l = speechOf(lang);
@@ -192,6 +195,7 @@ export class Conversation {
         this.app.log.debug(`micro: ${page} not read`, e);
       }
     }
+    if (key !== `${id}|${this.lang}`) return; // the language has changed meanwhile
     if (!seen.length) return void (this.toured = null);
     this.seen = seen;
     this.index();

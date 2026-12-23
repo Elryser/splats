@@ -2678,6 +2678,22 @@
     "voice": {
       "t": "SPLATS spricht mit dir, und du kannst antworten",
       "x": "Ein Satz zwischen zwei Matches, wie von einem Kumpel neben dir. Und sag „Splats“, um zu fragen, was als Nächstes kommt, wie deine XP steht, oder nach einem Tipp. Beides ist anfangs aus: Einstellungen, Die Stimme."
+    },
+    "ask": {
+      "t": "Frag, was du willst",
+      "x": "Schriftlich mit Strg + K oder laut. Der Assistent kennt jede Seite und rechnet mit deinen Matches. Frag weiter: „und in Turm?“. Installiert wird er unter Einstellungen, Die Stimme."
+    },
+    "drive": {
+      "t": "Er steuert SPLATS und coacht dich",
+      "x": "„Öffne die Builds“, „such Manta Maria“, „coach mich“. Seine Tipps kommen aus deinen Matches und von erfahrenen Spielern, und später prüft er, ob sie geholfen haben."
+    },
+    "badgepics": {
+      "t": "Die Abzeichen des Spiels als Bilder",
+      "x": "Die du hast und die dir fehlen. Fahr mit der Maus darüber, dann siehst du, was es dafür braucht. Eine Stufe der X-Rangliste, die du in einer Division schon hast, wird in der anderen nicht mehr vorgeschlagen."
+    },
+    "silent": {
+      "t": "SPLATS ohne Ton",
+      "x": "Für gehörlose und schwerhörige Spieler: große Untertitel, auch über einem anderen Fenster, farbige Hinweise und die Vibration des Handys. Unter Einstellungen, Allgemein."
     }
   },
   "studio": {

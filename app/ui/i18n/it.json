@@ -2678,6 +2678,22 @@
     "voice": {
       "t": "SPLATS ti parla, e tu puoi rispondergli",
       "x": "Una frase tra due partite, come un amico seduto accanto a te. E di' «Splats» per chiedergli cosa viene dopo, i tuoi XP o un consiglio. All'inizio sono spenti entrambi: Impostazioni, La voce."
+    },
+    "ask": {
+      "t": "Chiedigli quello che vuoi",
+      "x": "Per iscritto con Ctrl + K o a voce. L'assistente conosce tutte le pagine e calcola sulle tue partite. Continua con «e in Torre?». Si installa da Impostazioni, La voce."
+    },
+    "drive": {
+      "t": "Guida SPLATS e ti allena",
+      "x": "«Apri le build», «cerca Manta Maria», «allenami». I suoi consigli vengono dalle tue partite e dai giocatori esperti, e più tardi controlla se sono serviti."
+    },
+    "badgepics": {
+      "t": "I distintivi del gioco in immagini",
+      "x": "Quelli che hai e quelli che mancano. Passaci sopra per vedere cosa serve. Un gradino della classifica X già ottenuto in una divisione non viene più proposto nell'altra."
+    },
+    "silent": {
+      "t": "SPLATS senza audio",
+      "x": "Per giocatori sordi o con problemi di udito: sottotitoli grandi, anche sopra un'altra finestra, avvisi colorati e la vibrazione del telefono. In Impostazioni, Generale."
     }
   },
   "studio": {

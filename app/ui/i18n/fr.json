@@ -2678,6 +2678,22 @@
     "voice": {
       "t": "SPLATS te parle, et tu peux lui répondre",
       "x": "Une phrase entre deux matchs, comme un pote à côté de toi. Et dis « Splats » pour lui demander la suite, ton XP ou un conseil. Les deux sont coupés au départ : Réglages, La voix."
+    },
+    "ask": {
+      "t": "Pose-lui n'importe quelle question",
+      "x": "Par écrit avec Ctrl + K, ou à voix haute. L'assistant connaît toutes les pages et calcule sur tes matchs. Continue avec « et en Tour ? ». Il s'installe dans Réglages, La voix."
+    },
+    "drive": {
+      "t": "Il pilote SPLATS, et il te coache",
+      "x": "« Ouvre les builds », « cherche Manta Maria », « coache-moi ». Ses conseils viennent de tes matchs et des joueurs expérimentés, et il regarde plus tard s'ils ont servi."
+    },
+    "badgepics": {
+      "t": "Les badges du jeu en images",
+      "x": "Ceux que tu as, et ceux qui te manquent. Passe dessus pour voir ce qu'il faut faire. Un palier du classement X déjà gagné dans une division n'est plus proposé dans l'autre."
+    },
+    "silent": {
+      "t": "SPLATS sans le son",
+      "x": "Pour les joueurs sourds ou malentendants : de grands sous-titres, même par-dessus une autre fenêtre, des alertes en couleur et les vibrations du téléphone. Dans Réglages, Général."
     }
   },
   "studio": {

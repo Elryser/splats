@@ -2678,6 +2678,22 @@
     "voice": {
       "t": "SPLATS te habla, y tú puedes contestarle",
       "x": "Una frase entre dos combates, como un amigo a tu lado. Y di «Splats» para preguntarle qué viene después, tu XP o un consejo. Las dos cosas están desactivadas al principio: Ajustes, La voz."
+    },
+    "ask": {
+      "t": "Pregúntale lo que quieras",
+      "x": "Por escrito con Ctrl + K o en voz alta. El asistente conoce todas las páginas y calcula con tus combates. Sigue con «¿y en Torre?». Se instala en Ajustes, La voz."
+    },
+    "drive": {
+      "t": "Maneja SPLATS y te entrena",
+      "x": "«Abre los builds», «busca Corbeta Corvina», «entréname». Sus consejos salen de tus combates y de jugadores con experiencia, y más tarde mira si han servido."
+    },
+    "badgepics": {
+      "t": "Las insignias del juego en imágenes",
+      "x": "Las que tienes y las que te faltan. Pasa por encima para ver qué hay que hacer. Un nivel de la clasificación X ya conseguido en una división deja de proponerse en la otra."
+    },
+    "silent": {
+      "t": "SPLATS sin sonido",
+      "x": "Para jugadores sordos o con pérdida auditiva: subtítulos grandes, incluso por encima de otra ventana, avisos de color y la vibración del móvil. En Ajustes, General."
     }
   },
   "studio": {

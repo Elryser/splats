@@ -95,6 +95,7 @@ export function create(host: Host): Brain {
     },
     async ask(text: string) {
       const t = await talk.turn(text.slice(0, 400), { typed: true, named: true });
+      read(); // nothing to do, unless the language has changed or the pages were read hours ago
       return { parts: t?.parts ?? [], ask: t?.ask ?? null, page: t?.page ?? null, listen: !!t?.listen, next: t ? talk.offers(t) : [], done: !!t?.closed && t.parts.length < 2 && t.parts[0]?.mood !== "even" && /^(open$|do\.|go\.)/.test(t.ask ?? "") };
     },
     async ai(what, body = {}) {

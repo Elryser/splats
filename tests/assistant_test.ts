@@ -333,6 +333,20 @@ Deno.test("what follows a question stays on the same side, and asks when the nex
   });
 });
 
+Deno.test("the app in another language: nothing is left of the one before", async () => {
+  await withApp(async (app, now) => {
+    await app.saveSettings({ lang: "fr-FR" });
+    const { t, ask } = talkTo(app, now), french = /(^|[^\p{L}])(tu|ta|tes|une|contre|matchs|le|les)(?!\p{L})/iu;
+    for (const q of ["coache-moi", "comment battre un fusil", "mes morts en tour"]) assertMatch(await ask(q), french);
+    await app.saveSettings({ lang: "en-US" });
+    for (const q of ["coach me", "how do i beat a charger", "and in zones", "how many times do i die in tower"]) {
+      const said = await ask(q);
+      assert(said && !french.test(said), said);
+    }
+    t.close();
+  });
+});
+
 Deno.test("SPLATS driven in writing: a page, a search and the first one, a setting, a goal, a theme", async () => {
   await withApp(async (app, now) => {
     const did: WindowOrder[] = [], { t, ask } = talkTo(app, now, did);

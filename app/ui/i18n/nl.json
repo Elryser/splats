@@ -2678,6 +2678,22 @@
     "voice": {
       "t": "SPLATS praat tegen je, en jij kunt terugpraten",
       "x": "Een zin tussen twee matches, als een vriend naast je. En zeg \"Splats\" om te vragen wat er komt, hoe je XP ervoor staat, of om een tip. Beide staan eerst uit: Instellingen, De stem."
+    },
+    "ask": {
+      "t": "Vraag wat je wilt",
+      "x": "Schriftelijk met Ctrl + K of hardop. De assistent kent elke pagina en rekent met je eigen gevechten. Vraag door: \"en in Toren?\". Installeren doe je bij Instellingen, De stem."
+    },
+    "drive": {
+      "t": "Hij bestuurt SPLATS en coacht je",
+      "x": "\"Open de builds\", \"zoek Klipvisklipper\", \"coach me\". Zijn tips komen uit je gevechten en van ervaren spelers, en later kijkt hij of ze geholpen hebben."
+    },
+    "badgepics": {
+      "t": "De badges uit het spel als plaatjes",
+      "x": "Wat je hebt en wat je mist. Ga erover met de muis om te zien wat ervoor nodig is. Een trede van de X-ranglijst die je in de ene divisie al hebt, wordt in de andere niet meer voorgesteld."
+    },
+    "silent": {
+      "t": "SPLATS zonder geluid",
+      "x": "Voor dove en slechthorende spelers: grote ondertitels, ook boven een ander venster, gekleurde meldingen en het trillen van je telefoon. Bij Instellingen, Algemeen."
     }
   },
   "studio": {
