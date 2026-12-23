@@ -278,6 +278,21 @@
     "bye": "See you soon! // Until next time! // Have a good one!",
     "noOk": "As you like. // Okay, no problem."
   },
+  "figures": {
+    "52": "fifty two",
+    "96": "ninety six",
+    "450": "four fifty",
+    "85": "eighty five",
+    "89": "eighty nine",
+    "47": "forty seven",
+    "79": "seventy nine",
+    "91": "ninety one",
+    "92": "ninety two",
+    "24": "twenty four",
+    "14": "fourteen",
+    "3": "three",
+    "4": "four"
+  },
   "shown": {
     "xp": "what's my XP",
     "session": "how am I doing",

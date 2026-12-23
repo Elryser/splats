@@ -15,9 +15,13 @@ export type Speech = {
   rules: Partial<Record<Rule, string>>;
   pages: Record<string, string>;
   numbers: Record<string, string>;
+  /** The figures of the weapons' names, as they are said. */
+  figures?: Record<string, string>;
   ask: Record<string, string>;
   /** What SPLATS answers; the ways of saying it are separated by " // ". */
   say: Record<string, string>;
+  /** The last letters that are not heard (French): "la prochaine map" and "les prochaines maps", "tu sers" and "il sert". */
+  silent?: string;
   /** The questions as the page writes them, when Vosk writes them otherwise (traditional Chinese). */
   shown?: Record<string, string>;
 };
@@ -36,20 +40,26 @@ export function ways(s: string): string[] {
 /** A name as it is said: no figures, no signs. */
 export const spoken = (s: string) => s.toLowerCase().normalize("NFC").replace(/[’`]/g, "'").replace(/[^\p{L}\p{M}' ー-]+/gu, " ").replace(/\s+/g, " ").trim();
 
-/** The ways of naming each one: its whole name, and each of its words that no other one has. */
-export function shortNames(all: Named[], common: Set<string> = new Set()): Map<string, string[]> {
-  const words = all.map((x) => spoken(x.name).split(" ")), seen = new Map<string, number>();
-  for (const l of words) for (const w of new Set(l)) seen.set(w, (seen.get(w) ?? 0) + 1);
-  return new Map(all.map((x, i) => {
-    const whole = words[i].join(" "), own = words[i].filter((w) => w.length >= 4 && seen.get(w) === 1 && !common.has(w));
-    return [x.id, [...new Set([whole, ...own])].filter(Boolean)];
+/** The ways of naming each one: its whole name, and each of its words that no other one has. `figures`: how they are said
+    ("Calibre 2000" is "calibre deux mille"). */
+export function shortNames(all: Named[], common: Set<string> = new Set(), figures: Record<string, string> = {}): Map<string, string[]> {
+  const seen = new Map<string, number>(), once = (w: string) => seen.get(w) === 1;
+  const each = all.map((x) => {
+    const plain = spoken(x.name), said = [...x.name.matchAll(/\d+/g)].map((m) => figures[m[0]]).filter(Boolean);
+    const full = said.length ? spoken(x.name.replace(/\d+/g, (n) => ` ${figures[n] ?? ""} `)) : plain;
+    for (const w of new Set([plain, ...plain.split(" "), ...said])) seen.set(w, (seen.get(w) ?? 0) + 1);
+    return { id: x.id, plain, full, said };
+  });
+  return new Map(each.map(({ id, plain, full, said }) => {
+    const own = plain.split(" ").filter((w) => w.length >= 4 && once(w) && !common.has(w));
+    return [id, [...new Set([full, ...(full === plain || once(plain) ? [plain] : []), ...own, ...said.filter(once)])].filter(Boolean)];
   }));
 }
 
 /** Every sentence SPLATS understands, with what it means. */
 export function sentences(l: Speech, maps: Named[], weapons: Named[]): Said[] {
   const common = new Set(Object.values(l.ask).join(" ").split(/[^\p{L}\p{M}'-]+/u));
-  const mapNames = shortNames(maps, common), weaponNames = shortNames(weapons, common), out: Said[] = [];
+  const mapNames = shortNames(maps, common), weaponNames = shortNames(weapons, common, l.figures), out: Said[] = [];
   const values: Record<string, [Slots, string][]> = {
     rule: Object.entries(l.rules).flatMap(([rule, s]) => list(s!).map((x): [Slots, string] => [{ rule: rule as Rule }, x])),
     map: maps.flatMap((m) => mapNames.get(m.id)!.map((x): [Slots, string] => [{ map: m.id }, x])),
@@ -92,9 +102,9 @@ const bagOf = (words: string[]): Bag => {
   for (const w of words) b.set(w, (b.get(w) ?? 0) + 1);
   return b;
 };
-/** The words of a text; its letters two by two when it is written without spaces. */
-export function cut(text: string): string[] {
-  if (!NO_SPACES.test(text)) return text.split(" ").filter(Boolean);
+/** The words of a text; its letters two by two when it is written without spaces. `silent`: the endings that are not heard. */
+export function cut(text: string, silent: RegExp | null = null): string[] {
+  if (!NO_SPACES.test(text)) return text.split(" ").filter(Boolean).map((w) => (silent && w.length > 3 ? w.replace(silent, "") : w));
   const s = text.replaceAll(" ", "");
   return s.length < 2 ? [s] : Array.from({ length: s.length - 1 }, (_, i) => s.slice(i, i + 2));
 }
@@ -105,16 +115,18 @@ export class Understanding {
   private rare = 1;
   private known: { said: Said; words: string[]; bag: Bag; total: number }[];
   private fillers: string[];
+  private silent: RegExp | null;
   constructor(l: Speech, private said: Said[]) {
+    this.silent = l.silent ? new RegExp(l.silent) : null;
     this.fillers = [...list(l.fill), "[unk]"].sort((a, b) => b.length - a.length);
     const asks = new Map<string, Set<string>>();
-    for (const x of said) for (const w of cut(x.text)) (asks.get(w) ?? asks.set(w, new Set()).get(w)!).add(x.ask);
+    for (const x of said) for (const w of cut(x.text, this.silent)) (asks.get(w) ?? asks.set(w, new Set()).get(w)!).add(x.ask);
     const n = new Set(said.map((x) => x.ask)).size;
     // "quoi" is in many sentences and says little; "palourdes" says a lot.
     for (const [w, s] of asks) this.weight.set(w, Math.log(1 + n / s.size));
     this.rare = Math.log(1 + n);
     this.known = said.map((x) => {
-      const words = cut(x.text), bag = bagOf(words);
+      const words = cut(x.text, this.silent), bag = bagOf(words);
       return { said: x, words, bag, total: this.sum(bag) };
     });
   }
@@ -132,7 +144,7 @@ export class Understanding {
   }
   private closest(s: string): { said: Said; score: number } | null {
     if (!s) return null;
-    const words = cut(s), bag = bagOf(words), total = this.sum(bag), pairs = new Set(words.slice(1).map((w, i) => `${words[i]} ${w}`));
+    const words = cut(s, this.silent), bag = bagOf(words), total = this.sum(bag), pairs = new Set(words.slice(1).map((w, i) => `${words[i]} ${w}`));
     let best: { said: Said; score: number } | null = null;
     for (const k of this.known) {
       let same = 0;

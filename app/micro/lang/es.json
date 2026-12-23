@@ -277,5 +277,20 @@
     "tired": "Entonces lo dejamos aquí. El juego seguirá ahí mañana. // Ve a descansar. Se gana más cuando se ha dormido.",
     "bye": "¡Hasta pronto! // ¡Hasta la próxima! // ¡Que vaya bien!",
     "noOk": "Como quieras. // Vale, sin problema."
+  },
+  "figures": {
+    "2000": "dos mil",
+    "3000": "tres mil",
+    "450": "cuatrocientos cincuenta",
+    "525": "quinientos veinticinco",
+    "85": "ochenta y cinco",
+    "89": "ochenta y nueve",
+    "47": "cuarenta y siete",
+    "79": "setenta y nueve",
+    "91": "noventa y uno",
+    "92": "noventa y dos",
+    "24": "veinticuatro",
+    "14": "catorce",
+    "4": "cuatro"
   }
 }

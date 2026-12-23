@@ -30,6 +30,10 @@ Deno.test("the sentences: what may be left out, and one of several words", () =>
   const n = shortNames([...MAPS, { id: "x", name: "Gare du Nord" }]);
   assertEquals(n.get("g"), ["gare aiguillat", "aiguillat"]);
   assertEquals(n.get("s"), ["sources sauret", "sources", "sauret"]);
+  // A name with a figure is said with it; without it, only when that is enough to tell which one.
+  const f = shortNames([{ id: "2", name: "Calibre 2000" }, { id: "3", name: "Calibre 3000" }, { id: "k", name: "Double Kelvin 525" }], new Set(), { "2000": "deux mille", "3000": "trois mille" });
+  assertEquals([f.get("2"), f.get("3"), f.get("k")], [["calibre deux mille", "deux mille"], ["calibre trois mille", "trois mille"], ["double kelvin", "double", "kelvin"]]);
+  assertEquals(french().u.find("je vaux quoi avec calibre deux mille")?.said, { ask: "with", slots: { weapon: "w" }, text: "je vaux quoi avec calibre deux mille" });
   const said = french().said;
   assertEquals(said.find((x) => x.text === "je vaux quoi sur sources")?.slots, { map: "s" });
   assertEquals(said.find((x) => x.text === "une pause de dix minutes")?.slots, { n: 10 });
@@ -65,9 +69,17 @@ Deno.test("understood: its name first, last, or not at all; a name lost in ordin
   assertEquals(ask("ce plat rouleau pont hier", 0.5).missed, false);
 });
 
+Deno.test("one or several sound alike: the same word", () => {
+  const { u } = french();
+  for (const x of ["c'est quoi la prochaine map", "c'est quoi la prochaines map", "les prochaine maps"]) assertEquals([u.find(x)?.said.ask, u.find(x)!.score > 0.95], ["next", true], x);
+  assertEquals(u.find("un autre")?.said.ask, "more");
+  assertEquals(u.find("est-ce que je devrais arrêter")?.said.ask, "continue");
+});
+
 Deno.test("Japanese and Chinese: compared letter by letter, wherever Vosk puts the spaces", () => {
   assertEquals(cut("次 の マップ"), cut("次のマップ"));
   assertEquals(cut("the next maps"), ["the", "next", "maps"]);
+  assertEquals(cut("tu sers les maps", /[sxtd]$/), ["tu", "ser", "les", "map"]);
 });
 
 Deno.test("every language can say and be asked the same things", () => {

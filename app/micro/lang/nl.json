@@ -277,5 +277,21 @@
     "tired": "Dan stoppen we hier. Het spel is er morgen ook nog. // Ga lekker rusten. Je wint meer als je geslapen hebt.",
     "bye": "Tot snel! // Tot de volgende keer! // Fijne dag nog!",
     "noOk": "Zoals je wilt. // Oké, geen probleem."
+  },
+  "figures": {
+    "52": "tweeënvijftig",
+    "96": "zesennegentig",
+    "450": "vierhonderdvijftig",
+    "525": "vijfhonderdvijfentwintig",
+    "85": "vijfentachtig",
+    "89": "negenentachtig",
+    "47": "zevenenveertig",
+    "79": "negenenzeventig",
+    "91": "eenennegentig",
+    "92": "tweeënnegentig",
+    "24": "vierentwintig",
+    "14": "veertien",
+    "3": "drie",
+    "4": "vier"
   }
 }

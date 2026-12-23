@@ -278,6 +278,22 @@
     "bye": "Bis bald! // Bis zum nächsten Mal! // Mach's gut!",
     "noOk": "Wie du magst. // Okay, kein Problem."
   },
+  "figures": {
+    "52": "zweiundfünfzig",
+    "96": "sechsundneunzig",
+    "450": "vierhundertfünfzig",
+    "525": "fünfhundertfünfundzwanzig",
+    "85": "fünfundachtzig",
+    "89": "neunundachtzig",
+    "47": "siebenundvierzig",
+    "79": "neunundsiebzig",
+    "91": "einundneunzig",
+    "92": "zweiundneunzig",
+    "24": "vierundzwanzig",
+    "14": "vierzehn",
+    "3": "drei",
+    "4": "vier"
+  },
   "shown": {
     "now": "welche Arena ist das",
     "weapon": "welche Waffe soll ich nehmen",
