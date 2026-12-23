@@ -2,20 +2,6 @@ name: essai
 on: { push: { branches: [essai-micro] } }
 permissions: { contents: read }
 jobs:
-  modeles:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - run: |
-          pip install -q vosk==0.3.45
-          mkdir m && cd m
-          for x in en-us-0.15 fr-0.22 de-0.15 es-0.42 it-0.22 nl-0.22 ja-0.22 ko-0.22 ru-0.22 cn-0.22; do
-            f=vosk-model-small-$x.zip
-            curl -sSfL -o $f --retry 3 https://alphacephei.com/vosk/models/$f && echo "MODEL $x $(stat -c %s $f) $(sha256sum $f | cut -d' ' -f1)" && unzip -q $f && du -sb vosk-model-small-$x | sed 's/^/UNZIPPED /'
-            ls vosk-model-small-$x vosk-model-small-$x/* | head -40 | tr '\n' ' '; echo
-          done
-      - run: python essai/voc.py
   windows:
     runs-on: windows-latest
     timeout-minutes: 25
@@ -26,26 +12,6 @@ jobs:
         with: { deno-version: v2.9.6 }
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with: { python-version: "3.12" }
-      - name: Tube nommé
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          $srv = Start-Job { 
-            $p = New-Object System.IO.Pipes.NamedPipeServerStream("discord-ipc-0", "InOut", 5, "Byte", "Asynchronous")
-            for ($k = 0; $k -lt 4; $k++) {
-              $p.WaitForConnection()
-              $b = New-Object byte[] 256
-              $n = $p.Read($b, 0, 256)
-              "server got $n bytes: " + [Text.Encoding]::ASCII.GetString($b, 0, $n)
-              $r = [Text.Encoding]::ASCII.GetBytes("pong$k")
-              $p.Write($r, 0, $r.Length); $p.Flush(); Start-Sleep 1; $p.Disconnect()
-            }
-          }
-          Start-Sleep 3
-          foreach ($how in "open", "net", "open2") {
-            deno run --no-prompt --allow-net --allow-read --allow-write --allow-env --allow-sys --allow-run=explorer.exe essai/pipe.ts $how
-          }
-          Receive-Job $srv
       - name: Programme et moteur
         shell: bash
         run: |
@@ -63,6 +29,17 @@ jobs:
           git clone -q --depth 1 https://github.com/LABSN/sound-ci-helpers.git $env:RUNNER_TEMP\son
           & $env:RUNNER_TEMP\son\windows\setup_sound.ps1
           Get-PnpDevice -Class AudioEndpoint | Format-Table Status, FriendlyName
+      - name: Autoriser le micro
+        shell: pwsh
+        run: |
+          foreach ($r in "HKLM", "HKCU") { foreach ($k in "microphone", "microphone\NonPackaged") {
+            $p = "${r}:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\$k"
+            Write-Host $p (Get-ItemProperty $p -ErrorAction SilentlyContinue).Value
+            if (-not (Test-Path $p)) { New-Item -Force $p | Out-Null }
+            Set-ItemProperty $p -Name Value -Value Allow
+          } }
+          Restart-Service -Name camsvc -Force -ErrorAction SilentlyContinue
+          Get-Service camsvc, AudioSrv | Format-Table
       - name: Phrases
         shell: powershell
         run: |

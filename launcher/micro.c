@@ -907,22 +907,34 @@ static void textOf(const char *json, const char *key, char *out, size_t cap) {
   }
   out[n] = 0;
 }
-/* Where the last of the listed sayings ("|a b|c|") ends in the text, as whole words; -1: none of them is in it. */
-static int lastOf(const char *text, const char *list) {
+/* Whether one of the listed sayings ("|a b|c|") is in the text, as whole words; `whole`: is all there is ("[unk]": a noise).
+   The words Vosk was given may be cut in two (known): the spaces do not count when the whole text is compared. */
+static int says(const char *text, const char *list, int whole) {
   char padded[1100], want[220];
-  int best = -1;
-  snprintf(padded, sizeof padded, " %s ", text);
+  int n = snprintf(padded, sizeof padded, " %.1000s ", text);
+  if (whole) {
+    for (char *at; (at = strstr(padded, "[unk]"));) memset(at, ' ', 5);
+    int k = 0;
+    for (int i = 0; i < n; i++)
+      if (padded[i] != ' ') padded[k++] = padded[i];
+    padded[k] = 0;
+  }
   for (const char *p = list; *p == '|' && p[1];) {
     const char *end = strchr(p + 1, '|');
-    if (!end) break;
-    int n = snprintf(want, sizeof want, " %.*s ", (int)(end - p - 1), p + 1);
-    for (const char *at = padded; (at = strstr(at, want)); at++) {
-      int stop = (int)(at - padded) + n - 2;
-      if (stop > best) best = stop;
+    if (!end || end - p > 200) break;
+    if (whole) {
+      int k = 0;
+      for (const char *c = p + 1; c < end; c++)
+        if (*c != ' ') want[k++] = *c;
+      want[k] = 0;
+      if (k && !strcmp(padded, want)) return 1;
+    } else {
+      snprintf(want, sizeof want, " %.*s ", (int)(end - p - 1), p + 1);
+      if (strstr(padded, want)) return 1;
     }
     p = end;
   }
-  return best;
+  return 0;
 }
 static void tellHeard(const char *json, int name, int open, int talking) {
   Buf b = {0};
@@ -946,18 +958,15 @@ static void sentence(const char *json, int talking) {
   c = g_cfg;
   int open = now() < g_openUntil;
   unlock();
-  int name = lastOf(text, c.wake);
-  if (talking) {
-    if (lastOf(text, c.stops) >= 0) tellHeard(json, name >= 0, open, 1);
-    return;
-  }
-  if (name >= 0 && !text[name]) { /* its name alone: the question comes after */
+  int name = says(text, c.wake, 0);
+  if (says(text, c.wake, 1)) { /* its name alone: the question comes after */
     g_armed = now() + ARMED_MS;
     g_askAt = now() + ASK_MS;
     return;
   }
-  if (name < 0 && !open && now() >= g_armed) return;
-  tellHeard(json, name >= 0 || now() < g_armed, open, 0);
+  /* While it talks, the microphone hears it too: only its name or "stop" gets through. */
+  if (talking ? !name && !says(text, c.stops, 0) : !name && !open && now() >= g_armed) return;
+  tellHeard(json, name || now() < g_armed, open, talking);
   g_armed = g_askAt = 0;
 }
 
