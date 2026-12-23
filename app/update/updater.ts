@@ -51,7 +51,7 @@ const exists = async (p: string) => !!(await Deno.stat(p).catch(() => null));
 const removeAll = (p: string) => Deno.remove(p, { recursive: true }).catch(() => {});
 const readText = (p: string) => Deno.readTextFile(p).catch(() => null);
 
-class UpdateFailure extends Error {
+export class UpdateFailure extends Error {
   constructor(readonly code: UpdateError, detail?: string) {
     super(detail ? `${code}: ${detail}` : code);
   }
@@ -59,6 +59,35 @@ class UpdateFailure extends Error {
 
 function hex(bytes: ArrayBuffer): string {
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+export const sha256 = async (bytes: Uint8Array<ArrayBuffer>) => hex(await crypto.subtle.digest("SHA-256", bytes));
+
+/** A whole file; `on` follows it, from 0 to 0.99. `size` 0: unknown. */
+export async function download(get: typeof fetch, url: string, userAgent: string, size: number, on: (share: number) => void): Promise<Uint8Array<ArrayBuffer>> {
+  const res = await get(url, { headers: { "user-agent": userAgent } }).catch((e) => {
+    throw new UpdateFailure("download", String(e));
+  });
+  if (!res.ok || !res.body) {
+    await res.body?.cancel();
+    throw new UpdateFailure("download", `HTTP ${res.status}`);
+  }
+  const total = size || Number(res.headers.get("content-length")) || 0;
+  const chunks: Uint8Array[] = [];
+  let got = 0;
+  try {
+    for await (const c of res.body) {
+      chunks.push(c);
+      got += c.length;
+      if (total) on(Math.min(0.99, got / total));
+    }
+  } catch (e) {
+    throw new UpdateFailure("download", String(e));
+  }
+  if (size && got !== size) throw new UpdateFailure("download", `${got} bytes instead of ${size}`);
+  const out = new Uint8Array(got);
+  let at = 0;
+  for (const c of chunks) (out.set(c, at), at += c.length);
+  return out;
 }
 
 function info(r: Release): UpdateInfo {
@@ -197,8 +226,8 @@ export class Updater {
     this.st = { ...this.st, state: "downloading", progress: 0, error: null };
     try {
       const want = rel.zip.sha256 ?? (await this.publishedHash(rel.zip.hashUrl!));
-      const bytes = await this.download(rel.zip.url, rel.zip.size);
-      if (hex(await crypto.subtle.digest("SHA-256", bytes)) !== want) throw new UpdateFailure("bad_hash");
+      const bytes = await download(this.fetch, rel.zip.url, this.o.userAgent, rel.zip.size, (x) => (this.st.progress = x));
+      if (await sha256(bytes) !== want) throw new UpdateFailure("bad_hash");
       const partial = join(this.dir, "SPLATS.partial"), staged = join(this.dir, "SPLATS");
       try {
         await Deno.mkdir(this.dir, { recursive: true });
@@ -240,33 +269,6 @@ export class Updater {
     const m = /\b([0-9a-f]{64})\b/i.exec(await res.text());
     if (!m) throw new UpdateFailure("download", "hash file without a SHA-256");
     return m[1].toLowerCase();
-  }
-
-  private async download(url: string, size: number): Promise<Uint8Array<ArrayBuffer>> {
-    const res = await this.fetch(url, { headers: { "user-agent": this.o.userAgent } }).catch((e) => {
-      throw new UpdateFailure("download", String(e));
-    });
-    if (!res.ok || !res.body) {
-      await res.body?.cancel();
-      throw new UpdateFailure("download", `HTTP ${res.status}`);
-    }
-    const total = size || Number(res.headers.get("content-length")) || 0;
-    const chunks: Uint8Array[] = [];
-    let got = 0;
-    try {
-      for await (const c of res.body) {
-        chunks.push(c);
-        got += c.length;
-        if (total) this.st.progress = Math.min(0.99, got / total);
-      }
-    } catch (e) {
-      throw new UpdateFailure("download", String(e));
-    }
-    if (size && got !== size) throw new UpdateFailure("download", `${got} bytes instead of ${size}`);
-    const out = new Uint8Array(got);
-    let at = 0;
-    for (const c of chunks) (out.set(c, at), at += c.length);
-    return out;
   }
 
   private fail(e: unknown, what: string) {

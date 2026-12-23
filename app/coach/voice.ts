@@ -216,6 +216,8 @@ export const WEB = "web:";
 /** Says something on the PC, in place of what was being said. */
 export const speak = (run: string, parts: Part[], s: VoiceSettings, lang: AppLang) =>
   write(run, { text: toned(parts), xml: "1", voice: s.id?.startsWith(WEB) ? "" : s.id ?? "", langs: VOICE_LANGS[lang], rate: String(s.rate), volume: String(s.volume) });
+/** Cuts it short. */
+export const hush = (run: string) => write(run, { hush: "1" });
 /** Asks the launcher which voices the PC has. */
 export const askVoices = (run: string) => write(run, { list: "1" });
 

@@ -592,7 +592,8 @@
     "done": "Bekeken",
     "note": "Notitie",
     "notePlaceholder": "wat je eruit haalt…",
-    "none": "Niets terug te kijken in deze sessie."
+    "none": "Niets terug te kijken in deze sessie.",
+    "asked": "Met je stem bewaard"
   },
   "settings": {
     "title": "Instellingen",
@@ -2664,8 +2665,8 @@
       "x": "Dat ben jij, een seizoen eerder, op dezelfde dag. Bij X-matches, per modus."
     },
     "voice": {
-      "t": "SPLATS kan tegen je praten",
-      "x": "Een zin tussen twee matches, als een vriend naast je. Staat eerst uit: je zet hem aan bij Instellingen en kiest stem en onderwerpen."
+      "t": "SPLATS praat tegen je, en jij kunt terugpraten",
+      "x": "Een zin tussen twee matches, als een vriend naast je. En zeg \"Splats\" om te vragen wat er komt, hoe je XP ervoor staat, of om een tip. Beide staan eerst uit: Instellingen, De stem."
     }
   },
   "studio": {
@@ -3748,5 +3749,93 @@
     "xp": "{n} XP in {rule}.",
     "defis": "{a} van 3 uitdagingen.",
     "map": "Beste map: {name}."
+  },
+  "dstatus": {
+    "title": "Je Discord-status",
+    "help": "Terwijl je speelt, zien je vrienden je match onder je naam. Hij verdwijnt vanzelf aan het einde van je sessie.",
+    "off": "Nog niet gekoppeld",
+    "offHelp": "Niets in te typen: SPLATS vraagt het aan de Discord-app die op deze pc openstaat.",
+    "linked": "Gekoppeld aan {name}",
+    "open": "Discord staat open op deze pc.",
+    "closed": "Discord is gesloten. De status komt terug zodra je het opent.",
+    "waiting": "SPLATS zoekt Discord…",
+    "error": "Discord weigerde: {msg}",
+    "link": "Discord koppelen",
+    "unlink": "Ontkoppelen",
+    "shows": "Wat hij toont",
+    "mode": "Modus en regel",
+    "score": "Setstand",
+    "scoreHelp": "Bijgewerkt na elke match",
+    "xp": "X-power van de sessie",
+    "xpHelp": "Het totaal sinds je eerste match",
+    "buttonOpt": "Knop \"Ontdek SPLATS\"",
+    "buttonHelp": "Je vrienden zien hem, jij niet: Discord verbergt hem voor jou.",
+    "private": "Stil blijven tijdens privégevechten",
+    "privateHelp": "Niemand weet dat je een scrim speelt.",
+    "seen": "Wat je vrienden zien",
+    "plays": "Speelt SPLATS",
+    "example": "Voorbeeld, met je laatste match",
+    "nothing": "Verder niets. De status verschijnt hier zodra Discord gekoppeld is en je speelt.",
+    "elapsed": "{t} verstreken",
+    "set": "Set: {a} tegen {b}",
+    "session": "Sessie: {w} van {n}",
+    "playing": "Midden in een sessie",
+    "button": "Ontdek SPLATS"
+  },
+  "micro": {
+    "title": "Praat ertegen",
+    "help": "Zeg \"Splats\" en dan je vraag, zonder de controller neer te leggen. Je pc antwoordt hardop.",
+    "installHelp": "Hiervoor kan niets op je pc meeluisteren. SPLATS downloadt wat nodig is om je taal te begrijpen. Het geluid blijft bij jou: niet bewaard, niet verstuurd.",
+    "install": "Installeren ({n} MB)",
+    "installing": "Downloaden: {p}%",
+    "err": {
+      "download": "Het downloaden is mislukt. Controleer je verbinding en probeer het opnieuw.",
+      "bad_hash": "Het ontvangen bestand is niet het verwachte: SPLATS heeft het weggegooid. Probeer het later opnieuw.",
+      "not_writable": "Kan niet naar de schijf schrijven. Misschien blokkeert een virusscanner het programma dat luistert."
+    },
+    "na": "Alleen beschikbaar in de geïnstalleerde versie van SPLATS.",
+    "on": "SPLATS luistert naar je",
+    "onHelp": "Je kunt het ook uitzetten via het SPLATS-pictogram bij de klok, of door \"stop met luisteren\" te zeggen.",
+    "st": {
+      "on": "Microfoon open: het hoort je.",
+      "starting": "Even klaarzetten…",
+      "paused": "Microfoon uit.",
+      "call": "Uit, je zit in een spraakgesprek. Daarna komt het vanzelf terug.",
+      "live": "Uit, je bent live. Daarna komt het vanzelf terug.",
+      "missing": "Geen microfoon gevonden. Sluit er een aan, hij wordt vanzelf gezien.",
+      "denied": "Windows blokkeert de microfoon. In de Windows-instellingen: Privacy en beveiliging, Microfoon, en sta bureaublad-apps toe.",
+      "error": "De microfoon reageert niet ({code}). Misschien houdt een ander programma hem bezet."
+    },
+    "reopen": "Weer aanzetten",
+    "device": "Microfoon",
+    "deviceAuto": "Die van Windows",
+    "name": "Je noemt het",
+    "nameHelp": "Als het je niet goed hoort, probeer dan de andere.",
+    "call": "Uit tijdens spraakgesprekken",
+    "callHelp": "Discord, TeamSpeak of een gesprek in je browser. De microfoon komt terug zodra je ophangt.",
+    "live": "Uit tijdens het streamen",
+    "liveHelp": "Zodra OBS of Streamlabs streamt. De microfoon komt terug als de stream stopt.",
+    "key": "Sneltoets",
+    "keyHelp": "Zet de microfoon aan of uit, ook als SPLATS achter een ander venster staat.",
+    "keyNone": "Geen",
+    "keyTaken": "Een ander programma gebruikt deze sneltoets al.",
+    "try": "Probeer het",
+    "trySay": "\"{name}, {q}?\"",
+    "heard": "Het hoorde",
+    "answered": "Het antwoordde",
+    "notHeard": "Nog niets.",
+    "what": "Wat je kunt zeggen",
+    "whatHelp": "Dit zijn voorbeelden, het begrijpt meerdere manieren. Na een antwoord ga je verder zonder zijn naam: \"{a}\", \"{b}\", \"{c}\".",
+    "g": {
+      "play": "Terwijl je speelt",
+      "you": "Waar je staat",
+      "grow": "Om beter te worden",
+      "more": "En ook"
+    },
+    "remove": "Verwijderen",
+    "removeHelp": "Verwijdert alles wat luistert en maakt {n} MB vrij.",
+    "removeSure": "Alles verwijderen?",
+    "credit": "Spraakherkenning zonder internet: Vosk, vrije software.",
+    "pause": "Pauze bezig: hij waarschuwt je om {time}."
   }
 }

@@ -10,7 +10,11 @@ BEGIN
     BLOCK "040C04B0"
     BEGIN
       VALUE "CompanyName", "SPLATS"
+#ifdef MICRO
+      VALUE "FileDescription", "SPLATS - microphone"
+#else
       VALUE "FileDescription", "SPLATS - tracker Splatoon 3"
+#endif
       VALUE "FileVersion", SPLATS_VERSION
       VALUE "ProductName", "SPLATS"
       VALUE "ProductVersion", SPLATS_VERSION

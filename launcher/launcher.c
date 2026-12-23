@@ -1,6 +1,8 @@
 // SPLATS.exe — tray launcher for the SPLATS engine (Deno).
 // Starts the engine hidden, keeps it alive, shows a tray icon, manages "start with Windows", and applies the
 // self-updates the engine stages in .update\SPLATS (swap with rollback, then start the new SPLATS.exe).
+// 1.9.1: says the engine's sentences, gives its status to the Discord app of this PC, and starts the program that
+// listens (micro.c) when the player has installed it. Nothing in SPLATS.exe itself can listen.
 // Build: see build.sh (zig cc, x86_64-windows-gnu, -municode -mwindows).
 #define WIN32_LEAN_AND_MEAN
 #ifndef UNICODE
@@ -24,6 +26,7 @@
 #define ID_OPEN 1001
 #define ID_AUTOSTART 1002
 #define ID_QUIT 1003
+#define ID_MICRO 1004
 #define TIMER_RESTART 1
 #define TIMER_AUTOSTART_SYNC 2
 #define TIMER_OPEN 3 /* first start: open SPLATS once the engine has written its port */
@@ -37,6 +40,8 @@ static const wchar_t *RUN_KEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\
 static wchar_t g_exe[MAX_PATH], g_dir[MAX_PATH], g_data[MAX_PATH], g_runDir[MAX_PATH], g_upd[MAX_PATH];
 static HWND g_hwnd;
 static HANDLE g_job, g_proc, g_mutex;
+static HANDLE g_talking; /* set while a voice of Windows speaks: the program that listens must not hear it (micro.c) */
+static BOOL g_saying = FALSE;
 static NOTIFYICONDATAW g_nid;
 static BOOL g_notifyOn = TRUE; /* the engine only writes notifications when they are enabled */
 static UINT g_taskbarCreated;
@@ -379,7 +384,13 @@ static BOOL voiceSpeaks(const wchar_t *id, const wchar_t *langs, const wchar_t *
   return FALSE;
 }
 
-/* <data>\run\say.json: { "list": "1" } writes the voices in run\voices.txt; { "text", "voice", "langs", "rate", "volume" }
+static void talking(BOOL on) {
+  g_saying = on;
+  if (g_talking) on ? SetEvent(g_talking) : ResetEvent(g_talking);
+}
+
+/* <data>\run\say.json: { "list": "1" } writes the voices in run\voices.txt; { "hush": "1" } stops the one that speaks;
+   { "text", "voice", "langs", "rate", "volume" }
    says the text (with SAPI's tags for the tone when "xml" is there), over whatever was being said. run\voice then holds "ok", "none" (no voice for this language) or "error" and
    Windows' own number for it. */
 static void sayEngineText(void) {
@@ -406,6 +417,10 @@ static void sayEngineText(void) {
       MoveFileExW(tmp, out, MOVEFILE_REPLACE_EXISTING);
     }
   }
+  if (g_voice && jsonString(wide, L"hush", v, 300)) {
+    ISpVoice_Speak(g_voice, NULL, SPF_PURGEBEFORESPEAK | SPF_ASYNC, NULL);
+    talking(FALSE);
+  }
   if (!jsonString(wide, L"text", text, 1200) || !text[0]) return;
   joinPath(out, MAX_PATH, g_runDir, L"voice");
   ISpObjectToken *t = jsonString(wide, L"voice", v, 300) && v[0] ? eachVoice(voiceIs, v) : NULL;
@@ -426,6 +441,7 @@ static void sayEngineText(void) {
     ISpVoice_SetRate(g_voice, rate < -10 ? -10 : rate > 10 ? 10 : rate);
     ISpVoice_SetVolume(g_voice, (USHORT)(volume < 0 ? 0 : volume > 100 ? 100 : volume));
     if (SUCCEEDED(hr)) hr = ISpVoice_Speak(g_voice, text, SPF_ASYNC | (jsonString(wide, L"xml", v, 300) ? SPF_IS_XML : SPF_IS_NOT_XML), NULL);
+    talking(SUCCEEDED(hr)); /* the main loop hears of its end */
   }
   ISpObjectToken_Release(t);
   char said[32] = "ok";
@@ -462,6 +478,186 @@ static void showEngineNotification(void) {
   if (!jsonString(wide, L"title", title, 64)) return; /* a sound alone (stop-loss with notifications off, or a test) */
   if (!jsonString(wide, L"body", body, 256)) body[0] = 0;
   balloonFlags(title, body, NIIF_INFO | (withSound ? NIIF_NOSOUND : 0));
+}
+
+/* ---------- the program that listens (1.9.1, micro.c) ---------- */
+
+static HANDLE g_micro = NULL;
+static DWORD g_microTick = 0;
+
+/* <data>\run\micro, written by the engine: "1" it must run, "2" it runs and the player has closed the microphone, "0". */
+static char microWanted(void) {
+  wchar_t p[MAX_PATH];
+  char buf[8];
+  joinPath(p, MAX_PATH, g_runDir, L"micro");
+  return readSmallFile(p, buf, sizeof buf) > 0 && (buf[0] == '1' || buf[0] == '2') ? buf[0] : 0;
+}
+static void stopMicro(void) {
+  if (!g_micro) return;
+  TerminateProcess(g_micro, 0); /* it keeps nothing: the microphone closes with it */
+  WaitForSingleObject(g_micro, 2000);
+  CloseHandle(g_micro);
+  g_micro = NULL;
+}
+/* Started, started again if it stopped, or stopped, as the engine asks. It only comes with <data>\micro (app/micro/pack.ts). */
+static void syncMicro(void) {
+  if (!microWanted() || !g_proc) {
+    stopMicro();
+    return;
+  }
+  if (g_micro && WaitForSingleObject(g_micro, 0) != WAIT_TIMEOUT) {
+    CloseHandle(g_micro);
+    g_micro = NULL;
+  }
+  if (g_micro || (g_microTick && GetTickCount() - g_microTick < 5000)) return;
+  g_microTick = GetTickCount();
+  wchar_t dir[MAX_PATH], exe[MAX_PATH];
+  static wchar_t cmd[2 * MAX_PATH + 16];
+  joinPath(dir, MAX_PATH, g_data, L"micro");
+  joinPath(exe, MAX_PATH, dir, L"SPLATS-micro.exe");
+  if (!fileExists(exe)) return;
+  swprintf(cmd, sizeof cmd / sizeof cmd[0], L"\"%ls\" \"%ls\"", exe, g_data);
+  STARTUPINFOW si;
+  ZeroMemory(&si, sizeof si);
+  si.cb = sizeof si;
+  PROCESS_INFORMATION pi;
+  if (!CreateProcessW(exe, cmd, NULL, NULL, FALSE, CREATE_SUSPENDED, NULL, dir, &si, &pi)) return;
+  AssignProcessToJobObject(g_job, pi.hProcess); /* it never outlives SPLATS */
+  ResumeThread(pi.hThread);
+  CloseHandle(pi.hThread);
+  g_micro = pi.hProcess;
+}
+static void flipMicro(void) {
+  HANDLE e = OpenEventW(EVENT_MODIFY_STATE, FALSE, L"Local\\SPLATS-micro-toggle");
+  if (!e) return;
+  SetEvent(e);
+  CloseHandle(e);
+}
+
+/* ---------- the Discord status (1.9.1) ---------- */
+
+/* The Discord app of this PC answers on a named pipe: no account, no password, nothing on the network. The engine writes
+   <data>\run\discord.json: SPLATS's number at Discord, a line break, then what to show ("%PID%" is ours); the file goes
+   away and so does the status. How it went is in run\discord: "ok", the account's id, picture and name; "closed" while
+   Discord is not open; "error" and what it said. */
+static HANDLE g_pipe = INVALID_HANDLE_VALUE;
+
+static BOOL pipeSend(int op, const char *json) {
+  static char out[8 + 4096];
+  DWORD n = (DWORD)strlen(json), put = 0;
+  if (n > 4096) return FALSE;
+  memcpy(out, &op, 4);
+  memcpy(out + 4, &n, 4);
+  memcpy(out + 8, json, n);
+  return WriteFile(g_pipe, out, n + 8, &put, NULL) && put == n + 8;
+}
+/* The next message, if there is one: its kind, -1 when there is none, -2 when Discord has closed the pipe. */
+static int pipeRead(char *out, DWORD cap) {
+  DWORD there = 0, got = 0, head[2];
+  if (!PeekNamedPipe(g_pipe, head, 8, &got, &there, NULL)) return -2;
+  if (got < 8 || there < 8 + head[1]) return -1;
+  if (!ReadFile(g_pipe, head, 8, &got, NULL)) return -2;
+  DWORD left = head[1], n = 0;
+  while (left) {
+    char skip[256];
+    DWORD want = n + 1 < cap ? min(left, cap - 1 - n) : min(left, sizeof skip);
+    if (!ReadFile(g_pipe, n + 1 < cap ? out + n : skip, want, &got, NULL) || !got) return -2;
+    if (n + 1 < cap) n += got;
+    left -= got;
+  }
+  out[n] = 0;
+  return (int)head[0];
+}
+/* A string of Discord's JSON, as it is (its escapes are kept: the engine reads it). */
+static void rawString(const char *json, const char *key, char *out, size_t cap) {
+  char pat[32];
+  snprintf(pat, sizeof pat, "\"%s\":\"", key);
+  const char *p = strstr(json, pat);
+  size_t n = 0;
+  if (p)
+    for (p += strlen(pat); *p && *p != '"' && n + 2 < cap;) {
+      if (*p == '\\' && p[1]) out[n++] = *p++;
+      out[n++] = *p++;
+    }
+  out[n] = 0;
+}
+static void discordSays(const char *text) {
+  static char last[700] = "?";
+  wchar_t p[MAX_PATH];
+  if (!strcmp(last, text)) return;
+  snprintf(last, sizeof last, "%s", text);
+  joinPath(p, MAX_PATH, g_runDir, L"discord");
+  writeSmallFile(p, text);
+}
+static DWORD WINAPI discordLoop(LPVOID arg) {
+  (void)arg;
+  static char want[4097], sent[4097], in[8193], line[700], cmd[4097];
+  char app[40] = "";
+  wchar_t file[MAX_PATH], name[64];
+  BOOL ready = FALSE;
+  joinPath(file, MAX_PATH, g_runDir, L"discord.json");
+  for (;; Sleep(700)) {
+    char *json = readSmallFile(file, want, sizeof want) > 0 ? strchr(want, '\n') : NULL;
+    if (json) *json++ = 0;
+    if (!json || (g_pipe != INVALID_HANDLE_VALUE && strcmp(app, want))) { /* nothing to show any more, or another number */
+      if (g_pipe != INVALID_HANDLE_VALUE) CloseHandle(g_pipe); /* Discord takes the status away by itself */
+      g_pipe = INVALID_HANDLE_VALUE;
+      ready = FALSE;
+      sent[0] = 0;
+      if (!json) {
+        discordSays("");
+        continue;
+      }
+    }
+    if (g_pipe == INVALID_HANDLE_VALUE) {
+      for (int i = 0; i < 10 && g_pipe == INVALID_HANDLE_VALUE; i++) {
+        swprintf(name, 64, L"\\\\.\\pipe\\discord-ipc-%d", i);
+        g_pipe = CreateFileW(name, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
+      }
+      if (g_pipe == INVALID_HANDLE_VALUE) {
+        discordSays("closed");
+        Sleep(4000);
+        continue;
+      }
+      snprintf(app, sizeof app, "%.39s", want);
+      snprintf(cmd, sizeof cmd, "{\"v\":1,\"client_id\":\"%s\"}", app);
+      ready = sent[0] = 0;
+      pipeSend(0, cmd);
+    }
+    int kind;
+    while ((kind = pipeRead(in, sizeof in)) >= 0) {
+      char a[64], b[128], c[256];
+      if (kind == 3) pipeSend(4, in); /* a ping */
+      else if (kind == 2 || strstr(in, "\"evt\":\"ERROR\"")) {
+        rawString(in, "message", c, sizeof c);
+        snprintf(line, sizeof line, "error\t%s", c);
+        discordSays(line);
+        if (kind == 2) break;
+      } else if (strstr(in, "\"evt\":\"READY\"")) {
+        const char *user = strstr(in, "\"user\":");
+        rawString(user ? user : "", "id", a, sizeof a);
+        rawString(user ? user : "", "avatar", b, sizeof b);
+        rawString(user ? user : "", "global_name", c, sizeof c);
+        if (!c[0]) rawString(user ? user : "", "username", c, sizeof c);
+        snprintf(line, sizeof line, "ok\t%s\t%s\t%s", a, b, c);
+        discordSays(line);
+        ready = TRUE;
+      }
+    }
+    if (kind == -2 || kind == 2) { /* Discord was closed, or does not want us: tried again later */
+      CloseHandle(g_pipe);
+      g_pipe = INVALID_HANDLE_VALUE;
+      if (kind == -2) discordSays("closed");
+      Sleep(kind == 2 ? 30000 : 4000);
+      continue;
+    }
+    if (!ready || !strcmp(sent, json)) continue;
+    strcpy(sent, json);
+    char *pid = strstr(json, "%PID%");
+    if (pid) snprintf(cmd, sizeof cmd, "%.*s%lu%s", (int)(pid - json), json, (unsigned long)GetCurrentProcessId(), pid + 5);
+    else snprintf(cmd, sizeof cmd, "%s", json);
+    pipeSend(1, cmd);
+  }
 }
 
 /* ---------- start with Windows ---------- */
@@ -571,6 +767,7 @@ static BOOL startEngine(void);
 
 /* The engine exited with EXIT_UPDATE: swap the files, then hand over to the new SPLATS.exe. */
 static void onUpdateExit(void) {
+  stopMicro();
   if (updateStaged() && applyUpdate()) {
     if (startNewLauncher(L" --no-open --updated")) {
       g_quitting = TRUE;
@@ -630,6 +827,8 @@ static void showMenu(void) {
   HMENU m = CreatePopupMenu();
   AppendMenuW(m, MF_STRING, ID_OPEN, T(L"Ouvrir SPLATS", L"Open SPLATS"));
   AppendMenuW(m, MF_STRING | (autostartEnabled() ? MF_CHECKED : 0), ID_AUTOSTART, T(L"Lancer avec Windows", L"Start with Windows"));
+  char micro = microWanted();
+  if (micro) AppendMenuW(m, MF_STRING | (micro == '1' ? MF_CHECKED : 0), ID_MICRO, T(L"Micro ouvert", L"Microphone on"));
   AppendMenuW(m, MF_SEPARATOR, 0, NULL);
   AppendMenuW(m, MF_STRING, ID_QUIT, T(L"Quitter", L"Quit"));
   SetMenuDefaultItem(m, ID_OPEN, FALSE);
@@ -675,6 +874,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
       writeSmallFile(p, on ? "1\n" : "0\n");
       break;
     }
+    case ID_MICRO: flipMicro(); break;
     case ID_QUIT: quit(); break;
     }
     return 0;
@@ -696,6 +896,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
       syncAutostartFromFile();
       showEngineNotification();
       sayEngineText();
+      syncMicro();
     }
     return 0;
   case WM_ENDSESSION:
@@ -730,6 +931,10 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show) {
     return 0;
   }
 
+  g_talking = CreateEventW(NULL, TRUE, FALSE, L"Local\\SPLATS-talking");
+  wchar_t old[MAX_PATH]; /* what the last SPLATS showed on Discord: the engine says it again if it still holds */
+  joinPath(old, MAX_PATH, g_runDir, L"discord.json");
+  DeleteFileW(old);
   g_job = CreateJobObjectW(NULL, NULL);
   JOBOBJECT_EXTENDED_LIMIT_INFORMATION lim;
   ZeroMemory(&lim, sizeof lim);
@@ -764,11 +969,31 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdLine, int show) {
     quit();
   }
   SetTimer(g_hwnd, TIMER_AUTOSTART_SYNC, 5000, NULL);
+  CloseHandle(CreateThread(NULL, 0, discordLoop, NULL, 0, NULL));
 
+  /* 1.9.1: a file that comes in <data>\run is read at once (an answer cannot wait for the next tick), and so is the end
+     of a sentence. */
+  HANDLE change = FindFirstChangeNotificationW(g_runDir, FALSE, FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_LAST_WRITE);
   MSG msg;
-  while (GetMessageW(&msg, NULL, 0, 0) > 0) {
-    TranslateMessage(&msg);
-    DispatchMessageW(&msg);
+  msg.message = 0;
+  while (msg.message != WM_QUIT) {
+    HANDLE on[2];
+    DWORD n = 0;
+    if (change != INVALID_HANDLE_VALUE) on[n++] = change;
+    if (g_saying && g_voice) on[n++] = ISpVoice_SpeakCompleteEvent(g_voice);
+    DWORD r = MsgWaitForMultipleObjects(n, on, FALSE, INFINITE, QS_ALLINPUT);
+    if (r < WAIT_OBJECT_0 + n) {
+      if (on[r - WAIT_OBJECT_0] == change) {
+        FindNextChangeNotification(change);
+        sayEngineText();
+        syncMicro();
+      } else talking(FALSE);
+      continue;
+    }
+    while (msg.message != WM_QUIT && PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
+      TranslateMessage(&msg);
+      DispatchMessageW(&msg);
+    }
   }
   if (g_mutex) {
     ReleaseMutex(g_mutex);

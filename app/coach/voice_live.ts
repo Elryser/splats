@@ -15,6 +15,8 @@ export class VoiceRoom {
   private n = 0;
   /** Who said the last sentence: the page ("web"), or Windows in its place ("back"). */
   last: "web" | "back" | null = null;
+  /** Told when a window starts and stops talking: the microphone hears it too. */
+  onTalk: (on: boolean) => void = () => {};
   constructor(private take = TAKE_MS, private start = START_MS) {}
 
   /** Hands a sentence over; `back` says it with Windows if no window does. */
@@ -25,6 +27,16 @@ export class VoiceRoom {
     const n = ++this.n;
     this.cur = { n, taken: false, back, timer: setTimeout(() => this.fail(n), this.take) };
     for (const p of [...this.pages]) p.send(`data: ${JSON.stringify({ n, ...told })}\n\n`);
+  }
+  /** Cuts short what a window is saying. */
+  hush(): void {
+    this.drop();
+    for (const p of [...this.pages]) p.send("event: hush\ndata: 1\n\n");
+  }
+  /** Shows a page in the open windows (1.9.1, asked aloud); false: there is none. */
+  open(page: string): boolean {
+    for (const p of [...this.pages]) p.send(`event: page\ndata: ${JSON.stringify(page)}\n\n`);
+    return this.pages.size > 0;
   }
   /** A window asks for the sentence: only the first one gets it. */
   claim(n: number): boolean {
@@ -41,9 +53,12 @@ export class VoiceRoom {
     else {
       this.drop();
       this.last = "web";
+      this.onTalk(true);
     }
     return true;
   }
+  /** The window has finished. */
+  over = () => this.onTalk(false);
   private fail(n: number) {
     if (this.cur?.n !== n) return;
     const { back } = this.cur;

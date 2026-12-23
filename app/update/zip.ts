@@ -67,14 +67,14 @@ function commonRoot(entries: Entry[]): string | null {
   return files.every((e) => e.path.includes("/") && e.path.split("/")[0] === first) ? first : null;
 }
 
-/** Extracts every file into dest (created if needed) and returns how many files were written. */
-export async function extractZip(bytes: Uint8Array<ArrayBuffer>, dest: string): Promise<number> {
+/** Extracts every file (or those `keep` says yes to) into dest (created if needed) and returns how many files were written. */
+export async function extractZip(bytes: Uint8Array<ArrayBuffer>, dest: string, keep: (path: string) => boolean = () => true): Promise<number> {
   const entries = readEntries(bytes);
   const root = commonRoot(entries);
   let n = 0;
   for (const e of entries) {
     const rel = root ? e.path.split("/").slice(1).join("/") : e.path;
-    if (!rel) continue;
+    if (!rel || (!e.dir && !keep(rel))) continue;
     const target = join(dest, ...rel.split("/"));
     if (e.dir) {
       await Deno.mkdir(target, { recursive: true });

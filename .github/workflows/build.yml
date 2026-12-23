@@ -59,7 +59,7 @@ jobs:
         run: |
           python -m pip install --quiet --require-hashes --only-binary :all: -r launcher/requirements.txt
           mkdir -p dist-launcher
-          PYTHON=python bash launcher/build.sh "$PWD/dist-launcher/SPLATS.exe"
+          PYTHON=python bash launcher/build.sh "$PWD/dist-launcher/SPLATS.exe" "$PWD/dist-launcher/SPLATS-micro.exe"
           python -m ziglang cc -target x86_64-windows-gnu -O2 -Wall tests/launcher_voice.c -o "$RUNNER_TEMP/voice.exe" -lshell32 -luser32 -ladvapi32 -lwinmm -lole32
           "$RUNNER_TEMP/voice.exe"
 
@@ -80,7 +80,7 @@ jobs:
 
       - name: Package
         shell: pwsh
-        run: deno run -A scripts/package.ts --out dist/SPLATS --deno (Get-Command deno).Source --launcher dist-launcher/SPLATS.exe --notes dist/RELEASE_NOTES.md
+        run: deno run -A scripts/package.ts --out dist/SPLATS --deno (Get-Command deno).Source --launcher dist-launcher/SPLATS.exe --micro dist-launcher/SPLATS-micro.exe --notes dist/RELEASE_NOTES.md
 
       - name: Copy to a folder with spaces and accents
         shell: pwsh
@@ -150,6 +150,88 @@ jobs:
           Start-Sleep -Seconds 2
           if (Get-Process -Name deno -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$env:SPLATS_DEST*" }) { throw "engine survived the launcher" }
           Write-Host "launcher smoke test passed"
+
+      - name: Smoke test the Discord status and the microphone (1.9.1)
+        shell: pwsh
+        run: |
+          $run = Join-Path $env:LOCALAPPDATA "SPLATS\run"
+          $dir = Join-Path $env:LOCALAPPDATA "SPLATS\micro"
+          function Api([string]$path, [string]$method = "Get", $data = $null) {
+            $port = $script:at ?? (Get-Content (Join-Path $run "port") -ErrorAction Stop).Trim()
+            $a = @{ Uri = "http://127.0.0.1:$port$path"; Method = $method; Headers = @{ "X-SPLATS" = "1" } }
+            if ($null -ne $data) { $a.ContentType = "application/json"; $a.Body = ($data | ConvertTo-Json -Depth 5) }
+            Invoke-RestMethod @a
+          }
+          function WaitFor([scriptblock]$ok, [string]$what, [int]$s = 30) {
+            for ($i = 0; $i -lt $s * 2; $i++) { try { if (& $ok) { Write-Host "ok: $what"; return } } catch {}; Start-Sleep -Milliseconds 500 }
+            Get-Content (Join-Path $env:LOCALAPPDATA "SPLATS\logs\engine.log") -ErrorAction SilentlyContinue | Select-Object -Last 15
+            throw "timed out: $what"
+          }
+          # In place of the Discord app: a pipe that greets, then keeps what SPLATS asks it to show.
+          $discord = Start-Job {
+            $p = New-Object System.IO.Pipes.NamedPipeServerStream("discord-ipc-0", "InOut", 1, "Byte", "Asynchronous")
+            function Frame { $h = New-Object byte[] 8; $n = 0; while ($n -lt 8) { $n += $p.Read($h, $n, 8 - $n) }; $len = [BitConverter]::ToInt32($h, 4); $b = New-Object byte[] $len; $n = 0; while ($n -lt $len) { $n += $p.Read($b, $n, $len - $n) }; "$([BitConverter]::ToInt32($h, 0)) " + [Text.Encoding]::UTF8.GetString($b) }
+            $p.WaitForConnection()
+            Frame
+            $r = [Text.Encoding]::UTF8.GetBytes('{"cmd":"DISPATCH","data":{"v":1,"user":{"id":"42","username":"tester","global_name":"T\u00e9st \"x\"","avatar":"abc"}},"evt":"READY","nonce":null}')
+            $p.Write([BitConverter]::GetBytes([int]1), 0, 4); $p.Write([BitConverter]::GetBytes([int]$r.Length), 0, 4); $p.Write($r, 0, $r.Length); $p.Flush()
+            Frame
+            Start-Sleep 3
+          }
+          Start-Sleep 3
+          Remove-Item (Join-Path $run "port") -ErrorAction SilentlyContinue
+          # The release does not have the program yet: it comes from this build. Its SHA-256 is checked like any other.
+          $env:SPLATS_MICRO = ([Uri](Resolve-Path "dist-launcher\SPLATS-micro.exe").Path).AbsoluteUri
+          Start-Process -FilePath "$env:SPLATS_DEST\SPLATS.exe" -ArgumentList "--no-open"
+          WaitFor { (Api "/api/status").version } "the engine" 60
+          Set-Content (Join-Path $run "discord.tmp") -NoNewline -Encoding utf8NoBOM -Value "123`n{`"cmd`":`"SET_ACTIVITY`",`"args`":{`"pid`":%PID%,`"activity`":null},`"nonce`":`"1`"}"
+          Move-Item (Join-Path $run "discord.tmp") (Join-Path $run "discord.json")
+          WaitFor { (Get-Content (Join-Path $run "discord")) -match "^ok" } "linked with Discord"
+          Get-Content (Join-Path $run "discord") -Encoding utf8
+          Start-Sleep 2
+          $said = @(Receive-Job $discord)
+          $said
+          $pidOf = (Get-Process SPLATS).Id
+          if ($said[0] -ne '0 {"v":1,"client_id":"123"}') { throw "Discord: wrong greeting" }
+          if ($said[1] -notmatch "^1 .*SET_ACTIVITY.*`"pid`":$pidOf,") { throw "Discord: wrong status" }
+          Remove-Item (Join-Path $run "discord.json")
+          WaitFor { -not (Get-Content (Join-Path $run "discord")) } "the status taken away"
+          # The microphone: nothing before it is asked for, then installed, started, stopped, taken away.
+          if (Test-Path $dir) { throw "something that listens came with SPLATS" }
+          $null = Api "/api/micro/install" "Post" @{}
+          WaitFor { $s = Api "/api/micro"; $s.pack.ready -or $s.pack.error } "the download" 240
+          $s = Api "/api/micro"
+          if ($s.pack.error -eq "download") { Write-Host "::warning::Vosk's site did not answer: the microphone was not tried" }
+          elseif (-not $s.pack.ready) { throw "micro: $($s.pack.error)" }
+          else {
+            Get-ChildItem $dir | Format-Table Name, Length
+            $demo = "$env:SPLATS_DEST\demo-data"
+            Copy-Item -Recurse $dir "$demo\micro"
+            $null = Api "/api/settings" "Post" @{ micro = @{ on = $true } }
+            WaitFor { (Api "/api/micro").linked } "the program that listens, started by SPLATS"
+            $null = Api "/api/settings" "Post" @{ micro = @{ on = $false } }
+            WaitFor { -not (Get-Process SPLATS-micro -ErrorAction SilentlyContinue) } "stopped with the switch"
+            $null = Api "/api/settings" "Post" @{ micro = @{ on = $true } }
+            WaitFor { (Api "/api/micro").linked } "started again"
+            $null = Api "/api/micro" "Delete"
+            if (Test-Path $dir) { throw "files left after taking it away" }
+            if (Get-Process SPLATS-micro -ErrorAction SilentlyContinue) { throw "the program that listens survived" }
+            # With an account (the demo's): the sentences of the language, then the microphone, which this machine does not have.
+            $env:DENO_DIR = "$env:SPLATS_DEST\deno_dir"
+            $e = Start-Process -FilePath "$env:SPLATS_DEST\runtime\deno.exe" -PassThru -NoNewWindow -ArgumentList @("run", "--cached-only", "-A", "`"$env:SPLATS_DEST\app\main.ts`"", "--demo", "--data", "`"$demo`"", "--port", "47402")
+            $script:at = "47402"
+            WaitFor { (Api "/api/status").sync.state -eq "ok" } "the demo" 60
+            $null = Api "/api/settings" "Post" @{ micro = @{ on = $true } }
+            $m = Start-Process -FilePath "$demo\micro\SPLATS-micro.exe" -ArgumentList "`"$demo`"" -PassThru
+            WaitFor { (Api "/api/micro").mic -notin "off", "nofile" } "its language and its sentences, then the microphone"
+            $s = Api "/api/micro"
+            Write-Host "microphone: $($s.mic) $($s.code), sentences left out: $($s.left), $($s.devices.Count) device(s)"
+            Stop-Process -Id $m.Id, $e.Id -Force
+            $script:at = $null
+          }
+          Stop-Process -Name SPLATS -Force
+          $env:SPLATS_MICRO = $null
+          Write-Host "Discord and microphone smoke test passed"
 
       - name: Smoke test a self-update (staged before start, then through the engine's exit code)
         shell: pwsh
@@ -321,6 +403,7 @@ jobs:
             dist/SPLATS-*-Setup.exe
             dist/SPLATS-*-win64.zip
             dist/SPLATS-*-win64.zip.sha256
+            dist-launcher/SPLATS-micro.exe
           prerelease: false
           make_latest: true
 
@@ -332,5 +415,6 @@ jobs:
           files: |
             dist/SPLATS-*-Setup.exe
             dist/SPLATS-*-win64.zip
+            dist-launcher/SPLATS-micro.exe
           body_path: dist/RELEASE_NOTES.md
           prerelease: true

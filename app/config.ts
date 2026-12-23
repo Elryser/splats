@@ -17,6 +17,11 @@ export const USER_AGENT = `SPLATS/${APP_VERSION} (github.com/${UPDATE_REPO})`;
  * null: the one of s3si.ts, the login client SPLATS is built on.
  */
 export const NXAPI_CLIENT_ID: string | null = "oBOatY3U3O3t-JQG5x3D7Q";
+/**
+ * SPLATS's own number at Discord (discord.com/developers/applications, "Application ID"), for the player's status (1.9.1).
+ * Public, not a secret. null: no Discord status, its settings are not shown.
+ */
+export const DISCORD_APP_ID: string | null = null;
 
 export type Paths = {
   data: string;

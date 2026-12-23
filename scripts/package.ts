@@ -1,9 +1,11 @@
 // Assembles the Windows app folder:
-//   deno run -A scripts/package.ts --out dist/SPLATS --deno <deno.exe> --launcher <SPLATS.exe> [--notes <file>]
+//   deno run -A scripts/package.ts --out dist/SPLATS --deno <deno.exe> --launcher <SPLATS.exe> [--micro <SPLATS-micro.exe>] [--notes <file>]
+// --micro: the program that listens (1.9.1). It is not in the folder: SPLATS downloads it from the release when the player
+// asks for it, and only takes the file whose SHA-256 is written here.
 // --notes writes this version's "what's new" (the release text the updater shows).
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { APP_VERSION } from "../app/config.ts";
+import { APP_VERSION, DISCORD_APP_ID } from "../app/config.ts";
 
 function arg(name: string): string {
   const i = Deno.args.indexOf(`--${name}`);
@@ -34,10 +36,16 @@ await Deno.copyFile(resolve(arg("launcher")), join(out, "SPLATS.exe"));
 // GPL-3.0: the app's TypeScript is already its source; the launcher's C source and the build scripts go with it.
 await Deno.mkdir(join(out, "source", "launcher"), { recursive: true });
 await Deno.mkdir(join(out, "source", "scripts"), { recursive: true });
-for (const f of ["launcher.c", "launcher.rc", "build.sh", "requirements.txt", "make_icon.py"]) {
+for (const f of ["launcher.c", "micro.c", "launcher.rc", "micro.rc", "build.sh", "requirements.txt", "make_icon.py"]) {
   await Deno.copyFile(join(root, "launcher", f), join(out, "source", "launcher", f));
 }
 await Deno.copyFile(join(root, "scripts", "package.ts"), join(out, "source", "scripts", "package.ts"));
+
+const micro = optArg("micro");
+if (micro) {
+  const bytes = await Deno.readFile(resolve(micro)), hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  await Deno.writeTextFile(join(out, "app", "micro", "program.json"), JSON.stringify({ sha256: [...hash].map((b) => b.toString(16).padStart(2, "0")).join(""), size: bytes.length }));
+}
 
 // Pre-fill the module cache so the app starts offline with --cached-only.
 const cache = await new Deno.Command(Deno.execPath(), {
@@ -96,7 +104,16 @@ NOUVEAU DANS LA 1.9.1
   Dans Réglages, La voix : la voix, la vitesse, le volume, ses sujets, combien de phrases, et les heures où elle se tait.
   Les voix naturelles de Microsoft Edge parlent tant que la fenêtre SPLATS est ouverte (la phrase passe par Microsoft) ;
   celles de Windows parlent même fenêtre fermée.
-
+- Lui parler : dis « Splats », puis ta question, sans lâcher la manette, et ton PC te répond à voix haute. La map qui vient,
+  ton XP, ta session, pourquoi tu perds, un conseil, un défi, une note pour plus tard, une pause minutée... Tu peux enchaîner
+  sans redire son nom (« et en Zones ? », « un autre »).
+  Coupé au départ, dans Réglages, La voix, et rien ne peut écouter avant que tu l'installes : SPLATS télécharge alors de
+  quoi comprendre ta langue (environ 60 Mo), et tu peux tout désinstaller. Le son reste sur ton PC, ni gardé, ni envoyé.
+  Le micro se coupe tout seul quand tu es en vocal (Discord, TeamSpeak, navigateur) ou en live (OBS, Streamlabs), puis
+  revient. Tu le coupes quand tu veux : un raccourci au choix, l'icône près de l'horloge, ou « arrête d'écouter ».
+${DISCORD_APP_ID ? `- Statut Discord : tes amis voient le mode, le score du set et l'XP de ta session sous ton pseudo. Coupé au départ, dans
+  Réglages, Discord et OBS. Pas de mot de passe : SPLATS passe par l'appli Discord de ton PC. Rien pendant tes matchs privés.
+` : ""}
 NOUVEAU DANS LA 1.9.0
 - Succès : 200 à débloquer, 50 par rang (bronze, argent, or, diamant), en 9 familles, dont 12 secrets. Chaque badge
   affiche son chiffre à battre, et son contour se remplit à mesure que tu avances.

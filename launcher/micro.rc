@@ -1,0 +1,3 @@
+// SPLATS-micro.exe: the same icon and version as SPLATS.exe, under its own description.
+#define MICRO
+#include "launcher.rc"

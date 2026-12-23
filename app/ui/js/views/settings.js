@@ -12,6 +12,8 @@ import { SECTIONS, SETTINGS } from "../settings_index.js";
 import { pageHead } from "./filterbar.js";
 import { pauseScreen, showPause } from "./pause.js";
 import { voiceCard } from "./voice.js";
+import { microCard } from "./micro.js";
+import { statusCard } from "./dstatus.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams"];
 const MODES = ["x", "anarchy_series"];
@@ -180,11 +182,11 @@ export async function render(root, ctx, arg) {
   const cards = {
     general: () => general,
     sessions: () => [sessions, pausePreview(ctx, () => s.stopLoss.lossStreak)],
-    voice: () => voiceCard(ctx, s, { row, check, save }),
+    voice: () => [voiceCard(ctx, s, { row, check, save }), microCard(ctx, s, { row, check, save })],
     rotations: () => alerts,
     backup: () => backupCard(ctx),
     phone: () => phoneCard(ctx),
-    share: async () => [await discordCard(ctx), overlayCard()],
+    share: async () => [await statusCard(ctx, s, { row, check, save }), await discordCard(ctx), overlayCard()],
     patches: () => patchesCard(s, save, msg),
     updates: () => updateCard(ctx),
   };

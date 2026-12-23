@@ -592,7 +592,8 @@
     "done": "已回顧",
     "note": "備註",
     "notePlaceholder": "你的收穫…",
-    "none": "此時段沒有需要回顧的對戰。"
+    "none": "此時段沒有需要回顧的對戰。",
+    "asked": "語音標記"
   },
   "settings": {
     "title": "設定",
@@ -2664,8 +2665,8 @@
       "x": "那是上個賽季同一天的你。在X比賽頁面，按模式查看。"
     },
     "voice": {
-      "t": "SPLATS可以說話了",
-      "x": "兩場比賽之間說一句話，就像身邊的朋友。預設關閉：在設定中開啟，選擇聲音和內容。"
+      "t": "SPLATS 會和你說話，你也能問它",
+      "x": "兩場比賽之間說一句話，就像身邊的朋友。叫一聲「Splats」，還能問它接下來是什麼圖、你的 XP，或者要個建議。兩項預設都關閉：設定裡的「語音」。"
     }
   },
   "studio": {
@@ -3748,5 +3749,93 @@
     "xp": "{rule} {n} XP。",
     "defis": "挑戰3個完成{a}個。",
     "map": "最佳地圖：{name}。"
+  },
+  "dstatus": {
+    "title": "你的 Discord 狀態",
+    "help": "你在玩的時候，好友能在你的名字下面看到你的對戰。這一場結束後會自動消失。",
+    "off": "尚未連結",
+    "offHelp": "不用輸入任何東西：SPLATS 會直接找這台電腦上開啟的 Discord。",
+    "linked": "已連結 {name}",
+    "open": "這台電腦上的 Discord 已開啟。",
+    "closed": "Discord 已關閉。開啟後狀態會恢復。",
+    "waiting": "SPLATS 正在尋找 Discord…",
+    "error": "Discord 拒絕了：{msg}",
+    "link": "連結 Discord",
+    "unlink": "取消連結",
+    "shows": "顯示的內容",
+    "mode": "模式和規則",
+    "score": "這一局的比分",
+    "scoreHelp": "每場比賽後更新",
+    "xp": "這一場的 X 戰力",
+    "xpHelp": "從第一場開始的總和",
+    "buttonOpt": "「了解 SPLATS」按鈕",
+    "buttonHelp": "好友能看到，你自己看不到：Discord 會對本人隱藏。",
+    "private": "私人對戰時不顯示",
+    "privateHelp": "沒人會知道你在打訓練賽。",
+    "seen": "好友看到的樣子",
+    "plays": "正在玩 SPLATS",
+    "example": "範例（用你最近的一場）",
+    "nothing": "沒有其他內容。連結 Discord 並開始玩之後，狀態會顯示在這裡。",
+    "elapsed": "已過 {t}",
+    "set": "本局 {a} 比 {b}",
+    "session": "這一場 {n} 戰 {w} 勝",
+    "playing": "正在進行一場",
+    "button": "了解 SPLATS"
+  },
+  "micro": {
+    "title": "和它說話",
+    "help": "不用放下手把，說「Splats」再說問題，電腦就會出聲回答。",
+    "installHelp": "在此之前，電腦上沒有任何東西能聽到你。SPLATS 會下載理解你的語言所需的檔案。聲音只留在你這裡，不保存也不傳送。",
+    "install": "安裝（{n} MB）",
+    "installing": "正在下載：{p}%",
+    "err": {
+      "download": "下載失敗。請檢查網路後重試。",
+      "bad_hash": "收到的檔案不對，SPLATS 已丟棄。請稍後再試。",
+      "not_writable": "無法寫入磁碟。可能是防毒軟體攔截了負責聽的程式。"
+    },
+    "na": "僅在已安裝的 SPLATS 中可用。",
+    "on": "SPLATS 聽你說話",
+    "onHelp": "也可以從時鐘旁的 SPLATS 圖示關閉，或者對它說「別聽了」。",
+    "st": {
+      "on": "麥克風已開啟：它能聽到你。",
+      "starting": "正在準備…",
+      "paused": "麥克風已關閉。",
+      "call": "你在語音通話中，已關閉。結束後會自動恢復。",
+      "live": "你正在直播，已關閉。結束後會自動恢復。",
+      "missing": "沒有找到麥克風。插上後會自動辨識。",
+      "denied": "Windows 封鎖了麥克風。請在 Windows 設定的「隱私權與安全性」→「麥克風」中允許桌面應用程式。",
+      "error": "麥克風沒有回應（{code}）。可能被別的程式獨占了。"
+    },
+    "reopen": "重新開啟麥克風",
+    "device": "麥克風",
+    "deviceAuto": "Windows 預設的",
+    "name": "你叫它",
+    "nameHelp": "如果聽不清，換另一個試試。",
+    "call": "語音通話時關閉",
+    "callHelp": "Discord、TeamSpeak 或瀏覽器裡的通話。掛斷後麥克風會恢復。",
+    "live": "直播時關閉",
+    "liveHelp": "OBS 或 Streamlabs 一開播就關閉，直播結束後恢復。",
+    "key": "快速鍵",
+    "keyHelp": "即使 SPLATS 在別的視窗後面，也能開關麥克風。",
+    "keyNone": "無",
+    "keyTaken": "其他程式已經在用這個快速鍵。",
+    "try": "試一試",
+    "trySay": "「{name}，{q}」",
+    "heard": "它聽到的",
+    "answered": "它的回答",
+    "notHeard": "還沒有。",
+    "what": "你可以對它說",
+    "whatHelp": "這些只是例子，它能聽懂多種說法。它回答後，不用再叫名字，直接接著說：「{a}」「{b}」「{c}」。",
+    "g": {
+      "play": "玩的時候",
+      "you": "你的情況",
+      "grow": "想變強",
+      "more": "還有"
+    },
+    "remove": "解除安裝",
+    "removeHelp": "刪除所有用來聽的檔案，釋放 {n} MB。",
+    "removeSure": "全部刪除？",
+    "credit": "離線語音辨識：自由軟體 Vosk。",
+    "pause": "休息中：{time} 會提醒你。"
   }
 }

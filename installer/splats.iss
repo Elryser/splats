@@ -319,6 +319,8 @@ Filename: "{app}\SPLATS.exe"; Description: "{cm:RunNow}"; Flags: postinstall now
 [UninstallDelete]
 ; Updates SPLATS installed by itself added files the uninstaller does not know: the whole folder goes.
 Type: filesandordirs; Name: "{app}"
+; 1.9.1: the matches stay, but nothing that can listen (downloaded on demand in the settings).
+Type: filesandordirs; Name: "{localappdata}\SPLATS\micro"
 
 [Code]
 const

@@ -21,7 +21,7 @@ import { sessionForm, sessionGoals } from "./coach/coach_api.ts";
 import { buildFatigue, pauseGain } from "./analyze/fatigue.ts";
 import { buildRecords, newRecords } from "./analyze/personal_records.ts";
 import { join } from "node:path";
-import { APP_VERSION, COLORS, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN, THEMES, UPDATE_REPO, USER_AGENT } from "./config.ts";
+import { APP_VERSION, COLORS, DISCORD_APP_ID, type Paths, resolvePaths, SYNC_DEFAULT_MIN, SYNC_MAX, SYNC_MIN, THEMES, UPDATE_REPO, USER_AGENT } from "./config.ts";
 import { Updater } from "./update/updater.ts";
 import { RANKED_RULES } from "./types.ts";
 import { addSnapshot, type MetaState, power500, rollMeta, type Snapshot, weaponShares } from "./analyze/top500.ts";
@@ -45,8 +45,10 @@ import { lossSoundFile, removeCustomSound, saveCustomSound, soundDir, unlockSoun
 import { achAlert, achInput, achText, countAch, topOf } from "./coach/achievements.ts";
 import { countDefis, defiAlerts, defiText, saText } from "./coach/challenges.ts";
 import { weekNotice } from "./coach/week_notice.ts";
-import { askVoices, choose, cleanVoice, endLine, inWords, matchLines, type MatchTalk, nextLine, type Part, quietNow, sampleLine, speak, varied, type VoiceSettings, voiceState, WEB } from "./coach/voice.ts";
+import { askVoices, choose, cleanVoice, endLine, hush, inWords, matchLines, type MatchTalk, nextLine, type Part, quietNow, sampleLine, speak, varied, type VoiceSettings, voiceState, WEB } from "./coach/voice.ts";
 import { VoiceRoom } from "./coach/voice_live.ts";
+import { cleanMicro, Micro, type MicroSettings } from "./micro/service.ts";
+import { cleanPresence, Presence, type PresenceSettings, shown as shownStatus } from "./share/presence.ts";
 import { forecast } from "./analyze/forecast.ts";
 import { SET_GAP_MIN } from "./team/sets.ts";
 import type { Speaker } from "./news/deepcut.ts";
@@ -98,6 +100,10 @@ export type Settings = {
   weekNotice: boolean;
   /** What the PC says between two matches (1.9.1): off until asked for. */
   voice: VoiceSettings;
+  /** Talking to SPLATS (1.9.1): off, and nothing that listens is on the PC, until asked for. */
+  micro: MicroSettings;
+  /** The Discord status (1.9.1). */
+  presence: PresenceSettings;
   /** SPLATS' background: black (default) or one of the others (1.3.18, 1.6). */
   theme: typeof THEMES[number];
   /** 1.6: the pair of a win and a loss; "safe" is made for colour blindness. */
@@ -253,6 +259,10 @@ export type App = {
   /** The windows that can speak with a natural voice. */
   voiceRoom: VoiceRoom;
   testVoice(): Promise<void>;
+  /** Talking to SPLATS (1.9.1). */
+  micro: Micro;
+  /** The Discord status (1.9.1): what it shows now, or what it would show for the last match. */
+  presence(): Promise<{ available: boolean; link: Awaited<ReturnType<Presence["link"]>>; live: boolean; shows: ReturnType<typeof shownStatus> }>;
   /** Counts the achievements again after something that is not a match: a review, a goal, a note (1.9). */
   checkAchievements(id: string): void;
   /** Friend ids the player wants a notification for when they come online (1.3). */
@@ -351,6 +361,8 @@ export async function createApp(
     unlockSound: repo.getMeta("unlockSound") !== "0",
     weekNotice: repo.getMeta("weekNotice") !== "0",
     voice: cleanVoice(readJson<Record<string, unknown>>(repo.getMeta("voice"), {})),
+    micro: cleanMicro(readJson<Record<string, unknown>>(repo.getMeta("micro"), {})),
+    presence: cleanPresence(readJson<Record<string, unknown>>(repo.getMeta("presence"), {})),
     theme: THEMES.find((x) => x === repo.getMeta("theme")) ?? "black",
     colors: COLORS.find((x) => x === repo.getMeta("colors")) ?? "lime",
     eventThemes: repo.getMeta("eventThemes") !== "0",
@@ -438,6 +450,7 @@ export async function createApp(
         app.studio.onMatches(id, keys).catch((e) => log.warn("studio update failed", e));
         if (demo) seedDemoMmr(repo, id);
         coach(id, keys.length).catch((e) => log.warn("coach check failed", e));
+        showStatus();
         // Crowned players in the new matches: their division and rank (reads a top 500 only when needed).
         if (id === app.accountId) app.ensureCrowns().catch(() => {});
       },
@@ -479,7 +492,7 @@ export async function createApp(
   // ---------- the voice (1.9.1)
   /** The match the voice spoke about last: never twice about the same one. */
   let spokenOf = "";
-  const canSpeak = (v: VoiceSettings) => v.on && !demo && !quietNow(v, new Date());
+  const canSpeak = (v: VoiceSettings) => v.on && !demo && !quietNow(v, new Date()) && !app.micro.hushed();
   const pick = varied(), shown = varied(), voiceRoom = new VoiceRoom();
   const say = (parts: Part[], wait = 0) => {
     if (!parts.length) return;
@@ -496,6 +509,19 @@ export async function createApp(
     if (!session) return null;
     return { rows: sorted, session, lossStreak: st.stopLoss.lossStreak, tooLong: false, done, goals: sessionGoals(repo, id, session, sorted), forecast: null, judged: null, cue: null, ...more };
   }
+
+  // ---------- the Discord status (1.9.1)
+  const discord = new Presence(paths.run, demo ? "demo" : DISCORD_APP_ID);
+  /** The session of the account on screen, going or over, with its last match. */
+  const lastSession = (now = new Date()) => {
+    const rows = app.accountId ? repo.allMatches({ accountId: app.accountId }) : [], [s] = buildSessions(rows, settings().sessionGapMin, now);
+    return { session: s ?? null, last: s ? rows.find((r) => r.key === s.keys[s.keys.length - 1]) ?? null : null };
+  };
+  const showStatus = async () => {
+    if (!discord.available()) return;
+    const { presence: p, lang } = settings(), { session, last } = p.on ? lastSession() : { session: null, last: null };
+    await discord.show(shownStatus(p, session, last, lang), p.on, lang).catch((e) => log.warn("discord status not written", e));
+  };
 
   /** After new matches: achievements, stop-loss alerts for the account's current session, and reached XP goals. */
   async function coach(id: string, matches: number) {
@@ -531,11 +557,14 @@ export async function createApp(
     spokenOf = last;
     const tenth = fc?.judged && fc.judged.n === 10 && rows.filter((r) => cur.keys.includes(r.key) && r.mode !== "private" && r.outcome !== "excluded").length === 10;
     const talk = talkOf(id, rows, told, { tooLong, forecast: fc?.live?.n === 1 ? fc.live : null, judged: tenth ? fc!.judged : null, cue: cue && cur.keys.length === 1 ? cue : null });
-    if (talk) say(choose(matchLines(talk, st.lang, pick), v), noise ? 3500 : 0);
+    if (!talk) return;
+    const lines = matchLines(talk, st.lang, pick), parts = choose(lines, v), tired = lines.some((l) => l.topic === "break" && l.mood === "soft" && parts.some((p) => p.text === l.text));
+    say([...parts, ...(tired ? app.micro.offerBreak() : [])], noise ? 3500 : 0);
   }
 
   /** A session that has just ended: its achievements, the forecast, and its summary aloud. */
   async function sessionOver(id: string) {
+    app.micro.sessionOver();
     const st = settings(), rows = repo.allMatches({ accountId: id });
     const told = await tellAchievements(id, 0);
     await tellForecast(id, rows);
@@ -632,7 +661,8 @@ export async function createApp(
     syncs,
     updater,
     exitForUpdate: null,
-    studio: null as unknown as Studio, // just below: it needs the app
+    studio: null as unknown as Studio, // just below: they need the app
+    micro: null as unknown as Micro,
     updatedFrom: () => repo.getMeta("updatedFrom"),
     markUpdateSeen: () => repo.deleteMeta("updatedFrom"),
     settings,
@@ -659,6 +689,8 @@ export async function createApp(
         unlockSound: typeof s.unlockSound === "boolean" ? s.unlockSound : cur.unlockSound,
         weekNotice: typeof s.weekNotice === "boolean" ? s.weekNotice : cur.weekNotice,
         voice: s.voice === undefined ? cur.voice : cleanVoice(s.voice, cur.voice),
+        micro: s.micro === undefined ? cur.micro : cleanMicro(s.micro, cur.micro),
+        presence: s.presence === undefined ? cur.presence : cleanPresence(s.presence, cur.presence),
         theme: THEMES.find((x) => x === s.theme) ?? cur.theme,
         colors: COLORS.find((x) => x === s.colors) ?? cur.colors,
         eventThemes: typeof s.eventThemes === "boolean" ? s.eventThemes : cur.eventThemes,
@@ -679,6 +711,8 @@ export async function createApp(
       repo.setMeta("unlockSound", next.unlockSound ? "1" : "0");
       repo.setMeta("weekNotice", next.weekNotice ? "1" : "0");
       repo.setMeta("voice", JSON.stringify(next.voice));
+      repo.setMeta("micro", JSON.stringify(next.micro));
+      repo.setMeta("presence", JSON.stringify(next.presence));
       repo.setMeta("theme", next.theme);
       repo.setMeta("colors", next.colors);
       repo.setMeta("eventThemes", next.eventThemes ? "1" : "0");
@@ -694,6 +728,8 @@ export async function createApp(
         for (const id of syncs.keys()) repo.deleteMeta(`recordsAt:${id}`);
         app.refreshNames();
       }
+      if (next.lang !== cur.lang || JSON.stringify(next.micro) !== JSON.stringify(cur.micro)) await app.micro.apply();
+      await showStatus();
       return next;
     },
     hasConsent: () => repo.getMeta("nxapiConsent") === "1",
@@ -742,6 +778,8 @@ export async function createApp(
       if (!(await knownIds()).includes(id)) throw new LoginError("unknown_account");
       repo.setMeta("activeAccount", id);
       applyActive(id);
+      await app.micro.apply();
+      await showStatus();
     },
     async logout(id) {
       stopAccount(id);
@@ -851,6 +889,10 @@ export async function createApp(
       say(sampleLine(settings().lang, pick));
     },
     voiceRoom,
+    async presence() {
+      const { presence: p, lang } = settings(), { session, last } = lastSession();
+      return { available: discord.available(), link: await discord.link(), live: !!session?.current, shows: shownStatus({ ...p, on: true, quietPrivate: !!session?.current && p.quietPrivate }, session && { ...session, current: true }, last, lang) };
+    },
     checkAchievements: (id) => void tellAchievements(id, 0).catch((e) => log.warn("achievements not counted", e)),
     friendWatch() {
       if (!app.accountId) return [];
@@ -1021,12 +1063,22 @@ export async function createApp(
     close() {
       app.studio.stop();
       app.voiceRoom.close();
+      app.micro.close();
       for (const id of [...syncs.keys()]) stopAccount(id);
       repo.db.close();
     },
   };
 
   app.studio = new Studio(app);
+  app.micro = new Micro(app, {
+    say: (parts) => say(parts),
+    stop: () => {
+      voiceRoom.hush();
+      hush(paths.run).catch((e) => log.warn("voice not stopped", e));
+    },
+    open: (page) => voiceRoom.open(page),
+  });
+  voiceRoom.onTalk = (on) => app.micro.link.talk(on);
 
   /** A newly added login that turns out to be an account we already know takes that account's place. */
   async function mergeIfKnown(newId: string): Promise<string> {
@@ -1079,6 +1131,7 @@ export async function createApp(
   // 1.9: the first count, or the one an update calls for. It says nothing aloud.
   for (const id of syncs.keys()) app.checkAchievements(id);
   if (startTimers && !demo) schedules.refresh().catch(() => {});
+  if (startTimers) app.micro.apply().catch((e) => log.warn("micro not ready", e));
   // Names of every weapon, sub, special and ability in the app language (weekly, a few MB from GitHub).
   const names = () => {
     if (!startTimers || demo) return;
@@ -1271,8 +1324,10 @@ export async function createApp(
     }, 60_000)
     : null;
   // A session that has just ended, a set that is over.
+  if (startTimers) showStatus();
   const overTimer = startTimers
     ? setInterval(() => {
+      showStatus();
       for (const [id, at] of overAt) {
         if (Date.now() < at) continue;
         overAt.delete(id);
