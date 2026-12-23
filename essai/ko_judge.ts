@@ -10,3 +10,4 @@ for (const set of [...new Set(T.map((x: { set: string }) => x.set))] as string[]
   }
   console.log(`RESULTAT ${set} ${JSON.stringify(by)}`); console.log(bad.slice(0, 14).join("\n"));
 }
+for (const x of T) if (["splatsA", "splatsB", "coachA", "coachC"].includes(x.set)) console.log("DATA " + JSON.stringify([x.set, x.voice, x.called, x.ask, x.text, x.heard.map((h: { result?: { word: string; conf: number }[] }) => (h.result ?? []).map((w) => [w.word, Math.round(w.conf * 100)]))]));
