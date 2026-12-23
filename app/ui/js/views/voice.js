@@ -83,7 +83,7 @@ export function voiceCard(ctx, s, { row, check, save }) {
     return h("label", { class: "set-inline" }, h("span", { class: "muted" }, label), el);
   };
   mount(rest,
-    row(t("voice.who"), h("div", { class: "set-inline" }, who, h("button", { type: "button", class: "btn-small", onClick: test }, t("voice.test"))), t("voice.whoHelp")), about, said,
+    row(t("voice.who"), h("div", { class: "set-inline" }, who, h("button", { type: "button", class: "btn-small", onClick: test }, t("voice.test"))), t("voice.whoHelp")), h("div", { class: "vo-notes" }, about, said),
     row(t("voice.rate"), range("rate", -5, 5, t("voice.rate"), (x) => (x > 0 ? `+${x}` : String(x)))), row(t("voice.volume"), range("volume", 10, 100, t("voice.volume"), (x) => `${x} %`)),
     row(t("voice.amount"), amount, t("voice.amountHelp")), row(t("voice.topics"), topics), preview,
     row(t("voice.quiet"), h("div", { class: "set-inline" }, check(v.quiet, (x) => keep({ quiet: x }), t("settings.on")), hour("from", t("voice.quietFrom")), hour("to", t("voice.quietTo")))));

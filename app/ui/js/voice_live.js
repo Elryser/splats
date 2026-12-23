@@ -25,7 +25,7 @@ export function naturalVoices(all, lang) {
     .sort((a, b) => Number(of(b) === lang) - Number(of(a) === lang) || a.name.localeCompare(b.name));
 }
 /** "Microsoft Denise Online (Natural) - French (France)" is Denise. */
-export const shortName = (name) => name.replace(/^Microsoft /, "").replace(/ Online \(Natural\).*$| \(Natural\).*$| - .*$/i, "").replace(/Multilingual$/, "").trim();
+export const shortName = (name) => name.replace(/^Microsoft /, "").replace(/ Online \(Natural\).*$| \(Natural\).*$| - .*$/i, "").replace(/ ?Multilingu(al|e)$/i, "").trim();
 
 // The voice's rate goes from -5 to 5; the mood adds a little.
 const TONE = { up: [1.06, 1.06], soft: [0.95, 0.94], even: [1, 1] };

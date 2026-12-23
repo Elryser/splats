@@ -9,6 +9,7 @@ Deno.test("only the natural voices of the app's language, those of the country f
     v("Microsoft Aria Online (Natural) - English (United States)", "en-US"), v("Microsoft Denise Online (Natural) - French (France)", "fr-FR"), v("Google fran\u00e7ais", "fr-FR")];
   assertEquals(naturalVoices(all, "fr-FR").map((x: { name: string }) => shortName(x.name)), ["Google fran\u00e7ais", "Denise", "Henri", "Sylvie"]);
   assertEquals(shortName("Microsoft VivienneMultilingual Online (Natural) - French (France)"), "Vivienne");
+  assertEquals(shortName("Microsoft Rémy Multilingue Online (Natural) - French (France)"), "Rémy");
 });
 
 Deno.test("a cheerful sentence is a little higher and quicker than a sad one", () => {

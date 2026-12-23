@@ -30,7 +30,7 @@ export async function drawWeek(box, ctx) {
           Array.from({ length: 7 }, (_, i) => h("span", { class: i < d.today ? "past" : i === d.today ? "now" : null }, wd(new Date(monday.getTime() + i * 86_400_000), "short"), h("i", {}))))),
       h("div", { class: "hb-defis" }, d.items.map((x, i) =>
         h("article", { class: ["hb-defi", x.done ? "done" : null], tabindex: "-1" }, badge({ ...x, tier: "w" }, 176),
-          h("div", {}, h("h2", {}, x.name), x.why ? h("p", {}, x.why) : null),
+          h("div", {}, h("h2", {}, x.name), x.why ? h("p", {}, x.why.replace(/(\d) %/g, "$1\u00a0%")) : null),
           h("div", { class: "hb-foot" }, h("strong", { class: "num" }, x.done ? t("hub.doneOn", { day: x.at ? wd(new Date(x.at), "long") : "" }).trim() : t("ach.of", { a: n1(x.value), b: n1(x.max) })),
             !x.done && d.canSwap && !ctx.status?.readOnly ? h("button", { type: "button", title: t("hub.swapHelp"), "aria-label": `${t("hub.swap")} : ${x.name}`, onClick: () => swap(i) }, t("hub.swap")) : null)))),
       msg,
