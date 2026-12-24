@@ -3904,7 +3904,7 @@
       "url": "Address",
       "urlHelp": "Ollama, LM Studio, or any server that speaks like OpenAI.",
       "key": "API key",
-      "keyHelp": "You create it on the provider's website. It stays on this PC: never in a backup, never on your phone.",
+      "keyHelp": "You create it on the provider's website. It stays on this PC, encrypted: never in a backup, never on your phone.",
       "keyLocal": "Leave it empty if your server does not ask for one.",
       "keyRemove": "Remove",
       "save": "Save",

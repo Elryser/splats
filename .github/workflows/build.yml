@@ -60,8 +60,10 @@ jobs:
           python -m pip install --quiet --require-hashes --only-binary :all: -r launcher/requirements.txt
           mkdir -p dist-launcher
           PYTHON=python bash launcher/build.sh "$PWD/dist-launcher/SPLATS.exe" "$PWD/dist-launcher/SPLATS-micro.exe"
-          python -m ziglang cc -target x86_64-windows-gnu -O2 -Wall tests/launcher_voice.c -o "$RUNNER_TEMP/voice.exe" -lshell32 -luser32 -ladvapi32 -lwinmm -lole32
+          python -m ziglang cc -target x86_64-windows-gnu -O2 -Wall tests/launcher_voice.c -o "$RUNNER_TEMP/voice.exe" -lshell32 -luser32 -ladvapi32 -lwinmm -lole32 -lcrypt32
           "$RUNNER_TEMP/voice.exe"
+          python -m ziglang cc -target x86_64-windows-gnu -O2 -Wall tests/launcher_key.c -o "$RUNNER_TEMP/key.exe" -lshell32 -luser32 -ladvapi32 -lwinmm -lole32 -lcrypt32
+          "$RUNNER_TEMP/key.exe"
           python -m ziglang cc -target x86_64-windows-gnu -O2 -Wall tests/micro_parts.c -o "$RUNNER_TEMP/parts.exe" -lole32 -lws2_32 -luser32 -lshell32
           "$RUNNER_TEMP/parts.exe"
 
@@ -123,6 +125,20 @@ jobs:
       - name: Smoke test the launcher (real mode, not logged in)
         shell: pwsh
         run: |
+          # 1.9.3: a sign-in in plain text, as 1.9.2 left it (without its session token: SPLATS must stay signed out).
+          $data = Join-Path $env:LOCALAPPDATA "SPLATS"
+          $signIn = Join-Path $data "accounts\default\s3si-state.json"
+          $null = New-Item -ItemType Directory -Force (Split-Path $signIn)
+          Set-Content -Path $signIn -Value '{"loginState":{"gToken":"PLAINSECRET1"}}' -Encoding utf8NoBOM
+          function Holds([string]$secret) {
+            foreach ($f in Get-ChildItem $data -Recurse -File) {
+              try {
+                $s = [IO.File]::Open($f.FullName, "Open", "Read", "ReadWrite, Delete"); $m = [IO.MemoryStream]::new(); $s.CopyTo($m); $s.Dispose()
+                if ([Text.Encoding]::Latin1.GetString($m.ToArray()).Contains($secret)) { $f.FullName }
+              } catch {}
+            }
+          }
+          if (-not (Holds "PLAINSECRET1")) { throw "the search for secrets finds nothing" }
           Start-Process -FilePath "$env:SPLATS_DEST\SPLATS.exe"
           $portFile = Join-Path $env:LOCALAPPDATA "SPLATS\run\port"
           $ok = $false
@@ -144,11 +160,19 @@ jobs:
             Write-Host "voice: $said"; Get-Content (Join-Path $run "voices.txt") -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 4
             $alive = Get-Process -Name SPLATS -ErrorAction SilentlyContinue
+            # The sign-in is sealed, and so is an address given now; the engine still reads it.
+            $null = Invoke-RestMethod "http://127.0.0.1:$port/api/discord" -Method Post -Headers @{ "X-SPLATS" = "1" } -ContentType "application/json" -Body '{"webhook":"https://discord.com/api/webhooks/1/PLAINSECRET2"}'
+            $hint = (Invoke-RestMethod "http://127.0.0.1:$port/api/discord").hint
+            $left = @(Holds "PLAINSECRET1") + @(Holds "PLAINSECRET2")
+            Write-Host "sealed: key.bin $((Get-Item (Join-Path $data "key.bin") -ErrorAction SilentlyContinue).Length) bytes, sign-in $((Get-Content $signIn -Raw).Substring(0, 20)), Discord ends with $hint"
           }
           Stop-Process -Name SPLATS -Force -ErrorAction SilentlyContinue
           if (-not $ok) { throw "launcher did not start the engine" }
           if (-not $said) { throw "the launcher did not answer about the voice" }
           if (-not $alive) { throw "the voice brought the launcher down" }
+          if ($left) { throw "a secret is readable in $($left -join ', ')" }
+          if ("$hint" -notmatch "CRET2$" -or -not (Test-Path (Join-Path $data "key.bin")) -or (Get-Content $signIn -Raw) -notmatch '^{"sealed":"sealed:1:') { throw "the secrets are not sealed" }
+          Remove-Item (Split-Path $signIn) -Recurse
           Start-Sleep -Seconds 2
           if (Get-Process -Name deno -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$env:SPLATS_DEST*" }) { throw "engine survived the launcher" }
           Write-Host "launcher smoke test passed"

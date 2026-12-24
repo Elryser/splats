@@ -5,11 +5,12 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { openDb } from "../db/db.ts";
 import type { Repo } from "../db/repo.ts";
 import type { Paths } from "../config.ts";
+import { SECRET_META } from "../vault.ts";
 import { tarPack, tarUnpack } from "./tar.ts";
 
 export const BACKUP_FORMAT = "splats-backup";
 /** Kept out of backups and left as they are by a restore: secrets, and facts about this PC's install. */
-export const LOCAL_META = ["discord", "phone", "obs", "ai", "lastRunVersion", "updatedFrom", "backupCopyDir", "backupCopyAt", "backupCopyError"];
+export const LOCAL_META = [...SECRET_META, "lastRunVersion", "updatedFrom", "backupCopyDir", "backupCopyAt", "backupCopyError"];
 export const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
 const AUTO_DAYS = 7, AUTO_KEEP = 4;
 
@@ -146,8 +147,8 @@ export async function restoreBackup(repo: Repo, paths: Paths, bytes: Uint8Array)
           }
         }
         for (const [k, v] of keep) {
-          live.prepare("DELETE FROM meta WHERE k = ?").run(k);
-          if (v != null) live.prepare("INSERT INTO meta (k, v) VALUES (?, ?)").run(k, v);
+          repo.deleteMeta(k);
+          if (v != null) repo.setMeta(k, v);
         }
         if (theirTables.has("sqlite_sequence")) {
           live.exec("DELETE FROM sqlite_sequence");

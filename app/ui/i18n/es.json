@@ -3904,7 +3904,7 @@
       "url": "Dirección",
       "urlHelp": "Ollama, LM Studio o cualquier servidor compatible con OpenAI.",
       "key": "Clave API",
-      "keyHelp": "Se crea en la web del proveedor. Se queda en este PC: nunca en una copia de seguridad ni en tu móvil.",
+      "keyHelp": "Se crea en la web del proveedor. Se queda en este PC, cifrada: nunca en una copia de seguridad ni en tu móvil.",
       "keyLocal": "Déjala vacía si tu servidor no la pide.",
       "keyRemove": "Quitar",
       "save": "Guardar",

@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp } from "./app.ts";
+import { Vault } from "./vault.ts";
 import { startServer } from "./server/server.ts";
 import { EXIT_UPDATE } from "./update/updater.ts";
 
@@ -16,7 +17,7 @@ const flag = (name: string) => Deno.args.includes(`--${name}`);
 // Self-update only from the packaged app folder (SPLATS.exe next to runtime\deno.exe), never from a checkout.
 const root = fileURLToPath(new URL("..", import.meta.url));
 const packaged = Deno.build.os === "windows" && existsSync(join(root, "SPLATS.exe")) && existsSync(join(root, "runtime", "deno.exe"));
-const app = await createApp({ dataDir: arg("data"), demo: flag("demo"), installDir: packaged ? root : null });
+const app = await createApp({ dataDir: arg("data"), demo: flag("demo"), installDir: packaged ? root : null, vault: Vault.fromEnv() });
 const portArg = Number(arg("port"));
 const server = await startServer({ app, basePort: Number.isFinite(portArg) && portArg > 0 ? portArg : undefined });
 app.log.info(`SPLATS ${app.version} listening on 127.0.0.1:${server.port}${app.demo ? " (demo)" : ""}`);

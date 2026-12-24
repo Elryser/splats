@@ -137,6 +137,12 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.9.3
+- Sécurité : ta connexion Nintendo, ta clé d'IA, le mot de passe d'OBS, le lien Discord et la clé du téléphone sont maintenant
+  chiffrés sur ton PC, avec la protection de Windows. Copiés ailleurs, ces fichiers ne servent à rien.
+- La conversion se fait toute seule au premier démarrage : rien à refaire, rien à retaper.
+- Si tu copies le dossier de données sur un autre PC, tes matchs suivent, mais il faut te reconnecter à Nintendo.
+
 NOUVEAU DANS LA 1.9.2
 - L'assistant : pose-lui n'importe quelle question, à la voix ou par écrit. Il lit toutes les pages, jusqu'aux petits chiffres,
   et calcule sur tes matchs : « combien de morts en moyenne en Tour avec le Calibre 2000 ? », « et en Zones ? », « pourquoi ? ».

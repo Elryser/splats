@@ -1,3 +1,4 @@
+import { isSealed, SECRET_META, type Vault } from "../vault.ts";
 import type { Db } from "./db.ts";
 import type { Award, Filters, GearPiece, MatchRow, Nameplate, NormalizedMatch, NormalizedPlayer, Rule, SeriesEnd, SetPosition } from "../types.ts";
 
@@ -176,7 +177,8 @@ function parseSet(v: unknown): SetPosition | null {
 }
 
 export class Repo {
-  constructor(readonly db: Db) {}
+  /** `vault`: seals the settings that hold a key or a password (1.9.3); none in development. */
+  constructor(readonly db: Db, private vault: Vault | null = null) {}
 
   private tx<T>(fn: () => T): T {
     this.db.exec("BEGIN");
@@ -881,7 +883,8 @@ export class Repo {
 
   getMeta(k: string): string | null {
     const r = this.db.prepare("SELECT v FROM meta WHERE k = ?").get(k) as { v: string } | undefined;
-    return r ? r.v : null;
+    if (!r) return null;
+    return isSealed(r.v) && SECRET_META.includes(k) ? this.vault?.open(r.v, k) ?? null : r.v;
   }
 
   deleteMeta(k: string) {
@@ -889,7 +892,37 @@ export class Repo {
   }
 
   setMeta(k: string, v: string) {
-    this.db.prepare("INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(k, v);
+    this.db.prepare("INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v")
+      .run(k, this.vault && SECRET_META.includes(k) ? this.vault.seal(v, k) : v);
+  }
+
+  /**
+   * Seals the settings still in plain text (before 1.9.3). How many. The database keeps old values in the pages it no
+   * longer uses: the whole table is written again with its pages wiped, then the free pages, then the journal.
+   */
+  sealSecrets(): number {
+    const all = this.db.prepare("SELECT k, v FROM meta").all() as { k: string; v: string }[];
+    const plain = this.vault ? all.filter((r) => SECRET_META.includes(r.k) && !isSealed(r.v)) : [];
+    if (!plain.length) return 0;
+    const pragma = (name: string) => Number(Object.values(this.db.prepare(`PRAGMA ${name}`).get() as Row)[0]);
+    const usual = pragma("secure_delete");
+    this.db.exec("PRAGMA secure_delete = ON");
+    try {
+      this.tx(() => {
+        this.db.exec("DELETE FROM meta");
+        const put = this.db.prepare("INSERT INTO meta (k, v) VALUES (?, ?)");
+        for (const r of all) put.run(r.k, plain.includes(r) ? this.vault!.seal(r.v, r.k) : r.v);
+        // Taken and given back: a page is wiped when it is given back.
+        this.db.exec("CREATE TABLE wipe (b BLOB)");
+        const size = pragma("page_size"), fill = this.db.prepare("INSERT INTO wipe (b) VALUES (zeroblob(?))");
+        for (let left = pragma("freelist_count"); left > 0; left = pragma("freelist_count")) fill.run(Math.min(left, 256) * size);
+        this.db.exec("DROP TABLE wipe");
+      });
+      this.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+    } finally {
+      this.db.exec(`PRAGMA secure_delete = ${usual}`);
+    }
+    return plain.length;
   }
 
   logSync(e: SyncLogEntry) {

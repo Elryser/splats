@@ -3,6 +3,7 @@
 // self-updates the engine stages in .update\SPLATS (swap with rollback, then start the new SPLATS.exe).
 // 1.9.1: says the engine's sentences, gives its status to the Discord app of this PC, and starts the program that
 // listens (micro.c) when the player has installed it. Nothing in SPLATS.exe itself can listen.
+// 1.9.3: keeps the key of the player's secrets (Nintendo sign-in, AI key...) under Windows's protection, for the engine.
 // Build: see build.sh (zig cc, x86_64-windows-gnu, -municode -mwindows).
 #define WIN32_LEAN_AND_MEAN
 #ifndef UNICODE
@@ -13,6 +14,8 @@
 #endif
 #define COBJMACROS
 #include <windows.h>
+#include <wincrypt.h>
+#include <dpapi.h>
 #include <shellapi.h>
 #include <mmsystem.h>
 #include <initguid.h>
@@ -737,6 +740,71 @@ static void syncAutostartFromFile(void) {
   if (want != autostartEnabled() || (want && !autostartIsThisExe())) setAutostart(want);
 }
 
+/* ---------- the key of the secrets (1.9.3) ---------- */
+
+/* The engine seals the player's secrets with a key of 32 random bytes (app/vault.ts). <data>\key.bin holds it, itself
+   sealed by Windows for this session on this PC (DPAPI): copied elsewhere, it opens nothing. */
+#define KEY_BYTES 32
+#define KEY_ENV L"SPLATS_KEY"
+BOOLEAN NTAPI SystemFunction036(PVOID buffer, ULONG length); /* RtlGenRandom */
+
+/* Seals or opens `in` into `out` (at most `max` bytes). Returns the length, 0 when Windows refuses. */
+static DWORD dpapi(BOOL seal, const void *in, DWORD n, void *out, DWORD max) {
+  static BYTE about[] = "SPLATS";
+  DATA_BLOB from = {n, (BYTE *)in}, name = {sizeof about - 1, about}, to = {0, NULL};
+  BOOL ok = seal ? CryptProtectData(&from, NULL, &name, NULL, NULL, CRYPTPROTECT_UI_FORBIDDEN, &to)
+                 : CryptUnprotectData(&from, NULL, &name, NULL, NULL, CRYPTPROTECT_UI_FORBIDDEN, &to);
+  if (!ok) return 0;
+  DWORD got = to.cbData <= max ? to.cbData : 0;
+  if (got) memcpy(out, to.pbData, got);
+  SecureZeroMemory(to.pbData, to.cbData);
+  LocalFree(to.pbData);
+  return got;
+}
+
+static BOOL writeWhole(const wchar_t *path, const void *data, DWORD n) {
+  wchar_t tmp[MAX_PATH];
+  swprintf(tmp, MAX_PATH, L"%ls.tmp", path);
+  HANDLE f = CreateFileW(tmp, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+  if (f == INVALID_HANDLE_VALUE) return FALSE;
+  DWORD put = 0;
+  BOOL ok = WriteFile(f, data, n, &put, NULL) && put == n && FlushFileBuffers(f);
+  CloseHandle(f);
+  return ok && MoveFileExW(tmp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+}
+
+/* The key, made at the first start. FALSE: no key this time, the engine does without (it seals nothing, and takes what
+   is sealed for absent). A key that Windows no longer opens (folder of another PC, session reset) is put aside. */
+static BOOL secretsKey(BYTE key[KEY_BYTES]) {
+  wchar_t path[MAX_PATH], aside[MAX_PATH];
+  char sealed[1024];
+  joinPath(path, MAX_PATH, g_data, L"key.bin");
+  if (fileExists(path)) {
+    int n = readSmallFile(path, sealed, sizeof sealed);
+    if (n < 0) return FALSE; /* held by another program: a new key would lose what is sealed */
+    for (int i = 0; i < 3; i++) {
+      if (i) Sleep(300);
+      if (n && dpapi(FALSE, sealed, (DWORD)n, key, KEY_BYTES) == KEY_BYTES) return TRUE;
+    }
+    joinPath(aside, MAX_PATH, g_data, L"key.old");
+    if (!MoveFileExW(path, aside, MOVEFILE_REPLACE_EXISTING)) return FALSE;
+  }
+  if (!SystemFunction036(key, KEY_BYTES)) return FALSE;
+  DWORD n = dpapi(TRUE, key, KEY_BYTES, sealed, sizeof sealed);
+  return n && writeWhole(path, sealed, n);
+}
+
+/* In the environment of the engine only: taken back as soon as it is started, and the engine erases its own copy. */
+static void giveKey(BOOL give) {
+  BYTE key[KEY_BYTES];
+  wchar_t hex[2 * KEY_BYTES + 1] = L"";
+  BOOL ok = give && secretsKey(key);
+  for (int i = 0; ok && i < KEY_BYTES; i++) swprintf(hex + 2 * i, 3, L"%02x", key[i]);
+  SetEnvironmentVariableW(KEY_ENV, ok ? hex : NULL);
+  SecureZeroMemory(key, sizeof key);
+  SecureZeroMemory(hex, sizeof hex);
+}
+
 /* ---------- engine process ---------- */
 
 static DWORD WINAPI waitEngine(LPVOID proc) {
@@ -779,9 +847,10 @@ static BOOL startEngine(void) {
   ZeroMemory(&si, sizeof si);
   si.cb = sizeof si;
   PROCESS_INFORMATION pi;
-  if (!CreateProcessW(NULL, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW | CREATE_SUSPENDED, NULL, g_dir, &si, &pi)) {
-    return FALSE;
-  }
+  giveKey(TRUE);
+  BOOL started = CreateProcessW(NULL, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW | CREATE_SUSPENDED, NULL, g_dir, &si, &pi);
+  giveKey(FALSE);
+  if (!started) return FALSE;
   AssignProcessToJobObject(g_job, pi.hProcess);
   ResumeThread(pi.hThread);
   CloseHandle(pi.hThread);

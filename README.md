@@ -10,6 +10,7 @@ Application non affiliée à Nintendo. Licence GPL-3.0 (elle embarque [s3si.ts](
 - Runtime : Deno 2.9.6. Tests : `deno task test`. Démo sans compte Nintendo : `deno task demo`.
 - Conception : `docs/superpowers/specs/`. Plans : `docs/superpowers/plans/`.
 - `launcher/` : `SPLATS.exe` (l'icône près de l'horloge) et `SPLATS-micro.exe` (ce qui écoute quand on parle à SPLATS, depuis la 1.9.1). Le second n'est pas livré avec l'appli : elle le télécharge avec [Vosk](https://github.com/alphacep/vosk-api) (Apache 2.0) et le modèle de la langue quand le joueur l'installe, en vérifiant leurs SHA-256 (`app/micro/pack.ts`). Tout se passe hors ligne, le son ne quitte pas le PC.
+- Secrets (depuis la 1.9.3) : la connexion Nintendo, la clé d'IA, le mot de passe OBS, le webhook Discord et la clé du téléphone sont chiffrés (AES-256-GCM, `app/vault.ts`) avec une clé que `SPLATS.exe` garde sous la protection de Windows (DPAPI, `key.bin` dans le dossier de données). Lancé sans `SPLATS.exe`, le moteur ne chiffre rien.
 - Images de l'installateur : `installer/art/art.html`, rendues en PNG par `python3 scripts/installer_art.py` (Playwright + Chrome).
 
 ## Publier une version

@@ -30,6 +30,8 @@ import { compareVersions } from "./update/version.ts";
 import { dict, fill } from "./i18n_server.ts";
 import { createLogger, type Logger } from "./log.ts";
 import { openDb } from "./db/db.ts";
+import type { Vault } from "./vault.ts";
+import { isLoggedIn, sealStates, STATE_FILE } from "./collect/state_file.ts";
 import { Repo } from "./db/repo.ts";
 import { Archive } from "./collect/archive.ts";
 import { SyncService } from "./collect/sync.ts";
@@ -302,6 +304,8 @@ export async function createApp(
     /** The packaged app folder, when the engine runs from it (enables self-update). */
     installDir?: string | null;
     updater?: Updater;
+    /** What seals the secrets (1.9.3): made from the key that SPLATS.exe gives; none in development. */
+    vault?: Vault | null;
   },
 ): Promise<App> {
   const paths = resolvePaths(opts.dataDir);
@@ -319,7 +323,14 @@ export async function createApp(
     wantModeIcons(images);
     images.drain().catch(() => {});
   }
-  const repo = new Repo(openDb(paths.db));
+  const vault = opts.vault ?? null;
+  const repo = new Repo(openDb(paths.db), vault);
+  try {
+    const n = [await sealStates(paths.accounts, vault), repo.sealSecrets()];
+    if (n[0] + n[1]) log.info(`sealed: ${n[0]} sign-in(s), ${n[1]} setting(s)`);
+  } catch (e) {
+    log.warn("secrets not sealed", e); // as before 1.9.3: SPLATS works, and tries again at its next start
+  }
   const archive = new Archive(paths.raw);
   // The demo runs offline: its medal names come with it instead of the game text.
   if (demo) for (const [lang, names] of Object.entries(DEMO_AWARD_NAMES)) repo.setMeta(`awards:${lang}`, JSON.stringify({ at: "2026-12-09T00:00:00Z", names }));
@@ -336,7 +347,7 @@ export async function createApp(
   }
   const startTimers = opts.startTimers ?? true;
   const firstId = demo ? DEMO_ACCOUNT : FIRST_ACCOUNT;
-  const stateFileOf = (id: string) => join(paths.accounts, id, "s3si-state.json");
+  const stateFileOf = (id: string) => join(paths.accounts, id, STATE_FILE);
 
   // The launcher's files in run/ (shared with SPLATS.exe and the installer); null when absent or unreadable.
   const runFile = (name: string): string | null => {
@@ -407,10 +418,10 @@ export async function createApp(
   const S3SI_MODULE = "./collect/s3si_source.ts";
   const loadS3si = async () => (s3si ??= await import(S3SI_MODULE));
   const backend: AccountBackend = opts.backend ?? (demo ? demoBackend() : {
-    isLoggedIn: async (f) => (await loadS3si()).isLoggedIn(f),
+    isLoggedIn: (f) => isLoggedIn(f, vault),
     startLogin: async () => (await loadS3si()).startLogin(),
-    finishLogin: async (f, v, url) => (await loadS3si()).finishLogin(f, v, url),
-    makeSource: async (f, lang) => new (await loadS3si()).S3siSource({ stateFile: f, log, cacheDir: paths.cache, lang }),
+    finishLogin: async (f, v, url) => (await loadS3si()).finishLogin(f, v, url, vault),
+    makeSource: async (f, lang) => new (await loadS3si()).S3siSource({ stateFile: f, vault, log, cacheDir: paths.cache, lang }),
   });
 
   let pending: { verifier: string; until: number; accountId: string; add: boolean } | null = null;

@@ -1,7 +1,9 @@
 // Real SplatnetSource over the vendored s3si.ts (GPL-3.0). Loaded with a dynamic import so that tests and --demo
 // never need deno.land / jsr modules.
 import { dirname } from "node:path";
-import { FileStateBackend, Profile, type State } from "../../vendor/s3si/src/state.ts";
+import { Profile, type State } from "../../vendor/s3si/src/state.ts";
+import { SealedElsewhere, StateFile } from "./state_file.ts";
+import type { Vault } from "../vault.ts";
 import { DEFAULT_ENV, type Env } from "../../vendor/s3si/src/env.ts";
 import { loginSteps } from "../../vendor/s3si/src/iksm.ts";
 import { Splatnet3 } from "../../vendor/s3si/src/splatnet3.ts";
@@ -73,10 +75,10 @@ export class S3siSource implements SplatnetSource {
   private ready: Promise<void>;
   lang: AppLang;
 
-  constructor(private opts: { stateFile: string; log: Logger; cacheDir: string; lang?: AppLang }) {
+  constructor(private opts: { stateFile: string; vault: Vault | null; log: Logger; cacheDir: string; lang?: AppLang }) {
     this.lang = opts.lang ?? "en-US";
     const env = envFor(opts.log);
-    this.profile = new Profile({ stateBackend: new FileStateBackend(opts.stateFile), env });
+    this.profile = new Profile({ stateBackend: new StateFile(opts.stateFile, opts.vault), env });
     this.splatnet = new Splatnet3Plus({ profile: this.profile, env });
     this.ready = Deno.mkdir(dirname(opts.stateFile), { recursive: true }).then(() => this.profile.readState())
       .then(() => useOwnNxapiClient(this.profile));
@@ -358,11 +360,14 @@ export async function startLogin(): Promise<{ url: string; verifier: string }> {
 }
 
 /** Step 2: the "Select this account" link pasted by the player. Stores the session token and the nxapi consent. */
-export async function finishLogin(stateFile: string, verifier: string, callbackUrl: string): Promise<void> {
+export async function finishLogin(stateFile: string, verifier: string, callbackUrl: string, vault: Vault | null): Promise<void> {
   try {
     const { sessionToken } = await loginSteps(DEFAULT_ENV, { authCodeVerifier: verifier, login: callbackUrl.trim() });
     await Deno.mkdir(dirname(stateFile), { recursive: true });
-    const profile = new Profile({ stateBackend: new FileStateBackend(stateFile) });
+    const file = new StateFile(stateFile, vault);
+    // The sign-in of another PC, brought with a copied folder: this new one takes its place.
+    await file.read().catch((e) => e instanceof SealedElsewhere ? Deno.remove(stateFile) : null);
+    const profile = new Profile({ stateBackend: file });
     await profile.readState();
     await profile.writeState({
       ...profile.state,
@@ -372,14 +377,5 @@ export async function finishLogin(stateFile: string, verifier: string, callbackU
     } as never);
   } catch (e) {
     throw classify(e);
-  }
-}
-
-export async function isLoggedIn(stateFile: string): Promise<boolean> {
-  try {
-    const s = JSON.parse(await Deno.readTextFile(stateFile));
-    return typeof s?.loginState?.sessionToken === "string" && s.loginState.sessionToken !== "null";
-  } catch {
-    return false;
   }
 }
