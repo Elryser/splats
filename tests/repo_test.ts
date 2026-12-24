@@ -111,3 +111,41 @@ Deno.test("migration 5 turns the old fr/en codes into locales", () => {
   const names = repo.lexicon().names;
   assertEquals([names.get("weapon|w|fr-FR"), names.get("weapon|w|en-US"), repo.getMeta("lang")], ["Calibre", ".52 Gal", "fr-FR"]);
 });
+
+Deno.test("what was read is read again as soon as a match changes, whoever changes it", () => {
+  const repo = freshRepo(), all = { accountId: "acc" };
+  for (const m of matches.slice(0, 3)) repo.insertMatch(m);
+  const before = [repo.allMatches(all).length, repo.teamRows(all).length, repo.buildMatches(all).length];
+  assertEquals(before[0], 3);
+  // A match that arrives.
+  repo.insertMatch(matches[3]);
+  assertEquals(repo.allMatches(all).length, 4);
+  assertEquals(repo.teamRows(all).length > before[1], true);
+  assertEquals(repo.buildMatches(all).length > before[2], true);
+  // The XP of a match, written afterwards, and a power typed by hand.
+  repo.setXpAfter("acc", matches[0].key, 2345.6);
+  repo.setMmr("acc", matches[0].key, 1999);
+  const row = repo.allMatches(all).find((r) => r.key === matches[0].key)!;
+  assertEquals([row.xpAfter, row.mmr], [2345.6, 1999]);
+  // A second reader of the same database, and a deletion that does not go through Repo (a restored backup).
+  const other = new Repo(repo.db);
+  repo.db.exec(`DELETE FROM matches WHERE key = '${matches[1].key}'`);
+  assertEquals([repo.allMatches(all).length, other.allMatches(all).length], [3, 3]);
+  // An insertion that fails leaves nothing behind, even when it was read meanwhile.
+  const bad = structuredClone(matches[5]);
+  // deno-lint-ignore no-explicit-any
+  (bad.players[4] as any).weaponId = undefined;
+  assertThrows(() => repo.insertMatch(bad));
+  assertEquals(repo.allMatches(all).length, 3);
+});
+
+Deno.test("the filters give the same rows on what was read as in the database", () => {
+  const repo = freshRepo();
+  for (const m of matches) repo.insertMatch(m);
+  const mid = matches.map((m) => m.playedAt).sort()[Math.floor(matches.length / 2)], weaponId = matches[0].self.weaponId;
+  for (const f of [{}, { modes: ["x"] }, { rules: ["zones", "tower"] }, { from: mid }, { to: mid }, { modes: ["private"], rules: ["clams"] }, { weaponId }, { replayOnly: true }, { modes: [], rules: [] }]) {
+    const all = { accountId: "acc", ...f } as Parameters<typeof repo.allMatches>[0];
+    assertEquals(repo.allMatches(all).length, repo.countMatches(all), JSON.stringify(f));
+  }
+  assertEquals(repo.allMatches({ accountId: "someone else" }), []);
+});

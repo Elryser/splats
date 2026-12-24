@@ -22,7 +22,7 @@ async function shrink(file) {
 
 /** A button that opens the PC's files; `onData` gets the picture, `onBad` when it cannot be read. */
 export function fileButton(label, onData, onBad) {
-  const pick = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/svg+xml", class: "sr-only", tabindex: "-1" });
+  const pick = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/svg+xml", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
   pick.addEventListener("change", async () => {
     if (!pick.files[0]) return;
     try {

@@ -36,7 +36,7 @@ export async function setLang(l) {
   nameNewRule();
 }
 
-/** A rule the game got after this version goes by the name the game gives it (1.9.3). */
+/** A rule the game got after this version goes by the name the game gives it (1.9.4). */
 let newRule = null;
 export function nameNewRule(name = newRule) {
   newRule = name;

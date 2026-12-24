@@ -8,6 +8,7 @@ import { type WinRate, winRate } from "./stats.ts";
 import { buildPerformance } from "./performance.ts";
 import { seasonOf } from "./seasons.ts";
 import { sameWeaponBenchmark } from "./benchmark.ts";
+import { put } from "./group.ts";
 
 const img = (key: string | null | undefined) => (key ? `/img/${key}` : null);
 const MIN_STAGE_MATCHES = 3;
@@ -50,7 +51,7 @@ export function seriesPowerSeen(rows: MatchRow[], now: Date): Map<string, { now:
 
 function trackedByWeapon(rows: MatchRow[]): Map<string, MatchRow[]> {
   const m = new Map<string, MatchRow[]>();
-  for (const r of rows) m.set(r.weaponId, [...(m.get(r.weaponId) ?? []), r]);
+  for (const r of rows) put(m, r.weaponId, r);
   return m;
 }
 
@@ -106,7 +107,7 @@ export function weaponDetail(repo: Repo, accountId: string, loc: Localizer, weap
   const perf = buildPerformance(repo.teamRows({ accountId, weaponId }).filter((r) => r.isSelf));
   const group = <K extends string>(key: (m: MatchRow) => K) => {
     const g = new Map<K, MatchRow[]>();
-    for (const m of ms) g.set(key(m), [...(g.get(key(m)) ?? []), m]);
+    for (const m of ms) put(g, key(m), m);
     return g;
   };
   const byRule = [...group((m) => m.rule)].map(([rule, xs]) => ({ rule: rule as Rule, wr: winRate(xs) }))

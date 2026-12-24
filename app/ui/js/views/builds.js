@@ -4,6 +4,7 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { chips, L, num, pct } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
+import { noMatch } from "./states.js";
 import { matchWeapons } from "./weaponpicker.js";
 import { BAND_COLORS, BAND_GREY, bandColors, bandPeriod, bandSegments, runXp } from "../buildband.js";
 
@@ -569,6 +570,8 @@ function tagsCard(tags, helpers) {
 
 function view(ctx, d, helpers, act) {
   if (d.weapon && !d.weapon.name) d.weapon.name = t("builds.thisWeapon");
+  // Nothing to compare: one word about it, not five empty cards.
+  if (!d.missing && (d.view === "weapons" ? !d.weapons?.length : !d.weapon)) return [toolbar(act), h("section", { class: "card" }, noMatch(helpers.widen))];
   const top = [toolbar(act), helpPanel()];
   if (d.view === "weapons") return [...top, weaponsTable(d, act), compareCard(d, "weapons", act), tagsCard(d.tags, helpers)];
   if (d.missing) {

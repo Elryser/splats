@@ -1,6 +1,9 @@
 // Thin wrappers over node:assert so tests run without network access to jsr.io.
 import assert from "node:assert/strict";
 
+// The rows that Repo shares: changing one is an error here (db/repo.ts).
+(globalThis as { splatsFreeze?: boolean }).splatsFreeze = true;
+
 export function assertEquals<T>(actual: T, expected: T, msg?: string): void {
   assert.deepStrictEqual(actual, expected, msg);
 }

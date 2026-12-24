@@ -25,7 +25,8 @@ export const reviewLink = (m, cls = "btn-small") => (m?.deaths || m?.players?.fi
 export async function render(root, ctx, key) {
   let d;
   try {
-    d = await ctx.api.get(`/api/deaths/${encodeURIComponent(key ?? "")}`);
+    if (!key) throw null; // the address without a match
+    d = await ctx.api.get(`/api/deaths/${encodeURIComponent(key)}`);
   } catch {
     mount(root, h("section", { class: "card" }, emptyState({ title: t("rv.gone"), action: h("a", { class: "btn-small primary", href: "#/analysis/review" }, t("rv.back")) })));
     return;

@@ -5,6 +5,7 @@ import type { MatchRow, Rule } from "../types.ts";
 import { buildSessions } from "./sessions.ts";
 import { type WinRate, winRate } from "./stats.ts";
 import { type Season, seasonOf } from "./seasons.ts";
+import { put } from "./group.ts";
 
 const TILT_STREAK = 3;
 
@@ -57,7 +58,7 @@ function calendarOf(ms: MatchRow[], from: Date, to: Date) {
   const days = new Map<string, MatchRow[]>();
   for (const r of ms) {
     const k = localDay(new Date(r.playedAt));
-    days.set(k, [...(days.get(k) ?? []), r]);
+    put(days, k, r);
   }
   const out = [];
   for (let d = new Date(from); d < to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
@@ -92,12 +93,12 @@ export function buildPeriod(rows: MatchRow[], gapMin: number, now: Date, period:
     xp.set(r.rule, e);
   }
   const maps = new Map<string, MatchRow[]>();
-  for (const r of ms.filter((r) => r.outcome !== "excluded")) maps.set(`${r.stageId}|${r.rule}`, [...(maps.get(`${r.stageId}|${r.rule}`) ?? []), r]);
+  for (const r of ms.filter((r) => r.outcome !== "excluded")) put(maps, `${r.stageId}|${r.rule}`, r);
   const lines: MapLine[] = [...maps.values()].filter((g) => g.length >= 3)
     .map((g) => ({ stageId: g[0].stageId, stageName: g[0].stageName, rule: g[0].rule, wr: winRate(g) }));
   const byRate = [...lines].sort((a, b) => (b.wr.rate ?? 0) - (a.wr.rate ?? 0) || b.wr.n - a.wr.n);
   const weapons = new Map<string, MatchRow[]>();
-  for (const r of ms) weapons.set(r.weaponId, [...(weapons.get(r.weaponId) ?? []), r]);
+  for (const r of ms) put(weapons, r.weaponId, r);
   const form = (list: MatchRow[]) => {
     const xs = list.map((r) => scores.get(r.key)).filter((v): v is number => v !== undefined);
     return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null;

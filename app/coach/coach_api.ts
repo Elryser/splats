@@ -9,6 +9,7 @@ import { pickReviews } from "./review.ts";
 import type { MatchRow } from "../types.ts";
 import { formScores, formStreak, heldStat, luckOrLevel } from "../analyze/form.ts";
 import { type GoalEntry, goalProgress, type GoalProgress, goalsAt } from "../analyze/session_goal.ts";
+import { put } from "../analyze/group.ts";
 
 /** Form of a session's matches: each match's score, bad luck or level, and the low-form streak at its end. */
 export function sessionForm(rows: MatchRow[], s: Session, scores = formScores(rows)) {
@@ -94,7 +95,7 @@ export function journalSummary(app: App, accountId: string) {
     for (const r of rows) {
       const e = per.get(r.key);
       const label = e ? pick(e) : null;
-      if (label) m.set(label, [...(m.get(label) ?? []), r]);
+      if (label) put(m, label, r);
     }
     return [...m.entries()].map(([label, ms]) => ({ label, wr: winRate(ms) })).sort((a, b) => b.wr.n - a.wr.n);
   };

@@ -1,6 +1,6 @@
 // Tiny DOM builder: h("div", {class: "card", onClick: fn}, "text", child, [more])
 const SVG_NS = "http://www.w3.org/2000/svg";
-const SVG_TAGS = new Set(["svg", "path", "polyline", "polygon", "line", "circle", "rect", "g", "text", "defs", "marker", "title",
+const SVG_TAGS = new Set(["svg", "path", "polyline", "polygon", "line", "circle", "rect", "g", "text", "tspan", "defs", "marker", "title",
   "radialGradient", "stop", "clipPath"]);
 
 export function h(tag, props, ...children) {

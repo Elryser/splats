@@ -176,9 +176,46 @@ function parseSet(v: unknown): SetPosition | null {
   }
 }
 
+/** The same filters as where(), on rows already read. */
+function keeps(f: Filters): (r: { mode: string; rule: string; playedAt: string }) => boolean {
+  const modes = f.modes?.length ? new Set<string>(f.modes) : null, rules = f.rules?.length ? new Set<string>(f.rules) : null, { from, to } = f;
+  return (r) => (!modes || modes.has(r.mode)) && (!rules || rules.has(r.rule)) && (!from || r.playedAt >= from) && (!to || r.playedAt < to);
+}
+
+/**
+ * What was read, until a match changes (1.9.4): a page asks for the whole history several times. The database counts its own
+ * changes, whoever makes them (a sync, a restored backup…). The rows are shared: nobody may change one.
+ */
+type BuildRow = BuildMatch & { weaponId: string; weaponName: string };
+type Read = { n: number; at: number; matches: Map<string, MatchRow[]>; team: Map<string, WeakRef<TeamRow[]>>; builds: Map<string, WeakRef<BuildRow[]>> };
+const reads = new WeakMap<Db, Read>();
+function watch(db: Db): Read {
+  const known = reads.get(db);
+  if (known) return known;
+  const r: Read = { n: 0, at: 0, matches: new Map(), team: new Map(), builds: new Map() };
+  reads.set(db, r);
+  // deno-lint-ignore no-explicit-any
+  (db as any).function("splats_changed", () => (r.n++, 0));
+  for (const t of ["matches", "players", "mmr_entries"]) {
+    for (const what of ["INSERT", "UPDATE", "DELETE"]) db.exec(`CREATE TEMP TRIGGER splats_${t}_${what} AFTER ${what} ON main.${t} BEGIN SELECT splats_changed(); END`);
+  }
+  return r;
+}
+/** In the tests (tests/_assert.ts), a shared row that somebody changes is an error. */
+const shared = <T>(l: T[]) => ((globalThis as { splatsFreeze?: boolean }).splatsFreeze && l.forEach((x) => Object.freeze(x)), l);
+
 export class Repo {
+  private reads: Read;
   /** `vault`: seals the settings that hold a key or a password (1.9.3); none in development. */
-  constructor(readonly db: Db, private vault: Vault | null = null) {}
+  constructor(readonly db: Db, private vault: Vault | null = null) {
+    this.reads = watch(db);
+  }
+  /** What was read before the last change is forgotten. */
+  private fresh(): Read {
+    const r = this.reads;
+    if (r.at !== r.n) r.at = r.n, r.matches.clear(), r.team.clear(), r.builds.clear();
+    return r;
+  }
 
   private tx<T>(fn: () => T): T {
     this.db.exec("BEGIN");
@@ -188,6 +225,7 @@ export class Repo {
       return out;
     } catch (e) {
       this.db.exec("ROLLBACK");
+      this.reads.n++; // what was read inside never was
       throw e;
     }
   }
@@ -334,6 +372,17 @@ export class Repo {
   /** Every match matching the filters, oldest first (analytics). */
   /** The 8 players of every match matching the filters, with the match outcome and length. */
   teamRows(f: Filters): TeamRow[] {
+    // Eight rows per match: kept only as long as the memory is not needed elsewhere.
+    const r = this.fresh(), key = JSON.stringify([f.accountId, f.modes, f.rules, f.from, f.to, f.weaponId, f.replayOnly]), whole = JSON.stringify([f.accountId, null, null, null, null, null, null]);
+    const had = r.team.get(key)?.deref();
+    if (had) return had.slice();
+    const all = f.weaponId || f.replayOnly ? undefined : r.team.get(whole)?.deref();
+    const l = all ? all.filter(keeps(f)) : shared(this.readTeam(f));
+    r.team.set(key, new WeakRef(l));
+    return l.slice();
+  }
+
+  private readTeam(f: Filters): TeamRow[] {
     const w = where(f);
     const rows = this.db.prepare(
       `SELECT p.match_key, p.team, p.is_self, p.uid, p.name, p.name_id, p.weapon_id, p.weapon_name, p.special_id, p.special_name, p.kills, p.assists,
@@ -400,8 +449,14 @@ export class Repo {
   }
 
   /** Your gear, stats and XP in every match matching the filters, oldest first (Builds, 1.3.20). */
-  buildMatches(f: Filters): (BuildMatch & { weaponId: string; weaponName: string })[] {
-    const w = where(f);
+  buildMatches(f: Filters): BuildRow[] {
+    const r = this.fresh(), all = r.builds.get(f.accountId)?.deref() ?? shared(this.readBuilds(f.accountId)), keep = keeps(f);
+    if (r.builds.get(f.accountId)?.deref() !== all) r.builds.set(f.accountId, new WeakRef(all));
+    return all.filter((m) => keep(m) && (!f.weaponId || m.weaponId === f.weaponId));
+  }
+
+  private readBuilds(accountId: string): BuildRow[] {
+    const w = where({ accountId });
     return (this.db.prepare(
       `SELECT m.key, m.played_at, m.mode, m.rule, m.stage_id, m.stage_name, m.outcome, m.duration_sec, m.xp_before, m.xp_after, m.anarchy_power, m.series_power,
          p.weapon_id, p.weapon_name, p.kills, p.deaths, p.specials, p.paint, p.gear_json
@@ -451,13 +506,18 @@ export class Repo {
   }
 
   allMatches(f: Filters): MatchRow[] {
-    const w = where(f);
-    const rows = this.db.prepare(
-      `SELECT m.*, e.value AS mmr FROM matches m
-       LEFT JOIN mmr_entries e ON e.account_id = m.account_id AND e.match_key = m.key
-       WHERE ${w.sql} ORDER BY m.played_at ASC`,
-    ).all(...w.args) as Row[];
-    return rows.map(toRow);
+    const r = this.fresh();
+    let all = r.matches.get(f.accountId);
+    if (!all) {
+      all = shared((this.db.prepare(
+        `SELECT m.*, e.value AS mmr FROM matches m
+         LEFT JOIN mmr_entries e ON e.account_id = m.account_id AND e.match_key = m.key
+         WHERE m.account_id = ? ORDER BY m.played_at ASC`,
+      ).all(f.accountId) as Row[]).map(toRow));
+      r.matches.set(f.accountId, all);
+    }
+    const keep = keeps(f);
+    return all.filter((m) => keep(m) && (!f.weaponId || m.weaponId === f.weaponId) && (!f.replayOnly || !!m.replayCode));
   }
 
   getMatch(accountId: string, key: string): (NormalizedMatch & { xpAfter: number | null; mmr: number | null; replayAt: string | null }) | null {
@@ -535,15 +595,7 @@ export class Repo {
   }
 
   xMatchesByRule(accountId: string, rule: Rule): { key: string; playedAt: string; xpBefore: number | null; xpAfter: number | null }[] {
-    return (this.db.prepare(
-      `SELECT key, played_at, xp_before, xp_after FROM matches
-       WHERE account_id = ? AND mode = 'x' AND rule = ? ORDER BY played_at ASC`,
-    ).all(accountId, rule) as Row[]).map((r) => ({
-      key: r.key as string,
-      playedAt: r.played_at as string,
-      xpBefore: (r.xp_before as number) ?? null,
-      xpAfter: (r.xp_after as number) ?? null,
-    }));
+    return this.allMatches({ accountId, modes: ["x"], rules: [rule] });
   }
 
   /** Key of the stored match played nearest to playedAt, if it is within toleranceSec. */

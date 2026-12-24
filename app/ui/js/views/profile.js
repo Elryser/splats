@@ -79,7 +79,7 @@ export async function render(root, ctx) {
         stat(t("profile.rankMax"), p.udemaeMax),
         stat(t("profile.tracked"), num(p.tracked.matches)),
         stat(t("profile.paint"), p.paint == null ? null : num(p.paint)),
-        stat(t("profile.since"), dateOf(p.since, { year: "numeric", month: "short" }))),
+        stat(t("profile.since"), dateOf(p.since, { year: "numeric", month: "short" }).replace(/\s*г\.$/, ""))),
       // 1.9: the best X Power ever reached in each mode, as Nintendo keeps it since the start of the game.
       p.rules.some((r) => r.xpMax != null)
         ? h("div", { class: "pf-xp" }, h("div", { class: "between" }, h("h2", {}, t("profile.xpPeaks")), h("span", { class: "muted small-note" }, t("profile.fromSplatnet"))),

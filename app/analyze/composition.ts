@@ -6,6 +6,7 @@
 import type { TeamRow } from "./performance.ts";
 import { winRate, type WinRate } from "./stats.ts";
 import { weaponNumber } from "./weapon_class.ts";
+import { put } from "./group.ts";
 
 export const LONG_RANGE = 20;
 export const SHORT_RANGE = 12;
@@ -52,7 +53,7 @@ type Game = { key: string; outcome: TeamRow["outcome"]; mine: Profile; theirs: P
 /** The matches both sides of which have a profile, with your outcome. */
 export function gamesOf(rows: TeamRow[], info: WeaponInfo, heavy: Set<number>): Game[] {
   const byKey = new Map<string, TeamRow[]>();
-  for (const r of rows) byKey.set(r.key, [...(byKey.get(r.key) ?? []), r]);
+  for (const r of rows) put(byKey, r.key, r);
   const out: Game[] = [];
   for (const [key, ps] of byKey) {
     const mine = ps.filter((p) => p.team === "mine"), theirs = ps.filter((p) => p.team === "other1");

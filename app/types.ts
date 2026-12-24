@@ -1,5 +1,5 @@
 import type { AppLang } from "./lang.ts";
-/** "other" (1.9.3): a mode or a rule the game got after this version. Kept apart, so that it falsifies no other. */
+/** "other" (1.9.4): a mode or a rule the game got after this version. Kept apart, so that it falsifies no other. */
 export type Mode = "turf" | "anarchy_open" | "anarchy_series" | "x" | "challenge" | "private" | "fest" | "other";
 export type Rule = "turf" | "zones" | "tower" | "rainmaker" | "clams" | "tricolor" | "other";
 /** SplatNet's names of the rules. */

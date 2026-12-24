@@ -4,6 +4,7 @@
 // first. All four rules together (one rating system), placement sets left out.
 import type { MatchRow } from "../types.ts";
 import { seasonOf } from "./seasons.ts";
+import { put } from "./group.ts";
 
 const WEEK = 7 * 86_400_000;
 /** "Same moment": the set ended this many weeks around the current week of the season. */
@@ -59,7 +60,7 @@ export function xSetList(rows: MatchRow[]): XSetRow[] {
   const byRule = new Map<string, MatchRow[]>();
   for (const r of rows) {
     if (r.mode !== "x" || !r.set) continue;
-    byRule.set(r.rule, [...(byRule.get(r.rule) ?? []), r]);
+    put(byRule, r.rule, r);
   }
   const push = (ms: MatchRow[]) => {
     if (!ms.length) return;

@@ -18,8 +18,10 @@ export function loading(kind = "page") {
 
 /** How many matches are there and how many it takes: a level that fills, and the count to go. */
 export function needGauge(have, need) {
+  const rate = need ? have / need : 0;
+  // The count stands in the empty half of the jar, or in the ink once it is past the middle: never across its edge.
   return h("div", { class: "need" },
-    h("div", { class: "need-glass" }, vial({ w: 330, h: 74, rate: need ? have / need : 0, cls: ["ink-tone", "up", "solid"], rc: 18 }),
+    h("div", { class: ["need-glass", rate >= 0.5 ? "in-ink" : null] }, vial({ w: 330, h: 74, rate, cls: ["ink-tone", "up", "solid"], rc: 18 }),
       h("strong", { class: "num" }, t("state.of", { have, need }))));
 }
 

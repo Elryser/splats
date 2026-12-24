@@ -7,7 +7,9 @@ import { stageBg } from "./home.js";
 import { relWordKey, sumWr } from "../reliability.js";
 
 const MODES = ["x", "anarchy_series", "anarchy_open", "turf", "challenge", "fest"];
-let mode = sessionStorage.getItem("splats.rotMode") || "x";
+let mode = sessionStorage.getItem("splats.rotMode");
+/** Until one is chosen: the mode this player plays. */
+const THEIRS = { x: "x", anarchy: "anarchy_series", turf: "turf" };
 
 function day(iso) {
   const d = new Date(iso), now = new Date();
@@ -60,6 +62,7 @@ export async function render(root, ctx) {
   const draw = async () => {
     const sch = await ctx.api.get("/api/schedules").catch(() => ({ slots: [] }));
     const slots = sch.slots ?? [];
+    mode ??= THEIRS[ctx.group] ?? "x";
     const present = MODES.filter((m) => slots.some((s) => s.mode === m));
     if (present.length && !present.includes(mode)) mode = present[0];
     const now = Date.now();

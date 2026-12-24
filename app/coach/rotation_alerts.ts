@@ -4,6 +4,7 @@ import type { Rule } from "../types.ts";
 import type { AppLang } from "../lang.ts";
 import type { Alert } from "./stoploss.ts";
 import { modeName, msg, ruleName } from "./messages.ts";
+import { put } from "../analyze/group.ts";
 
 const WINDOW_MS = 10 * 60_000;
 
@@ -36,7 +37,7 @@ export function bestStages(rec: Map<string, { w: number; l: number }>, min = 10,
   const byRule = new Map<string, { stageId: string; w: number; l: number }[]>();
   for (const [k, v] of rec) {
     const [stageId, rule] = k.split("|");
-    byRule.set(rule, [...(byRule.get(rule) ?? []), { stageId, ...v }]);
+    put(byRule, rule, { stageId, ...v });
   }
   const out = new Map<string, { stageId: string; rate: number }[]>();
   for (const [rule, list] of byRule) {

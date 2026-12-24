@@ -23,7 +23,7 @@ function nineGrid(nine) {
     h("li", { class: ["wave-on", i ? null : "first"] },
       vial({ w: 160, h: 104, rate: 0.52 + 0.2 * (max > min ? (w.power - min) / (max - min) : 1), cls: ["nine-ink"], rc: 18 }),
       weaponIcon(w.img, w.name, 32), h("span", { class: "nine-n num" }, i + 1),
-      h("span", { class: "nine-name" }, w.name), h("strong", { class: "num" }, num(w.power, 1), w.from === "matches" ? "*" : ""))));
+      h("span", { class: "nine-name", title: w.name }, w.name), h("strong", { class: "num" }, num(w.power, 1), w.from === "matches" ? "*" : ""))));
 }
 
 export async function drawBestNine(card, ctx, { grid = false } = {}) {

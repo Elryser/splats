@@ -5,6 +5,7 @@ import { RANKED_RULES } from "../types.ts";
 import type { TeamRow } from "./performance.ts";
 import { winRate } from "./stats.ts";
 import { xSetList } from "./set_stakes.ts";
+import { put } from "./group.ts";
 
 export const SLOTS = ["weak", "better", "fun"] as const;
 export type Slot = typeof SLOTS[number];
@@ -62,7 +63,7 @@ export function candidates(d: ChallengeInput): Record<Slot, Challenge[]> {
     const avg = winRate(base).rate!;
     const groups = (key: (r: MatchRow) => string, list = base) => {
       const g = new Map<string, MatchRow[]>();
-      for (const r of list) g.set(key(r), [...(g.get(key(r)) ?? []), r]);
+      for (const r of list) put(g, key(r), r);
       return [...g].map(([id, ms]) => ({ id, ms, wr: winRate(ms) })).filter((x) => x.wr.n >= MIN_SPOT && x.wr.rate! < avg - 0.03).sort((a, b) => a.wr.rate! - b.wr.rate!);
     };
     const maps = groups((r) => r.stageId).slice(0, 3).map((x): Omit<Challenge, "id" | "slot"> => ({ kind: "map", n: by(2, 3, 5), ref: x.id, name: x.ms[x.ms.length - 1].stageName, why: x.wr.rate! }));

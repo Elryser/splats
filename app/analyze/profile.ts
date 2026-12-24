@@ -6,6 +6,7 @@ import { RANKED_RULES } from "../types.ts";
 import { type WinRate, winRate } from "./stats.ts";
 import { currentX } from "./overview.ts";
 import type { RankedRule, Trophies, XSeasonRank } from "../collect/records.ts";
+import { put } from "./group.ts";
 
 const img = (key: string | null | undefined) => (key ? `/img/${key}` : null);
 
@@ -63,7 +64,7 @@ export function buildProfile(repo: Repo, accountId: string, loc: Localizer, now:
     };
   });
   const byWeapon = new Map<string, MatchRow[]>();
-  for (const r of rows) byWeapon.set(r.weaponId, [...(byWeapon.get(r.weaponId) ?? []), r]);
+  for (const r of rows) put(byWeapon, r.weaponId, r);
   const weapons = [...byWeapon.entries()]
     .map(([id, ms]) => ({
       id,

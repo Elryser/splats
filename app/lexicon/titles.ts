@@ -4,6 +4,7 @@
 // in the source language, then builds the same title in the target language, with the subject's gender
 // choosing the adjective's ending (French, Spanish, Italian, German, Dutch, Russian).
 import type { AppLang } from "../lang.ts";
+import { put } from "../analyze/group.ts";
 
 type Text = Record<string, Record<string, string>>;
 export type TitleTable = { adj: Record<string, string>; subj: Record<string, string> };
@@ -78,12 +79,12 @@ function book(lang: AppLang, table: TitleTable): Book {
   if (hit && hit.table === table) return hit;
   const adj = new Map<string, AdjForm[]>();
   for (const [id, raw] of Object.entries(table.adj)) {
-    for (const f of adjForms(id, raw)) if (f.text) adj.set(f.text, [...(adj.get(f.text) ?? []), f]);
+    for (const f of adjForms(id, raw)) if (f.text) put(adj, f.text, f);
   }
   const subj = new Map<string, Subject[]>();
   for (const [key, raw] of Object.entries(table.subj)) {
     const s = subject(key, raw);
-    if (s) subj.set(s.text, [...(subj.get(s.text) ?? []), s]);
+    if (s) put(subj, s.text, s);
   }
   const b = { lang, table, adj, subj };
   books.set(sig, b);

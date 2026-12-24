@@ -98,7 +98,7 @@ export function matchMapBlock(m, ctx, q, more = null) {
           h("line", { class: "vial-ref", x1: 0, x2: W, y1: data.avgY * H, y2: data.avgY * H })),
         data.ticksY.map((k) => h("span", { class: "th-tick num", style: { top: pc(k.y) } }, pct(k.v))),
         data.ticksX.map((k) => h("span", { class: "mm-x num", style: { left: pc(k.x) } }, num(k.n))),
-        h("span", { class: "mm-avg", style: { top: pc(data.avgY) } }, t("mm.avg", { rate: pct(avg) })),
+        h("span", { class: "mm-avg" }, t("mm.avg", { rate: pct(avg) })),
         h("span", { class: "mm-zone up" }, t(side === "enemies" ? "mm.youBeat" : "mm.goodWith")),
         h("span", { class: "mm-zone down" }, t(side === "enemies" ? "mm.theyBeat" : "mm.badWith")),
         data.dots.map((d, i) => {

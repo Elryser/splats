@@ -1,6 +1,7 @@
 // Which of your weapons to take for a rotation (idea 2, 1.2): your record with each weapon on its rule and its
 // maps; small samples are pulled toward your record on the rule, so 3 lucky wins do not top the list.
 import type { MatchRow, Rule } from "../types.ts";
+import { put } from "./group.ts";
 
 const RANKED = new Set(["x", "anarchy_open", "anarchy_series", "challenge"]);
 /** Matches with a weapon on the rule before it is suggested. */
@@ -26,7 +27,7 @@ export function weaponsForRotation(rows: MatchRow[], rule: Rule, stageIds: strin
   const pRule = own.filter((r) => r.outcome === "win").length / own.length;
   const stages = new Set(stageIds);
   const byWeapon = new Map<string, MatchRow[]>();
-  for (const r of own) byWeapon.set(r.weaponId, [...(byWeapon.get(r.weaponId) ?? []), r]);
+  for (const r of own) put(byWeapon, r.weaponId, r);
   const out: RotationWeapon[] = [];
   for (const [weaponId, ms] of byWeapon) {
     if (ms.length < ROT_MIN_RULE) continue;

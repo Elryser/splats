@@ -4,6 +4,7 @@
 // and the X Rankings (XRankingQuery and its detail pages). Parsers are defensive: Nintendo adds fields
 // with each web app version, and a missing field must leave a blank, not break the sync.
 import type { Rule } from "../types.ts";
+import { put } from "../analyze/group.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -200,7 +201,7 @@ export function keyPaths(data: Any, prefix = "", out: string[] = [], depth = 0):
 /** WeaponQuery (WeaponRecordQuery before 10.0) → one record per weapon the player owns. */
 export function parseWeaponRecords(data: Any): RawWeaponRecord[] {
   const byId = new Map<number, Any[]>();
-  for (const { wid, n } of findWeapons(data)) byId.set(wid, [...(byId.get(wid) ?? []), n]);
+  for (const { wid, n } of findWeapons(data)) put(byId, wid, n);
   const out: RawWeaponRecord[] = [];
   for (const [wid, ns] of byId) {
     // The richest object first (the full weapon page beats a Best Nine entry); blanks filled from the others.

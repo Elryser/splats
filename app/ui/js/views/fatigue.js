@@ -24,6 +24,8 @@ const weekday = (i, lang, style = "short") =>
   new Date(Date.UTC(2024, 0, 7 + i, 12)).toLocaleDateString(lang, { weekday: style, timeZone: "UTC" });
 
 const matches = (n) => t("common.matches", { n });
+/** Under a chart: written in full, or short where the card is narrow (app.css). */
+const count = (n) => [h("tspan", { class: "lg" }, matches(n)), h("tspan", { class: "sh" }, t("common.n", { n }))];
 /** "2-3" and "4+" as the server names them, with a real dash. */
 const dash = (l) => String(l).replace("-", "–");
 /** A label as a number when it is one, so "1" gets the singular. */
@@ -37,6 +39,8 @@ const lossShort = (l) =>
   l === "0" ? t("sessions.fat.lossNone") : /^\d+$/.test(l) ? t("sessions.fat.lossN", { n: Number(l) }) : t("sessions.fat.lossMore", { n: parseInt(l, 10) });
 /** An hour as your country writes it: "23 h", "11 PM", "23:00"… (1.3.29). */
 const hourName = (hh) => fmtHour(hh, L());
+/** On the dial, "06 Uhr" and "06:00" would touch the vials: the number alone, as on any clock. */
+const dialHour = (hh) => hourName(hh).replace(/\s*Uhr$|:00$/, "");
 const hourLabel = (l) => (l === "other" ? t("sessions.fat.otherHours") : hourName(l));
 /** Losses in a row before a match, in a sentence: "sans défaite avant", "après 3+ déf.". */
 const lossLong = (l) => (l === "0" ? t("sessions.fat.chipLosses0") : t("sessions.fat.chipLosses", { n: asN(l) }));
@@ -129,7 +133,7 @@ function inkClock(hours, overall, other, lang) {
     return h("text", {
       class: ["ink-hour", x.kind === "judged" && x.sure ? rateClass(x.wr.rate) : null],
       x: (C + 164 * Math.cos(a)).toFixed(2), y: (C + 164 * Math.sin(a) + 4).toFixed(2), "text-anchor": "middle",
-    }, hourName(x.h));
+    }, dialHour(x.h));
   });
   const roTag = h("text", { class: "ro-tag", x: C, y: C - 17, "text-anchor": "middle" });
   const roBig = h("text", { class: "ro-big", x: C, y: C + 8, "text-anchor": "middle" });
@@ -139,12 +143,15 @@ function inkClock(hours, overall, other, lang) {
     overall != null ? h("circle", { class: "ink-avg", cx: C, cy: C, r: inkRadius(overall, RI, RO).toFixed(2) }) : null,
     labels, h("g", { class: "ink-ro" }, roTag, roBig, roLine));
 
-  const up = (s) => s.toLocaleUpperCase(lang);
   const write = (tag, big, line, bigCls = []) => {
-    roTag.textContent = up(tag);
+    // The splash is narrower than the hole it leaves when an hour is pointed at.
+    const wide = svg.classList.contains("active");
+    roTag.textContent = tag;
+    roTag.style.fontSize = `${fitFont(tag, wide ? 88 : 64, 11)}px`;
     roBig.textContent = big;
     roBig.style.fontSize = `${fitFont(big, 84, 25)}px`;
     roLine.textContent = line;
+    roLine.style.fontSize = `${fitFont(line, wide ? 88 : 66, 12)}px`;
     roBig.setAttribute("class", ["ro-big", ...bigCls].filter(Boolean).join(" "));
   };
   const rows = new Map();
@@ -168,7 +175,7 @@ function inkClock(hours, overall, other, lang) {
     vials.get(x.h).classList.add("on");
     rows.get(String(x.h))?.classList.add("on");
     if (x.kind === "none") return write(t("sessions.fat.roNone"), hourName(x.h), "", ["none"]);
-    const line = `${pct(x.wr.rate)} · ${matches(x.wr.n)}`;
+    const line = `${pct(x.wr.rate)} · ${t("common.n", { n: x.wr.n })}`;
     if (x.kind === "few") return write(t("sessions.fat.roFew"), hourName(x.h), line, tones(x.wr, overall));
     const tag = x.sure ? t(x.verdict === "better" ? "sessions.fat.roSureUp" : "sessions.fat.roSureDown") : t(relWordKey(x.wr, overall, CUT));
     write(tag, hourName(x.h), line, tones(x.wr, overall));
@@ -243,8 +250,8 @@ function courseChart(rows, overall) {
     const yy = y(r.wr.rate), below = overall != null && r.wr.rate < overall && yy + 21 < 152;
     kids.push(h("circle", { class: ["fc-dot", ...tones(r.wr, overall)], cx: x(i), cy: yy, r: 7 }),
       h("text", { class: "fc-val", x: x(i), y: below ? yy + 21 : yy - 13, "text-anchor": "middle" }, pct(r.wr.rate)),
-      h("text", { class: "fc-x", x: x(i), y: 168, "text-anchor": "middle" }, courseShort(r.label)),
-      h("text", { class: "fc-n", x: x(i), y: 184, "text-anchor": "middle" }, matches(r.wr.n)));
+      h("text", { class: "fc-x", style: { "--fit": `${fitFont(courseShort(r.label), 76, 14)}px` }, x: x(i), y: 168, "text-anchor": "middle" }, courseShort(r.label)),
+      h("text", { class: "fc-n", x: x(i), y: 184, "text-anchor": "middle" }, count(r.wr.n)));
   });
   return h("svg", { class: "fat-chart", viewBox: "0 0 420 192", role: "img", "aria-label": chartAria(t("sessions.fat.course"), rows, courseLong) }, kids);
 }
@@ -259,8 +266,8 @@ function lossChart(rows, overall) {
     return [
       h("rect", { class: ["fl-bar", ...tones(r.wr, overall)], x: x(i) - 30, y: yy, width: 60, height: +(140 - yy).toFixed(1), rx: 9 }),
       h("text", { class: ["fl-val", inside ? (few ? "on-few" : "on-ink") : null], x: x(i), y: inside ? yy + 20 : yy - 8, "text-anchor": "middle" }, pct(r.wr.rate)),
-      h("text", { class: "fc-x", x: x(i), y: 168, "text-anchor": "middle" }, lossShort(r.label)),
-      h("text", { class: "fc-n", x: x(i), y: 184, "text-anchor": "middle" }, matches(r.wr.n)),
+      h("text", { class: "fc-x", style: { "--fit": `${fitFont(lossShort(r.label), n < 4 ? 120 : 88, 14)}px` }, x: x(i), y: 168, "text-anchor": "middle" }, lossShort(r.label)),
+      h("text", { class: "fc-n", x: x(i), y: 184, "text-anchor": "middle" }, count(r.wr.n)),
     ];
   });
   if (overall != null) kids.push(h("line", { class: "fc-avg", x1: 16, x2: 404, y1: y(overall), y2: y(overall) }));

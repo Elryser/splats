@@ -4,6 +4,7 @@
 // pool is small and friends meet by chance); when two teammates repeat, the friend is taken as the partner.
 import type { TeamRow } from "./performance.ts";
 import type { MatchRow } from "../types.ts";
+import { put } from "./group.ts";
 
 export const DUO_FROM = "2026-12-01T00:00:00Z";
 const GAP_MS = 15 * 60_000;
@@ -22,7 +23,7 @@ type XMatch = { key: string; start: number; end: number; outcome: string; allies
 
 function xMatches(rows: TeamRow[]): XMatch[] {
   const byKey = new Map<string, TeamRow[]>();
-  for (const r of rows) if (r.mode === "x" && r.playedAt >= DUO_FROM) byKey.set(r.key, [...(byKey.get(r.key) ?? []), r]);
+  for (const r of rows) if (r.mode === "x" && r.playedAt >= DUO_FROM) put(byKey, r.key, r);
   const out: XMatch[] = [];
   for (const [key, rs] of byKey) {
     const self = rs.find((r) => r.isSelf);

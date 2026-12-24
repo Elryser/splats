@@ -5,6 +5,7 @@ import type { MatchRow, Rule } from "../types.ts";
 import { anarchySeries, type AnarchySeries } from "./anarchy_series.ts";
 import { rankRange, RANK_NAMES } from "./rank_points.ts";
 import { seasonById, seasonOf } from "./seasons.ts";
+import { put } from "./group.ts";
 
 export type PointsLine = { id: string; name: string; series: { n: number; net: number }; open: { n: number; net: number } };
 
@@ -102,7 +103,7 @@ export function seasonSummaries(rows: MatchRow[], now: Date): SeasonSummary[] {
     if (!anarchy(m)) continue;
     const id = seasonOf(new Date(m.playedAt)).id;
     if (id === current) continue;
-    bySeason.set(id, [...(bySeason.get(id) ?? []), m]);
+    put(bySeason, id, m);
   }
   const out: SeasonSummary[] = [];
   for (const [id, ms] of bySeason) {

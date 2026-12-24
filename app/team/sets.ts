@@ -3,6 +3,7 @@
 import { winRate, type WinRate } from "../analyze/stats.ts";
 import { MIN_DURATION_SEC, type TeamRow } from "../analyze/performance.ts";
 import type { Outcome, Rule } from "../types.ts";
+import { put } from "../analyze/group.ts";
 
 /** A pause longer than this between two private battles starts a new set. */
 export const SET_GAP_MIN = 20;
@@ -40,7 +41,7 @@ export type SetSummary = {
 
 function toMatches(rows: TeamRow[]): Match[] {
   const m = new Map<string, TeamRow[]>();
-  for (const r of rows) m.set(r.key, [...(m.get(r.key) ?? []), r]);
+  for (const r of rows) put(m, r.key, r);
   const out: Match[] = [];
   for (const [key, rs] of m) {
     const self = rs.find((r) => r.isSelf);
@@ -109,7 +110,7 @@ export function groupOpponents(sets: SetSummary[]) {
     }
   }
   const clusters = new Map<number, SetSummary[]>();
-  sets.forEach((s, i) => clusters.set(find(i), [...(clusters.get(find(i)) ?? []), s]));
+  sets.forEach((s, i) => put(clusters, find(i), s));
   return [...clusters.values()].map((ss) => {
     const rows = ss.flatMap((s) => s.rows).filter((r) => r.team !== "mine");
     const count = new Map<string, { id: string; name: string; nameId: string | null; matches: Set<string> }>();
@@ -142,7 +143,7 @@ const STATS: Stat[] = ["kills", "assists", "deaths", "specials", "paint"];
 /** Your team in private battles: you first, then by matches played. */
 export function buildRoster(rows: TeamRow[]) {
   const m = new Map<string, TeamRow[]>();
-  for (const r of rows) if (r.team === "mine") m.set(playerId(r), [...(m.get(playerId(r)) ?? []), r]);
+  for (const r of rows) if (r.team === "mine") put(m, playerId(r), r);
   return [...m].map(([id, rs]) => {
     const timed = rs.filter((r) => r.durationSec >= MIN_DURATION_SEC && r.kills != null);
     const min = timed.reduce((a, r) => a + r.durationSec / 60, 0);
@@ -171,7 +172,7 @@ export function buildRoster(rows: TeamRow[]) {
 /** Totals of each player of both teams over one set: your team first, you on top, then by kills. */
 export function setReport(set: SetSummary) {
   const m = new Map<string, TeamRow[]>();
-  for (const r of set.rows) m.set(playerId(r), [...(m.get(playerId(r)) ?? []), r]);
+  for (const r of set.rows) put(m, playerId(r), r);
   const sum = (rs: TeamRow[], s: Stat) => rs.reduce((a, r) => a + (r[s] ?? 0), 0);
   const players = [...m].map(([id, rs]) => {
     const timed = rs.filter((r) => r.durationSec >= MIN_DURATION_SEC && r.kills != null);

@@ -16,6 +16,8 @@
 .dc-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 14px; }
 .dc-part { gap: 9px; padding: 17px 18px; min-height: 138px; box-sizing: border-box; } .dc-part header { display: flex; align-items: center; gap: 12px; } .dc-part h2 { flex: 1; min-width: 0; font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
 .dc-part h2 button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .dc-part h2 button:hover { color: var(--win); }
+/* 1.9.4: the whole card opens its page; its switch stays above. */
+.dc-part { position: relative; } .dc-part h2 button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; cursor: pointer; } .dc-part :is(label, input, footer button) { position: relative; z-index: 1; } .dc-part:has(h2 button:hover) { border-color: var(--border-strong); }
 .dc-part p { margin: 0; font-size: 13px; line-height: 1.42; color: var(--muted); } .dc-part footer { margin-top: auto; min-height: 16px; font-size: 12px; font-weight: 700; color: var(--dim); } .dc-part footer.bad { color: var(--loss); }
 .dc-ico { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--surface-2); color: var(--muted); } .dc-part.on .dc-ico { color: var(--win); }
 .dc-next { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px 26px; } .dc-next > div:first-child { flex: 1 1 220px; } .dc-next strong { display: block; font-size: 17px; font-weight: 900; }

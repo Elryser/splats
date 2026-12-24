@@ -2,6 +2,7 @@
 // so a bad run shows up even when the team carries the wins. Objective play is not measured (SplatNet gives no
 // objective stats). 50 = usual; each 15 points = one standard deviation of the player's own matches.
 import type { MatchRow } from "../types.ts";
+import { put } from "./group.ts";
 
 /** Matches needed with a weapon (on a rule, or in all) before its matches are scored; also a rule's offset. */
 export const FORM_MIN_BASE = 15;
@@ -50,7 +51,7 @@ function meanRates(xs: Rates[]): Rates {
 }
 function groupBy<T>(xs: T[], key: (x: T) => string): Map<string, T[]> {
   const m = new Map<string, T[]>();
-  for (const x of xs) m.set(key(x), [...(m.get(key(x)) ?? []), x]);
+  for (const x of xs) put(m, key(x), x);
   return m;
 }
 
@@ -64,9 +65,9 @@ function ruleOffsets(items: Item[]): Map<string, Rates> {
   const pool = [...groupBy(items, (x) => x.weapon).values()].filter((g) => g.length >= FORM_MIN_BASE).flat();
   const rules = [...groupBy(pool, (x) => x.rule)].filter(([, g]) => g.length >= FORM_MIN_BASE);
   const off = new Map<string, Rates>();
-  const offOf = (rule: string) => off.get(rule) ?? ZERO;
+  const offOf = (rule: string) => off.get(rule) ?? ZERO, weapons = [...groupBy(pool, (x) => x.weapon)];
   for (let round = 0; round < 6; round++) {
-    const level = new Map([...groupBy(pool, (x) => x.weapon)].map(([w, g]) => [w, meanRates(g.map((x) => minus(x.r, offOf(x.rule))))]));
+    const level = new Map(weapons.map(([w, g]) => [w, meanRates(g.map((x) => minus(x.r, offOf(x.rule))))]));
     for (const [rule, g] of rules) off.set(rule, meanRates(g.map((x) => minus(x.r, level.get(x.weapon)!))));
   }
   return off;
@@ -154,7 +155,7 @@ export function heldStat(all: MatchRow[], recent: MatchRow[]): FormStat | null {
   for (const r of all) {
     if (recentKeys.has(r.key)) continue;
     const x = rates(r);
-    if (x) base.set(r.weaponId, [...(base.get(r.weaponId) ?? []), x]);
+    if (x) put(base, r.weaponId, x);
   }
   const ratios: Record<FormStat, number[]> = { ka: [], deaths: [], specials: [], paint: [] };
   for (const r of recent) {

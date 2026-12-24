@@ -4,6 +4,7 @@ import type { MatchRow } from "../types.ts";
 import { buildSessions } from "./sessions.ts";
 import { type WinRate, winRate } from "./stats.ts";
 import { SMALL_SAMPLE } from "../config.ts";
+import { put } from "./group.ts";
 
 /** form: average form score (50 = usual level) of the bucket's scored matches, or null. */
 export type Bucket = { label: string; wr: WinRate; small: boolean; form: number | null };
@@ -66,7 +67,7 @@ function buckets(groups: Map<string, MatchRow[]>, order: string[], scores: Map<s
 }
 
 function push(m: Map<string, MatchRow[]>, k: string, r: MatchRow) {
-  m.set(k, [...(m.get(k) ?? []), r]);
+  put(m, k, r);
 }
 
 /**

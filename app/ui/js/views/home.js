@@ -13,8 +13,7 @@ import { xpChart } from "./xpchart.js";
 let homeRule = "zones";
 
 function remaining(endIso) {
-  const min = Math.max(0, Math.round((Date.parse(endIso) - Date.now()) / 60000));
-  return min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}` : `${min} min`;
+  return fmtMinutes((Date.parse(endIso) - Date.now()) / 60000);
 }
 
 /** Map picture behind a tile: slightly blurred under a dark veil, so the text stays readable. */
@@ -247,16 +246,16 @@ function modeButtons(overview, sch, ctx, rerender, focus) {
       const wr = overview.modes.find((m) => m.mode === g.id)?.wr;
       // The click fills this card and drains the other one first; the page is redrawn once the ink is up.
       const choose = (ev) => {
-        if (ctx.group === g.id) return;
+        if (homeGroup(ctx) === g.id) return;
         for (const b of ev.currentTarget.parentElement.querySelectorAll(".mode-btn")) b.setAttribute("aria-pressed", b === ev.currentTarget ? "true" : "false");
         ctx.setGroup(g.id);
         rerender({ settle: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : INK_MS });
       };
-      return h("button", { type: "button", class: "mode-btn", style: { "--c": g.color }, "aria-pressed": ctx.group === g.id ? "true" : "false", onClick: choose },
+      return h("button", { type: "button", class: "mode-btn", style: { "--c": g.color }, "aria-pressed": homeGroup(ctx) === g.id ? "true" : "false", onClick: choose },
         h("span", { class: "mc-layer" }, face(g, wr)),
         h("span", { class: "mc-layer mc-ink", "aria-hidden": "true" }, face(g, wr)));
     }),
-    nextCard(sch, ctx.group, focus));
+    nextCard(sch, homeGroup(ctx), focus));
 }
 
 /** 1.3.18: what comes after the current rotation of the chosen mode: the rule and its maps, with your win % there. */
@@ -418,13 +417,15 @@ function bottomRow(below, last, series) {
     h("div", { class: "stack side" }, last, series.arsenal));
 }
 
+/** The mode the home page shows. Private left it in 1.3.18: someone who only plays scrims sees Match X here, and keeps Private on the other pages. */
+const homeGroup = (ctx) => HOME_GROUPS.some((x) => x.id === ctx.group) ? ctx.group : "x";
+
 export async function render(root, ctx) {
   // settle (1.3.18): the least time before the page is replaced (a mode card's ink rising).
   const draw = async ({ settle = 0 } = {}) => {
     const settled = settle ? new Promise((r) => setTimeout(r, settle)) : null;
-    if (!HOME_GROUPS.some((x) => x.id === ctx.group)) ctx.setGroup("x"); // 1.3.18: Private left the home page
-    tintPage(ctx.group);
-    const q = `group=${ctx.group}`;
+    const g = homeGroup(ctx), q = `group=${g}`;
+    tintPage(g);
     const [current, settings, trial] = await Promise.all([
       ctx.api.get("/api/session/current").catch(() => null),
       ctx.api.get("/api/settings").catch(() => null),
@@ -433,11 +434,12 @@ export async function render(root, ctx) {
     const [overview, sch, summary, list] = await Promise.all([
       ctx.api.get("/api/overview"),
       ctx.api.get("/api/schedules").catch(() => ({ current: [], nextX: [], slots: [] })),
-      ctx.api.get(`/api/mode-summary?group=${ctx.group}`),
+      ctx.api.get(`/api/mode-summary?${q}`),
       ctx.api.get(`/api/matches?${q}&limit=6`),
     ]);
     ctx.currentSeason = `${overview.season.year}-${overview.season.name.toLowerCase()}`;
-    const g = ctx.group;
+    // A mode never played: the last matches of the others rather than nothing.
+    if (!list.items.length) list.items = (await ctx.api.get("/api/matches?limit=6").catch(() => list)).items;
     // Focus mode: while a session runs, no win % or power on screen (rotations and alerts stay).
     const focus = !!(settings?.focus && current);
     const focusNote = focus

@@ -1,5 +1,6 @@
 // Per-minute stats and your share of your team (spec §8): stat / (duration / 60), matches under 60 s left out.
 import type { Mode, Outcome, Rule } from "../types.ts";
+import { put } from "./group.ts";
 
 export type TeamRow = {
   key: string;
@@ -33,7 +34,7 @@ const STATS: Stat[] = ["kills", "assists", "deaths", "specials", "paint"];
 /** Rows grouped by match, only matches of at least a minute where your own row has stats. */
 export function byMatch(rows: TeamRow[]): { self: TeamRow; mates: TeamRow[]; enemies: TeamRow[] }[] {
   const m = new Map<string, TeamRow[]>();
-  for (const r of rows) m.set(r.key, [...(m.get(r.key) ?? []), r]);
+  for (const r of rows) put(m, r.key, r);
   const out = [];
   for (const rs of m.values()) {
     const self = rs.find((r) => r.isSelf);

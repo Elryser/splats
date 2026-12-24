@@ -173,7 +173,7 @@ const openSearch = async () => {
   openPalette(ctx, { view: currentView, reload: route, resync: resyncNow, tell: toast });
 };
 function searchButton() {
-  return h("button", { type: "button", class: "search-btn", onClick: openSearch, "aria-haspopup": "dialog", "aria-keyshortcuts": "Control+K" },
+  return h("button", { type: "button", class: "search-btn", "aria-label": t("pal.open"), onClick: openSearch, "aria-haspopup": "dialog", "aria-keyshortcuts": "Control+K" },
     h("svg", { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2.4, "stroke-linecap": "round", "aria-hidden": "true" }, h("path", { d: "M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M16 16l4.5 4.5" })),
     h("span", {}, t("pal.open")), h("kbd", {}, `${t("pal.kCtrl")} K`));
 }
