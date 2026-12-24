@@ -61,7 +61,7 @@ function teamRoster(rows: TeamRow[], team: UserTeam): RosterRow[] {
   return out.sort((a, b) => Number(b.isSelf) - Number(a.isSelf) || Number(a.sub) - Number(b.sub) || b.matches - a.matches || a.name.localeCompare(b.name));
 }
 
-const RULE_ORDER: Rule[] = ["zones", "tower", "rainmaker", "clams", "turf", "tricolor"];
+const RULE_ORDER: Rule[] = ["zones", "tower", "rainmaker", "clams", "turf", "tricolor", "other"];
 
 /** The keys of the matches one of your teams played (its Maps tab); null when that team does not exist. */
 export function teamMatchKeys(repo: Repo, accountId: string, teamId: number): Set<string> | null {

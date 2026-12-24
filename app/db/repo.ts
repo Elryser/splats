@@ -835,6 +835,11 @@ export class Repo {
     return rows.map((r) => ({ key: r.key as string, playedAt: r.played_at as string, rule: r.rule as Rule, value: r.value as number }));
   }
 
+  /** One name of the lexicon in this language, else in the one it was learned in. */
+  nameOf(kind: string, key: string, lang: AppLang): string | null {
+    const r = this.db.prepare("SELECT name FROM lexicon_names WHERE kind = ? AND key = ? ORDER BY lang = ? DESC LIMIT 1").get(kind, key, lang) as Row | undefined;
+    return (r?.name as string) ?? null;
+  }
   upsertNames(lang: AppLang, names: { kind: string; key: string; name: string }[]) {
     const st = this.db.prepare(
       "INSERT INTO lexicon_names (kind, key, lang, name) VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET name = excluded.name",

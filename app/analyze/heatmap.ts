@@ -8,7 +8,7 @@ export type Heatmap = {
   rows: { stageId: string; stageName: string; cells: { rule: Rule; wr: WinRate; low: boolean }[] }[];
 };
 
-const ORDER: Rule[] = ["zones", "tower", "rainmaker", "clams", "turf", "tricolor"];
+const ORDER: Rule[] = ["zones", "tower", "rainmaker", "clams", "turf", "tricolor", "other"];
 
 export function buildHeatmap(repo: Repo, f: Filters): Heatmap {
   return heatmapOf(repo.allMatches(f));

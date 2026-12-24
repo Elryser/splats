@@ -96,7 +96,8 @@
     "anarchy_open": "Chaos (open)",
     "anarchy_series": "Chaos (sessie)",
     "challenge": "Eventgevecht",
-    "fest": "Splatfest"
+    "fest": "Splatfest",
+    "other": "Nieuwe modus"
   },
   "rules": {
     "zones": "Spetterzone",
@@ -104,7 +105,8 @@
     "rainmaker": "Bazookarper",
     "clams": "Schelpenstrijd",
     "turf": "Grondoorlog",
-    "tricolor": "Driekleurenoorlog"
+    "tricolor": "Driekleurenoorlog",
+    "other": "Nieuwe regel"
   },
   "rulesShort": {
     "zones": "Zone",
@@ -112,7 +114,8 @@
     "rainmaker": "Bazookarper",
     "clams": "Schelpen",
     "turf": "Grond",
-    "tricolor": "Driekleuren"
+    "tricolor": "Driekleuren",
+    "other": "Nieuwe regel"
   },
   "outcome": {
     "win": "W",

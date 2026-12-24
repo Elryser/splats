@@ -96,7 +96,8 @@
     "anarchy_open": "카오폴리스(오픈)",
     "anarchy_series": "카오폴리스(챌린지)",
     "challenge": "이벤트 매치",
-    "fest": "페스티벌"
+    "fest": "페스티벌",
+    "other": "새 모드"
   },
   "rules": {
     "zones": "랭크 에어리어",
@@ -104,7 +105,8 @@
     "rainmaker": "랭크 피시 배틀",
     "clams": "랭크 바지락",
     "turf": "영역 배틀",
-    "tricolor": "트리컬러 배틀"
+    "tricolor": "트리컬러 배틀",
+    "other": "새 규칙"
   },
   "rulesShort": {
     "zones": "에어리어",
@@ -112,7 +114,8 @@
     "rainmaker": "피시",
     "clams": "바지락",
     "turf": "영역",
-    "tricolor": "트리컬러"
+    "tricolor": "트리컬러",
+    "other": "새 규칙"
   },
   "outcome": {
     "win": "승",

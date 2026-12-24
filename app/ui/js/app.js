@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { defaultLang, getLang, setLang, t } from "./i18n.js";
+import { defaultLang, getLang, nameNewRule, setLang, t } from "./i18n.js";
 import { h, mount } from "./dom.js";
 import { fmtTime } from "./format.js";
 import { img, initials } from "./img.js";
@@ -102,6 +102,7 @@ const ctx = {
 /** 1.9.3: until a mode is chosen, the pages open on the one this player plays. Settled once: never changed under their eyes. */
 let settled = !!sessionStorage.getItem("splats.group");
 function openOnTheirs(prevAccount) {
+  nameNewRule(ctx.status.newRule);
   setStored(ctx.status.sync?.matchesStored ?? null);
   if (prevAccount && prevAccount !== ctx.status.accountId) settled = false;
   const plays = ctx.status.plays;

@@ -1,6 +1,9 @@
 import type { AppLang } from "./lang.ts";
-export type Mode = "turf" | "anarchy_open" | "anarchy_series" | "x" | "challenge" | "private" | "fest";
-export type Rule = "turf" | "zones" | "tower" | "rainmaker" | "clams" | "tricolor";
+/** "other" (1.9.3): a mode or a rule the game got after this version. Kept apart, so that it falsifies no other. */
+export type Mode = "turf" | "anarchy_open" | "anarchy_series" | "x" | "challenge" | "private" | "fest" | "other";
+export type Rule = "turf" | "zones" | "tower" | "rainmaker" | "clams" | "tricolor" | "other";
+/** SplatNet's names of the rules. */
+export const GAME_RULES: Record<string, Rule> = { TURF_WAR: "turf", AREA: "zones", LOFT: "tower", GOAL: "rainmaker", CLAM: "clams", TRI_COLOR: "tricolor" };
 export type Outcome = "win" | "loss" | "excluded";
 export type Judgement = "WIN" | "LOSE" | "DEEMED_LOSE" | "EXEMPTED_LOSE" | "DRAW";
 

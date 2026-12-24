@@ -96,7 +96,8 @@
     "anarchy_open": "バンカラ（オープン）",
     "anarchy_series": "バンカラ（チャレンジ）",
     "challenge": "イベントマッチ",
-    "fest": "フェス"
+    "fest": "フェス",
+    "other": "新しいモード"
   },
   "rules": {
     "zones": "ガチエリア",
@@ -104,7 +105,8 @@
     "rainmaker": "ガチホコバトル",
     "clams": "ガチアサリ",
     "turf": "ナワバリバトル",
-    "tricolor": "トリカラバトル"
+    "tricolor": "トリカラバトル",
+    "other": "新しいルール"
   },
   "rulesShort": {
     "zones": "エリア",
@@ -112,7 +114,8 @@
     "rainmaker": "ホコ",
     "clams": "アサリ",
     "turf": "ナワバリ",
-    "tricolor": "トリカラ"
+    "tricolor": "トリカラ",
+    "other": "新しいルール"
   },
   "outcome": {
     "win": "勝",

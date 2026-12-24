@@ -104,8 +104,8 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
 };
-const MODES: Mode[] = ["turf", "anarchy_open", "anarchy_series", "x", "challenge", "private", "fest"];
-const RULES: Rule[] = ["turf", "zones", "tower", "rainmaker", "clams", "tricolor"];
+const MODES: Mode[] = ["turf", "anarchy_open", "anarchy_series", "x", "challenge", "private", "fest", "other"];
+const RULES: Rule[] = ["turf", "zones", "tower", "rainmaker", "clams", "tricolor", "other"];
 const GROUPS: Record<string, Mode[]> = {
   x: ["x"],
   anarchy: ["anarchy_open", "anarchy_series"],
@@ -226,6 +226,8 @@ async function status(app: App) {
       : null,
     sync: app.sync ? app.sync.status() : null,
     plays: app.accountId ? plays(app) : null,
+    /** A rule newer than this version, as the game calls it. */
+    newRule: app.repo.nameOf("rule", "other", app.settings().lang),
     // 1.9: achievements to be told in the page, without a sound (the first count, a long absence).
     ach: app.accountId ? readAch(app.repo, app.accountId)?.quiet ?? null : null,
     update: updateSummary(app),

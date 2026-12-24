@@ -96,7 +96,8 @@
     "anarchy_open": "Anarchica (Aperta)",
     "anarchy_series": "Anarchica (Serie)",
     "challenge": "Partita evento",
-    "fest": "Festival"
+    "fest": "Festival",
+    "other": "Nuova modalità"
   },
   "rules": {
     "zones": "Zona splat",
@@ -104,7 +105,8 @@
     "rainmaker": "Bazookarp",
     "clams": "Vongol gol",
     "turf": "Mischia mollusca",
-    "tricolor": "Partita tricolore"
+    "tricolor": "Partita tricolore",
+    "other": "Nuova regola"
   },
   "rulesShort": {
     "zones": "Zona",
@@ -112,7 +114,8 @@
     "rainmaker": "Bazookarp",
     "clams": "Vongole",
     "turf": "Mischia",
-    "tricolor": "Tricolore"
+    "tricolor": "Tricolore",
+    "other": "Nuova regola"
   },
   "outcome": {
     "win": "V",

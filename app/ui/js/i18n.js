@@ -33,6 +33,14 @@ export async function setLang(l) {
   lang = normLang(l);
   dict = await (await fetch(`i18n/${dictOf(lang)}.json`, { cache: "no-cache" })).json();
   document.documentElement.lang = lang;
+  nameNewRule();
+}
+
+/** A rule the game got after this version goes by the name the game gives it (1.9.3). */
+let newRule = null;
+export function nameNewRule(name = newRule) {
+  newRule = name;
+  if (name && dict.rules) dict.rules.other = dict.rulesShort.other = name;
 }
 
 export function defaultLang() {

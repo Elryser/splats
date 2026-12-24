@@ -96,7 +96,8 @@
     "anarchy_open": "Anarchie Open",
     "anarchy_series": "Anarchie Series",
     "challenge": "Défi",
-    "fest": "Festival"
+    "fest": "Festival",
+    "other": "Nouveau mode"
   },
   "rules": {
     "zones": "Défense de zone",
@@ -104,7 +105,8 @@
     "rainmaker": "Mission Bazookarpe",
     "clams": "Pluie de palourdes",
     "turf": "Guerre de territoire",
-    "tricolor": "Guerre tricolore"
+    "tricolor": "Guerre tricolore",
+    "other": "Nouvelle règle"
   },
   "rulesShort": {
     "zones": "Zones",
@@ -112,7 +114,8 @@
     "rainmaker": "Bazookarpe",
     "clams": "Palourdes",
     "turf": "Territoire",
-    "tricolor": "Tricolore"
+    "tricolor": "Tricolore",
+    "other": "Nouvelle règle"
   },
   "outcome": {
     "win": "V",

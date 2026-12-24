@@ -96,7 +96,8 @@
     "anarchy_open": "Anarchy Open",
     "anarchy_series": "Anarchy Series",
     "challenge": "Challenge",
-    "fest": "Splatfest"
+    "fest": "Splatfest",
+    "other": "New mode"
   },
   "rules": {
     "zones": "Splat Zones",
@@ -104,7 +105,8 @@
     "rainmaker": "Rainmaker",
     "clams": "Clam Blitz",
     "turf": "Turf War",
-    "tricolor": "Tricolor Turf War"
+    "tricolor": "Tricolor Turf War",
+    "other": "New rule"
   },
   "rulesShort": {
     "zones": "Zones",
@@ -112,7 +114,8 @@
     "rainmaker": "Rainmaker",
     "clams": "Clams",
     "turf": "Turf",
-    "tricolor": "Tricolor"
+    "tricolor": "Tricolor",
+    "other": "New rule"
   },
   "outcome": {
     "win": "W",

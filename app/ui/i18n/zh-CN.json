@@ -96,7 +96,8 @@
     "anarchy_open": "蛮颓（开放）",
     "anarchy_series": "蛮颓（挑战）",
     "challenge": "活动比赛",
-    "fest": "祭典"
+    "fest": "祭典",
+    "other": "新模式"
   },
   "rules": {
     "zones": "真格区域",
@@ -104,7 +105,8 @@
     "rainmaker": "真格鱼虎对战",
     "clams": "真格蛤蜊",
     "turf": "占地对战",
-    "tricolor": "三色夺宝对战"
+    "tricolor": "三色夺宝对战",
+    "other": "新规则"
   },
   "rulesShort": {
     "zones": "区域",
@@ -112,7 +114,8 @@
     "rainmaker": "鱼虎",
     "clams": "蛤蜊",
     "turf": "占地",
-    "tricolor": "三色"
+    "tricolor": "三色",
+    "other": "新规则"
   },
   "outcome": {
     "win": "胜",

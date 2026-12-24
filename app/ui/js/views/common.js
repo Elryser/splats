@@ -77,7 +77,7 @@ export function modeRule(m) {
 
 /** Mode icon for one match ("anarchy_series", "challenge"…), with the mode name as tooltip. */
 export function modeBadge(mode, size = 22) {
-  const id = GROUP_OF[mode] ?? "turf";
+  const id = GROUP_OF[mode] ?? "other";
   const g = GROUPS.find((x) => x.id === id) ?? { id, color: "var(--muted)", icon: "M4 12h16" };
   return h("span", { class: "mode-badge", title: t(`modes.${mode}`) }, modeIcon(g, size));
 }

@@ -96,7 +96,8 @@
     "anarchy_open": "Caótico (informal)",
     "anarchy_series": "Caótico (formal)",
     "challenge": "Combate evento",
-    "fest": "Festival"
+    "fest": "Festival",
+    "other": "Modo nuevo"
   },
   "rules": {
     "zones": "Pintazonas",
@@ -104,7 +105,8 @@
     "rainmaker": "Pez dorado",
     "clams": "Asalto almeja",
     "turf": "Territorial",
-    "tricolor": "Combate tricolor"
+    "tricolor": "Combate tricolor",
+    "other": "Regla nueva"
   },
   "rulesShort": {
     "zones": "Pintazonas",
@@ -112,7 +114,8 @@
     "rainmaker": "Pez dorado",
     "clams": "Almeja",
     "turf": "Territorial",
-    "tricolor": "Tricolor"
+    "tricolor": "Tricolor",
+    "other": "Regla nueva"
   },
   "outcome": {
     "win": "V",

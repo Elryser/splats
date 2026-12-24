@@ -1,7 +1,7 @@
 import type { AppLang } from "../lang.ts";
 // Rotations from splatoon3.ink (public mirror of SplatNet schedules), with localized stage names.
 import { join } from "node:path";
-import type { Rule } from "../types.ts";
+import { GAME_RULES, type Rule } from "../types.ts";
 import { USER_AGENT } from "../config.ts";
 import { stagePictures } from "../lexicon/stages.ts";
 
@@ -19,7 +19,6 @@ export type RotationSlot = {
   variant: "open" | "pro" | "tricolor" | null;
 };
 
-const RULE: Record<string, Rule> = { TURF_WAR: "turf", AREA: "zones", LOFT: "tower", GOAL: "rainmaker", CLAM: "clams", TRI_COLOR: "tricolor" };
 type Stage = { id: string; name: string; image?: { url?: string } };
 type Setting = { vsStages?: Stage[]; vsRule?: { rule: string }; bankaraMode?: string; festMode?: string } | null;
 type Node = { startTime: string; endTime: string } & Record<string, unknown>;
@@ -39,7 +38,7 @@ export function parseSchedules(json: Json, locale: Json): RotationSlot[] {
     st: Setting,
     extra: Partial<Pick<RotationSlot, "event" | "variant">> = {},
   ) => {
-    const rule = st?.vsRule?.rule ? RULE[st.vsRule.rule] : undefined;
+    const rule = st?.vsRule?.rule ? GAME_RULES[st.vsRule.rule] ?? "other" : undefined;
     if (!st || !rule) return;
     out.push({
       mode, rule, start: n.startTime, end: n.endTime, stages: (st.vsStages ?? []).map(stageOf),

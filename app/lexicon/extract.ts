@@ -2,9 +2,10 @@
 // SplatNet ids for stages and weapons, and the SHA-256 in the image file name for abilities, gear and brands
 // (SplatNet names its images after the SHA-256 of the internal name, e.g. sha256("MainInk_Save")).
 import type { VsInfo } from "../collect/source.ts";
+import { GAME_RULES } from "../types.ts";
 
-/** "stageL": the large picture of a map, from the rotations. */
-export type LexKind = "stage" | "stageL" | "weapon" | "sub" | "special" | "power" | "gear" | "brand" | "badge" | "plate";
+/** "stageL": the large picture of a map, from the rotations. "rule": the one the game got after this version, under "other". */
+export type LexKind = "stage" | "stageL" | "weapon" | "sub" | "special" | "power" | "gear" | "brand" | "badge" | "plate" | "rule";
 export type LexName = { kind: LexKind; key: string; name: string };
 export type LexImage = { kind: LexKind; key: string; url: string };
 
@@ -32,6 +33,7 @@ export function extractLexicon(info: VsInfo): { names: LexName[]; images: LexIma
   };
   const d: Any = (info as Any).detail ?? {};
   add("stage", d.vsStage?.id, d.vsStage?.name, d.vsStage?.image);
+  if (d.vsRule?.rule && !GAME_RULES[d.vsRule.rule]) add("rule", "other", d.vsRule.name, null);
 
   const teams: Any[] = [d.myTeam, ...(d.otherTeams ?? [])].filter(Boolean);
   const players: Any[] = teams.flatMap((t) => t.players ?? []);

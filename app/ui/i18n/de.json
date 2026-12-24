@@ -96,7 +96,8 @@
     "anarchy_open": "Anarchie (Offen)",
     "anarchy_series": "Anarchie (Serie)",
     "challenge": "Event-Kampf",
-    "fest": "Splatfest"
+    "fest": "Splatfest",
+    "other": "Neuer Modus"
   },
   "rules": {
     "zones": "Herrschaft",
@@ -104,7 +105,8 @@
     "rainmaker": "Operation Goldfisch",
     "clams": "Muschelchaos",
     "turf": "Revierkampf",
-    "tricolor": "Dreifarb-Kampf"
+    "tricolor": "Dreifarb-Kampf",
+    "other": "Neue Regel"
   },
   "rulesShort": {
     "zones": "Herrschaft",
@@ -112,7 +114,8 @@
     "rainmaker": "Goldfisch",
     "clams": "Muscheln",
     "turf": "Revier",
-    "tricolor": "Dreifarb"
+    "tricolor": "Dreifarb",
+    "other": "Neue Regel"
   },
   "outcome": {
     "win": "S",

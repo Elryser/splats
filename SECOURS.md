@@ -21,7 +21,8 @@ SplatNet garde les 50 derniers matchs de chaque mode : une panne courte ne fait 
 **Quand le jeu a une mise à jour :** SPLATS ne demande rien. Les nouvelles maps, armes, spéciales, badges et effets d'équipement arrivent avec les
 matchs et avec les tables publiées par [Leanny/splat3](https://github.com/Leanny/splat3), que SPLATS regarde une fois par jour. Les noms et
 les images dans ta langue suivent dès que ces tables sont à jour, en général un peu après le jeu. Un nouveau **mode** ou une nouvelle **règle** de
-match, eux, demandent du code : en attendant, ces matchs sont gardés, mais rangés avec le Territoire (`app/collect/normalize.ts`).
+match est rangé à part, sous le nom que le jeu lui donne, sans fausser les autres stats ; rien n'en paraît tant que le jeu n'en a pas. Il
+faut du code pour lui donner ses propres pages et filtres (`GAME_RULES` dans `app/types.ts`, `app/collect/normalize.ts`).
 
 **Ce que SPLATS répare seul :** les identifiants des demandes et la version de SplatNet (`app/collect/web_app.ts`), les noms des
 armes, des maps et des badges, les saisons, la version de l'appli Nintendo annoncée par nxapi.

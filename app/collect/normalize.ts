@@ -1,18 +1,10 @@
 import type { GearPiece, Judgement, Mode, Nameplate, NormalizedMatch, NormalizedPlayer, Outcome, Power, Rule, SeriesEnd, SetPosition } from "../types.ts";
+import { GAME_RULES } from "../types.ts";
 import type { AppLang } from "../lang.ts";
 import { imageHash } from "../lexicon/extract.ts";
 import { imageKey } from "../images/cache.ts";
 import type { PlayerGear, VsInfo, VsPlayer } from "./source.ts";
 import { parseBattleId, playerUidFromId } from "./match_key.ts";
-
-const RULES: Record<string, Rule> = {
-  TURF_WAR: "turf",
-  AREA: "zones",
-  LOFT: "tower",
-  GOAL: "rainmaker",
-  CLAM: "clams",
-  TRI_COLOR: "tricolor",
-};
 
 const warned = new Set<string>();
 function warnOnce(kind: string, value: unknown, onWarn?: (m: string) => void) {
@@ -39,14 +31,14 @@ export function modeOf(info: VsInfo, onWarn?: (m: string) => void): Mode {
       return "fest";
     default:
       warnOnce("mode", d.vsMode?.mode, onWarn);
-      return "turf";
+      return "other";
   }
 }
 
 export function ruleOf(info: VsInfo, onWarn?: (m: string) => void): Rule {
-  const r = RULES[info.detail.vsRule?.rule as string];
+  const r = GAME_RULES[info.detail.vsRule?.rule as string];
   if (!r) warnOnce("rule", info.detail.vsRule?.rule, onWarn);
-  return r ?? "turf";
+  return r ?? "other";
 }
 
 export function outcomeOf(j: Judgement): Outcome {
