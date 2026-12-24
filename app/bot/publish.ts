@@ -7,7 +7,8 @@ import { buildPeriod } from "../analyze/weekly.ts";
 import type { RotationMode, RotationSlot } from "../schedules/schedules.ts";
 import { setPayload } from "../team/team_api.ts";
 import type { MatchRow, Rule } from "../types.ts";
-import { fmtTime } from "../ui/js/format.js";
+import { fmtReplay, fmtTime } from "../ui/js/format.js";
+import { replayStatus } from "../analyze/replay_status.ts";
 import { fill } from "../i18n_server.ts";
 import { type Card, colon, COLOR, type Ctx, type Field, type Message, modeOf, n1, pct, picture, plain, ruleOf, say, signed, stageOf, stamp, weaponOf } from "./message.ts";
 
@@ -128,8 +129,9 @@ export function feats(c: Ctx, f: Feats): Message | null {
 
 // ---------------------------------------------------------------- the week
 
-export function week(c: Ctx, due: Date): Message | null {
-  const rows = c.app.repo.allMatches({ accountId: c.acc }), w = buildPeriod(rows, c.app.settings().sessionGapMin, due, "week", 0, new Map());
+/** `back`: how many weeks before the one of `due`. */
+export function week(c: Ctx, due: Date, back = (due.getDay() + 6) % 7 < 3 ? 1 : 0): Message | null {
+  const rows = c.app.repo.allMatches({ accountId: c.acc }), w = buildPeriod(rows, c.app.settings().sessionGapMin, due, "week", back, new Map());
   if (w.wr.n < 3) return null;
   const map = (m: typeof w.maps.best[number]) => `${stageOf(c, m.stageId, m.stageName)}, ${ruleOf(c, m.rule)} : **${pct(c, m.wr.rate ?? 0)}** (${m.wr.n})`, gun = w.weapons[0], pic = gun ? picture(c, "weapon", gun.weaponId, "weapon") : { pics: [], url: undefined };
   const h = Math.floor(w.minutes / 60), before = w.prev.wr.n >= ENOUGH && w.prev.wr.rate != null && w.wr.rate != null ? Math.round((w.wr.rate - w.prev.wr.rate) * 100) : null;
@@ -150,13 +152,35 @@ export function week(c: Ctx, due: Date): Message | null {
 
 // ---------------------------------------------------------------- a set of private battles
 
-type SetData = NonNullable<ReturnType<typeof setPayload>>;
+export type SetData = NonNullable<ReturnType<typeof setPayload>>;
 export const setTitle = (c: Ctx, s: Pick<SetData, "wins" | "losses">, name: string | null) => {
   const k = s.wins > s.losses ? "setWon" : s.wins < s.losses ? "setLost" : "setEven", v = { a: Math.max(s.wins, s.losses), b: Math.min(s.wins, s.losses) };
   return name ? say(c, k, { ...v, team: plain(name) }) : say(c, `${k}Bare` as "setWonBare", v);
 };
-export function setResult(c: Ctx, s: SetData, name: string | null): Message {
+/** Its maps, one a line, the colour of the result first. */
+export function setMaps(c: Ctx, s: SetData): string {
   const [win, loss] = strip(c, [{ outcome: "win" }, { outcome: "loss" }] as MatchRow[]).match(/\p{Extended_Pictographic}/gu) ?? ["🟩", "🟧"];
+  return s.matches.map((m, i) => `${m.outcome === "win" ? win : m.outcome === "loss" ? loss : "⬛"} ${i + 1}. ${ruleOf(c, m.rule)}, ${stageOf(c, m.stageId, m.stageName)}`).join("\n");
+}
+/** A match's replay code while it still works. */
+export function codeOf(c: Ctx, m: { playedAt: string; replayCode: string | null; replayAt?: string | null }): { code: string; until: string } | null {
+  const code = fmtReplay(m.replayCode), r = code ? replayStatus({ playedAt: m.playedAt, replayAt: m.replayAt ?? null }, c.app.settings().patches, c.now) : null;
+  return code && r?.state === "ok" ? { code, until: r.until } : null;
+}
+/** The codes of a set, each with the number of its map, and until when; none: no field. */
+export function codesField(c: Ctx, s: Pick<SetData, "matches">): Field[] {
+  const l = s.matches.flatMap((m, i) => {
+    const x = codeOf(c, m);
+    return x ? [{ ...x, n: i + 1 }] : [];
+  });
+  return l.length ? [{ name: say(c, "codes"), value: `${l.map((x) => `${x.n}. \`${x.code}\``).join("\n")}\n${say(c, "codesUntil", { d: stamp(l.map((x) => x.until).sort()[0], "D") })}` }] : [];
+}
+/** The last private set, for the command: its maps and its codes. */
+export function lastCodes(c: Ctx, s: SetData, name: string | null): Message {
+  const codes = codesField(c, s);
+  return { embeds: [{ title: setTitle(c, s, name), color: s.wins > s.losses ? COLOR.lime : s.wins < s.losses ? COLOR.loss : COLOR.grey, description: codes.length ? setMaps(c, s) : `${setMaps(c, s)}\n\n${say(c, "noCodes")}`, fields: codes }] };
+}
+export function setResult(c: Ctx, s: SetData, name: string | null): Message {
   const fields: Field[] = [];
   if (c.set.results.comps) {
     for (const team of ["mine", "theirs"] as const) {
@@ -169,10 +193,11 @@ export function setResult(c: Ctx, s: SetData, name: string | null): Message {
       });
     }
   }
+  if (c.set.results.codes) fields.push(...codesField(c, s));
   return {
     embeds: [{
       title: setTitle(c, s, name), color: s.wins > s.losses ? COLOR.lime : s.wins < s.losses ? COLOR.loss : COLOR.grey, fields,
-      description: s.matches.map((m, i) => `${m.outcome === "win" ? win : m.outcome === "loss" ? loss : "⬛"} ${i + 1}. ${ruleOf(c, m.rule)}, ${stageOf(c, m.stageId, m.stageName)}`).join("\n"),
+      description: setMaps(c, s),
       footer: c.set.results.comps ? { text: say(c, "kdsFoot") } : undefined,
     }],
   };

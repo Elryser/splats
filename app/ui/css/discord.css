@@ -1,0 +1,76 @@
+/* The Discord page (1.9.3): the parts on the left, what each one does and the message as the server will see it. */
+.dc { display: grid; grid-template-columns: 262px minmax(0, 1fr); gap: 22px; align-items: start; } .dc > :only-child { grid-column: 1 / -1; }
+.dc-page { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.dc-nav { gap: 2px; padding: 12px; position: sticky; top: 92px; max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.dc-nav h3 { margin: 10px 12px 2px; font-size: 12px; font-weight: 800; color: var(--dim); }
+.dc-nav > button { display: flex; align-items: center; gap: 12px; min-height: 38px; padding: 0 12px; border: 0; border-radius: 13px; background: transparent; color: var(--text); font: 700 13.5px var(--font); text-align: left; cursor: pointer; }
+.dc-nav > button:hover { background: var(--surface-2); } .dc-nav > button[aria-current] { background: var(--text); color: var(--bg); } .dc-nav span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .dc-nav svg { flex: none; opacity: .8; }
+.dc-nav i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); } .dc-nav i.on { background: var(--level); } .dc-nav [aria-current] i.on { box-shadow: 0 0 0 2px var(--bg); }
+.dc-server { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; padding: 10px; border-radius: 15px; background: var(--surface-2); } .dc-server > span { font-size: 14px; font-weight: 800; line-height: 1.25; } .dc-server small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); } .dc-server select { flex: 1; min-width: 0; }
+.dc-crest { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #5B3BE8; color: #fff; font-weight: 900; }
+
+.dc-nav .st-seg { display: flex; margin-bottom: 8px; background: var(--surface-2); } .dc-nav .st-seg button { flex: 1 1 0; min-width: 0; }
+.dc-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .dc-choice { display: flex; align-items: center; gap: 16px; padding: 18px; border: 2px solid transparent; border-radius: 18px; background: var(--surface-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.dc-choice:hover { border-color: var(--text); } .dc-choice .dc-ico { width: 52px; height: 52px; background: var(--bg); color: var(--win); } .dc-choice strong { display: block; font-size: 18px; font-weight: 900; } .dc-choice small { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; line-height: 1.42; color: var(--muted); }
+.dc-kept { margin: 0; font-size: 13px; font-weight: 600; } .dc-group { display: flex; flex-direction: column; gap: 14px; } .dc-group > h2 { margin: 6px 0 0; font-size: 17px; } .dc-part h3 { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
+.dc-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 14px; }
+.dc-part { gap: 9px; padding: 17px 18px; min-height: 138px; box-sizing: border-box; } .dc-part header { display: flex; align-items: center; gap: 12px; } .dc-part h2 { flex: 1; min-width: 0; font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
+.dc-part h2 button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .dc-part h2 button:hover { color: var(--win); }
+.dc-part p { margin: 0; font-size: 13px; line-height: 1.42; color: var(--muted); } .dc-part footer { margin-top: auto; min-height: 16px; font-size: 12px; font-weight: 700; color: var(--dim); } .dc-part footer.bad { color: var(--loss); }
+.dc-ico { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--surface-2); color: var(--muted); } .dc-part.on .dc-ico { color: var(--win); }
+.dc-next { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px 26px; } .dc-next > div:first-child { flex: 1 1 220px; } .dc-next strong { display: block; font-size: 17px; font-weight: 900; }
+.dc-count { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; font-weight: 700; color: var(--muted); } .dc-count b { margin-right: 6px; font-size: 19px; font-weight: 900; color: var(--text); } .dc-count .yes b { color: var(--level); }
+.dc-warn { flex-direction: row; flex-wrap: wrap; align-items: center; } .dc-warn p { flex: 1 1 320px; margin: 0; font-weight: 700; line-height: 1.45; }
+.dc-log { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; } .dc-log li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; font-weight: 700; } .dc-log li:last-child { border: 0; padding-bottom: 0; }
+.dc-log time { color: var(--muted); font-weight: 600; } .dc-log small { display: block; font-size: 12px; color: var(--loss); } .dc-log li > :last-child { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.dc-two { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 20px; align-items: start; } .dc-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.dc .set-row { flex-wrap: nowrap; } .dc .set-row > div:first-child { flex: 1 1 auto; min-width: 0; } .dc .set-row > .input { flex: 0 0 218px; width: 218px; } .dc .set-row:last-child { border-bottom: 0; padding-bottom: 0; } .dc .card > .set-help { margin: 0; line-height: 1.45; }
+.dc-when { display: flex; gap: 8px; flex: 0 0 272px; } .dc-when .input { flex: 1.5 1 0; min-width: 0; } .dc-when .input:last-child { flex-grow: 1; }
+.dc input[type="datetime-local"] { color-scheme: dark; }
+.dc-want { border-color: var(--win); } .dc-bad { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--loss); } .dc-bad:empty { display: none; }
+.dc-set { display: flex; flex-direction: column; gap: 9px; padding: 12px 0; border-bottom: 1px solid var(--border); } .dc-set .set-help { margin: 0; }
+.dc-chips { display: flex; flex-wrap: wrap; gap: 8px; } .dc-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; } .dc-foot > .muted { font-size: 13px; font-weight: 600; }
+.dc-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 2px 8px; align-items: center; font-size: 13px; } .dc-grid > b { overflow-wrap: anywhere; } .dc-grid > b:nth-of-type(-n + 4) { text-align: center; color: var(--muted); font-size: 12px; } .dc-grid label { display: grid; place-items: center; min-height: 38px; cursor: pointer; } .dc-grid input { width: 19px; height: 19px; accent-color: var(--win); }
+.dc-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .dc-form .wide { grid-column: 1 / -1; } .dc-text { width: 100%; box-sizing: border-box; min-height: 74px; padding: 12px 14px; line-height: 1.45; resize: vertical; font: 600 14px var(--font); color: var(--text); } .dc-writing { display: flex; flex-direction: column; gap: 9px; } .dc-color { width: 100%; height: 44px; padding: 5px; cursor: pointer; }
+.dc-start { align-items: flex-start; } .dc-start p { margin: 0; }
+
+/* Scrims, and who is free */
+.dc-scrim { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: var(--surface-2); } .dc-scrim.off { padding: 12px 16px; } .dc-scrim .between { gap: 12px; } .dc-scrim strong, .dc-scrim .between .muted { display: block; } .dc-scrim strong { font-weight: 900; } .dc-scrim .muted { font-size: 13px; font-weight: 600; }
+.dc-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 13px; } .dc-who b, .dc-who span { display: block; } .dc-who b { margin-bottom: 3px; font-weight: 900; } .dc-who span { line-height: 1.45; overflow-wrap: anywhere; } .dc-who.yes b { color: var(--level); } .dc-who.maybe b { color: var(--mid); } .dc-who.no b { color: var(--low); }
+.dc-score { font-size: 21px; font-weight: 900; white-space: nowrap; } .dc-score.win { color: var(--win); } .dc-score.loss { color: var(--loss); }
+.dc-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; } .dc-day { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 2px; border: 2px solid transparent; border-radius: 14px; background: var(--surface-2); color: var(--text); font: 700 12px var(--font); cursor: pointer; } .dc-day:hover:not(:disabled) { border-color: var(--muted); } .dc-day:disabled { opacity: .4; cursor: default; } .dc-day.best { border-color: var(--win); }
+.dc-day i { display: flex; align-items: flex-end; width: 22px; height: 58px; border-radius: 7px; background: var(--bg); overflow: hidden; } .dc-day i b { width: 100%; border-radius: 7px; background: var(--mmr); } .dc-day.best i b { background: var(--win); } .dc-day strong { font-size: 17px; font-weight: 900; }
+.dc-names { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; } .dc-names li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; } .dc-names span { color: var(--muted); font-weight: 600; }
+
+.dc-codes { display: flex; flex-direction: column; gap: 8px; font-size: 13px; } .dc-codes b { font-weight: 900; } .dc-codes ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; } .dc-codes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; } .dc-codes li span { font-weight: 600; color: var(--muted); }
+
+/* Commands, roles */
+.dc-cmds { display: flex; flex-direction: column; gap: 6px; } .dc-cmd { display: flex; align-items: center; gap: 12px; padding: 4px 12px 4px 4px; border-radius: 14px; background: var(--surface-2); } .dc-cmd.on { box-shadow: inset 0 0 0 2px var(--text); }
+.dc-cmd > button { flex: 1; min-width: 0; padding: 8px 10px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .dc-cmd > button:disabled { cursor: default; } .dc-cmd b, .dc-cmd span { display: block; } .dc-cmd b { font-weight: 900; } .dc-cmd button span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.dc-items { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; } .dc-item { display: grid; grid-template-columns: 62px minmax(0, 1fr) minmax(0, 1fr) 40px; gap: 8px; width: 100%; align-items: center; } .dc-item .input { min-width: 0; width: 100%; box-sizing: border-box; } .dc-emoji { padding: 0 6px; text-align: center; font-size: 18px; }
+
+/* First steps */
+.dc-setup { display: flex; flex-direction: column; gap: 20px; } .dc-setup .st-steps small { font-size: 12px; } .dc-token { display: flex; flex-direction: column; gap: 10px; } .dc-token .input { width: 100%; box-sizing: border-box; }
+
+/* A message, as in Discord's dark colours whatever SPLATS's own background */
+.dc-seen { min-height: 60px; } .dc-none { margin: 0; padding: 18px; border-radius: 16px; background: var(--surface-2); font-weight: 600; }
+.dm { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 14px; padding: 18px; border-radius: 18px; background: #101012; color: #E6E6EA; font-size: 14px; line-height: 1.5; } .dm-face { border-radius: 50%; background: #000; }
+.dm-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; } .dm-who strong { font-weight: 800; } .dm-who span { padding: 1px 5px; border-radius: 4px; background: #34343A; font-size: 10px; font-weight: 800; } .dm-who small { color: #96969F; font-size: 12px; }
+.dm-text { margin-top: 2px; overflow-wrap: anywhere; } .dm-card { display: flex; gap: 14px; margin-top: 8px; padding: 13px 15px 14px; border-radius: 6px; border-left: 4px solid var(--c, #D6F53D); background: #1F1F23; overflow-wrap: anywhere; } .dm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.dm-author { font-size: 13px; font-weight: 700; } .dm-title { font-size: 15.5px; font-weight: 800; line-height: 1.35; } .dm-fields { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 11px 0; column-gap: 6px; font-size: 13px; } .dm-field { min-width: 0; } .dm-field > b { display: block; font-weight: 800; }
+.dm-thumb { flex: none; width: 68px; height: 68px; object-fit: contain; border-radius: 6px; } .dm-image { max-width: 100%; max-height: 220px; border-radius: 6px; object-fit: cover; } .dm-foot { font-size: 12px; color: #B6B6BE; }
+.dm-at { padding: 0 3px; border-radius: 4px; background: rgba(120, 130, 255, .22); color: #C9CEFF; font-weight: 700; } .dm-time { padding: 0 3px; border-radius: 4px; background: rgba(160, 160, 170, .18); } .dm-link { color: #7FB4FF; } .dm code { padding: 1px 5px; border-radius: 4px; background: #2A2A30; }
+.dm-quote { padding-left: 11px; border-left: 4px solid #4A4A52; } .dm-h1 { font-size: 19px; font-weight: 800; } .dm-h2 { font-size: 17px; font-weight: 800; } .dm-h3 { font-size: 15px; font-weight: 800; } .dm-item::before { content: "• "; } .dm-small { font-size: 12px; color: #96969F; }
+
+@media (max-width: 1180px) { .dc-two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .dc { grid-template-columns: minmax(0, 1fr); gap: 16px; } .dc-nav { position: static; max-height: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .dc-nav h3 { display: none; } .dc-server { grid-column: 1 / -1; }
+  .dc .st-steps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) { .dc-choices { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .dc-nav .st-seg { grid-column: 1 / -1; } }
+@media (max-width: 560px) {
+  .dc .set-row:has(> .input, > .dc-when) { flex-wrap: wrap; } .dc-nav > button { gap: 8px; padding: 0 9px; font-size: 12.5px; } .dc-nav svg { width: 17px; } .dc .set-row > .input, .dc-when { flex: 1 1 100%; width: 100%; } .dc-form { grid-template-columns: minmax(0, 1fr); } .dm { grid-template-columns: minmax(0, 1fr); padding: 14px; } .dm-face { display: none; }
+  .dc-cols { grid-template-columns: minmax(0, 1fr); } .dc-item { grid-template-columns: 58px minmax(0, 1fr) 40px; } .dc-item > :nth-child(3) { grid-column: 1 / -1; order: 1; } .dc-days { gap: 4px; } .dc-day { font-size: 11px; } .dc-log li { grid-template-columns: 74px minmax(0, 1fr); } .dc-log li > :last-child { display: none; } .dc-grid { font-size: 12px; }
+}

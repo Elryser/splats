@@ -48,6 +48,7 @@ export const SETTINGS = [
   { section: "share", key: "dstatus.title", help: "dstatus.help" },
   { section: "share", key: "discord.title", help: "discord.help" },
   { section: "share", key: "studio.title", help: "studio.fromSettings" },
+  { section: "share", key: "bot.bot", help: "bot.fromSettings" },
   { section: "patches", key: "settings.patches", help: "settings.patchesHelp" },
   { section: "updates", key: "sets.updates" },
 ];

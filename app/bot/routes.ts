@@ -4,12 +4,14 @@ import type { App } from "../app.ts";
 import { achPayload } from "../coach/achievements.ts";
 import { buildRecords } from "../analyze/personal_records.ts";
 import { dict } from "../i18n_server.ts";
+import { imageKey } from "../images/cache.ts";
+import { LOCALE_NAMES, LOCALES } from "../lang.ts";
 import { opponentsNamed, setPayload } from "../team/team_api.ts";
 import { buildSets } from "../team/sets.ts";
 import { ASKED, type Can, isText, missing, roleTrouble, serverBits } from "./access.ts";
 import { map, rotationNow, session, stats, weapon } from "./commands.ts";
-import { COLOR, type Ctx, fit, type Message } from "./message.ts";
-import { feats, noFeats, recap, rotations, sessionsFor, setResult, week } from "./publish.ts";
+import { COLOR, type Ctx, fit, type Message, ruleOf } from "./message.ts";
+import { codeOf, feats, noFeats, recap, rotations, sessionsFor, setResult, week } from "./publish.ts";
 import { clean, type ServerSettings, TIERS_FROM } from "./settings.ts";
 import type { Avail, Scrim } from "./state.ts";
 import { bestDays, newId, pollCard, pollDay, pollWeek, scrimCard } from "./team.ts";
@@ -18,15 +20,23 @@ import { hello, menuCard, own } from "./welcome.ts";
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 const POSTING: Can[] = ["view", "send", "embeds", "files", "history"], ANSWERED: Can[] = [...POSTING, "reactions"];
 
+/** The replay codes of a scrim that was played, each with its map. */
+function codesOf(app: App, c: Ctx | null, s: Scrim) {
+  return !c || !s.set ? [] : s.set.keys.flatMap((k, i) => {
+    const m = app.repo.getMatch(c.acc, k), x = m ? codeOf(c, m) : null;
+    return m && x ? [{ n: i + 1, code: x.code, until: x.until, map: `${ruleOf(c, m.rule)}, ${c.loc.name("stage", m.stageId, m.stageName)}` }] : [];
+  });
+}
+
 export function botPayload(app: App) {
   const { bot } = app, c = bot.config(), list = [...bot.places.values()], server = bot.places.get(c.server) ?? list[0] ?? null;
   const base = {
     state: bot.state, name: c.name, on: c.on, linked: !!c.token, status: c.status, app: c.app || null, invite: bot.invite(), members: bot.members, assistant: app.micro.level(),
-    servers: list.map((p) => ({ id: p.id, name: p.name, members: p.members })), server: null as unknown,
+    langs: LOCALES.map((l) => [l, LOCALE_NAMES[l]]), servers: list.map((p) => ({ id: p.id, name: p.name, members: p.members })), server: null as unknown,
   };
   if (!server) return base;
   const set = bot.settings(server.id), st = bot.saved(server.id), at = (ch: string, need: Can[] = POSTING) => bot.trouble(server.id, ch, need), name = (u: string) => bot.nameOf(server.id, u) ?? "?", people = (l: string[]) => l.map((id) => ({ id, name: name(id) })), now = new Date();
-  const order = (id: string | null) => server.channels.find((x) => x.id === id)?.position ?? -1;
+  const c1 = bot.example(server.id, set), order = (id: string | null) => server.channels.find((x) => x.id === id)?.position ?? -1;
   base.server = {
     id: server.id, name: server.name, members: server.members, settings: set, missing: missing(serverBits(server), ASKED),
     channels: server.channels.filter(isText).sort((a, b) => order(a.parent_id) - order(b.parent_id) || a.position - b.position).map((x) => ({ id: x.id, name: x.name, group: server.channels.find((g) => g.id === x.parent_id)?.name ?? null })),
@@ -35,7 +45,7 @@ export function botPayload(app: App) {
       recap: at(set.recap.channel), rotations: at(set.rotations.channel), feats: at(set.feats.channel), week: at(set.week.channel), results: at(set.results.channel), scrims: at(set.scrims.channel, ANSWERED), sheet: at(set.scrims.sheet),
       avail: at(set.avail.channel, ANSWERED), welcome: at(set.welcome.channel), roles: set.roles.menus.map((m) => at(m.channel, ANSWERED)).find((x) => x) ?? null,
     },
-    scrims: st.scrims.map((s) => ({ id: s.id, at: s.at, format: s.format, vs: s.vs, opp: s.opp, note: s.note, weekly: s.weekly, status: s.status, result: s.result, posted: !!s.message, yes: people(s.yes), maybe: people(s.maybe), no: people(s.no) })).sort((a, b) => b.at.localeCompare(a.at)),
+    scrims: st.scrims.map((s) => ({ id: s.id, at: s.at, format: s.format, vs: s.vs, opp: s.opp, note: s.note, weekly: s.weekly, status: s.status, result: s.result, posted: !!s.message, maps: s.set?.keys.length ?? 0, codes: codesOf(app, c1, s), yes: people(s.yes), maybe: people(s.maybe), no: people(s.no) })).sort((a, b) => b.at.localeCompare(a.at)),
     poll: st.avail.filter((p) => !p.closed).slice(-1).map((p) => ({ id: p.id, days: p.days.map((l, i) => ({ at: pollDay(p, i).toISOString(), who: people(l) })), none: people(p.none), best: bestDays(p, set.avail.need, now) }))[0] ?? null,
     log: st.log.slice(-30).reverse().map((l) => ({ ...l, channel: server.channels.find((x) => x.id === l.channel)?.name ?? null })),
     done: Object.fromEntries(["recap", "rotations", "feats", "week", "results", "scrim", "poll", "welcome", "roles", "message"].map((k) => [k, st.log.findLast((l) => l.what === k && l.ok)?.at ?? null])),
@@ -59,7 +69,7 @@ export function example(app: App, c: Ctx, part: string, b: Record<string, unknow
     const done = achPayload(repo, c.acc, c.loc, app.settings().sessionGapMin, c.lang, c.now).items.filter((a) => a.done && a.name && tiers.includes(a.tier)).slice(0, 2);
     return feats(c, { ...noFeats(), records: set.feats.records && r ? [{ what: d.records.kills, value: String(r.value), old: String(r.value - 1) }] : [], done: done.map((a) => ({ name: a.name!, desc: a.desc ?? "", tier: a.tier })), streak: set.feats.streak });
   }
-  if (part === "week") return week(c, c.now) ?? week(c, new Date(c.now.getTime() - 7 * 86_400_000));
+  if (part === "week") return week(c, c.now, 0) ?? week(c, c.now, 1);
   if (part === "results") {
     const s = buildSets(repo.teamRows({ accountId: c.acc, modes: ["private"] })).filter((x) => x.matches.length >= 2).at(-1), it = s ? setPayload(repo, c.acc, s.id, c.loc) : null;
     return it ? setResult(c, it, it.opponent.name) : null;
@@ -119,7 +129,11 @@ export async function botRoute(app: App, req: Request, url: URL, body: () => Pro
     // What is on the page may not be saved yet.
     const set: ServerSettings = clean(b.settings ?? {}, bot.settings(server)), c = bot.example(server, set), m = c ? example(app, c, String(b.part ?? ""), b) : null;
     if (!m) return json({ message: null });
-    const f = fit(m), pic = (u?: { url: string }) => (u ? { url: u.url.replace(/^attachment:\/\/(.+)$/, (_, n) => `/img/${f.pics?.find((x) => x.name === n)?.key ?? ""}`) } : undefined);
+    const f = fit(m), pic = (u?: { url: string }) => {
+      // Pictures of this PC, and those Discord takes on the web when this PC has them too: the page asks nothing of anybody.
+      const key = !u ? null : u.url.startsWith("attachment://") ? f.pics?.find((x) => u.url.endsWith(`/${x.name}`))?.key : imageKey(u.url);
+      return key && app.images.has(key) ? { url: `/img/${key}` } : undefined;
+    };
     return json({ message: { content: f.content, embeds: f.embeds?.map((e) => ({ ...e, color: `#${(e.color ?? COLOR.lime).toString(16).padStart(6, "0")}`, thumbnail: pic(e.thumbnail), image: pic(e.image) })) } });
   }
   const done = (r: string) => (r === "ok" ? now() : json({ code: r }, r === "not_found" ? 404 : 409));

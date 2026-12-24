@@ -9,7 +9,9 @@ import { type Dict, dict } from "../i18n_server.ts";
 import type { MatchRow, Mode, Rule } from "../types.ts";
 import type { RotationMode } from "../schedules/schedules.ts";
 import { type Card, colon, COLOR, type Ctx, type Field, type Message, modeOf, n1, pct, picture, plain, ruleOf, say, stageOf, weaponOf } from "./message.ts";
-import { rated, recap, rotations, sessionsFor, strip } from "./publish.ts";
+import { lastCodes, rated, recap, rotations, sessionsFor, strip } from "./publish.ts";
+import { buildSets } from "../team/sets.ts";
+import { setPayload } from "../team/team_api.ts";
 import { type CommandId, RANKED_MODES, RULES, type ServerSettings } from "./settings.ts";
 import { scrimCard } from "./team.ts";
 import type { Scrim } from "./state.ts";
@@ -43,7 +45,7 @@ export function definitions(set: ServerSettings, lang: AppLang): unknown[] {
     ],
     weapon: [opt("weapon", 3, { autocomplete: true, required: true })],
     map: [opt("map", 3, { autocomplete: true, required: true })],
-    session: [], scrim: [],
+    session: [], scrim: [], replays: [],
     splats: [opt("question", 3, { required: true, max_length: 300 })],
   };
   return set.commands.list.map((c) => ({
@@ -131,6 +133,11 @@ export function map(c: Ctx, id: string): Message {
 export function session(c: Ctx): Message {
   const { sessions, rows } = sessionsFor(c), s = sessions[0];
   return s ? recap(c, s, rows, s.current) : none(c);
+}
+/** The last set of private battles: its maps and their replay codes. `list`: the scrims, for the opponent's name. */
+export function lastReplays(c: Ctx, list: Scrim[]): Message {
+  const { repo } = c.app, s = buildSets(repo.teamRows({ accountId: c.acc, modes: ["private"] })).filter((x) => x.matches.length >= 2).at(-1), it = s ? setPayload(repo, c.acc, s.id, c.loc) : null;
+  return it ? lastCodes(c, it, it.opponent.name ?? (list.find((x) => x.set?.id === it.id)?.vs || null)) : none(c);
 }
 export function nextScrim(c: Ctx, list: Scrim[]): Message {
   const s = list.filter((x) => x.status === "planned" && Date.parse(x.at) > c.now.getTime() - 3600_000).sort((a, b) => a.at.localeCompare(b.at))[0];

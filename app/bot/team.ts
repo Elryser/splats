@@ -3,6 +3,7 @@
 import { opponentSheet } from "../team/team_api.ts";
 import { weekStart } from "../analyze/weekly.ts";
 import { type Card, colon, COLOR, type Ctx, type Message, pct, plain, role, ruleOf, say, stageOf, stamp, weaponOf, who } from "./message.ts";
+import { codesField, type SetData, setMaps } from "./publish.ts";
 import type { Avail, Scrim } from "./state.ts";
 
 export const ANSWERS = ["✅", "❔", "❌"] as const;
@@ -39,14 +40,15 @@ export function answersOf(s: Scrim, found: string[][]): boolean {
 }
 
 export const scrimName = (c: Pick<Ctx, "d">, s: Pick<Scrim, "vs">) => (s.vs ? say(c, "scrimVs", { team: plain(s.vs) }) : say(c, "scrim"));
-export function scrimCard(c: Ctx, s: Scrim, call = false): Message {
+/** `set`: the one it was, for its maps and their replay codes. */
+export function scrimCard(c: Ctx, s: Scrim, call = false, set: SetData | null = null): Message {
   const left = TEAM - s.yes.length, over = s.status !== "planned";
   const head = [`${stamp(s.at, "F")}${over ? "" : `, ${stamp(s.at, "R")}`}${s.format ? `\n${plain(s.format)}` : ""}`, s.note ? plain(s.note) : ""].filter(Boolean).join("\n");
   const end = s.status === "cancelled" ? `**${say(c, "cancelled")}**` : s.result ? `**${say(c, s.result.a > s.result.b ? "setWonBare" : s.result.a < s.result.b ? "setLostBare" : "setEvenBare", { a: Math.max(s.result.a, s.result.b), b: Math.min(s.result.a, s.result.b) })}**` : over ? "" : left > 0 ? say(c, left > 1 ? "missingMany" : "missingOne", { n: left }) : say(c, "enough");
   const card: Card = {
     title: scrimName(c, s), color: s.status === "cancelled" ? COLOR.grey : s.result ? (s.result.a > s.result.b ? COLOR.lime : s.result.a < s.result.b ? COLOR.loss : COLOR.grey) : left > 0 ? COLOR.violet : COLOR.lime,
-    description: [head, end].filter(Boolean).join("\n\n"),
-    fields: LISTS.map((k) => ({ name: `${say(c, k)} (${s[k].length})`, value: names(s[k]), inline: true })), footer: over ? undefined : { text: say(c, "react") },
+    description: [head, end, set ? setMaps(c, set) : ""].filter(Boolean).join("\n\n"),
+    fields: [...LISTS.map((k) => ({ name: `${say(c, k)} (${s[k].length})`, value: names(s[k]), inline: true })), ...(set && c.set.results.codes ? codesField(c, set) : [])], footer: over ? undefined : { text: say(c, "react") },
   };
   const to = c.set.scrims.role;
   return { content: call && to ? role(to) : undefined, embeds: [card], ping: { roles: call && to ? [to] : [] } };

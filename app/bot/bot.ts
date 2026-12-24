@@ -5,25 +5,26 @@ import { buildSets, SET_GAP_MIN } from "../team/sets.ts";
 import { setPayload } from "../team/team_api.ts";
 import { lastWeekly } from "./when.ts";
 import { type Channel, channelBits, type Can, inviteUrl, isText, missing, type Place, type Role, roleTrouble, serverBits } from "./access.ts";
-import { definitions, map, nextScrim, rotationNow, session, stats, suggest, weapon } from "./commands.ts";
+import { definitions, lastReplays, map, nextScrim, rotationNow, session, stats, suggest, weapon } from "./commands.ts";
 import { type Data, Gateway, INTENTS, type LineState } from "./gateway.ts";
 import { type Ctx, ctxOf, fit, type Message, modeOf, plain, ruleOf, say, wire } from "./message.ts";
-import { type Feats, feats, noFeats, recap, rotationCall, rotations, sessionsFor, setResult, week } from "./publish.ts";
+import { codeOf, type Feats, feats, noFeats, recap, rotationCall, rotations, sessionsFor, setResult, week } from "./publish.ts";
 import { BotError, type Picture, Rest } from "./rest.ts";
-import { type BotConfig, clean, cleanConfig, goodToken, type RoleMenu, type ServerSettings, TIERS_FROM } from "./settings.ts";
+import { type BotConfig, clean, cleanConfig, goodToken, inUse, type RoleMenu, type ServerSettings, TIERS_FROM } from "./settings.ts";
 import { type Avail, forgetServers, type Line, readRaw, readState, saveRaw, saveState, type Scrim, type ServerState } from "./state.ts";
 import { ANSWERS, answer, answersOf, DAYS, eventOf, newId, NONE, pollAnswer, pollCard, pollDay, pollWeek, same, scrimCard, scrimReminder, scrimShort, SCRIM_MS, sheet, TEAM } from "./team.ts";
 import { bye, hello, menuCard, nextTime, own } from "./welcome.ts";
 
 export const BOT_META = "bot";
-const LATE_H = 12, MIN = 60_000, HOUR = 3600_000, DAY = 24 * HOUR;
+/** How long after its hour something is still worth sending: a message, a recap or a result, a scrim's codes. */
+const LATE_H = 12, BACK_H = 48, CODES_H = 7 * 24, MIN = 60_000, HOUR = 3600_000, DAY = 24 * HOUR;
 /** Answers come in bunches: the message is written again once it is quiet. */
 const QUIET_MS = 1200;
 const EPHEMERAL = 64, ASK_EVERY_MS = 2500;
 /** GATEWAY_GUILD_MEMBERS and its form for small bots: whether Discord lets the bot see who comes in. */
 const MEMBERS_FLAGS = (1 << 14) | (1 << 15), MEMBERS_LIMITED = 1 << 15;
 export type BotState = "none" | "off" | LineState;
-type Net = { send?: (url: string, init: RequestInit) => Promise<Response>; api?: string; gateway?: string; line?: (o: ConstructorParameters<typeof Gateway>[0]) => Pick<Gateway, "start" | "stop" | "presence" | "state">; retryMs?: number };
+type Net = { send?: (url: string, init: RequestInit) => Promise<Response>; api?: string; gateway?: string; /** When Nintendo last gave the matches. */ synced?: () => number | null; line?: (o: ConstructorParameters<typeof Gateway>[0]) => Pick<Gateway, "start" | "stop" | "presence" | "state">; retryMs?: number };
 
 export class Bot {
   state: BotState = "none";
@@ -39,6 +40,9 @@ export class Bot {
   private badges: string[] | null = null;
   private pages = new Set<(text: string) => void>();
   private n = 0;
+  /** Since when it is there without a break, and the last time it looked around. */
+  private woke = 0;
+  private looked = 0;
 
   constructor(private app: App, private net: Net = {}, private now: () => Date = () => new Date()) {}
 
@@ -57,6 +61,9 @@ export class Bot {
     return next;
   }
   settings = (server: string): ServerSettings => clean(readRaw(this.app.repo, server));
+  /** The same, without what sleeps in solo. */
+  private used = (server: string): ServerSettings => inUse(this.settings(server));
+  private solo = (server: string) => this.settings(server).profile === "solo";
   saved = (server: string): ServerState => readState(this.app.repo, server);
   private put(server: string, f: (s: ServerState) => void): ServerState {
     const s = this.saved(server);
@@ -65,7 +72,7 @@ export class Bot {
     this.tell();
     return s;
   }
-  private ctx = (server: string, set = this.settings(server)): Ctx | null => ctxOf(this.app, set, this.now());
+  private ctx = (server: string, set = this.used(server)): Ctx | null => ctxOf(this.app, set, this.now());
 
   // ---------------------------------------------------------------- the pages that follow it
 
@@ -214,7 +221,8 @@ export class Bot {
     for (const m of next.roles.menus) m.message = was.roles.menus.find((x) => x.id === m.id && x.channel === m.channel)?.message ?? null;
     saveRaw(this.app.repo, server, next);
     this.put(server, (s) => {
-      for (const k of ["recap", "week", "results", "avail"] as const) if (next[k].on && (!was[k].on || !s.since[k])) s.since[k] = now;
+      const before = inUse(was), after = inUse(next);
+      for (const k of ["recap", "week", "results", "avail"] as const) if (after[k].on && (!before[k].on || !s.since[k])) s.since[k] = now;
       if (next.welcome.on && !was.welcome.on) s.seen = now;
     });
     void this.queue(async () => {
@@ -258,10 +266,13 @@ export class Bot {
     return out;
   }
   private note(server: string, l: Omit<Line, "at">): void {
+    // The same trouble at each try is told once.
+    const last = l.ok ? null : this.saved(server).log.findLast((x) => x.what === l.what && x.channel === l.channel);
+    if (last && !last.ok && last.why === l.why && this.fresh(last.at, 6)) return;
     this.put(server, (s) => void s.log.push({ at: this.now().toISOString(), ...l }));
   }
   /** Posts, or writes again the message `at`; the message's number, null when it could not. `quietly`: not in the journal. */
-  private async post(server: string, what: string, channel: string, m: Message, at: string | null = null, quietly = false): Promise<string | null> {
+  private async post(server: string, what: string, channel: string, m: Message, at: string | null = null, quietly = false, only = false): Promise<string | null> {
     if (!this.rest || this.state !== "on" || !channel) return null;
     const ready = fit(m), files = await this.files(ready), body = wire(ready);
     try {
@@ -271,6 +282,7 @@ export class Bot {
           await this.rest.call("PATCH", `/channels/${channel}/messages/${at}`, { ...body, attachments: [] }, { files });
         } catch (e) {
           if (!(e instanceof BotError) || e.kind !== "gone") throw e;
+          if (only) return "";
           id = null; // taken away by somebody: a new one takes its place
         }
       }
@@ -289,6 +301,13 @@ export class Bot {
   }
   private async react(channel: string, message: string, list: readonly string[]): Promise<void> {
     for (const e of list) await this.rest?.call("PUT", `/channels/${channel}/messages/${message}/reactions/${encodeURIComponent(e)}/@me`).catch((x) => x instanceof BotError ? this.app.log.warn(`discord bot: ${x.message}`) : Promise.reject(x));
+  }
+  /** Back after a break, the last matches may not be there yet: nothing is summed up before Nintendo has been asked, or for half an hour in vain. */
+  private ready(): boolean {
+    const now = this.now().getTime(), asked = this.net.synced?.();
+    if (now - this.looked > 5 * MIN) this.woke = now - MIN; // asked for just before this look: that counts
+    this.looked = now;
+    return asked === undefined || (asked !== null && asked >= this.woke) || now - this.woke > 30 * MIN;
   }
   private fresh = (iso: string, h = LATE_H) => this.now().getTime() - Date.parse(iso) < h * HOUR;
 
@@ -349,8 +368,10 @@ export class Bot {
       const at = await this.post(server, "live", set.channel, recap(c, s, rows, true), mine?.channel === set.channel ? mine.message : null, !!mine);
       if (at) this.put(server, (x) => void (x.live = { session: s.id, channel: set.channel, message: at }));
     }
-    // Over: the live message becomes the recap, or a recap is posted.
-    for (const o of sessions.filter((x) => !x.current && x.start >= since && this.fresh(x.end) && x.keys.length >= set.min).slice(0, 3).reverse()) {
+    // Over: the live message becomes the recap, however late, or a recap is posted.
+    if (!this.ready()) return;
+    const over = sessions.filter((x) => !x.current && x.start >= since && x.keys.length >= set.min), mine = over.find((x) => st.live && (st.live.session === x.id || x.keys.some((k) => k.startsWith(st.live!.session)))), late = over.filter((x) => this.fresh(x.end, BACK_H)).slice(0, 3);
+    for (const o of (mine && !late.includes(mine) ? [...late, mine] : late).reverse()) {
       const key = `recap:${o.id}`, now = this.saved(server);
       if (now.done.includes(key)) continue;
       const mine = now.live && (now.live.session === o.id || o.keys.some((k) => k.startsWith(now.live!.session))) ? now.live : null;
@@ -387,43 +408,76 @@ export class Bot {
 
   private async sendWeek(server: string): Promise<void> {
     const set = this.settings(server).week, c = this.ctx(server), since = this.saved(server).since.week ?? "";
-    if (!set.on || !set.channel || !c) return;
+    if (!set.on || !set.channel || !c || !this.ready()) return;
     const due = lastWeekly(c.now, set.day, set.hour), key = `week:${due.toISOString().slice(0, 10)}`;
     if (due.toISOString() < since || c.now.getTime() - due.getTime() > 2 * DAY || this.saved(server).done.includes(key)) return;
     if (sessionsFor(c).sessions[0]?.current) return; // after the session: asked again in a minute
-    const m = week(c, new Date(due.getTime() - 1));
+    const m = week(c, due);
     if (!m || await this.post(server, "week", set.channel, m)) this.put(server, (x) => void x.done.push(key));
   }
 
   /** A set of private battles that is over: its result, and the scrim it was. */
   private async sendSets(server: string): Promise<void> {
-    const set = this.settings(server), c = this.ctx(server), st = this.saved(server);
-    if (!c || (!set.results.on && !st.scrims.some((s) => s.status === "planned"))) return;
-    const { repo } = this.app, since = st.since.results ?? "", rows = repo.teamRows({ accountId: c.acc, modes: ["private"], from: new Date(c.now.getTime() - 2 * DAY).toISOString() });
+    const set = this.used(server), c = this.ctx(server), st = this.saved(server);
+    // Still waiting for its set, even when its hour has passed: the PC may have been off.
+    const waits = (s: Scrim) => s.status === "planned" || (s.status === "done" && !s.set && this.fresh(s.at, CODES_H));
+    if (!c || this.solo(server) || !this.ready() || (!set.results.on && !st.scrims.some(waits))) return;
+    const { repo } = this.app, since = st.since.results ?? "", rows = repo.teamRows({ accountId: c.acc, modes: ["private"], from: new Date(c.now.getTime() - CODES_H * HOUR).toISOString() });
     for (const s of buildSets(rows)) {
       const key = `set:${s.id}`, over = c.now.getTime() - Date.parse(s.end) > SET_GAP_MIN * MIN;
-      if (!over || !this.fresh(s.end) || this.saved(server).done.includes(key)) continue;
+      const scrim = this.saved(server).scrims.find((x) => waits(x) && Math.abs(Date.parse(s.start) - Date.parse(x.at)) < SCRIM_MS && s.matches.length >= 2), fresh = this.fresh(s.end, BACK_H);
+      if (!over || (!fresh && !scrim) || this.saved(server).done.includes(key)) continue;
       const it = setPayload(repo, c.acc, s.id, c.loc);
       if (!it) continue;
-      const scrim = this.saved(server).scrims.find((x) => x.status === "planned" && Math.abs(Date.parse(s.start) - Date.parse(x.at)) < SCRIM_MS && s.matches.length >= 2), name = it.opponent.name ?? scrim?.vs ?? null;
-      const post = set.results.on && set.results.channel && s.start >= since && s.matches.length >= set.results.min;
-      if (post && !await this.post(server, "results", set.results.channel, setResult(c, it, name || null))) return;
-      this.put(server, (x) => void x.done.push(key));
-      if (scrim) await this.endScrim(server, scrim.id, { a: s.wins, b: s.losses });
+      const name = it.opponent.name ?? scrim?.vs ?? null;
+      const post = fresh && set.results.on && set.results.channel && s.start >= since && s.matches.length >= set.results.min;
+      const keys = it.matches.map((m) => m.key), codes = this.codes(c, keys), at = post ? await this.post(server, "results", set.results.channel, setResult(c, it, name || null)) : null;
+      if (post && !at) return;
+      this.put(server, (x) => (x.done.push(key), at ? x.sets.push({ id: s.id, keys, channel: set.results.channel, message: at, codes, at: s.end }) : null));
+      if (scrim) await this.endScrim(server, scrim.id, { a: s.wins, b: s.losses }, { id: s.id, keys, codes, at: s.end });
     }
+  }
+  /** The replay codes of these matches as they are now, to know when one comes. */
+  private codes = (c: Ctx, keys: string[]): string => (c.set.results.codes ? keys.map((k) => {
+    const m = this.app.repo.getMatch(c.acc, k);
+    return m ? codeOf(c, m)?.code ?? "" : "";
+  }).join() : "");
+  /** A code only exists once the replay is put online from the game, after the set: it then joins the set's messages, for a week. */
+  private async keepCodes(server: string): Promise<void> {
+    const c = this.ctx(server), st = this.saved(server);
+    if (!c || this.solo(server)) return;
+    let told = false;
+    for (const s of st.sets.filter((x) => c.set.results.on && this.fresh(x.at, CODES_H))) {
+      const codes = this.codes(c, s.keys), it = codes === s.codes ? null : setPayload(this.app.repo, c.acc, s.id, c.loc);
+      if (!it) continue;
+      const name = it.opponent.name ?? st.scrims.find((x) => x.set?.id === s.id)?.vs, at = await this.post(server, "codes", s.channel, setResult(c, it, name || null), s.message, !c.set.results.codes, true);
+      if (at === null) continue;
+      told = true;
+      // Taken away by somebody: it is not put back for that.
+      this.put(server, (x) => void (x.sets = x.sets.flatMap((y) => (y.id !== s.id ? [y] : at ? [{ ...y, codes }] : []))));
+    }
+    for (const s of st.scrims.filter((x) => x.status === "done" && x.message && x.set && this.fresh(x.set.at, CODES_H))) {
+      const codes = this.codes(c, s.set!.keys);
+      if (codes !== s.set!.codes && await this.post(server, "codes", s.channel, this.finished(c, s, st), s.message, told || !c.set.results.codes, true) !== null) this.put(server, (x) => x.scrims.filter((y) => y.id === s.id).forEach((y) => (y.set = { ...y.set!, codes })));
+    }
+  }
+  /** A scrim that is over: with its maps and codes, unless the result just below has them. */
+  private finished(c: Ctx, s: Scrim, st: ServerState): Message {
+    return scrimCard(c, s, false, s.set && !st.sets.some((x) => x.id === s.set!.id && x.channel === s.channel) ? setPayload(this.app.repo, c.acc, s.set.id, c.loc) : null);
   }
 
   // ---------------------------------------------------------------- scrims and polls
 
-  private async endScrim(server: string, id: string, result: Scrim["result"]): Promise<void> {
+  private async endScrim(server: string, id: string, result: Scrim["result"], set?: Scrim["set"]): Promise<void> {
+    const first = this.saved(server).scrims.find((x) => x.id === id)?.status === "planned";
     const st = this.put(server, (x) => {
       const s = x.scrims.find((y) => y.id === id);
-      if (s) Object.assign(s, { status: "done", result });
+      if (s) Object.assign(s, { status: "done", result, set });
     }), s = st.scrims.find((x) => x.id === id), c = this.ctx(server);
     if (!s || !c) return;
-    if (s.message) await this.post(server, "scrim", s.channel, scrimCard(c, s), s.message, true);
+    if (s.message) await this.post(server, "scrim", s.channel, this.finished(c, s, st), s.message, true);
     // The same evening next week.
-    if (s.weekly && this.settings(server).scrims.on) {
+    if (first && s.weekly && s.status === "done") {
       const at = new Date(s.at);
       while (at <= c.now) at.setDate(at.getDate() + 7);
       await this.addScrim(server, { ...s, at: at.toISOString() });
@@ -462,7 +516,8 @@ export class Bot {
     }
   }
   /** From the page: a new scrim, a change, the end of one. */
-  async scrim(server: string, b: Record<string, unknown>): Promise<"ok" | "bad_date" | "no_channel" | "not_found"> {
+  async scrim(server: string, b: Record<string, unknown>): Promise<"ok" | "bad_date" | "no_channel" | "not_found" | "solo"> {
+    if (this.solo(server)) return "solo";
     const set = this.settings(server).scrims, text = (k: string, n: number, d: string) => (typeof b[k] === "string" ? (b[k] as string).trim().slice(0, n) : d);
     const id = typeof b.id === "string" ? b.id : "", cur = id ? this.saved(server).scrims.find((x) => x.id === id) : null;
     if (id && !cur) return "not_found";
@@ -488,10 +543,11 @@ export class Bot {
   }
   private async callScrims(server: string): Promise<void> {
     const set = this.settings(server).scrims, c = this.ctx(server);
-    if (!c) return;
+    if (!c || this.solo(server)) return;
     for (const s of this.saved(server).scrims.filter((x) => x.status === "planned")) {
       const left = Date.parse(s.at) - c.now.getTime(), told = (k: string) => this.put(server, (x) => x.scrims.filter((y) => y.id === s.id).forEach((y) => y.told.push(k)));
       if (left < -SCRIM_MS - SET_GAP_MIN * MIN) {
+        if (!this.ready()) continue;
         await this.endScrim(server, s.id, null);
         continue;
       }
@@ -515,7 +571,8 @@ export class Bot {
   }
 
   /** "Who is free this week?": asked from the page, or by itself on the chosen day. */
-  async poll(server: string): Promise<"ok" | "no_channel"> {
+  async poll(server: string): Promise<"ok" | "no_channel" | "solo"> {
+    if (this.solo(server)) return "solo";
     const set = this.settings(server).avail;
     if (!set.channel) return "no_channel";
     await this.queue(() => this.openPoll(server));
@@ -531,7 +588,7 @@ export class Bot {
     await this.react(set.channel, at, [...DAYS, NONE]);
   }
   private async autoPoll(server: string): Promise<void> {
-    const set = this.settings(server).avail, c = this.ctx(server);
+    const set = this.used(server).avail, c = this.ctx(server);
     if (!c) return;
     for (const p of this.saved(server).avail.filter((x) => !x.closed && pollDay(x, 7, 0) <= c.now)) this.put(server, (x) => x.avail.filter((y) => y.id === p.id).forEach((y) => (y.closed = true)));
     if (!set.on || !set.channel) return;
@@ -797,7 +854,7 @@ export class Bot {
   // ---------------------------------------------------------------- commands
 
   private async sendCommands(server: string): Promise<void> {
-    const set = this.settings(server), { app } = this.config(), list = definitions(set, set.lang ?? this.app.settings().lang), key = JSON.stringify([app, list]);
+    const set = this.used(server), { app } = this.config(), list = definitions(set, set.lang ?? this.app.settings().lang), key = JSON.stringify([app, list]);
     if (this.state !== "on" || !this.places.has(server) || this.saved(server).commands === key || (!list.length && !this.saved(server).commands)) return;
     try {
       await this.rest!.call("PUT", `/applications/${app}/guilds/${server}/commands`, list);
@@ -818,7 +875,7 @@ export class Bot {
     return 0;
   }
   private async asks(d: Data): Promise<void> {
-    const server = String(d.guild_id ?? ""), set = this.settings(server), c = this.ctx(server, set), data = (d.data ?? {}) as { name?: string; options?: { name: string; value?: unknown; focused?: boolean }[] };
+    const server = String(d.guild_id ?? ""), set = this.used(server), c = this.ctx(server, set), data = (d.data ?? {}) as { name?: string; options?: { name: string; value?: unknown; focused?: boolean }[] };
     const reply = (type: number, body?: unknown, files: Picture[] = []) => this.rest!.call("POST", `/interactions/${d.id}/${d.token}/callback`, { type, data: body }, { files, now: true });
     if (!c || !this.places.has(server)) return;
     const o = Object.fromEntries((data.options ?? []).map((x) => [x.name, String(x.value ?? "")])), kind = Number(d.type);
@@ -835,7 +892,7 @@ export class Bot {
     const flags = set.commands.hidden ? EPHEMERAL : 0;
     if (name === "splats") return await this.question(c, d, o.question ?? "", flags, reply, alone);
     if (name === "rotation") await this.maps();
-    const out = fit(name === "rotation" ? rotationNow(c, o.mode) : name === "stats" ? stats(c, o) : name === "weapon" ? weapon(c, o.weapon ?? "") : name === "map" ? map(c, o.map ?? "") : name === "session" ? session(c) : nextScrim(c, this.saved(server).scrims));
+    const out = fit(name === "rotation" ? rotationNow(c, o.mode) : name === "stats" ? stats(c, o) : name === "weapon" ? weapon(c, o.weapon ?? "") : name === "map" ? map(c, o.map ?? "") : name === "session" ? session(c) : name === "replays" ? lastReplays(c, this.saved(server).scrims) : nextScrim(c, this.saved(server).scrims));
     await reply(4, { ...wire(out), flags }, await this.files(out));
   }
   /** The maps of the moment, without making anybody wait: Discord gives an answer three seconds. */
@@ -889,7 +946,8 @@ export class Bot {
   }
   private async minute(server: string): Promise<void> {
     if (this.state !== "on" || !this.places.has(server)) return;
-    for (const f of [this.keepSession, this.keepRotations, this.sendSets, this.sendWeek, this.callScrims, this.autoPoll, this.sendOwn]) await (f as (id: string) => Promise<void>).call(this, server);
+    this.ready();
+    for (const f of [this.keepSession, this.keepRotations, this.sendSets, this.keepCodes, this.sendWeek, this.callScrims, this.autoPoll, this.sendOwn]) await (f as (id: string) => Promise<void>).call(this, server);
   }
   async tick(): Promise<void> {
     if (this.state !== "on") return;

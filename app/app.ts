@@ -1105,7 +1105,7 @@ export async function createApp(
   };
 
   app.studio = new Studio(app);
-  app.bot = demo ? demoBot(app) : new Bot(app);
+  app.bot = demo ? demoBot(app) : new Bot(app, { synced: () => Date.parse(app.sync?.status().lastSyncAt ?? "") || null });
   app.micro = new Micro(app, {
     say: (parts, light) => say(parts, 0, true, light),
     stop: () => {

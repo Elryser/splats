@@ -54,6 +54,7 @@ il ne contient ni jeton ni pseudo d'autres joueurs). Message prêt à coller :
 | `app/ui/js/reliability.js` | Les couleurs des win % et la règle de « sûr », pour toutes les pages |
 | `app/ui` | Les pages, en JavaScript sans framework. Les textes sont dans `app/ui/i18n`, un fichier par langue |
 | `app/db` | La base SQLite et ses évolutions (`MIGRATIONS`, qu'on complète sans jamais modifier les anciennes) |
+| `app/bot` | Le bot Discord du joueur : `bot.ts` décide quoi envoyer et quand, `rest.ts` et `gateway.ts` parlent à Discord. Si Discord refuse le jeton, la page Discord le dit et en redemande un |
 | `voice` | L'assistant. Ce qu'il comprend et ce qu'il dit sont dans `voice/lang`, un fichier par langue, à modifier directement |
 | `scripts/controle` | Les calculs refaits sans SPLATS (`calculs.py`), et le taux de « sûr » dus au hasard (`hasard.ts`) |
 | `launcher` | `SPLATS.exe` et le programme du micro, en C |
@@ -74,6 +75,7 @@ La branche `atelier` garde les scripts qui ont servi à écrire et à essayer l'
 | Après une erreur, SPLATS attend 5, 10, 20, 40 puis 60 minutes | `tests/sync_test.ts` (« backoff doubles ») |
 | La réparation ne relit SplatNet qu'une fois par heure | `tests/web_app_test.ts` |
 | Les dossiers avec espaces et accents marchent | `tests/archive_test.ts`, et la compilation lance tout depuis « SPLATS test é » |
+| Le bot Discord publie, répond, et ajoute les codes replay après coup | `tests/bot_test.ts` et `tests/bot_line_test.ts`, contre un faux Discord |
 | Les secrets sont chiffrés, clé d'IA comprise | `tests/vault_test.ts`, et une recherche en clair sous Windows |
 
 ### Commandes
@@ -93,5 +95,6 @@ La branche `atelier` garde les scripts qui ont servi à écrire et à essayer l'
 ## 4. Ce qui n'a jamais été vérifié pour de vrai
 
 - La réparation automatique, face à un vrai changement de Nintendo. Elle est testée contre un faux SplatNet (`app/selfcheck.ts`).
+- Le bot Discord, sur un vrai serveur : tout est testé contre un faux Discord (`app/demo/discord.ts`).
 - Le micro dans une pièce bruyante, une vraie clé d'IA, la vibration d'un téléphone.
 - Les traductions, par des personnes dont c'est la langue.

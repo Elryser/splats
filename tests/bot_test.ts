@@ -55,19 +55,19 @@ const call = async (app: App, method: string, path: string, body?: unknown, read
 
 Deno.test("the session is followed in one message, which becomes the recap", async () => {
   const t = await setup({});
-  await t.save({ recap: { on: true, channel: t.ch("resultats"), min: 2 } });
+  await t.save({ recap: { on: true, channel: t.ch("results"), min: 2 } });
   await t.pass(0);
-  assertEquals(t.at("resultats").length, 0, "the session under way began before it was turned on");
+  assertEquals(t.at("results").length, 0, "the session under way began before it was turned on");
   await t.pass(3 * HOUR);
   play(t);
   t.bot.onMatches(t.app.accountId!);
   await t.bot.flush();
-  assertEquals(t.at("resultats").length, 0, "one match is not a session yet");
+  assertEquals(t.at("results").length, 0, "one match is not a session yet");
   await t.pass(5 * MIN);
   play(t, { outcome: "loss" });
   t.bot.onMatches(t.app.accountId!);
   await t.bot.flush();
-  const [m] = t.at("resultats"), live = card(m);
+  const [m] = t.at("results"), live = card(m);
   assert_(live.title.startsWith("En direct · Match X"), live.title);
   assert_(live.description.includes("🟩🟧"), live.description);
   assertEquals(m.allowed_mentions, { parse: [], users: [], roles: [] } as unknown);
@@ -77,12 +77,12 @@ Deno.test("the session is followed in one message, which becomes the recap", asy
   await t.bot.flush();
   assert_(card(m).description.includes("🟩🟧🟩") && m.edits > 0, "the same message");
   await t.pass(30 * MIN);
-  assertEquals(t.at("resultats").length, 1);
+  assertEquals(t.at("results").length, 1);
   assert_(card(m).title.startsWith("Session du ") && !card(m).footer!.text.includes("chaque"), card(m).title);
   assertEquals([t.state().live, t.state().done.filter((x) => x.startsWith("recap:")).length], [null, 1]);
   const edits = m.edits;
   await t.pass(HOUR);
-  assertEquals([m.edits, t.at("resultats").length], [edits, 1], "done once");
+  assertEquals([m.edits, t.at("results").length], [edits, 1], "done once");
   t.app.close();
 });
 
@@ -111,12 +111,12 @@ Deno.test("ten minutes before a rotation somebody waits for: a call to the role,
   await t.app.schedules.refresh();
   const next = t.app.schedules.all(t.clock.at).find((s) => s.mode === "x" && Date.parse(s.start) > t.clock.at.getTime() + HOUR)!;
   assert_(!!next, "the demo has rotations ahead");
-  await t.save({ rotations: { on: true, channel: t.ch("rotations"), alerts: [`x:${next.rule}`], role: t.ro("Équipe") } });
+  await t.save({ rotations: { on: true, channel: t.ch("rotations"), alerts: [`x:${next.rule}`], role: t.ro("Team") } });
   t.clock.at = new Date(Date.parse(next.start) - 8 * MIN);
   await t.pass(0);
   await t.pass(MIN);
   const calls = t.at("rotations").filter((m) => m.content);
-  assertEquals([calls.length, calls[0].allowed_mentions.roles], [1, [t.ro("Équipe")]]);
+  assertEquals([calls.length, calls[0].allowed_mentions.roles], [1, [t.ro("Team")]]);
   t.clock.at = new Date(Date.parse(next.end) + MIN);
   await t.pass(0);
   assertEquals(t.at("rotations").filter((m) => m.id === calls[0].id).length, 0);
@@ -125,12 +125,12 @@ Deno.test("ten minutes before a rotation somebody waits for: a call to the role,
 
 Deno.test("scrims: the answers, the reminder, the result when SPLATS sees the set", async () => {
   const t = await setup({});
-  await t.save({ scrims: { on: true, channel: t.ch("scrims"), role: t.ro("Équipe"), remind: [60], event: true }, results: { on: true, channel: t.ch("resultats") } });
+  await t.save({ scrims: { on: true, channel: t.ch("scrims"), role: t.ro("Team"), remind: [60], event: true }, results: { on: true, channel: t.ch("results") } });
   const at = new Date(t.clock.at.getTime() + 2 * DAY);
   assertEquals(await t.bot.scrim(t.d.server, { at: "x" }), "bad_date");
   assertEquals(await t.bot.scrim(t.d.server, { at: at.toISOString(), vs: "Kraken *Club* @everyone", format: "BO7" }), "ok");
   const [m] = t.at("scrims");
-  assertEquals([[...m.reactions.keys()], m.allowed_mentions.roles, t.d.events.size], [["✅", "❔", "❌"], [t.ro("Équipe")], 1]);
+  assertEquals([[...m.reactions.keys()], m.allowed_mentions.roles, t.d.events.size], [["✅", "❔", "❌"], [t.ro("Team")], 1]);
   assert_(card(m).title.includes("Kraken \\*Club\\* @\u200beveryone"), card(m).title);
   assertEquals((([e]) => [e.entity_type, e.scheduled_start_time])([...t.d.events.values()]), [3, at.toISOString()]);
   for (const n of ["Kaito", "Mira", "Yuzu"]) t.d.react(t.u(n), m.id, "✅");
@@ -163,9 +163,91 @@ Deno.test("scrims: the answers, the reminder, the result when SPLATS sees the se
   const s = t.state().scrims[0];
   assertEquals([s.status, s.result], ["done", { a: 2, b: 1 }]);
   assert_(card(m).description.includes("Gagné 2 à 1"), card(m).description);
-  const [r] = t.at("resultats");
+  const [r] = t.at("results");
   assert_(card(r).title.startsWith("Gagné 2 à 1 contre "), card(r).title);
   assertEquals(card(r).description.split("\n").length, 3);
+  t.app.close();
+});
+
+Deno.test("the replay codes of a scrim: those known at once, the others when they come, in the same messages", async () => {
+  const t = await setup({}), acc = t.app.accountId!, codes = (m: FakeMessage) => card(m).fields?.find((f) => f.name === "Codes replay")?.value ?? null;
+  await t.save({ profile: "team", scrims: { on: true, channel: t.ch("scrims"), remind: [] }, results: { on: true, channel: t.ch("results") } });
+  const at = new Date(t.clock.at.getTime() + DAY);
+  await t.bot.scrim(t.d.server, { at: at.toISOString(), vs: "Kraken" });
+  const keys = [0, 1, 2].map((i) => {
+    t.clock.at = new Date(at.getTime() + (10 + i * 8) * MIN);
+    return play(t, { mode: "private", replayCode: null });
+  });
+  t.app.repo.setReplay(acc, keys[1], "RABCDEFGH1234567", t.clock.at);
+  await t.pass(40 * MIN);
+  const [scrim] = t.at("scrims"), [result] = t.at("results");
+  for (const m of [scrim, result]) assert_(/^2\. `RABC-DEFG-H123-4567`\nValables jusqu'au <t:\d+:D>$/.test(codes(m) ?? ""), String(codes(m)));
+  assertEquals(card(scrim).description.split("\n").filter((l) => /^\S+ \d\. /.test(l)).length, 3, "its maps, to know which code is which");
+  const edits = result.edits;
+  await t.pass(MIN);
+  assertEquals(result.edits, edits, "nothing new: nothing is sent");
+  // Put online from the game later on.
+  t.app.repo.setReplay(acc, keys[2], "RZZZZZZZZ7654321", t.clock.at);
+  await t.pass(MIN);
+  for (const m of [scrim, result]) assert_(codes(m)!.startsWith("2. `RABC-DEFG-H123-4567`\n3. `RZZZ-ZZZZ-Z765-4321`\n"), String(codes(m)));
+  assertEquals([t.at("scrims").length, t.at("results").length, t.state().log.filter((l) => l.what === "codes").length], [1, 1, 1], "the same messages, one line in the journal");
+  const seen = (await call(t.app, "GET", "")).d.server.scrims[0];
+  assertEquals([seen.maps, seen.codes.map((c: { n: number; code: string }) => [c.n, c.code])], [3, [[2, "RABC-DEFG-H123-4567"], [3, "RZZZ-ZZZZ-Z765-4321"]]]);
+  const said = (id: string) => t.d.answers.findLast((a) => a.id === id);
+  await t.save({ commands: { on: true } });
+  const id = t.d.command("replays");
+  await until(() => !!said(id));
+  assert_(JSON.stringify(said(id)!.data).includes("RZZZ-ZZZZ-Z765-4321"), JSON.stringify(said(id)!.data));
+  // Not wanted any more: taken off both.
+  await t.save({ results: { codes: false } });
+  await t.pass(MIN);
+  assertEquals([codes(scrim), codes(result)], [null, null]);
+  t.app.close();
+});
+
+Deno.test("a set nobody planned has its codes too; in one channel, the scrim does not say it twice", async () => {
+  const t = await setup({}), acc = t.app.accountId!, has = (m: FakeMessage) => (card(m).fields ?? []).some((f) => f.name === "Codes replay");
+  await t.save({ scrims: { on: true, channel: t.ch("results"), remind: [] }, results: { on: true, channel: t.ch("results") } });
+  const evening = async (from: Date) => {
+    const keys = [0, 1].map((i) => {
+      t.clock.at = new Date(from.getTime() + (10 + i * 8) * MIN);
+      return play(t, { mode: "private", replayCode: null });
+    });
+    await t.pass(40 * MIN);
+    t.app.repo.setReplay(acc, keys[0], "RABCDEFGH1234567", t.clock.at);
+    await t.pass(MIN);
+  };
+  await evening(new Date(t.clock.at.getTime() + DAY));
+  assertEquals(t.at("results").map(has), [true]);
+  const at = new Date(t.clock.at.getTime() + DAY);
+  await t.bot.scrim(t.d.server, { at: at.toISOString() });
+  await evening(at);
+  assertEquals(t.at("results").map(has), [true, false, true], "the result, the scrim, its result");
+  t.app.close();
+});
+
+Deno.test("solo or in a team: what is for a team sleeps in solo, and nothing of it is lost", async () => {
+  const t = await setup({}), names = () => t.d.commands.map((c) => c.name);
+  assertEquals([clean({}).profile, clean({ profile: "duo" }).profile, clean({ profile: "solo" }).profile], ["", "", "solo"]);
+  await t.save({ profile: "team", scrims: { on: true, channel: t.ch("scrims"), remind: [60] }, results: { on: true, channel: t.ch("results") }, avail: { on: true, channel: t.ch("scrims") }, commands: { on: true } });
+  const at = new Date(t.clock.at.getTime() + 2 * DAY);
+  await t.bot.scrim(t.d.server, { at: at.toISOString(), vs: "Kraken" });
+  const [m] = t.at("scrims");
+  t.d.react(t.u("Kaito"), m.id, "✅");
+  await t.bot.flush();
+  assert_(names().includes("scrim") && names().includes("replays"), names().join());
+  await t.save({ profile: "solo" });
+  assertEquals(names(), ["rotation", "stats", "weapon", "map", "session"]);
+  assertEquals([await t.bot.poll(t.d.server), await t.bot.scrim(t.d.server, { at: at.toISOString() })], ["solo", "solo"]);
+  t.clock.at = new Date(at.getTime() - 50 * MIN);
+  await t.pass(0);
+  play(t, { mode: "private" }), await t.pass(8 * MIN), play(t, { mode: "private" });
+  await t.pass(40 * MIN);
+  assertEquals([t.at("scrims").length, t.at("results").length], [1, 0], "no reminder, no question, no result");
+  const page = (await call(t.app, "GET", "")).d.server;
+  assertEquals([page.settings.profile, page.settings.results.on, page.settings.avail.on, page.settings.commands.list.includes("scrim")], ["solo", true, true, true], "kept as they were");
+  await t.save({ profile: "team" });
+  assert_(names().includes("scrim"), names().join());
   t.app.close();
 });
 
@@ -173,7 +255,7 @@ Deno.test("back after an absence: the answers given meanwhile, the scrim called 
   const t = await setup({});
   t.d.flags = 1 << 15;
   await t.save({
-    scrims: { on: true, channel: t.ch("scrims") }, welcome: { on: true, channel: t.ch("general"), role: t.ro("Équipe"), text: "Salut {membre}, bienvenue sur {serveur} ({nombre})" },
+    scrims: { on: true, channel: t.ch("scrims") }, welcome: { on: true, channel: t.ch("general"), role: t.ro("Team"), text: "Salut {membre}, bienvenue sur {serveur} ({nombre})" },
     roles: { on: true, menus: [{ id: "menu1", channel: t.ch("general"), one: false, items: [{ emoji: "🛡️", role: t.ro("Support") }, { emoji: "⚔️", role: t.ro("Slayer") }] }] },
   });
   await t.bot.scrim(t.d.server, { at: new Date(t.clock.at.getTime() + 2 * DAY).toISOString() });
@@ -196,7 +278,7 @@ Deno.test("back after an absence: the answers given meanwhile, the scrim called 
   assertEquals(roles(), [t.ro("Slayer")]);
   const hello = t.at("general").filter((x) => x.content);
   assertEquals([hello.length, hello[0].content, hello[0].allowed_mentions.users], [1, `Salut <@${rei}>, bienvenue sur Splat Team (8)`, [rei]]);
-  assertEquals([t.d.members.find((x) => x.user.id === rei)!.roles, t.d.members.find((x) => x.user.id === old)!.roles], [[t.ro("Équipe")], []]);
+  assertEquals([t.d.members.find((x) => x.user.id === rei)!.roles, t.d.members.find((x) => x.user.id === old)!.roles], [[t.ro("Team")], []]);
   assertEquals(t.bot.nameOf(t.d.server, rei), "Rei");
   t.d.join("Sora", t.clock.at);
   await t.bot.flush();
@@ -205,6 +287,78 @@ Deno.test("back after an absence: the answers given meanwhile, the scrim called 
   await t.bot.flush();
   assertEquals(t.at("general").filter((x) => x.content).length, 2, "nobody is greeted twice");
   t.app.close();
+});
+
+Deno.test("the PC is turned off right after a scrim: its result, its codes and the next week's scrim come all the same", async () => {
+  const t = await setup({}), acc = t.app.accountId!;
+  await t.save({ scrims: { on: true, channel: t.ch("scrims"), remind: [] }, results: { on: true, channel: t.ch("results") } });
+  const at = new Date(t.clock.at.getTime() + DAY);
+  await t.bot.scrim(t.d.server, { at: at.toISOString(), vs: "Kraken", weekly: true });
+  const [m] = t.at("scrims");
+  t.d.react(t.u("Kaito"), m.id, "✅");
+  await t.bot.flush();
+  t.bot.stop();
+  // Back the evening after, and the matches only come once Nintendo has been asked.
+  const back = new Date(at.getTime() + 20 * HOUR);
+  t.clock.at = back;
+  await t.bot.apply();
+  await t.bot.flush();
+  const keys = [0, 1, 2].map((i) => {
+    t.clock.at = new Date(at.getTime() + (10 + i * 8) * MIN);
+    return play(t, { mode: "private", replayCode: null });
+  });
+  t.clock.at = back;
+  t.app.repo.setReplay(acc, keys[0], "RABCDEFGH1234567", back);
+  await t.pass(MIN);
+  await t.pass(MIN);
+  const s = t.state().scrims.find((x) => x.message === m.id)!;
+  assertEquals([s.status, s.result, s.set?.keys.length], ["done", { a: 3, b: 0 }, 3]);
+  assert_(card(m).description.includes("Gagné 3 à 0") && JSON.stringify(card(m)).includes("RABC-DEFG-H123-4567"), JSON.stringify(card(m)));
+  assertEquals([t.at("results").length, t.state().scrims.filter((x) => x.status === "planned").length], [1, 1], "one result, and the next week's scrim only once");
+  t.app.close();
+});
+
+Deno.test("the PC is turned off during a session: its message does not stay live for ever", async () => {
+  const t = await setup({});
+  await t.save({ recap: { on: true, channel: t.ch("results"), min: 2 } });
+  t.clock.at = new Date(t.clock.at.getTime() + 3 * HOUR);
+  play(t), t.clock.at = new Date(t.clock.at.getTime() + 5 * MIN), play(t);
+  t.bot.onMatches(t.app.accountId!);
+  await t.bot.flush();
+  const [m] = t.at("results");
+  assert_(card(m).title.startsWith("En direct"), card(m).title);
+  t.bot.stop();
+  t.clock.at = new Date(t.clock.at.getTime() + 4 * DAY);
+  await t.bot.apply();
+  await t.bot.flush();
+  assertEquals([t.at("results").length, card(m).title.startsWith("Session du "), t.state().live], [1, true, null]);
+  t.app.close();
+});
+
+Deno.test("back: nothing is summed up before Nintendo has been asked for the last matches, or for half an hour in vain", async () => {
+  for (const answers of [true, false]) {
+    const t = await setup({}), net = (t.bot as unknown as { net: { synced?: () => number | null } }).net;
+    let asked: number | null = null;
+    net.synced = () => asked;
+    await t.save({ recap: { on: true, channel: t.ch("results"), min: 2, live: false } });
+    t.clock.at = new Date(t.clock.at.getTime() + 3 * HOUR);
+    play(t), t.clock.at = new Date(t.clock.at.getTime() + 5 * MIN), play(t);
+    t.bot.stop();
+    const end = t.clock.at;
+    t.clock.at = new Date(end.getTime() + 10 * HOUR);
+    await t.bot.apply();
+    await t.pass(MIN);
+    assertEquals(t.at("results").length, 0, "the last match may be missing");
+    if (answers) {
+      const back = t.clock.at;
+      t.clock.at = new Date(end.getTime() + 6 * MIN), play(t);
+      t.clock.at = back, asked = back.getTime();
+      await t.pass(MIN);
+      assert_(card(t.at("results")[0]).description.includes("🟩🟩🟩"), card(t.at("results")[0]).description);
+    } else for (let i = 0; i < 31; i++) await t.pass(MIN);
+    assertEquals(t.at("results").length, 1);
+    t.app.close();
+  }
 });
 
 Deno.test("one role at a time: the one before goes with its reaction; a role with powers is never given", async () => {
@@ -227,7 +381,7 @@ Deno.test("one role at a time: the one before goes with its reaction; a role wit
 
 Deno.test("who is free: posted on its day, the best evening found, the old one closed", async () => {
   const sunday = new Date(2026, 11, 20, 17, 0), t = await setup({}, { now: sunday });
-  await t.save({ avail: { on: true, channel: t.ch("scrims"), role: t.ro("Équipe"), day: 0, hour: 18, from: 21, need: 3 } });
+  await t.save({ avail: { on: true, channel: t.ch("scrims"), role: t.ro("Team"), day: 0, hour: 18, from: 21, need: 3 } });
   await t.pass(0);
   assertEquals(t.at("scrims").length, 0, "not before its hour");
   await t.pass(HOUR + MIN);
@@ -250,11 +404,11 @@ Deno.test("who is free: posted on its day, the best evening found, the old one c
 Deno.test("commands: what is sent, what is answered, who may ask", async () => {
   const t = await setup({}), said = (id: string) => t.d.answers.findLast((a) => a.id === id)!;
   await t.save({ commands: { on: true } });
-  assertEquals(t.d.commands.map((c) => c.name), ["rotation", "stats", "weapon", "map", "session", "scrim"]);
+  assertEquals(t.d.commands.map((c) => c.name), ["rotation", "stats", "weapon", "map", "session", "scrim", "replays"]);
   const puts = () => t.d.calls.filter((c) => c.startsWith("PUT /applications")).length, before = puts();
   await t.save({ commands: { hidden: true } });
   assertEquals(puts(), before, "nothing changed for Discord");
-  for (const [name, o] of [["rotation", []], ["stats", [{ name: "mode", value: "x" }]], ["weapon", [{ name: "weapon", value: t.app.repo.weaponCounts(t.app.accountId!)[0].weaponId }]], ["map", [{ name: "map", value: t.app.repo.allMatches({ accountId: t.app.accountId! })[0].stageId }]], ["session", []], ["scrim", []]] as [string, { name: string; value: string }[]][]) {
+  for (const [name, o] of [["rotation", []], ["stats", [{ name: "mode", value: "x" }]], ["weapon", [{ name: "weapon", value: t.app.repo.weaponCounts(t.app.accountId!)[0].weaponId }]], ["map", [{ name: "map", value: t.app.repo.allMatches({ accountId: t.app.accountId! })[0].stageId }]], ["session", []], ["scrim", []], ["replays", []]] as [string, { name: string; value: string }[]][]) {
     t.clock.at = new Date(t.clock.at.getTime() + 10_000);
     const id = t.d.command(name, o);
     await until(() => !!said(id));
@@ -269,7 +423,7 @@ Deno.test("commands: what is sent, what is answered, who may ask", async () => {
   const typed = t.d.command("weapon", [{ name: "weapon", value: "52", focused: true }], { type: 4 });
   await until(() => !!said(typed));
   assert_((said(typed).data.choices as { name: string }[]).some((c) => c.name.includes(".52")), JSON.stringify(said(typed).data));
-  await t.save({ commands: { role: t.ro("Équipe") } });
+  await t.save({ commands: { role: t.ro("Team") } });
   t.clock.at = new Date(t.clock.at.getTime() + 10_000);
   const no = t.d.command("stats", [], { user: t.u("Mira") });
   await until(() => !!said(no));
@@ -280,7 +434,7 @@ Deno.test("commands: what is sent, what is answered, who may ask", async () => {
 });
 
 Deno.test("commands: Discord accepts every name in every language", () => {
-  const all = clean({ commands: { on: true, list: ["rotation", "stats", "weapon", "map", "session", "scrim", "splats"] } });
+  const all = clean({ commands: { on: true, list: ["rotation", "stats", "weapon", "map", "session", "scrim", "replays", "splats"] } });
   for (const l of LOCALES) {
     const list = definitions(all, l) as { name: string; name_localizations: Raw; description: string; description_localizations: Raw; options: { name_localizations: Raw; description: string; choices?: { name: string }[] }[] }[];
     for (const c of list) {
@@ -295,43 +449,43 @@ Deno.test("commands: Discord accepts every name in every language", () => {
 });
 
 Deno.test("the player's own messages: sent, changed in place, on time, not days late", async () => {
-  const t = await setup({}), later = new Date(t.clock.at.getTime() + HOUR), one = { id: "hello1", name: "Info", channel: t.ch("annonces"), body: `<@&${t.ro("Équipe")}> ce soir`, embed: { title: "Tournoi", text: "20 h", color: "#ff0000" } };
+  const t = await setup({}), later = new Date(t.clock.at.getTime() + HOUR), one = { id: "hello1", name: "Info", channel: t.ch("news"), body: `<@&${t.ro("Team")}> ce soir`, embed: { title: "Tournoi", text: "20 h", color: "#ff0000" } };
   await t.save({ messages: { list: [one] } });
   assertEquals(await t.bot.message(t.d.server, "hello1", "send"), "ok");
-  const [m] = t.at("annonces");
-  assertEquals([m.content, m.allowed_mentions.roles, (m.embeds[0] as Raw).color], [one.body, [t.ro("Équipe")], 0xFF0000]);
+  const [m] = t.at("news");
+  assertEquals([m.content, m.allowed_mentions.roles, (m.embeds[0] as Raw).color], [one.body, [t.ro("Team")], 0xFF0000]);
   // The page's copy does not know which message it is: the bot does.
   await t.save({ messages: { list: [{ ...one, body: "changé" }] } });
   await t.bot.message(t.d.server, "hello1", "send");
-  assertEquals([t.at("annonces").length, m.content], [1, "changé"]);
+  assertEquals([t.at("news").length, m.content], [1, "changé"]);
   await t.save({ messages: { list: [{ ...one, at: later.toISOString(), every: "week" }] } });
   await t.pass(30 * MIN);
-  assertEquals(t.at("annonces").length, 1);
+  assertEquals(t.at("news").length, 1);
   await t.pass(31 * MIN);
-  assertEquals(t.at("annonces").length, 2);
+  assertEquals(t.at("news").length, 2);
   const next = t.bot.settings(t.d.server).messages.list[0].at!;
   assertEquals(new Date(next).getHours(), later.getHours());
   assert_(Math.abs(Date.parse(next) - later.getTime() - 7 * DAY) <= HOUR, next);
   t.clock.at = new Date(Date.parse(next) + 2 * DAY);
   await t.pass(0);
-  assertEquals([t.at("annonces").length, t.state().log.at(-1)!.why], [2, "late"]);
+  assertEquals([t.at("news").length, t.state().log.at(-1)!.why], [2, "late"]);
   assertEquals(await t.bot.message(t.d.server, "hello1", "delete"), "ok");
-  assertEquals(t.at("annonces").length, 1);
+  assertEquals(t.at("news").length, 1);
   t.app.close();
 });
 
 Deno.test("the exploits of one match come together, each part as chosen", async () => {
   const t = await setup({}), acc = t.app.accountId!;
-  await t.save({ feats: { on: true, channel: t.ch("resultats"), tier: "o", streak: 5 } });
+  await t.save({ feats: { on: true, channel: t.ch("results"), tier: "o", streak: 5 } });
   t.bot.onFeats(acc, { streak: 6, from: 4 });
   t.bot.onFeats(acc, { records: [{ what: "Éliminations", value: "21", old: "19" }], done: [{ name: "Or", desc: "…", tier: "o" }, { name: "Bronze", desc: "…", tier: "b" }] });
   await t.bot.flush();
-  const [m] = t.at("resultats");
-  assertEquals([t.at("resultats").length, card(m).description.split("\n").length], [1, 3]);
+  const [m] = t.at("results");
+  assertEquals([t.at("results").length, card(m).description.split("\n").length], [1, 3]);
   assert_(!card(m).description.includes("Bronze"), card(m).description);
   t.bot.onFeats(acc, { streak: 8, from: 7 });
   await t.bot.flush();
-  assertEquals(t.at("resultats").length, 1, "between two steps of five: nothing");
+  assertEquals(t.at("results").length, 1, "between two steps of five: nothing");
   t.app.close();
 });
 

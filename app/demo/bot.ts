@@ -3,16 +3,34 @@ import type { App } from "../app.ts";
 import { Bot, BOT_META } from "../bot/bot.ts";
 import { clean } from "../bot/settings.ts";
 import { emptyState, saveRaw, saveState } from "../bot/state.ts";
+import { buildSets } from "../team/sets.ts";
 import { pollWeek } from "../bot/team.ts";
 import { DEMO_TOKEN, FakeDiscord, fakeLine } from "./discord.ts";
+
+/** Once the demo's matches are there: a scrim that was played, two of its replays online. */
+class DemoBot extends Bot {
+  override onMatches(acc: string): void {
+    const { repo } = this.demo, server = this.config().server, st = this.saved(server), set = buildSets(repo.teamRows({ accountId: acc, modes: ["private"] })).filter((s) => s.matches.length >= 3).at(-1);
+    if (set && st.scrims.some((s) => s.id === "demo1") && !st.scrims.some((s) => s.id === "demo0")) {
+      const keys = set.matches.map((m) => m.key), at = new Date(set.end);
+      for (const [i, code] of ["RH4V9K2TXW7M3QPC", "R8YFN6JD5ZB2L1GS"].entries()) repo.setReplay(acc, keys[i + 1], code);
+      saveState(repo, server, { ...st, scrims: [...st.scrims, { ...st.scrims[0], id: "demo0", at: set.start, format: `BO${keys.length % 2 ? keys.length : keys.length + 1}`, vs: "Coral Crew", message: null, maybe: [], status: "done", result: { a: set.wins, b: set.losses }, set: { id: set.id, keys, codes: "", at: at.toISOString() } }] });
+    }
+    super.onMatches(acc);
+  }
+  constructor(private demo: App, net: ConstructorParameters<typeof Bot>[1], clock: () => Date) {
+    super(demo, net, clock);
+  }
+}
 
 export function demoBot(app: App, d = new FakeDiscord(), clock: () => Date = () => new Date()): Bot {
   const { repo } = app, now = clock(), ch = (n: string) => d.channels.find((c) => c.name === n)!.id, ro = (n: string) => d.roles.find((r) => r.name === n)!.id, who = (n: string) => d.members.find((m) => m.user.global_name === n)!.user.id;
   if (repo.getMeta(BOT_META) === null) {
     repo.setMeta(BOT_META, JSON.stringify({ token: DEMO_TOKEN, on: true, app: d.app, user: d.me, name: "SPLATS", status: "rotation", server: d.server }));
-    const team = { role: ro("Équipe") };
+    const team = { role: ro("Team") };
     saveRaw(repo, d.server, clean({
-      recap: { on: true, channel: ch("resultats") }, rotations: { on: true, channel: ch("rotations"), role: ro("Équipe"), alerts: ["x:zones"] }, feats: { on: true, channel: ch("resultats") },
+      profile: "team",
+      recap: { on: true, channel: ch("results") }, rotations: { on: true, channel: ch("rotations"), role: ro("Team"), alerts: ["x:zones"] }, feats: { on: true, channel: ch("results") },
       scrims: { on: true, channel: ch("scrims"), ...team, event: true }, avail: { channel: ch("scrims"), ...team }, commands: { on: true },
       roles: { menus: [{ id: "roles1", channel: ch("general"), items: [{ emoji: "🛡️", role: ro("Support"), label: "" }, { emoji: "⚔️", role: ro("Slayer"), label: "" }] }] },
     }));
@@ -34,9 +52,9 @@ export function demoBot(app: App, d = new FakeDiscord(), clock: () => Date = () 
         days: [[], ["Kaito", "Yuzu"], [], ["Kaito", "Mira", "Yuzu", "Nox"], [], ["Mira", "Nox", "Pip"], ["Kaito", "Mira"]].map((l) => l.map(who)),
       }],
       log: [
-        { at: ago(1510), what: "remind", channel: ch("scrims"), ok: true }, { at: ago(905), what: "recap", channel: ch("resultats"), ok: true }, { at: ago(870), what: "feats", channel: ch("resultats"), ok: true }, { at: ago(130), what: "poll", channel: ch("scrims"), ok: true },
+        { at: ago(1510), what: "remind", channel: ch("scrims"), ok: true }, { at: ago(905), what: "recap", channel: ch("results"), ok: true }, { at: ago(870), what: "feats", channel: ch("results"), ok: true }, { at: ago(130), what: "poll", channel: ch("scrims"), ok: true },
       ],
     });
   }
-  return new Bot(app, { send: d.send, line: fakeLine(d) }, clock);
+  return new DemoBot(app, { send: d.send, line: fakeLine(d) }, clock);
 }

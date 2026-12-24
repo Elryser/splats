@@ -77,7 +77,7 @@ Deno.test("an old sign-in in plain text is sealed once, every account, what a cr
   assertEquals(await everything(dir), all);
 });
 
-const SECRETS = { ai: "sk-CLEIASECRETE", obs: "MOTDEPASSEOBS", discord: "https://discord.com/api/webhooks/1/WEBHOOKSECRET", phone: "CLETELEPHONE" };
+const SECRETS = { ai: "sk-CLEIASECRETE", obs: "MOTDEPASSEOBS", discord: "https://discord.com/api/webhooks/1/WEBHOOKSECRET", phone: "CLETELEPHONE", bot: "JETONDUBOT" };
 const raw = (r: Repo, k: string) => (r.db.prepare("SELECT v FROM meta WHERE k = ?").get(k) as { v: string } | undefined)?.v ?? null;
 
 Deno.test("keys and passwords of the settings: sealed in the database, no trace of the old ones", async () => {
@@ -97,7 +97,7 @@ Deno.test("keys and passwords of the settings: sealed in the database, no trace 
 
   const repo = new Repo(openDb(path), vault());
   const others = (repo.db.prepare("SELECT count(*) n FROM meta").get() as { n: number }).n;
-  assertEquals(repo.sealSecrets(), 4);
+  assertEquals(repo.sealSecrets(), 5);
   assertEquals(repo.sealSecrets(), 0);
   assertEquals((repo.db.prepare("SELECT count(*) n FROM meta").get() as { n: number }).n, others);
   for (const [k, v] of Object.entries(SECRETS)) assertEquals([JSON.parse(repo.getMeta(k)!).v, isSealed(raw(repo, k)!)], [v, true]);

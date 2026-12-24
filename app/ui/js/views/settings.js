@@ -299,6 +299,8 @@ async function discordCard(ctx) {
   };
   return h("section", { class: "card" },
     h("h2", {}, t("discord.title")),
+    // 1.9.3: the bot does all of this, and much more, on a page of its own.
+    ctx.status?.readOnly ? null : h("div", { class: "set-row", "data-label": t("bot.bot") }, h("div", {}, h("strong", {}, t("bot.fromSettings")), h("p", { class: "muted set-help" }, t("bot.fromHelp"))), h("a", { class: "btn-small primary", href: "#/discord", style: { display: "inline-flex", alignItems: "center" } }, t("news.open"))),
     h("p", { class: "muted set-help" }, t("discord.help")),
     url,
     h("label", { class: "check" }, recap, t("discord.recap")),

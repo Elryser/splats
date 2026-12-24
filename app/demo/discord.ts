@@ -17,10 +17,10 @@ export class FakeDiscord {
   /** What the owner of the bot let SPLATS change on Discord's side. */
   editable = true;
   name = "Splat Team";
-  channels = [text(1, "general"), text(2, "resultats"), text(3, "rotations"), text(4, "scrims"), text(5, "capitaine"), text(6, "annonces", { type: 5 }), { ...text(7, "Vocal"), type: 2 }];
+  channels = [text(1, "general"), text(2, "results"), text(3, "rotations"), text(4, "scrims"), text(5, "captain"), text(6, "news", { type: 5 }), { ...text(7, "Vocal"), type: 2 }];
   roles: { id: string; name: string; color: number; position: number; permissions: string; managed: boolean }[] = [
     { id: EVERYONE, name: "@everyone", color: 0, position: 0, permissions: USUAL, managed: false },
-    { id: "400000000000000001", name: "Équipe", color: 0x22E0B0, position: 2, permissions: "0", managed: false },
+    { id: "400000000000000001", name: "Team", color: 0x22E0B0, position: 2, permissions: "0", managed: false },
     { id: "400000000000000002", name: "Support", color: 0xB49CFF, position: 3, permissions: "0", managed: false },
     { id: "400000000000000003", name: "Slayer", color: 0xFF8A4C, position: 4, permissions: "0", managed: false },
     { id: "400000000000000005", name: "SPLATS", color: 0xD6F53D, position: 8, permissions: String((1n << 28n) | (1n << 13n) | (1n << 44n)), managed: true },

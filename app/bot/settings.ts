@@ -4,7 +4,7 @@ import { type AppLang, isAppLang } from "../lang.ts";
 
 export const RANKED_MODES = ["x", "anarchy_series", "anarchy_open", "challenge", "turf"] as const;
 export const RULES = ["zones", "tower", "rainmaker", "clams"] as const;
-export const COMMANDS = ["rotation", "stats", "weapon", "map", "session", "scrim", "splats"] as const;
+export const COMMANDS = ["rotation", "stats", "weapon", "map", "session", "scrim", "replays", "splats"] as const;
 /** Bronze, silver, gold, and the ones above gold: from that tier up. */
 export const TIERS_FROM = { "": "", b: "baod", a: "aod", o: "od" } as const;
 export type CommandId = typeof COMMANDS[number];
@@ -15,12 +15,14 @@ export type RoleMenu = { id: string; channel: string; title: string; text: strin
 export type OwnMessage = { id: string; name: string; channel: string; body: string; embed: Embed | null; at: string | null; every: "" | "day" | "week"; message: string | null; sentAt: string | null };
 
 export type ServerSettings = {
+  /** Alone or with a team, for each server; empty: not chosen yet, everything is there. */
+  profile: "" | "solo" | "team";
   lang: AppLang | null;
   recap: { on: boolean; channel: string; live: boolean; min: number; maps: boolean; hideName: boolean; private: boolean };
   rotations: { on: boolean; channel: string; modes: RankedMode[]; next: number; mine: boolean; alerts: string[]; role: string };
   feats: { on: boolean; channel: string; records: boolean; tier: "" | "b" | "a" | "o"; badges: boolean; streak: number };
   week: { on: boolean; channel: string; day: number; hour: number };
-  results: { on: boolean; channel: string; comps: boolean; names: boolean; min: number };
+  results: { on: boolean; channel: string; comps: boolean; names: boolean; /** The replay codes, also under the scrims. */ codes: boolean; min: number };
   scrims: { on: boolean; channel: string; role: string; remind: number[]; short: boolean; event: boolean; sheet: string };
   avail: { on: boolean; channel: string; role: string; day: number; hour: number; from: number; need: number };
   commands: { on: boolean; list: CommandId[]; hidden: boolean; role: string };
@@ -79,6 +81,7 @@ export function clean(raw: unknown, cur?: ServerSettings): ServerSettings {
   const ch = (x: Raw, was: string | undefined, k = "channel") => (x[k] === undefined ? was ?? "" : id(x[k]));
   const rot = /^(x|anarchy_series|anarchy_open|challenge):(zones|tower|rainmaker|clams)$/;
   return {
+    profile: r.profile === undefined ? cur?.profile ?? "" : one(r.profile, ["", "solo", "team"] as const, ""),
     lang: r.lang === undefined ? cur?.lang ?? null : isAppLang(r.lang) ? r.lang : null,
     recap: {
       on: bool(rc.on, c1?.on ?? false), channel: ch(rc, c1?.channel), live: bool(rc.live, c1?.live ?? true), min: num(rc.min, 1, 20, c1?.min ?? 3),
@@ -94,7 +97,7 @@ export function clean(raw: unknown, cur?: ServerSettings): ServerSettings {
       badges: bool(fe.badges, c3?.badges ?? true), streak: num(fe.streak, 0, 20, c3?.streak ?? 5),
     },
     week: { on: bool(we.on, c4?.on ?? false), channel: ch(we, c4?.channel), day: num(we.day, 0, 6, c4?.day ?? 0), hour: num(we.hour, 0, 23, c4?.hour ?? 20) },
-    results: { on: bool(re.on, c5?.on ?? false), channel: ch(re, c5?.channel), comps: bool(re.comps, c5?.comps ?? true), names: bool(re.names, c5?.names ?? false), min: num(re.min, 1, 9, c5?.min ?? 2) },
+    results: { on: bool(re.on, c5?.on ?? false), channel: ch(re, c5?.channel), comps: bool(re.comps, c5?.comps ?? true), names: bool(re.names, c5?.names ?? false), codes: bool(re.codes, c5?.codes ?? true), min: num(re.min, 1, 9, c5?.min ?? 2) },
     scrims: {
       on: bool(sc.on, c6?.on ?? false), channel: ch(sc, c6?.channel), role: ch(sc, c6?.role, "role"), short: bool(sc.short, c6?.short ?? true), event: bool(sc.event, c6?.event ?? false), sheet: ch(sc, c6?.sheet, "sheet"),
       remind: Array.isArray(sc.remind) ? [...new Set(sc.remind.map((x) => num(x, 5, 2880, 0)).filter(Boolean))].sort((a, b) => b - a).slice(0, 3) : c6?.remind ?? [60],
@@ -103,13 +106,20 @@ export function clean(raw: unknown, cur?: ServerSettings): ServerSettings {
       on: bool(av.on, c7?.on ?? false), channel: ch(av, c7?.channel), role: ch(av, c7?.role, "role"), day: num(av.day, 0, 6, c7?.day ?? 0), hour: num(av.hour, 0, 23, c7?.hour ?? 18), from: num(av.from, 0, 23, c7?.from ?? 21),
       need: num(av.need, 2, 8, c7?.need ?? 4),
     },
-    commands: { on: bool(co.on, c8?.on ?? false), list: list(co.list, COMMANDS, c8?.list ?? ["rotation", "stats", "weapon", "map", "session", "scrim"]), hidden: bool(co.hidden, c8?.hidden ?? false), role: ch(co, c8?.role, "role") },
+    commands: { on: bool(co.on, c8?.on ?? false), list: list(co.list, COMMANDS, c8?.list ?? ["rotation", "stats", "weapon", "map", "session", "scrim", "replays"]), hidden: bool(co.hidden, c8?.hidden ?? false), role: ch(co, c8?.role, "role") },
     ask: { ai: bool(as.ai, c9?.ai ?? false), perHour: num(as.perHour, 1, 100, c9?.perHour ?? 20) },
     welcome: { on: bool(wl.on, c10?.on ?? false), channel: ch(wl, c10?.channel), text: text(wl.text, 1000, c10?.text ?? ""), role: ch(wl, c10?.role, "role"), bye: bool(wl.bye, c10?.bye ?? false), byeText: text(wl.byeText, 1000, c10?.byeText ?? "") },
     roles: { on: bool(rl.on, c11?.on ?? false), menus: Array.isArray(rl.menus) ? rl.menus.slice(0, MOST_MENUS).map(cleanMenu) : c11?.menus ?? [] },
     messages: { list: Array.isArray(ms.list) ? ms.list.slice(0, MOST_MESSAGES).map(cleanMessage) : c12?.list ?? [] },
   };
 }
+
+/** What only a team needs. */
+const TEAM_COMMANDS: CommandId[] = ["scrim", "replays"];
+/** What runs: in solo, the team's parts sleep, their settings kept for later. */
+export const inUse = (s: ServerSettings): ServerSettings => (s.profile !== "solo" ? s : {
+  ...s, scrims: { ...s.scrims, on: false }, avail: { ...s.avail, on: false }, results: { ...s.results, on: false }, commands: { ...s.commands, list: s.commands.list.filter((c) => !TEAM_COMMANDS.includes(c)) },
+});
 
 /** The bot itself: its token (sealed, never in a backup), who it is, whether it may run, the line under its name. */
 export type BotConfig = { token: string; on: boolean; app: string; user: string; name: string; status: "" | "rotation" | "session"; server: string };
