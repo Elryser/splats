@@ -13,7 +13,7 @@ const REPO = "https://raw.githubusercontent.com/Leanny/splat3/main/data";
 const API = "https://api.github.com/repos/Leanny/splat3/contents/data/mush";
 /** Game data folder used when the folder list cannot be read (Ver. 12.0.0). */
 export const FALLBACK_VERSION = "1200";
-const REFRESH_DAYS = 7;
+const REFRESH_DAYS = 7, SETTLING_DAYS = 3;
 
 type Text = Record<string, Record<string, string>>;
 type Row = { Id: number; __RowId: string };
@@ -64,6 +64,15 @@ async function latestVersion(fetchJson: (url: string) => Promise<unknown>): Prom
   }
 }
 
+/**
+ * Whether what was read at `last` is still fresh: a week, but nothing from before a game update, and a day in the three
+ * days after one, while the published tables are being completed.
+ */
+function isFresh(repo: Repo, last: number, now: Date): boolean {
+  const update = Date.parse(repo.getMeta("gameVersionAt") ?? ""), days = now.getTime() - update < SETTLING_DAYS * 86400000 ? 1 : REFRESH_DAYS;
+  return Number.isFinite(last) && !(last < update) && now.getTime() - last < days * 86400000;
+}
+
 /** Fills the names of one language at most once a week. Names learned from SplatNet are kept. */
 export async function refreshDatamine(
   repo: Repo,
@@ -74,8 +83,7 @@ export async function refreshDatamine(
   const metaKey = `datamine:${lang}`;
   const last = Date.parse(repo.getMeta(metaKey) ?? "");
   // Once a week, unless the weapon table (1.3.8) or the badges (1.9.1) are still missing: an older install gets them at once.
-  const fresh = Number.isFinite(last) && now.getTime() - last < REFRESH_DAYS * 86400000;
-  if (fresh && repo.weaponInfo().size && repo.getMeta(`badgeText:${lang}`) !== null) return false;
+  if (isFresh(repo, last, now) && repo.weaponInfo().size && repo.getMeta(`badgeText:${lang}`) !== null) return false;
   const v = await latestVersion(fetchJson);
   const [text, main, sub, special, badges] = await Promise.all([
     fetchJson(`${REPO}/language/${DATAMINE_FILES[lang]}.json`),
@@ -140,7 +148,7 @@ export async function refreshTitles(
 ): Promise<boolean> {
   try {
     const at = Date.parse(JSON.parse(repo.getMeta(`titles:${lang}`) ?? "null")?.at ?? "");
-    if (Number.isFinite(at) && now.getTime() - at < REFRESH_DAYS * 86400000) return false;
+    if (isFresh(repo, at, now)) return false;
   } catch { /* refetch */ }
   const text = await fetchJson(`${REPO}/language/${DATAMINE_FILES[lang]}.json`);
   storeTitles(repo, lang, (text ?? {}) as Text, now);

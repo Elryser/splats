@@ -1174,9 +1174,11 @@ export async function createApp(
   if (startTimers && !demo) schedules.refresh().catch(() => {});
   if (startTimers) app.micro.apply().catch((e) => log.warn("micro not ready", e));
   // Names of every weapon, sub, special and ability in the app language (weekly, a few MB from GitHub).
+  let reading: AppLang | null = null;
   const names = () => {
-    if (!startTimers || demo) return;
     const lang = settings().lang;
+    if (!startTimers || demo || reading === lang) return;
+    reading = lang;
     refreshDatamine(repo, lang, fetchJsonWithUA)
       .then((done) => done && log.info(`names refreshed (${lang})`))
       .catch((e) => log.warn("names not refreshed", e))
@@ -1185,7 +1187,7 @@ export async function createApp(
         for (const l of repo.matchLangs()) {
           if (l !== lang) await refreshTitles(repo, l, fetchJsonWithUA).catch((e) => log.warn(`titles not refreshed (${l})`, e));
         }
-      });
+      }).finally(() => reading === lang && (reading = null));
   };
   names();
   // Deep Cut's icons, ready before their first segment in the ticker (an icon missing at that moment
@@ -1211,6 +1213,7 @@ export async function createApp(
       if (!settings().patches.some((x) => x.version === p.version)) app.saveSettings({ patches: [...settings().patches, p] }).catch(() => {});
     }, st.lang)
       .then((a) => {
+        names(); // after an update of the game: its new weapons, maps, badges and effects
         if (!a) return;
         log.info(`new patch noticed: ${a.key}`);
         if (app.accountId) notifier.send(app.accountId, a, st.notify).catch(() => {});

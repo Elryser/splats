@@ -186,6 +186,8 @@ NOUVEAU DANS LA 1.9.3
   trois pages selon ce que tu joues.
 - Les pages s'ouvrent sur le mode que tu joues le plus, et plus toujours sur Match X.
 - Une nouvelle version est proposée même pendant une panne : elle peut être la réparation.
+- Après une mise à jour du jeu, les nouvelles armes, maps, badges et effets sont relus dans la journée, et non plus dans la semaine.
+  Les patchs sortis pendant que SPLATS était éteint, ou avant son installation, s'ajoutent tout seuls avec leur date.
 
 NOUVEAU DANS LA 1.9.2
 - L'assistant : pose-lui n'importe quelle question, à la voix ou par écrit. Il lit toutes les pages, jusqu'aux petits chiffres,

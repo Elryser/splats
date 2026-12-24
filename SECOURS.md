@@ -18,6 +18,11 @@ reste avant de perdre des matchs, et prépare un message à envoyer pour demande
 
 SplatNet garde les 50 derniers matchs de chaque mode : une panne courte ne fait rien perdre.
 
+**Quand le jeu a une mise à jour :** SPLATS ne demande rien. Les nouvelles maps, armes, spéciales, badges et effets d'équipement arrivent avec les
+matchs et avec les tables publiées par [Leanny/splat3](https://github.com/Leanny/splat3), que SPLATS regarde une fois par jour. Les noms et
+les images dans ta langue suivent dès que ces tables sont à jour, en général un peu après le jeu. Un nouveau **mode** ou une nouvelle **règle** de
+match, eux, demandent du code : en attendant, ces matchs sont gardés, mais rangés avec le Territoire (`app/collect/normalize.ts`).
+
 **Ce que SPLATS répare seul :** les identifiants des demandes et la version de SplatNet (`app/collect/web_app.ts`), les noms des
 armes, des maps et des badges, les saisons, la version de l'appli Nintendo annoncée par nxapi.
 
@@ -92,6 +97,7 @@ La branche `atelier` garde les scripts qui ont servi à écrire et à essayer l'
 | Après une erreur, SPLATS attend 5, 10, 20, 40 puis 60 minutes | `tests/sync_test.ts` (« backoff doubles ») |
 | La réparation ne relit SplatNet qu'une fois par heure | `tests/web_app_test.ts` |
 | Chaque panne est dite par son nom, et nxapi en panne ne demande pas de se reconnecter | `tests/classify_test.ts`, `tests/health_test.ts` |
+| Une map, une arme ou un badge jamais vus ne cassent aucune page | `tests/new_content_test.ts` |
 | Le bouton « réparer » garde les modifications de SPLATS et s'arrête au moindre doute | `tests/repair_test.ts` |
 | Les dossiers avec espaces et accents marchent | `tests/archive_test.ts`, et la compilation lance tout depuis « SPLATS test é » |
 | Le bot Discord publie, répond, et ajoute les codes replay après coup | `tests/bot_test.ts` et `tests/bot_line_test.ts`, contre un faux Discord |

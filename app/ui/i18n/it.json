@@ -3438,8 +3438,8 @@
         "d": "Supera 5 serie senza sconfitte"
       },
       "maps": {
-        "o": "Vinci su tutte le 25 mappe",
-        "d": "Vinci nelle 4 modalità classificate su ogni mappa"
+        "o": "Vinci su 25 mappe diverse",
+        "d": "Vinci in 100 coppie di mappa e modalità classificata"
       },
       "classes": {
         "o": "Vinci con tutte le 11 famiglie di armi",

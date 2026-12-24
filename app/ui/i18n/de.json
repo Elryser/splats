@@ -3438,8 +3438,8 @@
         "d": "5 Serien ohne Niederlage schaffen"
       },
       "maps": {
-        "o": "Auf allen 25 Maps gewinnen",
-        "d": "Auf jeder Map in allen 4 Rangmodi gewinnen"
+        "o": "Auf 25 verschiedenen Maps gewinnen",
+        "d": "Auf 100 Kombinationen aus Map und Rangmodus gewinnen"
       },
       "classes": {
         "o": "Mit allen 11 Waffenarten gewinnen",

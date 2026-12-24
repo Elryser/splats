@@ -3438,8 +3438,8 @@
         "d": "Win 5 series without a defeat"
       },
       "maps": {
-        "o": "Win on all 25 maps",
-        "d": "Win in all 4 ranked modes on every map"
+        "o": "Win on 25 different maps",
+        "d": "Win on 100 pairs of map and ranked mode"
       },
       "classes": {
         "o": "Win with all 11 weapon classes",

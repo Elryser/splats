@@ -24,3 +24,36 @@ Deno.test("a new game version adds a patch and alerts once; the first look only 
   assertEquals(await checkNewPatch(repo, fetchJson, add, "fr-FR", new Date("2026-12-21T10:00:00Z")), null);
   assertEquals(patches.length, 2);
 });
+
+/** GitHub, for these folders and the day each was first published. */
+const github = (days: Record<string, string>) => (url: string) => {
+  const folder = /commits\?path=data\/mush\/(\d+)/.exec(url)?.[1];
+  if (!folder) return Promise.resolve(Object.keys(days).map((name) => ({ name, type: "dir" })));
+  return days[folder] ? Promise.resolve([{ commit: { committer: { date: "2027-12-31T00:00:00Z" } } }, { commit: { committer: { date: `${days[folder]}T09:00:00Z` } } }]) : Promise.reject(new Error("rate limited"));
+};
+const watcher = () => {
+  const repo = new Repo(openDb(":memory:")), patches: { version: string; date: string }[] = [];
+  return { repo, patches, look: (days: Record<string, string>, at: string) => checkNewPatch(repo, github(days), (p) => patches.push(p), "fr-FR", new Date(at)) };
+};
+
+Deno.test("SPLATS installed long after its last patch: those released since are added, on their day, without an alert", async () => {
+  const w = watcher();
+  assertEquals(await w.look({ 1200: "2026-11-18", 1201: "2026-11-25", 1210: "2027-01-28", 1211: "2027-02-04", 1300: "2027-03-01" }, "2027-06-01T10:00:00Z"), null);
+  assertEquals(w.patches, [{ version: "12.1.0", date: "2027-01-28" }, { version: "13.0.0", date: "2027-03-01" }], "a fix release is not a balance patch");
+});
+
+Deno.test("back after months: every patch missed, and the names of the game read again at once", async () => {
+  const w = watcher();
+  await w.look({ 1200: "2026-11-18" }, "2026-12-01T10:00:00Z");
+  assertEquals(w.repo.getMeta("gameVersionAt"), null);
+  const a = await w.look({ 1200: "2026-11-18", 1210: "2027-01-28", 1300: "2027-03-01" }, "2027-03-02T10:00:00Z");
+  assertEquals([a?.key, w.patches.map((p) => p.date), w.repo.getMeta("gameVersionAt")], ["patch:13.0.0", ["2027-01-28", "2027-03-01"], "2027-03-02T10:00:00.000Z"]);
+});
+
+Deno.test("a fix release says nothing, but its names are read; a day that cannot be known is today for the latest only", async () => {
+  const w = watcher();
+  await w.look({ 1200: "2026-11-18" }, "2026-12-01T10:00:00Z");
+  assertEquals([await w.look({ 1200: "2026-11-18", 1201: "2026-12-10" }, "2026-12-11T10:00:00Z"), w.patches, w.repo.getMeta("gameVersionAt")], [null, [], "2026-12-11T10:00:00.000Z"]);
+  await w.look({ 1200: "", 1201: "", 1210: "", 1220: "" }, "2027-02-01T10:00:00Z");
+  assertEquals(w.patches, [{ version: "12.2.0", date: "2027-02-01" }]);
+});

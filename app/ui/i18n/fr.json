@@ -3438,8 +3438,8 @@
         "d": "Réussir 5 séries sans défaite"
       },
       "maps": {
-        "o": "Gagner sur les 25 maps",
-        "d": "Gagner dans les 4 modes classés sur chaque map"
+        "o": "Gagner sur 25 maps différentes",
+        "d": "Gagner sur 100 couples map et mode classé"
       },
       "classes": {
         "o": "Gagner avec les 11 familles d'armes",

@@ -67,6 +67,20 @@ Deno.test("datamine refresh fills names once a week and keeps SplatNet's own nam
   assertEquals(await refreshDatamine(repo, "fr-FR", fetchJson, new Date("2026-12-16T18:00:00Z")), true);
 });
 
+const setupNames = () => ({
+  repo: new Repo(openDb(":memory:")),
+  fetchJson: (url: string): Promise<unknown> => Promise.resolve(url.includes("/contents/") ? [{ name: "1200", type: "dir" }] : url.endsWith("/EUfr.json") ? TEXT : url.endsWith("Main.json") ? TABLES.main : url.endsWith("Sub.json") ? TABLES.sub : url.endsWith("Special.json") ? TABLES.special : []),
+});
+
+Deno.test("after a game update the names are read at once, then every day for three days: they are completed little by little", async () => {
+  const { repo, fetchJson } = setupNames();
+  const at = (d: string) => refreshDatamine(repo, "fr-FR", fetchJson, new Date(d));
+  assertEquals([await at("2026-12-01T10:00:00Z"), await at("2026-12-02T10:00:00Z")], [true, false]);
+  repo.setMeta("gameVersionAt", "2026-12-03T08:00:00.000Z");
+  assertEquals([await at("2026-12-03T08:01:00Z"), await at("2026-12-03T20:00:00Z"), await at("2026-12-04T08:02:00Z")], [true, false, true]);
+  assertEquals([await at("2026-12-05T08:03:00Z"), await at("2026-12-07T08:03:00Z"), await at("2026-12-12T08:03:00Z")], [true, false, true], "then once a week again");
+});
+
 Deno.test("datamine refresh keeps the medal names of the language", async () => {
   const repo = new Repo(openDb(":memory:"));
   const fetchJson = (url: string) => Promise.resolve(url.includes("/language/") ? TEXT : url.includes("api.github.com") ? [] : TABLES.main);

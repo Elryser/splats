@@ -3438,8 +3438,8 @@
         "d": "Haal 5 series zonder nederlaag"
       },
       "maps": {
-        "o": "Win op alle 25 maps",
-        "d": "Win op elke map in alle 4 rangmodi"
+        "o": "Win op 25 verschillende maps",
+        "d": "Win op 100 combinaties van map en rangmodus"
       },
       "classes": {
         "o": "Win met alle 11 wapenfamilies",

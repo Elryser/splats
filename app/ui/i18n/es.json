@@ -3438,8 +3438,8 @@
         "d": "Supera 5 series sin derrotas"
       },
       "maps": {
-        "o": "Gana en los 25 mapas",
-        "d": "Gana en los 4 modos clasificatorios en cada mapa"
+        "o": "Gana en 25 mapas distintos",
+        "d": "Gana en 100 parejas de mapa y modo clasificatorio"
       },
       "classes": {
         "o": "Gana con las 11 familias de armas",
