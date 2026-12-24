@@ -14,6 +14,8 @@ export type RoleMenu = { id: string; channel: string; title: string; text: strin
 /** `at`: when it is posted (null: only when asked); `every`: then again. `message`: the one on Discord, which can be changed. */
 export type OwnMessage = { id: string; name: string; channel: string; body: string; embed: Embed | null; at: string | null; every: "" | "day" | "week"; message: string | null; sentAt: string | null };
 
+/** One team of the server: where it talks, who plays in it, who runs it. `polls`: where its polls go; empty: with its scrims. `team`: the one SPLATS knows it by, for its results. */
+export type Roster = { id: string; name: string; role: string; channel: string; polls: string; captain: string; team: number | null };
 /** An hour of the week that is proposed; `day`: 0 is Monday. */
 export type Slot = { day: number; hour: number };
 /** A poll the player prepared, to be sent once or again and again. */
@@ -22,6 +24,8 @@ export type PollPlan = {
   name: string;
   /** "week": who is free, SPLATS writes the dates; "own": the player's question and answers. */
   kind: "week" | "own";
+  /** The rosters it is sent to, each in its own channel; none: to `channel`. */
+  rosters: string[];
   channel: string;
   role: string;
   /** Empty for the week's: SPLATS writes it. */
@@ -55,6 +59,7 @@ export type ServerSettings = {
   results: { on: boolean; channel: string; comps: boolean; names: boolean; /** The replay codes, also under the scrims. */ codes: boolean; min: number };
   scrims: { on: boolean; channel: string; role: string; remind: number[]; short: boolean; event: boolean; sheet: string };
   polls: { list: PollPlan[] };
+  rosters: { list: Roster[] };
   commands: { on: boolean; list: CommandId[]; hidden: boolean; role: string };
   ask: { ai: boolean; perHour: number };
   welcome: { on: boolean; channel: string; text: string; role: string; bye: boolean; byeText: string };
@@ -88,18 +93,22 @@ export const cleanEmbed = (v: unknown): Embed | null => {
   const x = v as Raw;
   return { title: text(x.title, 256), text: text(x.text, 3500), color: typeof x.color === "string" && /^#[0-9a-f]{6}$/i.test(x.color) ? x.color.toUpperCase() : "#D6F53D", footer: text(x.footer, 300), image: picture(x.image) };
 };
-const MOST_PLANS = 12, MOST_MENUS = 10, MOST_ITEMS = 20, MOST_MESSAGES = 40;
+const MOST_ROSTERS = 8, MOST_PLANS = 12, MOST_MENUS = 10, MOST_ITEMS = 20, MOST_MESSAGES = 40;
 function cleanMenu(v: unknown): RoleMenu {
   const x = obj(v), seen = new Set<string>();
   const items = (Array.isArray(x.items) ? x.items : []).map((i) => ({ emoji: emoji(obj(i).emoji), role: id(obj(i).role), label: text(obj(i).label, 80) }))
     .filter((i) => i.emoji && i.role && !seen.has(i.emoji) && seen.add(i.emoji)).slice(0, MOST_ITEMS);
   return { id: key(x.id), channel: id(x.channel), title: text(x.title, 200), text: text(x.text, 1500), one: bool(x.one, false), items, message: id(x.message) || null };
 }
+function cleanRoster(v: unknown): Roster {
+  const x = obj(v);
+  return { id: key(x.id), name: text(x.name, 40), role: id(x.role), channel: id(x.channel), polls: id(x.polls), captain: id(x.captain), team: Number.isInteger(x.team) ? x.team as number : null };
+}
 function cleanPlan(v: unknown): PollPlan {
   const x = obj(v), kind = one(x.kind, ["week", "own"] as const, "week"), seen = new Set<string>();
   const slots = (Array.isArray(x.slots) ? x.slots : []).map((s) => ({ day: num(obj(s).day, 0, 6, 0), hour: num(obj(s).hour, 0, 23, 21) })).filter((s) => !seen.has(`${s.day} ${s.hour}`) && seen.add(`${s.day} ${s.hour}`)).sort((a, b) => a.day - b.day || a.hour - b.hour).slice(0, 10);
   return {
-    id: key(x.id), name: text(x.name, 60), kind, channel: id(x.channel), role: id(x.role), question: text(x.question, 300), slots, none: bool(x.none, true),
+    id: key(x.id), name: text(x.name, 60), kind, rosters: (Array.isArray(x.rosters) ? x.rosters : []).filter((r): r is string => typeof r === "string" && /^[a-z0-9]{4,16}$/.test(r)).slice(0, MOST_ROSTERS), channel: id(x.channel), role: id(x.role), question: text(x.question, 300), slots, none: bool(x.none, true),
     answers: (Array.isArray(x.answers) ? x.answers : []).slice(0, 10).map((a) => ({ emoji: emoji(obj(a).emoji), text: text(obj(a).text, 55) })), multi: bool(x.multi, kind === "week"), hours: num(x.hours, 0, 768, kind === "week" ? 0 : 24),
     on: bool(x.on, false), every: one(x.every, ["once", "day", "week", "two", "month"] as const, "week"), day: num(x.day, 0, 6, 0), date: num(x.date, 1, 28, 1), hour: num(x.hour, 0, 23, 19), at: when(x.at), need: num(x.need, 2, 8, 4), nudge: num(x.nudge, 0, 72, 0),
   };
@@ -116,7 +125,7 @@ function cleanMessage(v: unknown): OwnMessage {
 export function clean(raw: unknown, cur?: ServerSettings): ServerSettings {
   const r = obj(raw), part = <K extends keyof ServerSettings>(k: K): [Raw, ServerSettings[K] | undefined] => [obj(r[k]), cur?.[k]];
   const [rc, c1] = part("recap"), [ro, c2] = part("rotations"), [fe, c3] = part("feats"), [we, c4] = part("week"), [re, c5] = part("results"), [sc, c6] = part("scrims");
-  const [po, c7] = part("polls"), [co, c8] = part("commands"), [as, c9] = part("ask"), [wl, c10] = part("welcome"), [rl, c11] = part("roles"), [ms, c12] = part("messages");
+  const [po, c7] = part("polls"), [co, c8] = part("commands"), [as, c9] = part("ask"), [wl, c10] = part("welcome"), [rl, c11] = part("roles"), [ms, c12] = part("messages"), [rt, c13] = part("rosters");
   const ch = (x: Raw, was: string | undefined, k = "channel") => (x[k] === undefined ? was ?? "" : id(x[k]));
   const rot = /^(x|anarchy_series|anarchy_open|challenge):(zones|tower|rainmaker|clams)$/;
   return {
@@ -142,6 +151,7 @@ export function clean(raw: unknown, cur?: ServerSettings): ServerSettings {
       remind: Array.isArray(sc.remind) ? [...new Set(sc.remind.map((x) => num(x, 5, 2880, 0)).filter(Boolean))].sort((a, b) => b - a).slice(0, 3) : c6?.remind ?? [60],
     },
     polls: { list: Array.isArray(po.list) ? po.list.slice(0, MOST_PLANS).map(cleanPlan) : c7?.list ?? [] },
+    rosters: { list: Array.isArray(rt.list) ? rt.list.slice(0, MOST_ROSTERS).map(cleanRoster) : c13?.list ?? [] },
     commands: { on: bool(co.on, c8?.on ?? false), list: list(co.list, COMMANDS, c8?.list ?? ["rotation", "stats", "weapon", "map", "session", "scrim", "poll", "replays"]), hidden: bool(co.hidden, c8?.hidden ?? false), role: ch(co, c8?.role, "role") },
     ask: { ai: bool(as.ai, c9?.ai ?? false), perHour: num(as.perHour, 1, 100, c9?.perHour ?? 20) },
     welcome: { on: bool(wl.on, c10?.on ?? false), channel: ch(wl, c10?.channel), text: text(wl.text, 1000, c10?.text ?? ""), role: ch(wl, c10?.role, "role"), bye: bool(wl.bye, c10?.bye ?? false), byeText: text(wl.byeText, 1000, c10?.byeText ?? "") },
@@ -150,11 +160,14 @@ export function clean(raw: unknown, cur?: ServerSettings): ServerSettings {
   };
 }
 
+/** Given to those who run a roster, as soon as one has captains: what they ask for is done, on Discord only. */
+export const CAPTAIN_COMMANDS = ["plan", "cancel", "score", "ask"] as const;
+export type CaptainId = typeof CAPTAIN_COMMANDS[number];
 /** What only a team needs. */
 const TEAM_COMMANDS: CommandId[] = ["scrim", "poll", "replays"];
 /** What runs: in solo, the team's parts sleep, their settings kept for later. */
 export const inUse = (s: ServerSettings): ServerSettings => (s.profile !== "solo" ? s : {
-  ...s, scrims: { ...s.scrims, on: false }, polls: { list: s.polls.list.map((p) => ({ ...p, on: false })) }, results: { ...s.results, on: false }, commands: { ...s.commands, list: s.commands.list.filter((c) => !TEAM_COMMANDS.includes(c)) },
+  ...s, rosters: { list: [] }, scrims: { ...s.scrims, on: false }, polls: { list: s.polls.list.map((p) => ({ ...p, on: false })) }, results: { ...s.results, on: false }, commands: { ...s.commands, list: s.commands.list.filter((c) => !TEAM_COMMANDS.includes(c)) },
 });
 
 /** The bot itself: its token (sealed, never in a backup), who it is, whether it may run, the line under its name. */

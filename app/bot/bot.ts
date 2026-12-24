@@ -7,14 +7,16 @@ import { lastWeekly } from "./when.ts";
 import { type Channel, channelBits, type Can, inviteUrl, isText, missing, type Place, type Role, roleTrouble, serverBits } from "./access.ts";
 import { definitions, lastReplays, map, nextScrim, rotationNow, session, stats, suggest, weapon } from "./commands.ts";
 import { type Data, Gateway, INTENTS, type LineState } from "./gateway.ts";
-import { type Ctx, ctxOf, fit, type Message, modeOf, plain, ruleOf, say, wire } from "./message.ts";
+import { type Ctx, ctxOf, fit, type Message, modeOf, plain, ruleOf, say, stamp, wire } from "./message.ts";
 import { codeOf, type Feats, feats, noFeats, recap, rotationCall, rotations, sessionsFor, setResult, week } from "./publish.ts";
 import { BotError, type Picture, Rest } from "./rest.ts";
-import { type BotConfig, clean, cleanConfig, goodToken, inUse, type PollPlan, type RoleMenu, type ServerSettings, TIERS_FROM } from "./settings.ts";
+import { type BotConfig, CAPTAIN_COMMANDS, type CaptainId, clean, cleanConfig, goodToken, inUse, type PollPlan, type RoleMenu, type ServerSettings, TIERS_FROM } from "./settings.ts";
 import { forgetServers, type Line, type Poll, readRaw, readState, saveRaw, saveState, type Scrim, type ServerState } from "./state.ts";
-import { ANSWERS, answer, answersOf, eventOf, newId, same, scrimCard, scrimReminder, scrimShort, SCRIM_MS, sheet, TEAM } from "./team.ts";
+import { ANSWERS, answer, answersOf, eventOf, newId, same, scrimCard, scrimName, scrimReminder, scrimShort, SCRIM_MS, sheet, TEAM } from "./team.ts";
 import { bye, hello, menuCard, nextTime, own } from "./welcome.ts";
-import { askNow, due, lateOf, nudge, pollMessage, pollNews, pollNow, voters } from "./polls.ts";
+import { type Asked, askNow, due, isPast, lateOf, nudge, pollMessage, pollNews, pollNow, voters } from "./polls.ts";
+import { daysFor, goesTo, hoursFor, listOf, ofMine, pickFrom, rosterName, rosterOf, runs, scrimOf, whenOf } from "./rosters.ts";
+import { fmtTime } from "../ui/js/format.js";
 
 export const BOT_META = "bot";
 /** How long after its hour something is still worth sending: a message, a recap or a result, a scrim's codes. */
@@ -222,12 +224,16 @@ export class Bot {
       const old = was.messages.list.find((x) => x.id === m.id);
       m.message = old?.message ?? null, m.sentAt = old?.sentAt ?? null;
     }
+    // A new roster takes over what already goes to its channel: its polls, its scrims.
+    const fresh = next.rosters.list.filter((r) => r.channel && !was.rosters.list.some((x) => x.id === r.id)), heir = (ch: string) => fresh.find((r) => r.channel === ch)?.id ?? null;
+    for (const p of next.polls.list) if (!goesTo(next, p)[0].roster && heir(p.channel)) p.rosters = [heir(p.channel)!];
     for (const m of next.roles.menus) m.message = was.roles.menus.find((x) => x.id === m.id && x.channel === m.channel)?.message ?? null;
     saveRaw(this.app.repo, server, next);
     this.put(server, (s) => {
       const before = inUse(was), after = inUse(next);
       for (const k of ["recap", "week", "results"] as const) if (after[k].on && (!before[k].on || !s.since[k])) s.since[k] = now;
       if (next.welcome.on && !was.welcome.on) s.seen = now;
+      for (const x of [...s.scrims, ...s.polls]) if (!rosterOf(next, x.roster) && heir(x.channel)) x.roster = heir(x.channel);
       // Turned on, or its day changed: only the hours from now on count.
       const time = (p?: PollPlan) => JSON.stringify(p ? [p.on, p.every, p.day, p.date, p.hour, p.at] : null);
       for (const p of after.polls.list) if (p.on && time(p) !== time(before.polls.list.find((x) => x.id === p.id))) s.plans[p.id] = { armed: now, sent: s.plans[p.id]?.sent ?? null };
@@ -433,18 +439,22 @@ export class Bot {
     const { repo } = this.app, since = st.since.results ?? "", rows = repo.teamRows({ accountId: c.acc, modes: ["private"], from: new Date(c.now.getTime() - CODES_H * HOUR).toISOString() });
     for (const s of buildSets(rows)) {
       const key = `set:${s.id}`, over = c.now.getTime() - Date.parse(s.end) > SET_GAP_MIN * MIN;
-      const scrim = this.saved(server).scrims.find((x) => waits(x) && Math.abs(Date.parse(s.start) - Date.parse(x.at)) < SCRIM_MS && s.matches.length >= 2), fresh = this.fresh(s.end, BACK_H);
-      if (!over || (!fresh && !scrim) || this.saved(server).done.includes(key)) continue;
+      const near = this.saved(server).scrims.filter((x) => waits(x) && Math.abs(Date.parse(s.start) - Date.parse(x.at)) < SCRIM_MS && s.matches.length >= 2), fresh = this.fresh(s.end, BACK_H);
+      if (!over || (!fresh && !near.length) || this.saved(server).done.includes(key)) continue;
       const it = setPayload(repo, c.acc, s.id, c.loc);
       if (!it) continue;
+      // Two rosters may play the same evening: only one of them played this one.
+      const scrim = scrimOf(near, { start: s.start, team: it.team?.id ?? null, opp: it.opponent.id, name: it.opponent.name }, set);
       const name = it.opponent.name ?? scrim?.vs ?? null;
       const post = fresh && set.results.on && set.results.channel && s.start >= since && s.matches.length >= set.results.min;
-      const keys = it.matches.map((m) => m.key), codes = this.codes(c, keys), at = post ? await this.post(server, "results", set.results.channel, setResult(c, it, name || null)) : null;
+      const keys = it.matches.map((m) => m.key), codes = this.codes(c, keys), at = post ? await this.post(server, "results", set.results.channel, setResult(c, it, name || null, this.whose(set, it.team?.id, scrim))) : null;
       if (post && !at) return;
       this.put(server, (x) => (x.done.push(key), at ? x.sets.push({ id: s.id, keys, channel: set.results.channel, message: at, codes, at: s.end }) : null));
       if (scrim) await this.endScrim(server, scrim.id, { a: s.wins, b: s.losses }, { id: s.id, keys, codes, at: s.end });
     }
   }
+  /** Whose result it is: its scrim's roster, else the one SPLATS knows by this team. */
+  private whose = (set: ServerSettings, team: number | undefined, s?: Scrim | null): string => rosterName(set, s?.roster ?? set.rosters.list.find((r) => team != null && r.team === team)?.id);
   /** The replay codes of these matches as they are now, to know when one comes. */
   private codes = (c: Ctx, keys: string[]): string => (c.set.results.codes ? keys.map((k) => {
     const m = this.app.repo.getMatch(c.acc, k);
@@ -458,7 +468,7 @@ export class Bot {
     for (const s of st.sets.filter((x) => c.set.results.on && this.fresh(x.at, CODES_H))) {
       const codes = this.codes(c, s.keys), it = codes === s.codes ? null : setPayload(this.app.repo, c.acc, s.id, c.loc);
       if (!it) continue;
-      const name = it.opponent.name ?? st.scrims.find((x) => x.set?.id === s.id)?.vs, at = await this.post(server, "codes", s.channel, setResult(c, it, name || null), s.message, !c.set.results.codes, true);
+      const scrim = st.scrims.find((x) => x.set?.id === s.id), name = it.opponent.name ?? scrim?.vs, at = await this.post(server, "codes", s.channel, setResult(c, it, name || null, this.whose(c.set, it.team?.id, scrim)), s.message, !c.set.results.codes, true);
       if (at === null) continue;
       told = true;
       // Taken away by somebody: it is not put back for that.
@@ -491,8 +501,8 @@ export class Bot {
       await this.addScrim(server, { ...s, at: at.toISOString() });
     }
   }
-  private async addScrim(server: string, b: Pick<Scrim, "at" | "format" | "vs" | "opp" | "note" | "weekly">): Promise<Scrim> {
-    const set = this.settings(server).scrims, s: Scrim = { id: newId(), at: b.at, format: b.format, vs: b.vs, opp: b.opp, note: b.note, weekly: b.weekly, channel: set.channel, message: null, event: null, yes: [], maybe: [], no: [], told: [], status: "planned", result: null };
+  private async addScrim(server: string, b: Pick<Scrim, "at" | "format" | "vs" | "opp" | "note" | "weekly" | "roster" | "by">): Promise<Scrim> {
+    const set = this.settings(server), r = rosterOf(set, b.roster), s: Scrim = { id: newId(), roster: r?.id ?? null, ...(b.by ? { by: b.by } : {}), at: b.at, format: b.format, vs: b.vs, opp: b.opp, note: b.note, weekly: b.weekly, channel: r?.channel || set.scrims.channel, message: null, event: null, yes: [], maybe: [], no: [], told: [], status: "planned", result: null };
     this.put(server, (x) => void x.scrims.push(s));
     await this.showScrim(server, s.id, true);
     return s;
@@ -524,14 +534,21 @@ export class Bot {
     }
   }
   /** From the page: a new scrim, a change, the end of one. */
-  async scrim(server: string, b: Record<string, unknown>): Promise<"ok" | "bad_date" | "no_channel" | "not_found" | "solo"> {
+  async scrim(server: string, b: Record<string, unknown>): Promise<"ok" | "bad_date" | "bad_score" | "no_channel" | "not_found" | "solo"> {
     if (this.solo(server)) return "solo";
-    const set = this.settings(server).scrims, text = (k: string, n: number, d: string) => (typeof b[k] === "string" ? (b[k] as string).trim().slice(0, n) : d);
+    const all = this.settings(server), text = (k: string, n: number, d: string) => (typeof b[k] === "string" ? (b[k] as string).trim().slice(0, n) : d);
     const id = typeof b.id === "string" ? b.id : "", cur = id ? this.saved(server).scrims.find((x) => x.id === id) : null;
     if (id && !cur) return "not_found";
     if (b.cancel && cur) {
       this.put(server, (x) => x.scrims.filter((y) => y.id === id).forEach((y) => (y.status = "cancelled", y.weekly = false)));
       await this.queue(() => this.showScrim(server, id));
+      return "ok";
+    }
+    if (cur && b.score && typeof b.score === "object") {
+      // Played without the one who has SPLATS: its score is given by hand.
+      const { a, b: z } = b.score as { a?: unknown; b?: unknown }, n = [a, z].map(Number);
+      if (!n.every((x) => Number.isInteger(x) && x >= 0 && x < 100)) return "bad_score";
+      await this.queue(() => this.endScrim(server, id, { a: n[0], b: n[1] }, cur.set));
       return "ok";
     }
     if (b.forget && cur) {
@@ -540,13 +557,15 @@ export class Bot {
     }
     const at = Date.parse(String(b.at ?? cur?.at ?? ""));
     if (!Number.isFinite(at) || at < this.now().getTime() - HOUR || at > this.now().getTime() + 180 * DAY) return "bad_date";
-    if (!set.channel) return "no_channel";
+    // With a single roster, there is nothing to choose.
+    const roster = rosterOf(all, cur ? cur.roster : typeof b.roster === "string" ? b.roster : null) ?? (!cur && all.rosters.list.length === 1 ? all.rosters.list[0] : null);
+    if (!(roster?.channel || all.scrims.channel)) return "no_channel";
     const v = { at: new Date(at).toISOString(), format: text("format", 30, cur?.format ?? ""), vs: text("vs", 60, cur?.vs ?? ""), opp: b.opp === undefined ? cur?.opp ?? null : typeof b.opp === "string" && b.opp ? b.opp.slice(0, 80) : null, note: text("note", 300, cur?.note ?? ""), weekly: typeof b.weekly === "boolean" ? b.weekly : cur?.weekly ?? false };
     if (cur) {
       // Moved: the reminders are for the new hour.
       this.put(server, (x) => x.scrims.filter((y) => y.id === id).forEach((y) => Object.assign(y, v, v.at !== y.at ? { told: [] } : {})));
       await this.queue(() => this.showScrim(server, id));
-    } else await this.queue(async () => void await this.addScrim(server, v));
+    } else await this.queue(async () => void await this.addScrim(server, { ...v, roster: roster?.id, ...(typeof b.by === "string" && b.by ? { by: b.by.slice(0, 60) } : {}) }));
     return "ok";
   }
   private async callScrims(server: string): Promise<void> {
@@ -578,33 +597,49 @@ export class Bot {
     }
   }
 
-  /** From the page: a poll sent now, or ended before its time. */
-  async poll(server: string, id: string, what: "send" | "close" | "forget"): Promise<"ok" | "no_channel" | "empty" | "not_found" | "failed" | "solo"> {
+  /** From the page: a poll sent now, or ended before its time. `roster`: to this one only. */
+  async poll(server: string, id: string, what: "send" | "close" | "forget", roster: string | null = null): Promise<"ok" | "no_channel" | "empty" | "not_found" | "failed" | "solo"> {
     if (this.solo(server)) return "solo";
     if (what === "send") {
-      const p = this.settings(server).polls.list.find((x) => x.id === id);
+      const set = this.settings(server), p = set.polls.list.find((x) => x.id === id);
       if (!p) return "not_found";
-      if (!p.channel) return "no_channel";
+      if (!goesTo(set, p).some((x) => x.channel && (!roster || x.roster === roster))) return "no_channel";
       let r: "ok" | "empty" | "failed" = "failed";
-      await this.queue(async () => void (r = await this.openPoll(server, p)));
+      await this.queue(async () => void (r = await this.openPoll(server, p, roster)));
       return r;
     }
     const p = this.saved(server).polls.find((x) => x.id === id);
     if (!p) return "not_found";
-    if (what === "forget") return this.put(server, (x) => void (x.polls = x.polls.filter((y) => y.id !== id))), "ok";
+    if (what === "forget") return this.forgetPolls(server, (x) => x.id === id), "ok";
     await this.queue(async () => {
       await this.rest?.call("POST", `/channels/${p.channel}/polls/${p.message}/expire`).catch((e) => e instanceof BotError ? null : Promise.reject(e));
       await this.endPoll(server, id);
     });
     return "ok";
   }
+  /** Their votes go, with the names nothing else needs. On Discord they stay. */
+  private forgetPolls(server: string, gone: (p: Poll) => boolean): void {
+    if (!this.saved(server).polls.some(gone)) return;
+    this.put(server, (x) => {
+      x.polls = x.polls.filter((p) => !gone(p));
+      const there = new Set([...x.scrims.flatMap((s) => [...s.yes, ...s.maybe, ...s.no]), ...x.polls.flatMap(voters)]);
+      x.people = Object.fromEntries(Object.entries(x.people).filter(([u]) => there.has(u)));
+    });
+  }
   private onPoll(server: string, id: string, f: (p: Poll) => void): Poll | undefined {
     return this.put(server, (x) => x.polls.filter((y) => y.id === id).forEach(f)).polls.find((x) => x.id === id);
   }
-  private async openPoll(server: string, p: PollPlan): Promise<"ok" | "empty" | "failed"> {
-    const c = this.ctx(server), ask = c ? askNow(c, p) : null;
+  /** To each of its rosters, or in its own channel. Sent once somewhere, it is sent. */
+  private async openPoll(server: string, p: PollPlan, only: string | null = null): Promise<"ok" | "empty" | "failed"> {
+    const c = this.ctx(server), to = goesTo(this.settings(server), p).filter((x) => x.channel && (!only || x.roster === only)), ask = c ? askNow(c, p) : null;
     if (!c || !this.rest || this.state !== "on") return "failed";
-    if (!ask) return this.note(server, { what: "poll", channel: p.channel, ok: false, why: "empty" }), "empty";
+    if (!ask) return this.note(server, { what: "poll", channel: to[0]?.channel ?? "", ok: false, why: "empty" }), "empty";
+    let sent = false;
+    for (const x of to) sent = await this.sendPoll(server, c, { ...p, channel: x.channel, role: x.role }, ask, x.roster) || sent;
+    if (sent) this.put(server, (x) => void (x.plans[p.id] = { armed: x.plans[p.id]?.armed ?? c.now.toISOString(), sent: c.now.toISOString() }));
+    return sent ? "ok" : "failed";
+  }
+  private async sendPoll(server: string, c: Ctx, p: PollPlan, ask: Asked, roster: string | null): Promise<boolean> {
     const m = pollMessage(p, ask), send = async (x: Message) => await this.rest!.call<{ id: string; poll?: { answers?: { answer_id: number }[] } }>("POST", `/channels/${p.channel}/messages`, wire(fit(x)));
     let made: Awaited<ReturnType<typeof send>>;
     try {
@@ -619,39 +654,39 @@ export class Bot {
     } catch (e) {
       if (!(e instanceof BotError)) throw e;
       this.app.log.warn(`discord bot: poll not posted, ${e.message}`);
-      return this.note(server, { what: "poll", channel: p.channel, ok: false, why: e.kind }), "failed";
+      return this.note(server, { what: "poll", channel: p.channel, ok: false, why: e.kind }), false;
     }
     this.note(server, { what: "poll", channel: p.channel, ok: true });
-    const at = c.now.toISOString(), older = this.saved(server).polls.filter((x) => x.plan === p.id && !x.closed);
+    const at = c.now.toISOString(), older = this.saved(server).polls.filter((x) => x.plan === p.id && (x.roster ?? null) === roster);
     this.put(server, (x) => {
       x.polls.push({
-        id: newId(), plan: p.id, name: p.name, kind: p.kind, question: ask.question, answers: ask.answers.map((a, i) => ({ n: made.poll?.answers?.[i]?.answer_id ?? i + 1, text: a.text, at: a.at })), multi: p.multi, channel: p.channel, message: String(made.id), role: p.role,
+        id: newId(), plan: p.id, roster, name: p.name, kind: p.kind, question: ask.question, answers: ask.answers.map((a, i) => ({ n: made.poll?.answers?.[i]?.answer_id ?? i + 1, text: a.text, at: a.at })), multi: p.multi, channel: p.channel, message: String(made.id), role: p.role,
         need: p.need, nudge: p.nudge, at, until: new Date(c.now.getTime() + ask.hours * HOUR).toISOString(), votes: {}, closed: false, nudged: false, news: null, said: "",
       });
-      x.plans[p.id] = { armed: x.plans[p.id]?.armed ?? at, sent: at };
     });
     // The one before has had its time.
-    for (const x of older) {
-      await this.rest.call("POST", `/channels/${x.channel}/polls/${x.message}/expire`).catch((e) => e instanceof BotError ? null : Promise.reject(e));
-      this.onPoll(server, x.id, (y) => void (y.closed = true));
+    for (const x of older.filter((y) => !y.closed)) {
+      await this.rest!.call("POST", `/channels/${x.channel}/polls/${x.message}/expire`).catch((e) => e instanceof BotError ? null : Promise.reject(e));
     }
-    return "ok";
+    if (older.length) this.forgetPolls(server, (x) => older.some((y) => y.id === x.id));
+    return true;
   }
   private async keepPolls(server: string): Promise<void> {
     if (this.solo(server)) return;
-    const now = this.now();
-    for (const p of this.used(server).polls.list.filter((x) => x.on && x.channel)) {
+    const now = this.now(), set = this.used(server);
+    for (const p of set.polls.list.filter((x) => x.on && goesTo(set, x).some((y) => y.channel))) {
       const st = this.saved(server), x = st.plans[p.id], d = due(p, now, x?.sent ?? null), key = d ? `poll:${p.id}:${d.toISOString()}` : "";
       if (!d || !x || d.toISOString() < x.armed || st.done.includes(key)) continue;
       this.put(server, (y) => void y.done.push(key));
       if (now.getTime() - d.getTime() < lateOf(p)) await this.openPoll(server, p);
-      else this.note(server, { what: "poll", channel: p.channel, ok: false, why: "late" });
+      else this.note(server, { what: "poll", channel: goesTo(set, p)[0].channel, ok: false, why: "late" });
     }
     for (const p of this.saved(server).polls.filter((x) => !x.closed)) {
       const left = Date.parse(p.until) - now.getTime();
       if (left <= 0) await this.endPoll(server, p.id);
       else if (p.nudge && !p.nudged && left <= p.nudge * HOUR) await this.callVoters(server, p);
     }
+    this.forgetPolls(server, (p) => isPast(p, now));
   }
   /** Those of the role who have not voted. Discord only gives its members to a bot that may see who comes in. */
   private async callVoters(server: string, p: Poll): Promise<void> {
@@ -665,7 +700,8 @@ export class Bot {
     const p = this.saved(server).polls.find((x) => x.id === id);
     if (!p || p.closed) return;
     await this.readVotes(server, p);
-    this.onPoll(server, id, (y) => void (y.closed = true));
+    const now = this.now().toISOString();
+    this.onPoll(server, id, (y) => (y.closed = true, y.until = y.until < now ? y.until : now));
     await this.pollWord(server, id);
   }
   /** Who chose what, asked of Discord: at the start, at the end, and for the names of those who have just voted. */
@@ -986,10 +1022,11 @@ export class Bot {
     const o = Object.fromEntries((data.options ?? []).map((x) => [x.name, String(x.value ?? "")])), kind = Number(d.type);
     if (kind === 4) {
       const f = data.options?.find((x) => x.focused);
-      return void await reply(8, { choices: f && (f.name === "weapon" || f.name === "map") ? suggest(c, f.name, String(f.value ?? "")) : [] });
+      return void await reply(8, { choices: !f ? [] : f.name === "weapon" || f.name === "map" ? suggest(c, f.name, String(f.value ?? "")) : this.proposed(server, c, data.name ?? "", d.member as Member | undefined, f.name, String(f.value ?? "")) });
     }
     if (kind !== 2) return;
     const name = data.name ?? "", m = d.member as Member | undefined, user = m?.user?.id ?? "", alone = async (text: string) => void await reply(4, { content: text, flags: EPHEMERAL, allowed_mentions: { parse: [] } });
+    if ((CAPTAIN_COMMANDS as readonly string[]).includes(name)) return await this.captain(server, c, d, name as CaptainId, o, reply, alone);
     if (!set.commands.on || !(set.commands.list as string[]).includes(name)) return await alone(say(c, "cmdOff"));
     if (set.commands.role && !m?.roles?.includes(set.commands.role)) return await alone(say(c, "cmdRole", { role: `<@&${set.commands.role}>` }));
     const wait = this.tooFast(user, ASK_EVERY_MS, 30, 10 * MIN);
@@ -997,8 +1034,61 @@ export class Bot {
     const flags = set.commands.hidden ? EPHEMERAL : 0;
     if (name === "splats") return await this.question(c, d, o.question ?? "", flags, reply, alone);
     if (name === "rotation") await this.maps();
-    const out = fit(name === "rotation" ? rotationNow(c, o.mode) : name === "stats" ? stats(c, o) : name === "weapon" ? weapon(c, o.weapon ?? "") : name === "map" ? map(c, o.map ?? "") : name === "session" ? session(c) : name === "replays" ? lastReplays(c, this.saved(server).scrims) : name === "poll" ? pollNow(c, this.saved(server).polls) : nextScrim(c, this.saved(server).scrims));
+    const out = fit(name === "rotation" ? rotationNow(c, o.mode) : name === "stats" ? stats(c, o) : name === "weapon" ? weapon(c, o.weapon ?? "") : name === "map" ? map(c, o.map ?? "") : name === "session" ? session(c) : name === "replays" ? lastReplays(c, this.saved(server).scrims) : name === "poll" ? pollNow(c, ofMine(set, m?.roles ?? [], this.saved(server).polls)) : nextScrim(c, ofMine(set, m?.roles ?? [], this.saved(server).scrims)));
     await reply(4, { ...wire(out), flags }, await this.files(out));
+  }
+  /** What this member may act on: the scrims and the polls of the rosters they run. Those of nobody: for who runs them all. */
+  private inHand(server: string, c: Ctx, m: Member | undefined) {
+    const mine = runs(c.set, m?.roles ?? [], m?.permissions), has = (x: { roster?: string | null }) => (rosterOf(c.set, x.roster) ? mine.some((r) => r.id === x.roster) : mine.length > 0 && mine.length === c.set.rosters.list.length);
+    const l = this.saved(server).scrims.filter(has).sort((a, b) => a.at.localeCompare(b.at)), at = (s: Scrim) => Date.parse(s.at) - c.now.getTime();
+    return {
+      mine, coming: l.filter((s) => s.status === "planned" && at(s) > -HOUR), played: l.filter((s) => s.status !== "cancelled" && at(s) < 0 && at(s) > -14 * DAY).reverse(),
+      polls: c.set.polls.list.flatMap((p) => goesTo(c.set, p).filter((x) => x.roster ? mine.some((r) => r.id === x.roster) : x.channel && mine.some((r) => r.channel === x.channel || r.polls === x.channel)).map((x) => ({ id: x.roster ? `${p.id}:${x.roster}` : p.id, p, roster: x.roster, channel: x.channel }))),
+    };
+  }
+  private readonly scrimWord = (c: Ctx) => (s: Scrim) => `${scrimName(c, s).replace(/\\/g, "")}, ${new Date(s.at).toLocaleDateString(c.lang, { weekday: "long", day: "numeric", month: "long" })}, ${fmtTime(s.at, c.lang)}${rosterName(c.set, s.roster) ? ` (${rosterName(c.set, s.roster)})` : ""}`;
+  private readonly pollName = (c: Ctx) => (x: { p: PollPlan; roster: string | null }) => `${x.p.name || x.p.question || c.d.bot.polls[x.p.kind]}${rosterName(c.set, x.roster) ? ` (${rosterName(c.set, x.roster)})` : ""}`;
+  /** What is proposed to a captain while they type. */
+  private proposed(server: string, c: Ctx, command: string, m: Member | undefined, field: string, typed: string): { name: string; value: string }[] {
+    const x = this.inHand(server, c, m);
+    if (!x.mine.length) return [];
+    if (field === "day") return daysFor(c, typed);
+    if (field === "hour") return hoursFor(c, typed);
+    if (field === "roster") return listOf(x.mine, typed, (r) => r.name);
+    return field !== "which" ? [] : command === "ask" ? listOf(x.polls, typed, this.pollName(c)) : listOf(command === "score" ? x.played : x.coming, typed, this.scrimWord(c));
+  }
+  /** What a captain asks for is done on Discord, and nowhere else. */
+  private async captain(server: string, c: Ctx, d: Data, name: CaptainId, o: Record<string, string>, reply: (type: number, body?: unknown) => Promise<unknown>, alone: (text: string) => Promise<void>): Promise<void> {
+    const m = d.member as Member | undefined, x = this.inHand(server, c, m), chan = (id: string) => `<#${id}>`;
+    if (!x.mine.length) return await alone(say(c, "capNot"));
+    const wait = this.tooFast(m?.user?.id ?? "", ASK_EVERY_MS, 30, 10 * MIN);
+    if (wait) return await alone(say(c, "cmdWait", { n: wait }));
+    let job: () => Promise<string>, done: string;
+    if (name === "plan") {
+      const r = x.mine.length === 1 && !o.roster ? x.mine[0] : pickFrom(x.mine, o.roster ?? "", (y) => y.name), at = whenOf(c, o.day ?? "", o.hour ?? "");
+      if (!r) return await alone(say(c, "capWhich"));
+      if (!at || at <= c.now) return await alone(say(c, "capWhen"));
+      if (!r.channel) return await alone(say(c, "capChannel"));
+      const by = m?.nick || m?.user?.global_name || m?.user?.username || "";
+      done = say(c, "capPlanned", { c: chan(r.channel), t: stamp(at.toISOString(), "F") });
+      job = () => this.scrim(server, { at: at.toISOString(), vs: o.team ?? "", format: /^BO[3579]$/.test(o.format ?? "") ? o.format : "", roster: r.id, by });
+    } else if (name === "ask") {
+      const p = x.polls.length === 1 && !o.which ? x.polls[0] : pickFrom(x.polls, o.which ?? "", this.pollName(c));
+      if (!p) return await alone(say(c, x.polls.length && !o.which ? "capWhich" : "capNothing"));
+      if (!p.channel) return await alone(say(c, "capChannel"));
+      done = say(c, "capAsked", { c: chan(p.channel) });
+      job = () => this.poll(server, p.p.id, "send", p.roster);
+    } else {
+      const s = pickFrom(name === "score" ? x.played : x.coming, o.which ?? "", this.scrimWord(c));
+      if (!s) return await alone(say(c, "capNothing"));
+      done = say(c, name === "score" ? "capScored" : "capCancelled");
+      job = () => this.scrim(server, name === "score" ? { id: s.id, score: { a: Number(o.us), b: Number(o.them) } } : { id: s.id, cancel: true });
+    }
+    // Discord waits three seconds, and a message with its reactions may take longer.
+    await reply(5, { flags: EPHEMERAL });
+    const r = await job();
+    const text = r === "ok" && (name !== "plan" || this.saved(server).scrims.at(-1)?.message) ? done : say(c, r === "bad_date" ? "capWhen" : r === "no_channel" ? "capChannel" : "capFailed");
+    await this.rest!.call("PATCH", `/webhooks/${this.config().app}/${d.token}/messages/@original`, { content: text, allowed_mentions: { parse: [] } }, { now: true });
   }
   /** The maps of the moment, without making anybody wait: Discord gives an answer three seconds. */
   async maps(): Promise<void> {
@@ -1092,4 +1182,4 @@ export class Bot {
     return l.length ? { code: "rights", need: l } : null;
   }
 }
-type Member = { user?: { id: string; username: string; global_name?: string | null; bot?: boolean }; nick?: string | null; roles?: string[]; joined_at?: string };
+type Member = { permissions?: string; user?: { id: string; username: string; global_name?: string | null; bot?: boolean }; nick?: string | null; roles?: string[]; joined_at?: string };

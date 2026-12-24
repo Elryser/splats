@@ -4066,7 +4066,17 @@
       "pollNever": "No time with {n} players this time",
       "pollNo": "No poll at the moment.",
       "pollEnds": "The poll closes {r}.",
-      "pollNudge": "your vote is missing: the poll closes {r}."
+      "pollNudge": "your vote is missing: the poll closes {r}.",
+      "capNot": "This command is for captains.",
+      "capWhich": "You run several rosters: say which one.",
+      "capWhen": "I don't understand that date. Pick a day from the list and a time like 21:00 or 20:30.",
+      "capChannel": "This roster has no channel yet: it is chosen in SPLATS.",
+      "capPlanned": "Posted in {c}: {t}.",
+      "capAsked": "The poll is out in {c}.",
+      "capCancelled": "The scrim is called off.",
+      "capNothing": "I can't find anything by that name.",
+      "capFailed": "Discord refused. SPLATS's log says why.",
+      "capScored": "Score saved."
     },
     "cmd": {
       "n_rotation": "rotation",
@@ -4100,7 +4110,31 @@
       "n_replays": "replays",
       "h_replays": "The replay codes of the last set",
       "n_poll": "availability",
-      "h_poll": "Where this week's poll stands"
+      "h_poll": "Where this week's poll stands",
+      "n_plan": "plan",
+      "h_plan": "Captains: plan a scrim",
+      "n_cancel": "cancel",
+      "h_cancel": "Captains: call off a scrim",
+      "n_ask": "start-poll",
+      "h_ask": "Captains: start a poll",
+      "o_day": "day",
+      "d_day": "Pick the day",
+      "o_hour": "time",
+      "d_hour": "For example 21:00 or 20:30",
+      "o_team": "against",
+      "d_team": "The other team's name",
+      "o_format": "format",
+      "d_format": "BO3, BO5, BO7, BO9",
+      "o_roster": "roster",
+      "d_roster": "Only if you run several",
+      "o_which": "which",
+      "d_which": "Pick from the list",
+      "n_score": "score",
+      "h_score": "Captains: give a scrim's score",
+      "o_us": "us",
+      "d_us": "Maps won",
+      "o_them": "them",
+      "d_them": "Maps lost"
     },
     "pcOnly": "This page opens on your PC.",
     "s": {
@@ -4132,7 +4166,8 @@
       "welcome": "Welcome",
       "roles": "Roles",
       "messages": "Messages",
-      "polls": "Polls"
+      "polls": "Polls",
+      "rosters": "Rosters"
     },
     "d": {
       "recap": "Your session followed live, then summed up in the same message.",
@@ -4145,7 +4180,8 @@
       "welcome": "A word and a role for each new member.",
       "roles": "One reaction, one role: support, slayer, free tonight…",
       "messages": "Your own messages, sent now or at the time you choose.",
-      "polls": "Who is free each week, or any question."
+      "polls": "Who is free each week, or any question.",
+      "rosters": "Several teams on the server: each with its channel and captains."
     },
     "h": {
       "recap": "The recap leaves when your session is over. It replaces the one in the settings.",
@@ -4157,7 +4193,8 @@
       "welcome": "If your PC was off, newcomers are greeted when it's back.",
       "roles": "Everyone takes roles with a reaction, and gives them back by removing it.",
       "messages": "An announcement, rules, a reminder: write it here, change it whenever you like.",
-      "polls": "Real Discord polls. SPLATS posts them when you choose, reads the votes and announces the best time."
+      "polls": "Real Discord polls. SPLATS posts them when you choose, reads the votes and announces the best time.",
+      "rosters": "A roster is a role, a channel and captains. Its scrims and polls go to it."
     },
     "server": "Server",
     "membersN": "{n} members",
@@ -4302,7 +4339,10 @@
       "past": "Past",
       "codesN": "{a} codes of {b}",
       "copyCodes": "Copy the codes",
-      "codesCopied": "Copied"
+      "codesCopied": "Copied",
+      "by": "Planned by {name}",
+      "score": "Give the score",
+      "scoreHelp": "SPLATS only sees the sets you play."
     },
     "avail": {},
     "cmds": {
@@ -4478,6 +4518,23 @@
       "pickMany": "Select one or more answers",
       "vote": "Vote",
       "left": "0 votes · {t}"
+    },
+    "rosters": {
+      "add": "Add a roster",
+      "name": "Roster name",
+      "nth": "Roster {n}",
+      "role": "Players' role",
+      "captain": "Captains' role",
+      "captainHelp": "They plan a scrim, call it off or start a poll from Discord, without SPLATS. One role can serve for all: each only runs the roster they play in.",
+      "team": "Its team in SPLATS",
+      "teamHelp": "To give each result to the right roster when two scrims are played the same evening.",
+      "which": "For which roster?",
+      "send": "Sent to",
+      "one": "One channel",
+      "cmds": "Captains' commands",
+      "scrims": "Scrims channel",
+      "polls": "Polls channel",
+      "same": "The same one"
     }
   },
   "bubble": {

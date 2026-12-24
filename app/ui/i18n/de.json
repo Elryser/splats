@@ -4066,7 +4066,17 @@
       "pollNever": "Diesmal kein Termin mit {n} Spielern",
       "pollNo": "Gerade keine Umfrage.",
       "pollEnds": "Die Umfrage endet {r}.",
-      "pollNudge": "deine Stimme fehlt noch: Die Umfrage endet {r}."
+      "pollNudge": "deine Stimme fehlt noch: Die Umfrage endet {r}.",
+      "capNot": "Dieser Befehl ist für Kapitäne.",
+      "capWhich": "Du leitest mehrere Roster: Sag, welchen.",
+      "capWhen": "Ich verstehe das Datum nicht. Wähl einen Tag aus der Liste und eine Uhrzeit wie 21 Uhr oder 20:30.",
+      "capChannel": "Dieser Roster hat noch keinen Kanal: Er wird in SPLATS gewählt.",
+      "capPlanned": "Gepostet in {c}: {t}.",
+      "capAsked": "Die Umfrage läuft in {c}.",
+      "capCancelled": "Das Scrim ist abgesagt.",
+      "capNothing": "Ich finde nichts unter diesem Namen.",
+      "capFailed": "Discord hat abgelehnt. Das Protokoll in SPLATS sagt, warum.",
+      "capScored": "Ergebnis gespeichert."
     },
     "cmd": {
       "n_rotation": "rotation",
@@ -4100,7 +4110,31 @@
       "n_replays": "replays",
       "h_replays": "Die Replay-Codes des letzten Sets",
       "n_poll": "termine",
-      "h_poll": "Wie die Umfrage der Woche steht"
+      "h_poll": "Wie die Umfrage der Woche steht",
+      "n_plan": "planen",
+      "h_plan": "Kapitäne: ein Scrim planen",
+      "n_cancel": "absagen",
+      "h_cancel": "Kapitäne: ein Scrim absagen",
+      "n_ask": "umfrage",
+      "h_ask": "Kapitäne: eine Umfrage starten",
+      "o_day": "tag",
+      "d_day": "Wähle den Tag",
+      "o_hour": "uhrzeit",
+      "d_hour": "Zum Beispiel 21 Uhr oder 20:30",
+      "o_team": "gegen",
+      "d_team": "Name des Gegners",
+      "o_format": "format",
+      "d_format": "BO3, BO5, BO7, BO9",
+      "o_roster": "roster",
+      "d_roster": "Nur wenn du mehrere leitest",
+      "o_which": "welches",
+      "d_which": "Wähle aus der Liste",
+      "n_score": "ergebnis",
+      "h_score": "Kapitäne: Ergebnis eines Scrims eintragen",
+      "o_us": "wir",
+      "d_us": "Gewonnene Maps",
+      "o_them": "gegner",
+      "d_them": "Verlorene Maps"
     },
     "pcOnly": "Diese Seite öffnest du auf deinem PC.",
     "s": {
@@ -4132,7 +4166,8 @@
       "welcome": "Willkommen",
       "roles": "Rollen",
       "messages": "Nachrichten",
-      "polls": "Umfragen"
+      "polls": "Umfragen",
+      "rosters": "Roster"
     },
     "d": {
       "recap": "Deine Session live verfolgt, dann in derselben Nachricht zusammengefasst.",
@@ -4145,7 +4180,8 @@
       "welcome": "Ein Wort und eine Rolle für jedes neue Mitglied.",
       "roles": "Eine Reaktion, eine Rolle: Support, Slayer, heute Abend dabei…",
       "messages": "Deine eigenen Nachrichten, sofort oder zur gewählten Zeit.",
-      "polls": "Wer jede Woche Zeit hat, oder jede andere Frage."
+      "polls": "Wer jede Woche Zeit hat, oder jede andere Frage.",
+      "rosters": "Mehrere Teams auf dem Server: jedes mit Kanal und Kapitänen."
     },
     "h": {
       "recap": "Der Rückblick kommt, wenn deine Session vorbei ist. Er ersetzt den aus den Einstellungen.",
@@ -4157,7 +4193,8 @@
       "welcome": "War dein PC aus, werden die Neuen begrüßt, sobald er wieder läuft.",
       "roles": "Jeder holt sich Rollen mit einer Reaktion und gibt sie ab, indem er sie entfernt.",
       "messages": "Eine Ankündigung, Regeln, eine Erinnerung: Schreib sie hier, ändere sie jederzeit.",
-      "polls": "Echte Discord-Umfragen. SPLATS postet sie zur gewählten Zeit, liest die Stimmen und nennt den besten Termin."
+      "polls": "Echte Discord-Umfragen. SPLATS postet sie zur gewählten Zeit, liest die Stimmen und nennt den besten Termin.",
+      "rosters": "Ein Roster ist eine Rolle, ein Kanal und Kapitäne. Seine Scrims und Umfragen landen dort."
     },
     "server": "Server",
     "membersN": "{n} Mitglieder",
@@ -4302,7 +4339,10 @@
       "past": "Vergangene",
       "codesN": "{a} von {b} Codes",
       "copyCodes": "Codes kopieren",
-      "codesCopied": "Kopiert"
+      "codesCopied": "Kopiert",
+      "by": "Geplant von {name}",
+      "score": "Ergebnis eintragen",
+      "scoreHelp": "SPLATS sieht nur die Sets, die du spielst."
     },
     "avail": {},
     "cmds": {
@@ -4478,6 +4518,23 @@
       "pickMany": "Wähle eine oder mehrere Antworten",
       "vote": "Abstimmen",
       "left": "0 Stimmen · {t}"
+    },
+    "rosters": {
+      "add": "Roster hinzufügen",
+      "name": "Name des Rosters",
+      "nth": "Roster {n}",
+      "role": "Rolle der Spieler",
+      "captain": "Rolle der Kapitäne",
+      "captainHelp": "Sie planen Scrims, sagen sie ab oder starten eine Umfrage direkt in Discord, ohne SPLATS. Eine Rolle kann für alle gelten: Jeder steuert nur den Roster, in dem er spielt.",
+      "team": "Sein Team in SPLATS",
+      "teamHelp": "Damit jedes Ergebnis beim richtigen Roster landet, wenn zwei Scrims am selben Abend laufen.",
+      "which": "Für welchen Roster?",
+      "send": "Geht an",
+      "one": "Ein bestimmter Kanal",
+      "cmds": "Befehle der Kapitäne",
+      "scrims": "Kanal für Scrims",
+      "polls": "Kanal für Umfragen",
+      "same": "Derselbe"
     }
   },
   "bubble": {

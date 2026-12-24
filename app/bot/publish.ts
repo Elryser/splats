@@ -180,7 +180,8 @@ export function lastCodes(c: Ctx, s: SetData, name: string | null): Message {
   const codes = codesField(c, s);
   return { embeds: [{ title: setTitle(c, s, name), color: s.wins > s.losses ? COLOR.lime : s.wins < s.losses ? COLOR.loss : COLOR.grey, description: codes.length ? setMaps(c, s) : `${setMaps(c, s)}\n\n${say(c, "noCodes")}`, fields: codes }] };
 }
-export function setResult(c: Ctx, s: SetData, name: string | null): Message {
+/** `roster`: whose it is, when the server has several. */
+export function setResult(c: Ctx, s: SetData, name: string | null, roster = ""): Message {
   const fields: Field[] = [];
   if (c.set.results.comps) {
     for (const team of ["mine", "theirs"] as const) {
@@ -196,7 +197,7 @@ export function setResult(c: Ctx, s: SetData, name: string | null): Message {
   if (c.set.results.codes) fields.push(...codesField(c, s));
   return {
     embeds: [{
-      title: setTitle(c, s, name), color: s.wins > s.losses ? COLOR.lime : s.wins < s.losses ? COLOR.loss : COLOR.grey, fields,
+      author: roster ? { name: roster } : undefined, title: setTitle(c, s, name), color: s.wins > s.losses ? COLOR.lime : s.wins < s.losses ? COLOR.loss : COLOR.grey, fields,
       description: setMaps(c, s),
       footer: c.set.results.comps ? { text: say(c, "kdsFoot") } : undefined,
     }],

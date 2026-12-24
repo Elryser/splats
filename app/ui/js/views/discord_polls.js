@@ -2,6 +2,7 @@
 import { h, mount } from "../dom.js";
 import { toField } from "../discord_md.js";
 import { B, channelPick, dayHour, dayNames, field, hourName, hours, ico, pick, previewCard, rolePick, row, toggle, trouble } from "./discord_parts.js";
+import { rosterName, rostersOf, sentTo } from "./discord_rosters.js";
 
 const MOST = 10, NEW = () => crypto.randomUUID().replace(/-/g, "").slice(0, 10);
 /** Monday first. */
@@ -21,13 +22,21 @@ const wide = (el) => (el.setAttribute("data-wide", ""), el);
 /** What the members chose: each answer with its names; an hour of the week opens a scrim there. */
 function results(page, p) {
   const most = Math.max(1, ...p.answers.map((a) => a.who.length));
-  return h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, tight(p.question)), h("span", { class: ["dc-state", p.closed ? null : "on"] }, B(p.closed ? "polls.closed" : "polls.open"))),
+  return h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, tight(p.question), rosterName(page, p.roster) ? h("small", { class: "muted" }, rosterName(page, p.roster)) : null), h("span", { class: ["dc-state", p.closed ? null : "on"] }, B(p.closed ? "polls.closed" : "polls.open"))),
     h("ul", { class: "dc-votes" }, p.answers.map((a) => {
       const soon = a.at && new Date(a.at) > new Date(), inside = [h("b", {}, a.text), h("i", {}, h("u", { style: { width: `${Math.round(a.who.length / most * 100)}%` } })), h("strong", {}, String(a.who.length)), a.who.length ? h("small", {}, a.who.map((x) => x.name).join(", ")) : null];
-      return h("li", { class: p.best.includes(a.n) ? "best" : null }, soon ? h("button", { type: "button", onClick: () => (page.draft = { id: null, at: toField(a.at), format: "", vs: "", opp: "", note: "", weekly: false }, page.go("scrims")) }, inside) : h("div", {}, inside));
+      return h("li", { class: p.best.includes(a.n) ? "best" : null }, soon ? h("button", { type: "button", onClick: () => (page.draft = { id: null, at: toField(a.at), format: "", vs: "", opp: "", note: "", weekly: false, roster: p.roster }, page.go("scrims")) }, inside) : h("div", {}, inside));
     })),
     h("p", { class: "muted set-help" }, [B(p.voters === 1 ? "polls.votersOne" : "polls.voters", { n: p.voters }), p.closed ? "" : dayHour(p.until), p.kind === "week" && !p.closed ? B("polls.click") : ""].filter(Boolean).join(" · ")),
-    h("div", { class: "dc-foot" }, h("button", { type: "button", class: "btn-small", onClick: () => page.act("/poll", { id: p.id, what: p.closed ? "forget" : "close" }) }, B(p.closed ? "remove" : "polls.close"))));
+    h("div", { class: "dc-foot" }, h("button", { type: "button", class: "btn-small", onClick: () => (page.result = p.id, page.act("/poll", { id: p.id, what: p.closed ? "forget" : "close" })) }, B(p.closed ? "remove" : "polls.close"))));
+}
+
+/** One at a time when several are open: each roster has its own. */
+function answered(page, l) {
+  // The same poll for each roster: its name would say nothing.
+  const p = l.find((x) => x.id === page.result) ?? l.find((x) => !x.closed) ?? l[0], same = l.every((x) => x.plan === l[0].plan && rosterName(page, x.roster));
+  const name = (x) => [same ? "" : called({ ...x, name: page.d.server.settings.polls.list.find((y) => y.id === x.plan)?.name ?? x.name, question: x.kind === "week" ? "" : x.question }).slice(0, 34), rosterName(page, x.roster)].filter(Boolean).join(" · ");
+  return !p ? null : [l.length > 1 ? h("div", { class: "dc-chips" }, l.map((x) => h("button", { type: "button", class: "btn-small", "aria-pressed": String(x === p), onClick: () => (page.result = x.id, page.draw()) }, name(x)))) : null, results(page, p)];
 }
 
 function choices(page, add) {
@@ -67,11 +76,11 @@ export function polls(page) {
     page.poll = id;
     page.pollNew = false;
     // The channel and the role of the one before: most often the same.
-    put([...all(), { id, kind, name: "", question: "", channel: like?.channel ?? server.settings.scrims.channel, role: like?.role ?? server.settings.scrims.role, need: 4, ...START[kind] }]);
+    put([...all(), { id, kind, name: "", question: "", rosters: like?.rosters ?? server.settings.rosters.list.map((r) => r.id), channel: like?.channel ?? server.settings.scrims.channel, role: like?.role ?? server.settings.scrims.role, need: 4, ...START[kind] }]);
   };
   const seen = server.polls.filter((p, i) => !p.closed || i < 2), p = list.find((x) => x.id === page.poll) ?? list[0];
   if (!p || page.pollNew) {
-    return [h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, B(p ? "polls.add" : "m.polls")), p ? h("button", { type: "button", class: "btn-small", "aria-label": B("remove"), onClick: () => (page.pollNew = false, page.draw()) }, ico("x", 16)) : null), h("p", { class: "muted" }, B("h.polls")), choices(page, add)), p ? null : seen.map((x) => results(page, x))];
+    return [h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, B(p ? "polls.add" : "m.polls")), p ? h("button", { type: "button", class: "btn-small", "aria-label": B("remove"), onClick: () => (page.pollNew = false, page.draw()) }, ico("x", 16)) : null), h("p", { class: "muted" }, B("h.polls")), choices(page, add)), p ? null : answered(page, seen)];
   }
   const view = previewCard(page, "polls", () => ({ id: p.id }), { test: false }), msg = h("span", { class: "muted", role: "status" }), info = server.plans[p.id] ?? {};
   // One change after the other, each on what the last one left: a field is often kept as the next one is being written.
@@ -79,27 +88,30 @@ export function polls(page) {
     await put(all().map((y) => (y.id === p.id ? { ...y, ...(typeof x === "function" ? x(y) : x) } : y)), quiet);
     if (quiet) view.draw();
   }));
+  // Where it goes: to its rosters, or in a channel of its own.
+  const mine = rostersOf(page).filter((r) => p.rosters.includes(r.id)), placed = mine.length ? mine.some((r) => r.polls || r.channel) : !!p.channel, calls = mine.length ? mine.some((r) => r.role) : !!p.role;
   const open = server.polls.some((x) => x.plan === p.id && !x.closed), text = (k, max, more = {}) => h("input", { class: "input", type: "text", value: p[k], maxlength: max, onChange: (e) => set({ [k]: e.target.value }, true), ...more });
-  const send = h("button", { type: "button", class: "btn-small primary", disabled: !p.channel, onClick: async () => {
+  const send = h("button", { type: "button", class: "btn-small primary", disabled: !placed, onClick: async () => {
     send.disabled = true;
     const ok = await page.act("/poll", { id: p.id, what: "send" }, (code) => mount(msg, B(code === "empty" ? "e.empty_poll" : code === "no_channel" ? "e.no_channel" : "e.failed")));
     send.disabled = false;
-    if (ok) page.top();
+    // Those just sent.
+    if (ok) page.result = null, page.draw(), page.top();
   } }, B("polls.publish"));
   return [h("div", { class: "dc-two" },
     h("div", { class: "dc-col" }, h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, called(p)), h("button", { type: "button", class: "btn-small", onClick: () => (page.pollNew = true, page.draw()) }, B("polls.add"))),
       list.length > 1 ? h("div", { class: "dc-chips" }, list.map((x) => h("button", { type: "button", class: "btn-small", "aria-pressed": String(x.id === p.id), onClick: () => (page.poll = x.id, page.draw()) }, called(x).slice(0, 34)))) : null,
-      row(B("channel"), channelPick(page.d, p.channel, (channel) => set({ channel }))), p.channel ? trouble(info.trouble) : h("p", { class: "dc-bad" }, B("t.noChannel")),
-      row(B("role"), rolePick(page.d, p.role, (role) => set({ role }))),
+      rostersOf(page).length ? sentTo(page, mine.map((r) => r.id), (rosters) => set({ rosters })) : null, mine.length ? null : row(B("channel"), channelPick(page.d, p.channel, (channel) => set({ channel }))),
+      placed ? trouble(info.trouble) : h("p", { class: "dc-bad" }, B("t.noChannel")), mine.length ? null : row(B("role"), rolePick(page.d, p.role, (role) => set({ role }))),
       field(B("polls.question"), text("question", 300, { placeholder: p.kind === "week" ? B("polls.auto") : null })), field(B("msg.name"), text("name", 60)),
       p.kind === "week" ? slots(p, set) : answers(p, set),
       p.kind === "week" ? row(B("polls.none"), toggle(B("polls.none"), p.none, (none) => set({ none }))) : null, row(B("polls.multi"), toggle(B("polls.multi"), p.multi, (multi) => set({ multi }))),
       row(B("polls.hours"), wide(pick(B("polls.hours"), [...(p.kind === "week" ? [[0, B("polls.until")]] : []), ...[6, 12, 24, 48, 72, 168, 336].map((n) => [n, lasts(n)])], p.hours, (x) => set({ hours: Number(x) })))),
       p.kind === "week" ? row(B("polls.need"), pick(B("polls.need"), [2, 3, 4, 5, 6, 8].map((n) => [n, n]), p.need, (need) => set({ need: Number(need) })), B("polls.needHelp")) : null,
-      p.role && page.d.members !== false ? row(B("polls.nudge"), pick(B("polls.nudge"), [[0, B("never")], ...[2, 6, 12, 24].map((n) => [n, B("polls.before", { n })])], p.nudge, (nudge) => set({ nudge: Number(nudge) })), B("polls.nudgeHelp")) : null,
+      calls && page.d.members !== false ? row(B("polls.nudge"), pick(B("polls.nudge"), [[0, B("never")], ...[2, 6, 12, 24].map((n) => [n, B("polls.before", { n })])], p.nudge, (nudge) => set({ nudge: Number(nudge) })), B("polls.nudgeHelp")) : null,
       open ? h("p", { class: "muted set-help" }, B("polls.noEdit")) : null,
       h("div", { class: "dc-foot" }, send, h("button", { type: "button", class: "btn-small danger", onClick: () => (page.poll = null, put(all().filter((x) => x.id !== p.id))) }, B("remove")), msg))),
-    h("div", { class: "dc-col" }, seen.map((x) => results(page, x)),
+    h("div", { class: "dc-col" }, answered(page, seen),
       h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, B("polls.on")), toggle(B("polls.on"), p.on, (on) => set({ on }))), h("p", { class: "muted set-help" }, B("polls.onHelp")),
         row(B("polls.every"), pick(B("polls.every"), ["once", "day", "week", "two", "month"].map((x) => [x, B(`polls.e.${x}`)]), p.every, (every) => set({ every }))), moment(p, set),
         p.on && info.next ? h("p", { class: "dc-next-one" }, B("polls.next", { t: new Date(info.next) - Date.now() < 60_000 ? B("polls.soon") : dayHour(info.next) })) : null), view.el))];

@@ -14,6 +14,8 @@ import { LOCAL_META } from "../app/backup/backup.ts";
 import type { NormalizedMatch } from "../app/types.ts";
 
 // 1.9.3: the Discord bot, on a pretend Discord, with a clock set by hand.
+import { daysFor, hourOf, whenOf } from "../app/bot/rosters.ts";
+
 const PORT = 47322, MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 type Raw = Record<string, unknown>;
 async function setup(set: Raw = {}, o: { now?: Date } = {}) {
@@ -89,6 +91,9 @@ Deno.test("the session is followed in one message, which becomes the recap", asy
 
 Deno.test("a message somebody deleted is posted again; a channel that is gone is told, not insisted on", async () => {
   const t = await setup({});
+  await t.bot.maps();
+  // In the middle of a rotation, whatever the time of the test: nothing changes by itself.
+  t.clock.at = new Date(Date.parse(t.app.schedules.all(t.clock.at)[0].start) + 30 * MIN);
   await t.save({ rotations: { on: true, channel: t.ch("rotations"), modes: ["x"] } });
   const [m] = t.at("rotations");
   assert_(!!m && card(m).title.startsWith("Match X · "), "posted as soon as it is on");
@@ -415,7 +420,9 @@ Deno.test("the week's poll: Discord's own, on its day; the votes are read, the b
   assert_(card(word).title.includes("mardi 22") && word.edits > 0, card(word).title);
   t.clock.at = new Date(2026, 11, 27, 19, 1);
   await t.pass(0);
-  assertEquals([t.at("scrims").filter((x) => x.poll).length, t.state().polls.map((x) => x.closed)], [2, [true, false]], "the week after, another one, and the first is over");
+  assertEquals([t.at("scrims").filter((x) => x.poll).length, t.state().polls.map((x) => x.closed)], [2, [false]], "the week after, another one: the first is over, and forgotten here");
+  assertEquals(t.d.messages.get(m.id)!.poll!.over, true, "it stays on Discord, closed");
+  assertEquals(t.state().people, {}, "with the names that only it had");
   t.app.close();
 });
 
@@ -442,6 +449,26 @@ Deno.test("back after an absence: the votes given meanwhile, a poll that ended, 
   assertEquals([t.at("general").length, t.at("captain").length, t.state().log.filter((l) => l.what === "poll" && l.why === "late").length], [0, 0, 1], "yesterday evening's is not sent in the morning");
   assertEquals((await call(t.app, "POST", "/poll", { server: t.d.server, id: t.state().polls[0].id, what: "close" })).status, 200);
   assertEquals([(a.poll as { over: boolean }).over, t.state().polls[0].closed], [true, true]);
+  t.app.close();
+});
+
+Deno.test("only the week in progress is remembered: a poll whose week is over is forgotten, votes and names", async () => {
+  const t = await setup({}, { now: new Date(2026, 11, 20, 20, 0) }), { server } = t.d;
+  await t.save({ polls: { list: [{ id: "week1", kind: "week", channel: t.ch("scrims"), slots: evenings() }, { id: "own123", kind: "own", channel: t.ch("general"), question: "Map ?", answers: [{ text: "a" }, { text: "b" }], hours: 24 }] } });
+  await t.bot.poll(server, "week1", "send");
+  await t.bot.poll(server, "own123", "send");
+  t.d.vote(t.u("Kaito"), t.at("scrims")[0].id, 1);
+  t.d.vote(t.u("Mira"), t.at("general")[0].id, 1);
+  await t.bot.flush();
+  t.clock.at = new Date(2026, 11, 27, 23, 30);
+  await t.pass(0);
+  assertEquals(t.state().polls.map((p) => [p.plan, p.closed]), [["week1", true], ["own123", true]], "Sunday night: still this week's");
+  t.clock.at = new Date(2026, 11, 28, 0, 5);
+  await t.pass(0);
+  assertEquals([t.state().polls.map((p) => p.plan), Object.keys(t.state().people)], [["own123"], [t.u("Mira")]]);
+  t.clock.at = new Date(2026, 11, 28, 21, 0);
+  await t.pass(0);
+  assertEquals([t.state().polls, t.state().people], [[], {}], "a question of the player's: a week after its end");
   t.app.close();
 });
 
@@ -491,6 +518,134 @@ Deno.test("once, every day, every other week, every month: when a poll leaves", 
   assertEquals([due(once, now, null), nextDue(once, now, null, now.toISOString()), nextDue(once, at(2026, 12, 27), null, now.toISOString())], [null, at(2026, 12, 26, 18), null]);
 });
 
+/** Two teams in the server: Alpha (Team, in scrims), Beta (Support, in captain), and the same captains' role for both (Slayer). */
+const twoTeams = (t: T, more: Raw[] = [{}, {}]) => ({ rosters: { list: [{ id: "alpha1", name: "Alpha", role: t.ro("Team"), channel: t.ch("scrims"), captain: t.ro("Slayer"), ...more[0] }, { id: "beta22", name: "Beta", role: t.ro("Support"), channel: t.ch("captain"), captain: t.ro("Slayer"), ...more[1] }] } });
+const roles = (t: T, name: string, ...l: string[]) => t.d.members.find((m) => m.user.global_name === name)!.roles = l.map(t.ro);
+
+Deno.test("several rosters: each has its scrims, its poll and its captains", async () => {
+  const t = await setup({}, { now: new Date(2026, 11, 20, 18, 0) }), { server } = t.d;
+  await t.save({ ...twoTeams(t), scrims: { on: true, remind: [60], short: true } });
+  const day = new Date(2026, 11, 22, 21).toISOString();
+  assertEquals(await t.bot.scrim(server, { at: day, vs: "Kraken", roster: "beta22", weekly: true }), "ok");
+  assertEquals([t.at("scrims").length, t.at("captain").length, t.at("captain")[0].allowed_mentions.roles], [0, 1, [t.ro("Support")]]);
+  assertEquals((t.at("captain")[0].embeds[0] as { author?: { name: string } }).author?.name, "Beta");
+  // Missing players the day before: Beta's role, in Beta's channel.
+  t.clock.at = new Date(2026, 11, 22, 12);
+  await t.pass(0);
+  assertEquals([t.at("scrims").length, t.at("captain").at(-1)!.allowed_mentions.roles], [0, [t.ro("Support")]]);
+  // Over, unseen by SPLATS: the next week's is Beta's too.
+  t.clock.at = new Date(2026, 11, 23, 12);
+  await t.pass(0);
+  await t.pass(HOUR);
+  assertEquals(t.state().scrims.map((s) => [s.roster, s.channel === t.ch("captain"), s.status]), [["beta22", true, "done"], ["beta22", true, "planned"]]);
+
+  // One poll for both: each its own, with its own votes; the next one only ends its own.
+  await t.save({ polls: { list: [{ id: "week1", kind: "week", rosters: ["alpha1", "beta22", "gone99"], need: 2, slots: evenings() }] } });
+  assertEquals(await t.bot.poll(server, "week1", "send"), "ok");
+  const [a] = t.at("scrims").filter((m) => m.poll), [b] = t.at("captain").filter((m) => m.poll);
+  assertEquals([a.allowed_mentions.roles, b.allowed_mentions.roles, t.state().polls.map((p) => [p.roster, p.role])], [[t.ro("Team")], [t.ro("Support")], [["alpha1", t.ro("Team")], ["beta22", t.ro("Support")]]]);
+  for (const n of ["Kaito", "Mira"]) t.d.vote(t.u(n), b.id, 3);
+  await t.bot.flush();
+  assertEquals([t.at("scrims").filter((m) => !m.poll).length, t.at("captain").at(-1)!.reply], [0, b.id], "the word goes where the votes are");
+  assertEquals(await t.bot.poll(server, "week1", "send", "beta22"), "ok");
+  assertEquals(t.state().polls.map((p) => [p.roster, p.closed]), [["alpha1", false], ["beta22", false]]);
+
+  const { d } = await call(t.app, "GET", "");
+  assertEquals([d.server.rosters, d.server.polls.map((p: { roster: string }) => p.roster)], [{ alpha1: { scrims: null, polls: null }, beta22: { scrims: null, polls: null } }, ["beta22", "alpha1"]]);
+  // Its polls elsewhere than its scrims.
+  await t.save({ rosters: { list: t.bot.settings(server).rosters.list.map((r) => ({ ...r, polls: r.id === "beta22" ? t.ch("general") : "" })) } });
+  assertEquals([await t.bot.poll(server, "week1", "send"), t.at("general").length, t.state().polls.at(-1)!.channel === t.ch("general"), t.state().polls.filter((p) => !p.closed).length], ["ok", 1, true, 2]);
+  // In solo, nothing of it runs, and nothing is lost.
+  await t.save({ profile: "solo" });
+  assertEquals([await t.bot.scrim(server, { at: day }), t.bot.settings(server).rosters.list.length], ["solo", 2]);
+  t.app.close();
+});
+
+Deno.test("a new roster takes over what already goes to its channel", async () => {
+  const t = await setup({}, { now: new Date(2026, 11, 20, 18, 0) }), { server } = t.d;
+  await t.save({ scrims: { on: true, channel: t.ch("scrims"), role: t.ro("Team") }, polls: { list: [{ id: "week1", kind: "week", channel: t.ch("scrims"), role: t.ro("Team"), slots: evenings() }] } });
+  await t.bot.scrim(server, { at: new Date(2026, 11, 22, 21).toISOString() });
+  await t.bot.poll(server, "week1", "send");
+  await t.save(twoTeams(t));
+  assertEquals([t.bot.settings(server).polls.list[0].rosters, t.state().scrims[0].roster, t.state().polls[0].roster], [["alpha1"], "alpha1", "alpha1"]);
+  // Put back to a channel of its own: it stays so.
+  await t.save({ polls: { list: t.bot.settings(server).polls.list.map((p) => ({ ...p, rosters: [] })) } });
+  assertEquals(t.bot.settings(server).polls.list[0].rosters, []);
+  t.app.close();
+});
+
+Deno.test("a captain plans, calls off, gives the score and starts a poll from Discord, for their own roster only", async () => {
+  const t = await setup({}, { now: new Date(2026, 11, 20, 18, 0) }), said = (id: string) => t.d.answers.findLast((a) => a.id === id)!;
+  const ask = async (name: string, o: Record<string, string | number> = {}, user = "Kaito") => {
+    t.clock.at = new Date(t.clock.at.getTime() + 10_000);
+    const n = t.d.answers.length, id = t.d.command(name, Object.entries(o).map(([name, value]) => ({ name, value: value as string })), { user: t.u(user) });
+    await until(() => (said(id)?.type === 4 || t.d.answers.slice(n).some((a) => a.id === "@original")));
+    await t.bot.flush();
+    return String((said(id).type === 4 ? said(id) : t.d.answers.at(-1)!).data.content);
+  };
+  const typed = async (name: string, field: string, value = "", user = "Kaito") => {
+    const id = t.d.command(name, [{ name: field, value, focused: true }], { type: 4, user: t.u(user) });
+    await until(() => !!said(id));
+    return said(id).data.choices as { name: string; value: string }[];
+  };
+  await t.save({ ...twoTeams(t, [{ captain: "" }, { captain: "" }]), scrims: { on: true } });
+  assertEquals(t.d.commands, [], "no captains, no commands of theirs");
+  await t.save(twoTeams(t));
+  assertEquals(t.d.commands.map((c) => c.name), ["plan", "cancel", "score", "ask"], "even when the others are off");
+  roles(t, "Kaito", "Slayer", "Support");
+  roles(t, "Mira", "Team");
+  roles(t, "Nox", "Slayer", "Support", "Team");
+  assertEquals(await ask("plan", { day: "2026-12-22", hour: "21h" }, "Mira"), "Cette commande est pour les capitaines.");
+  assertEquals([await typed("plan", "day", "mar", "Mira"), (await typed("plan", "day", "mar"))[0], (await typed("plan", "hour", "20h30"))[0].value, (await typed("plan", "roster")).map((x) => x.name)], [[], { name: "mardi 22 décembre", value: "2026-12-22" }, "20:30", ["Beta"]]);
+
+  const r = await ask("plan", { day: "2026-12-22", hour: "20h30", team: "Kraken @everyone", format: "BO5" });
+  assert_(r.startsWith(`C'est publié dans <#${t.ch("captain")}> : <t:`), r);
+  const [s] = t.state().scrims;
+  assertEquals([s.at, s.roster, s.format, s.by, t.at("captain").length], [new Date(2026, 11, 22, 20, 30).toISOString(), "beta22", "BO5", "Kaito", 1]);
+  assertEquals([await ask("plan", { day: "2026-12-01", hour: "21h" }), await ask("plan", { day: "2026-12-22", hour: "midi" })].map((x) => x.startsWith("Je ne comprends pas")), [true, true]);
+  assertEquals(await ask("plan", { day: "2026-12-22", hour: "21h" }, "Nox"), "Tu gères plusieurs rosters : précise lequel.");
+  await ask("plan", { day: "mardi 22 décembre", hour: "21", roster: "alpha" }, "Nox");
+  assertEquals([t.state().scrims.length, t.state().scrims[1].roster, t.at("scrims").length], [2, "alpha1", 1]);
+
+  // Kaito cannot touch Alpha's.
+  assertEquals([(await typed("cancel", "which")).map((x) => x.value), await ask("cancel", { which: t.state().scrims[1].id })], [[s.id], "Je ne trouve rien à ce nom."]);
+  assertEquals([await ask("cancel", { which: s.id }), t.state().scrims.map((x) => x.status)], ["Le scrim est annulé.", ["cancelled", "planned"]]);
+
+  await t.save({ polls: { list: [{ id: "week1", kind: "week", name: "Dispos", rosters: ["alpha1", "beta22"], slots: evenings() }, { id: "own123", kind: "own", name: "Ailleurs", channel: t.ch("general"), question: "?", answers: [{ text: "a" }, { text: "b" }] }] } });
+  assertEquals((await typed("ask", "which")).map((x) => x.name), ["Dispos (Beta)"]);
+  assertEquals([await ask("ask"), t.at("captain").filter((m) => m.poll).length, t.at("scrims").filter((m) => m.poll).length], [`Le sondage est parti dans <#${t.ch("captain")}>.`, 1, 0]);
+
+  // Alpha played without the one who has SPLATS.
+  t.clock.at = new Date(2026, 11, 22, 23, 30);
+  assertEquals([(await typed("score", "which", "", "Nox")).length, await ask("score", { which: t.state().scrims[1].id, us: 3, them: 1 }, "Nox"), t.state().scrims[1].result], [1, "Score enregistré.", { a: 3, b: 1 }]);
+  assert_(card(t.at("scrims")[0]).description.includes("Gagné 3 à 1"), card(t.at("scrims")[0]).description);
+  t.app.close();
+});
+
+Deno.test("two scrims the same evening: the set goes to the roster whose team played it", async () => {
+  const t = await setup({}), at = new Date(t.clock.at.getTime() + DAY), { repo } = t.app, acc = t.app.accountId!;
+  const rows = repo.teamRows({ accountId: acc, modes: ["private"] }), last = repo.allMatches({ accountId: acc, modes: ["private"] }).at(-1)!.key, mine = rows.filter((p) => p.key === last && p.team === "mine" && !p.isSelf && p.uid).map((p) => ({ id: p.uid!, name: p.name, nameId: p.nameId, sub: false }));
+  for (const x of repo.teams(acc)) repo.saveTeam(acc, x.id, { name: x.name, event: null, members: [] });
+  const team = repo.saveTeam(acc, null, { name: "Beta", event: null, members: mine })!;
+  await t.save({ ...twoTeams(t, [{}, { team }]), results: { on: true, channel: t.ch("results"), min: 2 } });
+  // Alpha's is nearer in time.
+  for (const [roster, min] of [["alpha1", 10], ["beta22", 40]] as const) await t.bot.scrim(t.d.server, { at: new Date(at.getTime() + min * MIN).toISOString(), roster });
+  for (let i = 0; i < 3; i++) {
+    t.clock.at = new Date(at.getTime() + (13 + i * 8) * MIN);
+    play(t, { mode: "private", outcome: "win" });
+  }
+  await t.pass(HOUR);
+  assertEquals(t.state().scrims.map((s) => [s.roster, s.status]), [["alpha1", "planned"], ["beta22", "done"]]);
+  assertEquals((t.at("results")[0].embeds[0] as { author?: { name: string } }).author?.name, "Beta");
+  t.app.close();
+});
+
+Deno.test("the hours and days a captain types", () => {
+  assertEquals(["21h", "21:30", "9 pm", "21時", "21h30", " 7 ", "20 uhr", "25h", "soir", "12 am"].map(hourOf), [[21, 0], [21, 30], [21, 0], [21, 0], [21, 30], [7, 0], [20, 0], null, null, [0, 0]]);
+  const c = { lang: "de-DE" as const, now: new Date(2026, 11, 30, 12) };
+  assertEquals([daysFor(c, "")[0].name, daysFor(c, "samstag")[0].value, whenOf(c, "2027-01-02", "20:30")?.toISOString(), whenOf(c, "gestern", "20")], ["Mittwoch, 30. Dezember", "2027-01-02", new Date(2027, 0, 2, 20, 30).toISOString(), null]);
+});
+
 Deno.test("commands: what is sent, what is answered, who may ask", async () => {
   const t = await setup({}), said = (id: string) => t.d.answers.findLast((a) => a.id === id)!;
   await t.save({ commands: { on: true } });
@@ -524,7 +679,7 @@ Deno.test("commands: what is sent, what is answered, who may ask", async () => {
 });
 
 Deno.test("commands: Discord accepts every name in every language", () => {
-  const all = clean({ commands: { on: true, list: ["rotation", "stats", "weapon", "map", "session", "scrim", "poll", "replays", "splats"] } });
+  const all = clean({ commands: { on: true, list: ["rotation", "stats", "weapon", "map", "session", "scrim", "poll", "replays", "splats"] }, rosters: { list: ["1", "2"].map((n) => ({ name: n, captain: `40000000000000000${n}` })) } });
   for (const l of LOCALES) {
     const list = definitions(all, l) as { name: string; name_localizations: Raw; description: string; description_localizations: Raw; options: { name_localizations: Raw; description: string; choices?: { name: string }[] }[] }[];
     for (const c of list) {
@@ -532,8 +687,13 @@ Deno.test("commands: Discord accepts every name in every language", () => {
       assert_(c.description.length > 0 && c.description.length <= 100, `${l} ${c.name}`);
       for (const o of c.options) assert_(Object.keys(o.name_localizations).length === 13 && o.description.length > 0 && (o.choices ?? []).every((x) => x.name.length > 0), `${l} ${c.name}`);
       // One name twice in the same language would be refused.
-      for (const k of Object.keys(c.name_localizations)) assertEquals(new Set(list.map((x) => x.name_localizations[k])).size, list.length, k);
+      for (const k of Object.keys(c.name_localizations)) {
+        assertEquals(new Set(list.map((x) => x.name_localizations[k])).size, list.length, k);
+        assert_(!list.some((x) => x.name !== c.name && x.name === c.name_localizations[k]), `${k}: ${c.name} is called like another`);
+        assertEquals(new Set(c.options.map((o) => o.name_localizations[k])).size, c.options.length, `${k} ${c.name}`);
+      }
     }
+    assertEquals(list.length, 13);
     assert_(JSON.stringify(list).length < 60_000, l);
   }
 });

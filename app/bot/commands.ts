@@ -12,11 +12,11 @@ import { type Card, colon, COLOR, type Ctx, type Field, type Message, modeOf, n1
 import { lastCodes, rated, recap, rotations, sessionsFor, strip } from "./publish.ts";
 import { buildSets } from "../team/sets.ts";
 import { setPayload } from "../team/team_api.ts";
-import { type CommandId, RANKED_MODES, RULES, type ServerSettings } from "./settings.ts";
+import { CAPTAIN_COMMANDS, type CaptainId, type CommandId, RANKED_MODES, RULES, type ServerSettings } from "./settings.ts";
 import { scrimCard } from "./team.ts";
 import type { Scrim } from "./state.ts";
 
-type Option = { type: number; name: string; name_localizations?: Record<string, string>; description: string; description_localizations?: Record<string, string>; required?: boolean; autocomplete?: boolean; choices?: unknown[]; max_length?: number };
+type Option = { type: number; name: string; name_localizations?: Record<string, string>; description: string; description_localizations?: Record<string, string>; required?: boolean; autocomplete?: boolean; choices?: unknown[]; max_length?: number; min_value?: number; max_value?: number };
 /** Discord's own names for the languages SPLATS speaks. */
 const DISCORD_LANG: Record<AppLang, string[]> = {
   "fr-FR": ["fr"], "fr-CA": [], "en-US": ["en-US"], "en-GB": ["en-GB"], "es-ES": ["es-ES"], "es-MX": ["es-419"], "de-DE": ["de"], "it-IT": ["it"], "nl-NL": ["nl"], "ru-RU": ["ru"], "ja-JP": ["ja"], "ko-KR": ["ko"], "zh-CN": ["zh-CN"], "zh-TW": ["zh-TW"],
@@ -31,13 +31,17 @@ const MODES_OF: Record<typeof GROUPS[number], Mode[]> = { x: ["x"], anarchy: ["a
 
 /** What is sent to Discord for a server. The words are those of the server's language, and each reader sees their own. */
 export function definitions(set: ServerSettings, lang: AppLang): unknown[] {
-  if (!set.commands.on) return [];
+  const captains = set.rosters.list.some((r) => r.captain);
+  if (!set.commands.on && !captains) return [];
   const hint = (x: Dict, name: string) => (name === "mode" ? GROUPS.map((m) => x.modes[m]).join(", ") : name === "rule" ? RULES.map((r) => x.rulesShort[r]).join(", ") : x.bot.cmd[`d_${name}` as "d_when"]);
   const d = dict(lang), choice = (value: string, f: (d: Dict) => string) => ({ name: f(d).slice(0, 100), name_localizations: described(f), value });
-  const opt = (name: "mode" | "rule" | "weapon" | "map" | "when" | "question", type: number, more: Partial<Option> = {}): Option => ({
+  const opt = (name: "mode" | "rule" | "weapon" | "map" | "when" | "question" | "day" | "hour" | "team" | "format" | "roster" | "which" | "us" | "them", type: number, more: Partial<Option> = {}): Option => ({
     type, name, name_localizations: named((x) => x.bot.cmd[`o_${name}`]), description: hint(d, name).slice(0, 100), description_localizations: described((x) => hint(x, name)), ...more,
   });
-  const options: Record<CommandId, Option[]> = {
+  const roster = set.rosters.list.length > 1 ? [opt("roster", 3, { autocomplete: true })] : [], which = opt("which", 3, { autocomplete: true, required: true }), n = (k: "us" | "them") => opt(k, 4, { required: true, min_value: 0, max_value: 99 });
+  const options: Record<CommandId | CaptainId, Option[]> = {
+    plan: [opt("day", 3, { autocomplete: true, required: true }), opt("hour", 3, { autocomplete: true, required: true }), opt("team", 3, { max_length: 60 }), opt("format", 3, { choices: ["BO3", "BO5", "BO7", "BO9"].map((x) => ({ name: x, value: x })) }), ...roster],
+    cancel: [which], score: [which, n("us"), n("them")], ask: [opt("which", 3, { autocomplete: true })],
     rotation: [opt("mode", 3, { choices: RANKED_MODES.map((m) => choice(m, (x) => x.modes[m])) })],
     stats: [
       opt("mode", 3, { choices: GROUPS.map((m) => choice(m, (x) => x.modes[m])) }), opt("rule", 3, { choices: RULES.map((r) => choice(r, (x) => x.rulesShort[r])) }),
@@ -48,7 +52,7 @@ export function definitions(set: ServerSettings, lang: AppLang): unknown[] {
     session: [], scrim: [], poll: [], replays: [],
     splats: [opt("question", 3, { required: true, max_length: 300 })],
   };
-  return set.commands.list.map((c) => ({
+  return [...(set.commands.on ? set.commands.list : []), ...(captains ? CAPTAIN_COMMANDS : [])].map((c) => ({
     type: 1, name: c, name_localizations: named((x) => x.bot.cmd[`n_${c}`]), description: d.bot.cmd[`h_${c}`].slice(0, 100), description_localizations: described((x) => x.bot.cmd[`h_${c}`]), options: options[c], contexts: [0],
   }));
 }

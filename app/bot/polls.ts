@@ -69,6 +69,12 @@ export function nextDue(p: PollPlan, now: Date, sent: string | null, armed: stri
   return d;
 }
 
+/** Its week is behind, or a week has passed since the player's own question ended: SPLATS forgets it, Discord keeps it. */
+export function isPast(p: Pick<Poll, "kind" | "closed" | "until" | "answers">, now: Date): boolean {
+  const last = p.answers.reduce((x, a) => (a.at && a.at > x ? a.at : x), "");
+  return p.closed && (p.kind === "week" && last ? now >= weekStart(new Date(last), -1) : now.getTime() - Date.parse(p.until) >= 7 * DAY);
+}
+
 // ---------------------------------------------------------------- the votes
 
 const votesOf = (p: Poll, n: number) => p.votes[n] ?? [];

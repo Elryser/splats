@@ -97,6 +97,6 @@ La branche `atelier` garde les scripts qui ont servi à écrire et à essayer l'
 ## 4. Ce qui n'a jamais été vérifié pour de vrai
 
 - La réparation automatique, face à un vrai changement de Nintendo. Elle est testée contre un faux SplatNet (`app/selfcheck.ts`).
-- Le bot Discord, sur un vrai serveur : tout est testé contre un faux Discord (`app/demo/discord.ts`).
+- Le bot Discord, sur un vrai serveur : tout est testé contre un faux Discord (`app/demo/discord.ts`), les sondages et les commandes des capitaines aussi.
 - Le micro dans une pièce bruyante, une vraie clé d'IA, la vibration d'un téléphone.
 - Les traductions, par des personnes dont c'est la langue.

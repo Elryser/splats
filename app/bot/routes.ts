@@ -17,6 +17,7 @@ import type { Scrim } from "./state.ts";
 import { newId, scrimCard } from "./team.ts";
 import { askNow, best, nextDue, pollMessage } from "./polls.ts";
 import { hello, menuCard, own } from "./welcome.ts";
+import { goesTo, rosterOf } from "./rosters.ts";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 const POSTING: Can[] = ["view", "send", "embeds", "files", "history"], ANSWERED: Can[] = [...POSTING, "reactions"], ASKING: Can[] = ["view", "send", "history", "polls"];
@@ -37,19 +38,21 @@ export function botPayload(app: App) {
   };
   if (!server) return base;
   const set = bot.settings(server.id), st = bot.saved(server.id), at = (ch: string, need: Can[] = POSTING) => bot.trouble(server.id, ch, need), name = (u: string) => bot.nameOf(server.id, u) ?? "?", people = (l: string[]) => l.map((id) => ({ id, name: name(id) })), now = bot.today();
-  const c1 = bot.example(server.id, set), order = (id: string | null) => server.channels.find((x) => x.id === id)?.position ?? -1;
+  const c1 = bot.example(server.id, set), plan = (p: typeof set.polls.list[number]) => goesTo(set, p).map((x) => at(x.channel, ASKING)).find((x) => x) ?? null, order = (id: string | null) => server.channels.find((x) => x.id === id)?.position ?? -1;
   base.server = {
     id: server.id, name: server.name, members: server.members, settings: set, missing: missing(serverBits(server), ASKED),
     channels: server.channels.filter(isText).sort((a, b) => order(a.parent_id) - order(b.parent_id) || a.position - b.position).map((x) => ({ id: x.id, name: x.name, group: server.channels.find((g) => g.id === x.parent_id)?.name ?? null })),
     roles: server.roles.filter((r) => r.id !== server.id && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name, color: r.color ? `#${r.color.toString(16).padStart(6, "0")}` : null, trouble: roleTrouble(server, r) })),
     trouble: {
       recap: at(set.recap.channel), rotations: at(set.rotations.channel), feats: at(set.feats.channel), week: at(set.week.channel), results: at(set.results.channel), scrims: at(set.scrims.channel, ANSWERED), sheet: at(set.scrims.sheet),
-      polls: set.polls.list.map((p) => at(p.channel, ASKING)).find((x) => x) ?? null, welcome: at(set.welcome.channel), roles: set.roles.menus.map((m) => at(m.channel, ANSWERED)).find((x) => x) ?? null,
+      polls: set.polls.list.map(plan).find((x) => x) ?? null, rosters: set.rosters.list.map((r) => at(r.channel, ANSWERED) ?? at(r.polls, ASKING)).find((x) => x) ?? null, welcome: at(set.welcome.channel), roles: set.roles.menus.map((m) => at(m.channel, ANSWERED)).find((x) => x) ?? null,
     },
-    scrims: st.scrims.map((s) => ({ id: s.id, at: s.at, format: s.format, vs: s.vs, opp: s.opp, note: s.note, weekly: s.weekly, status: s.status, result: s.result, posted: !!s.message, maps: s.set?.keys.length ?? 0, codes: codesOf(app, c1, s), yes: people(s.yes), maybe: people(s.maybe), no: people(s.no) })).sort((a, b) => b.at.localeCompare(a.at)),
+    /** Each roster's channel, and the player's own teams: one can be tied to a roster. */
+    rosters: Object.fromEntries(set.rosters.list.map((r) => [r.id, { scrims: at(r.channel, r.polls ? ANSWERED : [...ANSWERED, "polls"]), polls: at(r.polls, ASKING) }])), teams: app.accountId ? app.repo.teams(app.accountId).map((t) => ({ id: t.id, name: t.name })) : [],
+    scrims: st.scrims.map((s) => ({ id: s.id, roster: s.roster ?? null, by: s.by ?? null, at: s.at, format: s.format, vs: s.vs, opp: s.opp, note: s.note, weekly: s.weekly, status: s.status, result: s.result, posted: !!s.message, maps: s.set?.keys.length ?? 0, codes: codesOf(app, c1, s), yes: people(s.yes), maybe: people(s.maybe), no: people(s.no) })).sort((a, b) => b.at.localeCompare(a.at)),
     /** The polls prepared: what is wrong with their channel, when each one leaves next. */
-    plans: Object.fromEntries(set.polls.list.map((p) => [p.id, { trouble: at(p.channel, ASKING), next: p.on ? nextDue(p, now, st.plans[p.id]?.sent ?? null, st.plans[p.id]?.armed ?? null)?.toISOString() ?? null : null }])),
-    polls: st.polls.slice(-6).reverse().map((p) => ({ id: p.id, plan: p.plan, name: p.name, kind: p.kind, question: p.question, until: p.until, closed: p.closed, at: p.at, voters: new Set(Object.values(p.votes).flat()).size, best: p.kind === "week" ? best(p, now) : [], answers: p.answers.map((a) => ({ ...a, who: people(p.votes[a.n] ?? []) })) })),
+    plans: Object.fromEntries(set.polls.list.map((p) => [p.id, { trouble: plan(p), next: p.on ? nextDue(p, now, st.plans[p.id]?.sent ?? null, st.plans[p.id]?.armed ?? null)?.toISOString() ?? null : null }])),
+    polls: st.polls.filter((p, i, l) => !p.closed || i >= l.length - 6).reverse().map((p) => ({ id: p.id, plan: p.plan, roster: p.roster ?? null, name: p.name, kind: p.kind, question: p.question, until: p.until, closed: p.closed, at: p.at, voters: new Set(Object.values(p.votes).flat()).size, best: p.kind === "week" ? best(p, now) : [], answers: p.answers.map((a) => ({ ...a, who: people(p.votes[a.n] ?? []) })) })),
     log: st.log.slice(-30).reverse().map((l) => ({ ...l, channel: server.channels.find((x) => x.id === l.channel)?.name ?? null })),
     done: Object.fromEntries(["recap", "rotations", "feats", "week", "results", "scrim", "poll", "welcome", "roles", "message"].map((k) => [k, st.log.findLast((l) => l.what === k && l.ok)?.at ?? null])),
   };
@@ -79,12 +82,12 @@ export function example(app: App, c: Ctx, part: string, b: Record<string, unknow
   }
   if (part === "scrims") {
     const at = Date.parse(String(b.at ?? "")), s = app.bot.saved(String(b.server)).scrims.filter((x) => x.status === "planned").sort((x, y) => x.at.localeCompare(y.at)).find((x) => !b.id || x.id === b.id), word = (k: string, n: number, d = "") => (typeof b[k] === "string" ? (b[k] as string).slice(0, n) : d);
-    const base: Scrim = !b.fresh && s ? s : { id: newId(), at: new Date(c.now.getTime() + 2 * 86_400_000).toISOString(), format: "", vs: "", opp: null, note: "", weekly: false, channel: "", message: null, event: null, yes: [], maybe: [], no: [], told: [], status: "planned", result: null };
+    const base: Scrim = !b.fresh && s ? s : { id: newId(), roster: rosterOf(set, typeof b.roster === "string" ? b.roster : null)?.id ?? null, at: new Date(c.now.getTime() + 2 * 86_400_000).toISOString(), format: "", vs: "", opp: null, note: "", weekly: false, channel: "", message: null, event: null, yes: [], maybe: [], no: [], told: [], status: "planned", result: null };
     return scrimCard(c, { ...base, at: Number.isFinite(at) ? new Date(at).toISOString() : base.at, format: word("format", 30, base.format), vs: word("vs", 60, base.vs), note: word("note", 300, base.note) }, true);
   }
   if (part === "polls") {
     const p = set.polls.list.find((x) => x.id === b.id), a = p ? askNow(c, p) : null;
-    return p && a ? pollMessage(p, a) : null;
+    return p && a ? pollMessage({ ...p, role: goesTo(set, p)[0].role }, a) : null;
   }
   if (part === "commands") {
     const gun = [...repo.weaponCounts(c.acc)].sort((x, y) => y.n - x.n)[0]?.weaponId ?? "", last = repo.allMatches({ accountId: c.acc }).at(-1);

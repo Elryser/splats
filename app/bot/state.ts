@@ -9,6 +9,9 @@ export type Scrim = {
   vs: string;
   /** The opponent as SPLATS knows it from your private battles: for its sheet. */
   opp: string | null;
+  /** Whose it is, when the server has several rosters; who planned it, when a captain did. */
+  roster?: string | null;
+  by?: string;
   note: string;
   weekly: boolean;
   channel: string;
@@ -28,6 +31,7 @@ export type Scrim = {
 export type Poll = {
   id: string;
   plan: string;
+  roster?: string | null;
   name: string;
   kind: "week" | "own";
   question: string;
@@ -72,7 +76,7 @@ export type ServerState = {
   commands: string;
   log: Line[];
 };
-const MOST_DONE = 200, MOST_LOG = 60, MOST_PEOPLE = 300, KEPT_SCRIMS = 40, KEPT_POLLS = 12, MOST_SETS = 12;
+const MOST_DONE = 200, MOST_LOG = 60, MOST_PEOPLE = 300, KEPT_SCRIMS = 40, KEPT_POLLS = 60, MOST_SETS = 12;
 export const emptyState = (): ServerState => ({ since: {}, live: null, rot: null, pings: [], done: [], scrims: [], polls: [], plans: {}, sets: [], given: {}, seen: null, people: {}, commands: "", log: [] });
 const stateKey = (server: string) => `botState:${server}`, setKey = (server: string) => `botServer:${server}`;
 

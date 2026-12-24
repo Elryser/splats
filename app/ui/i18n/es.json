@@ -4066,7 +4066,17 @@
       "pollNever": "Esta vez ningún horario con {n} jugadores",
       "pollNo": "No hay ninguna encuesta ahora.",
       "pollEnds": "La encuesta se cierra {r}.",
-      "pollNudge": "falta tu voto: la encuesta se cierra {r}."
+      "pollNudge": "falta tu voto: la encuesta se cierra {r}.",
+      "capNot": "Este comando es para los capitanes.",
+      "capWhich": "Llevas varios rosters: di cuál.",
+      "capWhen": "No entiendo esa fecha. Elige un día de la lista y una hora como 21h o 20:30.",
+      "capChannel": "Este roster aún no tiene canal: se elige en SPLATS.",
+      "capPlanned": "Publicado en {c}: {t}.",
+      "capAsked": "La encuesta ya está en {c}.",
+      "capCancelled": "El scrim está cancelado.",
+      "capNothing": "No encuentro nada con ese nombre.",
+      "capFailed": "Discord lo ha rechazado. El registro de SPLATS dice por qué.",
+      "capScored": "Resultado guardado."
     },
     "cmd": {
       "n_rotation": "rotacion",
@@ -4100,7 +4110,31 @@
       "n_replays": "repeticiones",
       "h_replays": "Los códigos de repetición del último set",
       "n_poll": "disponibilidad",
-      "h_poll": "Cómo va la encuesta de la semana"
+      "h_poll": "Cómo va la encuesta de la semana",
+      "n_plan": "planear",
+      "h_plan": "Capitanes: planear un scrim",
+      "n_cancel": "cancelar",
+      "h_cancel": "Capitanes: cancelar un scrim",
+      "n_ask": "encuesta",
+      "h_ask": "Capitanes: lanzar una encuesta",
+      "o_day": "dia",
+      "d_day": "Elige el día",
+      "o_hour": "hora",
+      "d_hour": "Por ejemplo 21h o 20:30",
+      "o_team": "contra",
+      "d_team": "El nombre del equipo rival",
+      "o_format": "formato",
+      "d_format": "BO3, BO5, BO7, BO9",
+      "o_roster": "roster",
+      "d_roster": "Solo si llevas varios",
+      "o_which": "cual",
+      "d_which": "Elige de la lista",
+      "n_score": "resultado",
+      "h_score": "Capitanes: dar el resultado de un scrim",
+      "o_us": "nosotros",
+      "d_us": "Mapas ganados",
+      "o_them": "ellos",
+      "d_them": "Mapas perdidos"
     },
     "pcOnly": "Esta página se abre en tu PC.",
     "s": {
@@ -4132,7 +4166,8 @@
       "welcome": "Bienvenida",
       "roles": "Roles",
       "messages": "Mensajes",
-      "polls": "Encuestas"
+      "polls": "Encuestas",
+      "rosters": "Rosters"
     },
     "d": {
       "recap": "Tu sesión en directo y luego resumida en el mismo mensaje.",
@@ -4145,7 +4180,8 @@
       "welcome": "Unas palabras y un rol para cada nuevo miembro.",
       "roles": "Una reacción, un rol: support, slayer, disponible esta noche…",
       "messages": "Tus propios mensajes, ahora o a la hora que elijas.",
-      "polls": "Quién puede cada semana, o cualquier pregunta."
+      "polls": "Quién puede cada semana, o cualquier pregunta.",
+      "rosters": "Varios equipos en el servidor: cada uno con su canal y sus capitanes."
     },
     "h": {
       "recap": "El resumen sale al terminar tu sesión. Sustituye al de los ajustes.",
@@ -4157,7 +4193,8 @@
       "welcome": "Si tu PC estaba apagado, se saluda a los nuevos cuando vuelva.",
       "roles": "Cada uno coge sus roles con una reacción y los devuelve al quitarla.",
       "messages": "Un anuncio, unas normas, un recordatorio: escríbelo aquí y cámbialo cuando quieras.",
-      "polls": "Encuestas de Discord de verdad. SPLATS las publica cuando elijas, lee los votos y anuncia el mejor horario."
+      "polls": "Encuestas de Discord de verdad. SPLATS las publica cuando elijas, lee los votos y anuncia el mejor horario.",
+      "rosters": "Un roster es un rol, un canal y capitanes. Sus scrims y encuestas van allí."
     },
     "server": "Servidor",
     "membersN": "{n} miembros",
@@ -4302,7 +4339,10 @@
       "past": "Pasados",
       "codesN": "{a} códigos de {b}",
       "copyCodes": "Copiar los códigos",
-      "codesCopied": "Copiados"
+      "codesCopied": "Copiados",
+      "by": "Planeado por {name}",
+      "score": "Dar el resultado",
+      "scoreHelp": "SPLATS solo ve los sets que juegas tú."
     },
     "avail": {},
     "cmds": {
@@ -4478,6 +4518,23 @@
       "pickMany": "Elige una o varias respuestas",
       "vote": "Votar",
       "left": "0 votos · {t}"
+    },
+    "rosters": {
+      "add": "Añadir un roster",
+      "name": "Nombre del roster",
+      "nth": "Roster {n}",
+      "role": "Rol de los jugadores",
+      "captain": "Rol de los capitanes",
+      "captainHelp": "Planean un scrim, lo cancelan o lanzan una encuesta desde Discord, sin SPLATS. Un mismo rol puede valer para todos: cada uno solo gestiona el roster en el que juega.",
+      "team": "Su equipo en SPLATS",
+      "teamHelp": "Para dar cada resultado al roster correcto cuando hay dos scrims la misma noche.",
+      "which": "¿Para qué roster?",
+      "send": "Se envía a",
+      "one": "Un canal concreto",
+      "cmds": "Comandos de los capitanes",
+      "scrims": "Canal de los scrims",
+      "polls": "Canal de las encuestas",
+      "same": "El mismo"
     }
   },
   "bubble": {

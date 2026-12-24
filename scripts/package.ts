@@ -158,6 +158,9 @@ NOUVEAU DANS LA 1.9.3
 - Les sondages sont ceux de Discord. Celui des dispos part par exemple chaque dimanche soir : SPLATS écrit les dates, annonce le
   créneau où vous êtes assez, et relance ceux du rôle qui n'ont pas voté. Tu peux aussi écrire ta question et tes réponses, à
   choix unique ou multiple, une fois, chaque jour, chaque semaine, toutes les deux semaines ou chaque mois.
+- Plusieurs rosters sur le serveur : chacun a son salon, ses joueurs et ses capitaines, et reçoit ses scrims et ses sondages. Les
+  capitaines n'ont pas besoin de SPLATS : /prevoir, /annuler, /score et /sondage, depuis Discord, pour leur roster seulement.
+- La page Sondages montre qui a voté quoi. SPLATS ne garde que la semaine en cours : les votes d'avant sont effacés du PC.
 - Le jeton du bot reste sur ton PC, chiffré : ni dans les sauvegardes, ni sur ton téléphone. Ne le donne à personne.
 - Couleurs des win % : vert dès 50 %, orange de 40 à 49 %, rouge en dessous, sur toutes les pages qui les colorent. Avant, la
   couleur suivait ta moyenne : 50 % pouvait passer du mauvais côté. Les palettes menthe et daltonien ont leurs trois couleurs.

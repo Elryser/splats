@@ -4066,7 +4066,17 @@
       "pollNever": "Deze keer geen tijdstip met {n} spelers",
       "pollNo": "Geen poll op dit moment.",
       "pollEnds": "De poll sluit {r}.",
-      "pollNudge": "je stem ontbreekt nog: de poll sluit {r}."
+      "pollNudge": "je stem ontbreekt nog: de poll sluit {r}.",
+      "capNot": "Dit commando is voor captains.",
+      "capWhich": "Je beheert meerdere rosters: zeg welk.",
+      "capWhen": "Ik begrijp die datum niet. Kies een dag uit de lijst en een tijd als 21 uur of 20:30.",
+      "capChannel": "Dit roster heeft nog geen kanaal: dat kies je in SPLATS.",
+      "capPlanned": "Geplaatst in {c}: {t}.",
+      "capAsked": "De poll staat in {c}.",
+      "capCancelled": "De scrim is afgezegd.",
+      "capNothing": "Ik vind niets met die naam.",
+      "capFailed": "Discord weigerde. Het logboek van SPLATS zegt waarom.",
+      "capScored": "Score opgeslagen."
     },
     "cmd": {
       "n_rotation": "rotatie",
@@ -4100,7 +4110,31 @@
       "n_replays": "replays",
       "h_replays": "De replaycodes van de laatste set",
       "n_poll": "beschikbaar",
-      "h_poll": "Hoe de poll van deze week ervoor staat"
+      "h_poll": "Hoe de poll van deze week ervoor staat",
+      "n_plan": "plannen",
+      "h_plan": "Captains: een scrim plannen",
+      "n_cancel": "annuleren",
+      "h_cancel": "Captains: een scrim afzeggen",
+      "n_ask": "peiling",
+      "h_ask": "Captains: een poll starten",
+      "o_day": "dag",
+      "d_day": "Kies de dag",
+      "o_hour": "tijd",
+      "d_hour": "Bijvoorbeeld 21 uur of 20:30",
+      "o_team": "tegen",
+      "d_team": "De naam van de tegenstander",
+      "o_format": "format",
+      "d_format": "BO3, BO5, BO7, BO9",
+      "o_roster": "roster",
+      "d_roster": "Alleen als je er meer beheert",
+      "o_which": "welke",
+      "d_which": "Kies uit de lijst",
+      "n_score": "score",
+      "h_score": "Captains: de score van een scrim geven",
+      "o_us": "wij",
+      "d_us": "Gewonnen maps",
+      "o_them": "zij",
+      "d_them": "Verloren maps"
     },
     "pcOnly": "Deze pagina open je op je pc.",
     "s": {
@@ -4132,7 +4166,8 @@
       "welcome": "Welkom",
       "roles": "Rollen",
       "messages": "Berichten",
-      "polls": "Polls"
+      "polls": "Polls",
+      "rosters": "Rosters"
     },
     "d": {
       "recap": "Je sessie live gevolgd en daarna samengevat in hetzelfde bericht.",
@@ -4145,7 +4180,8 @@
       "welcome": "Een woordje en een rol voor elk nieuw lid.",
       "roles": "Eén reactie, één rol: support, slayer, vanavond vrij…",
       "messages": "Je eigen berichten, nu of op het gekozen moment.",
-      "polls": "Wie er elke week kan, of elke andere vraag."
+      "polls": "Wie er elke week kan, of elke andere vraag.",
+      "rosters": "Meerdere teams op de server: elk met een eigen kanaal en captains."
     },
     "h": {
       "recap": "Het verslag gaat weg als je sessie voorbij is. Het vervangt dat van de instellingen.",
@@ -4157,7 +4193,8 @@
       "welcome": "Stond je pc uit, dan worden nieuwkomers begroet zodra hij terug is.",
       "roles": "Iedereen pakt rollen met een reactie en geeft ze terug door die weg te halen.",
       "messages": "Een aankondiging, regels, een herinnering: schrijf het hier, wijzig het wanneer je wilt.",
-      "polls": "Echte Discord-polls. SPLATS plaatst ze op het gekozen moment, leest de stemmen en noemt het beste tijdstip."
+      "polls": "Echte Discord-polls. SPLATS plaatst ze op het gekozen moment, leest de stemmen en noemt het beste tijdstip.",
+      "rosters": "Een roster is een rol, een kanaal en captains. De scrims en polls gaan daarheen."
     },
     "server": "Server",
     "membersN": "{n} leden",
@@ -4302,7 +4339,10 @@
       "past": "Eerdere",
       "codesN": "{a} van {b} codes",
       "copyCodes": "Codes kopiëren",
-      "codesCopied": "Gekopieerd"
+      "codesCopied": "Gekopieerd",
+      "by": "Gepland door {name}",
+      "score": "Score geven",
+      "scoreHelp": "SPLATS ziet alleen de sets die jij speelt."
     },
     "avail": {},
     "cmds": {
@@ -4478,6 +4518,23 @@
       "pickMany": "Kies een of meer antwoorden",
       "vote": "Stemmen",
       "left": "0 stemmen · {t}"
+    },
+    "rosters": {
+      "add": "Roster toevoegen",
+      "name": "Naam van het roster",
+      "nth": "Roster {n}",
+      "role": "Rol van de spelers",
+      "captain": "Rol van de captains",
+      "captainHelp": "Ze plannen een scrim, zeggen hem af of starten een poll vanuit Discord, zonder SPLATS. Eén rol kan voor allen gelden: ieder beheert alleen het roster waarin hij speelt.",
+      "team": "Het team in SPLATS",
+      "teamHelp": "Om elk resultaat bij het juiste roster te zetten als er twee scrims op één avond zijn.",
+      "which": "Voor welk roster?",
+      "send": "Gaat naar",
+      "one": "Eén kanaal",
+      "cmds": "Commando's van de captains",
+      "scrims": "Kanaal voor scrims",
+      "polls": "Kanaal voor polls",
+      "same": "Hetzelfde"
     }
   },
   "bubble": {

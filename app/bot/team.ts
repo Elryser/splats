@@ -3,6 +3,7 @@
 import { opponentSheet } from "../team/team_api.ts";
 import { type Card, colon, COLOR, type Ctx, type Message, pct, plain, role, ruleOf, say, stageOf, stamp, weaponOf, who } from "./message.ts";
 import { codesField, type SetData, setMaps } from "./publish.ts";
+import { roleOf, rosterName } from "./rosters.ts";
 import type { Scrim } from "./state.ts";
 
 export const ANSWERS = ["✅", "❔", "❌"] as const;
@@ -48,7 +49,8 @@ export function scrimCard(c: Ctx, s: Scrim, call = false, set: SetData | null = 
     description: [head, end, set ? setMaps(c, set) : ""].filter(Boolean).join("\n\n"),
     fields: [...LISTS.map((k) => ({ name: `${say(c, k)} (${s[k].length})`, value: names(s[k]), inline: true })), ...(set && c.set.results.codes ? codesField(c, set) : [])], footer: over ? undefined : { text: say(c, "react") },
   };
-  const to = c.set.scrims.role;
+  const to = roleOf(c, s), name = rosterName(c.set, s.roster);
+  if (name) card.author = { name };
   return { content: call && to ? role(to) : undefined, embeds: [card], ping: { roles: call && to ? [to] : [] } };
 }
 /** An hour before: those who said yes, and those who did not decide. */
@@ -60,7 +62,7 @@ export function scrimReminder(c: Ctx, s: Scrim): Message {
 }
 /** The day before, when they are not four. */
 export function scrimShort(c: Ctx, s: Scrim): Message {
-  const to = c.set.scrims.role, n = TEAM - s.yes.length;
+  const to = roleOf(c, s), n = TEAM - s.yes.length;
   return { content: `${to ? `${role(to)} ` : ""}${scrimName(c, s)} ${stamp(s.at, "R")}. ${say(c, n > 1 ? "missingMany" : "missingOne", { n })}`, ping: { roles: to ? [to] : [] } };
 }
 /** What SPLATS knows of the opponent, for the captain's channel. */
@@ -69,9 +71,10 @@ export function sheet(c: Ctx, s: Scrim): Message | null {
   if (!o) return null;
   const guns = o.weapons.slice(0, 6).map((w) => `${weaponOf(c, w.weaponId, w.weaponName)} (${w.n})`).join("\n");
   const maps = o.maps.filter((m) => m.wr.rate != null).slice(0, 6).map((m) => `${stageOf(c, m.stageId, m.stageName)}, ${ruleOf(c, m.rule)}${colon(c)}${pct(c, m.wr.rate!)} (${m.wr.n})`).join("\n");
+  const name = rosterName(c.set, s.roster);
   return {
     embeds: [{
-      title: say(c, "sheet", { team: plain(s.vs || o.name || o.lead) }), color: COLOR.violet, description: `${stamp(s.at, "F")}`,
+      author: name ? { name } : undefined, title: say(c, "sheet", { team: plain(s.vs || o.name || o.lead) }), color: COLOR.violet, description: `${stamp(s.at, "F")}`,
       fields: [{ name: say(c, "sheetGuns"), value: guns, inline: true }, { name: say(c, "sheetMaps"), value: maps, inline: true }],
     }],
   };
