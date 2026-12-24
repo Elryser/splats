@@ -2705,6 +2705,10 @@
     "botscrims": {
       "t": "Scrims that run themselves",
       "x": "Everyone reacts to say if they're coming, the bot reminds them, then SPLATS posts the result and its replay codes."
+    },
+    "bubble": {
+      "t": "Chat with SPLATS",
+      "x": "With your AI, a bubble at the bottom right: it reads the open page, digs through your matches and remembers the conversation."
     }
   },
   "studio": {
@@ -3938,7 +3942,7 @@
       "test": "Try it",
       "testing": "It is answering…",
       "works": "It works: “{text}”",
-      "privacy": "What goes to the provider: your question and a few figures from your matches. Never a player's name, never the sound of your voice. It is your account, and it may bill you.",
+      "privacy": "What goes to the provider: your question and figures from your matches. In the bubble, also the text of the open page, except the settings, Discord and OBS. Never a player's name, never the sound of your voice. It is your account, and it may charge you.",
       "err": {
         "key": "The provider refuses this key.",
         "credit": "This account has no credit left.",
@@ -3949,7 +3953,9 @@
         "net": "This address cannot be reached.",
         "empty": "The model answered nothing. Try another one.",
         "url": "This address is not valid. Outside your home, it must start with https."
-      }
+      },
+      "bubble": "Chat bubble",
+      "bubbleHelp": "At the bottom right of every page, as long as the AI is not set to \"Never\"."
     }
   },
   "access": {
@@ -4422,5 +4428,61 @@
       "both": "Solo or in a team",
       "more": "In a team"
     }
+  },
+  "bubble": {
+    "open": "Talk to SPLATS",
+    "close": "Close the conversation",
+    "new": "New conversation",
+    "write": "Write to SPLATS",
+    "send": "Send",
+    "stop": "Stop",
+    "hello": "What are we looking at?",
+    "helloHelp": "Talk to me like a teammate. I look through your matches and read the page you have open.",
+    "where": "Your questions and the figures needed go to {p}. Other players' names never do.",
+    "whereLocal": "Everything stays on your PC.",
+    "sees": "It sees: {page}",
+    "seesNot": "It doesn't see the page",
+    "private": "It doesn't read this page",
+    "seeHelp": "Show it the open page",
+    "used": "{n} of {max} this month",
+    "usedFree": "{n} this month",
+    "step": {
+      "think": "Thinking",
+      "ask": "Looking up",
+      "page": "Reading a page",
+      "count": "Counting your matches",
+      "list": "Going through your matches",
+      "match": "Taking a close look at a match"
+    },
+    "looked": "What it looked at ({n})",
+    "retry": "Try again",
+    "settings": "AI settings",
+    "err": {
+      "full": "You have reached this month's limit. You can raise it in the settings.",
+      "failed": "I couldn't answer. Try again.",
+      "down": "The provider is down. Try later, or pick another model.",
+      "stopped": "Stopped.",
+      "busy": "One question at a time: it is still answering the last one."
+    },
+    "m": {
+      "pick": "Choose the model",
+      "quick": "Fast",
+      "deep": "Thinks more, costs more",
+      "local": "Ollama: free, nothing leaves",
+      "all": "All models ({n})",
+      "wait": "Looking for the models…"
+    },
+    "q": {
+      "explain": "Explain this page simply.",
+      "start": "What should I work on first?",
+      "last": "How did my last session go?",
+      "now": "What should I play on the current rotation?",
+      "maps": "Which map do I lose on most, and why?",
+      "match": "What made the difference in this match?",
+      "session": "Sum up this session.",
+      "xp": "What is moving my X Power right now?",
+      "team": "How do we prepare for our next scrim?"
+    },
+    "mic": "Speak instead of typing"
   }
 }

@@ -138,6 +138,14 @@ CE QUE FAIT SPLATS
 - Mises à jour en un clic.
 
 NOUVEAU DANS LA 1.9.3
+- Une bulle de conversation, en bas à droite, quand ton IA est réglée (Réglages > La voix > Avec une IA). Tu lui parles comme à
+  un coéquipier : elle voit la page ouverte, lit les autres pages, compte et compare tes matchs, ouvre ce que tu demandes, et se
+  souvient de la conversation jusqu'à ce que tu fermes SPLATS. Rien n'en est gardé sur le PC.
+- Tu changes de modèle en haut de la bulle, et tu peux passer d'un fournisseur à l'autre : chaque clé reste à sa place. Avec
+  Ollama sur ton PC, c'est gratuit et rien ne sort.
+- Ses chiffres viennent toujours de SPLATS : un nombre que SPLATS n'a pas donné n'est pas affiché, et « Ce qu'il a regardé »
+  montre d'où vient la réponse. Les pseudos ne partent jamais, ni les pages Réglages, Discord et OBS.
+- La bulle s'éteint dans les réglages de l'IA. Pas d'IA : pas de bulle, et SPLATS répond toujours dans la recherche.
 - Ton propre bot Discord : clique sur ta photo, puis Discord. SPLATS t'explique comment le créer en trois étapes, gratuitement.
   Il est en ligne tant que SPLATS tourne sur ton PC. Chaque partie se règle à part, avec l'aperçu du message.
 - Solo ou en équipe, à choisir pour chaque serveur. En solo : ta session en direct puis son récap, les rotations avec tes %,
@@ -158,6 +166,8 @@ NOUVEAU DANS LA 1.9.3
 - Facteurs de victoire : ce qui va avec tes victoires, sans prétendre que c'en est la cause.
 - Quand Nintendo met SplatNet à jour, SPLATS relit lui-même ce qui a changé et continue de récupérer tes matchs. S'il n'y arrive
   pas, le bandeau te le dit clairement, au lieu de parler d'un problème de réseau.
+- Le menu de ta photo : « Mon profil » ressort, plus grand et plus gras que le reste.
+- Correction : avec une IA, l'assistant oubliait certaines demandes (ouvrir une page, lancer une pause, se taire).
 - Correction : le bouton choisi (Cartes, Tableau, Contre, Avec...) perdait son texte quand la souris était dessus.
 - Sécurité : ta connexion Nintendo, ta clé d'IA, le mot de passe d'OBS, le lien Discord et la clé du téléphone sont maintenant
   chiffrés sur ton PC, avec la protection de Windows. Copiés ailleurs, ces fichiers ne servent à rien.

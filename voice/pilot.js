@@ -240,6 +240,7 @@ const DO = {
   },
   copy: async (o) => ({ ok: await navigator.clipboard.writeText(o.text).then(() => true, () => false) }),
   voice: (_o, env) => env.nextVoice(),
+  dictated: (o) => (dispatchEvent(new CustomEvent("splats:dictated", { detail: o.text })), { ok: true }),
   ping: () => ({ ok: true }),
 };
 /** Closes what is on top of the page. */

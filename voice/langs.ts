@@ -105,6 +105,8 @@ export function figureOf(l: Speech, figure: string): string {
  * The English names, which players write in every language (".52 Gal", "Tower Control", "roller"), each with the name to read
  * in its place, longest first. Pure.
  */
+/** A map or a weapon as the game names it in English. */
+export const englishName = (kind: "stage" | "weapon", id: string): string => (english as Record<string, Record<string, string>>)[kind]?.[numberOf(id)] ?? "";
 export function fromEnglish(lang: AppLang, l: Speech, maps: Named[], weapons: Named[]): [way: string, own: string][] {
   const out = new Map<string, string>(), names = english as { weapon: Record<string, string>; stage: Record<string, string>; nick: Record<string, string> }, seen = new Set<number>();
   const said = (s: string) => s.toLowerCase().normalize("NFC").replace(/\d+/g, (n) => ` ${figureOf(l, n)} `).replace(/[^\p{L}\p{M}\p{N}' ー-]+/gu, " ").replace(/ '|' /g, " ").replace(/\s+/g, " ").trim(), put = (way: string, own?: string) => {

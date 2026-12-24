@@ -47,17 +47,17 @@ export function talkBox(ctx, { clear, close, gone }) {
 }
 
 /** The microphone of the search: a click, then what is said is written in the field. Null while the microphone is not in use. */
-export function micButton(ctx, input) {
+export function micButton(ctx, input, { chat = false } = {}) {
   if (ctx.status?.assistant !== "talk" || ctx.status.readOnly) return null;
   let timer = 0;
   const before = input.placeholder;
-  const b = h("button", { type: "button", class: "pal-mic", "aria-pressed": "false", "aria-label": t("pal.mic"), title: t("pal.mic"), onClick: () => set(b.getAttribute("aria-pressed") !== "true", true) },
+  const b = h("button", { type: "button", class: "pal-mic", "aria-pressed": "false", "aria-label": t(chat ? "bubble.mic" : "pal.mic"), title: t(chat ? "bubble.mic" : "pal.mic"), onClick: () => set(b.getAttribute("aria-pressed") !== "true", true) },
     h("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "aria-hidden": "true" }, h("rect", { x: 9, y: 3, width: 6, height: 11, rx: 3 }), h("path", { d: "M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" })));
   const set = (on, tell) => {
     clearTimeout(timer);
     b.setAttribute("aria-pressed", String(on));
     input.placeholder = on ? t("pal.listening") : before;
-    if (tell) ctx.api.post("/api/micro/dictate", { on }).catch(() => {});
+    if (tell) ctx.api.post("/api/micro/dictate", { on, chat }).catch(() => {});
     if (on) timer = setTimeout(() => set(false, true), DICTATE_MS);
     input.focus();
   };

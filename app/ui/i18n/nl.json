@@ -2705,6 +2705,10 @@
     "botscrims": {
       "t": "Scrims regelen zichzelf",
       "x": "Iedereen reageert of hij komt, de bot herinnert aan de tijd, en SPLATS plaatst het resultaat met de replaycodes."
+    },
+    "bubble": {
+      "t": "Chat met SPLATS",
+      "x": "Met je AI een ballon rechtsonder: hij leest de open pagina, doorzoekt je gevechten en onthoudt het gesprek."
     }
   },
   "studio": {
@@ -3938,7 +3942,7 @@
       "test": "Proberen",
       "testing": "Hij antwoordt…",
       "works": "Het werkt: “{text}”",
-      "privacy": "Wat naar de aanbieder gaat: je vraag en een paar cijfers uit je gevechten. Nooit een spelersnaam, nooit je stem. Het is jouw account, en het kan je geld kosten.",
+      "privacy": "Wat naar de aanbieder gaat: je vraag en cijfers uit je gevechten. In de ballon ook de tekst van de open pagina, behalve instellingen, Discord en OBS. Nooit een spelersnaam, nooit het geluid van je stem. Het is jouw account, en het kan kosten rekenen.",
       "err": {
         "key": "De aanbieder weigert deze sleutel.",
         "credit": "Dit account heeft geen tegoed meer.",
@@ -3949,7 +3953,9 @@
         "net": "Dit adres is niet bereikbaar.",
         "empty": "Het model gaf geen antwoord. Probeer een ander.",
         "url": "Dit adres is ongeldig. Buiten je eigen netwerk moet het met https beginnen."
-      }
+      },
+      "bubble": "Gespreksballon",
+      "bubbleHelp": "Rechtsonder op elke pagina, zolang de AI niet op 'Nooit' staat."
     }
   },
   "access": {
@@ -4422,5 +4428,61 @@
       "both": "Solo of in een team",
       "more": "In een team"
     }
+  },
+  "bubble": {
+    "open": "Praat met SPLATS",
+    "close": "Gesprek sluiten",
+    "new": "Nieuw gesprek",
+    "write": "Schrijf SPLATS",
+    "send": "Versturen",
+    "stop": "Stoppen",
+    "hello": "Waar kijken we naar?",
+    "helloHelp": "Praat met me als met een teamgenoot. Ik zoek in je gevechten en lees de open pagina.",
+    "where": "Je vragen en de nodige cijfers gaan naar {p}. De namen van andere spelers nooit.",
+    "whereLocal": "Alles blijft op je pc.",
+    "sees": "Ziet: {page}",
+    "seesNot": "Ziet de pagina niet",
+    "private": "Leest deze pagina niet",
+    "seeHelp": "De open pagina laten zien",
+    "used": "{n} van {max} deze maand",
+    "usedFree": "{n} deze maand",
+    "step": {
+      "think": "Denkt na",
+      "ask": "Zoekt op",
+      "page": "Leest een pagina",
+      "count": "Telt je gevechten",
+      "list": "Loopt je gevechten na",
+      "match": "Bekijkt een gevecht van dichtbij"
+    },
+    "looked": "Wat het heeft bekeken ({n})",
+    "retry": "Opnieuw",
+    "settings": "AI-instellingen",
+    "err": {
+      "full": "Je maandlimiet is bereikt. Je kunt hem verhogen in de instellingen.",
+      "failed": "Ik kon niet antwoorden. Probeer het opnieuw.",
+      "down": "De aanbieder ligt eruit. Probeer later, of kies een ander model.",
+      "stopped": "Gestopt.",
+      "busy": "Eén vraag tegelijk: de vorige wordt nog beantwoord."
+    },
+    "m": {
+      "pick": "Model kiezen",
+      "quick": "Snel",
+      "deep": "Denkt langer na, kost meer",
+      "local": "Ollama: gratis, niets gaat eruit",
+      "all": "Alle modellen ({n})",
+      "wait": "Zoekt de modellen…"
+    },
+    "q": {
+      "explain": "Leg me deze pagina simpel uit.",
+      "start": "Waar moet ik eerst aan werken?",
+      "last": "Hoe ging mijn laatste sessie?",
+      "now": "Wat speel ik in de huidige rotatie?",
+      "maps": "Op welke map verlies ik het meest, en waarom?",
+      "match": "Wat maakte het verschil in dit gevecht?",
+      "session": "Vat deze sessie samen.",
+      "xp": "Wat beweegt mijn X-kracht op dit moment?",
+      "team": "Hoe bereiden we onze volgende scrim voor?"
+    },
+    "mic": "Praten in plaats van typen"
   }
 }

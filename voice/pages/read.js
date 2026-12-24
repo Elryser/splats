@@ -3,7 +3,7 @@
 const HEADS = "h1,h2,h3,h4,summary", SKIP = new Set(["svg", "script", "style", "option", "select", "input", "canvas", "img", "textarea"]);
 const WIDE = new Set(["div", "p", "li", "tr", "section", "article", "ul", "ol", "table", "tbody", "thead", "h1", "h2", "h3", "h4", "button", "details", "summary", "dl", "dt", "dd", "figure", "header", "footer", "label", "a"]);
 /** Not part of what the page says: its filters, its tabs, its legends, what is only there for a phone, messages on top of it. */
-const OUT = ["fbar-wrap", "mx-tabs", "ach-seg", "img-fallback", "mb-m", "toasts", "search-results", "gb", "pal", "v-n", "fat-legend", "ink-legend", "leg", "loss-legend", "mm-legend", "mm-foot", "ach-go"];
+const OUT = ["fbar-wrap", "mx-tabs", "ach-seg", "img-fallback", "mb-m", "toasts", "search-results", "gb", "pal", "v-n", "fat-legend", "ink-legend", "leg", "loss-legend", "mm-legend", "mm-foot", "ach-go", "bub"];
 const isEl = (n) => n.localName !== undefined && n.localName !== null, kids = (n) => [...n.childNodes];
 export const clean = (s) => String(s ?? "").replace(/[\s\u00a0\u202f]+/g, " ").trim();
 const hides = (n) => isEl(n) && (SKIP.has(n.localName) || n.hidden || n.getAttribute("aria-hidden") === "true" || OUT.some((c) => n.classList.contains(c)));

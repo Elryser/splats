@@ -56,6 +56,7 @@ il ne contient ni jeton ni pseudo d'autres joueurs). Message prêt à coller :
 | `app/db` | La base SQLite et ses évolutions (`MIGRATIONS`, qu'on complète sans jamais modifier les anciennes) |
 | `app/bot` | Le bot Discord du joueur : `bot.ts` décide quoi envoyer et quand, `rest.ts` et `gateway.ts` parlent à Discord. Si Discord refuse le jeton, la page Discord le dit et en redemande un |
 | `voice` | L'assistant. Ce qu'il comprend et ce qu'il dit sont dans `voice/lang`, un fichier par langue, à modifier directement |
+| `voice/chat.ts`, `app/ui/js/bubble.js` | La bulle de conversation : ce que l'IA peut demander à SPLATS (`voice/table.ts` compte les matchs), et ce que la fenêtre affiche |
 | `scripts/controle` | Les calculs refaits sans SPLATS (`calculs.py`), et le taux de « sûr » dus au hasard (`hasard.ts`) |
 | `launcher` | `SPLATS.exe` et le programme du micro, en C |
 | `scripts/package.ts` | Fabrique le paquet, et contient les notes de chaque version |
@@ -76,6 +77,7 @@ La branche `atelier` garde les scripts qui ont servi à écrire et à essayer l'
 | La réparation ne relit SplatNet qu'une fois par heure | `tests/web_app_test.ts` |
 | Les dossiers avec espaces et accents marchent | `tests/archive_test.ts`, et la compilation lance tout depuis « SPLATS test é » |
 | Le bot Discord publie, répond, et ajoute les codes replay après coup | `tests/bot_test.ts` et `tests/bot_line_test.ts`, contre un faux Discord |
+| L'IA ne reçoit aucun pseudo, et un chiffre inventé n'est pas affiché | `tests/chat_test.ts` et `tests/voice_ai_test.ts` |
 | Les secrets sont chiffrés, clé d'IA comprise | `tests/vault_test.ts`, et une recherche en clair sous Windows |
 
 ### Commandes

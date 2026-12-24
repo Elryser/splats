@@ -37,6 +37,7 @@ export const SETTINGS = [
   { section: "voice", key: "micro.title", help: "micro.help" },
   { section: "voice", key: "micro.coach", help: "micro.coachHelp" },
   { section: "voice", key: "micro.ai.title", help: "micro.ai.help" },
+  { section: "voice", key: "micro.ai.bubble", help: "micro.ai.bubbleHelp" },
   { section: "voice", key: "micro.call", help: "micro.callHelp" },
   { section: "voice", key: "micro.live", help: "micro.liveHelp" },
   { section: "voice", key: "micro.key", help: "micro.keyHelp" },

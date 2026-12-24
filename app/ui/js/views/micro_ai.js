@@ -6,11 +6,14 @@ import { L } from "./common.js";
 
 const CAPS = [100, 300, 1000, 0];
 
-export function aiBlock(ctx, { row, pick }) {
+/** `bubble`: the chat bubble's own switch, kept with the assistant's settings. */
+export function aiBlock(ctx, { row, pick, check, bubble }) {
   const box = h("div", { class: "stack" });
   let ai = null, models = null, said = null, busy = false;
   const save = async (part) => {
     ai = await ctx.api.post("/api/micro/ai", part).catch(() => ai);
+    // The bubble comes and goes with it.
+    ctx.refreshStatus?.().catch(() => {});
     if ("provider" in part || "key" in part || "url" in part) models = null, said = null;
     draw();
     if (models === null) await list();
@@ -50,6 +53,7 @@ export function aiBlock(ctx, { row, pick }) {
         row(t("micro.ai.model"), pick(ai.model, [["", models?.auto ? t("micro.ai.autoIs", { m: models.auto }) : t("micro.ai.auto")], ...(models?.list ?? (ai.model ? [ai.model] : [])).map((m) => [m, m])], t("micro.ai.model"), (model) => save({ model })), t("micro.ai.modelHelp")),
         row(t("micro.ai.when"), pick(ai.when, ["off", "lost", "always"].map((w) => [w, t(`micro.ai.w.${w}`)]), t("micro.ai.when"), (when) => save({ when })), t("micro.ai.whenHelp")),
         row(t("micro.ai.cap"), pick(ai.cap, CAPS.map((c) => [c, c ? t("micro.ai.capN", { n: n0(c) }) : t("micro.ai.capNone")]), t("micro.ai.cap"), (c) => save({ cap: Number(c) })), t(ai.full ? "micro.ai.full" : "micro.ai.used", { n: n0(ai.used.n), k: n0(ai.used.input + ai.used.output) })),
+        row(t("micro.ai.bubble"), check(bubble.on, bubble.keep, t("settings.on")), t("micro.ai.bubbleHelp")),
         h("div", { class: "set-inline" }, h("button", { type: "button", class: "btn-small", disabled: busy, onClick: test }, t(busy ? "micro.ai.testing" : "micro.ai.test")), said ? h("span", { role: "status" }, said) : null),
       ] : null,
       h("p", { class: "muted small-note" }, t("micro.ai.privacy")));

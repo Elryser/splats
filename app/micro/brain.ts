@@ -28,6 +28,8 @@ export type Host = {
   /** For the tests: what stands for the network. */
   get?: typeof fetch;
 };
+/** What the assistant looks at before it answers: for the bubble. */
+export type ChatStep = { kind: string; text: string };
 export type HeardLine = { text: string; ask: string | null; answer: string; at: string };
 export interface Brain {
   /** What must be listened for; `phrases` only when they changed. `loose`, `always`: what is heard again without the list. */
@@ -37,12 +39,14 @@ export interface Brain {
   ask(text: string): Promise<{ parts: Part[]; ask: string | null; page: string | null; listen: boolean; /** What can be answered with a click. */ next: string[]; /** It has only done something, which shows: nothing to read. */ done: boolean }>;
   /** A question from the player's Discord server (1.9.3): figures only, nothing is done, nobody is named. */
   tell?(text: string, ai: boolean): Promise<string | null>;
+  /** The chat bubble (1.9.3): what was said, a question (what it looks at is told as it goes), or a new conversation. */
+  chat?(what: "view" | "ask" | "clear", body?: Record<string, unknown>, o?: { step?: (s: ChatStep) => void; signal?: AbortSignal }): Promise<unknown>;
   /** The player's own language model, for the settings page: what is set, a change, the models of the account, a try. */
   ai(what: "view" | "save" | "models" | "test", body?: Record<string, unknown>): Promise<unknown>;
   /** What a window did with an order, or shows. */
   shown(body: Record<string, unknown>): void;
   /** The player clicked the microphone of the search: what is said next goes there. */
-  dictate(on: boolean): void;
+  dictate(on: boolean, /** To the chat bubble. */ chat?: boolean): void;
   /** After a losing streak, the voice may offer to time a break: a yes is enough. */
   offerBreak(): Part[];
   /** A word of the coach on the match that has just ended; empty: nothing worth saying. */

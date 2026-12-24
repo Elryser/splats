@@ -110,7 +110,7 @@ export function microCard(ctx, s, { row, check, save }) {
     v().on && talks() ? mic() : null,
     v().text || v().on ? [
       row(t("micro.coach"), pick(v().coach, [2, 1, 0].map((n) => [n, t(`micro.coach${n}`)]), t("micro.coach"), (x) => keep({ coach: Number(x) })), t("micro.coachHelp")),
-      fold("ai", t("micro.ai.title"), aiBlock(ctx, { row, pick })),
+      fold("ai", t("micro.ai.title"), aiBlock(ctx, { row, pick, check, bubble: { on: v().bubble !== false, keep: (x) => keep({ bubble: x }) } })),
       fold("what", t("micro.what"), [examples(), h("p", { class: "muted set-help" }, t("micro.whatHelp"))]),
       missed(),
     ] : null,

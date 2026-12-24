@@ -2705,6 +2705,10 @@
     "botscrims": {
       "t": "Les scrims s'organisent tout seuls",
       "x": "Chacun réagit pour dire s'il vient, le bot rappelle l'heure, puis SPLATS poste le résultat et ses codes replay."
+    },
+    "bubble": {
+      "t": "Discute avec SPLATS",
+      "x": "Avec ton IA, une bulle en bas à droite : il lit la page ouverte, fouille tes matchs et se souvient de la conversation."
     }
   },
   "studio": {
@@ -3938,7 +3942,7 @@
       "test": "Essayer",
       "testing": "Il répond…",
       "works": "Ça marche : « {text} »",
-      "privacy": "Ce qui part chez le fournisseur : ta question et quelques chiffres de tes matchs. Jamais un pseudo, jamais le son de ta voix. C'est ton compte, et il peut te facturer.",
+      "privacy": "Ce qui part chez le fournisseur : ta question et des chiffres de tes matchs. Dans la bulle, aussi le texte de la page ouverte, sauf les réglages, Discord et OBS. Jamais un pseudo, jamais le son de ta voix. C'est ton compte, et il peut te facturer.",
       "err": {
         "key": "Le fournisseur refuse cette clé.",
         "credit": "Il n'y a plus de crédit sur ce compte.",
@@ -3949,7 +3953,9 @@
         "net": "Impossible de joindre cette adresse.",
         "empty": "Le modèle n'a rien répondu. Essaies-en un autre.",
         "url": "Cette adresse n'est pas valable. Hors de chez toi, elle doit commencer par https."
-      }
+      },
+      "bubble": "Bulle de conversation",
+      "bubbleHelp": "En bas à droite de chaque page, tant que l'IA n'est pas sur « Jamais »."
     }
   },
   "access": {
@@ -4422,5 +4428,61 @@
       "both": "Solo ou en équipe",
       "more": "En équipe"
     }
+  },
+  "bubble": {
+    "open": "Parler à SPLATS",
+    "close": "Fermer la conversation",
+    "new": "Nouvelle conversation",
+    "write": "Écris à SPLATS",
+    "send": "Envoyer",
+    "stop": "Arrêter",
+    "hello": "On regarde quoi ?",
+    "helloHelp": "Parle-moi comme à un coéquipier. Je cherche dans tes matchs, et je lis la page ouverte.",
+    "where": "Tes questions et les chiffres utiles partent chez {p}. Les pseudos des autres joueurs, jamais.",
+    "whereLocal": "Tout reste sur ton PC.",
+    "sees": "Il voit : {page}",
+    "seesNot": "Il ne voit pas la page",
+    "private": "Il ne lit pas cette page",
+    "seeHelp": "Lui montrer la page ouverte",
+    "used": "{n} sur {max} ce mois-ci",
+    "usedFree": "{n} ce mois-ci",
+    "step": {
+      "think": "Il réfléchit",
+      "ask": "Il cherche",
+      "page": "Il lit une page",
+      "count": "Il compte tes matchs",
+      "list": "Il relit tes matchs",
+      "match": "Il regarde un match de près"
+    },
+    "looked": "Ce qu'il a regardé ({n})",
+    "retry": "Réessayer",
+    "settings": "Réglages de l'IA",
+    "err": {
+      "full": "Ta limite du mois est atteinte. Tu peux l'augmenter dans les réglages.",
+      "failed": "Je n'ai pas réussi à répondre. Réessaie.",
+      "down": "Le fournisseur est en panne. Réessaie plus tard, ou change de modèle.",
+      "stopped": "Arrêté.",
+      "busy": "Une question à la fois : il répond encore à la dernière."
+    },
+    "m": {
+      "pick": "Choisir le modèle",
+      "quick": "Rapide",
+      "deep": "Réfléchit plus, coûte plus cher",
+      "local": "Ollama : gratuit, rien ne sort",
+      "all": "Tous les modèles ({n})",
+      "wait": "Il cherche les modèles…"
+    },
+    "q": {
+      "explain": "Explique-moi cette page simplement.",
+      "start": "Qu'est-ce que je dois travailler en premier ?",
+      "last": "Comment s'est passée ma dernière session ?",
+      "now": "Je joue quoi sur la rotation en cours ?",
+      "maps": "Sur quelle map je perds le plus, et pourquoi ?",
+      "match": "Qu'est-ce qui a fait la différence dans ce match ?",
+      "session": "Résume-moi cette session.",
+      "xp": "Qu'est-ce qui fait bouger mon XP en ce moment ?",
+      "team": "Comment préparer notre prochain scrim ?"
+    },
+    "mic": "Parler au lieu d'écrire"
   }
 }

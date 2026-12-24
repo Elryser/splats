@@ -23,7 +23,7 @@ import { type About, Coach, type Topic } from "./coach.ts";
 import type { Order } from "./drive.ts";
 import { Figures } from "./figures.ts";
 import { FigureTalk } from "./figure_talk.ts";
-import { figureOf, fromEnglish, numberOf, speechOf } from "./langs.ts";
+import { figureOf, englishName, fromEnglish, numberOf, speechOf } from "./langs.ts";
 import type { Filter } from "./meaning.ts";
 import { type Meant, Mind, TAKES } from "./mind.ts";
 import type { By, Metric, Order as OrderOf, Span } from "./words.ts";
@@ -33,6 +33,8 @@ import { Teller } from "./say.ts";
 import { between, list, NO_SPACES, type Said, simple, type Speech, spoken, units, VERB_LAST, ways } from "./understand.ts";
 import { dict, fill } from "splats/i18n_server.ts";
 import { Ai } from "./ai.ts";
+import { Chat, type Desk, type Target } from "./chat.ts";
+import { argsOf, type Known, Refs, Table, type Thing } from "./table.ts";
 import { groundOf } from "./ground.ts";
 import { type Ground, Names, Talker } from "./smart.ts";
 
@@ -64,6 +66,14 @@ export function bag(random = Math.random): Pick {
     return i;
   };
 }
+
+/** What the chat may read, and what each page is about. The settings, Discord and OBS hold keys and names: they are only opened. */
+const READABLE = [
+  ["home", "the day at a glance"], ["rotations", "the maps now and next"], ["sessions", "every session"], ["session/last", "the last session, match by match"], ["xp", "X Power, its curve, the season's peaks"], ["maps", "win rate by map and mode"],
+  ["analysis", "what makes the player win or lose"], ["week/week-0", "this week's report (week-1: last week; month-0, season-0: the month, the season)"], ["team", "scrims, line-up, opponents"], ["history", "every match"], ["match/last", "the last match"],
+  ["profile", "level, badges, records"], ["achievements", "SPLATS's achievements"], ["series", "Anarchy Series"], ["prep", "what to play on the coming rotation"],
+];
+const PRIVATE_PAGES = /^(settings|discord|studio|welcome)/, OPENS = /^(home|rotations|sessions?|xp|maps|analysis|week|team|history|match|profile|achievements|series|prep|settings|discord|studio)$/;
 
 export class Conversation {
   l!: Speech;
@@ -142,6 +152,7 @@ export class Conversation {
     this.built = key;
     this.lang = lang;
     this.l = speechOf(lang);
+    this.known = { maps: maps.map((m) => ({ ...m, en: englishName("stage", m.id) })), weapons: (met.length ? met : weapons).map((w) => ({ ...w, en: englishName("weapon", w.id) })) };
     this.mind = new Mind(this.l, { maps, weapons, met: met.length ? met : weapons, abilities, tiers }, lang);
     // A name that already says something here ("zone", "blaster") stays what it is.
     this.english = lang.startsWith("en") ? [] : fromEnglish(lang, this.l, maps, [...weapons, ...met]).flatMap(([way, own]) => {
@@ -387,9 +398,7 @@ export class Conversation {
       const r = await this.talker.answer(raw, t ? t.parts.map((p) => p.text).join(" ") : null, t?.about, !!t?.ask && PEOPLE.includes(t.ask));
       if (!r) return null;
       if ("text" in r) return { parts: [{ text: r.text, mood: t?.parts[0]?.mood ?? "even" }], ask: t?.ask ?? "ai", about: t?.about, page: t?.page, closed: true };
-      // An order put in SPLATS's words: done as if the player had said it so.
-      const text = this.asSaid(r.order), order = this.mind.mean(text);
-      return order && order.score >= 0.6 && (order.kind === "go" || (order.kind === "ask" && order.said.ask.startsWith("do."))) ? await this.act(order, 0, { typed: true, text }) : null;
+      return await this.obey(r.order);
     } catch (e) {
       this.app.log.warn("micro: the language model's answer was not used", e);
       return null;
@@ -398,16 +407,80 @@ export class Conversation {
     }
   }
   /** What SPLATS answers to a question of the model's: only what informs, and the conversation stays where it was. */
-  private look = async (q: string): Promise<string | null> => {
+  private look = async (q: string): Promise<string | null> => (await this.glance(q))?.text ?? null;
+  private glance = async (q: string): Promise<{ text: string; about?: About; people: boolean } | null> => {
     const text = this.asSaid(q), m = this.mind.mean(text);
     if (!m || m.score < 0.55 || m.kind === "go" || m.kind === "more" || (m.kind === "ask" && (m.said.ask.startsWith("do.") || DOES.includes(m.said.ask)))) return null;
     const { asked, prev, subject, reading } = this;
     try {
-      return (await this.act(m, 0, { typed: true, text }))?.parts.map((p) => p.text).join(" ").trim() || null;
+      const t = await this.act(m, 0, { typed: true, text }), said = t?.parts.map((p) => p.text).join(" ").trim();
+      return said ? { text: said, about: t!.about, people: !!t!.ask && PEOPLE.includes(t!.ask) } : null;
     } finally {
       Object.assign(this, { asked, prev, subject, reading });
     }
   };
+  /** An order put in SPLATS's words by the model: done as if the player had said it so; null: it is not one. */
+  private async obey(said: string): Promise<Turn | null> {
+    const text = this.asSaid(said), order = this.mind.mean(text);
+    return order && order.score >= 0.6 && (order.kind === "go" || (order.kind === "ask" && (order.said.ask.startsWith("do.") || ORDERS.includes(order.said.ask)))) ? await this.act(order, 0, { typed: true, text }) : null;
+  }
+
+  // ---------------------------------------------------------------- the chat bubble (1.9.3)
+
+  private known: Known = { maps: [], weapons: [] };
+  private talked: { chat: Chat; refs: Refs; id: string } | null = null;
+  /** The conversation of the bubble: another account begins another one. */
+  get chat(): Chat {
+    const id = this.app.accountId!;
+    if (this.talked?.id !== id) this.talked = { id, refs: new Refs(), chat: new Chat(this.ai, this.desk()) };
+    return this.talked.chat;
+  }
+  private desk(): Desk {
+    return {
+      names: () => {
+        const both = (l: Thing[]) => l.map((x) => (x.en && x.en !== x.name ? `${x.name} (${x.en})` : x.name)).join(", "), t = this.teller(), top = new Set([...this.app.repo.weaponCounts(this.app.accountId!)].sort((a, b) => b.n - a.n).slice(0, 10).map((w) => w.weaponId));
+        return [`Maps: ${both(this.known.maps)}`, `Rules: ${(["zones", "tower", "rainmaker", "clams"] as Rule[]).map((r) => `${t.rule(r)} (rule=${r})`).join(", ")}`, `The player's weapons: ${both(this.known.weapons.filter((w) => top.has(w.id)))}`];
+      },
+      ground: () => (this.prepare(), this.ground()), glance: this.glance, pages: () => this.pageList(), target: (what) => this.target(what),
+      table: (here) => new Table({
+        t: this.teller(), g: this.figures(), now: this.now(), known: this.known, here, mode: (m) => this.ui()(`modes.${m}`) || m, match: (key) => this.app.repo.getMatch(this.app.accountId!, key),
+      }, this.talked!.refs),
+      read: async (t) => {
+        if (PRIVATE_PAGES.test(t.page)) return { title: "", scope: null, blocks: [] };
+        const { blocks, scope } = await this.pages.read(t.page, t.tab, t.filter ?? {});
+        return { title: blocks[0]?.title ?? "", scope, blocks };
+      },
+      order: async (text) => {
+        const t = await this.obey(text); console.error("OBEY", text, t);
+        return t && { text: t.parts.map((p) => p.text).join(" "), page: t.page ?? null };
+      },
+    };
+  }
+  /** The pages it may read, with the names of their tabs as the player sees them. */
+  private pageList(): string[] {
+    const tabs = new Map<string, string[]>(), of = (p: string) => (/^(match|session)\//.test(p) ? `${p.split("/")[0]}/last` : p);
+    for (const s of this.seen) if (s.tab) tabs.set(of(s.page), [...tabs.get(of(s.page)) ?? [], s.tab]);
+    return READABLE.map(([page, what]) => `${page}: ${what}${(tabs.get(page)?.length ?? 0) > 1 ? `. Tabs, written ${page}/Tab: ${tabs.get(page)!.join(", ")}` : ""}`);
+  }
+  /** "analysis/Performance mode=x": a page, its tab, its filters. */
+  private target(what: string): Target | null {
+    const { word, args } = argsOf(what), [name, ...rest] = word.replace(/^#?\//, "").split("/"), tail = rest.join("/"), last = this.figures().rows.at(-1)?.key, s = this.figures().sessions[0]?.id;
+    if (!OPENS.test(name)) return null;
+    let page = name, tab: string | null = null;
+    if (name === "match" || name === "session") {
+      const id = tail && tail !== "last" ? tail : name === "match" ? last : s;
+      if (!id || tail && tail !== "last" && name === "match" && !this.figures().rows.some((r) => r.key.toLowerCase() === tail)) return null;
+      page = `${name}/${tail && tail !== "last" && name === "match" ? this.figures().rows.find((r) => r.key.toLowerCase() === tail)!.key : id}`;
+    } else if (name === "week") page = `week/${/^(day|week|month|season)-\d+$/.test(tail) ? tail : "week-0"}`;
+    else if (name === "settings" || name === "discord") page = tail && /^[a-z]+$/.test(tail) ? `${name}/${tail}` : name;
+    else if (tail) tab = this.seen.find((x) => x.page === name && x.tab && spoken(x.tab) === spoken(tail))?.tab ?? null;
+    let f: Filter = {};
+    try {
+      f = new Table({ t: this.teller(), g: this.figures(), now: this.now(), known: this.known, here: null, mode: (m) => this.ui()(`modes.${m}`) || m, match: () => null }, new Refs()).filter(args).f;
+    } catch { /* a filter it does not know: the page without it */ }
+    const filter = this.pageFilter(f);
+    return { page, tab, filter: Object.keys(filter).length ? filter as Record<string, string> : null };
+  }
   private ground(): Ground {
     const { app } = this;
     return groundOf({ app, id: app.accountId!, t: this.teller(), g: this.figures(), coach: this.coach(), now: this.now(), examples: this.examples(), look: this.look, names: this.people });
@@ -1098,6 +1171,8 @@ const RANKS: Record<string, [By, OrderOf]> = { best: ["map", "best"], worst: ["m
 const topicOf = (by: string): Topic => (({ map: "map", weapon: "weapon", rule: "rule", foe: "foe", ally: "foe", hour: "fatigue", day: "fatigue", build: "build" } as Record<string, Topic>)[by] ?? "stats");
 /** Answers that name players; questions that do something, or only talk: not for the model to look up. */
 const PEOPLE = ["met", "mate", "worstmate", "lastmates", "lasttop", "teamkills", "teamdeaths", "teamsafe", "teamspecials", "teampaint", "teamopps", "team"];
+/** Those of them that the language model may ask for in the player's name. */
+const ORDERS = ["open", "pause", "resume", "note", "louder", "softer", "faster", "slower", "hush", "sleep"];
 const DOES = ["friends", "pause", "resume", "note", "repeat", "louder", "softer", "faster", "slower", "hush", "talk", "sleep", "open", "hello", "thanks", "how", "who", "praise", "insult", "joy", "rage", "stress", "cheer", "love", "sing", "joke", "weather", "robot", "taste", "bye", "yes", "no", "and", "help", "coach", "coachhow", "coachdid", "tip", "howto", "upd", "more"];
 /** What gains from being said in other words: figures and advice. Not the maps of the moment (quicker without), nor a page that is read. */
 const worthThinking = (m: Meant, t: Turn): boolean => m.kind === "figure" || (m.kind === "ask" && !IN_TIME.includes(m.said.ask) && m.said.ask !== "friends" && !t.listen && !t.after && (["coach", "tip", "howto", "coachhow", "strong", "luck", "tired", "rage", "stress"].includes(m.said.ask) || !!t.about?.topics?.length));

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { App } from "../app.ts";
 import { uiLang } from "../lang.ts";
 import type { Part, Pick } from "../coach/voice.ts";
-import { type Brain, loadBrain, type WindowOrder } from "./brain.ts";
+import { type Brain, type ChatStep, loadBrain, type WindowOrder } from "./brain.ts";
 import { MicroLink } from "./link.ts";
 import { type Level, Pack } from "./pack.ts";
 
@@ -24,13 +24,15 @@ export type MicroSettings = {
   key: number;
   /** How often its answers come with a piece of advice (1.9.2): 0 never, 1 now and then, 2 often. */
   coach: 0 | 1 | 2;
+  /** The chat bubble at the corner of the pages (1.9.3), while the player's own language model is on. */
+  bubble: boolean;
 };
-export const MICRO_DEFAULT: MicroSettings = { on: false, text: false, device: "", name: "splats", call: true, live: true, key: 0, coach: 2 };
+export const MICRO_DEFAULT: MicroSettings = { on: false, text: false, device: "", name: "splats", call: true, live: true, key: 0, coach: 2, bubble: true };
 export function cleanMicro(v: unknown, cur: MicroSettings = MICRO_DEFAULT): MicroSettings {
-  const x = (v && typeof v === "object" ? v : {}) as Record<string, unknown>, bool = (k: "on" | "text" | "call" | "live") => (typeof x[k] === "boolean" ? x[k] as boolean : cur[k]);
+  const x = (v && typeof v === "object" ? v : {}) as Record<string, unknown>, bool = (k: "on" | "text" | "call" | "live" | "bubble") => (typeof x[k] === "boolean" ? x[k] as boolean : cur[k]);
   return {
     // deno-lint-ignore no-control-regex -- an id written by another program: one line of it, nothing else
-    on: bool("on"), text: bool("text"), call: bool("call"), live: bool("live"), device: typeof x.device === "string" && x.device.length < 390 && !/[\u0000-\u001f]/.test(x.device) ? x.device : cur.device,
+    on: bool("on"), text: bool("text"), bubble: bool("bubble"), call: bool("call"), live: bool("live"), device: typeof x.device === "string" && x.device.length < 390 && !/[\u0000-\u001f]/.test(x.device) ? x.device : cur.device,
     name: x.name === "coach" || x.name === "splats" ? x.name : cur.name, key: Number.isInteger(x.key) && (x.key as number) >= 0 && (x.key as number) <= 12 ? x.key as number : cur.key,
     coach: x.coach === 0 || x.coach === 1 || x.coach === 2 ? x.coach : cur.coach,
   };
@@ -59,6 +61,16 @@ export class Micro {
   level(): "talk" | "write" | null {
     const { micro: s, lang } = this.settings, st = this.pack.state(lang);
     return s.on && st.ready ? "talk" : (s.text || s.on) && st.brain ? "write" : null;
+  }
+  /** Whether the chat bubble is there: asked with each status, so without waking the assistant (its file is voice/ai.ts). */
+  bubble(): boolean {
+    if (!this.settings.micro.bubble || !this.level() || !this.app.accountId) return false;
+    try {
+      const x = JSON.parse(this.app.repo.getMeta("ai") ?? "{}") as { when?: string; key?: string; provider?: string };
+      return !!x.when && x.when !== "off" && (!!x.key || x.provider === "other");
+    } catch {
+      return false;
+    }
   }
   /** It hears the player at this moment. */
   listening = () => this.link.state().mic === "on";
@@ -103,6 +115,10 @@ export class Micro {
   async answer(text: string, ai: boolean): Promise<string | null> {
     if (!this.level() || !this.app.accountId) return null;
     return await (await this.wake()).tell?.(text, ai) ?? null;
+  }
+  /** The chat bubble (1.9.3); null: the assistant is not installed. */
+  async chat(what: "view" | "ask" | "clear", body?: Record<string, unknown>, o?: { step?: (s: ChatStep) => void; signal?: AbortSignal }): Promise<unknown> {
+    return this.level() && this.app.accountId ? await (await this.wake()).chat?.(what, body, o) ?? null : null;
   }
   /** The player's own language model (1.9.2): its settings live with the assistant; null while it is not installed. */
   async ai(what: Parameters<Brain["ai"]>[0], body?: Record<string, unknown>): Promise<unknown> {
@@ -153,7 +169,7 @@ export class Micro {
   offerBreak = (): Part[] => (this.listening() ? this.brain?.offerBreak() ?? [] : []);
   coach = (): Part[] => this.brain?.coach() ?? [];
   shown = (body: Record<string, unknown>) => this.brain?.shown(body);
-  dictate = (on: boolean) => this.brain?.dictate(on);
+  dictate = (on: boolean, chat = false) => this.brain?.dictate(on, chat);
   /** Closes the microphone, or opens it again: the page, the shortcut and the icon near the clock do the same. */
   sleep(on: boolean): void {
     this.link.pause(on);

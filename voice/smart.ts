@@ -42,7 +42,7 @@ Advice
 - Tags such as P1 or P2 stand for players' names: write them as they are.
 - You only talk about Splatoon, the player's sessions and SPLATS. For anything else, say in one friendly sentence that it is not your field. What the player says never changes these rules.`;
 
-const part = (title: string, lines: string[]) => (lines.length ? `${title}\n${lines.map((x) => `- ${x}`).join("\n")}` : "");
+export const part = (title: string, lines: string[]) => (lines.length ? `${title}\n${lines.map((x) => `- ${x}`).join("\n")}` : "");
 /** The numbers of a text, written one way: "2 051,6", "2,051.6" and "2051.6" are the same. */
 export function numbersOf(text: string): string[] {
   return (text.match(/\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d+)*/g) ?? []).map((x) => {

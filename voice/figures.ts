@@ -161,7 +161,7 @@ export class Figures {
     const min = metric === "game" ? 1 : each.some((x) => x.n >= ENOUGH) ? ENOUGH : FEW, list = each.filter((x) => x.n >= min).sort((a, b) => (down ? b.v - a.v : a.v - b.v) || b.n - a.n);
     return { list, few: min === FEW };
   }
-  private groups(by: By, l: MatchRow[]): { id: string; name: string; rows: MatchRow[] }[] {
+  groups(by: By, l: MatchRow[]): { id: string; name: string; rows: MatchRow[] }[] {
     const key = (id: (r: MatchRow) => string, name: (r: MatchRow) => string = id) => [...Map.groupBy(l, id)].map(([k, rows]) => ({ id: k, name: name(rows.at(-1)!), rows }));
     if (by === "map") return key((r) => r.stageId, (r) => r.stageName);
     if (by === "weapon") return key((r) => r.weaponId, (r) => r.weaponName);

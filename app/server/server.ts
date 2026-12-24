@@ -226,8 +226,29 @@ async function status(app: App) {
     // 1.9.2: what the voice said last, for the phone's subtitles; whether SPLATS can be written to, or talked to.
     said: app.settings().access.captions || app.settings().access.vibrate ? app.voiceRoom.written : null,
     assistant: app.micro.level(),
+    // 1.9.3: the chat bubble, once the player's own language model is on.
+    bubble: app.micro.bubble(),
     settings: app.settings(),
   };
+}
+
+/** One JSON object a line: { step }, { step }..., then { line }. The window going away, or its "stop", stops the question. */
+function chatStream(app: App, b: Record<string, unknown>): Response {
+  const stop = new AbortController(), enc = new TextEncoder();
+  if (!String(b.text ?? "").trim()) return json({ code: "bad_request" }, 400);
+  const out = new ReadableStream<Uint8Array>({
+    start(ctl) {
+      const send = (v: unknown) => {
+        if (!stop.signal.aborted) ctl.enqueue(enc.encode(`${JSON.stringify(v)}\n`));
+      };
+      app.micro.chat("ask", b, { step: (step) => send({ step }), signal: stop.signal }).catch((e) => (app.log.warn("micro: the chat failed", e), { error: "failed" })).then((line) => {
+        send({ line: line ?? { error: "not_installed" } });
+        if (!stop.signal.aborted) ctl.close();
+      });
+    },
+    cancel: () => stop.abort(),
+  });
+  return new Response(out, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 }
 
 const IMG_TYPES: Record<string, string> = {
@@ -419,12 +440,19 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const text = String((await body(req))?.text ?? "").trim();
       return text ? json(await app.micro.ask(text) ?? { code: "not_installed" }) : json({ code: "bad_request" }, 400);
     }
+    // The chat bubble (1.9.3): what was said; a question, whose steps then answer come one line at a time; a new conversation.
+    if (p === "/api/micro/chat") {
+      if (req.method === "GET") return json(await app.micro.chat("view") ?? { code: "not_installed" });
+      if (req.method === "DELETE") return json(await app.micro.chat("clear") ?? { code: "not_installed" });
+      if (req.method === "POST") return chatStream(app, await body(req) ?? {});
+    }
     if (req.method === "POST" && p === "/api/micro/shown") {
       app.micro.shown(await body(req) ?? {});
       return json({ ok: true });
     }
     if (req.method === "POST" && p === "/api/micro/dictate") {
-      app.micro.dictate((await body(req))?.on === true);
+      const b = await body(req);
+      app.micro.dictate(b?.on === true, b?.chat === true);
       return json({ ok: true });
     }
     // The player's own language model: its key comes in, and never goes out again.

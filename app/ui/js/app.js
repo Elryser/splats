@@ -15,6 +15,7 @@ import { errorCard, loading } from "./views/states.js";
 import { pauseFromAlerts } from "./views/pause.js";
 import { achPill } from "./ach_badge.js";
 import { followVoice } from "./voice_live.js";
+import { followBubble } from "./bubble.js";
 import { tellAlerts, tellSaid } from "./captions.js";
 import { quietCard } from "./views/achievements.js";
 
@@ -74,6 +75,7 @@ const ctx = {
     const prevAccount = ctx.status?.accountId;
     ctx.status = await api.get("/api/status");
     followVoice(api, ctx.status, driven);
+    followBubble(ctx, driven);
     tellLast();
     keepFresh(ctx.status.version); // left open during an update (the panel in OBS, the phone)
     pollAlerts();
@@ -195,7 +197,7 @@ function accountMenu(acc) {
       item(t("account.profile"), () => {
         close();
         ctx.navigate("#/profile");
-      }),
+      }, { class: "menu-item me" }),
       item(t("account.settings"), () => {
         close();
         ctx.navigate("#/settings");
@@ -364,7 +366,7 @@ function closeMenu(focusBack = true) {
 function openMenu(current) {
   closeMenu(false);
   const here = NAV_OF[current] ?? current;
-  const link = (v, label) => h("a", { href: `#/${v}`, "aria-current": v === here ? "page" : null, onClick: () => closeMenu(false) }, label);
+  const link = (v, label, cls = null) => h("a", { href: `#/${v}`, class: cls, "aria-current": v === here ? "page" : null, onClick: () => closeMenu(false) }, label);
   menuSheet = h("div", {
     class: "menu-sheet", id: "menu-sheet", role: "dialog", "aria-modal": "true", "aria-label": t("nav.main"),
     onKeydown: (e) => { if (e.key === "Escape") closeMenu(); },
@@ -375,7 +377,7 @@ function openMenu(current) {
   h("button", { type: "button", class: "menu-search", onClick: openSearch }, t("pal.open")),
   h("nav", { class: "menu-big", "aria-label": t("nav.main") }, NAV.map((v) => link(v, t(`nav.${v}`)))),
   ctx.status?.account
-    ? h("div", { class: "menu-small" }, link("profile", t("account.profile")), link("settings", t("account.settings")), ctx.status.readOnly ? null : link("discord", t("discord.title")), link("studio", t("studio.title")))
+    ? h("div", { class: "menu-small" }, link("profile", t("account.profile"), "me"), link("settings", t("account.settings")), ctx.status.readOnly ? null : link("discord", t("discord.title")), link("studio", t("studio.title")))
     : null);
   document.body.append(menuSheet);
   document.body.classList.add("menu-open");
@@ -723,6 +725,7 @@ async function start() {
   await setLang(lang);
   window.addEventListener("hashchange", route);
   await route();
+  followBubble(ctx, driven);
   pollAlerts(); // a break already running shows at once, not at the first refresh
   await updateEvent().catch(() => {});
   setInterval(() => updateEvent().catch(() => {}), 30 * 60_000);

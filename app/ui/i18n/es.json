@@ -2705,6 +2705,10 @@
     "botscrims": {
       "t": "Los scrims se organizan solos",
       "x": "Cada uno reacciona para decir si viene, el bot recuerda la hora y SPLATS publica el resultado con sus códigos de repetición."
+    },
+    "bubble": {
+      "t": "Charla con SPLATS",
+      "x": "Con tu IA, una burbuja abajo a la derecha: lee la página abierta, busca en tus partidas y recuerda la conversación."
     }
   },
   "studio": {
@@ -3938,7 +3942,7 @@
       "test": "Probar",
       "testing": "Está respondiendo…",
       "works": "Funciona: «{text}»",
-      "privacy": "Lo que se envía al proveedor: tu pregunta y algunas cifras de tus combates. Nunca un nombre de jugador ni el sonido de tu voz. Es tu cuenta y puede cobrarte.",
+      "privacy": "Lo que va al proveedor: tu pregunta y cifras de tus partidas. En la burbuja, también el texto de la página abierta, salvo los ajustes, Discord y OBS. Nunca un nombre de jugador, nunca el sonido de tu voz. Es tu cuenta y puede cobrarte.",
       "err": {
         "key": "El proveedor rechaza esta clave.",
         "credit": "Esta cuenta ya no tiene saldo.",
@@ -3949,7 +3953,9 @@
         "net": "No se puede acceder a esta dirección.",
         "empty": "El modelo no ha respondido nada. Prueba otro.",
         "url": "Esta dirección no es válida. Fuera de tu red debe empezar por https."
-      }
+      },
+      "bubble": "Burbuja de conversación",
+      "bubbleHelp": "Abajo a la derecha en cada página, mientras la IA no esté en «Nunca»."
     }
   },
   "access": {
@@ -4422,5 +4428,61 @@
       "both": "Solo o en equipo",
       "more": "En equipo"
     }
+  },
+  "bubble": {
+    "open": "Hablar con SPLATS",
+    "close": "Cerrar la conversación",
+    "new": "Nueva conversación",
+    "write": "Escribe a SPLATS",
+    "send": "Enviar",
+    "stop": "Parar",
+    "hello": "¿Qué miramos?",
+    "helloHelp": "Háblame como a un compañero. Busco en tus partidas y leo la página abierta.",
+    "where": "Tus preguntas y las cifras necesarias van a {p}. Los nombres de otros jugadores, nunca.",
+    "whereLocal": "Todo se queda en tu PC.",
+    "sees": "Ve: {page}",
+    "seesNot": "No ve la página",
+    "private": "No lee esta página",
+    "seeHelp": "Mostrarle la página abierta",
+    "used": "{n} de {max} este mes",
+    "usedFree": "{n} este mes",
+    "step": {
+      "think": "Pensando",
+      "ask": "Buscando",
+      "page": "Leyendo una página",
+      "count": "Contando tus partidas",
+      "list": "Repasando tus partidas",
+      "match": "Mirando una partida de cerca"
+    },
+    "looked": "Lo que ha mirado ({n})",
+    "retry": "Reintentar",
+    "settings": "Ajustes de la IA",
+    "err": {
+      "full": "Has llegado al límite de este mes. Puedes subirlo en los ajustes.",
+      "failed": "No he podido responder. Inténtalo otra vez.",
+      "down": "El proveedor no funciona. Inténtalo más tarde o cambia de modelo.",
+      "stopped": "Parado.",
+      "busy": "Una pregunta cada vez: aún responde a la última."
+    },
+    "m": {
+      "pick": "Elegir el modelo",
+      "quick": "Rápido",
+      "deep": "Piensa más, cuesta más",
+      "local": "Ollama: gratis, nada sale",
+      "all": "Todos los modelos ({n})",
+      "wait": "Buscando los modelos…"
+    },
+    "q": {
+      "explain": "Explícame esta página de forma sencilla.",
+      "start": "¿Qué debería trabajar primero?",
+      "last": "¿Qué tal fue mi última sesión?",
+      "now": "¿Qué juego en la rotación actual?",
+      "maps": "¿En qué mapa pierdo más, y por qué?",
+      "match": "¿Qué marcó la diferencia en esta partida?",
+      "session": "Resúmeme esta sesión.",
+      "xp": "¿Qué está moviendo mi Poder X ahora?",
+      "team": "¿Cómo preparamos el próximo scrim?"
+    },
+    "mic": "Hablar en vez de escribir"
   }
 }

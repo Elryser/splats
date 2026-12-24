@@ -2705,6 +2705,10 @@
     "botscrims": {
       "t": "Scrims organisieren sich von selbst",
       "x": "Alle reagieren, ob sie dabei sind, der Bot erinnert an die Uhrzeit, dann postet SPLATS das Ergebnis samt Replay-Codes."
+    },
+    "bubble": {
+      "t": "Unterhalte dich mit SPLATS",
+      "x": "Mit deiner KI eine Blase unten rechts: Sie liest die offene Seite, durchsucht deine Kämpfe und merkt sich das Gespräch."
     }
   },
   "studio": {
@@ -3938,7 +3942,7 @@
       "test": "Ausprobieren",
       "testing": "Er antwortet…",
       "works": "Es funktioniert: „{text}“",
-      "privacy": "Was an den Anbieter geht: deine Frage und ein paar Zahlen aus deinen Kämpfen. Nie ein Spielername, nie deine Stimme. Es ist dein Konto, und er kann dir etwas berechnen.",
+      "privacy": "Was an den Anbieter geht: deine Frage und Zahlen aus deinen Kämpfen. In der Blase auch der Text der offenen Seite, außer Einstellungen, Discord und OBS. Nie ein Spielername, nie der Klang deiner Stimme. Es ist dein Konto, und es kann dich etwas kosten.",
       "err": {
         "key": "Der Anbieter lehnt diesen Schlüssel ab.",
         "credit": "Auf diesem Konto ist kein Guthaben mehr.",
@@ -3949,7 +3953,9 @@
         "net": "Diese Adresse ist nicht erreichbar.",
         "empty": "Das Modell hat nichts geantwortet. Versuch ein anderes.",
         "url": "Diese Adresse ist ungültig. Außerhalb deines Netzwerks muss sie mit https beginnen."
-      }
+      },
+      "bubble": "Gesprächsblase",
+      "bubbleHelp": "Unten rechts auf jeder Seite, solange die KI nicht auf „Nie“ steht."
     }
   },
   "access": {
@@ -4422,5 +4428,61 @@
       "both": "Solo oder im Team",
       "more": "Im Team"
     }
+  },
+  "bubble": {
+    "open": "Mit SPLATS sprechen",
+    "close": "Gespräch schließen",
+    "new": "Neues Gespräch",
+    "write": "Schreib SPLATS",
+    "send": "Senden",
+    "stop": "Stoppen",
+    "hello": "Was schauen wir uns an?",
+    "helloHelp": "Sprich mit mir wie mit einem Mitspieler. Ich suche in deinen Kämpfen und lese die offene Seite.",
+    "where": "Deine Fragen und die nötigen Zahlen gehen an {p}. Die Namen anderer Spieler nie.",
+    "whereLocal": "Alles bleibt auf deinem PC.",
+    "sees": "Sieht: {page}",
+    "seesNot": "Sieht die Seite nicht",
+    "private": "Liest diese Seite nicht",
+    "seeHelp": "Die offene Seite zeigen",
+    "used": "{n} von {max} diesen Monat",
+    "usedFree": "{n} diesen Monat",
+    "step": {
+      "think": "Denkt nach",
+      "ask": "Sucht nach",
+      "page": "Liest eine Seite",
+      "count": "Zählt deine Kämpfe",
+      "list": "Geht deine Kämpfe durch",
+      "match": "Schaut sich einen Kampf genau an"
+    },
+    "looked": "Was angesehen wurde ({n})",
+    "retry": "Nochmal",
+    "settings": "KI-Einstellungen",
+    "err": {
+      "full": "Dein Monatslimit ist erreicht. Du kannst es in den Einstellungen erhöhen.",
+      "failed": "Ich konnte nicht antworten. Versuch es nochmal.",
+      "down": "Der Anbieter ist gestört. Versuch es später oder wähle ein anderes Modell.",
+      "stopped": "Gestoppt.",
+      "busy": "Eine Frage nach der anderen: Die letzte wird noch beantwortet."
+    },
+    "m": {
+      "pick": "Modell wählen",
+      "quick": "Schnell",
+      "deep": "Denkt mehr nach, kostet mehr",
+      "local": "Ollama: kostenlos, nichts geht raus",
+      "all": "Alle Modelle ({n})",
+      "wait": "Modelle werden gesucht…"
+    },
+    "q": {
+      "explain": "Erklär mir diese Seite einfach.",
+      "start": "Was sollte ich zuerst üben?",
+      "last": "Wie lief meine letzte Session?",
+      "now": "Was spiele ich in der aktuellen Rotation?",
+      "maps": "Auf welcher Arena verliere ich am meisten, und warum?",
+      "match": "Was hat in diesem Kampf den Unterschied gemacht?",
+      "session": "Fass mir diese Session zusammen.",
+      "xp": "Was bewegt meine X-Power gerade?",
+      "team": "Wie bereiten wir uns auf das nächste Scrim vor?"
+    },
+    "mic": "Sprechen statt schreiben"
   }
 }
