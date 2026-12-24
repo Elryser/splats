@@ -19,6 +19,22 @@ export function classify(e: unknown): SourceError {
   if (e instanceof TypeError || /error sending request|timed? ?out|network|dns|connection (refused|reset|closed)|ECONN|ENOTFOUND|EAI_AGAIN/i.test(msg)) {
     return new SourceError("network", msg);
   }
+  // The service that signs the requests, or Nintendo's sign-in, is out of order (1.9.3): the player's sign-in is not to blame.
+  const http = Number(/\(HTTP (\d{3})\)/.exec(msg)?.[1] ?? 0), down = http >= 500 || http === 429 || /returned (invalid|an empty)/.test(msg);
+  if (/^nxapi /.test(msg) && (http || down) || /^Nintendo /.test(msg) && down) return new SourceError("busy", msg);
   if (/nxapi|token|login|session|consent|\b40[136]\b/i.test(msg)) return new SourceError("auth", msg);
   return new SourceError("upstream", msg);
+}
+
+/** What the player is told: whose fault it is, and so what to do. */
+export type Cause = "network" | "nxapi" | "nintendo" | "signed_out" | "unplayed" | "changed" | "unknown";
+export function causeOf(e: unknown): Cause {
+  if (!(e instanceof SourceError)) return "unknown";
+  if (e.kind === "auth") return "signed_out";
+  if (e.kind === "network") return "network";
+  if (e.kind === "busy") return /^nxapi /.test(e.message) ? "nxapi" : "nintendo";
+  if (e.kind !== "upstream") return "unknown";
+  const http = Number(/^SplatNet HTTP (\d{3})/.exec(e.message)?.[1] ?? 0);
+  // 204: SplatNet knows nobody by this account, which has never played online.
+  return http === 204 ? "unplayed" : http >= 500 || http === 429 ? "nintendo" : "changed";
 }

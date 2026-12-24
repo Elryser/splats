@@ -20,7 +20,7 @@
 
 /* Told in the page: the first count, a long absence */
 .ach-quiet { display: flex; align-items: center; gap: 22px; padding: 20px 24px; border-radius: 24px; background: var(--surface); box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
-.ach-quiet > strong { font-size: 64px; line-height: .9; font-weight: 900; letter-spacing: -.05em; } .ach-quiet > div { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; } .ach-quiet b { font-size: 19px; line-height: 1.2; font-weight: 900; } .ach-quiet p { margin: 0; font-size: 14px; font-weight: 500; color: var(--muted); }
+.ach-quiet > strong { font-size: 64px; line-height: .9; font-weight: 900; letter-spacing: -.05em; } .ach-quiet > div { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; } .ach-quiet b { text-wrap: balance; font-size: 19px; line-height: 1.2; font-weight: 900; } .ach-quiet p { margin: 0; font-size: 14px; font-weight: 500; color: var(--muted); }
 .toasts .ach-quiet { position: relative; flex-wrap: wrap; padding: 20px 44px 20px 22px; gap: 14px 18px; } .toasts .ach-quiet > div { flex-basis: 150px; } .toasts .ach-go { flex: 1 0 100%; justify-content: center; } .toasts .ach-quiet > strong { font-size: 52px; } .toasts .ach-quiet b { font-size: 16px; }
 .ach-go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 800; } .ach-go:hover { background: var(--win); color: var(--bg); }
 

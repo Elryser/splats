@@ -917,3 +917,17 @@ button.st-map:hover { outline: 2px solid var(--muted); outline-offset: 2px; } .s
   .st-grid, .st-grid.solo, .st-steps, .st-teams, .st-pair, .st-lookgrid { grid-template-columns: minmax(0, 1fr); } .st-screen kbd { display: none; } .st-scenes button { min-height: 56px; } .st-num { font-size: 36px; } .st-side strong { font-size: 15px; }
   .st-grid > div { display: contents; } .st-score { order: -1; } .st-saycard { order: 1; } .st-grid > div > .card:not(.st-screen, .st-score, .st-saycard), .st-grid > div > div { order: 2; } .st-grid .st-chap { order: 3 !important; } .st-table { table-layout: fixed; } .st-table :is(td, th) { padding-left: 3px; padding-right: 3px; font-size: 13px; } .st-table th:first-child { width: 42%; } .st-casters .st-inline > .input { flex: 1 1 0; } .st-rules button { flex: 1 0 40%; justify-content: center; } .st-pm button { width: 46px; height: 50px; } .st-pm { gap: 6px; } .st-vs { gap: 6px; } .st-x { display: none; } .st-tabs { display: flex; flex-wrap: nowrap; gap: 0; } .st-tabs .mx-tab { flex: 1 1 auto; padding: 0 6px; font-size: 13px; } .st-dot { margin-left: 6px; } .st-tiles { grid-template-columns: minmax(0, 1fr); } .st-tiles .st-map { height: 88px; } .st-strip { grid-auto-columns: 158px; } .st-grid-maps { grid-template-columns: 1fr 1fr; } .st-lost { align-items: flex-start; flex-direction: column; }
 }
+
+/* Connection to Nintendo (1.9.3): what is wrong, who answers, what is safe. */
+.hl { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.hl.fine { max-width: 1000px; }
+.hl .card { display: grid; gap: 12px; align-content: start; } .hl .card p { margin: 0; max-width: 62ch; }
+.hl-head { display: flex; align-items: center; gap: 14px; } .hl .hl-head h2 { margin: 0; font-size: 26px; font-weight: 900; text-wrap: balance; }
+.hl-what { font-weight: 600; } .hl-do { font-weight: 800; } .hl-when { font-size: 13px; font-weight: 600; }
+.hl-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); } .hl-dot.on { background: var(--level); } .hl-dot.off { background: var(--danger); } .hl-head .hl-dot { width: 18px; height: 18px; }
+.hl-main.wait .hl-head .hl-dot { background: var(--mode-anarchy); }
+.hl-who { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; } .hl-who li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-weight: 600; } .hl-who strong { margin-left: auto; font-weight: 800; text-align: right; }
+.hl-soon { color: var(--loss); font-weight: 800; }
+.hl-msg { padding: 14px 16px; border-radius: 14px; background: var(--surface-2); font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; user-select: all; }
+.banner-acts { display: flex; flex-wrap: wrap; gap: 10px; } .banner-acts a.btn-small { display: inline-flex; align-items: center; color: #fff; }
+@media (max-width: 860px) { .hl { grid-template-columns: minmax(0, 1fr); } .hl .hl-head h2 { font-size: 21px; } }

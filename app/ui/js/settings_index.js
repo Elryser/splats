@@ -12,6 +12,7 @@ export const SETTINGS = [
   { section: "general", key: "settings.colors", help: "settings.colorsHelp" },
   { section: "general", key: "settings.events", help: "settings.eventsHelp" },
   { section: "general", key: "settings.lang", help: "settings.langHelp" },
+  { section: "general", key: "health.title", help: "health.row" },
   { section: "general", key: "settings.syncInterval", help: "settings.syncIntervalHelp" },
   { section: "general", key: "settings.autostart" },
   { section: "general", key: "settings.window", help: "settings.windowHelp" },

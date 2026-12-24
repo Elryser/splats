@@ -29,8 +29,13 @@ export function emptyState({ title, text = null, have = null, need = null, actio
   return h(card ? "section" : "div", { class: [card ? "card" : null, "state"] }, body);
 }
 
-/** No match for the filters of a page: open them all again. */
+/** How many matches there are at all (app.js says so at each status). */
+let stored = null;
+export const setStored = (n) => void (stored = n);
+
+/** No match for the filters of a page: open them all again. Without a single match, there is nothing to open. */
 export function noMatch(onWiden) {
+  if (stored === 0) return emptyState({ title: t("state.noneTitle"), text: t("state.noneText") });
   return emptyState({
     title: t("state.emptyFilters"), text: t("state.emptyFiltersText"),
     action: onWiden ? h("button", { type: "button", class: "btn-small primary", onClick: onWiden }, t("state.widen")) : null,

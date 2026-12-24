@@ -30,15 +30,10 @@
     "ok": "Synchronisiert · {ago}",
     "syncing": "Synchronisiere… {done}/{total}",
     "broken": "Nintendo-Verbindung verloren",
-    "network": "Kein Netzwerk",
     "paused": "Synchronisierung pausiert",
     "idle": "Warte",
-    "brokenBanner": "Nintendo-Verbindung verloren. Deine Kämpfe werden nicht mehr abgerufen: Spiele nicht mehr als 50 Kämpfe pro Modus, bis das behoben ist.",
-    "networkBanner": "Nintendo ist nicht erreichbar. SPLATS versucht es weiter; deine Kämpfe bleiben auf SplatNet (50 pro Modus).",
     "reconnect": "Neu verbinden",
-    "syncNow": "Jetzt synchronisieren",
-    "changed": "SplatNet lehnt ab",
-    "changedBanner": "Nintendo antwortet, lehnt die Anfrage aber ab: Wartung oder ein Update von SplatNet. SPLATS passt sich selbst an, wenn es kann. Dauert es länger als einen Tag, sieh nach, ob es eine neue Version von SPLATS gibt. Deine Kämpfe bleiben auf SplatNet (50 pro Modus)."
+    "syncNow": "Jetzt synchronisieren"
   },
   "ticker": {
     "session": "HEUTE · {w} S – {l} N",
@@ -190,7 +185,29 @@
     "syncProgress": "{done} / {total} Kämpfe",
     "syncDone": "{n} Kämpfe abgerufen",
     "autostart": "SPLATS mit Windows starten (empfohlen: kein Kampf geht verloren)",
-    "finish": "LOS GEHT'S"
+    "finish": "LOS GEHT'S",
+    "steps": "Schritte",
+    "pick": "Dieses Konto auswählen",
+    "menuOpen": "Link öffnen",
+    "menuCopy": "Link-Adresse kopieren",
+    "noClick": "Kein normaler Klick: Der bringt nichts. Will der Browser eine App öffnen, brich ab.",
+    "autoCheck": "SPLATS prüft den Link, sobald du ihn einfügst.",
+    "checking": "Link wird geprüft…",
+    "linkUsed": "Nintendo lehnt diesen Link ab: Er gilt nur einmal. Öffne die Nintendo-Seite erneut und kopiere den neuen.",
+    "ready": "Alles bereit",
+    "none": "Noch kein Online-Kampf auf diesem Konto. Spiel los, dann erscheinen sie hier von selbst.",
+    "leaveOn": "Lass SPLATS beim Spielen offen: Jeder Kampf erscheint hier kurz nach seinem Ende.",
+    "where": "Womit anfangen",
+    "go": {
+      "xp": "Deine Power in jedem Modus und dein Platz in der Rangliste.",
+      "maps": "Wo du gewinnst und verlierst, Map für Map.",
+      "analysis": "Was dich gewinnen oder verlieren lässt, in wenigen Punkten.",
+      "team": "Deine Scrims nach Sets sortiert, mit Ergebnis.",
+      "sessions": "Jeder Spieleabend zusammengefasst, und wann eine Pause guttut.",
+      "achievements": "Was du schon geschafft hast, und was ganz nah ist.",
+      "rotations": "Die aktuellen Maps und die danach.",
+      "settings": "Sprache, Farben, Länge einer Session."
+    }
   },
   "home": {
     "rotationTitle": "{rule}: deine Rotation",
@@ -2253,7 +2270,9 @@
     "emptyFilters": "Kein Kampf mit diesen Filtern",
     "emptyFiltersText": "Wähle einen anderen Modus, eine andere Saison oder Waffe: deine anderen Kämpfe sind da.",
     "widen": "Alle meine Kämpfe zeigen",
-    "auto": "neuer Versuch in {n} s"
+    "auto": "neuer Versuch in {n} s",
+    "noneTitle": "Noch kein Kampf",
+    "noneText": "Spiel online: Jeder Kampf erscheint hier von selbst, kurz nach seinem Ende."
   },
   "duel": {
     "viewDuel": "Duell",
@@ -4592,5 +4611,75 @@
       "team": "Wie bereiten wir uns auf das nächste Scrim vor?"
     },
     "mic": "Sprechen statt schreiben"
+  },
+  "health": {
+    "title": "Verbindung zu Nintendo",
+    "why": "Was ist los?",
+    "ok": {
+      "t": "Alles in Ordnung",
+      "w": "SPLATS holt deine Kämpfe wie gewohnt."
+    },
+    "network": {
+      "t": "Nintendo ist nicht erreichbar",
+      "w": "Entweder ist dein PC offline, oder Nintendo antwortet nicht.",
+      "d": "Vorerst nichts zu tun: SPLATS versucht es weiter."
+    },
+    "offline": {
+      "t": "Kein Internet",
+      "w": "Dein PC erreicht keine einzige Website.",
+      "d": "Prüf Router oder WLAN. SPLATS macht dann von selbst weiter."
+    },
+    "nintendo": {
+      "t": "Nintendo antwortet nicht",
+      "w": "Die Server sind in Wartung oder gestört. Es liegt weder an dir noch an deinem PC.",
+      "d": "Warte, bis es wieder geht: SPLATS versucht es weiter."
+    },
+    "nxapi": {
+      "t": "nxapi ist ausgefallen",
+      "w": "Der Dienst signiert die Verbindungen zu Nintendo, für SPLATS und ähnliche Tools. Mit deinem Konto ist alles gut.",
+      "d": "Warte, bis es wieder geht. Melde dich nicht neu an: Das würde auch scheitern."
+    },
+    "signed_out": {
+      "t": "Deine Nintendo-Anmeldung ist abgelaufen",
+      "w": "Nintendo beendet sie manchmal, etwa nach einer Passwortänderung.",
+      "d": "Melde dich neu an: Kämpfe und Einstellungen bleiben erhalten."
+    },
+    "unplayed": {
+      "t": "SplatNet kennt dieses Konto nicht",
+      "w": "Mit diesem Nintendo-Konto wurde Splatoon 3 wohl noch nie online gespielt.",
+      "d": "Spiel einen Online-Kampf oder melde das richtige Konto an."
+    },
+    "changed": {
+      "t": "SplatNet hat sich geändert",
+      "w": "Nintendo antwortet, lehnt die Anfrage aber ab oder antwortet anders. SPLATS passt sich an, wenn es kann.",
+      "d": "Warte einen Tag. Hält es an, such nach einer neuen SPLATS-Version."
+    },
+    "passing": {
+      "t": "Es geht wieder",
+      "w": "Alle antworten wieder: Es war nur eine kurze Störung.",
+      "d": "Hol deine Kämpfe noch einmal ab."
+    },
+    "since": "Seit {t}",
+    "lastOk": "Zuletzt geholt: {t}",
+    "next": "Nächster Versuch: {t}",
+    "update": "SPLATS {v} ist da: Vielleicht behebt es das Problem.",
+    "checks": "Wer antwortet?",
+    "net": "Internet",
+    "splatnet": "SplatNet, bei Nintendo",
+    "nxapiName": "nxapi, das die Verbindungen signiert",
+    "yes": "Antwortet",
+    "no": "Keine Antwort",
+    "asking": "Wird geprüft…",
+    "yours": "Deine Kämpfe",
+    "safe": "{n} Kämpfe sind sicher auf diesem PC. Eine Störung löscht sie nicht.",
+    "fifty": "SplatNet behält deine letzten 50 Kämpfe je Modus: Eine kurze Störung kostet nichts.",
+    "days": "Bei deinem Tempo bleiben etwa {n} Tage, bevor es welche vergisst.",
+    "dayNone": "Bei deinem Tempo hat es vielleicht schon einige vergessen.",
+    "help": "Um Hilfe bitten",
+    "helpText": "Schick diese Nachricht und die Diagnosedatei an die Person, die dir hilft. Sie enthalten weder Token noch Namen anderer Spieler.",
+    "msg": "SPLATS {v} holt meine Kämpfe seit {since} nicht mehr. Angezeigt wird: „{title}“. Technische Meldung: {error}",
+    "copy": "Nachricht kopieren",
+    "dayOne": "Bei deinem Tempo bleibt etwa ein Tag, bevor es welche vergisst.",
+    "row": "Sehen, ob Nintendo antwortet und warum Kämpfe fehlen."
   }
 }

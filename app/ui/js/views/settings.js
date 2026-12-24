@@ -140,6 +140,7 @@ export async function render(root, ctx, arg) {
         await ctx.api.post("/api/settings", { lang: l }).catch(() => {});
         ctx.setLang(l);
       }), t("settings.langHelp")),
+      row(t("health.title"), h("a", { class: "btn-small", href: "#/health" }, t("bot.see")), t("health.row")),
       row(t("settings.syncInterval"), num(s.syncIntervalMin, 3, 15, (v) => save({ syncIntervalMin: v }), t("settings.syncInterval")), t("settings.syncIntervalHelp")),
       row(t("settings.autostart"), check(s.autostart, (v) => save({ autostart: v }), t("settings.on"))),
       // 1.3.14: how the launcher opens SPLATS (its own window, or a tab of the browser).

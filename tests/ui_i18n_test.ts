@@ -24,8 +24,8 @@ Deno.test("every dictionary has exactly the French keys, with the same {placehol
 });
 
 Deno.test("broken-connection banner text is present", () => {
-  assertEquals(load("fr").status.brokenBanner.includes("50 matchs"), true);
-  assertEquals(load("en").status.brokenBanner.includes("50 matches"), true);
+  assertEquals(load("fr").health.fifty.includes("50 derniers matchs"), true);
+  assertEquals(load("en").health.fifty.includes("50 matches"), true);
 });
 
 Deno.test("every t() key used in the UI exists", () => {

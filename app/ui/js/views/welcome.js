@@ -1,7 +1,10 @@
 import { h, mount } from "../dom.js";
 import { restoreButton } from "./backupui.js";
 import { getLang, t, langSelect } from "../i18n.js";
-import { stepTrail } from "../welcomeflow.js";
+import { doorsOf, playedModes, stepTrail } from "../welcomeflow.js";
+import { getLang as L } from "../i18n.js";
+import { fmtNum } from "../format.js";
+import { verdictOf } from "./health.js";
 
 const STEPS = ["stepLang", "stepConsent", "stepLogin", "stepSync"];
 
@@ -12,12 +15,33 @@ function art() {
 }
 
 function stepper(i) {
-  return h("ol", { class: "steps", "aria-label": "Progression" },
+  return h("ol", { class: "steps", "aria-label": t("welcome.steps") },
     STEPS.map((s, k) => h("li", { class: k < i ? "done" : k === i ? "current" : null, "aria-current": k === i ? "step" : null }, h("span", {}), `${k + 1} · ${t(`welcome.${s}`)}`)));
+}
+
+/** The one step everybody misses: a right-click, drawn. Our own drawing, not Nintendo's page. */
+function rightClick() {
+  return h("div", { class: "wl-draw", "aria-hidden": "true" },
+    h("span", { class: "wl-pill" }, t("welcome.pick")),
+    h("div", { class: "wl-menu" }, h("span", {}, t("welcome.menuOpen")), h("span", { class: "on" }, t("welcome.menuCopy"))),
+    h("svg", { class: "wl-mouse", width: 34, height: 46, viewBox: "0 0 34 46" },
+      h("path", { d: "M17 1.500h1A14.500 14.500 0 0 1 32.500 16v4H17z", fill: "var(--win)" }),
+      h("rect", { x: 1.5, y: 1.5, width: 31, height: 43, rx: 15.5, fill: "none", stroke: "currentColor", "stroke-width": 2.5 }), h("path", { d: "M17 2v18M2 20h30", fill: "none", stroke: "currentColor", "stroke-width": 2.5 })));
+}
+
+/** What went wrong, in words that say what to do; never an internal message when the cause is known. */
+function explain(e) {
+  const c = e.data?.cause;
+  if (e.code === "bad_link") return t("welcome.badLink");
+  if (e.code === "expired") return t("welcome.expired");
+  if (c === "signed_out" || c === "changed") return t("welcome.linkUsed");
+  if (c && c !== "unknown") return `${t(`health.${c}.t`)}. ${t(`health.${c}.w`)}`;
+  return t("welcome.loginError", { msg: e.code ?? e.message });
 }
 
 export async function render(root, ctx, arg) {
   const adding = arg === "add"; // "#/welcome/add": log in one more Nintendo account
+  const again = arg === "again" && ctx.status?.consent; // "#/welcome/again": the sign-in ran out, straight to it
   let step = -1; // -1 = landing
   let pollTimer = null;
   const panel = h("div", { class: "welcome-panel" });
@@ -94,6 +118,27 @@ export async function render(root, ctx, arg) {
   function loginStep() {
     const input = h("input", { id: "cb", class: "input", type: "text", autocomplete: "off", spellcheck: "false", placeholder: "npf71b963c1b7b6d119://auth#…" });
     const submit = h("button", { type: "submit", class: "btn-glow" }, t("welcome.validate"));
+    let busy = false;
+    const check = async () => {
+      if (busy) return;
+      busy = submit.disabled = true;
+      errorBox.textContent = "";
+      submit.textContent = t("welcome.checking");
+      try {
+        await ctx.api.post("/api/setup/login/finish", { callbackUrl: input.value });
+        await ctx.refreshStatus();
+        go(3);
+      } catch (e) {
+        errorBox.textContent = explain(e);
+        // This link is spent: the field is ready for the next one.
+        if (e.data?.cause === "signed_out") input.value = "";
+      } finally {
+        busy = submit.disabled = false;
+        submit.textContent = t("welcome.validate");
+      }
+    };
+    // The right link needs no button; a wrong one is told as soon as it is pasted.
+    input.addEventListener("paste", () => setTimeout(() => input.value.trim() && check()));
     errorBox.textContent = "";
     show(logo(), stepper(2),
       h("div", { class: "welcome-body" },
@@ -108,22 +153,9 @@ export async function render(root, ctx, arg) {
             errorBox.textContent = t("welcome.loginError", { msg: e.code ?? e.message });
           }
         } }, t("welcome.openNintendo")),
-        h("p", {}, t("welcome.loginStep2")),
-        h("form", { style: { display: "flex", flexDirection: "column", gap: "12px" }, onSubmit: async (e) => {
-          e.preventDefault();
-          errorBox.textContent = "";
-          submit.disabled = true;
-          try {
-            await ctx.api.post("/api/setup/login/finish", { callbackUrl: input.value });
-            await ctx.refreshStatus();
-            go(3);
-          } catch (err) {
-            errorBox.textContent = err.code === "bad_link" ? t("welcome.badLink") : err.code === "expired" ? t("welcome.expired") : t("welcome.loginError", { msg: err.code ?? err.message });
-          } finally {
-            submit.disabled = false;
-          }
-        } },
-          h("div", { class: "field" }, h("label", { for: "cb" }, `${t("welcome.loginStep3")} ${t("welcome.pasteLabel")}`), input),
+        h("p", {}, t("welcome.loginStep2")), rightClick(), h("p", { class: "muted wl-note" }, t("welcome.noClick")),
+        h("form", { style: { display: "flex", flexDirection: "column", gap: "12px" }, onSubmit: (e) => (e.preventDefault(), check()) },
+          h("div", { class: "field" }, h("label", { for: "cb" }, `${t("welcome.loginStep3")} ${t("welcome.pasteLabel")}`), input, h("small", { class: "muted" }, t("welcome.autoCheck"))),
           submit),
         errorBox));
   }
@@ -154,19 +186,33 @@ export async function render(root, ctx, arg) {
         bar.style.width = `${pct}%`;
         label.textContent = t("welcome.syncProgress", { done: sync.progress.done, total: sync.progress.total });
       }
-      if (sync?.state === "ok" && sync.lastSyncAt) {
-        bar.style.width = "100%";
-        label.textContent = t("welcome.syncDone", { n: sync.matchesStored });
+      if (sync?.state === "ok" && sync.lastSyncAt) return readyStep(autostart);
+      if (sync?.cause) {
+        const v = verdictOf(sync);
+        errorBox.textContent = `${t(`health.${v}.t`)}. ${t(`health.${v}.w`)} ${t(`health.${v}.d`)}`;
         finish.disabled = false;
-        return;
-      }
-      if (sync?.state === "auth_broken" || sync?.state === "network_error") {
-        errorBox.textContent = t("welcome.loginError", { msg: sync.lastError ?? sync.state });
-        finish.disabled = false;
-      }
+      } else errorBox.textContent = "";
       pollTimer = setTimeout(tick, 2000);
     };
     tick();
+  }
+
+  /** The matches are in: what was found, and three places to start from, chosen for what this player plays. */
+  function readyStep(autostart) {
+    const n = ctx.status.sync.matchesStored, plays = ctx.status.plays;
+    const leaveTo = (hash) => async () => {
+      if (autostart) await ctx.api.post("/api/settings", { autostart: autostart.checked }).catch(() => null);
+      ctx.navigate(hash);
+    };
+    show(logo(), stepper(4),
+      h("div", { class: "welcome-body" },
+        h("h1", { class: "page-title", role: "status" }, n ? t("welcome.syncDone", { n: fmtNum(n, 0, L()) }) : t("welcome.ready")),
+        n ? h("div", { class: "wl-found" }, playedModes(plays).map((m) => h("span", {}, t(`modes.${m}`), " ", h("strong", { class: "num" }, plays[m])))) : h("p", {}, t("welcome.none")),
+        h("p", { class: "muted" }, t("welcome.leaveOn")),
+        autostart ? h("label", { for: "autostart", style: { display: "flex", gap: "10px", alignItems: "center", fontWeight: 600 } }, autostart, t("welcome.autostart")) : null,
+        h("h2", { class: "wl-where" }, t("welcome.where")),
+        h("div", { class: "wl-doors" }, doorsOf(plays).map((k) => h("button", { type: "button", onClick: leaveTo(`#/${k}`) }, h("strong", {}, k === "achievements" ? t("ach.title") : k === "settings" ? t("settings.title") : t(`nav.${k}`)), h("span", {}, t(`welcome.go.${k}`))))),
+        h("button", { type: "button", class: "btn-glow", onClick: leaveTo("#/home") }, t("welcome.finish"))));
   }
 
   function go(i, back = false, first = false) {
@@ -180,6 +226,6 @@ export async function render(root, ctx, arg) {
     const { setLang } = await import("../i18n.js");
     await setLang(l);
   };
-  go(adding ? (ctx.status?.consent ? 2 : 1) : -1, false, true);
+  go(again ? 2 : adding ? (ctx.status?.consent ? 2 : 1) : -1, false, true);
   return () => clearTimeout(pollTimer);
 }

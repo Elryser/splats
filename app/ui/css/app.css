@@ -181,10 +181,18 @@ table.data tr.self td { background: color-mix(in srgb, var(--win) 6%, transparen
 .welcome-logo img { display: block; width: clamp(190px, 20vw, 260px); height: auto; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 600px; }
 .steps li { display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
-.steps li span { height: 6px; border-radius: 3px; background: var(--border-strong); }
+.steps li { min-width: 0; hyphens: auto; overflow-wrap: anywhere; } .steps li span { height: 6px; border-radius: 3px; background: var(--border-strong); }
 .steps li.done span, .steps li.current span { background: var(--win); } .steps li.current { color: var(--text); }
 .welcome-body { display: flex; flex-direction: column; gap: 14px; max-width: 560px; }
 .welcome-body p { margin: 0; }
+.wl-draw { position: relative; display: flex; align-items: center; gap: 18px; min-height: 104px; padding: 14px 18px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--surface); }
+.wl-pill { flex: 0 1 auto; padding: 9px 16px; border-radius: 999px; background: #C8202F; color: #fff; font-size: 13px; font-weight: 800; }
+.wl-menu { display: grid; padding: 5px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border-strong); font-size: 12.5px; font-weight: 600; color: var(--muted); } .wl-menu span { padding: 7px 12px; border-radius: 7px; } .wl-menu .on { background: var(--win); color: #0d0d0f; font-weight: 800; }
+.wl-mouse { flex: none; margin-left: auto; color: var(--muted); } .wl-note, .welcome-body .field small { font-size: 13px; font-weight: 600; }
+.wl-found { display: flex; flex-wrap: wrap; gap: 8px; } .wl-found span { padding: 8px 14px; border-radius: 999px; background: var(--surface-2); font-size: 13.5px; font-weight: 600; }
+.welcome-body .wl-where { margin: 8px 0 0; font-size: 17px; font-weight: 900; }
+.wl-doors { display: grid; gap: 10px; } .wl-doors button { display: grid; gap: 3px; padding: 14px 18px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; } .wl-doors button:hover { border-color: var(--win); } .wl-doors strong { font-size: 15.5px; font-weight: 900; } .wl-doors span { color: var(--muted); font-size: 13.5px; font-weight: 600; }
+@media (max-width: 520px) { .wl-draw { flex-wrap: wrap; gap: 12px; } }
 @media (max-width: 900px) {
   .welcome { flex-direction: column; } .welcome-art { flex-basis: 260px; min-height: 260px; } .welcome-panel { padding: 28px 20px; }
   /* A band at the top, framed on the three faces. */

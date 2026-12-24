@@ -34,7 +34,7 @@ function setTab(x) {
   } catch { /* private mode: not kept */ }
 }
 /** The mode of the page, its half (Series or Open) and its rule (1.4: the filter bar shared by the pages). */
-const filter = filterState("x");
+const filter = filterState();
 
 const STATS = ["kills", "assists", "deaths", "specials", "paint"];
 const wrText = (wr) => wr.n ? `${pct(wr.rate)} · ${t("common.n", { n: wr.n })}` : "—";

@@ -1,7 +1,8 @@
 import type { Repo } from "../db/repo.ts";
 import type { Archive } from "./archive.ts";
 import type { Logger } from "../log.ts";
-import { type RawProfile, SourceError, type SplatnetSource } from "./source.ts";
+import { type RawProfile, SourceError, type SplatnetSource, stopsAll } from "./source.ts";
+import { type Cause, causeOf } from "./classify.ts";
 import { imageKey } from "../images/cache.ts";
 import { matchKey } from "./match_key.ts";
 import { attachReplays } from "./replays.ts";
@@ -20,6 +21,8 @@ export type SyncStatus = {
   lastError: string | null;
   /** What went wrong (1.9.3): "upstream" when Nintendo answers but refuses or has changed, not the same news as "network". */
   reason: string | null;
+  /** Whose fault it is (1.9.3), for the player: the banner and the page that explains. */
+  cause: Cause | null;
   nextRunAt: string | null;
   matchesStored: number;
   progress: { done: number; total: number } | null;
@@ -86,6 +89,7 @@ export class SyncService {
   private lastSyncAt: string | null = null;
   private lastError: string | null = null;
   private reason: string | null = null;
+  private cause: Cause | null = null;
   private nextRunAt: number | null = null;
   private failures = 0;
   private paused = false;
@@ -113,6 +117,7 @@ export class SyncService {
       lastSyncAt: this.lastSyncAt,
       lastError: this.lastError,
       reason: this.reason,
+      cause: this.cause,
       nextRunAt: this.nextRunAt === null ? null : new Date(this.nextRunAt).toISOString(),
       matchesStored: this.d.repo.countMatches({ accountId: this.d.accountId }),
       progress: this.progress,
@@ -156,7 +161,7 @@ export class SyncService {
     const key = (u: string | null | undefined) => (u ? (images ? images.want(u) : imageKey(u)) : null);
     const stamp = new Date(this.now()).toISOString();
     const soft = (what: string, e: unknown) => {
-      if (e instanceof SourceError && (e.kind === "auth" || e.kind === "network")) throw e;
+      if (stopsAll(e)) throw e;
       log.warn(`${what} unavailable`, e);
     };
     if (source.getWeaponRecords) {
@@ -221,7 +226,7 @@ export class SyncService {
         repo.upsertAccount({ id: accountId, name: p.name, nameId: p.nameId, byname: p.byname ?? null, level: p.level });
         this.storeProfile(p);
       } catch (e) {
-        if (e instanceof SourceError && (e.kind === "auth" || e.kind === "network")) throw e;
+        if (stopsAll(e)) throw e;
         log.warn("profile unavailable", e);
       }
 
@@ -280,7 +285,7 @@ export class SyncService {
           }
           this.failedKeys.delete(key);
         } catch (e) {
-          if (e instanceof SourceError && (e.kind === "auth" || e.kind === "network")) throw e;
+          if (stopsAll(e)) throw e;
           result.failed++;
           lastFailure = e;
           unreadable.push(key);
@@ -334,7 +339,7 @@ export class SyncService {
 
       this.state = "ok";
       this.failures = 0;
-      this.lastError = this.reason = null;
+      this.lastError = this.reason = this.cause = null;
       this.lastSyncAt = new Date(this.now()).toISOString();
       this.planNext();
       repo.logSync({ accountId, kind: "sync", fetched: result.fetched, skipped: result.skipped, failed: result.failed });
@@ -344,6 +349,7 @@ export class SyncService {
       this.state = kind === "auth" ? "auth_broken" : "network_error";
       this.lastError = e instanceof Error ? e.message : String(e);
       this.reason = kind;
+      this.cause = causeOf(e);
       const wait = BACKOFF_MIN[Math.min(this.failures, BACKOFF_MIN.length - 1)];
       this.failures++;
       this.fast = false;

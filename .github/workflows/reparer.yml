@@ -1,0 +1,64 @@
+name: réparer
+
+# Le bouton pour quand Nintendo change quelque chose (SECOURS.md, partie 1). Il reprend les corrections de s3si.ts, teste tout, et
+# fait compiler un installateur à essayer. Il ne publie rien.
+on:
+  workflow_dispatch:
+    inputs:
+      forcer:
+        description: "Continuer malgré tout (seulement si quelqu'un a vérifié ce qui est nouveau)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  reparer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NO_COLOR: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.6
+
+      - name: Reprendre les corrections de s3si.ts
+        id: reparer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCER: ${{ inputs.forcer && '--force' || '' }}
+        run: |
+          git clone --quiet https://github.com/spacemeowx2/s3si.ts "$RUNNER_TEMP/s3si"
+          published=$(gh release view --repo Elryser/splats-releases --json tagName -q .tagName | sed 's/^v//')
+          deno run -A scripts/repair.ts "$RUNNER_TEMP/s3si" --published "$published" --summary "$RUNNER_TEMP/dit.md" $FORCER
+          if [ "$(sed -n 's/^state=//p' "$GITHUB_OUTPUT" | tail -1)" != ok ]; then cat "$RUNNER_TEMP/dit.md" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Vérifier
+        if: steps.reparer.outputs.state == 'ok'
+        run: |
+          if ! { deno task check:full && deno run -A app/selfcheck.ts && deno task test; }; then
+            printf '## La correction ne passe pas les tests\n\nRien n'\''a été modifié. Donne le lien de cette page et SECOURS.md à la personne ou à l'\''IA qui t'\''aide, ou relance « réparer » dans quelques jours.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Envoyer la branche, et lancer la compilation Windows
+        if: steps.reparer.outputs.state == 'ok'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.reparer.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C reparation
+          git add -A
+          git commit -q -m "SPLATS $VERSION : reprend les corrections de s3si.ts"
+          git push --quiet --force origin reparation
+          gh workflow run build.yml --ref reparation
+          cat "$RUNNER_TEMP/dit.md" >> "$GITHUB_STEP_SUMMARY"

@@ -689,6 +689,17 @@ export class Repo {
   }
 
   /** Latest stored match among these modes (1.3.15: missed matches, for every SplatNet list). */
+  /** How many matches of each kind since a date: what this player plays (1.9.3). */
+  playsOf(accountId: string, since: string): { x: number; anarchy: number; turf: number; private: number } {
+    const n = Object.fromEntries((this.db.prepare("SELECT mode, COUNT(*) AS n FROM matches WHERE account_id = ? AND played_at >= ? GROUP BY mode").all(accountId, since) as Row[]).map((r) => [r.mode as string, r.n as number]));
+    return { x: n.x ?? 0, anarchy: (n.anarchy_series ?? 0) + (n.anarchy_open ?? 0), turf: (n.turf ?? 0) + (n.fest ?? 0), private: n.private ?? 0 };
+  }
+
+  /** The hours (ms) of the matches of these modes since a date: the player's pace (1.9.3). */
+  playedSince(accountId: string, modes: string[], since: string): number[] {
+    return (this.db.prepare(`SELECT played_at AS t FROM matches WHERE account_id = ? AND played_at >= ? AND mode IN (${modes.map(() => "?").join(", ")})`).all(accountId, since, ...modes) as Row[]).map((r) => Date.parse(r.t as string));
+  }
+
   latestAt(accountId: string, modes: string[]): string | null {
     const r = this.db.prepare(
       `SELECT MAX(played_at) AS t FROM matches WHERE account_id = ? AND mode IN (${modes.map(() => "?").join(", ")})`,
@@ -929,6 +940,13 @@ export class Repo {
     this.db.prepare(
       "INSERT INTO sync_log (at, account_id, kind, fetched, skipped, failed, error) VALUES (?, ?, ?, ?, ?, ?, ?)",
     ).run(new Date().toISOString(), e.accountId, e.kind, e.fetched ?? null, e.skipped ?? null, e.failed ?? null, e.error ?? null);
+  }
+
+  /** The last sync that worked, and the first failure since then (1.9.3); null when nothing is wrong. */
+  outage(accountId: string): { lastOk: string | null; since: string | null } {
+    const ok = this.db.prepare("SELECT id, at FROM sync_log WHERE account_id = ? AND kind = 'sync' ORDER BY id DESC LIMIT 1").get(accountId) as Row | undefined;
+    const bad = this.db.prepare("SELECT at FROM sync_log WHERE account_id = ? AND id > ? AND kind LIKE 'error:%' ORDER BY id LIMIT 1").get(accountId, (ok?.id as number) ?? 0) as Row | undefined;
+    return { lastOk: (ok?.at as string) ?? null, since: (bad?.at as string) ?? null };
   }
 
   recentSyncLog(limit = 50): Row[] {

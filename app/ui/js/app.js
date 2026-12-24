@@ -11,7 +11,10 @@ import { blurBehind } from "./backdrop.js";
 import { chatById, pickChat } from "./deepcut_chats.js";
 import { applyColors, applyTheme, earlyTheme } from "./theme.js";
 import { activeEvent, countryOf } from "./events.js";
-import { errorCard, loading } from "./views/states.js";
+import { errorCard, loading, setStored } from "./views/states.js";
+import { startWith } from "./views/filterbar.js";
+import { startGroup } from "./filter_modes.js";
+import { verdictOf } from "./views/health.js";
 import { pauseFromAlerts } from "./views/pause.js";
 import { achPill } from "./ach_badge.js";
 import { followVoice } from "./voice_live.js";
@@ -45,6 +48,7 @@ const VIEWS = {
   prep: () => import("./views/prep.js"),
   studio: () => import("./views/studio.js"),
   discord: () => import("./views/discord.js"),
+  health: () => import("./views/health.js"),
 };
 const NAV = ["home", "rotations", "sessions", "xp", "maps", "analysis", "team", "history"];
 /** Pages reached from a nav entry keep that entry lit. */
@@ -57,6 +61,7 @@ const ctx = {
   group: sessionStorage.getItem("splats.group") || "x",
   setGroup(g) {
     ctx.group = g;
+    settled = true;
     try {
       sessionStorage.setItem("splats.group", g);
     } catch { /* storage unavailable */ }
@@ -75,6 +80,7 @@ const ctx = {
     const prevAccount = ctx.status?.accountId;
     ctx.status = await api.get("/api/status");
     followVoice(api, ctx.status, driven);
+    openOnTheirs(prevAccount);
     followBubble(ctx, driven);
     tellLast();
     keepFresh(ctx.status.version); // left open during an update (the panel in OBS, the phone)
@@ -92,6 +98,17 @@ const ctx = {
     route();
   },
 };
+
+/** 1.9.3: until a mode is chosen, the pages open on the one this player plays. Settled once: never changed under their eyes. */
+let settled = !!sessionStorage.getItem("splats.group");
+function openOnTheirs(prevAccount) {
+  setStored(ctx.status.sync?.matchesStored ?? null);
+  if (prevAccount && prevAccount !== ctx.status.accountId) settled = false;
+  const plays = ctx.status.plays;
+  if (settled || !plays || !Object.values(plays).some(Boolean)) return;
+  settled = true;
+  startWith(ctx.group = startGroup(plays));
+}
 
 export function ago(iso) {
   if (!iso) return t("time.never");
@@ -142,7 +159,7 @@ function syncLabel(s) {
   if (!sync) return t("status.idle");
   if (sync.state === "syncing") return t("status.syncing", { done: sync.progress?.done ?? 0, total: sync.progress?.total ?? "…" });
   if (sync.state === "auth_broken") return t("status.broken");
-  if (sync.state === "network_error") return t(sync.reason === "upstream" ? "status.changed" : "status.network");
+  if (sync.state === "network_error") return t(`health.${verdictOf(sync)}.t`);
   if (sync.state === "paused") return t("status.paused");
   return t("status.ok", { ago: ago(sync.lastSyncAt) });
 }
@@ -561,25 +578,25 @@ async function chatSegment() {
 
 function renderBanner() {
   const st = ctx.status?.sync?.state;
-  if (ctx.status?.readOnly || st === "auth_broken" || st === "network_error") updateBannerKey = null;
-  if (ctx.status?.readOnly) {
-    mount(shell.banner, h("div", { class: "banner warn", role: "status" }, h("div", { class: "wrap" }, h("span", {}, t("phone.banner")))));
-  } else if (st === "auth_broken") {
-    mount(shell.banner, h("div", { class: "banner", role: "alert" },
-      h("div", { class: "wrap" }, h("span", {}, t("status.brokenBanner")),
-        h("a", { class: "btn-small", href: "#/welcome", style: { display: "inline-flex", alignItems: "center", color: "#fff" } }, t("status.reconnect")))));
-  } else if (st === "network_error") {
-    mount(shell.banner, h("div", { class: "banner warn", role: "status" }, h("div", { class: "wrap" }, h("span", {}, t(ctx.status.sync.reason === "upstream" ? "status.changedBanner" : "status.networkBanner")),
-        h("button", { type: "button", class: "btn-small", onClick: resyncNow }, t("common.retry")))));
-  } else if (!ctx.updating) {
-    // Rebuilt only when the version on offer changes, so the 10 s status refresh does not reset a click.
-    const key = `${ctx.status?.update?.state}:${ctx.status?.update?.version}`;
-    if (key !== updateBannerKey || !shell.banner.firstChild) {
-      updateBannerKey = key;
-      mount(shell.banner, updateBanner(ctx));
-    }
+  const broken = !ctx.status?.readOnly && currentView !== "health" && (st === "auth_broken" || st === "network_error") ? verdictOf(ctx.status.sync) : null;
+  // Rebuilt only when what it says changes, so the 10 s status refresh does not reset a click.
+  const key = [currentView === "health", ctx.status?.readOnly, broken, ctx.status?.update?.state, ctx.status?.update?.version].join(":");
+  if (!ctx.updating && (key !== updateBannerKey || !shell.banner.firstChild)) {
+    updateBannerKey = key;
+    if (ctx.status?.readOnly) mount(shell.banner, h("div", { class: "banner warn", role: "status" }, h("div", { class: "wrap" }, h("span", {}, t("phone.banner")))));
+    // A new version may be what repairs it: it is offered under the breakdown, never hidden by it (1.9.3).
+    else mount(shell.banner, broken ? brokenBanner(broken) : null, updateBanner(ctx));
   }
   updatedNotice();
+}
+
+/** One sentence on what is wrong, what can be done at once, and the page that explains. */
+function brokenBanner(v) {
+  const out = v === "signed_out";
+  return h("div", { class: ["banner", out ? null : "warn"], role: out ? "alert" : "status" },
+    h("div", { class: "wrap" }, h("span", {}, `${t(`health.${v}.t`)}. ${t(`health.${v}.d`)}`),
+      h("div", { class: "banner-acts" }, out ? h("a", { class: "btn-small", href: "#/welcome/again" }, t("status.reconnect")) : h("button", { type: "button", class: "btn-small", onClick: resyncNow }, t("common.retry")),
+        h("a", { class: "btn-small", href: "#/health" }, t("health.why")))));
 }
 
 let updateBannerKey = null;
@@ -717,6 +734,7 @@ async function start() {
   try {
     const s = await api.get("/api/status");
     ctx.status = s;
+    openOnTheirs();
     followVoice(api, s, driven);
     if (s.settings?.theme) applyTheme(s.settings.theme);
     if (s.settings?.colors) applyColors(s.settings.colors);

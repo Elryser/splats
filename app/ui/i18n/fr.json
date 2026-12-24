@@ -30,15 +30,10 @@
     "ok": "Synchro OK · {ago}",
     "syncing": "Synchronisation… {done}/{total}",
     "broken": "Connexion Nintendo coupée",
-    "network": "Pas de réseau",
     "paused": "Synchro en pause",
     "idle": "En attente",
-    "brokenBanner": "Connexion Nintendo coupée. Tes matchs ne sont plus récupérés : ne dépasse pas 50 matchs par mode avant que ce soit réglé.",
-    "networkBanner": "Impossible de joindre Nintendo. SPLATS réessaie tout seul ; tes matchs sont conservés sur SplatNet (50 par mode).",
     "reconnect": "Me reconnecter",
-    "syncNow": "Synchroniser maintenant",
-    "changed": "SplatNet refuse",
-    "changedBanner": "Nintendo répond, mais refuse la demande : une maintenance, ou une mise à jour de SplatNet. SPLATS s'adapte tout seul quand il le peut. Si ça dure plus d'un jour, regarde si une nouvelle version de SPLATS existe. Tes matchs restent sur SplatNet (50 par mode)."
+    "syncNow": "Synchroniser maintenant"
   },
   "ticker": {
     "session": "AUJOURD'HUI · {w} V – {l} D",
@@ -190,7 +185,29 @@
     "syncProgress": "{done} / {total} matchs",
     "syncDone": "{n} matchs récupérés",
     "autostart": "Lancer SPLATS avec Windows (recommandé : aucun match perdu)",
-    "finish": "C'EST PARTI"
+    "finish": "C'EST PARTI",
+    "steps": "Étapes",
+    "pick": "Sélectionner ce compte",
+    "menuOpen": "Ouvrir le lien",
+    "menuCopy": "Copier l'adresse du lien",
+    "noClick": "Pas de clic normal : il ne donne rien. Si le navigateur propose d'ouvrir une appli, annule.",
+    "autoCheck": "SPLATS vérifie le lien dès que tu le colles.",
+    "checking": "Vérification du lien…",
+    "linkUsed": "Nintendo refuse ce lien : il ne sert qu'une fois. Rouvre la page Nintendo et copie le nouveau.",
+    "ready": "Tout est prêt",
+    "none": "Pas encore de match en ligne sur ce compte. Joue, et ils arriveront ici tout seuls.",
+    "leaveOn": "Laisse SPLATS ouvert quand tu joues : chaque match arrive ici peu après sa fin.",
+    "where": "Par où commencer",
+    "go": {
+      "xp": "Ta puissance dans chaque mode, et ta place au classement.",
+      "maps": "Où tu gagnes, où tu perds, map par map.",
+      "analysis": "Ce qui te fait gagner ou perdre, en quelques points.",
+      "team": "Tes scrims regroupés par set, avec le score.",
+      "sessions": "Chaque soirée de jeu résumée, et quand faire une pause.",
+      "achievements": "Ce que tu as déjà accompli, et ce qui est tout près.",
+      "rotations": "Les maps du moment, et celles d'après.",
+      "settings": "La langue, les couleurs, la durée des sessions."
+    }
   },
   "home": {
     "rotationTitle": "{rule} : ta rotation",
@@ -2253,7 +2270,9 @@
     "emptyFilters": "Aucun match avec ces filtres",
     "emptyFiltersText": "Change de mode, de saison ou d'arme : tes autres matchs sont là.",
     "widen": "Voir tous mes matchs",
-    "auto": "nouvel essai dans {n} s"
+    "auto": "nouvel essai dans {n} s",
+    "noneTitle": "Pas encore de match",
+    "noneText": "Joue en ligne : chaque match arrive ici tout seul, peu après sa fin."
   },
   "duel": {
     "viewDuel": "Duel",
@@ -4592,5 +4611,75 @@
       "team": "Comment préparer notre prochain scrim ?"
     },
     "mic": "Parler au lieu d'écrire"
+  },
+  "health": {
+    "title": "Connexion à Nintendo",
+    "why": "Comprendre",
+    "ok": {
+      "t": "Tout va bien",
+      "w": "SPLATS récupère tes matchs normalement."
+    },
+    "network": {
+      "t": "Impossible de joindre Nintendo",
+      "w": "Soit ton PC n'a plus internet, soit Nintendo ne répond pas.",
+      "d": "Rien à faire pour l'instant : SPLATS réessaie tout seul."
+    },
+    "offline": {
+      "t": "Pas d'internet",
+      "w": "Ton PC n'arrive à joindre aucun site.",
+      "d": "Vérifie ta box ou ton Wi-Fi. SPLATS reprendra tout seul."
+    },
+    "nintendo": {
+      "t": "Nintendo ne répond pas",
+      "w": "Ses serveurs sont en maintenance ou en panne. Ça ne vient ni de toi, ni de ton PC.",
+      "d": "Attends que ça revienne : SPLATS réessaie tout seul."
+    },
+    "nxapi": {
+      "t": "nxapi est en panne",
+      "w": "C'est le service qui signe les connexions à Nintendo, pour SPLATS et les autres outils du même genre. Ton compte n'a rien.",
+      "d": "Attends que ça revienne. Ne te reconnecte pas : ça échouerait aussi."
+    },
+    "signed_out": {
+      "t": "Ta connexion Nintendo a expiré",
+      "w": "Nintendo la coupe parfois, par exemple après un changement de mot de passe.",
+      "d": "Reconnecte-toi : tes matchs et tes réglages restent là."
+    },
+    "unplayed": {
+      "t": "SplatNet ne connaît pas ce compte",
+      "w": "Ce compte Nintendo n'a sans doute jamais joué en ligne à Splatoon 3.",
+      "d": "Joue un match en ligne, ou connecte le bon compte."
+    },
+    "changed": {
+      "t": "SplatNet a changé",
+      "w": "Nintendo répond, mais refuse la demande ou répond autrement. SPLATS s'adapte tout seul quand il le peut.",
+      "d": "Attends un jour. Si ça dure, regarde si une nouvelle version de SPLATS est sortie."
+    },
+    "passing": {
+      "t": "C'est revenu",
+      "w": "Tout le monde répond : ce n'était qu'une coupure.",
+      "d": "Relance la récupération de tes matchs."
+    },
+    "since": "Depuis {t}",
+    "lastOk": "Dernière récupération : {t}",
+    "next": "Prochain essai : {t}",
+    "update": "SPLATS {v} est sorti : il règle peut-être le problème.",
+    "checks": "Qui répond ?",
+    "net": "Internet",
+    "splatnet": "SplatNet, chez Nintendo",
+    "nxapiName": "nxapi, qui signe les connexions",
+    "yes": "Répond",
+    "no": "Ne répond pas",
+    "asking": "Vérification…",
+    "yours": "Tes matchs",
+    "safe": "{n} matchs sont à l'abri sur ce PC. Une panne ne les efface pas.",
+    "fifty": "SplatNet garde tes 50 derniers matchs de chaque mode : une panne courte ne fait rien perdre.",
+    "days": "À ton rythme, il reste environ {n} jours avant qu'il en oublie.",
+    "dayNone": "À ton rythme, il en a peut-être déjà oublié quelques-uns.",
+    "help": "Demander de l'aide",
+    "helpText": "Envoie ce message et le fichier de diagnostic à la personne qui t'aide. Ils ne contiennent ni jeton, ni pseudo des autres joueurs.",
+    "msg": "SPLATS {v} ne récupère plus mes matchs depuis {since}. Il affiche : « {title} ». Message technique : {error}",
+    "copy": "Copier le message",
+    "dayOne": "À ton rythme, il reste environ un jour avant qu'il en oublie.",
+    "row": "Voir si Nintendo répond, et pourquoi des matchs manquent."
   }
 }

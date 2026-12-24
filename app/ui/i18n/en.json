@@ -30,15 +30,10 @@
     "ok": "Sync OK · {ago}",
     "syncing": "Syncing… {done}/{total}",
     "broken": "Nintendo connection lost",
-    "network": "No network",
     "paused": "Sync paused",
     "idle": "Waiting",
-    "brokenBanner": "Nintendo connection lost. Your matches are no longer fetched: don't play more than 50 matches per mode until it's fixed.",
-    "networkBanner": "Can't reach Nintendo. SPLATS keeps retrying; your matches stay on SplatNet (50 per mode).",
     "reconnect": "Reconnect",
-    "syncNow": "Sync now",
-    "changed": "SplatNet refuses",
-    "changedBanner": "Nintendo answers but refuses the request: maintenance, or an update of SplatNet. SPLATS adapts by itself when it can. If it lasts more than a day, see whether there is a new version of SPLATS. Your matches stay on SplatNet (50 per mode)."
+    "syncNow": "Sync now"
   },
   "ticker": {
     "session": "TODAY · {w} W – {l} L",
@@ -190,7 +185,29 @@
     "syncProgress": "{done} / {total} matches",
     "syncDone": "{n} matches fetched",
     "autostart": "Start SPLATS with Windows (recommended: no match lost)",
-    "finish": "LET'S GO"
+    "finish": "LET'S GO",
+    "steps": "Steps",
+    "pick": "Select this account",
+    "menuOpen": "Open link",
+    "menuCopy": "Copy link address",
+    "noClick": "Not a normal click: it leads nowhere. If the browser offers to open an app, cancel.",
+    "autoCheck": "SPLATS checks the link as soon as you paste it.",
+    "checking": "Checking the link…",
+    "linkUsed": "Nintendo refuses this link: it only works once. Open the Nintendo page again and copy the new one.",
+    "ready": "All set",
+    "none": "No online match on this account yet. Play, and they will show up here by themselves.",
+    "leaveOn": "Leave SPLATS open while you play: each match shows up here soon after it ends.",
+    "where": "Where to start",
+    "go": {
+      "xp": "Your power in each mode, and your place in the ranking.",
+      "maps": "Where you win and lose, map by map.",
+      "analysis": "What makes you win or lose, in a few points.",
+      "team": "Your scrims grouped by set, with the score.",
+      "sessions": "Each evening of play summed up, and when to take a break.",
+      "achievements": "What you have already done, and what is close.",
+      "rotations": "The maps right now, and the ones after.",
+      "settings": "Language, colours, how long a session lasts."
+    }
   },
   "home": {
     "rotationTitle": "{rule}: your rotation",
@@ -2253,7 +2270,9 @@
     "emptyFilters": "No match with these filters",
     "emptyFiltersText": "Try another mode, season or weapon: your other matches are there.",
     "widen": "See all my matches",
-    "auto": "trying again in {n} s"
+    "auto": "trying again in {n} s",
+    "noneTitle": "No match yet",
+    "noneText": "Play online: each match shows up here by itself, soon after it ends."
   },
   "duel": {
     "viewDuel": "Duel",
@@ -4592,5 +4611,75 @@
       "team": "How do we prepare for our next scrim?"
     },
     "mic": "Speak instead of typing"
+  },
+  "health": {
+    "title": "Connection to Nintendo",
+    "why": "What's wrong?",
+    "ok": {
+      "t": "All is well",
+      "w": "SPLATS is getting your matches as usual."
+    },
+    "network": {
+      "t": "Can't reach Nintendo",
+      "w": "Either your PC is offline, or Nintendo isn't answering.",
+      "d": "Nothing to do for now: SPLATS keeps trying."
+    },
+    "offline": {
+      "t": "No internet",
+      "w": "Your PC can't reach any website.",
+      "d": "Check your router or Wi-Fi. SPLATS will pick up again by itself."
+    },
+    "nintendo": {
+      "t": "Nintendo isn't answering",
+      "w": "Its servers are down or under maintenance. It isn't you, or your PC.",
+      "d": "Wait for it to come back: SPLATS keeps trying."
+    },
+    "nxapi": {
+      "t": "nxapi is down",
+      "w": "It signs the connections to Nintendo, for SPLATS and other tools like it. Your account is fine.",
+      "d": "Wait for it to come back. Don't sign in again: that would fail too."
+    },
+    "signed_out": {
+      "t": "Your Nintendo sign-in has expired",
+      "w": "Nintendo ends it sometimes, for example after a password change.",
+      "d": "Sign in again: your matches and settings stay where they are."
+    },
+    "unplayed": {
+      "t": "SplatNet doesn't know this account",
+      "w": "This Nintendo account has probably never played Splatoon 3 online.",
+      "d": "Play one online match, or sign in with the right account."
+    },
+    "changed": {
+      "t": "SplatNet has changed",
+      "w": "Nintendo answers, but refuses the request or answers differently. SPLATS adapts by itself when it can.",
+      "d": "Give it a day. If it lasts, check for a new version of SPLATS."
+    },
+    "passing": {
+      "t": "It's back",
+      "w": "Everyone answers again: it was only a short cut.",
+      "d": "Fetch your matches again."
+    },
+    "since": "Since {t}",
+    "lastOk": "Last fetched: {t}",
+    "next": "Next try: {t}",
+    "update": "SPLATS {v} is out: it may fix this.",
+    "checks": "Who answers?",
+    "net": "Internet",
+    "splatnet": "SplatNet, at Nintendo",
+    "nxapiName": "nxapi, which signs the connections",
+    "yes": "Answers",
+    "no": "No answer",
+    "asking": "Checking…",
+    "yours": "Your matches",
+    "safe": "{n} matches are safe on this PC. An outage doesn't erase them.",
+    "fifty": "SplatNet keeps your latest 50 matches in each mode: a short outage loses nothing.",
+    "days": "At your pace, about {n} days are left before it forgets any.",
+    "dayNone": "At your pace, it may already have forgotten a few.",
+    "help": "Ask for help",
+    "helpText": "Send this message and the diagnostic file to whoever helps you. They hold no token and no other player's name.",
+    "msg": "SPLATS {v} has not fetched my matches since {since}. It says: \"{title}\". Technical message: {error}",
+    "copy": "Copy the message",
+    "dayOne": "At your pace, about one day is left before it forgets any.",
+    "row": "See whether Nintendo answers, and why matches are missing."
   }
 }

@@ -11,7 +11,7 @@ import { BattleListType, type RespMap, type VarsMap } from "../../vendor/s3si/sr
 import { GameFetcher } from "../../vendor/s3si/src/GameFetcher.ts";
 import { Queries, WEB_VIEW_VERSION } from "../../vendor/s3si/src/constant.ts";
 import type { Logger } from "../log.ts";
-import { type RawProfile, type RawReplay, SourceError, type SplatnetSource, type VsInfo } from "./source.ts";
+import { type RawProfile, type RawReplay, SourceError, type SplatnetSource, stopsAll, type VsInfo } from "./source.ts";
 import { cachedWebViewVersion, candidateIds, queryAttempts, resolveQueryHash } from "./query_hash.ts";
 import {
   parseProfileExtras,
@@ -274,7 +274,7 @@ export class S3siSource implements SplatnetSource {
         return await this.splatnet.rawQuery(id, variables, ver);
       } catch (e) {
         const c = classify(e);
-        if (c.kind === "auth" || c.kind === "network") throw c;
+        if (stopsAll(c)) throw c;
         last = e;
       }
     }

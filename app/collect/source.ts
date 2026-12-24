@@ -158,7 +158,8 @@ export type RawProfile = {
 /** A replay the player published. battleId and playedTime come from the replay's historyDetail and can be missing. */
 export type RawReplay = { code: string; battleId: string | null; playedTime: string | null };
 
-export type SourceErrorKind = "auth" | "network" | "upstream" | "unknown";
+/** "busy" (1.9.3): nxapi or Nintendo's sign-in is out of order. The player's own sign-in is fine, and doing it again would fail. */
+export type SourceErrorKind = "auth" | "network" | "busy" | "upstream" | "unknown";
 
 export class SourceError extends Error {
   constructor(readonly kind: SourceErrorKind, message: string) {
@@ -166,6 +167,9 @@ export class SourceError extends Error {
     this.name = "SourceError";
   }
 }
+
+/** A failure that every other request would meet too: the sync stops there, instead of skipping what it was reading. */
+export const stopsAll = (e: unknown): e is SourceError => e instanceof SourceError && (e.kind === "auth" || e.kind === "network" || e.kind === "busy");
 
 /** Everything SPLATS needs from SplatNet 3. The real implementation lives in s3si_source.ts. */
 export interface SplatnetSource {

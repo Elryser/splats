@@ -5,22 +5,37 @@ s'arrête, et pour reprendre le projet avec une autre personne ou une autre IA.
 
 ## 1. Les matchs n'arrivent plus
 
-Regarde le bandeau en haut de SPLATS.
+Le bandeau en haut de SPLATS dit ce qui ne va pas. Son bouton « Comprendre » ouvre une page qui dit qui répond, combien de temps il
+reste avant de perdre des matchs, et prépare un message à envoyer pour demander de l'aide (aussi : Réglages, « Connexion à Nintendo »).
 
 | Le bandeau dit | Ce que ça veut dire | Quoi faire |
 | --- | --- | --- |
 | Impossible de joindre Nintendo | Pas de réseau, ou Nintendo est en panne | Attendre. SPLATS réessaie tout seul |
-| Nintendo répond, mais refuse la demande | Une maintenance, ou SplatNet a été mis à jour | Attendre un jour. SPLATS relit SplatNet toutes les heures et s'adapte si c'est possible |
-| Connexion Nintendo coupée | La connexion a expiré, ou nxapi est en panne | Se reconnecter. Si ça échoue, regarder https://nxapi-status.fancy.org.uk |
+| Nintendo ne répond pas | Une maintenance ou une panne chez Nintendo | Attendre |
+| nxapi est en panne | Le service qui signe les connexions ne marche plus. Le compte n'a rien | Attendre, sans se reconnecter. État du service : https://nxapi-status.fancy.org.uk |
+| Ta connexion Nintendo a expiré | Nintendo a coupé la connexion | Se reconnecter |
+| SplatNet a changé | Nintendo a mis SplatNet à jour | Attendre un jour : SPLATS relit SplatNet toutes les heures et s'adapte si c'est possible. Si ça dure, le bouton « réparer » |
 
 SplatNet garde les 50 derniers matchs de chaque mode : une panne courte ne fait rien perdre.
 
 **Ce que SPLATS répare seul :** les identifiants des demandes et la version de SplatNet (`app/collect/web_app.ts`), les noms des
 armes, des maps et des badges, les saisons, la version de l'appli Nintendo annoncée par nxapi.
 
-**Ce qui demande du code :** Nintendo change le contenu de ses réponses, ou sa façon de se connecter. Dans ce cas, le projet
-[s3si.ts](https://github.com/spacemeowx2/s3si.ts), dont SPLATS embarque une copie dans `vendor/s3si`, a le même problème au même moment :
-c'est là qu'il faut regarder en premier si une correction existe. Les modifications propres à SPLATS y sont marquées `SPLATS:`.
+### Le bouton « réparer »
+
+Quand Nintendo change le contenu de ses réponses ou sa façon de se connecter, tous les outils du même genre tombent en panne le même
+jour. SPLATS embarque une copie de l'un d'eux, [s3si.ts](https://github.com/spacemeowx2/s3si.ts), dans `vendor/s3si`. Quand son auteur a
+corrigé (il n'y a pas de délai garanti), le bouton reprend sa correction, sans rien coder :
+
+1. Sur GitHub, dépôt `splats` : **Actions**, **réparer**, **Run workflow**.
+2. Au bout de quelques minutes, ouvre cette exécution : son résumé dit ce qui a été fait, et quoi faire ensuite.
+
+Il ne publie rien : il teste tout, puis fait compiler un installateur à essayer. Il s'arrête de lui-même, sans rien modifier, si s3si.ts n'a
+pas encore de correction, si la même ligne a changé des deux côtés, ou si la correction parle à un nouveau site. Dans ces deux derniers
+cas, il faut quelqu'un qui code, ou une IA (partie 3).
+
+**Pour cette personne :** `scripts/repair.ts` fait la fusion, `vendor/s3si/BASE` dit de quelle version vient la copie, et les modifications propres
+à SPLATS y sont marquées `SPLATS:`.
 
 ## 2. Essayer avant de publier, et quand la publication échoue
 
@@ -55,6 +70,7 @@ il ne contient ni jeton ni pseudo d'autres joueurs). Message prêt à coller :
 | `app/ui` | Les pages, en JavaScript sans framework. Les textes sont dans `app/ui/i18n`, un fichier par langue |
 | `app/db` | La base SQLite et ses évolutions (`MIGRATIONS`, qu'on complète sans jamais modifier les anciennes) |
 | `app/bot` | Le bot Discord du joueur : `bot.ts` décide quoi envoyer et quand, `rest.ts` et `gateway.ts` parlent à Discord. Si Discord refuse le jeton, la page Discord le dit et en redemande un |
+| `app/diag/health.ts`, `app/collect/classify.ts` | D'où vient une panne, et ce que SPLATS en dit |
 | `voice` | L'assistant. Ce qu'il comprend et ce qu'il dit sont dans `voice/lang`, un fichier par langue, à modifier directement |
 | `voice/chat.ts`, `app/ui/js/bubble.js` | La bulle de conversation : ce que l'IA peut demander à SPLATS (`voice/table.ts` compte les matchs), et ce que la fenêtre affiche |
 | `scripts/controle` | Les calculs refaits sans SPLATS (`calculs.py`), et le taux de « sûr » dus au hasard (`hasard.ts`) |
@@ -75,6 +91,8 @@ La branche `atelier` garde les scripts qui ont servi à écrire et à essayer l'
 | Un site web ouvert à côté ne peut pas commander SPLATS | `tests/security_test.ts`, et une fausse demande à chaque compilation |
 | Après une erreur, SPLATS attend 5, 10, 20, 40 puis 60 minutes | `tests/sync_test.ts` (« backoff doubles ») |
 | La réparation ne relit SplatNet qu'une fois par heure | `tests/web_app_test.ts` |
+| Chaque panne est dite par son nom, et nxapi en panne ne demande pas de se reconnecter | `tests/classify_test.ts`, `tests/health_test.ts` |
+| Le bouton « réparer » garde les modifications de SPLATS et s'arrête au moindre doute | `tests/repair_test.ts` |
 | Les dossiers avec espaces et accents marchent | `tests/archive_test.ts`, et la compilation lance tout depuis « SPLATS test é » |
 | Le bot Discord publie, répond, et ajoute les codes replay après coup | `tests/bot_test.ts` et `tests/bot_line_test.ts`, contre un faux Discord |
 | L'IA ne reçoit aucun pseudo, et un chiffre inventé n'est pas affiché | `tests/chat_test.ts` et `tests/voice_ai_test.ts` |
@@ -97,6 +115,7 @@ La branche `atelier` garde les scripts qui ont servi à écrire et à essayer l'
 ## 4. Ce qui n'a jamais été vérifié pour de vrai
 
 - La réparation automatique, face à un vrai changement de Nintendo. Elle est testée contre un faux SplatNet (`app/selfcheck.ts`).
+- Le bouton « réparer », jusqu'au bout sur GitHub. Sa fusion a été essayée le 24 décembre 2026 avec le vrai s3si.ts du 22 : tous les tests passaient.
 - Le bot Discord, sur un vrai serveur : tout est testé contre un faux Discord (`app/demo/discord.ts`), les sondages et les commandes des capitaines aussi.
 - Le micro dans une pièce bruyante, une vraie clé d'IA, la vibration d'un téléphone.
 - Les traductions, par des personnes dont c'est la langue.

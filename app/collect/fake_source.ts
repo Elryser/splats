@@ -9,7 +9,7 @@ export class FakeSource implements SplatnetSource {
   fetchCount = 0;
   lang: AppLang = "en-US";
   failReplays = false;
-  private failures: { kind: SourceErrorKind; left: number } | null = null;
+  private failures: { kind: SourceErrorKind; left: number; says: string } | null = null;
   private byKey = new Map<string, VsInfo>();
 
   constructor(private fx: FixtureSet) {
@@ -20,14 +20,14 @@ export class FakeSource implements SplatnetSource {
     this.lang = lang;
   }
 
-  failNext(kind: SourceErrorKind, times: number) {
-    this.failures = { kind, left: times };
+  failNext(kind: SourceErrorKind, times: number, says = `simulated ${kind} failure`) {
+    this.failures = { kind, left: times, says };
   }
 
   private maybeFail() {
     if (this.failures && this.failures.left > 0) {
       this.failures.left--;
-      throw new SourceError(this.failures.kind, `simulated ${this.failures.kind} failure`);
+      throw new SourceError(this.failures.kind, this.failures.says);
     }
   }
 

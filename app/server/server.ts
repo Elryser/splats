@@ -86,6 +86,8 @@ function readRankStart(raw: string | null): RankStart | null {
 import { buildHeatmap, heatmapOf } from "../analyze/heatmap.ts";
 import { buildXpSeries } from "../analyze/xpseries.ts";
 import { buildDiagnostics } from "../diag/diagnostics.ts";
+import { health } from "../diag/health.ts";
+import { causeOf } from "../collect/classify.ts";
 import type { Filters, Mode, Rule } from "../types.ts";
 import { SourceError } from "../collect/source.ts";
 
@@ -197,6 +199,11 @@ function updateSummary(app: App) {
   return { state: u.state, error: u.error, version: u.latest?.version ?? null, installable: u.installable, updatedFrom: app.updatedFrom() };
 }
 
+/** What the player has played in the last two months, or ever if that is nothing. */
+function plays(app: App) {
+  const p = app.repo.playsOf(app.accountId!, new Date(Date.now() - 60 * 86_400_000).toISOString());
+  return Object.values(p).some(Boolean) ? p : app.repo.playsOf(app.accountId!, "");
+}
 async function status(app: App) {
   const account = app.accountId ? app.repo.getAccount(app.accountId) : null;
   const iconKey = app.accountId ? app.repo.getProfile(app.accountId)?.iconUrl : null;
@@ -218,6 +225,7 @@ async function status(app: App) {
       }
       : null,
     sync: app.sync ? app.sync.status() : null,
+    plays: app.accountId ? plays(app) : null,
     // 1.9: achievements to be told in the page, without a sound (the first count, a long absence).
     ach: app.accountId ? readAch(app.repo, app.accountId)?.quiet ?? null : null,
     update: updateSummary(app),
@@ -1228,6 +1236,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const story = matchStory(m, history, formScores(history).get(m.key) ?? null);
       return json({ ...withReplay({ ...lm, players }, app.settings().patches), journal, story });
     }
+    if (req.method === "GET" && p === "/api/health") return json(await health(app, url.searchParams.has("ask") && !opts.readOnly));
     if (req.method === "GET" && p === "/api/diagnostics") {
       const zip = await buildDiagnostics({
         paths: app.paths, repo: app.repo, archive: app.archive, accountId, status: app.sync?.status() ?? null, version: app.version,
@@ -1241,7 +1250,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (e instanceof LoginError) return json({ code: e.code }, e.code === "unknown_account" ? 404 : 400);
     if (e instanceof SourceError) {
       app.log.error("source error in API", e);
-      return json({ code: `source_${e.kind}`, message: e.message }, 502);
+      return json({ code: `source_${e.kind}`, message: e.message, cause: causeOf(e) }, 502);
     }
     app.log.error(`API ${req.method} ${p} failed`, e);
     return json({ code: "internal" }, 500);

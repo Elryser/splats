@@ -30,15 +30,10 @@
     "ok": "Sincronización OK · {ago}",
     "syncing": "Sincronizando… {done}/{total}",
     "broken": "Conexión con Nintendo perdida",
-    "network": "Sin red",
     "paused": "Sincronización en pausa",
     "idle": "En espera",
-    "brokenBanner": "Conexión con Nintendo perdida. Tus combates ya no se recuperan: no juegues más de 50 combates por modo hasta que se arregle.",
-    "networkBanner": "No se puede contactar con Nintendo. SPLATS lo sigue intentando; tus combates siguen en SplatNet (50 por modo).",
     "reconnect": "Reconectar",
-    "syncNow": "Sincronizar ahora",
-    "changed": "SplatNet lo rechaza",
-    "changedBanner": "Nintendo responde, pero rechaza la petición: mantenimiento o una actualización de SplatNet. SPLATS se adapta solo cuando puede. Si dura más de un día, mira si hay una nueva versión de SPLATS. Tus combates siguen en SplatNet (50 por modo)."
+    "syncNow": "Sincronizar ahora"
   },
   "ticker": {
     "session": "HOY · {w} V – {l} D",
@@ -190,7 +185,29 @@
     "syncProgress": "{done} / {total} combates",
     "syncDone": "{n} combates recuperados",
     "autostart": "Iniciar SPLATS con Windows (recomendado: no se pierde ningún combate)",
-    "finish": "¡VAMOS!"
+    "finish": "¡VAMOS!",
+    "steps": "Pasos",
+    "pick": "Elegir esta cuenta",
+    "menuOpen": "Abrir enlace",
+    "menuCopy": "Copiar dirección del enlace",
+    "noClick": "No hagas clic normal: no sirve. Si el navegador propone abrir una app, cancela.",
+    "autoCheck": "SPLATS comprueba el enlace en cuanto lo pegas.",
+    "checking": "Comprobando el enlace…",
+    "linkUsed": "Nintendo rechaza este enlace: solo sirve una vez. Abre otra vez la página de Nintendo y copia el nuevo.",
+    "ready": "Todo listo",
+    "none": "Aún no hay partidas en línea en esta cuenta. Juega y aparecerán aquí solas.",
+    "leaveOn": "Deja SPLATS abierto mientras juegas: cada partida llega aquí poco después de acabar.",
+    "where": "Por dónde empezar",
+    "go": {
+      "xp": "Tu poder en cada modo y tu puesto en la clasificación.",
+      "maps": "Dónde ganas y dónde pierdes, mapa por mapa.",
+      "analysis": "Lo que te hace ganar o perder, en pocos puntos.",
+      "team": "Tus scrims agrupados por set, con el resultado.",
+      "sessions": "Cada tarde de juego resumida, y cuándo parar.",
+      "achievements": "Lo que ya has logrado y lo que tienes cerca.",
+      "rotations": "Los mapas de ahora y los siguientes.",
+      "settings": "El idioma, los colores, la duración de las sesiones."
+    }
   },
   "home": {
     "rotationTitle": "{rule}: tu rotación",
@@ -2253,7 +2270,9 @@
     "emptyFilters": "Ningún combate con estos filtros",
     "emptyFiltersText": "Cambia de modo, temporada o arma: tus otros combates están ahí.",
     "widen": "Ver todos mis combates",
-    "auto": "nuevo intento en {n} s"
+    "auto": "nuevo intento en {n} s",
+    "noneTitle": "Aún no hay partidas",
+    "noneText": "Juega en línea: cada partida llega aquí sola, poco después de acabar."
   },
   "duel": {
     "viewDuel": "Duelo",
@@ -4592,5 +4611,75 @@
       "team": "¿Cómo preparamos el próximo scrim?"
     },
     "mic": "Hablar en vez de escribir"
+  },
+  "health": {
+    "title": "Conexión con Nintendo",
+    "why": "¿Qué pasa?",
+    "ok": {
+      "t": "Todo va bien",
+      "w": "SPLATS recupera tus partidas con normalidad."
+    },
+    "network": {
+      "t": "No se puede contactar con Nintendo",
+      "w": "O tu PC no tiene internet, o Nintendo no responde.",
+      "d": "Nada que hacer por ahora: SPLATS sigue intentándolo."
+    },
+    "offline": {
+      "t": "Sin internet",
+      "w": "Tu PC no puede abrir ninguna web.",
+      "d": "Revisa el router o el wifi. SPLATS seguirá solo."
+    },
+    "nintendo": {
+      "t": "Nintendo no responde",
+      "w": "Sus servidores están en mantenimiento o caídos. No eres tú, ni tu PC.",
+      "d": "Espera a que vuelva: SPLATS sigue intentándolo."
+    },
+    "nxapi": {
+      "t": "nxapi está caído",
+      "w": "Es el servicio que firma las conexiones con Nintendo, para SPLATS y otras herramientas parecidas. Tu cuenta está bien.",
+      "d": "Espera a que vuelva. No inicies sesión otra vez: también fallaría."
+    },
+    "signed_out": {
+      "t": "Tu sesión de Nintendo ha caducado",
+      "w": "Nintendo la corta a veces, por ejemplo tras cambiar la contraseña.",
+      "d": "Vuelve a iniciar sesión: tus partidas y ajustes siguen ahí."
+    },
+    "unplayed": {
+      "t": "SplatNet no conoce esta cuenta",
+      "w": "Es probable que esta cuenta de Nintendo nunca haya jugado a Splatoon 3 en línea.",
+      "d": "Juega una partida en línea o conecta la cuenta correcta."
+    },
+    "changed": {
+      "t": "SplatNet ha cambiado",
+      "w": "Nintendo responde, pero rechaza la petición o contesta de otra forma. SPLATS se adapta solo cuando puede.",
+      "d": "Espera un día. Si sigue, mira si hay una versión nueva de SPLATS."
+    },
+    "passing": {
+      "t": "Ya ha vuelto",
+      "w": "Todos responden: solo fue un corte.",
+      "d": "Vuelve a recuperar tus partidas."
+    },
+    "since": "Desde {t}",
+    "lastOk": "Última recuperación: {t}",
+    "next": "Próximo intento: {t}",
+    "update": "Ya está SPLATS {v}: puede que lo arregle.",
+    "checks": "¿Quién responde?",
+    "net": "Internet",
+    "splatnet": "SplatNet, de Nintendo",
+    "nxapiName": "nxapi, que firma las conexiones",
+    "yes": "Responde",
+    "no": "No responde",
+    "asking": "Comprobando…",
+    "yours": "Tus partidas",
+    "safe": "{n} partidas están a salvo en este PC. Una avería no las borra.",
+    "fifty": "SplatNet guarda tus últimas 50 partidas de cada modo: con un corte breve no se pierde nada.",
+    "days": "A tu ritmo, quedan unos {n} días antes de que olvide alguna.",
+    "dayNone": "A tu ritmo, puede que ya haya olvidado algunas.",
+    "help": "Pedir ayuda",
+    "helpText": "Envía este mensaje y el archivo de diagnóstico a quien te ayude. No contienen ni tokens ni nombres de otros jugadores.",
+    "msg": "SPLATS {v} no recupera mis partidas desde {since}. Muestra: «{title}». Mensaje técnico: {error}",
+    "copy": "Copiar el mensaje",
+    "dayOne": "A tu ritmo, queda un día más o menos antes de que olvide alguna.",
+    "row": "Mira si Nintendo responde y por qué faltan partidas."
   }
 }

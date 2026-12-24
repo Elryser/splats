@@ -9,6 +9,16 @@ const SUBS = {
 };
 const RULES = { x: RANKED, anarchy: RANKED, private: [...RANKED, "turf"], all: RANKED };
 
+/**
+ * The mode a page opens on until the player chooses one (1.9.3): Match X for who plays it, else what they play most.
+ * Without a match, Match X. `plays`: how many matches of each mode lately.
+ */
+export function startGroup(plays) {
+  const { x = 0, anarchy = 0, turf = 0, private: scrims = 0 } = plays ?? {}, total = x + anarchy + turf + scrims;
+  if (!total || x * 10 >= total) return "x";
+  return anarchy >= turf && anarchy >= scrims ? "anarchy" : turf >= scrims ? "turf" : "private";
+}
+
 /** The halves of a mode: Series or Open, Turf War or the Splatfest; none for the others. */
 export const subsOf = (group) => SUBS[group] ?? [];
 

@@ -10,7 +10,7 @@ import { mapCards, ruleRefs } from "../map_cards.js";
 import { isSure, levelClass, LEVELS, REL_MIN, relVerdict, relWordKey, sureCut } from "../reliability.js";
 import { fmtDateTimeShort } from "../format.js";
 
-const filter = filterState("x");
+const filter = filterState();
 let source = "splats";
 /** Cards or the table, kept on this device (1.4). */
 const view = remembered("mapsView", ["cards", "table"], "cards");

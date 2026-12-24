@@ -179,6 +179,13 @@ NOUVEAU DANS LA 1.9.3
   chiffrés sur ton PC, avec la protection de Windows. Copiés ailleurs, ces fichiers ne servent à rien.
 - La conversion se fait toute seule au premier démarrage : rien à refaire, rien à retaper.
 - Si tu copies le dossier de données sur un autre PC, tes matchs suivent, mais il faut te reconnecter à Nintendo.
+- Quand les matchs n'arrivent plus, SPLATS dit enfin pourquoi : ta connexion internet, Nintendo, nxapi (le service qui signe les
+  connexions), ta connexion Nintendo expirée, ou SplatNet qui a changé. Avant, une panne de nxapi demandait de se reconnecter pour rien.
+  « Comprendre » ouvre une page qui montre qui répond, ce qui est à l'abri, et prépare un message pour demander de l'aide.
+- Première ouverture : un dessin montre le clic droit à faire, le lien est vérifié dès que tu le colles, et la dernière étape propose
+  trois pages selon ce que tu joues.
+- Les pages s'ouvrent sur le mode que tu joues le plus, et plus toujours sur Match X.
+- Une nouvelle version est proposée même pendant une panne : elle peut être la réparation.
 
 NOUVEAU DANS LA 1.9.2
 - L'assistant : pose-lui n'importe quelle question, à la voix ou par écrit. Il lit toutes les pages, jusqu'aux petits chiffres,

@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { classify } from "../app/collect/classify.ts";
+import { causeOf, classify } from "../app/collect/classify.ts";
 import { SourceError } from "../app/collect/source.ts";
 
 const fakeApiError = (status: number) => Object.assign(new Error("Splatnet3 request failed"), { response: { status } });
@@ -17,4 +17,32 @@ Deno.test("rejected credentials are auth errors", () => {
 Deno.test("other SplatNet failures are upstream", () => {
   assertEquals(classify(fakeApiError(500)).kind, "upstream");
   assertEquals(classify(new Error("something odd")).kind, "upstream");
+});
+
+Deno.test("nxapi or Nintendo out of order: the sign-in is not to blame, and signing in again would change nothing", () => {
+  const cause = (m: string) => {
+    const e = classify(new Error(m));
+    return [e.kind, causeOf(e)];
+  };
+  assertEquals(cause("nxapi f failed (HTTP 502). Check https://nxapi-status.fancy.org.uk/ and retry later."), ["busy", "nxapi"]);
+  assertEquals(cause("nxapi client authentication failed (HTTP 503)."), ["busy", "nxapi"]);
+  assertEquals(cause("nxapi f failed (HTTP 406). nxapi does not accept Nintendo Switch app 3.2.0; update s3si.ts once nxapi supports a different app version."), ["busy", "nxapi"]);
+  assertEquals(cause("nxapi decrypt-response failed (HTTP 429). Rate limited by nxapi; wait before retrying."), ["busy", "nxapi"]);
+  assertEquals(cause("nxapi returned invalid encrypted request data."), ["busy", "nxapi"]);
+  assertEquals(cause("Nintendo Account token exchange failed (HTTP 503)."), ["busy", "nintendo"]);
+  assertEquals(cause("Nintendo Account/Login failed (HTTP 500)."), ["busy", "nintendo"]);
+  assertEquals(cause("Nintendo Account user lookup returned invalid JSON."), ["busy", "nintendo"]);
+  // The session is over, or was taken back: only signing in helps.
+  assertEquals(cause("Nintendo Account token exchange failed (HTTP 400)."), ["auth", "signed_out"]);
+  assertEquals(cause("Nintendo Account/Login rejected authentication."), ["auth", "signed_out"]);
+  assertEquals(cause("nxapi authentication cancelled. No login data was sent."), ["auth", "signed_out"]);
+});
+Deno.test("SplatNet's own refusals: a maintenance, an account that never played online, or a new SplatNet", () => {
+  const cause = (status: number) => causeOf(classify(fakeApiError(status)));
+  assertEquals([500, 502, 503, 429].map(cause), ["nintendo", "nintendo", "nintendo", "nintendo"]);
+  assertEquals(cause(204), "unplayed");
+  assertEquals([400, 404].map(cause), ["changed", "changed"]);
+  assertEquals(cause(401), "signed_out");
+  assertEquals(causeOf(classify(new TypeError("error sending request"))), "network");
+  assertEquals([causeOf(new SourceError("unknown", "x")), causeOf(new Error("x"))], ["unknown", "unknown"]);
 });

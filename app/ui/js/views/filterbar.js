@@ -10,7 +10,10 @@ import { patchPicker, patchQuery, seasonPicker, seasonQuery } from "./seasonpick
 import { weaponPicker, weaponQuery } from "./weaponpicker.js";
 
 /** A page's own mode choice; the season, the patch and the weapon are shared by all the pages (ctx). */
-export const filterState = (group = "x") => ({ group, sub: null, rule: null, focus: null });
+export const filterState = (group = first) => ({ group, sub: null, rule: null, focus: null });
+let first = "x";
+/** What the pages not opened yet start on: the mode this player plays (filter_modes.js startGroup). */
+export const startWith = (group) => void (first = group);
 
 /** Everything the bar holds as one API query. `rule: false` for a page that shows every rule side by side. */
 export function barQuery(ctx, state, { rule = true, weapon = true } = {}) {

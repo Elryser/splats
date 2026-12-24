@@ -90,7 +90,8 @@ export function worthCard(s) {
   const starred = s.scores.some((x) => x.n && x.from === "all");
   return h("section", { class: "card xs-worth" },
     h("h2", {}, t("stakes.title")),
-    h("div", { class: "xw", role: "list" }, s.scores.map((x) => {
+    // Before the first sets, bars without a length would say nothing.
+    s.scores.every((x) => x.xp == null) ? null : h("div", { class: "xw", role: "list" }, s.scores.map((x) => {
       const v = x.xp, w = v == null ? 0 : (Math.abs(v) / max) * 100;
       return h("div", { class: "xw-row", role: "listitem", title: x.n ? t("xs.basis", { n: x.n }) : "" },
         h("strong", { class: "num" }, x.score),

@@ -4,6 +4,7 @@
 import { h } from "../dom.js";
 import { t } from "../i18n.js";
 import { pct } from "./common.js";
+import { emptyState } from "./states.js";
 import { img } from "../img.js";
 
 const SEEN = "splats.retenirSeen", HELP = "splats.retenirHelp";
@@ -90,14 +91,14 @@ export function retenirTab(d, onTab) {
     toggle.setAttribute("aria-expanded", String(helpOpen));
     store.set(HELP, helpOpen ? "1" : "0");
   });
-  const empty = d.n < 20 ? t("retenir.fewMatches") : !d.findings.length ? t("retenir.none") : null;
+  const few = d.n < 20, empty = few || !d.findings.length;
   return h("div", { class: "ar-grid" },
     h("section", { class: "card ar-main" },
       h("div", { class: "ar-head" },
         h("div", {}, h("h2", {}, t("retenir.title")), h("p", { class: "muted ar-lead" }, t("retenir.lead"))),
         toggle),
       help,
-      empty ? h("p", { class: "muted" }, empty) : h("div", { class: "ar-list" }, d.findings.map((f) => item(f, onTab))),
+      few ? emptyState({ title: t("state.more", { n: 20 - d.n }), have: d.n, need: 20, text: t("retenir.fewMatches") }) : empty ? h("p", { class: "muted" }, t("retenir.none")) : h("div", { class: "ar-list" }, d.findings.map((f) => item(f, onTab))),
       empty ? null : h("p", { class: "ar-note" }, t("retenir.note"))),
     h("div", { class: "ar-side" },
       soonCard(d.soon),

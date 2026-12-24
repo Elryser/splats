@@ -21,3 +21,14 @@ export function stepTrail(loggedIn) {
     },
   };
 }
+
+/** The kinds of matches found, most played first. */
+export const playedModes = (plays) => Object.entries(plays ?? {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+
+const ENOUGH = 5;
+/** 1.9.3: three pages worth opening first, for what this player plays; none that would be empty. */
+export function doorsOf(plays) {
+  const { x = 0, private: scrims = 0 } = plays ?? {};
+  if (!playedModes(plays).length) return ["rotations", "achievements", "settings"];
+  return [...(x >= ENOUGH ? ["xp"] : []), ...(scrims >= ENOUGH ? ["team"] : []), "maps", ...(x >= ENOUGH ? ["analysis"] : ["sessions", "achievements"])].slice(0, 3);
+}

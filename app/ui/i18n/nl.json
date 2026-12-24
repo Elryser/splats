@@ -30,15 +30,10 @@
     "ok": "Synchronisatie OK · {ago}",
     "syncing": "Synchroniseren… {done}/{total}",
     "broken": "Verbinding met Nintendo verbroken",
-    "network": "Geen netwerk",
     "paused": "Synchronisatie gepauzeerd",
     "idle": "Wachten",
-    "brokenBanner": "Verbinding met Nintendo verbroken. Je gevechten worden niet meer opgehaald: speel niet meer dan 50 gevechten per modus tot het opgelost is.",
-    "networkBanner": "Nintendo is niet bereikbaar. SPLATS blijft het proberen; je gevechten blijven op SplatNet (50 per modus).",
     "reconnect": "Opnieuw verbinden",
-    "syncNow": "Nu synchroniseren",
-    "changed": "SplatNet weigert",
-    "changedBanner": "Nintendo antwoordt, maar weigert de aanvraag: onderhoud of een update van SplatNet. SPLATS past zich vanzelf aan als het kan. Duurt het langer dan een dag, kijk dan of er een nieuwe versie van SPLATS is. Je gevechten blijven op SplatNet (50 per modus)."
+    "syncNow": "Nu synchroniseren"
   },
   "ticker": {
     "session": "VANDAAG · {w} W – {l} V",
@@ -190,7 +185,29 @@
     "syncProgress": "{done} / {total} gevechten",
     "syncDone": "{n} gevechten opgehaald",
     "autostart": "SPLATS met Windows starten (aanbevolen: geen gevecht kwijt)",
-    "finish": "AAN DE SLAG"
+    "finish": "AAN DE SLAG",
+    "steps": "Stappen",
+    "pick": "Dit account kiezen",
+    "menuOpen": "Link openen",
+    "menuCopy": "Linkadres kopiëren",
+    "noClick": "Geen gewone klik: die doet niets. Wil de browser een app openen, annuleer dan.",
+    "autoCheck": "SPLATS controleert de link zodra je hem plakt.",
+    "checking": "Link wordt gecontroleerd…",
+    "linkUsed": "Nintendo weigert deze link: hij werkt maar één keer. Open de Nintendo-pagina opnieuw en kopieer de nieuwe.",
+    "ready": "Alles klaar",
+    "none": "Nog geen online potjes op dit account. Speel, dan verschijnen ze hier vanzelf.",
+    "leaveOn": "Laat SPLATS open terwijl je speelt: elk potje verschijnt hier kort na afloop.",
+    "where": "Waar te beginnen",
+    "go": {
+      "xp": "Je power in elke modus en je plek op de ranglijst.",
+      "maps": "Waar je wint en verliest, map voor map.",
+      "analysis": "Wat je laat winnen of verliezen, in een paar punten.",
+      "team": "Je scrims per set gegroepeerd, met de score.",
+      "sessions": "Elke speelavond samengevat, en wanneer je pauze neemt.",
+      "achievements": "Wat je al hebt bereikt, en wat dichtbij is.",
+      "rotations": "De maps van nu, en die erna.",
+      "settings": "Taal, kleuren, hoe lang een sessie duurt."
+    }
   },
   "home": {
     "rotationTitle": "{rule}: jouw rotatie",
@@ -2253,7 +2270,9 @@
     "emptyFilters": "Geen gevecht met deze filters",
     "emptyFiltersText": "Kies een andere modus, een ander seizoen of wapen: je andere gevechten zijn er.",
     "widen": "Toon al mijn gevechten",
-    "auto": "nieuwe poging over {n} s"
+    "auto": "nieuwe poging over {n} s",
+    "noneTitle": "Nog geen potjes",
+    "noneText": "Speel online: elk potje verschijnt hier vanzelf, kort na afloop."
   },
   "duel": {
     "viewDuel": "Duel",
@@ -4592,5 +4611,75 @@
       "team": "Hoe bereiden we onze volgende scrim voor?"
     },
     "mic": "Praten in plaats van typen"
+  },
+  "health": {
+    "title": "Verbinding met Nintendo",
+    "why": "Wat is er mis?",
+    "ok": {
+      "t": "Alles is in orde",
+      "w": "SPLATS haalt je potjes gewoon op."
+    },
+    "network": {
+      "t": "Nintendo is niet bereikbaar",
+      "w": "Je pc is offline, of Nintendo antwoordt niet.",
+      "d": "Je hoeft nu niets te doen: SPLATS blijft proberen."
+    },
+    "offline": {
+      "t": "Geen internet",
+      "w": "Je pc kan geen enkele site bereiken.",
+      "d": "Controleer je router of wifi. SPLATS gaat vanzelf verder."
+    },
+    "nintendo": {
+      "t": "Nintendo antwoordt niet",
+      "w": "De servers zijn in onderhoud of liggen eruit. Het ligt niet aan jou of je pc.",
+      "d": "Wacht tot het terug is: SPLATS blijft proberen."
+    },
+    "nxapi": {
+      "t": "nxapi ligt eruit",
+      "w": "Die dienst ondertekent de verbindingen met Nintendo, voor SPLATS en soortgelijke tools. Met je account is niets mis.",
+      "d": "Wacht tot het terug is. Log niet opnieuw in: dat zou ook mislukken."
+    },
+    "signed_out": {
+      "t": "Je Nintendo-aanmelding is verlopen",
+      "w": "Nintendo beëindigt die soms, bijvoorbeeld na een nieuw wachtwoord.",
+      "d": "Log opnieuw in: je potjes en instellingen blijven staan."
+    },
+    "unplayed": {
+      "t": "SplatNet kent dit account niet",
+      "w": "Met dit Nintendo-account is waarschijnlijk nog nooit online Splatoon 3 gespeeld.",
+      "d": "Speel één online potje, of log in met het juiste account."
+    },
+    "changed": {
+      "t": "SplatNet is veranderd",
+      "w": "Nintendo antwoordt, maar weigert het verzoek of antwoordt anders. SPLATS past zich aan als dat kan.",
+      "d": "Wacht een dag. Blijft het zo, kijk dan of er een nieuwe SPLATS-versie is."
+    },
+    "passing": {
+      "t": "Het is terug",
+      "w": "Iedereen antwoordt weer: het was maar een korte storing.",
+      "d": "Haal je potjes opnieuw op."
+    },
+    "since": "Sinds {t}",
+    "lastOk": "Laatst opgehaald: {t}",
+    "next": "Volgende poging: {t}",
+    "update": "SPLATS {v} is uit: misschien lost dat het op.",
+    "checks": "Wie antwoordt?",
+    "net": "Internet",
+    "splatnet": "SplatNet, bij Nintendo",
+    "nxapiName": "nxapi, dat de verbindingen ondertekent",
+    "yes": "Antwoordt",
+    "no": "Geen antwoord",
+    "asking": "Controleren…",
+    "yours": "Je potjes",
+    "safe": "{n} potjes staan veilig op deze pc. Een storing wist ze niet.",
+    "fifty": "SplatNet bewaart je laatste 50 potjes per modus: een korte storing kost niets.",
+    "days": "In jouw tempo duurt het nog ongeveer {n} dagen voordat het er vergeet.",
+    "dayNone": "In jouw tempo is het er misschien al een paar vergeten.",
+    "help": "Hulp vragen",
+    "helpText": "Stuur dit bericht en het diagnosebestand naar wie je helpt. Er staan geen tokens of namen van andere spelers in.",
+    "msg": "SPLATS {v} haalt mijn potjes niet meer op sinds {since}. Er staat: \"{title}\". Technische melding: {error}",
+    "copy": "Bericht kopiëren",
+    "dayOne": "In jouw tempo duurt het nog ongeveer een dag voordat het er vergeet.",
+    "row": "Kijk of Nintendo antwoordt en waarom er potjes ontbreken."
   }
 }
