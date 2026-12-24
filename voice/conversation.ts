@@ -443,7 +443,7 @@ export class Conversation {
       },
       ground: () => (this.prepare(), this.ground()), glance: this.glance, pages: () => this.pageList(), target: (what) => this.target(what),
       table: (here) => new Table({
-        t: this.teller(), g: this.figures(), now: this.now(), known: this.known, here, mode: (m) => this.ui()(`modes.${m}`) || m, match: (key) => this.app.repo.getMatch(this.app.accountId!, key),
+        t: this.teller(), g: this.figures(), now: this.now(), known: this.known, here, ui: this.ui(), match: (key) => this.app.repo.getMatch(this.app.accountId!, key),
       }, this.talked!.refs),
       read: async (t) => {
         if (PRIVATE_PAGES.test(t.page)) return { title: "", scope: null, blocks: [] };
@@ -476,7 +476,7 @@ export class Conversation {
     else if (tail) tab = this.seen.find((x) => x.page === name && x.tab && spoken(x.tab) === spoken(tail))?.tab ?? null;
     let f: Filter = {};
     try {
-      f = new Table({ t: this.teller(), g: this.figures(), now: this.now(), known: this.known, here: null, mode: (m) => this.ui()(`modes.${m}`) || m, match: () => null }, new Refs()).filter(args).f;
+      f = new Table({ t: this.teller(), g: this.figures(), now: this.now(), known: this.known, here: null, ui: this.ui(), match: () => null }, new Refs()).filter(args).f;
     } catch { /* a filter it does not know: the page without it */ }
     const filter = this.pageFilter(f);
     return { page, tab, filter: Object.keys(filter).length ? filter as Record<string, string> : null };

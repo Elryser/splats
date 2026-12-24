@@ -30,7 +30,7 @@ const simple = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerC
 /** `en`: the same in English, which players use in every language. */
 export type Thing = { id: string; name: string; en: string };
 export type Known = { maps: Thing[]; weapons: Thing[] };
-type With = { t: Teller; g: Figures; now: Date; known: Known; mode: (m: string) => string; match: (key: string) => (NormalizedMatch & { xpAfter: number | null }) | null; /** The match on screen. */ here: string | null };
+type With = { t: Teller; g: Figures; now: Date; known: Known; /** A sentence of the pages, by its key. */ ui: (key: string, vars?: Record<string, unknown>) => string; match: (key: string) => (NormalizedMatch & { xpAfter: number | null }) | null; /** The match on screen. */ here: string | null };
 
 export class Refs {
   private keys: string[] = [];
@@ -42,11 +42,15 @@ export class Refs {
   key = (ref: string): string | null => this.keys[Number(/^m(\d+)$/.exec(ref.trim().toLowerCase())?.[1] ?? 0) - 1] ?? null;
 }
 
+/** For the model, and the same in short for the player, in their language. */
+export type Told = { text: string; shown: string };
+const SHOWN = 10;
 /** A filter SPLATS does not know: what it is told instead of a figure. */
 export class Unknown extends Error {}
 
 export class Table {
   constructor(private o: With, private refs: Refs) {}
+  private mode = (m: string) => this.o.ui(`modes.${m}`) || m;
 
   // ---------------------------------------------------------------- the filters
 
@@ -58,7 +62,7 @@ export class Table {
   filter(a: Args): { f: Filter; outcome: Outcome | null } {
     const f: Filter = {}, { t, known } = this.o, outcome = /^(win|won)/i.test(a.result ?? "") ? "win" : /^(loss|lost|lose)/i.test(a.result ?? "") ? "loss" : null;
     if (a.mode && a.mode !== "all") {
-      f.mode = MODES[a.mode.toLowerCase().replace(/[\s-]+/g, "_")] ?? (Object.values(MODES).find((m) => simple(this.o.mode(m)) === simple(a.mode)) as ModeKey | undefined);
+      f.mode = MODES[a.mode.toLowerCase().replace(/[\s-]+/g, "_")] ?? (Object.values(MODES).find((m) => simple(this.mode(m)) === simple(a.mode)) as ModeKey | undefined);
       if (!f.mode) throw new Unknown(`Unknown mode "${a.mode}". Modes: x, series, open, anarchy, turf, fest, challenge, private.`);
     }
     if (a.rule && a.rule !== "all") {
@@ -104,10 +108,15 @@ export class Table {
     if (xp) out.push(`X Power ${xp.v >= 0 ? "+" : ""}${t.n1(xp.v)}`);
     return out.join(", ");
   }
+  /** "Tour : 14 % · 7 matchs". */
+  private short(name: string, l: MatchRow[]): string {
+    const { t, ui, g } = this.o, wr = g.value("wr", null, l);
+    return `${name ? `${name} · ` : ""}${wr ? `${t.pc(wr.v)} · ` : ""}${ui(l.length === 1 ? "common.matchesOne" : "common.matches", { n: l.length })}`;
+  }
   private groups(by: ByWord, rows: MatchRow[]): { name: string; rows: MatchRow[] }[] {
     const { g, t, now } = this.o, own = OWN[by], at = (r: MatchRow) => new Date(r.playedAt), day = (d: Date) => d.toLocaleDateString(t.lang, { weekday: "short", day: "numeric", month: "short", ...(now.getTime() - d.getTime() > 300 * 86_400_000 ? { year: "numeric" } : {}) });
     if (own) {
-      const name = (id: string, dflt: string) => (own === "map" ? t.stage(id) : own === "rule" ? t.rule(id as Rule) : own === "mode" ? this.o.mode(id) : own === "day" ? t.weekday(Number(id)) : own === "hour" ? `${id.padStart(2, "0")}:00` : own === "mate" || own === "player" ? dflt : t.weapon(id, dflt));
+      const name = (id: string, dflt: string) => (own === "map" ? t.stage(id) : own === "rule" ? t.rule(id as Rule) : own === "mode" ? this.mode(id) : own === "day" ? t.weekday(Number(id)) : own === "hour" ? `${id.padStart(2, "0")}:00` : own === "mate" || own === "player" ? dflt : t.weapon(id, dflt));
       const l = g.groups(own, rows).map((x) => ({ id: x.id, name: name(x.id, x.name), rows: x.rows }));
       return own === "hour" || own === "day" ? l.sort((a, b) => Number(a.id) - Number(b.id)) : l.sort((a, b) => b.rows.length - a.rows.length);
     }
@@ -128,13 +137,14 @@ export class Table {
     // The newest first.
     return [...out].sort((a, b) => b[0] - a[0]).map(([, v]) => v);
   }
-  by(a: Args): string {
+  by(a: Args): Told {
     const by = BYS.find((x) => x === a.by?.toLowerCase());
     if (!by) throw new Unknown(`Unknown grouping "${a.by}". Groupings: ${BYS.join(", ")}.`);
     const { rows } = this.rows(a);
-    if (!rows.length) return "No match like that.";
+    if (!rows.length) return { text: "No match like that.", shown: "" };
     const l = this.groups(by, rows), least = by === "mate" || by === "opponent" ? 3 : 1, shown = l.filter((x) => x.rows.length >= least).slice(0, MOST_ROWS), who = ["foe", "ally", "mate", "opponent"].includes(by);
-    return [`All of them: ${this.line(rows)}`, ...shown.map((x) => `${x.name}: ${this.line(x.rows, who)}`), ...(l.length > shown.length ? [`(${l.length - shown.length} more with fewer matches)`] : [])].join("\n");
+    const text = [`All of them: ${this.line(rows)}`, ...shown.map((x) => `${x.name}: ${this.line(x.rows, who)}`), ...(l.length > shown.length ? [`(${l.length - shown.length} more with fewer matches)`] : [])].join("\n");
+    return { text, shown: [this.short("", rows), ...shown.slice(0, SHOWN).map((x) => this.short(x.name, x.rows)), ...(shown.length > SHOWN ? ["…"] : [])].join("\n") };
   }
 
   // ---------------------------------------------------------------- matches
@@ -142,13 +152,14 @@ export class Table {
   private score = (r: Pick<MatchRow, "myScore" | "theirScore" | "knockout" | "outcome">) => `${r.outcome === "win" ? "won" : r.outcome === "loss" ? "lost" : "not counted"}${r.myScore != null && r.theirScore != null ? ` ${r.myScore} to ${r.theirScore}` : ""}${r.knockout ? " (knockout)" : ""}`;
   private length = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
   private when = (iso: string) => new Date(iso).toLocaleString(this.o.t.lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  list(a: Args): string {
+  list(a: Args): Told {
     const { t } = this.o, { rows } = this.rows({ ...a, n: String(Math.min(MOST_LINES, Number(a.n) || 10)) });
-    if (!rows.length) return "No match like that.";
-    return rows.toReversed().map((r) => [
-      this.refs.of(r.key), this.when(r.playedAt), this.o.mode(r.mode), t.rule(r.rule), t.stage(r.stageId), t.weapon(r.weaponId, r.weaponName), this.score(r),
+    if (!rows.length) return { text: "No match like that.", shown: "" };
+    const l = rows.toReversed(), text = l.map((r) => [
+      this.refs.of(r.key), this.when(r.playedAt), this.mode(r.mode), t.rule(r.rule), t.stage(r.stageId), t.weapon(r.weaponId, r.weaponName), this.score(r),
       r.kills == null ? "" : `${r.kills} splats, ${r.assists} assists, ${r.deaths} deaths, ${r.specials} specials`, `${r.paint} p`, this.length(r.durationSec), r.replayCode ? "has a replay code" : "",
-    ].filter(Boolean).join(" · ")).join("\n");
+    ].filter(Boolean).join(" · ")).join("\n"), shown = l.slice(0, SHOWN).map((r) => [this.when(r.playedAt), t.rule(r.rule), t.stage(r.stageId), this.o.ui(`outcome.${r.outcome}Long`)].join(" · "));
+    return { text, shown: [...shown, ...(l.length > SHOWN ? ["…"] : [])].join("\n") };
   }
   /** Which match: "m3", "last", or the one on screen. */
   keyOf(ref: string): string | null {
@@ -166,7 +177,7 @@ export class Table {
       return l.length ? [`${name}:`, ...l.map((p) => `  ${who(p)}`)] : [];
     };
     return [
-      `${this.refs.of(key)} · ${this.when(m.playedAt)} · ${this.o.mode(m.mode)} · ${t.rule(m.rule)} · ${t.stage(m.stageId)} · ${this.score(m)} · ${this.length(m.durationSec)}`,
+      `${this.refs.of(key)} · ${this.when(m.playedAt)} · ${this.mode(m.mode)} · ${t.rule(m.rule)} · ${t.stage(m.stageId)} · ${this.score(m)} · ${this.length(m.durationSec)}`,
       m.xpBefore != null && m.xpAfter != null ? `X Power ${t.n1(m.xpBefore)} then ${t.n1(m.xpAfter)}` : "", m.awards.length ? `Medals: ${m.awards.map((x) => `${x.name}${x.gold ? " (gold)" : ""}`).join(", ")}` : "",
       ...side("The player's team", "mine"), ...side("The other team", "other1"), ...side("The third team", "other2"),
     ].filter(Boolean).join("\n");

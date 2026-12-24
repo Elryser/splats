@@ -48,6 +48,7 @@ How you talk
 Figures
 - Every figure about the player comes from SPLATS, in this conversation. Copy it as it is, never invent, estimate, add up or convert one. For a difference, give the two figures.
 - Do not state a weapon's damage, a kit, a patch change or a ranking that is not given to you here: look for it, or say you are not sure.
+- What is on screen has its own mode and period (in brackets after its title): ask with the same ones (when=season for the season under way), so that your figures are those the player sees. When you use another period, say which.
 - Look before you answer whenever the answer depends on their matches: do not guess, and do not ask the player for what SPLATS knows.
 
 Looking things up
@@ -188,7 +189,7 @@ export class Chat {
         // A list of matches or a page may hold anybody's name.
         const text = hide(y.text, y.people);
         got.push(`${x.sign} ${x.what}\n${text}`);
-        if (y.label && !used.some((u) => u.what === y.label)) used.push({ what: y.label, got: y.text });
+        if (y.shown && !used.some((u) => u.what === y.label && u.got === y.shown)) used.push({ what: y.label, got: y.shown });
         if (signal?.aborted) throw new Stopped();
       }
       work.push(...got);
@@ -231,30 +232,31 @@ export class Chat {
   }
 
   /** One request: what SPLATS answers, and how the player sees it. */
-  private async look(sign: string, what: string, table: Table, step: (s: Step) => void): Promise<{ text: string; people: boolean; label: string }> {
+  private async look(sign: string, what: string, table: Table, step: (s: Step) => void): Promise<{ text: string; people: boolean; label: string; /** The same for the player. */ shown: string }> {
+    const none = (text: string) => ({ text, people: false, label: "", shown: "" });
     try {
       if (sign === "?") {
         step({ kind: "ask", text: what });
         const x = await this.desk.glance(what);
-        return { text: x?.text ?? "SPLATS has no figure for this.", people: !!x?.people, label: x ? what : "" };
+        return { text: x?.text ?? "SPLATS has no figure for this.", people: !!x?.people, label: x ? what : "", shown: x?.text ?? "" };
       }
       if (sign === "@") {
         const t = this.desk.target(what);
-        if (!t) return { text: "There is no such page. See PAGES.", people: false, label: "" };
+        if (!t) return none("There is no such page. See PAGES.");
         const p = await this.desk.read(t).catch(() => null), title = p?.title || t.tab || t.page;
         step({ kind: "page", text: title });
-        return p ? { text: `${title}${p.scope ? ` (${p.scope})` : ""}\n${pageText(p.blocks)}`, people: true, label: title } : { text: "This page could not be read.", people: false, label: "" };
+        return p ? { text: `${title}${p.scope ? ` (${p.scope})` : ""}\n${pageText(p.blocks)}`, people: true, label: title, shown: p.scope || title } : none("This page could not be read.");
       }
       const { word, args } = argsOf(what), one = /^match\b\s*(.*)$/.exec(word);
       if (one) {
         step({ kind: "match", text: "" });
-        return { text: table.one(one[1]), people: true, label: "" };
+        return { ...none(table.one(one[1])), people: true };
       }
       const label = table.describe(args);
       step({ kind: word === "list" ? "list" : "count", text: label });
-      return { text: word === "list" ? table.list(args) : table.by(args), people: args.by === "mate" || args.by === "opponent", label };
+      return { ...(word === "list" ? table.list(args) : table.by(args)), people: args.by === "mate" || args.by === "opponent", label };
     } catch (e) {
-      if (e instanceof Unknown) return { text: e.message, people: false, label: "" };
+      if (e instanceof Unknown) return none(e.message);
       throw e;
     }
   }

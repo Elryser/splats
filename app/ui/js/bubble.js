@@ -191,7 +191,7 @@ function build(ctx, env) {
     }
     return h("div", { class: "bub-it" }, wordsOf(r.text), cards(r), wordsOf(r.after ?? ""),
       r.open.length || (last && r.ask.length) ? h("div", { class: "bub-next" }, r.open.map((o) => small(o.label || t("pal.askPage"), () => show(o))), last ? r.ask.map((q) => small(q, () => ask(q))) : null) : null,
-      r.used.length ? h("details", { class: "bub-used", onToggle: (e) => e.target.open && e.target.scrollIntoView({ block: "nearest" }) }, h("summary", {}, t("bubble.looked", { n: r.used.length })), r.used.map((u) => h("div", {}, h("b", {}, u.what), h("p", {}, u.got.length > 900 ? `${u.got.slice(0, 900)}…` : u.got)))) : null);
+      r.used.length ? h("details", { class: "bub-used", onToggle: (e) => e.target.open && e.target.scrollIntoView({ block: "nearest" }) }, h("summary", {}, t("bubble.looked", { n: r.used.length })), r.used.map((u) => h("div", {}, h("b", {}, u.what || t("bubble.step.count")), h("p", {}, u.got.length > 900 ? `${u.got.slice(0, 900)}…` : u.got)))) : null);
   }
   const wait = () => {
     const l = steps.filter((s) => s.kind !== "think"), now = steps.at(-1) ?? { kind: "think", text: "" };

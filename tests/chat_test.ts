@@ -29,7 +29,7 @@ function chat(words: (string | Error)[], o: Partial<Desk> = {}) {
   };
   const desk: Desk = {
     ground, glance: () => Promise.resolve(null), names: () => ["Maps: Hammerhead Bridge"], pages: () => ["maps: win rate by map"], target: (w) => (/^maps/.test(w) ? { page: "maps", tab: null, filter: /tower/.test(w) ? { rule: "tower" } : null } : null),
-    table: () => ({ describe: () => "Tour", by: () => "Hammerhead Bridge: 11 matches, 36 % won", list: () => "m1 · lost", one: () => "THE PLAYER\nZed", keyOf: (r: string) => (r === "m1" ? "KEY1" : null) }) as unknown as Table,
+    table: () => ({ describe: () => "Tour", by: () => ({ text: "Hammerhead Bridge: 11 matches, 36 % won", shown: "Hammerhead Bridge · 36 % · 11 matchs" }), list: () => ({ text: "m1 · lost", shown: "mar. · Défaite" }), one: () => "THE PLAYER\nZed", keyOf: (r: string) => (r === "m1" ? "KEY1" : null) }) as unknown as Table,
     read: () => Promise.resolve({ title: "Maps & modes", scope: null, blocks: [{ title: "Museum", lines: [["Zones", "70 %"]] }] }), order: (t) => (did.push(t), Promise.resolve({ text: "C'est ouvert.", page: "builds" })), ...o,
   };
   const c = new Chat(ai, desk);
@@ -55,7 +55,7 @@ Deno.test("it looks for itself, more than once, then answers with SPLATS's figur
   const l = await t.ask("pourquoi je perds en tour ?");
   assertEquals([l.error, l.reply!.text, l.reply!.open], [null, "C'est surtout Hammerhead : 36 % là-bas, contre 70 % à Museum.", [{ page: "match/KEY1", tab: null, filter: null, label: "Voir le dernier" }]]);
   assertEquals(t.steps, ["think", "count Tour", "think", "page Maps & modes", "list Tour", "think"]);
-  assertEquals(l.reply!.used.map((u) => u.what), ["Tour", "Maps & modes"]);
+  assertEquals(l.reply!.used.map((u) => [u.what, u.got]), [["Tour", "Hammerhead Bridge · 36 % · 11 matchs"], ["Maps & modes", "Maps & modes"], ["Tour", "mar. · Défaite"]]);
   assertEquals(t.did, ["count"], "one question for the month's limit, whatever it took");
   assert(t.seen[0].system.includes("In French") && t.seen[0].messages[0].content.includes("ON SCREEN NOW: Maps & modes (Match X)"));
   assert(t.seen[2].messages.at(-1)!.content.includes("70 %"));
@@ -146,6 +146,10 @@ Deno.test("the whole way: the real matches are counted, the page is not sent whe
     const res = await call("POST", "micro/chat", { text: "mes maps ?", screen: { page: "maps", title: "Maps & modes", scope: "Match X", blocks: [{ title: "Tes terrains", lines: [["Museum", "70 %"]] }] } });
     const out = (await res.text()).trim().split("\n").map((l) => JSON.parse(l));
     assertEquals(out.at(-1).line.reply.text, "Voilà ce que je vois.");
+    // What the player is shown of it is in their language.
+    const shown = out.at(-1).line.reply.used.map((u: { got: string }) => u.got).join("\n");
+    assertMatch(shown, /^\d+ % · \d+ matchs\n/);
+    assert(!/matches|won|lost|undefined/.test(shown), shown);
     assert(out.filter((x) => x.step).length >= 6, JSON.stringify(out));
     const got = bodies[1].messages.at(-1)!.content, rows = app.repo.allMatches({ accountId: app.accountId!, modes: ["x"] });
     assertMatch(got, new RegExp(`All of them: ${rows.length} matches, \\d+ % won`));
