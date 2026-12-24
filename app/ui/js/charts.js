@@ -1,4 +1,5 @@
 // Pure chart helpers: no DOM, so they are unit-tested under Deno.
+import { level } from "./reliability.js";
 
 export function scale([d0, d1], [r0, r1]) {
   if (d1 === d0) return () => (r0 + r1) / 2;
@@ -45,15 +46,24 @@ const lin = (c) => {
 };
 const luminance = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-const DARK = [18, 14, 24], LIGHT = [244, 241, 248];
+const DARK = [0, 0, 0], LIGHT = [255, 255, 255];
 
-/** Diverging color for a win rate: orange below 50 %, lime above, with the more readable text color. */
-export function heatColor(rate) {
-  const t = Math.max(-1, Math.min(1, (rate - 0.5) / 0.2));
-  const base = [38, 32, 53], target = t >= 0 ? [214, 245, 61] : [255, 138, 76];
-  const a = Math.abs(t);
+/** The colours of the three levels, as tokens.css has them (up, mid, down), for each pair of colours. */
+const HEAT = {
+  lime: { up: [214, 245, 61], mid: [255, 165, 58], down: [255, 90, 100] },
+  mint: { up: [61, 240, 192], mid: [255, 194, 77], down: [255, 111, 168] },
+  safe: { up: [92, 184, 255], mid: [255, 240, 194], down: [255, 157, 30] },
+};
+
+/**
+ * The background of a win rate, with the more readable text color: green from 50 %, orange from 40 %, red under (1.9.3),
+ * each brighter as it moves away from 50 %.
+ */
+export function heatColor(rate, colors = globalThis.document?.documentElement.dataset.colors) {
+  const l = level(rate), base = [38, 32, 53], target = (HEAT[colors] ?? HEAT.lime)[l];
+  const a = Math.min(1, 0.7 + Math.abs(rate - 0.5) * 1.5);
   const c = base.map((b, i) => Math.round(b + (target[i] - b) * a));
   const L = luminance(c);
   const onDark = contrast(L, luminance(DARK)), onLight = contrast(L, luminance(LIGHT));
-  return { bg: `rgb(${c.join(",")})`, fg: onDark >= onLight ? "#120E18" : "#F4F1F8", contrast: Math.max(onDark, onLight) };
+  return { bg: `rgb(${c.join(",")})`, fg: onDark >= onLight ? "#000000" : "#FFFFFF", contrast: Math.max(onDark, onLight) };
 }

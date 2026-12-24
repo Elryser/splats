@@ -19,7 +19,7 @@ export function loading(kind = "page") {
 /** How many matches are there and how many it takes: a level that fills, and the count to go. */
 export function needGauge(have, need) {
   return h("div", { class: "need" },
-    h("div", { class: "need-glass" }, vial({ w: 330, h: 74, rate: need ? have / need : 0, cls: ["ink-tone", "up", "sure"], rc: 18 }),
+    h("div", { class: "need-glass" }, vial({ w: 330, h: 74, rate: need ? have / need : 0, cls: ["ink-tone", "up", "solid"], rc: 18 }),
       h("strong", { class: "num" }, t("state.of", { have, need }))));
 }
 

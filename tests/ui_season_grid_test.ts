@@ -13,9 +13,9 @@ Deno.test("the season as a grid: Monday on top, one column per week, the months 
   assertEquals(g.cells.find((c: { date: string }) => c.date === "2026-12-22")!.future, false);
 });
 
-Deno.test("a day's square grows with its matches and takes the verdict's colour", () => {
-  const g = seasonGrid([day("2026-12-01", 18, 4), day("2026-12-02", 1, 1), day("2026-12-03")], 0.55, "2026-12-22");
-  assertEquals(g.cells.map((c: { kind: string }) => c.kind), ["better", "few", "none"]);
+Deno.test("a day's square grows with its matches and takes the colour of its win %", () => {
+  const g = seasonGrid([day("2026-12-01", 22, 10), day("2026-12-02", 1, 1), day("2026-12-03"), day("2026-12-04", 9, 11), day("2026-12-05", 3, 9)], 0.55, "2026-12-22");
+  assertEquals(g.cells.map((c: { tone: string[] }) => c.tone.join(" ")), ["up solid", "few", "none", "mid", "down"]);
   assertEquals(g.cells[0].size > g.cells[1].size, true);
   assertEquals([g.cells[0].size, g.cells[2].size], [1, 0]);
 });

@@ -4,7 +4,7 @@ import { h } from "../dom.js";
 import { t } from "../i18n.js";
 import { modal, num, pct } from "./common.js";
 import { decisiveAnswer, factorAnswer, koAnswer, koBins, lossAnswer, medalAnswer, patchAnswer, shareAnswer } from "../perf_answers.js";
-import { REL_MIN, relClass, relVerdict, relWordKey } from "../reliability.js";
+import { cutOf, levelClass, rateClass, REL_MIN, relWordKey } from "../reliability.js";
 import { fmtDuration } from "../format.js";
 import { toneClass, vial } from "./vial.js";
 import { needGauge } from "./states.js";
@@ -38,7 +38,7 @@ function trendTile(d, open) {
   const wr = { n: d.window, rate: last.rate, ci: { lo: last.lo, hi: last.hi } }, ref = d.season?.rate ?? null;
   return tile({
     q: t("trend.title"),
-    answer: [`${cap(t(relWordKey(wr, ref)))} : `, h("span", { class: ["num", relClass(relVerdict(wr, ref))] }, pct(last.rate))],
+    answer: [`${cap(t(relWordKey(wr, ref)))} : `, h("span", { class: ["num", levelClass(wr)] }, pct(last.rate))],
     view: h("span", { class: "pt-spark" },
       h("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true" },
         ref == null ? null : h("line", { class: "vial-ref", x1: 0, x2: W, y1: y(ref), y2: y(ref) }),
@@ -90,12 +90,12 @@ function factorTile(f, open) {
 }
 
 function decisiveTile(a, open) {
-  const ref = a.kinds.other.rate;
+  const ref = a.kinds.other.rate, cut = cutOf(["matchPoint", "elimination", "final"].map((k) => a.kinds[k]), ref);
   return tile({
     q: t("decisive.title"), answer: a.word === "need" ? t("rel.fewShort").replace(/^./, (c) => c.toLocaleUpperCase()) : t(`perf.pressure.${a.word}`),
     view: vials(["matchPoint", "elimination", "final", "other"].map((k) => {
       const wr = a.kinds[k], base = k === "other" ? null : ref;
-      return { rate: wr.n ? wr.rate : null, ref: wr.n ? base : null, cls: toneClass(wr, base ?? wr.rate), few: wr.n < REL_MIN, tone: base == null ? null : relClass(relVerdict(wr, base)), label: t(`decisive.${k}`) };
+      return { rate: wr.n ? wr.rate : null, ref: wr.n ? base : null, cls: toneClass(wr, base ?? wr.rate, cut), few: wr.n < REL_MIN, tone: levelClass(wr), label: t(`decisive.${k}`) };
     })),
     foot: a.setsWon + a.setsLost ? `${t("decisive.sets")} · ${t("decisive.record", { w: a.setsWon, l: a.setsLost })}` : null, open,
   });
@@ -148,9 +148,8 @@ function patchTile(patches, avg, open) {
   return tile({
     q: t("analysis.byPatch"), answer: a.kind === "none" ? t("perf.patchNone") : t(a.kind === "best" ? "perf.patchBest" : "perf.patchWorst", { v: a.version }),
     view: h("span", { class: "pt-bars" }, list.map((p) => {
-      const v = relVerdict(p.wr, avg);
       return h("span", { class: "pt-bar" }, h("span", { class: "num" }, p.version),
-        h("span", { class: "pt-track" }, h("i", { class: v === "better" ? "win" : v === "worse" ? "loss" : null, style: { width: `${(p.wr.rate ?? 0) * 100}%` } }), avg == null ? null : h("b", { style: { left: `${avg * 100}%` } })),
+        h("span", { class: "pt-track" }, h("i", { class: p.wr.n < REL_MIN ? null : rateClass(p.wr.rate), style: { width: `${(p.wr.rate ?? 0) * 100}%` } }), avg == null ? null : h("b", { style: { left: `${avg * 100}%` } })),
         h("strong", { class: "num" }, p.wr.n ? pct(p.wr.rate) : "—"), h("span", { class: "dim num" }, t("common.n", { n: p.wr.n })));
     })),
     foot: avg == null ? null : t("perf.patchFoot", { rate: pct(avg) }), open,

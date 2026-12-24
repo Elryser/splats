@@ -29,8 +29,8 @@ Deno.test("linePath with a shared domain and gaps", () => {
 });
 
 Deno.test("heatColor gives readable text on every background", () => {
-  for (const p of [0, 0.3, 0.45, 0.5, 0.55, 0.7, 1]) {
-    const c = heatColor(p);
+  for (const colors of ["lime", "mint", "safe"]) for (let p = 0; p <= 1; p += 0.01) {
+    const c = heatColor(p, colors);
     assertEquals(/^rgb\(\d+,\d+,\d+\)$/.test(c.bg), true);
     assertEquals(c.contrast >= 4.5, true, `contrast ${c.contrast} at ${p}`);
   }
@@ -41,4 +41,11 @@ Deno.test("linePath keeps a gutter on the left for the y labels, so the line nev
   const r = linePath([{ x: 0, y: 1950 }, { x: 1, y: 2050 }], box);
   const xs = r.d.replace(/[ML]/g, " ").trim().split(/\s+/).map((p: string) => Number(p.split(",")[0]));
   assertEquals(xs, [52, 786]);
+});
+
+Deno.test("the heat map: green from 50 %, orange from 40 %, red under (1.9.3)", () => {
+  const rgb = (p: number) => heatColor(p, "lime").bg.match(/\d+/g)!.map(Number);
+  const [r5, g5] = rgb(0.5), [r4, g4] = rgb(0.45), [r3, g3] = rgb(0.35);
+  assertEquals([g5 > r5, r4 > g4 && g4 > g3, r3 > 2 * g3], [true, true, true]);
+  assertEquals(rgb(0.496)[1] > rgb(0.496)[0], true, "49.6 % is written 50 %: green");
 });

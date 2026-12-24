@@ -1,15 +1,17 @@
 // The matchups map (1.4): each weapon by how often you met it and how much you win, over the funnel chance alone
 // draws around your average. A weapon outside the funnel is one the rest of SPLATS calls sure (same test, seen from
 // the other side). Pure, so it is tested (tests/ui_matchmap_test.ts); views/matchmap.js draws it.
-import { REL_MIN, relVerdict } from "./reliability.js";
+import { cutOf, isSure, REL_MIN, relVerdict, SURE_MIN, zOf } from "./reliability.js";
 
-const Z = 1.96;
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 
-/** [low, high]: the win % that chance alone gives 95 times in 100 over n matches, around the average p. */
-export function funnel(p, n) {
-  const m = Z * Math.sqrt((p * (1 - p)) / n);
-  return n < 2 ? [0, 1] : [clamp(p - m), clamp(p + m)];
+/**
+ * [low, high]: the win % that chance alone explains over n matches, around the average p; all of them under SURE_MIN
+ * matches (1.9.3). `cut`: the threshold of the list (reliability.js), so the band is wider when there are more weapons.
+ */
+export function funnel(p, n, cut = 0.05) {
+  const m = zOf(cut) * Math.sqrt((p * (1 - p)) / n);
+  return n < SURE_MIN ? [0, 1] : [clamp(p - m), clamp(p + m)];
 }
 
 /**
@@ -22,18 +24,21 @@ export function matchMap(list, avg) {
   const nMax = Math.max(REL_MIN * 2, ...solid.map((e) => e.n)) * 1.12;
   const lx = (n) => (Math.log(n) - Math.log(REL_MIN)) / (Math.log(nMax) - Math.log(REL_MIN));
   // The scale holds every weapon and most of the funnel, by steps of 10 points.
-  const rates = solid.map((e) => e.wr.rate), [flo, fhi] = funnel(avg, REL_MIN * 1.6);
+  const rates = solid.map((e) => e.wr.rate), cut = cutOf(solid.map((e) => e.wr), avg), [flo, fhi] = funnel(avg, SURE_MIN, cut);
   const lo = clamp(Math.floor((Math.min(...rates, flo) - 0.02) * 10) / 10), hi = clamp(Math.ceil((Math.max(...rates, fhi) + 0.02) * 10) / 10);
   const y = (r) => (hi - r) / (hi - lo);
   const x = (n) => 0.03 + 0.94 * lx(n);
   const weight = (d) => Math.abs(d.e.wr.rate - avg) * d.e.n;
-  const dots = solid.map((e) => ({ e, x: x(e.n), y: y(e.wr.rate), verdict: relVerdict(e.wr, avg) }));
-  const sure = dots.filter((d) => d.verdict === "better" || d.verdict === "worse").sort((a, b) => weight(b) - weight(a));
-  const steps = Array.from({ length: 41 }, (_, i) => REL_MIN * (nMax / REL_MIN) ** (i / 40));
+  const dots = solid.map((e) => ({ e, x: x(e.n), y: y(e.wr.rate), verdict: relVerdict(e.wr, avg, cut) }));
+  const sure = dots.filter((d) => isSure(d.verdict)).sort((a, b) => weight(b) - weight(a));
+  // The band is a full column up to SURE_MIN matches, then a funnel.
+  const from = Math.min(SURE_MIN, nMax), edge = (side) => [...(nMax > SURE_MIN ? [] : [[x(nMax), side]]), [x(REL_MIN), side], [x(from), side]].sort((a, b) => a[0] - b[0]);
+  const steps = nMax > SURE_MIN ? Array.from({ length: 41 }, (_, i) => SURE_MIN * (nMax / SURE_MIN) ** (i / 40)) : [];
   return {
     dots, sure, lo, hi, avgY: y(avg), few: list.length - solid.length,
     pick: (sure.find((d) => d.verdict === "worse") ?? sure[0] ?? [...dots].sort((a, b) => b.e.n - a.e.n)[0]).e.weaponId,
-    band: { up: steps.map((n) => [x(n), clamp(y(funnel(avg, n)[1]))]), down: steps.map((n) => [x(n), clamp(y(funnel(avg, n)[0]))]) },
+    band: { up: [...edge(0), ...steps.map((n) => [x(n), clamp(y(funnel(avg, n, cut)[1]))])], down: [...edge(1), ...steps.map((n) => [x(n), clamp(y(funnel(avg, n, cut)[0]))])] },
+    cut,
     ticksY: Array.from({ length: Math.round((hi - lo) * 10) + 1 }, (_, i) => Math.round((lo + i / 10) * 10) / 10).map((v) => ({ v, y: y(v) })),
     ticksX: [10, 20, 50, 100, 200, 500, 1000].filter((n) => n <= nMax).map((n) => ({ n, x: x(n) })),
   };

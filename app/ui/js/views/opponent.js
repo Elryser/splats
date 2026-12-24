@@ -5,8 +5,9 @@ import { fmtDateTime } from "../format.js";
 import { L, num, pct } from "./common.js";
 import { img, weaponIcon } from "../img.js";
 import { oppName } from "./team.js";
+import { rateClass } from "../reliability.js";
 
-const wr = (w) => h("span", { class: "num" }, h("strong", { class: w.rate == null ? "" : w.rate >= 0.5 ? "pos" : "neg" }, w.n ? pct(w.rate) : "—"),
+const wr = (w) => h("span", { class: "num" }, h("strong", { class: rateClass(w.rate) }, w.n ? pct(w.rate) : "—"),
   h("span", { class: "dim" }, ` ${w.wins}–${w.losses}`));
 
 export async function render(root, ctx, id) {

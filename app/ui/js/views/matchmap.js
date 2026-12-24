@@ -5,7 +5,7 @@ import { t } from "../i18n.js";
 import { num, pct } from "./common.js";
 import { weaponIcon } from "../img.js";
 import { layout, matchMap } from "../matchmap.js";
-import { REL_MIN, relClass, relVerdict, relWordKey } from "../reliability.js";
+import { isSure, levelClass, rateClass, REL_MIN, relVerdict, relWordKey, sureCut } from "../reliability.js";
 import { viewSwitch } from "./filterbar.js";
 import { emptyState } from "./states.js";
 import { toneClass, vial } from "./vial.js";
@@ -25,25 +25,25 @@ const blot = (seed) => {
 };
 
 /** The weapon chosen: what it costs or brings, per rule against your usual there, and the maps that weigh. */
-async function detail(box, ctx, q, e, avg) {
-  const v = relVerdict(e.wr, avg), wins = Math.round((e.wr.rate - avg) * e.n);
+async function detail(box, ctx, q, e, avg, cut) {
+  const sure = isSure(relVerdict(e.wr, avg, cut)), word = relWordKey(e.wr, avg, cut), wins = Math.round((e.wr.rate - avg) * e.n);
   const head = [
     h("div", { class: "mm-who" }, weaponIcon(e.weaponImg, e.weaponName, 48),
       h("div", {}, h("h3", {}, e.weaponName), h("span", { class: "muted small-note num" }, `${t("common.matches", { n: e.n })} · ${t("common.wins", { w: e.wr.wins, l: e.wr.losses })}`)),
-      h("strong", { class: ["mm-big", "num", relClass(v)] }, pct(e.wr.rate))),
-    h("div", { class: "mm-verdict" }, h("span", { class: ["tag-pill", v === "better" ? "win" : v === "worse" ? "loss" : null] }, t(relWordKey(e.wr, avg))),
-      Math.abs(wins) >= 1 ? h("strong", { class: "num" }, t(wins > 0 ? "mm.more" : "mm.less", { n: Math.abs(wins) })) : null),
+      h("strong", { class: ["mm-big", "num", levelClass(e.wr)] }, pct(e.wr.rate))),
+    h("div", { class: "mm-verdict" }, h("span", { class: ["tag-pill", sure ? "sure" : null] }, t(word)),
+      word !== "rel.usual" && Math.abs(wins) >= 1 ? h("strong", { class: "num" }, t(wins > 0 ? "mm.more" : "mm.less", { n: Math.abs(wins) })) : null),
   ];
   mount(box, head, h("div", { class: "bone block", style: { height: "150px" } }));
   const d = await ctx.api.get(`/api/matchup?side=${side}&other=${encodeURIComponent(e.weaponId)}&${q}`).catch(() => null);
   if (!d || box.dataset.for !== e.weaponId) return;
-  const bad = e.wr.rate < avg;
+  const bad = e.wr.rate < avg, inRule = sureCut(d.rules.map((r) => [r.wr, r.ref]));
   const maps = d.stages.filter((s) => s.wr.n >= 2 && (bad ? s.wr.losses > s.wr.wins : s.wr.wins > s.wr.losses)).slice(0, 3);
   mount(box, head,
     h("div", { class: "map-vials", style: { "--n": Math.max(4, d.rules.length) } }, d.rules.map((r) =>
       h("div", { class: "map-vial", title: `${t(`rules.${r.rule}`)} · ${t("common.wins", { w: r.wr.wins, l: r.wr.losses })}${r.ref == null ? "" : ` · ${t("rel.vsRef", { rate: pct(r.ref) })}`}` },
-        h("div", { class: "vial-box" }, vial({ w: 60, h: 80, rate: r.wr.rate, ref: r.ref, cls: toneClass(r.wr, r.ref) })),
-        h("strong", { class: ["num", r.wr.n < REL_MIN ? "few" : relClass(relVerdict(r.wr, r.ref))] }, pct(r.wr.rate)),
+        h("div", { class: "vial-box" }, vial({ w: 60, h: 80, rate: r.wr.rate, ref: r.ref, cls: toneClass(r.wr, r.ref, inRule) })),
+        h("strong", { class: ["num", levelClass(r.wr)] }, pct(r.wr.rate)),
         h("span", { class: "mv-rule" }, t(`rulesShort.${r.rule}`)),
         h("span", { class: "mv-n num" }, t("common.n", { n: r.wr.n }))))),
     maps.length ? h("div", { class: "mm-maps" }, h("strong", {}, t(bad ? "mm.hurts" : "mm.helps")),
@@ -77,13 +77,13 @@ export function matchMapBlock(m, ctx, q, more = null) {
       for (const [k, el] of dots) el.setAttribute("aria-pressed", k === id ? "true" : "false");
       const e = data.dots.find((d) => d.e.weaponId === id).e;
       side1.dataset.for = id;
-      detail(side1, ctx, q, e, avg);
+      detail(side1, ctx, q, e, avg, data.cut);
       const rest = data.sure.filter((d) => d.e.weaponId !== id).slice(0, 5);
       others.hidden = !rest.length;
       mount(others, h("h3", {}, t("mm.others")), rest.map(({ e: o }) =>
         h("button", { type: "button", class: "mm-other", onClick: () => pick(o.weaponId) }, weaponIcon(o.weaponImg, o.weaponName, 34),
           h("span", {}, h("strong", {}, o.weaponName), h("span", { class: "dim num" }, t("common.matches", { n: o.n }))),
-          h("strong", { class: ["num", relClass(relVerdict(o.wr, avg))] }, pct(o.wr.rate)))));
+          h("strong", { class: ["num", levelClass(o.wr)] }, pct(o.wr.rate)))));
     };
     const pc = (v) => `${(v * 100).toFixed(2)}%`;
     const line = (pts) => pts.map(([x, y]) => `${(x * W).toFixed(1)} ${(y * H).toFixed(1)}`).join(" L");
@@ -102,9 +102,9 @@ export function matchMapBlock(m, ctx, q, more = null) {
         h("span", { class: "mm-zone up" }, t(side === "enemies" ? "mm.youBeat" : "mm.goodWith")),
         h("span", { class: "mm-zone down" }, t(side === "enemies" ? "mm.theyBeat" : "mm.badWith")),
         data.dots.map((d, i) => {
-          const e = d.e, sure = d.verdict === "better" || d.verdict === "worse";
-          const label = `${e.weaponName} · ${pct(e.wr.rate)} · ${t("common.matches", { n: e.n })} · ${t(relWordKey(e.wr, avg))}`;
-          const el = h("button", { type: "button", class: ["mm-dot", sure ? "sure" : null, d.verdict], title: label, "aria-label": label, "aria-pressed": e.weaponId === chosen ? "true" : "false",
+          const e = d.e, sure = isSure(d.verdict);
+          const label = `${e.weaponName} · ${pct(e.wr.rate)} · ${t("common.matches", { n: e.n })} · ${t(relWordKey(e.wr, avg, data.cut))}`;
+          const el = h("button", { type: "button", class: ["mm-dot", sure ? "sure" : null, rateClass(e.wr.rate)], title: label, "aria-label": label, "aria-pressed": e.weaponId === chosen ? "true" : "false",
             style: { left: pc(at[i].x), top: pc(at[i].y) }, onClick: () => pick(e.weaponId) }, sure ? blot(i + 1) : null, weaponIcon(e.weaponImg, e.weaponName, gap < 35 ? 22 : 28));
           dots.set(e.weaponId, el);
           return el;

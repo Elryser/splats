@@ -230,7 +230,7 @@ const MORE: Record<string, Answer> = {
     const rows = c.g.select(c.f).filter((r) => RANKED.includes(r.rule) && r.durationSec), of = (k: "kills", o: string) => avg(rows.filter((r) => r.outcome === o).map((r) => (r[k] == null ? null : r[k]! / r.durationSec * 240)));
     const said = sure.map((x) => ({ x, win: of(x.stat as "kills", "win"), loss: of(x.stat as "kills", "loss") })).filter((y) => (y.win - y.loss) * (y.x.lo > 0 ? 1 : -1) > 0);
     if (!said.length) return { ...only(c, "even", "factors.none"), page: "analysis/perf" };
-    return { parts: said.map(({ x, win, loss }, i) => c.t.part("even", `factors.${x.stat}${i ? ".too" : ""}`, { x: c.t.n1(win), y: c.t.n1(loss) })), page: "analysis/perf" };
+    return { parts: said.map(({ x, win, loss }, i) => c.t.part("even", `factors.${x.stat}${i ? ".too" : ""}`, { x: c.t.n1(win), y: c.t.n1(loss) })).concat(c.t.part("even", "factors.note")), page: "analysis/perf" };
   },
   lossways: (c) => {
     const l = lossProfile(c.g.select(c.f)), t = l.total;

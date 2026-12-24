@@ -7,7 +7,7 @@ import { emptyState, noMatch } from "./states.js";
 import { toneClass, vial } from "./vial.js";
 import { img } from "../img.js";
 import { mapCards, ruleRefs } from "../map_cards.js";
-import { REL_MIN, relClass, relVerdict, relWordKey } from "../reliability.js";
+import { isSure, levelClass, LEVELS, REL_MIN, relVerdict, relWordKey, sureCut } from "../reliability.js";
 import { fmtDateTimeShort } from "../format.js";
 
 const filter = filterState("x");
@@ -63,38 +63,41 @@ const swatch = (...cls) => h("i", { class: ["leg-sw", ...cls], "aria-hidden": "t
 /** What the colours of the vials mean, the same on every page that has some. */
 export function inkLegend(refText) {
   return h("p", { class: "ink-legend" },
-    legendItem(t("sessions.fat.legendUp"), swatch("ink-tone", "up", "sure")),
-    legendItem(t("sessions.fat.legendDown"), swatch("ink-tone", "down", "sure")),
-    legendItem(t("sessions.fat.legendPale"), swatch("ink-tone", "up"), swatch("ink-tone", "down")),
+    LEVELS.map((l) => legendItem(t(`rel.${l}`), swatch("ink-tone", l, "solid"))),
+    legendItem(t("sessions.fat.legendPale"), LEVELS.map((l) => swatch("ink-tone", l))),
     legendItem(t("sessions.fat.legendFew"), swatch("ink-tone", "few")),
-    refText ? legendItem(refText, h("i", { class: "leg-dash", "aria-hidden": "true" })) : null);
+    refText ? legendItem(refText, h("i", { class: "leg-dash", "aria-hidden": "true" })) : null,
+    legendItem(t("rel.legendSure"), swatch("ring")));
 }
 
+/** What a map × rule must beat to be sure: they are all looked at together. */
+const cellsCut = (cells, refs) => sureCut(cells.map((c) => [c.wr, refs[c.rule]]));
+
 /** One vial per rule: the ink is your win % there, the dashed line your win % in that rule over all the maps. */
-function mapCard(m, refs) {
+function mapCard(m, refs, cut, mapCut) {
   return h("article", { class: "card map-card wave-on" },
     m.img ? h("div", { class: "map-pic" }, img(m.img, "", "", "map-img")) : null,
     h("div", { class: "map-head" },
       h("h3", {}, m.name),
-      h("strong", { class: ["num", relClass(relVerdict(m.wr, m.ref))], title: `${t("common.wins", { w: m.wr.wins, l: m.wr.losses })} · ${t(relWordKey(m.wr, m.ref))}` }, pct(m.wr.rate))),
+      h("strong", { class: ["num", levelClass(m.wr)], title: `${t("common.wins", { w: m.wr.wins, l: m.wr.losses })} · ${t(relWordKey(m.wr, m.ref, mapCut))}` }, pct(m.wr.rate))),
     h("div", { class: "map-vials", style: { "--n": m.cells.length } }, m.cells.map((c) => {
-      const ref = refs[c.rule], few = c.wr.n < REL_MIN;
+      const ref = refs[c.rule];
       const tip = [`${m.name} · ${t(`rules.${c.rule}`)}`,
-        ...(c.wr.n ? [t("common.wins", { w: c.wr.wins, l: c.wr.losses }), pct(c.wr.rate), ref != null ? t("rel.vsRef", { rate: pct(ref) }) : null, t(relWordKey(c.wr, ref))] : [t("home.notPlayed")])]
+        ...(c.wr.n ? [t("common.wins", { w: c.wr.wins, l: c.wr.losses }), pct(c.wr.rate), ref != null ? t("rel.vsRef", { rate: pct(ref) }) : null, t(relWordKey(c.wr, ref, cut))] : [t("home.notPlayed")])]
         .filter(Boolean).join(" · ");
       return h("div", { class: "map-vial", role: "img", title: tip, "aria-label": tip },
-        h("div", { class: "vial-box" }, vial({ w: Math.max(60, 250 / m.cells.length), h: 80, rate: c.wr.n ? c.wr.rate : null, ref: c.wr.n ? ref : null, cls: toneClass(c.wr, ref) })),
-        h("strong", { class: ["num", few ? "few" : relClass(relVerdict(c.wr, ref))] }, c.wr.n ? pct(c.wr.rate) : "—"),
+        h("div", { class: "vial-box" }, vial({ w: Math.max(60, 250 / m.cells.length), h: 80, rate: c.wr.n ? c.wr.rate : null, ref: c.wr.n ? ref : null, cls: toneClass(c.wr, ref, cut) })),
+        h("strong", { class: ["num", levelClass(c.wr)] }, c.wr.n ? pct(c.wr.rate) : "—"),
         h("span", { class: "mv-rule" }, t(`rulesShort.${c.rule}`)),
         h("span", { class: "mv-n num" }, t("common.n", { n: c.wr.n })));
     })));
 }
 
 function cardsView(heat) {
-  const g = mapCards(heat);
+  const g = mapCards(heat), cut = cellsCut(heat.rows.flatMap((r) => r.cells), g.refs), mapCut = sureCut([...g.good, ...g.work].map((m) => [m.wr, m.ref]));
   const group = (title, help, maps) => maps.length
     ? h("section", { class: "map-group" }, h("div", {}, h("h2", { class: "section-title" }, title), h("p", { class: "muted small-note" }, help)),
-      h("div", { class: "map-grid" }, maps.map((m) => mapCard(m, g.refs))))
+      h("div", { class: "map-grid" }, maps.map((m) => mapCard(m, g.refs, cut, mapCut))))
     : null;
   const top = g.few[0];
   return h("div", { class: "stack map-cards" },
@@ -138,7 +141,7 @@ const heatColumns = (n) => `grid-template-columns: minmax(170px, 1.5fr) repeat($
  * rule (all maps) is sure (1.3.25). Also used by the Team page.
  */
 export function heatGrid(heat) {
-  const refs = ruleRefs(heat);
+  const refs = ruleRefs(heat), cut = cellsCut(heat.rows.flatMap((r) => r.cells), refs);
   return heat.rows.length
     ? h("div", { class: "table-wrap" },
       h("div", { class: ["heat", heat.rules.length > 4 ? "wide" : null], style: heatColumns(heat.rules.length) },
@@ -149,11 +152,11 @@ export function heatGrid(heat) {
           row.cells.map((c) => {
             if (!c.wr.n) return h("div", { class: "cell empty", "aria-label": `${row.stageName} · ${t(`rules.${c.rule}`)} : —` }, "—");
             const col = heatColor(c.wr.rate);
-            const ref = refs[c.rule], v = relVerdict(c.wr, ref);
+            const ref = refs[c.rule], sure = isSure(relVerdict(c.wr, ref, cut));
             const tip = [`${row.stageName} · ${t(`rules.${c.rule}`)}`, t("common.wins", { w: c.wr.wins, l: c.wr.losses }),
               t("common.ci", { lo: pct(c.wr.ci.lo), hi: pct(c.wr.ci.hi) }), ref != null ? t("rel.vsRef", { rate: pct(ref) }) : null,
-              t(relWordKey(c.wr, ref))].filter(Boolean).join(" · ");
-            return h("div", { class: ["cell", "num", c.low ? "low" : null, v === "better" || v === "worse" ? "sure" : null], title: tip, "aria-label": tip, style: { background: col.bg, color: col.fg } },
+              t(relWordKey(c.wr, ref, cut))].filter(Boolean).join(" · ");
+            return h("div", { class: ["cell", "num", c.low ? "low" : null, sure ? "sure" : null], title: tip, "aria-label": tip, style: { background: col.bg, color: col.fg } },
               h("span", { class: "p" }, pct(c.wr.rate)),
               h("span", { class: "n" }, t("common.n", { n: c.wr.n })));
           }),

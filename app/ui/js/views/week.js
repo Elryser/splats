@@ -7,7 +7,7 @@ import { delta, L, num, pct } from "./common.js";
 import { heatColor } from "../charts.js";
 import { img, weaponIcon } from "../img.js";
 import { bestDay, seasonGrid } from "../season_grid.js";
-import { relClass, relVerdict, relWordKey, sumWr } from "../reliability.js";
+import { cutOf, levelClass, LEVELS, rateClass, relWordKey, sumWr } from "../reliability.js";
 import { viewSwitch } from "./filterbar.js";
 
 const day = (iso) => new Date(iso).toLocaleDateString(L(), { weekday: "long", day: "numeric", month: "long" });
@@ -49,11 +49,11 @@ function calendar(w) {
 const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /**
- * The season (1.4): one square per day, Monday on top, larger the more you played, green above your season's win %
- * and orange below, bright only when the gap is sure. A click tells the evening on the right and opens its sessions.
+ * The season (1.4): one square per day, Monday on top, larger the more you played, in the colour of the day's win %
+ * (1.9.3: green from 50 %, orange from 40 %, red under), pale under 30 matches. A click tells the evening on the right and opens its sessions.
  */
 function seasonCalendar(w) {
-  const avg = w.wr.rate, g = seasonGrid(w.calendar, avg, isoDay(new Date()));
+  const avg = w.wr.rate, cut = cutOf(w.calendar.map((d) => sumWr([d])), avg), g = seasonGrid(w.calendar, avg, isoDay(new Date()));
   const side = h("section", { class: "card sg-day", "aria-live": "polite" });
   const squares = new Map();
   const best = bestDay(w.calendar, avg);
@@ -66,7 +66,7 @@ function seasonCalendar(w) {
       h("span", { class: "muted small-note" }, t(d.date === best?.date ? "week.sgBest" : "week.sgDay")),
       h("div", { class: "sg-head" }, h("h2", {}, long(d.date)), h("strong", { class: "sg-score num" }, h("span", { class: "pos" }, d.wins), " – ", h("span", { class: "neg" }, d.losses))),
       h("div", { class: "sg-lines" },
-        line(t("analysis.wr"), d.rate == null ? "—" : h("span", { class: relClass(relVerdict(wr, avg)) }, `${pct(d.rate)} · ${t(relWordKey(wr, avg))}`)),
+        line(t("analysis.wr"), d.rate == null ? "—" : h("span", { class: levelClass(wr) }, `${pct(d.rate)} · ${t(relWordKey(wr, avg, cut))}`)),
         line(t("analysis.matches"), num(d.n)),
         line(t("history.weapon"), d.weaponName),
         line(t("week.sgRule"), d.rule ? t(`rules.${d.rule}`) : null)),
@@ -76,10 +76,9 @@ function seasonCalendar(w) {
   const cell = (c) => {
     const at = { gridRow: c.row + 2, gridColumn: c.col + 2 };
     if (!c.n) return h("span", { class: ["sg-cell", c.future ? "future" : "none"], style: at });
-    const label = `${long(c.date)} · ${t("common.wins", { w: c.wins, l: c.losses })} · ${t(relWordKey(c.wr, avg))}`;
-    const v = c.kind, dir = c.rate == null || c.rate === avg ? "even" : c.rate > avg ? "up" : "down";
+    const label = `${long(c.date)} · ${t("common.wins", { w: c.wins, l: c.losses })} · ${t(relWordKey(c.wr, avg, cut))}`;
     const el = h("button", { type: "button", class: "sg-cell", style: at, title: label, "aria-label": label, "aria-pressed": "false", onClick: () => pick(c) },
-      h("i", { class: ["ink-tone", v === "few" ? "few" : dir, v === "better" || v === "worse" ? "sure" : null], style: { "--s": c.size } }));
+      h("i", { class: ["ink-tone", ...c.tone], style: { "--s": c.size } }));
     squares.set(c.date, el);
     return el;
   };
@@ -93,8 +92,8 @@ function seasonCalendar(w) {
     h("section", { class: "card" }, h("h2", {}, t("week.sgTitle")), grid,
       h("p", { class: "ink-legend" },
         h("span", { class: "leg" }, sq(8, "ink-tone", "even"), sq(12, "ink-tone", "even"), sq(16, "ink-tone", "even"), t("week.sgSize")),
-        h("span", { class: "leg" }, sq(14, "ink-tone", "up", "sure"), sq(14, "ink-tone", "down", "sure"), t("week.sgSure")),
-        h("span", { class: "leg" }, sq(14, "ink-tone", "up"), sq(14, "ink-tone", "down"), t("week.sgPale")),
+        LEVELS.map((l) => h("span", { class: "leg" }, sq(14, "ink-tone", l, "solid"), t(`rel.${l}`))),
+        h("span", { class: "leg" }, LEVELS.map((l) => sq(14, "ink-tone", l)), t("sessions.fat.legendPale")),
         h("span", { class: "leg" }, sq(14, "ink-tone", "few"), t("sessions.fat.legendFew")))),
     best ? side : null);
 }
@@ -108,7 +107,7 @@ export async function render(root, ctx, arg) {
   const mapList = (list) => list.length
     ? h("ul", { class: "rank-list" }, list.map((m) => h("li", {},
       h("span", { class: "grow-text" }, h("span", { class: "with-thumb" }, img(m.stageImg, "", "", "stage-thumb"), `${m.stageName} · ${t(`rulesShort.${m.rule}`)}`)),
-      h("span", { class: "num" }, h("strong", { class: m.wr.rate >= 0.5 ? "pos" : "neg" }, pct(m.wr.rate)), h("span", { class: "dim" }, ` ${m.wr.wins}–${m.wr.losses}`)))))
+      h("span", { class: "num" }, h("strong", { class: rateClass(m.wr.rate) }, pct(m.wr.rate)), h("span", { class: "dim" }, ` ${m.wr.wins}–${m.wr.losses}`)))))
     : h("p", { class: "muted" }, t("common.noData"));
   mount(root,
     h("div", { class: "page-head" },

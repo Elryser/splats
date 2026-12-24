@@ -1,13 +1,16 @@
-// An upright ink vial (1.4): the ink rises with a rate, in the colour of its verdict (.ink-tone, as on the Sessions
+// An upright ink vial (1.4): the ink rises with a rate, in the colour of its level (.ink-tone, as on the Sessions
 // clock), a dashed line marks what it is compared with. The numbers are HTML text over it, so they never shrink.
 import { h } from "../dom.js";
 import { inkUp, levelY } from "../ink_up.js";
 import { tone } from "../fatigue_rows.js";
 
-/** The colour classes of a win %: the side of the reference (up, down, even), sure or not, few under 10 matches. */
-export function toneClass(wr, ref) {
-  const k = tone(wr, ref);
-  return k.few ? ["ink-tone", "few"] : ["ink-tone", k.dir ?? "even", k.sure ? "sure" : null];
+/**
+ * The classes of a win % (1.9.3): its level (up from 50 %, mid from 40 %, down), solid from 30 matches, few under 10,
+ * sure when its gap with the reference is.
+ */
+export function toneClass(wr, ref, cut) {
+  const k = tone(wr, ref, cut);
+  return k.few ? ["ink-tone", "few"] : ["ink-tone", k.level, k.solid ? "solid" : null, k.sure ? "sure" : null];
 }
 
 let seq = 0;

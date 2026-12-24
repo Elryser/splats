@@ -1,13 +1,15 @@
 // À retenir (1.3.25): the few findings that matter most under the Analysis filters, taken from what SPLATS
 // already computes (maps, weapons faced, sessions, the build on trial). Each one has its win % against your usual
-// rate, the wins it moved (impact), how sure it is (the rule of every page: your usual rate outside the 95 %
-// interval) and, through its kind, the page that explains it. "Soon" lists what is not unlocked yet.
+// rate, the wins it moved (impact), how sure it is (the rule of every page, ui/js/reliability.js: from 30 matches, and
+// counting everything that was compared: some 160 win rates for a regular player) and, through its kind, the page
+// that explains it. "Soon" lists what is not unlocked yet.
 import type { Rule } from "../types.ts";
 import { type WinRate, wilson } from "./stats.ts";
 import type { Heatmap } from "./heatmap.ts";
 import type { Bucket, Fatigue } from "./fatigue.ts";
 import { WARMUP } from "./fatigue.ts";
 import { MIN_MATCHES as FACTORS_MIN } from "./factors.ts";
+import { relVerdict, sureCut } from "../ui/js/reliability.js";
 
 export type Kind = "map" | "enemy" | "tilt" | "length" | "warmup" | "trial";
 export type Verdict = "better" | "worse" | "unsure";
@@ -50,15 +52,10 @@ const rateOf = (w: number, l: number): WinRate => {
 const sum = (list: (WinRate | undefined)[]) =>
   rateOf(list.reduce((a, x) => a + (x?.wins ?? 0), 0), list.reduce((a, x) => a + (x?.losses ?? 0), 0));
 
-/** Sure when the usual rate lies outside the 95 % interval. */
-function verdictOf(wr: WinRate, ref: number): Verdict {
-  return wr.ci.lo > ref ? "better" : wr.ci.hi < ref ? "worse" : "unsure";
-}
-
-/** A finding when there are enough matches and the gap is no habit. */
+/** A finding when there are enough matches; its verdict waits for all the others (candidates). */
 function finding(base: Omit<Finding, "verdict" | "impact" | "ref" | "wr">, wr: WinRate, ref: number | null, min: number): Finding | null {
-  if (ref == null || wr.rate == null || wr.n < min || Math.abs(wr.rate - ref) < MIN_GAP) return null;
-  return { ...base, wr, ref, verdict: verdictOf(wr, ref), impact: (wr.rate - ref) * wr.n };
+  if (ref == null || wr.rate == null || wr.n < min) return null;
+  return { ...base, wr, ref, verdict: "unsure", impact: (wr.rate - ref) * wr.n };
 }
 
 /** Every candidate finding, in no order. */
@@ -96,11 +93,14 @@ export function candidates(input: {
   if (fat.warmup) out.push(finding({ id: "warmup", kind: "warmup", first: WARMUP }, fat.warmup.first, fat.warmup.rest.rate, REL_MIN));
   // The build on trial against the usual one: never sure before its 30 matches, as in Builds.
   const tr = input.trial;
-  if (tr) {
-    const f = finding({ id: "trial", kind: "trial" }, rateOf(tr.wins, tr.losses), rateOf(tr.usualWins, tr.usualLosses).rate, REL_MIN);
-    out.push(f && { ...f, verdict: "unsure" });
-  }
-  return out.filter((x): x is Finding => x !== null);
+  if (tr) out.push(finding({ id: "trial", kind: "trial" }, rateOf(tr.wins, tr.losses), rateOf(tr.usualWins, tr.usualLosses).rate, REL_MIN));
+  // Small gaps count among the comparisons: they were looked at too. They are only left out afterwards.
+  const all = out.filter((x): x is Finding => x !== null);
+  // One threshold per page a finding leads to, so that it is as sure here as over there.
+  const page = (f: Finding) => (f.kind === "map" || f.kind === "enemy" ? f.kind : "sessions");
+  const cut = Object.fromEntries(["map", "enemy", "sessions"].map((p) => [p, sureCut(all.filter((f) => page(f) === p).map((f) => [f.wr, f.ref]))]));
+  return all.filter((f) => Math.abs((f.wr.rate ?? 0) - f.ref) >= MIN_GAP)
+    .map((f) => ({ ...f, verdict: f.kind === "trial" ? "unsure" : relVerdict(f.wr, f.ref, cut[page(f)]) as Verdict }));
 }
 
 /**

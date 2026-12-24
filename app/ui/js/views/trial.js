@@ -4,12 +4,12 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
 import { GROUPS, L, modal, num, pct } from "./common.js";
-import { REL_MIN, relClass, relVerdict } from "../reliability.js";
+import { levelClass, pairVerdict } from "../reliability.js";
 import { toneClass, vial } from "./vial.js";
 import { trialsIn } from "../trial_match.js";
 
 const where = (x) => [x.group ? t(`modes.${x.group}`) : null, x.weaponName].filter(Boolean).join(" · ");
-const wrVerdict = (x) => (x.with.n < REL_MIN || x.without.n < REL_MIN ? "few" : relVerdict(x.with, x.without.rate));
+const wrVerdict = (x) => pairVerdict(x.with, x.without);
 const word = { better: "rel.better", worse: "rel.worse", unsure: "rel.unsure", few: "rel.fewShort" };
 const verdictTag = (v) => h("span", { class: ["tag-pill", v === "better" ? "win" : v === "worse" ? "loss" : null] }, t(word[v]));
 const STAT = { ka: "goal.stat.ka", deaths: "goal.stat.deaths", specials: "goal.stat.specials" };
@@ -86,7 +86,7 @@ export function trialBlock(data, ctx) {
     }
     if (data.past.length && !form) {
       parts.push(h("span", { class: "tr-past-t muted" }, t("tr.past")), data.past.slice(0, 4).map((x) =>
-        h("button", { type: "button", class: "tr-past", onClick: () => open(x) }, h("span", {}, x.name), h("span", { class: ["num", relClass(wrVerdict(x))] }, x.with.n ? pct(x.with.rate) : "—"))));
+        h("button", { type: "button", class: "tr-past", onClick: () => open(x) }, h("span", {}, x.name), h("span", { class: ["num", levelClass(x.with)] }, x.with.n ? pct(x.with.rate) : "—"))));
     }
     mount(box, parts);
   };

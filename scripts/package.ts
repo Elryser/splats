@@ -138,6 +138,15 @@ CE QUE FAIT SPLATS
 - Mises à jour en un clic.
 
 NOUVEAU DANS LA 1.9.3
+- Couleurs des win % : vert dès 50 %, orange de 40 à 49 %, rouge en dessous, sur toutes les pages qui les colorent. Avant, la
+  couleur suivait ta moyenne : 50 % pouvait passer du mauvais côté. Les palettes menthe et daltonien ont leurs trois couleurs.
+- « Sûr » est bien plus strict : 30 matchs au moins, et SPLATS tient compte du nombre de maps et d'armes qu'il compare. Avec
+  l'ancienne règle, un joueur à 50 % partout voyait quand même plusieurs écarts « sûrs », par hasard. Tu verras donc moins de
+  « sûr », mais tu peux t'y fier. De 10 à 29 matchs, un écart est une « tendance », en couleur pâle.
+- Avant et après un repère, avec et sans un essai : les deux côtés comptent dans le calcul, plus seulement le second.
+- Ses conseils : quand un chiffre remonte, SPLATS le dit sans s'en attribuer le mérite.
+- Facteurs de victoire : ce qui va avec tes victoires, sans prétendre que c'en est la cause.
+- Correction : le bouton choisi (Cartes, Tableau, Contre, Avec...) perdait son texte quand la souris était dessus.
 - Sécurité : ta connexion Nintendo, ta clé d'IA, le mot de passe d'OBS, le lien Discord et la clé du téléphone sont maintenant
   chiffrés sur ton PC, avec la protection de Windows. Copiés ailleurs, ces fichiers ne servent à rien.
 - La conversion se fait toute seule au premier démarrage : rien à refaire, rien à retaper.

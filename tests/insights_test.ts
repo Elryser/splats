@@ -20,12 +20,12 @@ const none = { heat: heat([]), enemies: [], overall: wr(110, 90), fatigue: calm,
 const byId = (fs: Finding[]) => Object.fromEntries(fs.map((f) => [f.id, f]));
 
 Deno.test("a map in a rule is judged against your win % in that rule, with 20 matches at least", () => {
-  // Map A: 8 - 18 (31 %), while the rule overall is 137 - 98 (58 %). Map C: 9 - 0, too few however good.
-  const fs = byId(candidates({ ...none, heat: heat([["A", 8, 18], ["B", 120, 80], ["C", 9, 0]]) }));
+  // Map A: 10 - 24 (29 %), while the rule overall is 139 - 104 (57 %). Map C: 9 - 0, too few however good.
+  const fs = byId(candidates({ ...none, heat: heat([["A", 10, 24], ["B", 120, 80], ["C", 9, 0]]) }));
   const a = fs["map:A:zones"];
-  assertEquals([a.kind, a.stageId, a.rule, a.verdict, a.wr.n], ["map", "A", "zones", "worse", 26]);
-  assertEquals(Math.round(a.ref * 1000), Math.round((137 / 235) * 1000));
-  assertEquals(Math.round(a.impact * 10) / 10, Math.round((8 / 26 - 137 / 235) * 26 * 10) / 10, "wins lost against the rule's rate");
+  assertEquals([a.kind, a.stageId, a.rule, a.verdict, a.wr.n], ["map", "A", "zones", "worse", 34]);
+  assertEquals(Math.round(a.ref * 1000), Math.round((139 / 243) * 1000));
+  assertEquals(Math.round(a.impact * 10) / 10, Math.round((10 / 34 - 139 / 243) * 34 * 10) / 10, "wins lost against the rule's rate");
   assertEquals(fs["map:C:zones"], undefined, "9 matches: not a finding");
   assertEquals(fs["map:B:zones"], undefined, "a 2-point gap is a habit, not a finding");
 });
@@ -46,18 +46,25 @@ Deno.test("sessions: after 2 losses in a row, the drop after N matches, a cold s
     ...none,
     fatigue: {
       ...calm,
-      afterLosses: [bucket("0", 80, 50), bucket("1", 30, 25), bucket("2", 4, 11), bucket("3+", 2, 8)],
+      afterLosses: [bucket("0", 80, 50), bucket("1", 30, 25), bucket("2", 6, 16), bucket("3+", 3, 10)],
       byIndex: [bucket("1", 5, 15), bucket("2", 30, 25), bucket("5", 30, 20), bucket("6", 8, 12), bucket("10+", 4, 6)],
       ideal: { length: 5, level: 0.58, after: 0.4 },
-      warmup: { first: wr(5, 15), rest: wr(100, 80), firstForm: null, restForm: null, verdict: "cold" },
+      warmup: { first: wr(8, 24), rest: wr(100, 80), firstForm: null, restForm: null, verdict: "cold" },
     },
   }));
   const tilt = fs["tilt"];
-  assertEquals([tilt.wr.wins, tilt.wr.losses, tilt.verdict, tilt.ref], [6, 19, "worse", 0.55]);
+  assertEquals([tilt.wr.wins, tilt.wr.losses, tilt.verdict, tilt.ref], [9, 26, "worse", 0.55]);
   const len = fs["length"];
   assertEquals([len.length, len.wr.wins, len.wr.losses, len.ref], [5, 12, 18, 0.58], "matches 6 and later, against the level once warmed up");
   const cold = fs["warmup"];
-  assertEquals([cold.first, cold.wr.n, cold.verdict, Math.round(cold.ref * 1000)], [2, 20, "worse", 556]);
+  assertEquals([cold.first, cold.wr.n, cold.verdict, Math.round(cold.ref * 1000)], [2, 32, "worse", 556]);
+});
+
+Deno.test("sure counts everything that was compared: the same map among 100 others, or with 26 matches, is not (1.9.3)", () => {
+  const others = (n: number) => Array.from({ length: n }, (_, i): [string, number, number] => [`x${i}`, 20, 20]);
+  const verdict = (cells: [string, number, number][]) => byId(candidates({ ...none, heat: heat(cells) }))["map:A:zones"].verdict;
+  assertEquals([verdict([["A", 11, 29], ["B", 200, 200]]), verdict([["A", 11, 29], ...others(99)]), verdict([["A", 6, 34], ...others(99)])], ["worse", "unsure", "worse"]);
+  assertEquals(verdict([["A", 4, 22], ["B", 120, 80]]), "unsure", "26 matches: a trend at most");
 });
 
 Deno.test("the build on trial is never sure before its 30 matches", () => {

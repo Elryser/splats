@@ -14,8 +14,8 @@ Deno.test("one rule everywhere: under 10 matches nothing is judged", () => {
 });
 
 Deno.test("sure only when your usual rate is outside the 95 % interval", () => {
-  assertEquals(relVerdict(wr(18, 2), 0.5), "better", "90 % on 20: the interval starts above 50 %");
-  assertEquals(relVerdict(wr(2, 18), 0.5), "worse");
+  assertEquals(relVerdict(wr(27, 3), 0.5), "better", "90 % on 30: the interval starts above 50 %");
+  assertEquals(relVerdict(wr(3, 27), 0.5), "worse");
   assertEquals(relVerdict(wr(13, 7), 0.5), "unsure", "65 % on 20 is not sure against 50 %");
   assertEquals(relVerdict(wr(13, 7), null), "unsure", "no reference, no verdict");
   // The same 65 % becomes sure with enough matches.
@@ -44,10 +44,10 @@ Deno.test("win rates add up with their interval", () => {
 
 Deno.test("not sure: a small gap reads as usual, a big one as not yet sure", () => {
   assertEquals(relWordKey(wr(5, 4), 0.5), "rel.few");
-  assertEquals(relWordKey(wr(18, 2), 0.5), "rel.better");
-  assertEquals(relWordKey(wr(2, 18), 0.5), "rel.worse");
+  assertEquals(relWordKey(wr(27, 3), 0.5), "rel.better");
+  assertEquals(relWordKey(wr(3, 27), 0.5), "rel.worse");
   assertEquals(relWordKey(wr(11, 9), 0.52), "rel.usual", "55 % against 52 %");
-  assertEquals(relWordKey(wr(13, 7), 0.5), "rel.unsure", "65 % against 50 % on 20: a gap, not yet sure");
+  assertEquals(relWordKey(wr(13, 7), 0.5), "rel.trend", "65 % against 50 % on 20: a trend at most");
   assertEquals(relWordKey(wr(11, 9), null), "rel.unsure");
 });
 

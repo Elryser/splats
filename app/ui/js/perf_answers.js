@@ -1,7 +1,7 @@
 // The Performance tab in one screen (1.4): the short answer of each tile, from the same figures as the full card a
 // click opens, and with the same rule as everywhere (sure, not yet sure, not enough matches). Pure, so it is tested
 // (tests/ui_perf_answers_test.ts); views/perf.js writes them.
-import { REL_MIN, relVerdict, sumWr } from "./reliability.js";
+import { cutOf, pairVerdict, REL_MIN, relVerdict, sumWr } from "./reliability.js";
 
 /** One player in four does 25 %; under this gap, your share is the normal one. */
 const SHARE = 0.25, SHARE_GAP = 0.015;
@@ -29,8 +29,8 @@ export function decisiveAnswer(list) {
   const kinds = Object.fromEntries(["matchPoint", "elimination", "final", "other"].map((k) => [k, sumWr((list ?? []).map((d) => d.kinds[k]))]));
   const pressure = sumWr([kinds.matchPoint, kinds.elimination, kinds.final]);
   if (!pressure.n && !kinds.other.n) return null;
-  const v = relVerdict(pressure, kinds.other.rate);
-  const word = v === "few" || kinds.other.n < REL_MIN ? "need" : v !== "unsure" ? v : Math.abs(pressure.rate - kinds.other.rate) < 0.05 ? "same" : "unsure";
+  const v = pairVerdict(pressure, kinds.other);
+  const word = v === "few" ? "need" : v !== "unsure" ? v : Math.abs(pressure.rate - kinds.other.rate) < 0.05 ? "same" : "unsure";
   const sum = (k) => (list ?? []).reduce((a, d) => a + d[k], 0);
   return { word, kinds, pressure, setsWon: sum("setsWon"), setsLost: sum("setsLost") };
 }
@@ -66,8 +66,8 @@ export function medalAnswer(objective) {
 }
 
 export function patchAnswer(patches, avg) {
-  const named = patches.filter((p) => p.version);
-  const sure = (v) => named.filter((p) => relVerdict(p.wr, avg) === v).sort((a, b) => b.wr.n - a.wr.n)[0];
+  const named = patches.filter((p) => p.version), cut = cutOf(named.map((p) => p.wr), avg);
+  const sure = (v) => named.filter((p) => relVerdict(p.wr, avg, cut) === v).sort((a, b) => b.wr.n - a.wr.n)[0];
   const best = sure("better"), worst = sure("worse");
   return best ? { kind: "best", version: best.version } : worst ? { kind: "worst", version: worst.version } : { kind: "none" };
 }

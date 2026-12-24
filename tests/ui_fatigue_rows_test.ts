@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { clockCentre, clockHours, courseRows, courseScale, dialHours, hourRows, sureList, takeaways, tone } from "../app/ui/js/fatigue_rows.js";
+import { cardCut, clockCentre, clockHours, courseRows, courseScale, dialHours, hourRows, sureList, takeaways, tone } from "../app/ui/js/fatigue_rows.js";
 import { winRate } from "../app/analyze/stats.ts";
 
 const wr = (w: number, l: number) => winRate([...Array(w).fill({ outcome: "win" }), ...Array(l).fill({ outcome: "loss" })]);
@@ -25,12 +25,18 @@ Deno.test("hours: the evening and the night follow each other, hours under 10 ma
   assertEquals(hourRows([b("20", 2, 2), b("21", 1, 1), b("9", 3, 0)]).map((r: { label: string }) => r.label), ["9", "20"]);
 });
 
-Deno.test("colours: the side of your average, solid only when sure, grey under 10 matches", () => {
-  assertEquals(tone(wr(57, 28), 0.55), { dir: "up", sure: true, few: false });
-  assertEquals(tone(wr(8, 3), 0.55), { dir: "up", sure: false, few: false });
-  assertEquals(tone(wr(45, 56), 0.55), { dir: "down", sure: true, few: false });
-  assertEquals(tone(wr(3, 2), 0.55), { dir: null, sure: false, few: true });
-  assertEquals(tone(wr(11, 9), null), { dir: null, sure: false, few: false });
+Deno.test("colours: the level of the win %, solid from 30 matches, grey under 10; sure is another matter", () => {
+  assertEquals(tone(wr(57, 28), 0.55), { level: "up", solid: true, sure: true, verdict: "better", few: false });
+  assertEquals(tone(wr(8, 3), 0.55), { level: "up", solid: false, sure: false, verdict: "unsure", few: false });
+  assertEquals(tone(wr(45, 56), 0.55), { level: "mid", solid: true, sure: true, verdict: "worse", few: false });
+  assertEquals(tone(wr(3, 2), 0.55), { level: null, solid: false, sure: false, verdict: "few", few: true });
+  assertEquals(tone(wr(11, 9), null), { level: "up", solid: false, sure: false, verdict: "unsure", few: false });
+  assertEquals(tone(wr(50, 50), 0.6).level, "up", "50 % is green, whatever your average");
+});
+
+Deno.test("the card asks more of each gap, since it looks at them all at once (1.9.3)", () => {
+  const hours = Array.from({ length: 24 }, (_, i) => b(String(i), 30, 26)), odd = b("x", 45, 56);
+  assertEquals([tone(odd.wr, 0.55).sure, tone(odd.wr, 0.55, cardCut([hours, [odd]], 0.55)).sure], [true, false]);
 });
 
 Deno.test("each block's lines worth reading: its best and its worst sure gaps, by wins at stake, or nothing", () => {
@@ -41,17 +47,17 @@ Deno.test("each block's lines worth reading: its best and its worst sure gaps, b
   assertEquals(takeaways([b("lun", 36, 47), b("dim", 94, 62)], 0.55).map((x: { row: { label: string } }) => x.row.label), ["lun"], "only a worse one");
 });
 
-type ClockHour = { h: number; kind: string; dir: string | null; sure: boolean; wr: { n: number } };
+type ClockHour = { h: number; kind: string; verdict: string; sure: boolean; wr: { n: number } };
 
 Deno.test("ink clock: 24 hours in order, empty, under 10 matches or judged against your average", () => {
   const byHour = [b("0", 13, 9), b("1", 2, 1), b("21", 45, 56), b("22", 72, 62), b("23", 57, 28), b("5", 0, 0)];
   const hours: ClockHour[] = clockHours(byHour, 0.55);
   assertEquals(hours.map((x) => x.h), Array.from({ length: 24 }, (_, i) => i));
   assertEquals([hours[5].kind, hours[7].kind, hours[7].wr.n], ["none", "none", 0], "no match, or no bucket at all");
-  assertEquals([hours[1].kind, hours[1].dir], ["few", null]);
-  assertEquals([hours[23].kind, hours[23].dir, hours[23].sure], ["judged", "up", true]);
-  assertEquals([hours[21].kind, hours[21].dir, hours[21].sure], ["judged", "down", true]);
-  assertEquals([hours[22].dir, hours[22].sure], ["down", false], "54 % on 134 matches: below, not sure");
+  assertEquals([hours[1].kind, hours[1].verdict], ["few", "few"]);
+  assertEquals([hours[23].kind, hours[23].verdict, hours[23].sure], ["judged", "better", true]);
+  assertEquals([hours[21].kind, hours[21].verdict, hours[21].sure], ["judged", "worse", true]);
+  assertEquals([hours[22].verdict, hours[22].sure], ["unsure", false], "54 % on 134 matches: below, not sure");
 });
 
 Deno.test("ink clock centre: your best sure hour, else your average", () => {
@@ -69,7 +75,7 @@ Deno.test("the Sûr strip: the sure gaps of every block, above your average firs
   ], 0.55);
   assertEquals(list.map((x) => [x.kind, x.label, x.verdict]), [["hour", "23", "better"], ["hour", "21", "worse"], ["day", "1", "worse"]]);
   assertEquals(sureList([{ kind: "hour", rows: [b("other", 90, 10)] }], 0.55), [], "a group of quiet hours is not one slot");
-  assertEquals(sureList([{ kind: "day", rows: [b("0", 90, 30), b("1", 36, 47), b("2", 80, 20)] }], 0.55, 2).map((x: { label: string }) => x.label), ["2", "0"],
+  assertEquals(sureList([{ kind: "day", rows: [b("0", 90, 30), b("1", 36, 47), b("2", 80, 20)] }], 0.55, undefined, 2).map((x: { label: string }) => x.label), ["2", "0"],
     "at most max, the strongest kept");
 });
 

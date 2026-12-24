@@ -6,7 +6,7 @@ import { pct } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { searchItems } from "../palette.js";
 import { SECTIONS, settingsHere } from "../settings_index.js";
-import { relClass, relVerdict, sumWr } from "../reliability.js";
+import { levelClass, sumWr } from "../reliability.js";
 import { applyColors, applyTheme, COLORS, THEMES } from "../theme.js";
 import { canAsk, isQuestion, micButton, talkBox } from "./ask.js";
 
@@ -187,11 +187,10 @@ export async function openPalette(ctx, app) {
   const heat = await ctx.api.get("/api/heatmap?group=all").catch(() => null);
   if (!box.isConnected) return;
   weapons = ctx.weapons.map((w) => ({ group: "weapons", id: w.id, label: w.name, sub: t("common.matches", { n: w.n }), lead: () => weaponIcon(w.img, w.name, 34), run: withWeapon(w.id, "#/analysis/perf") }));
-  const all = heat ? sumWr(heat.rows.flatMap((r) => r.cells.map((c) => c.wr))).rate : null;
   maps = (heat?.rows ?? []).map((r) => {
     const wr = sumWr(r.cells.map((c) => c.wr));
     return { group: "maps", label: r.stageName, sub: t("common.matches", { n: wr.n }), lead: () => h("span", { class: "pal-ico" }, img(r.stageImg, "", initials(r.stageName), "pal-map")),
-      end: () => h("span", { class: relClass(relVerdict(wr, all)) }, pct(wr.rate)), run: go("#/maps") };
+      end: () => h("span", { class: levelClass(wr) }, pct(wr.rate)), run: go("#/maps") };
   });
   if (input.value.trim()) draw();
 }

@@ -8,7 +8,7 @@ import { barQuery, filterBar, filterState, openAll, pageHead, remembered } from 
 import { noMatch } from "./states.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { buildsTab } from "./builds.js";
-import { relClass, relVerdict, relWordKey } from "../reliability.js";
+import { cutOf, isSure, levelClass, relVerdict, relWordKey } from "../reliability.js";
 import { hasNew, retenirTab } from "./retenir.js";
 import { matchMapBlock } from "./matchmap.js";
 import { perfTiles } from "./perf.js";
@@ -41,10 +41,7 @@ const wrText = (wr) => wr.n ? `${pct(wr.rate)} · ${t("common.n", { n: wr.n })}`
 /** Your win % under the page's filters: what every win % of the Performance and Matchups tabs is judged against. */
 let REF = null;
 
-/**
- * A win %, coloured only when its gap with your usual rate (ref) is sure, small and grey under 10 matches: the
- * one rule of every page (reliability.js, 1.3.25). No ref (Builds' tags card): no colour, its own verdict says it.
- */
+/** A win % in the colour of its level (reliability.js, 1.9.3), small and grey under 10 matches; "sure" is in its title. */
 function wrCell(wr, ref = REF) {
   const v = relVerdict(wr, ref);
   const tip = wr.n
@@ -53,7 +50,7 @@ function wrCell(wr, ref = REF) {
       .filter(Boolean).join(" · ")
     : "";
   return h("span", { class: ["wr-cell", "num", wr.n && v === "few" ? "low" : null], title: tip },
-    h("strong", { class: relClass(v) }, wr.n ? pct(wr.rate) : "—"),
+    h("strong", { class: levelClass(wr) }, wr.n ? pct(wr.rate) : "—"),
     h("span", { class: "dim" }, wr.n ? (v === "few" ? `${t("common.n", { n: wr.n })} · ${t("rel.fewShort")}` : t("common.n", { n: wr.n })) : ""));
 }
 
@@ -143,22 +140,22 @@ function sortedWeapons(list, sort) {
   return solid.sort((x, y) => by(x, y) || y.n - x.n);
 }
 
-/** One weapon: its win %, coloured when its gap with your overall win % is sure (1.3.25), and how many matches. */
-function matchupRow(e, overall) {
+/** One weapon: its win % in the colour of its level, how many matches, and "sure" when the gap with your overall win % is. */
+function matchupRow(e, overall, cut) {
   const tip = [t("common.wins", { w: e.wr.wins, l: e.wr.losses }), t("common.ci", { lo: pct(e.wr.ci.lo), hi: pct(e.wr.ci.hi) }),
-    t(relWordKey(e.wr, overall))].join(" · ");
+    t(relWordKey(e.wr, overall, cut))].join(" · ");
   return h("li", { title: tip },
     weaponIcon(e.weaponImg, e.weaponName, 30),
     h("span", { class: "grow-text" }, e.weaponName),
     h("span", { class: ["mu-cell", "num", e.n < MIN_N ? "low" : null] },
-      h("strong", { class: relClass(relVerdict(e.wr, overall)) }, pct(e.wr.rate)),
-      h("span", { class: "dim" }, t("common.matches", { n: e.n }))));
+      h("strong", { class: levelClass(e.wr) }, pct(e.wr.rate)),
+      h("span", { class: "dim" }, t("common.matches", { n: e.n }), isSure(relVerdict(e.wr, overall, cut)) ? h("b", { class: "sure-w" }, ` · ${t("rel.sure")}`) : null)));
 }
 
 /** "Against these weapons" or "With these weapons": sorted, paged, with what the numbers mean. */
 function matchupCard(side, m) {
   const box = h("section", { class: "card" });
-  const overall = m.overall?.rate ?? null;
+  const overall = m.overall?.rate ?? null, cut = cutOf(m[side].map((e) => e.wr), overall);
   const draw = () => {
     const sort = matchSort[side];
     const items = sortedWeapons(m[side], sort);
@@ -172,7 +169,7 @@ function matchupCard(side, m) {
       h("p", { class: "muted set-help" }, t(`analysis.${side}Help`, { rate: pct(overall) }),
         sort === "most" ? "" : ` ${t("analysis.minNote", { n: MIN_N })}`),
       shown.length
-        ? h("ul", { class: "weapon-list mu-list" }, shown.map((e) => matchupRow(e, overall)))
+        ? h("ul", { class: "weapon-list mu-list" }, shown.map((e) => matchupRow(e, overall, cut)))
         : h("p", { class: "muted" }, t("analysis.noneYet")),
       items.length > PAGE_SIZES[0]
         ? pager({ list: "matchups", page: matchPage[side], size, total: items.length,
@@ -274,7 +271,7 @@ const openTopic = remembered("matchupsOpen", TOPICS, "");
  */
 function matchupTopics(a) {
   const m = a.matchups, avg = m.overall?.rate ?? null;
-  const fig = (wr) => (wr?.n ? h("strong", { class: ["num", relClass(relVerdict(wr, avg))] }, pct(wr.rate)) : null);
+  const fig = (wr) => (wr?.n ? h("strong", { class: ["num", levelClass(wr)] }, pct(wr.rate)) : null);
   const top = (side) => {
     const e = sortedWeapons(m[side], side === "enemies" ? "worst" : "best")[0];
     return e ? { hint: e.weaponName, fig: fig(e.wr) } : { hint: t("analysis.noneYet") };
@@ -352,7 +349,7 @@ function risingCard(r, overall) {
             h("span", { class: "dim rising-rules" }, w.rises.map((x) => t("rising.rise", { pts: num(x.delta * 100, 1), rule: t(`rulesShort.${x.rule}`), share: num(x.share * 100, 1) })).join(" · "))),
           w.against
             ? h("span", { class: "mu-cell num" },
-              h("strong", { class: overall == null || w.against.rate == null ? "" : w.against.rate >= overall ? "pos" : "neg" }, pct(w.against.rate)),
+              h("strong", { class: levelClass(w.against) }, pct(w.against.rate)),
               h("span", { class: "dim" }, t("common.matches", { n: w.against.n })))
             : h("span", { class: "dim small-note" }, t("rising.notMet")),
           w.worse ? h("span", { class: "rising-flag" }, t("rising.watch")) : null)))
@@ -414,15 +411,15 @@ function medalsCard(m) {
       h("li", {},
         h("span", { class: "grow-text medal-label" }, medalIcon("firstKo"), t("medals.firstKoWin", { all: pct(m.overall.rate) })),
         h("span", { class: "mu-cell num" },
-          h("strong", { class: m.firstKo.rate == null || m.overall.rate == null ? "" : m.firstKo.rate >= m.overall.rate ? "pos" : "neg" }, m.firstKo.n ? pct(m.firstKo.rate) : "—"),
+          h("strong", { class: levelClass(m.firstKo) }, m.firstKo.n ? pct(m.firstKo.rate) : "—"),
           h("span", { class: "dim" }, t("common.matches", { n: m.firstKo.n })))),
       m.objective.map((o) => h("li", {},
         h("span", { class: "grow-text medal-label" }, medalIcon("objective"), t("medals.objectiveOn", { rule: t(`rules.${o.rule}`) })),
         h("span", { class: "mu-cell num" }, h("strong", {}, pct(o.with / o.matches)), h("span", { class: "dim" }, t("medals.of", { w: o.with, n: o.matches })))))));
 }
 
-/** The words of a win % against your usual rate, as a small tag (colour only when sure). */
-const relTag = (wr, ref) => h("span", { class: ["rel-tag", relClass(relVerdict(wr, ref))] }, t(relWordKey(wr, ref)));
+/** The words of a win % against your usual rate, as a small tag (lit only when sure). */
+const relTag = (wr, ref) => h("span", { class: ["rel-tag", isSure(relVerdict(wr, ref)) ? "sure" : null] }, t(relWordKey(wr, ref)));
 
 function verdictText(v) {
   if (!v || v.diff == null) return "";

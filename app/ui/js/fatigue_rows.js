@@ -2,7 +2,7 @@
 // enough matches, hours from the morning to the night with the quiet ones grouped, the colour of a bar, and the one
 // line worth reading in each block. Since 1.3.28 also the ink clock's 24 hours and its centre, the strip of what is
 // sure and the scale of the session curve. Pure, so it is tested (tests/ui_fatigue_rows_test.ts).
-import { relVerdict, sumWr } from "./reliability.js";
+import { cutOf, isSure, level, relVerdict, SURE_MIN as SOLID_MIN, sumWr } from "./reliability.js";
 
 /** Matches under which a bar is not judged (the 10 of every page). */
 const SURE_MIN = 10;
@@ -35,23 +35,27 @@ export function hourRows(byHour) {
   return other.n >= SHOWN_MIN ? [...solid, { label: "other", wr: other }] : solid;
 }
 
-/** A bar's colour: which side of your average it is on, solid only when the gap is sure, grey under 10 matches. */
-export function tone(wr, overall) {
-  const few = !(wr.n >= SURE_MIN);
-  const dir = few || overall == null || wr.rate == null || wr.rate === overall ? null : wr.rate > overall ? "up" : "down";
-  const v = relVerdict(wr, overall);
-  return { dir, sure: v === "better" || v === "worse", few };
+/**
+ * How a win % is drawn (1.9.3): its level gives the colour (green, orange, red), pale under 30 matches, grey under 10;
+ * `verdict` says whether the gap with your average is sure, for a list whose threshold is `cut` (reliability.js).
+ */
+export function tone(wr, overall, cut) {
+  const few = !(wr.n >= SURE_MIN) || wr.rate == null, verdict = relVerdict(wr, overall, cut);
+  return { level: few ? null : level(wr.rate), solid: wr.n >= SOLID_MIN, sure: isSure(verdict), verdict, few };
 }
+
+/** What every win % of the card compares with at once: how much each gap must stand out to be sure. */
+export const cardCut = (lists, overall) => cutOf(lists.flat().map((r) => r.wr), overall);
 
 /**
  * The block's lines worth reading: its best sure gap above your average and its worst below, each the one that
  * weighs the most wins ((rate − average) × matches); none when nothing is sure.
  */
-export function takeaways(rows, overall) {
+export function takeaways(rows, overall, cut) {
   const best = { better: null, worse: null };
   for (const row of rows) {
-    const verdict = relVerdict(row.wr, overall);
-    if (verdict !== "better" && verdict !== "worse") continue;
+    const verdict = relVerdict(row.wr, overall, cut);
+    if (!isSure(verdict)) continue;
     const weight = Math.abs(row.wr.rate - overall) * row.wr.n;
     if (!best[verdict] || weight > best[verdict].weight) best[verdict] = { row, verdict, weight };
   }
@@ -60,13 +64,13 @@ export function takeaways(rows, overall) {
 
 /**
  * The 24 hours of the ink clock (1.3.28), 0 h to 23 h: "none" without a match, "few" under SURE_MIN matches,
- * "judged" otherwise, with the side of your average and whether the gap is sure.
+ * "judged" otherwise, with how sure the gap with your average is.
  */
-export function clockHours(byHour, overall) {
+export function clockHours(byHour, overall, cut) {
   return Array.from({ length: 24 }, (_, h) => {
     const wr = byHour.find((b) => Number(b.label) === h)?.wr ?? sumWr([]);
-    const k = tone(wr, overall);
-    return { h, wr, kind: !(wr.n > 0) ? "none" : k.few ? "few" : "judged", dir: k.dir, sure: k.sure };
+    const k = tone(wr, overall, cut);
+    return { h, wr, kind: !(wr.n > 0) ? "none" : k.few ? "few" : "judged", verdict: k.verdict, sure: k.sure };
   });
 }
 
@@ -75,7 +79,7 @@ export function clockHours(byHour, overall) {
 export function clockCentre(hours, overall) {
   let best = null;
   for (const x of hours) {
-    if (x.kind !== "judged" || !x.sure || x.dir !== "up") continue;
+    if (x.kind !== "judged" || x.verdict !== "better") continue;
     const weight = (x.wr.rate - overall) * x.wr.n;
     if (!best || weight > best.weight) best = { h: x.h, weight };
   }
@@ -86,13 +90,13 @@ export function clockCentre(hours, overall) {
  * The "Sûr" strip (1.3.28): the sure gaps of the card's blocks (sections of { kind, rows }), those above your average
  * first, each side by wins at stake, at most `max`. A group of quiet hours is not a slot, so it is left out.
  */
-export function sureList(sections, overall, max = 6) {
+export function sureList(sections, overall, cut, max = 6) {
   const found = [];
   for (const { kind, rows } of sections) {
     for (const row of rows) {
       if (kind === "hour" && row.label === "other") continue;
-      const verdict = relVerdict(row.wr, overall);
-      if (verdict === "better" || verdict === "worse") {
+      const verdict = relVerdict(row.wr, overall, cut);
+      if (isSure(verdict)) {
         found.push({ kind, label: row.label, wr: row.wr, verdict, weight: Math.abs(row.wr.rate - overall) * row.wr.n });
       }
     }

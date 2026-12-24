@@ -134,6 +134,10 @@ h1.page-title { margin: 0; font-weight: 900; font-size: 32px; letter-spacing: -0
 .res.win { background: var(--win); } .res.loss { background: var(--loss); } .res.excluded { background: var(--border-strong); color: var(--muted); }
 .grow-text { flex: 1; min-width: 0; display: flex; flex-direction: column; } .grow-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pos { color: var(--win); font-weight: 800; } .neg { color: var(--loss); font-weight: 800; }
+/* 1.9.3: a win % is green from 50 %, orange from 40 %, red under (reliability.js). Whether its gap with your usual rate is
+   sure is said apart: a word, or a white outline. */
+.lv { --lv: var(--win); color: var(--lv); font-weight: 800; } .lv.mid { --lv: var(--mid); } .lv.down { --lv: var(--low); }
+.sure-w { font-weight: 800; color: var(--text); }
 .table-wrap { overflow-x: auto; }
 table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.data th { text-align: left; color: var(--muted); font-size: 12px; font-weight: 700; padding: 8px 10px; white-space: nowrap; }
@@ -338,26 +342,23 @@ a.btn-small { display: inline-flex; align-items: center; }
 .fat-swatch + .fat-swatch { margin-left: -2px; }
 .fat-swatch.avg { height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--text); }
 .fat-swatch.sq { width: 10px; height: 10px; border-radius: 3px; }
-/* One colour for every win % of the card, read by the ink, dots, columns, tiles and swatches. Not sure yet: the same
-   colour mixed with grey (not with the dark background, so it never turns muddy). */
-.ink-tone.up { --ic: color-mix(in srgb, var(--win) 45%, #8C8C94); }
-.ink-tone.down { --ic: color-mix(in srgb, var(--loss) 45%, #8C8C94); }
-.ink-tone.even { --ic: #8C8C94; }
-.ink-tone.up.sure { --ic: var(--win); }
-.ink-tone.down.sure { --ic: var(--loss); }
+/* One colour for every win % of the card, read by the ink, dots, columns, tiles and swatches: its level (1.9.3). Under 30
+   matches, the same colour mixed with grey (not with the dark background, so it never turns muddy). */
+.ink-tone { --ic: #8C8C94; }
+.ink-tone.up { --full: var(--win); } .ink-tone.mid { --full: var(--mid); } .ink-tone.down { --full: var(--low); }
+.ink-tone:is(.up, .mid, .down) { --ic: color-mix(in srgb, var(--full) 58%, #8C8C94); }
+.ink-tone.solid { --ic: var(--full); }
 .ink-tone.few { --ic: var(--dim-2); }
 .fat-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
 .fat-sure-k { margin-right: 4px; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .fat-chip { padding: 6px 12px; border-radius: 999px; background: var(--surface-2); font-size: 12px; font-weight: 800; }
-.fat-chip.pos { color: var(--win); }
-.fat-chip.neg { color: var(--loss); }
+.fat-chip.lv { color: var(--lv); }
 .fat-sure-rest { margin-left: 4px; font-size: 12px; font-weight: 600; color: var(--dim); }
 .fat-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px 18px; border-radius: 16px; background: var(--surface-2); }
 .fat-ph h3 { margin: 0; font-size: 15px; font-weight: 900; }
 .fat-desc { margin: 2px 0 0; font-size: 12px; font-weight: 500; line-height: 1.45; color: var(--dim); }
 .fat-take, .fat-note { margin: 0; font-size: 12px; font-weight: 800; line-height: 1.45; }
-.fat-take.pos { color: var(--win); }
-.fat-take.neg { color: var(--loss); }
+.fat-take.lv { color: var(--lv); }
 .fat-take.none, .fat-note { font-weight: 600; color: var(--muted); }
 .fat-panel .pause-line { margin: 0; font-size: 13px; line-height: 1.45; }
 .fat-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -373,8 +374,7 @@ a.btn-small { display: inline-flex; align-items: center; }
 .fat-hours-t :is(th, td):last-child { padding-right: 8px; }
 .fat-hours-t .r { text-align: right; }
 .fat-hours-t td.dim { font-size: 11px; font-weight: 600; color: var(--dim); }
-.fat-hours-t td.pos { color: var(--win); font-weight: 900; }
-.fat-hours-t td.neg { color: var(--loss); font-weight: 900; }
+.fat-hours-t td.lv { color: var(--lv); font-weight: 900; }
 .fat-hour { display: inline-flex; align-items: center; gap: 8px; }
 .fat-hours-t tbody tr { cursor: default; outline: none; }
 .fat-hours-t tbody tr > * { transition: background 0.15s; }
@@ -398,8 +398,7 @@ a.btn-small { display: inline-flex; align-items: center; }
 .ink-drop { fill: var(--ic); pointer-events: none; transition: opacity 0.15s; }
 .ink-avg { fill: none; stroke: var(--text); stroke-opacity: 0.6; stroke-width: 1.5; stroke-dasharray: 3 5; pointer-events: none; }
 .ink-hour { font-size: 11px; font-weight: 700; fill: var(--dim); pointer-events: none; }
-.ink-hour.pos { fill: var(--win); font-weight: 900; }
-.ink-hour.neg { fill: var(--loss); font-weight: 900; }
+.ink-hour.lv { fill: var(--lv); font-weight: 900; }
 .ink-ro { pointer-events: none; }
 .ink-ro text { fill: var(--ink); }
 .ink-ro .ro-tag { font-size: 8.5px; font-weight: 900; letter-spacing: 0.06em; }
@@ -445,11 +444,10 @@ a.btn-small { display: inline-flex; align-items: center; }
 .fat-tile, .fat-stat { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 10px 12px; border-radius: 12px; background: var(--surface); }
 .fat-stat { flex: 1; padding: 10px 12px; }
 .fat-stats { display: flex; gap: 8px; }
-.fat-tile.sure { box-shadow: inset 0 0 0 2px var(--ic); }
+.fat-tile.sure { box-shadow: inset 0 0 0 2px var(--text); }
 .fat-tile-k { font-size: 12px; font-weight: 800; color: var(--muted); }
 .fat-tile-v { font-size: 22px; font-weight: 900; line-height: 1.15; }
-.fat-tile-v.pos { color: var(--win); }
-.fat-tile-v.neg { color: var(--loss); }
+.fat-tile-v.lv { color: var(--lv); }
 .fat-tile.few .fat-tile-v, .fat-stat.few .fat-tile-v { color: var(--dim); }
 .fat-tile-n { font-size: 11px; font-weight: 600; color: var(--dim); }
 .fat-tile-n .sh { display: none; }
@@ -834,7 +832,7 @@ select.input.small { width: auto; flex: none; }
 .mx-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin: 4px 0 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; width: fit-content; max-width: 100%; }
 .mx-tab { min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-weight: 800; cursor: pointer; }
 .mx-tab[aria-selected="true"] { background: var(--text); color: var(--bg); }
-.mx-tab:hover:not([aria-selected="true"]) { color: var(--text); }
+.mx-tab:hover:not([aria-selected="true"], [aria-pressed="true"]) { color: var(--text); }
 .mx-body { display: flex; flex-direction: column; gap: 18px; }
 .mx-divisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
 .mx-division-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -1378,6 +1376,7 @@ table.data.bd-others td { white-space: normal; vertical-align: middle; }
 .rel-tag.pos { background: color-mix(in srgb, var(--win) 16%, transparent); color: var(--win); }
 .rel-tag.neg { background: color-mix(in srgb, var(--loss) 16%, transparent); color: var(--loss); }
 .rel-tag.few { color: var(--dim); }
+.rel-tag.sure, .tag-pill.sure { background: none; box-shadow: inset 0 0 0 1.5px var(--text); color: var(--text); }
 
 /* Analysis tabs (1.3.25): Match X's look; the dot says À retenir changed since it was last opened. */
 .tab-dot { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: var(--win); vertical-align: 2px; }

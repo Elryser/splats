@@ -91,6 +91,7 @@ main.page[data-tint]::after { --page-t: var(--page-c); transition: --page-t 0.6s
 .vial { display: block; width: 100%; height: 100%; overflow: visible; }
 .vial-glass { fill: var(--ink); stroke: var(--border-strong); stroke-width: 1.5; }
 .vial-ink { fill: var(--ic); }
+.vial:has(.vial-ink.sure) .vial-glass { stroke: var(--text); stroke-width: 2.5; }
 .vial-ref { stroke: var(--text); stroke-opacity: 0.75; stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
 @media (prefers-reduced-motion: no-preference) {
   :is(.wave-on:hover, .wave-on:focus-visible, .need) .vial-ink { animation: vial-wave 1.8s ease-in-out infinite alternate; }
@@ -126,6 +127,7 @@ main.page[data-tint]::after { --page-t: var(--page-c); transition: --page-t 0.6s
 .leg { display: inline-flex; align-items: center; gap: 7px; }
 .leg-sw { width: 14px; height: 14px; border-radius: 4px; background: var(--ic); }
 .leg-sw + .leg-sw { margin-left: -4px; }
+.leg-sw.ring { background: none; box-shadow: inset 0 0 0 2px var(--text); }
 .leg-dash { width: 18px; border-top: 2px dashed var(--text); opacity: 0.8; }
 .map-group { display: flex; flex-direction: column; gap: 12px; }
 .map-group .section-title { font-size: 20px; }
@@ -397,7 +399,7 @@ span.du-pic { display: none; }
 .mm-dot.sure { width: 40px; height: 40px; margin: -20px 0 0 -20px; background: none; z-index: 1; }
 .mm-dot.sure[aria-pressed="true"] { box-shadow: none; outline: 3px solid var(--text); outline-offset: 5px; }
 .mm-blot { position: absolute; inset: -6px; width: 52px; height: 52px; }
-.mm-dot.better .mm-blot { fill: var(--win); } .mm-dot.worse .mm-blot { fill: var(--loss); }
+.mm-dot.lv .mm-blot { fill: var(--lv); }
 .mm-dot.sure .img-fallback, .mm-dot.sure .wicon { color: var(--bg); }
 .mm-foot { margin: 0; }
 .mm-who { display: flex; align-items: center; gap: 12px; }
@@ -464,7 +466,7 @@ span.du-pic { display: none; }
 .pt-track { position: relative; height: 18px; border-radius: 9px; background: var(--ink); }
 .pt-track i { display: block; height: 100%; border-radius: 9px; background: var(--dim-2); }
 .pt-track b { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); }
-:is(.pt-track, .pt-axis) i.win, .pt-axis u.win { background: var(--win); } :is(.pt-track, .pt-axis) i.loss, .pt-axis u.loss { background: var(--loss); }
+:is(.pt-track, .pt-axis) i.win, .pt-axis u.win { background: var(--win); } .pt-track i.lv { background: var(--lv); } :is(.pt-track, .pt-axis) i.loss, .pt-axis u.loss { background: var(--loss); }
 .pt-axis { position: relative; height: 14px; }
 .pt-axis b { position: absolute; left: 50%; top: -5px; bottom: -5px; width: 1.5px; background: var(--muted); }
 .pt-axis i { position: absolute; top: 4px; height: 6px; border-radius: 3px; background: var(--dim-2); opacity: 0.75; }

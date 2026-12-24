@@ -5,9 +5,9 @@ import { winRate } from "../app/analyze/stats.ts";
 const wr = (w: number, l: number) => winRate([...Array(w).fill({ outcome: "win" }), ...Array(l).fill({ outcome: "loss" })]);
 const day = (d: number) => new Date(Date.UTC(2026, 11, d)).toISOString();
 
-Deno.test("a mark is judged against the stretch before it, by the rule of every page", () => {
+Deno.test("a mark is judged against the stretch before it: both sides are measured, so both count", () => {
   const m = (a: [number, number], b: [number, number]) => ({ before: wr(...a), after: wr(...b) });
-  assertEquals([markVerdict(m([104, 100], [137, 99])), markVerdict(m([35, 29], [36, 22])), markVerdict(m([5, 2], [36, 22])), markVerdict(m([50, 50], [10, 40]))], ["better", "unsure", "few", "worse"]);
+  assertEquals([markVerdict(m([104, 100], [157, 79])), markVerdict(m([104, 100], [137, 99])), markVerdict(m([35, 29], [36, 22])), markVerdict(m([5, 2], [36, 22])), markVerdict(m([50, 50], [10, 40])), markVerdict(m([18, 2], [10, 40]))], ["better", "unsure", "unsure", "few", "worse", "unsure"]);
   assertEquals([markGap(m([104, 100], [137, 99])), markGap(m([1, 1], [0, 0]))], [7, null]);
 });
 

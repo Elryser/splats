@@ -1,11 +1,9 @@
 // Where to draw the marks (1.5): the rolling curve over real time, each stretch's average, and the flags, on several
 // rows when two names would touch. Pure, in shares of the plot (tests/ui_mark_chart_test.ts).
-import { relVerdict } from "./reliability.js";
-
-const REL_MIN = 10;
+import { pairVerdict } from "./reliability.js";
 
 /** What a mark brought: "better", "worse", "unsure", or "few" when either side has under 10 matches. */
-export const markVerdict = (m) => (m.before.n < REL_MIN || m.after.n < REL_MIN ? "few" : relVerdict(m.after, m.before.rate));
+export const markVerdict = (m) => pairVerdict(m.after, m.before);
 
 /** The gap in points, as the figures shown round it; null when a side has no match. */
 export const markGap = (m) => (m.before.rate == null || m.after.rate == null ? null : Math.round(m.after.rate * 100) - Math.round(m.before.rate * 100));

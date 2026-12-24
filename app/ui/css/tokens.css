@@ -4,6 +4,8 @@
   --text: #F4F4F6; --muted: #B6B6BE; --dim: #96969F;
   --ink: #08080A; --text-soft: #E6E6EA; --dim-2: #6C6C74; --glow: rgba(255, 255, 255, 0.045);
   --win: #D6F53D; --loss: #FF8A4C; --mmr: #B49CFF; --level: #4DFF5F; --led: #E6F53A; --danger: #FF3B4E;
+  /* 1.9.3: the level of a win %. --win from 50 %, --mid from 40 %, --low under. */
+  --mid: #FFA53A; --low: #FF5A64;
   --mode-x: #22E0B0; --mode-anarchy: #FF8A1F; --mode-turf: #4DF05A; --mode-private: #B49CFF;
   --tile-1: #E5338C; --tile-2: #22C46E; --tile-2-text: #0B2416; --tile-3: #5B3BE8;
   --radius: 24px; --radius-s: 14px;
@@ -34,5 +36,5 @@
 }
 /* 1.6: the pair for a win and a loss. "safe" was chosen by simulating the three kinds of colour blindness
    (tests/ui_theme_test.ts): blue and yellow stay as far apart in each of them; the green of "all is well" follows. */
-:root[data-colors="mint"] { --win: #3DF0C0; --loss: #FF6FA8; --led: #7DF7D8; }
-:root[data-colors="safe"] { --win: #5CB8FF; --loss: #FFB52E; --led: #A9DAFF; --level: #5CB8FF; }
+:root[data-colors="mint"] { --win: #3DF0C0; --loss: #FF6FA8; --led: #7DF7D8; --mid: #FFC24D; --low: #FF6FA8; }
+:root[data-colors="safe"] { --win: #5CB8FF; --loss: #FFB52E; --led: #A9DAFF; --level: #5CB8FF; --mid: #FFF0C2; --low: #FF9D1E; }

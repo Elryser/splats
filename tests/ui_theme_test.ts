@@ -44,7 +44,7 @@ Deno.test("black first, and text stays readable on every background with every p
     const v = { ...base, ...block(`[data-theme="${th}"]`) };
     if (th !== "black") assert(Object.keys(block(`[data-theme="${th}"]`)).length >= 6, `${th} is written in tokens.css`);
     for (const on of ["--bg", "--surface", "--surface-2"]) for (const c of ["--text", "--muted", "--dim"]) assert(contrast(v[c], v[on]) >= 4.5, `${th} ${c} on ${on}: ${contrast(v[c], v[on])}`);
-    for (const c of COLORS) for (const k of ["--win", "--loss"]) assert(contrast(pair(c)[k], v["--surface-2"]) >= 4.5, `${th} ${c} ${k}`);
+    for (const c of COLORS) for (const k of ["--win", "--loss", "--mid", "--low"]) assert(contrast(pair(c)[k], v["--surface-2"]) >= 4.5, `${th} ${c} ${k}`);
   }
 });
 
@@ -52,4 +52,10 @@ Deno.test("the colour-blind pair: a win and a loss as far apart whatever the eye
   const safe = pair("safe"), usual = pair("lime");
   for (const k of Object.keys(SEE)) assert(apart(safe["--win"], safe["--loss"], k) > 25, `${k}: ${apart(safe["--win"], safe["--loss"], k)}`);
   assert(apart(safe["--win"], safe["--loss"], "deutan") > apart(usual["--win"], usual["--loss"], "deutan"));
+});
+
+Deno.test("the three levels of a win % stay apart, for the colour-blind pair whatever the eye (1.9.3)", () => {
+  for (const c of COLORS) for (const [a, b] of [["--win", "--mid"], ["--mid", "--low"], ["--win", "--low"]]) assert(apart(pair(c)[a], pair(c)[b], "normal") > 9, `${c} ${a} ${b}: ${apart(pair(c)[a], pair(c)[b], "normal")}`);
+  const safe = pair("safe");
+  for (const k of Object.keys(SEE)) for (const [a, b] of [["--win", "--mid"], ["--mid", "--low"], ["--win", "--low"]]) assert(apart(safe[a], safe[b], k) > 13, `${k} ${a} ${b}: ${apart(safe[a], safe[b], k)}`);
 });
