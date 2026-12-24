@@ -22,7 +22,12 @@ armes, des maps et des badges, les saisons, la version de l'appli Nintendo annon
 [s3si.ts](https://github.com/spacemeowx2/s3si.ts), dont SPLATS embarque une copie dans `vendor/s3si`, a le même problème au même moment :
 c'est là qu'il faut regarder en premier si une correction existe. Les modifications propres à SPLATS y sont marquées `SPLATS:`.
 
-## 2. La publication échoue
+## 2. Essayer avant de publier, et quand la publication échoue
+
+Chaque envoi sur GitHub fabrique l'installateur sans rien publier : Actions, la dernière compilation verte, puis tout en bas
+« Artifacts », `SPLATS-x-Setup`. Il s'installe par-dessus la version en place et garde les matchs. Si elle convient, Actions, build, Run
+workflow, en cochant « Publier ».
+
 
 - **« Bad credentials » ou erreur 401 :** le jeton `RELEASES_TOKEN` a expiré. Sur GitHub, Settings, Developer settings, Personal
   access tokens, Fine-grained tokens : en créer un pour le seul dépôt `splats-releases`, avec « Contents : Read and write ». Puis, dans
@@ -50,12 +55,26 @@ il ne contient ni jeton ni pseudo d'autres joueurs). Message prêt à coller :
 | `app/ui` | Les pages, en JavaScript sans framework. Les textes sont dans `app/ui/i18n`, un fichier par langue |
 | `app/db` | La base SQLite et ses évolutions (`MIGRATIONS`, qu'on complète sans jamais modifier les anciennes) |
 | `voice` | L'assistant. Ce qu'il comprend et ce qu'il dit sont dans `voice/lang`, un fichier par langue, à modifier directement |
+| `scripts/controle` | Les calculs refaits sans SPLATS (`calculs.py`), et le taux de « sûr » dus au hasard (`hasard.ts`) |
 | `launcher` | `SPLATS.exe` et le programme du micro, en C |
 | `scripts/package.ts` | Fabrique le paquet, et contient les notes de chaque version |
 | `.github/workflows/build.yml` | Compile, teste sous Windows et publie |
 
 Les données d'un joueur sont dans `%LOCALAPPDATA%\SPLATS`, jamais dans le dossier du programme. Les secrets y sont chiffrés avec
 une clé liée à sa session Windows (`app/vault.ts`, `key.bin`) : copiés sur un autre PC, ils ne s'ouvrent pas.
+
+La branche `atelier` garde les scripts qui ont servi à écrire et à essayer l'assistant. Rien dans SPLATS n'en dépend.
+
+### Ce qui prouve quoi
+
+| Ce qui est promis | Où c'est vérifié |
+| --- | --- |
+| Les calculs sont justes | `scripts/controle`, `tests/stats_test.ts`, `tests/ui_sure_test.ts` |
+| Un site web ouvert à côté ne peut pas commander SPLATS | `tests/security_test.ts`, et une fausse demande à chaque compilation |
+| Après une erreur, SPLATS attend 5, 10, 20, 40 puis 60 minutes | `tests/sync_test.ts` (« backoff doubles ») |
+| La réparation ne relit SplatNet qu'une fois par heure | `tests/web_app_test.ts` |
+| Les dossiers avec espaces et accents marchent | `tests/archive_test.ts`, et la compilation lance tout depuis « SPLATS test é » |
+| Les secrets sont chiffrés, clé d'IA comprise | `tests/vault_test.ts`, et une recherche en clair sous Windows |
 
 ### Commandes
 
