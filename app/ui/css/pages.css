@@ -642,6 +642,8 @@ kbd { font-family: inherit; font-size: 11px; font-weight: 800; padding: 2px 7px;
 @media (max-width: 720px) {
   .topbar .search-btn { display: none; } /* in the menu */
   .pal-back { padding: 12px; } .pal { max-height: calc(100dvh - 24px); } .pal-foot { display: none; }
+  /* The hint fits, and there is no Esc key: a cross. */
+  .pal-head { gap: 6px; padding: 0 0 10px 6px; } .pal-q { font-size: 16px; } .pal-q::placeholder { font-size: 14px; letter-spacing: -0.02em; } .pal-esc { flex: none; width: 34px; height: 40px; padding: 0; border: 0; font-size: 0; } .pal-esc::after { content: "\00d7"; font-size: 22px; line-height: 1; }
 }
 
 /* The break screen --------------------------------------------------------------------------------------------- */

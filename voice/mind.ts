@@ -128,7 +128,9 @@ export class Mind {
   /** "C'est quoi le bilan de la saison ?" has all the words of "ouvre le bilan de la saison", but orders nothing. The name of
       a page alone ("mes builds") still opens it, unless something else is said that way ("mes badges"). */
   private asked(text: string, spans: Span[]) {
-    const best = this.closest(text);
+    const best = this.closest(text), opens = spans.some((s) => s.is.some(([k]) => k === "go.open"));
+    // "Ouvre le premier" is what a search has found, not the first of the top 500.
+    if (best?.said.ask === "first" && opens) return this.closest(text, "first");
     if (best?.said.ask !== "open" || spans.some((s) => s.is.some(([k]) => ["go.open", "go.set", "go.on"].includes(k)))) return best;
     const other = this.closest(text, "open");
     return this.lead(units(text, this.tagger.same)) || best.said.slots.page?.startsWith("week/") || (other?.score ?? 0) >= best.score ? other : best;
