@@ -35,6 +35,8 @@ export interface Brain {
   hear(h: Heard): Promise<void>;
   /** The same in writing (1.9.2): a question typed in SPLATS, its answer given back. Nothing is said aloud. */
   ask(text: string): Promise<{ parts: Part[]; ask: string | null; page: string | null; listen: boolean; /** What can be answered with a click. */ next: string[]; /** It has only done something, which shows: nothing to read. */ done: boolean }>;
+  /** A question from the player's Discord server (1.9.3): figures only, nothing is done, nobody is named. */
+  tell?(text: string, ai: boolean): Promise<string | null>;
   /** The player's own language model, for the settings page: what is set, a change, the models of the account, a try. */
   ai(what: "view" | "save" | "models" | "test", body?: Record<string, unknown>): Promise<unknown>;
   /** What a window did with an order, or shows. */

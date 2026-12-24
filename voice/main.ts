@@ -98,6 +98,7 @@ export function create(host: Host): Brain {
       read(); // nothing to do, unless the language has changed or the pages were read hours ago
       return { parts: t?.parts ?? [], ask: t?.ask ?? null, page: t?.page ?? null, listen: !!t?.listen, next: t ? talk.offers(t) : [], done: !!t?.closed && t.parts.length < 2 && t.parts[0]?.mood !== "even" && /^(open$|do\.|go\.)/.test(t.ask ?? "") };
     },
+    tell: (text, ai) => talk.outside(text.slice(0, 300), ai),
     async ai(what, body = {}) {
       if (what === "save") {
         const before = talk.ai.ready(), v = talk.ai.save(body);

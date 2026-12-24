@@ -57,6 +57,8 @@ import { SET_GAP_MIN } from "./team/sets.ts";
 import type { Speaker } from "./news/deepcut.ts";
 import { Studio } from "./studio/service.ts";
 import { knownNames } from "./studio/studio_api.ts";
+import { Bot } from "./bot/bot.ts";
+import { demoBot } from "./demo/bot.ts";
 
 export type StopLoss = {
   lossStreak: number;
@@ -266,6 +268,8 @@ export type App = {
   testVoice(): Promise<void>;
   /** Talking to SPLATS (1.9.1). */
   micro: Micro;
+  /** The player's own Discord bot (1.9.3). */
+  bot: Bot;
   /** The Discord status (1.9.1): what it shows now, or what it would show for the last match. */
   discordKnown: boolean;
   presence(): Promise<{ available: boolean; link: Awaited<ReturnType<Presence["link"]>>; live: boolean; shows: ReturnType<typeof shownStatus> }>;
@@ -464,6 +468,7 @@ export async function createApp(
       },
       onNewMatches: (keys) => {
         app.studio.onMatches(id, keys).catch((e) => log.warn("studio update failed", e));
+        app.bot.onMatches(id);
         if (demo) seedDemoMmr(repo, id);
         coach(id, keys.length).catch((e) => log.warn("coach check failed", e));
         showStatus();
@@ -491,6 +496,7 @@ export async function createApp(
     const sound = alerts.length && st.unlockSound && st.access.sound && !demo ? await unlockSoundFile(paths.data, topOf(alerts).tier).catch(() => null) : null;
     for (const [i, a] of alerts.entries()) await notifier.send(id, { key: a.key, title: a.title, body: a.body }, st.notify, i ? null : sound);
     if (loud.length) app.studio.onAchievements(id, loud.map((a) => a.id));
+    if (loud.length) app.bot.onFeats(id, { done: loud.map((a) => ({ ...achText(a, st.lang, d), tier: a.tier })) });
     const words = (l: typeof news.challenges) => l.map((c) => defiText(c, st.lang, loc, d).name);
     return { challenges: words(news.challenges), near: words(news.near), achievements: loud.map((a) => achText(a, st.lang, d).name), season: news.season.map((x) => saText(x, d)), sound: !!sound };
   }
@@ -557,6 +563,7 @@ export async function createApp(
     const rows = repo.allMatches({ accountId: id });
     const [cur] = buildSessions(rows, st.sessionGapMin, new Date());
     if (!cur) return;
+    if (cur.current && matches && cur.streak > 1) app.bot.onFeats(id, { streak: cur.streak, from: Math.max(0, cur.streak - matches) });
     // 1.5: the line the player wrote after a review, back at the first match of the session.
     const cue = repo.getMeta(cueKey(id));
     if (cue && cur.current && cur.keys.length <= 2) {
@@ -618,11 +625,11 @@ export async function createApp(
     const stored = readJson<Record<string, number> | null>(repo.getMeta(k), null);
     const d = dict(st.lang);
     const fmt = (rid: string, v: number) => (rid.startsWith("xp:") || rid === "seriesPower" ? v.toFixed(1) : String(v));
+    const labelOf = (rid: string) => (rid.startsWith("xp:") ? fill(d.records.xp, { rule: d.rules[rid.slice(3) as keyof typeof d.rules] ?? rid.slice(3) }) : d.records[rid as "kills"] ?? rid), news = newRecords(stored, now);
+    if (news.length) app.bot.onFeats(id, { records: news.map((r) => ({ what: labelOf(r.id), value: fmt(r.id, r.value), old: fmt(r.id, r.old) })) });
     // An achievement has just been announced for the same match: one notification is enough (1.9).
-    for (const r of silent ? [] : newRecords(stored, now)) {
-      const label = r.id.startsWith("xp:")
-        ? fill(d.records.xp, { rule: d.rules[r.id.slice(3) as keyof typeof d.rules] ?? r.id.slice(3) })
-        : d.records[r.id as "kills"] ?? r.id;
+    for (const r of silent ? [] : news) {
+      const label = labelOf(r.id);
       await notifier.send(id, {
         key: `record:${r.id}:${r.value}`,
         title: fill(d.server.notify.recordTitle, { what: label }),
@@ -686,6 +693,7 @@ export async function createApp(
     exitForUpdate: null,
     studio: null as unknown as Studio, // just below: they need the app
     micro: null as unknown as Micro,
+    bot: null as unknown as Bot,
     updatedFrom: () => repo.getMeta("updatedFrom"),
     markUpdateSeen: () => repo.deleteMeta("updatedFrom"),
     settings,
@@ -755,6 +763,7 @@ export async function createApp(
       }
       if (next.lang !== cur.lang || JSON.stringify(next.micro) !== JSON.stringify(cur.micro)) await app.micro.apply();
       await showStatus();
+      if (next.lang !== cur.lang) app.bot.refresh();
       return next;
     },
     hasConsent: () => repo.getMeta("nxapiConsent") === "1",
@@ -1096,6 +1105,7 @@ export async function createApp(
   };
 
   app.studio = new Studio(app);
+  app.bot = demo ? demoBot(app) : new Bot(app);
   app.micro = new Micro(app, {
     say: (parts, light) => say(parts, 0, true, light),
     stop: () => {
@@ -1325,7 +1335,8 @@ export async function createApp(
     ? setInterval(() => {
       const id = app.accountId;
       const st = settings();
-      if (id && !demo && Date.now() > discordPauseUntil) {
+      // The bot posts the recaps itself (1.9.3): not twice.
+      if (id && !demo && Date.now() > discordPauseUntil && !app.bot.recaps()) {
         postDueRecaps(repo, id, st.sessionGapMin, st.lang, new Localizer(repo.lexicon(), st.lang))
           .then((n) => n && log.info(`discord: ${n} session recap(s) posted`))
           .catch((e) => {
@@ -1354,6 +1365,9 @@ export async function createApp(
       for (const a of due) notifier.send(id, a, st.notify).catch(() => {});
     }, 60_000)
     : null;
+  // The Discord bot (1.9.3): online, then a round twice a minute.
+  if (startTimers) app.bot.apply().catch((e) => log.warn("discord bot not started", e));
+  const botTimer = startTimers ? setInterval(() => app.bot.round(), 30_000) : null;
   // A session that has just ended, a set that is over.
   if (startTimers) showStatus();
   const overTimer = startTimers
@@ -1369,6 +1383,8 @@ export async function createApp(
   const close = app.close;
   app.close = () => {
     if (overTimer) clearInterval(overTimer);
+    if (botTimer) clearInterval(botTimer);
+    app.bot.stop();
     if (rotationTimer) clearInterval(rotationTimer);
     if (friendTimer) clearInterval(friendTimer);
     if (namesTimer) clearInterval(namesTimer);

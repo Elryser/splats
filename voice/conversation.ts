@@ -366,6 +366,19 @@ export class Conversation {
 
   // ---------------------------------------------------------------- the player's own language model
 
+  /**
+   * A question from elsewhere: the player's Discord server (1.9.3). Figures and advice only: nothing is done in SPLATS, nobody
+   * is named, and the player's own conversation stays where it was. `ai`: the player lets their language model answer it.
+   */
+  async outside(q: string, ai: boolean): Promise<string | null> {
+    this.prepare();
+    const m = this.mind.mean(this.asSaid(q));
+    if (m?.kind === "ask" && PEOPLE.includes(m.said.ask)) return null;
+    const found = await this.look(q), r = ai && this.ai.ready() ? await new Talker(this.ai, () => this.ground()).answer(q, found, undefined, false).catch(() => null) : null;
+    // A name that slipped through stays a tag, and a tag says nothing to anybody.
+    const text = r && "text" in r ? r.text : found;
+    return text ? this.people.hide(text, false).replace(/\bP\d+\b/g, "…") : null;
+  }
   /** Its answer in place of SPLATS's own (`t`), or where SPLATS did not understand; null: it has none. */
   private async think(raw: string, t: Turn | null): Promise<Turn | null> {
     if (!this.ai.ready()) return null;

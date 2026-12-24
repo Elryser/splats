@@ -10,7 +10,7 @@ const MARK = "sealed:1:", IV = 12, TAG = 16;
 /** Where SPLATS.exe puts the key, for the time the engine needs to read it. */
 const ENV = "SPLATS_KEY";
 /** The settings that hold a key, a password or a private address (keys of the "meta" table). */
-export const SECRET_META = ["discord", "phone", "obs", "ai"];
+export const SECRET_META = ["discord", "phone", "obs", "ai", "bot"];
 
 export const isSealed = (text: string) => text.startsWith(MARK);
 

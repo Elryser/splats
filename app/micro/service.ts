@@ -99,6 +99,11 @@ export class Micro {
     if (!this.pack.state(this.settings.lang).brain || !this.app.accountId) return null;
     return await (await this.wake()).ask(text);
   }
+  /** The same for a question that comes from Discord (1.9.3): it only informs. */
+  async answer(text: string, ai: boolean): Promise<string | null> {
+    if (!this.level() || !this.app.accountId) return null;
+    return await (await this.wake()).tell?.(text, ai) ?? null;
+  }
   /** The player's own language model (1.9.2): its settings live with the assistant; null while it is not installed. */
   async ai(what: Parameters<Brain["ai"]>[0], body?: Record<string, unknown>): Promise<unknown> {
     return this.pack.state(this.settings.lang).brain && this.app.accountId ? await (await this.wake()).ai(what, body) : null;

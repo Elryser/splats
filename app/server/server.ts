@@ -60,6 +60,7 @@ import { phoneMayWrite } from "./phone.ts";
 import { dict } from "../i18n_server.ts";
 import { packResult, resultOf } from "../studio/result.ts";
 import { studioRoute } from "../studio/routes.ts";
+import { botRoute } from "../bot/routes.ts";
 import { seasonOf } from "../analyze/seasons.ts";
 
 /** Your rank and points as you gave them, for one account; null when none or unreadable. */
@@ -393,6 +394,10 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/presence") return opts.readOnly ? json({ code: "read_only" }, 403) : json(await app.presence());
     // Talking to SPLATS (1.9.1): the settings page, then the program that listens. Never from a phone.
     if (p.startsWith("/api/micro") && opts.readOnly) return json({ code: "read_only" }, 403);
+    // The Discord bot (1.9.3): this PC only.
+    if (p === "/api/bot" || p.startsWith("/api/bot/")) {
+      return opts.readOnly ? json({ code: "read_only" }, 403) : await botRoute(app, req, url, () => body(req)) ?? json({ code: "not_found" }, 404);
+    }
     if (p === "/api/micro") {
       if (req.method === "GET") return json(app.micro.state(url.searchParams.get("level") === "1"));
       if (req.method === "DELETE") {
