@@ -4044,10 +4044,7 @@
       "sheetGuns": "Their weapons",
       "sheetMaps": "Our results against them",
       "place": "Splatoon 3, private battle",
-      "poll": "Who's free? Week of {d}",
-      "pollHow": "One reaction for each day you can play, around {h}.",
-      "pollBest": "Best evening: {d}",
-      "pollNone": "{n} players needed on the same evening",
+      "pollBest": "Best time: {d}",
       "nothing": "Not enough matches to answer.",
       "byRule": "By mode",
       "noScrim": "No scrim planned.",
@@ -4063,7 +4060,13 @@
       "askLost": "I don't have the answer. Try with a weapon, a map or a mode.",
       "codes": "Replay codes",
       "codesUntil": "Valid until {d}",
-      "noCodes": "No code yet: it comes once the replay is uploaded from the game."
+      "noCodes": "No code yet: it comes once the replay is uploaded from the game.",
+      "pollWeek": "Who is free in the week of {d}?",
+      "pollNobody": "Not free",
+      "pollNever": "No time with {n} players this time",
+      "pollNo": "No poll at the moment.",
+      "pollEnds": "The poll closes {r}.",
+      "pollNudge": "your vote is missing: the poll closes {r}."
     },
     "cmd": {
       "n_rotation": "rotation",
@@ -4095,7 +4098,9 @@
       "w_week": "7 days",
       "w_all": "Since the start",
       "n_replays": "replays",
-      "h_replays": "The replay codes of the last set"
+      "h_replays": "The replay codes of the last set",
+      "n_poll": "availability",
+      "h_poll": "Where this week's poll stands"
     },
     "pcOnly": "This page opens on your PC.",
     "s": {
@@ -4122,12 +4127,12 @@
       "feats": "Feats",
       "week": "Week in review",
       "scrims": "Scrims",
-      "avail": "Who's free",
       "results": "Results",
       "commands": "Commands",
       "welcome": "Welcome",
       "roles": "Roles",
-      "messages": "Messages"
+      "messages": "Messages",
+      "polls": "Polls"
     },
     "d": {
       "recap": "Your session followed live, then summed up in the same message.",
@@ -4135,12 +4140,12 @@
       "feats": "A record, an achievement, a badge or a streak, as soon as you get it.",
       "week": "Your XP, your maps and your time played, once a week.",
       "scrims": "A date, who's coming, a reminder, then the result by itself.",
-      "avail": "Every week, the evening when enough of you are free.",
       "results": "Each private set, map by map, with both teams' weapons.",
       "commands": "/rotation, /stats, /weapon… Your server asks, SPLATS answers.",
       "welcome": "A word and a role for each new member.",
       "roles": "One reaction, one role: support, slayer, free tonight…",
-      "messages": "Your own messages, sent now or at the time you choose."
+      "messages": "Your own messages, sent now or at the time you choose.",
+      "polls": "Who is free each week, or any question."
     },
     "h": {
       "recap": "The recap leaves when your session is over. It replaces the one in the settings.",
@@ -4148,11 +4153,11 @@
       "feats": "Everything one match brings leaves in a single message.",
       "week": "It waits for the end of your session if you're still playing.",
       "results": "SPLATS recognises your sets in your private battles. The result leaves 20 minutes after the last map.",
-      "avail": "The bot asks who's free, everyone reacts for each day, and the best evening stands out.",
       "commands": "They only read your figures: nothing in SPLATS can be changed from Discord. Click a command to see its answer.",
       "welcome": "If your PC was off, newcomers are greeted when it's back.",
       "roles": "Everyone takes roles with a reaction, and gives them back by removing it.",
-      "messages": "An announcement, rules, a reminder: write it here, change it whenever you like."
+      "messages": "An announcement, rules, a reminder: write it here, change it whenever you like.",
+      "polls": "Real Discord polls. SPLATS posts them when you choose, reads the votes and announces the best time."
     },
     "server": "Server",
     "membersN": "{n} members",
@@ -4210,7 +4215,8 @@
       "reactions": "Add reactions",
       "messages": "Manage messages",
       "roles": "Manage roles",
-      "events": "Create events"
+      "events": "Create events",
+      "polls": "Create polls"
     },
     "rt": {
       "power": "gives powers",
@@ -4224,7 +4230,8 @@
       "bad_date": "Pick a date in the future.",
       "token_shape": "That's not a bot token: it has three parts, separated by dots.",
       "token_token": "Discord refuses this token. Make a new one with Reset Token.",
-      "token_net": "Discord isn't answering. Try again in a moment."
+      "token_net": "Discord isn't answering. Try again in a moment.",
+      "empty_poll": "It needs a question and at least two answers, or a time still to come."
     },
     "recap": {
       "live": "Follow the session live",
@@ -4297,17 +4304,7 @@
       "copyCodes": "Copy the codes",
       "codesCopied": "Copied"
     },
-    "avail": {
-      "answers": "Week of {d}",
-      "click": "Click a day to plan a scrim on it.",
-      "when": "Ask on",
-      "whenHelp": "From Thursday on, it is about the week after",
-      "from": "Usual time",
-      "need": "Players needed",
-      "needHelp": "The best evening stands out once there are enough, around {h}",
-      "now": "Ask now",
-      "again": "Ask again"
-    },
+    "avail": {},
     "cmds": {
       "role": "Who may use them",
       "hidden": "Discreet answer",
@@ -4373,14 +4370,16 @@
       "short": "Players missing",
       "sheet": "Opponent's sheet",
       "event": "Discord event",
-      "poll": "Who's-free question",
+      "poll": "Poll",
       "welcome": "Welcome",
       "bye": "A member left",
       "roles": "Roles",
       "message": "Your message",
       "commands": "Commands",
       "trial": "Test",
-      "codes": "Replay codes added"
+      "codes": "Replay codes added",
+      "best": "Best time",
+      "nudge": "Poll reminder"
     },
     "w": {
       "permission": "The bot isn't allowed to",
@@ -4389,7 +4388,8 @@
       "busy": "Discord asked to wait",
       "refused": "Discord refused",
       "late": "Too late: SPLATS was off",
-      "token": "The token is refused"
+      "token": "The token is refused",
+      "empty": "Nothing to offer: every time has passed"
     },
     "setup": {
       "title": "Your Discord bot, in 3 steps",
@@ -4423,10 +4423,61 @@
       "ask": "Is this server for you alone or for a team?",
       "askHelp": "SPLATS arranges the page to match. You can change it any time: nothing is erased.",
       "soloHelp": "Your sessions, your feats, the rotations, the commands and your server.",
-      "teamHelp": "The same, plus scrims, availability, results and their replay codes.",
-      "paused": "Scrims, availability and results are paused. Nothing is erased.",
+      "teamHelp": "The same, plus scrims, polls to see who is free, results and their replay codes.",
+      "paused": "Scrims, polls and results are paused. Nothing is erased.",
       "both": "Solo or in a team",
       "more": "In a team"
+    },
+    "polls": {
+      "add": "New poll",
+      "week": "Who is free this week",
+      "weekHelp": "SPLATS writes the dates itself and looks for the evening with enough of you.",
+      "own": "My own question",
+      "ownHelp": "Your answers, once or again and again.",
+      "question": "Question",
+      "auto": "Leave empty: SPLATS writes it with the date",
+      "slots": "Times offered",
+      "slotsHelp": "Click a time to remove it. {n} answers of 10.",
+      "none": "Add a \"Not free\" answer",
+      "answers": "Answers",
+      "answer": "Answer {n}",
+      "addAnswer": "Add an answer",
+      "multi": "Several answers allowed",
+      "hours": "Open for",
+      "until": "Until the last time offered",
+      "days": "{n} days",
+      "on": "Sent by itself",
+      "onHelp": "If your PC is off at that time, it leaves when you are back, up to a day later.",
+      "every": "How often",
+      "e": {
+        "once": "Once",
+        "day": "Every day",
+        "week": "Every week",
+        "two": "Every 2 weeks",
+        "month": "Every month"
+      },
+      "when": "Send on",
+      "nth": "Day {n} of the month",
+      "next": "Next one: {t}",
+      "soon": "in a moment",
+      "weekRule": "Until Wednesday it is about the current week. From Thursday on, the next one.",
+      "need": "Players needed",
+      "needHelp": "As soon as a time brings them together, the bot announces it with the names.",
+      "nudge": "Remind those who have not voted",
+      "nudgeHelp": "Only the members of the role to call.",
+      "before": "{n} h before the end",
+      "publish": "Post now",
+      "noEdit": "Discord does not let a posted poll be changed: your settings apply to the next one.",
+      "close": "Close the poll",
+      "open": "Open",
+      "closed": "Closed",
+      "voters": "{n} voters",
+      "votersOne": "{n} voter",
+      "click": "Click a time to plan a scrim there.",
+      "pickOne": "Select one answer",
+      "pickMany": "Select one or more answers",
+      "vote": "Vote",
+      "left": "0 votes · {t}"
     }
   },
   "bubble": {

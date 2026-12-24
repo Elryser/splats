@@ -151,10 +151,13 @@ NOUVEAU DANS LA 1.9.3
 - Solo ou en équipe, à choisir pour chaque serveur. En solo : ta session en direct puis son récap, les rotations avec tes %,
   tes exploits, ton bilan de la semaine, les commandes (/rotation, /stats, /arme, /map, /session, et /splats pour lui poser une
   question), le mot de bienvenue, les rôles à prendre avec une réaction, tes propres messages à l'heure choisie.
-- En équipe, il y a en plus les scrims (chacun réagit pour dire s'il vient, le bot rappelle l'heure), les disponibilités de la
-  semaine et les résultats, avec les codes replay. Un code arrive quand tu mets le replay en ligne depuis le jeu : SPLATS
+- En équipe, il y a en plus les scrims (chacun réagit pour dire s'il vient, le bot rappelle l'heure), les sondages et les
+  résultats, avec les codes replay. Un code arrive quand tu mets le replay en ligne depuis le jeu : SPLATS
   l'ajoute alors au message. La commande /replays redonne ceux du dernier set.
 - PC éteint : le bot dort aussi. À son retour, il relit les réactions, salue les nouveaux et envoie les résultats qui attendaient.
+- Les sondages sont ceux de Discord. Celui des dispos part par exemple chaque dimanche soir : SPLATS écrit les dates, annonce le
+  créneau où vous êtes assez, et relance ceux du rôle qui n'ont pas voté. Tu peux aussi écrire ta question et tes réponses, à
+  choix unique ou multiple, une fois, chaque jour, chaque semaine, toutes les deux semaines ou chaque mois.
 - Le jeton du bot reste sur ton PC, chiffré : ni dans les sauvegardes, ni sur ton téléphone. Ne le donne à personne.
 - Couleurs des win % : vert dès 50 %, orange de 40 à 49 %, rouge en dessous, sur toutes les pages qui les colorent. Avant, la
   couleur suivait ta moyenne : 50 % pouvait passer du mauvais côté. Les palettes menthe et daltonien ont leurs trois couleurs.

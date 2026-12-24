@@ -1,7 +1,7 @@
 // A Discord of its own, for the demo and the tests (1.9.3): one server, its channels, its roles, its members, and what the bot
 // does there. Nothing leaves the PC.
 type Row = Record<string, unknown>;
-export type FakeMessage = { id: string; channel_id: string; content: string; embeds: Row[]; allowed_mentions: { users: string[]; roles: string[] }; files: string[]; edits: number; reactions: Map<string, Set<string>> };
+export type FakeMessage = { id: string; channel_id: string; content: string; embeds: Row[]; allowed_mentions: { users: string[]; roles: string[] }; files: string[]; edits: number; reactions: Map<string, Set<string>>; /** Its poll, and who chose what. */ poll: (Row & { over: boolean }) | null; votes: Map<number, Set<string>>; reply: string | null };
 export const DEMO_TOKEN = "MTAwMDAwMDAwMDAwMDAwMDAx.GDemo1.demo-demo-demo-demo-demo-demo";
 const ME = "100000000000000001", APP = "100000000000000002", SERVER = "200000000000000001", EVERYONE = SERVER;
 const text = (id: number, name: string, more: Row = {}) => ({ id: `30000000000000000${id}`, name, type: 0, position: id, parent_id: null, permission_overwrites: [] as Row[], ...more });
@@ -23,7 +23,7 @@ export class FakeDiscord {
     { id: "400000000000000001", name: "Team", color: 0x22E0B0, position: 2, permissions: "0", managed: false },
     { id: "400000000000000002", name: "Support", color: 0xB49CFF, position: 3, permissions: "0", managed: false },
     { id: "400000000000000003", name: "Slayer", color: 0xFF8A4C, position: 4, permissions: "0", managed: false },
-    { id: "400000000000000005", name: "SPLATS", color: 0xD6F53D, position: 8, permissions: String((1n << 28n) | (1n << 13n) | (1n << 44n)), managed: true },
+    { id: "400000000000000005", name: "SPLATS", color: 0xD6F53D, position: 8, permissions: String((1n << 28n) | (1n << 13n) | (1n << 44n) | (1n << 49n)), managed: true },
     { id: "400000000000000004", name: "Admin", color: 0xFF3B4E, position: 9, permissions: "8", managed: false },
   ];
   members = ["Kaito", "Mira", "Yuzu", "Nox", "Pip"].map((n, i) => ({ user: { id: `50000000000000000${i + 1}`, username: n.toLowerCase(), global_name: n, bot: false }, nick: null as string | null, roles: [] as string[], joined_at: "2026-11-02T18:00:00.000Z" }));
@@ -92,13 +92,24 @@ export class FakeDiscord {
       const c = this.channels.find((x) => x.id === p[1]);
       if (!c) return gone(10003);
       if (p.length === 3 && method === "POST") {
-        const m: FakeMessage = { id: this.next(), channel_id: c.id, content: String(body.content ?? ""), embeds: (body.embeds ?? []) as Row[], allowed_mentions: body.allowed_mentions as FakeMessage["allowed_mentions"], files, edits: 0, reactions: new Map() };
-        if (!m.content && !m.embeds.length) return { status: 400, data: { code: 50006, message: "Cannot send an empty message" } };
+        const m: FakeMessage = { id: this.next(), channel_id: c.id, content: String(body.content ?? ""), embeds: (body.embeds ?? []) as Row[], allowed_mentions: body.allowed_mentions as FakeMessage["allowed_mentions"], files, edits: 0, reactions: new Map(), votes: new Map(), reply: (body.message_reference as { message_id?: string } | undefined)?.message_id ?? null, poll: null };
+        if (body.poll) {
+          const x = body.poll as { answers: Row[]; duration: number };
+          if (!x.answers?.length || x.answers.length > 10 || !(x.duration >= 1 && x.duration <= 768)) return { status: 400, data: { code: 50035, message: "Invalid Form Body" } };
+          m.poll = { ...x, answers: x.answers.map((a, i) => ({ ...a, answer_id: i + 1 })), over: false };
+        }
+        if (!m.content && !m.embeds.length && !m.poll) return { status: 400, data: { code: 50006, message: "Cannot send an empty message" } };
         this.messages.set(m.id, m);
-        return { status: 200, data: { id: m.id } };
+        return { status: 200, data: { id: m.id, ...(m.poll ? { poll: m.poll } : {}) } };
       }
       const m = this.messages.get(p[3]);
       if (!m) return gone(10008);
+      if (p[2] === "polls") {
+        if (!m.poll) return gone(10008);
+        if (p[4] === "expire") return m.poll.over = true, { status: 200, data: { id: m.id } };
+        const l = [...m.votes.get(Number(p[5])) ?? []].sort().filter((u) => u > (q.get("after") ?? "")).slice(0, Number(q.get("limit")) || 25);
+        return { status: 200, data: { users: l.map((u) => this.members.find((x) => x.user.id === u)!.user) } };
+      }
       if (p[4] === "reactions") {
         const s = m.reactions.get(p[5]) ?? new Set<string>();
         if (method === "GET") return { status: 200, data: [...s].sort().filter((u) => u > (q.get("after") ?? "")).slice(0, Number(q.get("limit")) || 25).map((u) => this.members.find((x) => x.user.id === u)?.user ?? { id: u, username: "splats-bot" }) };
@@ -125,6 +136,14 @@ export class FakeDiscord {
     m.reactions.set(emoji, s);
     const [name, id] = emoji.split(":"), member = this.members.find((x) => x.user.id === user);
     if (!offline) this.line?.(on ? "MESSAGE_REACTION_ADD" : "MESSAGE_REACTION_REMOVE", { user_id: user, channel_id: m.channel_id, message_id: message, guild_id: SERVER, emoji: { id: id ?? null, name }, ...(on ? { member } : {}) });
+  }
+  /** A member's vote in a poll. */
+  vote(user: string, message: string, answer: number, on = true, offline = false): void {
+    const m = this.messages.get(message)!, s = m.votes.get(answer) ?? new Set<string>();
+    if (on) s.add(user);
+    else s.delete(user);
+    m.votes.set(answer, s);
+    if (!offline) this.line?.(on ? "MESSAGE_POLL_VOTE_ADD" : "MESSAGE_POLL_VOTE_REMOVE", { user_id: user, channel_id: m.channel_id, message_id: message, guild_id: SERVER, answer_id: answer });
   }
   join(name: string, joined = new Date(), offline = false): string {
     const m = { user: { id: `50000000000000000${this.members.length + 1}`, username: name.toLowerCase(), global_name: name, bot: false }, nick: null, roles: [] as string[], joined_at: joined.toISOString() };

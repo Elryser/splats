@@ -6,9 +6,9 @@ import { B, channelPick, dayHour, drawMessage, field, ico, pick, previewCard, ro
 import { partPage } from "./discord_posts.js";
 import { getLang } from "../i18n.js";
 
-const COMMANDS = ["rotation", "stats", "weapon", "map", "session", "scrim", "replays", "splats"], SHOWN = ["rotation", "stats", "weapon", "map", "session"];
+const COMMANDS = ["rotation", "stats", "weapon", "map", "session", "scrim", "poll", "replays", "splats"], SHOWN = ["rotation", "stats", "weapon", "map", "session"];
 /** Without a team, nobody asks for them. */
-export const TEAM_ONLY = ["scrim", "replays"];
+export const TEAM_ONLY = ["scrim", "poll", "replays"];
 const key = () => crypto.randomUUID().replace(/-/g, "").slice(0, 10);
 
 export function commands(page) {

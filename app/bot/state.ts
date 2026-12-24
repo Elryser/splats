@@ -24,7 +24,29 @@ export type Scrim = {
   /** The set SPLATS recognised, its matches, and the replay codes its message has: the others come later. */
   set?: { id: string; keys: string[]; codes: string; at: string };
 };
-export type Avail = { id: string; monday: string; from: number; channel: string; message: string | null; days: string[][]; none: string[]; closed: boolean };
+/** A poll that was posted. `answers`: with the number Discord gave each one, and its hour for the week's; `votes`: who chose what. */
+export type Poll = {
+  id: string;
+  plan: string;
+  name: string;
+  kind: "week" | "own";
+  question: string;
+  answers: { n: number; text: string; at: string | null }[];
+  multi: boolean;
+  channel: string;
+  message: string;
+  role: string;
+  need: number;
+  nudge: number;
+  at: string;
+  until: string;
+  votes: Record<string, string[]>;
+  closed: boolean;
+  nudged: boolean;
+  /** The word that follows it, and what it said. */
+  news: string | null;
+  said: string;
+};
 export type Line = { at: string; what: string; channel: string; ok: boolean; why?: string; n?: number };
 export type ServerState = {
   /** Since when each part is on: nothing older is posted. */
@@ -35,7 +57,9 @@ export type ServerState = {
   /** The last sessions, sets, weeks... already posted. */
   done: string[];
   scrims: Scrim[];
-  avail: Avail[];
+  polls: Poll[];
+  /** For each poll prepared: since when it is on, and when it last left. */
+  plans: Record<string, { armed: string; sent: string | null }>;
   /** Results posted lately: written again when a replay code comes. */
   sets: { id: string; keys: string[]; channel: string; message: string; codes: string; at: string }[];
   /** Roles given by a menu: menu → role → members. */
@@ -48,8 +72,8 @@ export type ServerState = {
   commands: string;
   log: Line[];
 };
-const MOST_DONE = 200, MOST_LOG = 60, MOST_PEOPLE = 300, KEPT_SCRIMS = 40, KEPT_POLLS = 6, MOST_SETS = 12;
-export const emptyState = (): ServerState => ({ since: {}, live: null, rot: null, pings: [], done: [], scrims: [], avail: [], sets: [], given: {}, seen: null, people: {}, commands: "", log: [] });
+const MOST_DONE = 200, MOST_LOG = 60, MOST_PEOPLE = 300, KEPT_SCRIMS = 40, KEPT_POLLS = 12, MOST_SETS = 12;
+export const emptyState = (): ServerState => ({ since: {}, live: null, rot: null, pings: [], done: [], scrims: [], polls: [], plans: {}, sets: [], given: {}, seen: null, people: {}, commands: "", log: [] });
 const stateKey = (server: string) => `botState:${server}`, setKey = (server: string) => `botServer:${server}`;
 
 export function readState(repo: Repo, server: string): ServerState {
@@ -63,7 +87,7 @@ export function saveState(repo: Repo, server: string, s: ServerState): void {
   const people = Object.entries(s.people);
   repo.setMeta(stateKey(server), JSON.stringify({
     ...s, done: s.done.slice(-MOST_DONE), log: s.log.slice(-MOST_LOG), people: Object.fromEntries(people.slice(-MOST_PEOPLE)),
-    scrims: [...s.scrims].sort((a, b) => a.at.localeCompare(b.at)).slice(-KEPT_SCRIMS), avail: s.avail.slice(-KEPT_POLLS), sets: s.sets.slice(-MOST_SETS),
+    scrims: [...s.scrims].sort((a, b) => a.at.localeCompare(b.at)).slice(-KEPT_SCRIMS), polls: s.polls.slice(-KEPT_POLLS), sets: s.sets.slice(-MOST_SETS),
   }));
 }
 export function readRaw(repo: Repo, server: string): unknown {

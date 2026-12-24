@@ -4044,10 +4044,7 @@
       "sheetGuns": "Ihre Waffen",
       "sheetMaps": "Unsere Ergebnisse gegen sie",
       "place": "Splatoon 3, Privatkampf",
-      "poll": "Wer hat Zeit? Woche ab {d}",
-      "pollHow": "Eine Reaktion pro Tag, an dem du spielen kannst, gegen {h}.",
-      "pollBest": "Bester Abend: {d}",
-      "pollNone": "Es braucht {n} Spieler am selben Abend",
+      "pollBest": "Bester Termin: {d}",
       "nothing": "Nicht genug Kämpfe für eine Antwort.",
       "byRule": "Nach Modus",
       "noScrim": "Kein Scrim geplant.",
@@ -4063,7 +4060,13 @@
       "askLost": "Das weiß ich nicht. Versuch es mit einer Waffe, einer Arena oder einem Modus.",
       "codes": "Replay-Codes",
       "codesUntil": "Gültig bis {d}",
-      "noCodes": "Noch kein Code: Er kommt, sobald das Replay im Spiel hochgeladen ist."
+      "noCodes": "Noch kein Code: Er kommt, sobald das Replay im Spiel hochgeladen ist.",
+      "pollWeek": "Wer hat in der Woche ab {d} Zeit?",
+      "pollNobody": "Keine Zeit",
+      "pollNever": "Diesmal kein Termin mit {n} Spielern",
+      "pollNo": "Gerade keine Umfrage.",
+      "pollEnds": "Die Umfrage endet {r}.",
+      "pollNudge": "deine Stimme fehlt noch: Die Umfrage endet {r}."
     },
     "cmd": {
       "n_rotation": "rotation",
@@ -4095,7 +4098,9 @@
       "w_week": "7 Tage",
       "w_all": "Seit Beginn",
       "n_replays": "replays",
-      "h_replays": "Die Replay-Codes des letzten Sets"
+      "h_replays": "Die Replay-Codes des letzten Sets",
+      "n_poll": "termine",
+      "h_poll": "Wie die Umfrage der Woche steht"
     },
     "pcOnly": "Diese Seite öffnest du auf deinem PC.",
     "s": {
@@ -4122,12 +4127,12 @@
       "feats": "Glanzleistungen",
       "week": "Wochenrückblick",
       "scrims": "Scrims",
-      "avail": "Verfügbarkeit",
       "results": "Ergebnisse",
       "commands": "Befehle",
       "welcome": "Willkommen",
       "roles": "Rollen",
-      "messages": "Nachrichten"
+      "messages": "Nachrichten",
+      "polls": "Umfragen"
     },
     "d": {
       "recap": "Deine Session live verfolgt, dann in derselben Nachricht zusammengefasst.",
@@ -4135,12 +4140,12 @@
       "feats": "Ein Rekord, ein Erfolg, ein Abzeichen oder eine Serie, sobald du sie hast.",
       "week": "Deine XP, deine Arenen und deine Spielzeit, einmal pro Woche.",
       "scrims": "Ein Termin, wer dabei ist, eine Erinnerung, dann das Ergebnis von selbst.",
-      "avail": "Jede Woche der Abend, an dem genug von euch Zeit haben.",
       "results": "Jedes private Set, Arena für Arena, mit den Waffen beider Teams.",
       "commands": "/rotation, /statistik, /waffe… Dein Server fragt, SPLATS antwortet.",
       "welcome": "Ein Wort und eine Rolle für jedes neue Mitglied.",
       "roles": "Eine Reaktion, eine Rolle: Support, Slayer, heute Abend dabei…",
-      "messages": "Deine eigenen Nachrichten, sofort oder zur gewählten Zeit."
+      "messages": "Deine eigenen Nachrichten, sofort oder zur gewählten Zeit.",
+      "polls": "Wer jede Woche Zeit hat, oder jede andere Frage."
     },
     "h": {
       "recap": "Der Rückblick kommt, wenn deine Session vorbei ist. Er ersetzt den aus den Einstellungen.",
@@ -4148,11 +4153,11 @@
       "feats": "Alles, was ein Match bringt, kommt in einer Nachricht.",
       "week": "Er wartet, bis deine Session vorbei ist, falls du noch spielst.",
       "results": "SPLATS erkennt deine Sets in deinen Privatkämpfen. Das Ergebnis kommt 20 Minuten nach der letzten Arena.",
-      "avail": "Der Bot fragt, wer Zeit hat, jeder reagiert pro Tag, und der beste Abend fällt auf.",
       "commands": "Sie lesen nur deine Zahlen: Von Discord aus lässt sich in SPLATS nichts ändern. Klick auf einen Befehl, um die Antwort zu sehen.",
       "welcome": "War dein PC aus, werden die Neuen begrüßt, sobald er wieder läuft.",
       "roles": "Jeder holt sich Rollen mit einer Reaktion und gibt sie ab, indem er sie entfernt.",
-      "messages": "Eine Ankündigung, Regeln, eine Erinnerung: Schreib sie hier, ändere sie jederzeit."
+      "messages": "Eine Ankündigung, Regeln, eine Erinnerung: Schreib sie hier, ändere sie jederzeit.",
+      "polls": "Echte Discord-Umfragen. SPLATS postet sie zur gewählten Zeit, liest die Stimmen und nennt den besten Termin."
     },
     "server": "Server",
     "membersN": "{n} Mitglieder",
@@ -4210,7 +4215,8 @@
       "reactions": "Reaktionen hinzufügen",
       "messages": "Nachrichten verwalten",
       "roles": "Rollen verwalten",
-      "events": "Events erstellen"
+      "events": "Events erstellen",
+      "polls": "Umfragen erstellen"
     },
     "rt": {
       "power": "gibt Befugnisse",
@@ -4224,7 +4230,8 @@
       "bad_date": "Wähle ein Datum in der Zukunft.",
       "token_shape": "Das ist kein Bot-Token: Es hat drei Teile, getrennt durch Punkte.",
       "token_token": "Discord lehnt dieses Token ab. Erstelle mit Reset Token ein neues.",
-      "token_net": "Discord antwortet nicht. Versuch es gleich noch einmal."
+      "token_net": "Discord antwortet nicht. Versuch es gleich noch einmal.",
+      "empty_poll": "Es braucht eine Frage und mindestens zwei Antworten oder einen kommenden Termin."
     },
     "recap": {
       "live": "Session live verfolgen",
@@ -4297,17 +4304,7 @@
       "copyCodes": "Codes kopieren",
       "codesCopied": "Kopiert"
     },
-    "avail": {
-      "answers": "Woche ab {d}",
-      "click": "Klick auf einen Tag, um dort einen Scrim zu planen.",
-      "when": "Fragen am",
-      "whenHelp": "Ab Donnerstag geht es um die Woche danach",
-      "from": "Übliche Uhrzeit",
-      "need": "Benötigte Spieler",
-      "needHelp": "Der beste Abend fällt auf, sobald es genug sind, gegen {h}",
-      "now": "Jetzt fragen",
-      "again": "Noch einmal fragen"
-    },
+    "avail": {},
     "cmds": {
       "role": "Wer sie nutzen darf",
       "hidden": "Diskrete Antwort",
@@ -4373,14 +4370,16 @@
       "short": "Es fehlen Spieler",
       "sheet": "Steckbrief des Gegners",
       "event": "Discord-Event",
-      "poll": "Frage nach der Zeit",
+      "poll": "Umfrage",
       "welcome": "Willkommen",
       "bye": "Mitglied gegangen",
       "roles": "Rollen",
       "message": "Deine Nachricht",
       "commands": "Befehle",
       "trial": "Test",
-      "codes": "Replay-Codes ergänzt"
+      "codes": "Replay-Codes ergänzt",
+      "best": "Bester Termin",
+      "nudge": "Umfrage-Erinnerung"
     },
     "w": {
       "permission": "Der Bot darf das nicht",
@@ -4389,7 +4388,8 @@
       "busy": "Discord bat um Geduld",
       "refused": "Discord hat abgelehnt",
       "late": "Zu spät: SPLATS war aus",
-      "token": "Das Token wird abgelehnt"
+      "token": "Das Token wird abgelehnt",
+      "empty": "Nichts vorzuschlagen: Alle Termine sind vorbei"
     },
     "setup": {
       "title": "Dein Discord-Bot in 3 Schritten",
@@ -4423,10 +4423,61 @@
       "ask": "Ist dieser Server für dich allein oder für ein Team?",
       "askHelp": "SPLATS ordnet die Seite passend an. Du kannst jederzeit wechseln: Nichts geht verloren.",
       "soloHelp": "Deine Sessions, deine Erfolge, die Rotationen, die Befehle und dein Server.",
-      "teamHelp": "Das Gleiche, dazu Scrims, Verfügbarkeit, Ergebnisse und ihre Replay-Codes.",
-      "paused": "Scrims, Verfügbarkeit und Ergebnisse pausieren. Nichts ist gelöscht.",
+      "teamHelp": "Das Gleiche, dazu Scrims, Umfragen zur Verfügbarkeit, Ergebnisse und ihre Replay-Codes.",
+      "paused": "Scrims, Umfragen und Ergebnisse pausieren. Nichts ist gelöscht.",
       "both": "Solo oder im Team",
       "more": "Im Team"
+    },
+    "polls": {
+      "add": "Neue Umfrage",
+      "week": "Wer hat diese Woche Zeit",
+      "weekHelp": "SPLATS schreibt die Daten selbst und sucht den Abend, an dem genug da sind.",
+      "own": "Meine eigene Frage",
+      "ownHelp": "Deine Antworten, einmal oder immer wieder.",
+      "question": "Frage",
+      "auto": "Leer lassen: SPLATS schreibt sie mit dem Datum",
+      "slots": "Vorgeschlagene Termine",
+      "slotsHelp": "Klick auf eine Uhrzeit, um sie zu entfernen. {n} von 10 Antworten.",
+      "none": "Antwort „Keine Zeit“ hinzufügen",
+      "answers": "Antworten",
+      "answer": "Antwort {n}",
+      "addAnswer": "Antwort hinzufügen",
+      "multi": "Mehrere Antworten möglich",
+      "hours": "Offen für",
+      "until": "Bis zum letzten Termin",
+      "days": "{n} Tage",
+      "on": "Automatisch senden",
+      "onHelp": "Ist dein PC dann aus, geht sie bei deiner Rückkehr raus, bis zu einen Tag später.",
+      "every": "Rhythmus",
+      "e": {
+        "once": "Einmal",
+        "day": "Jeden Tag",
+        "week": "Jede Woche",
+        "two": "Alle 2 Wochen",
+        "month": "Jeden Monat"
+      },
+      "when": "Senden am",
+      "nth": "Am {n}. des Monats",
+      "next": "Nächste: {t}",
+      "soon": "gleich",
+      "weekRule": "Bis Mittwoch geht es um die laufende Woche, ab Donnerstag um die nächste.",
+      "need": "Benötigte Spieler",
+      "needHelp": "Sobald ein Termin genug hat, meldet der Bot ihn mit den Namen.",
+      "nudge": "Nichtwähler erinnern",
+      "nudgeHelp": "Nur die Mitglieder der Rolle, die gerufen wird.",
+      "before": "{n} Std. vor Ende",
+      "publish": "Jetzt posten",
+      "noEdit": "Discord lässt eine gepostete Umfrage nicht ändern: Deine Einstellungen gelten für die nächste.",
+      "close": "Umfrage beenden",
+      "open": "Läuft",
+      "closed": "Beendet",
+      "voters": "{n} Stimmen",
+      "votersOne": "{n} Stimme",
+      "click": "Klick auf einen Termin, um dort ein Scrim zu planen.",
+      "pickOne": "Wähle eine Antwort",
+      "pickMany": "Wähle eine oder mehrere Antworten",
+      "vote": "Abstimmen",
+      "left": "0 Stimmen · {t}"
     }
   },
   "bubble": {

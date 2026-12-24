@@ -5,12 +5,12 @@ export type Channel = { id: string; name: string; type: number; position: number
 export type Place = { id: string; name: string; icon: string | null; owner: string; roles: Role[]; channels: Channel[]; mine: string[]; members: number };
 
 export const CAN = {
-  reactions: 1n << 6n, view: 1n << 10n, send: 1n << 11n, messages: 1n << 13n, embeds: 1n << 14n, files: 1n << 15n, history: 1n << 16n, roles: 1n << 28n, events: 1n << 44n,
+  reactions: 1n << 6n, view: 1n << 10n, send: 1n << 11n, messages: 1n << 13n, embeds: 1n << 14n, files: 1n << 15n, history: 1n << 16n, roles: 1n << 28n, events: 1n << 44n, polls: 1n << 49n,
 } as const;
 export type Can = keyof typeof CAN;
 const ADMIN = 1n << 3n, ALL = (1n << 60n) - 1n;
 /** What the invitation asks for: enough for every part, and nothing that moderates people. */
-export const ASKED: Can[] = ["view", "send", "embeds", "files", "history", "reactions", "messages", "roles", "events"];
+export const ASKED: Can[] = ["view", "send", "embeds", "files", "history", "reactions", "messages", "roles", "events", "polls"];
 export const askedBits = () => ASKED.reduce((a, k) => a | CAN[k], 0n).toString();
 export const inviteUrl = (app: string) => `https://discord.com/oauth2/authorize?client_id=${app}&scope=bot+applications.commands&permissions=${askedBits()}`;
 /** Channels one writes in: text and announcements. */

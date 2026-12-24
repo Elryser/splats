@@ -1,10 +1,10 @@
-// The team's part of the Discord page (1.9.3): the scrims and who comes, who is free this week.
+// The scrims of the Discord page (1.9.3): the date, who comes, how it ended.
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { toField } from "../discord_md.js";
-import { B, channelPick, dayHour, field, hourName, hours, pick, previewCard, rolePick, row, toggle, trouble } from "./discord_parts.js";
-import { codesRow, whenRow } from "./discord_posts.js";
-import { copyText, L, replayChip } from "./common.js";
+import { B, channelPick, dayHour, field, pick, previewCard, rolePick, row, toggle, trouble } from "./discord_parts.js";
+import { codesRow } from "./discord_posts.js";
+import { copyText, replayChip } from "./common.js";
 
 const FORMATS = ["", "BO3", "BO5", "BO7", "BO9"], REMINDERS = [15, 30, 60, 120, 1440];
 const people = (l) => l.map((x) => x.name).join(", ");
@@ -99,21 +99,3 @@ export function scrims(page) {
         row(B("scrims.sheet"), channelPick(page.d, s.sheet, (sheet) => keep({ sheet }), { none: B("never"), label: B("scrims.sheet") }), B("scrims.sheetHelp")), s.sheet ? trouble(page.d.server.trouble.sheet) : null)),
     h("div", { class: "dc-col" }, seen.el, planned.length ? h("section", { class: "card" }, h("h2", {}, B("scrims.next")), planned.map((x) => scrimCard(page, x))) : null, past.length ? h("section", { class: "card" }, h("h2", {}, B("scrims.past")), past.map((x) => scrimCard(page, x))) : null));
 }
-
-export function avail(page) {
-  const { settings, poll, trouble: bad } = page.d.server, s = settings.avail, keep = (x) => page.keep({ avail: x }), seen = previewCard(page, "avail", undefined, { test: false }), msg = h("span", { class: "muted", role: "status" });
-  const max = Math.max(1, ...(poll?.days.map((x) => x.who.length) ?? []));
-  const week = poll ? h("section", { class: "card" }, h("h2", {}, B("avail.answers", { d: new Date(poll.days[0].at).toLocaleDateString(L(), { day: "numeric", month: "long" }) })), h("div", { class: "dc-days" }, poll.days.map((x, i) => {
-    const d = new Date(x.at), past = d < new Date(), best = poll.best.includes(i);
-    return h("button", { type: "button", class: ["dc-day", best ? "best" : null], disabled: past, title: people(x.who) || null, "aria-label": `${dayHour(x.at)}, ${x.who.length}`, onClick: () => (page.draft = { ...draftOf(page), id: null, at: toField(x.at) }, page.go("scrims")) },
-      h("span", {}, d.toLocaleDateString(L(), { weekday: "short", day: "numeric" })), h("i", {}, h("b", { style: { height: `${Math.round(x.who.length / max * 100)}%` } })), h("strong", {}, String(x.who.length)));
-  })), h("ul", { class: "dc-names" }, poll.days.map((x) => (x.who.length ? h("li", {}, h("b", {}, new Date(x.at).toLocaleDateString(L(), { weekday: "long" })), h("span", {}, people(x.who))) : null))), h("p", { class: "muted set-help" }, B("avail.click"))) : null;
-  return h("div", { class: "dc-two" },
-    h("div", { class: "dc-col" }, week, h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, B("m.avail")), toggle(B("m.avail"), s.on, (on) => keep({ on }))), h("p", { class: "muted set-help" }, B("h.avail")),
-      row(B("channel"), channelPick(page.d, s.channel, (channel) => keep({ channel }))), s.channel ? trouble(bad.avail) : s.on ? h("p", { class: "dc-bad" }, B("t.noChannel")) : null,
-      row(B("role"), rolePick(page.d, s.role, (role) => keep({ role }))), whenRow(B("avail.when"), s, keep, B("avail.whenHelp")),
-      row(B("avail.from"), pick(B("avail.from"), hours(), s.from, (from) => keep({ from: Number(from) }))), row(B("avail.need"), pick(B("avail.need"), [2, 3, 4, 5, 6, 8].map((n) => [n, n]), s.need, (need) => keep({ need: Number(need) })), B("avail.needHelp", { h: hourName(s.from) })),
-      h("div", { class: "dc-foot" }, h("button", { type: "button", class: "btn-small primary", onClick: async () => await page.act("/poll", {}, (code) => mount(msg, B(code === "no_channel" ? "e.no_channel" : "e.failed"))) }, B(poll ? "avail.again" : "avail.now")), msg))),
-    h("div", { class: "dc-col" }, seen.el));
-}
-

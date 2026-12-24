@@ -1,14 +1,12 @@
-// The team's part (1.9.3): who is free this week, the scrims, who comes. Members answer with a reaction, which stays on the
+// The scrims (1.9.3): when, who comes, how it ended. Members answer with a reaction, which stays on the
 // message while the PC is off: the bot reads them all again when it is back.
 import { opponentSheet } from "../team/team_api.ts";
-import { weekStart } from "../analyze/weekly.ts";
 import { type Card, colon, COLOR, type Ctx, type Message, pct, plain, role, ruleOf, say, stageOf, stamp, weaponOf, who } from "./message.ts";
 import { codesField, type SetData, setMaps } from "./publish.ts";
-import type { Avail, Scrim } from "./state.ts";
+import type { Scrim } from "./state.ts";
 
 export const ANSWERS = ["✅", "❔", "❌"] as const;
 const LISTS = ["yes", "maybe", "no"] as const;
-export const DAYS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"] as const, NONE = "🚫";
 /** Players of a team in Splatoon. */
 export const TEAM = 4;
 /** A set lasts about that long: when SPLATS stops waiting for it, and the end of the event on Discord. */
@@ -83,42 +81,3 @@ export const eventOf = (c: Ctx, s: Scrim) => ({
   name: scrimName(c, s).replace(/\\/g, "").slice(0, 100), privacy_level: 2, entity_type: 3, channel_id: null, scheduled_start_time: s.at, scheduled_end_time: new Date(Date.parse(s.at) + SCRIM_MS).toISOString(),
   entity_metadata: { location: say(c, "place").slice(0, 100) }, description: [s.format, s.note].filter(Boolean).join("\n").slice(0, 900),
 });
-
-// ---------------------------------------------------------------- who is free
-
-/** The week a poll posted now is about: the one that begins, or the next one from Thursday on. */
-export function pollWeek(now: Date): Date {
-  return weekStart(now, (now.getDay() + 6) % 7 >= 3 ? -1 : 0);
-}
-const dayOf = (p: Avail, i: number, from = p.from) => {
-  const [y, m, d] = p.monday.split("-").map(Number);
-  return new Date(y, m - 1, d + i, from);
-};
-export const pollDay = dayOf;
-/** The days with the most people, when they are enough. */
-export function bestDays(p: Avail, need: number, now: Date): number[] {
-  const l = p.days.map((u, i) => ({ i, n: u.length })).filter((x) => x.n >= need && dayOf(p, x.i) > now), top = Math.max(0, ...l.map((x) => x.n));
-  return l.filter((x) => x.n === top).map((x) => x.i);
-}
-export function pollCard(c: Ctx, p: Avail, call = false): Message {
-  const best = bestDays(p, c.set.avail.need, c.now), date = (i: number) => dayOf(p, i).toLocaleDateString(c.lang, { weekday: "long", day: "numeric", month: "short" });
-  const line = (i: number) => {
-    const past = dayOf(p, i, 23) < c.now, u = p.days[i], t = `${DAYS[i]} **${date(i)}**${u.length ? `${colon(c)}${u.map(who).join(" ")}` : ""}`;
-    return past ? `${DAYS[i]} ~~${date(i)}~~` : best.includes(i) ? `${t} ⭐` : t;
-  };
-  const to = c.set.avail.role;
-  return {
-    content: call && to ? role(to) : undefined, ping: { roles: call && to ? [to] : [] },
-    embeds: [{
-      title: say(c, "poll", { d: dayOf(p, 0).toLocaleDateString(c.lang, { day: "numeric", month: "long" }) }), color: best.length ? COLOR.lime : COLOR.violet,
-      description: [say(c, "pollHow", { h: stamp(dayOf(p, 0)) }), "", ...DAYS.map((_, i) => line(i)), ...(p.none.length ? [`${NONE} ${p.none.map(who).join(" ")}`] : [])].join("\n"),
-      footer: { text: best.length ? say(c, "pollBest", { d: best.map(date).join(", ") }) : say(c, "pollNone", { n: c.set.avail.need }) },
-    }],
-  };
-}
-export function pollAnswer(p: Avail, user: string, emoji: string, on: boolean): boolean {
-  const i = DAYS.findIndex((x) => same(x, emoji)), before = JSON.stringify([p.days, p.none]), put = (l: string[]) => (on ? [...l.filter((u) => u !== user), user] : l.filter((u) => u !== user));
-  if (i >= 0) p.days[i] = p.days[i].includes(user) && on ? p.days[i] : put(p.days[i]);
-  else if (emoji === NONE) p.none = put(p.none);
-  return JSON.stringify([p.days, p.none]) !== before;
-}

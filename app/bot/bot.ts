@@ -10,10 +10,11 @@ import { type Data, Gateway, INTENTS, type LineState } from "./gateway.ts";
 import { type Ctx, ctxOf, fit, type Message, modeOf, plain, ruleOf, say, wire } from "./message.ts";
 import { codeOf, type Feats, feats, noFeats, recap, rotationCall, rotations, sessionsFor, setResult, week } from "./publish.ts";
 import { BotError, type Picture, Rest } from "./rest.ts";
-import { type BotConfig, clean, cleanConfig, goodToken, inUse, type RoleMenu, type ServerSettings, TIERS_FROM } from "./settings.ts";
-import { type Avail, forgetServers, type Line, readRaw, readState, saveRaw, saveState, type Scrim, type ServerState } from "./state.ts";
-import { ANSWERS, answer, answersOf, DAYS, eventOf, newId, NONE, pollAnswer, pollCard, pollDay, pollWeek, same, scrimCard, scrimReminder, scrimShort, SCRIM_MS, sheet, TEAM } from "./team.ts";
+import { type BotConfig, clean, cleanConfig, goodToken, inUse, type PollPlan, type RoleMenu, type ServerSettings, TIERS_FROM } from "./settings.ts";
+import { forgetServers, type Line, type Poll, readRaw, readState, saveRaw, saveState, type Scrim, type ServerState } from "./state.ts";
+import { ANSWERS, answer, answersOf, eventOf, newId, same, scrimCard, scrimReminder, scrimShort, SCRIM_MS, sheet, TEAM } from "./team.ts";
 import { bye, hello, menuCard, nextTime, own } from "./welcome.ts";
+import { askNow, due, lateOf, nudge, pollMessage, pollNews, pollNow, voters } from "./polls.ts";
 
 export const BOT_META = "bot";
 /** How long after its hour something is still worth sending: a message, a recap or a result, a scrim's codes. */
@@ -45,6 +46,9 @@ export class Bot {
   private looked = 0;
 
   constructor(private app: App, private net: Net = {}, private now: () => Date = () => new Date()) {}
+
+  /** Its clock, for the page. */
+  today = () => this.now();
 
   // ---------------------------------------------------------------- what is kept
 
@@ -155,7 +159,7 @@ export class Bot {
     await this.mayWatch();
     if (!this.rest || this.rest.dead) return;
     const o = {
-      token: c.token, intents: INTENTS.guilds | INTENTS.reactions | (this.members ? INTENTS.members : 0), url: this.net.gateway, retryMs: this.net.retryMs, log: this.app.log,
+      token: c.token, intents: INTENTS.guilds | INTENTS.reactions | INTENTS.polls | (this.members ? INTENTS.members : 0), url: this.net.gateway, retryMs: this.net.retryMs, log: this.app.log,
       onState: (s: LineState) => this.lined(s), onEvent: (t: string, d: Data) => this.event(t, d),
     };
     this.line = this.net.line ? this.net.line(o) : new Gateway(o);
@@ -189,7 +193,7 @@ export class Bot {
   private reopen(): void {
     const c = this.config();
     this.line?.stop();
-    const o = { token: c.token, intents: INTENTS.guilds | INTENTS.reactions, url: this.net.gateway, retryMs: this.net.retryMs, log: this.app.log, onState: (s: LineState) => this.lined(s), onEvent: (t: string, d: Data) => this.event(t, d) };
+    const o = { token: c.token, intents: INTENTS.guilds | INTENTS.reactions | INTENTS.polls, url: this.net.gateway, retryMs: this.net.retryMs, log: this.app.log, onState: (s: LineState) => this.lined(s), onEvent: (t: string, d: Data) => this.event(t, d) };
     this.line = this.net.line ? this.net.line(o) : new Gateway(o);
     this.line.start();
   }
@@ -222,8 +226,12 @@ export class Bot {
     saveRaw(this.app.repo, server, next);
     this.put(server, (s) => {
       const before = inUse(was), after = inUse(next);
-      for (const k of ["recap", "week", "results", "avail"] as const) if (after[k].on && (!before[k].on || !s.since[k])) s.since[k] = now;
+      for (const k of ["recap", "week", "results"] as const) if (after[k].on && (!before[k].on || !s.since[k])) s.since[k] = now;
       if (next.welcome.on && !was.welcome.on) s.seen = now;
+      // Turned on, or its day changed: only the hours from now on count.
+      const time = (p?: PollPlan) => JSON.stringify(p ? [p.on, p.every, p.day, p.date, p.hour, p.at] : null);
+      for (const p of after.polls.list) if (p.on && time(p) !== time(before.polls.list.find((x) => x.id === p.id))) s.plans[p.id] = { armed: now, sent: s.plans[p.id]?.sent ?? null };
+      for (const k of Object.keys(s.plans)) if (!next.polls.list.some((p) => p.id === k)) delete s.plans[k];
     });
     void this.queue(async () => {
       await this.sendCommands(server);
@@ -570,33 +578,138 @@ export class Bot {
     }
   }
 
-  /** "Who is free this week?": asked from the page, or by itself on the chosen day. */
-  async poll(server: string): Promise<"ok" | "no_channel" | "solo"> {
+  /** From the page: a poll sent now, or ended before its time. */
+  async poll(server: string, id: string, what: "send" | "close" | "forget"): Promise<"ok" | "no_channel" | "empty" | "not_found" | "failed" | "solo"> {
     if (this.solo(server)) return "solo";
-    const set = this.settings(server).avail;
-    if (!set.channel) return "no_channel";
-    await this.queue(() => this.openPoll(server));
+    if (what === "send") {
+      const p = this.settings(server).polls.list.find((x) => x.id === id);
+      if (!p) return "not_found";
+      if (!p.channel) return "no_channel";
+      let r: "ok" | "empty" | "failed" = "failed";
+      await this.queue(async () => void (r = await this.openPoll(server, p)));
+      return r;
+    }
+    const p = this.saved(server).polls.find((x) => x.id === id);
+    if (!p) return "not_found";
+    if (what === "forget") return this.put(server, (x) => void (x.polls = x.polls.filter((y) => y.id !== id))), "ok";
+    await this.queue(async () => {
+      await this.rest?.call("POST", `/channels/${p.channel}/polls/${p.message}/expire`).catch((e) => e instanceof BotError ? null : Promise.reject(e));
+      await this.endPoll(server, id);
+    });
     return "ok";
   }
-  private async openPoll(server: string): Promise<void> {
-    const c = this.ctx(server), set = this.settings(server).avail;
-    if (!c) return;
-    const w = pollWeek(c.now), monday = `${w.getFullYear()}-${String(w.getMonth() + 1).padStart(2, "0")}-${String(w.getDate()).padStart(2, "0")}`;
-    const p: Avail = { id: newId(), monday, from: set.from, channel: set.channel, message: null, days: DAYS.map(() => []), none: [], closed: false }, at = await this.post(server, "poll", set.channel, pollCard(c, p, true));
-    if (!at) return;
-    this.put(server, (x) => (x.avail.forEach((y) => (y.closed = true)), x.avail.push({ ...p, message: at })));
-    await this.react(set.channel, at, [...DAYS, NONE]);
+  private onPoll(server: string, id: string, f: (p: Poll) => void): Poll | undefined {
+    return this.put(server, (x) => x.polls.filter((y) => y.id === id).forEach(f)).polls.find((x) => x.id === id);
   }
-  private async autoPoll(server: string): Promise<void> {
-    const set = this.used(server).avail, c = this.ctx(server);
-    if (!c) return;
-    for (const p of this.saved(server).avail.filter((x) => !x.closed && pollDay(x, 7, 0) <= c.now)) this.put(server, (x) => x.avail.filter((y) => y.id === p.id).forEach((y) => (y.closed = true)));
-    if (!set.on || !set.channel) return;
-    const due = lastWeekly(c.now, set.day, set.hour), key = `poll:${due.toISOString().slice(0, 10)}`;
-    if (this.saved(server).done.includes(key)) return;
-    this.put(server, (x) => void x.done.push(key));
-    // Turned on after this week's hour: the first one leaves on the next chosen day.
-    if (due.toISOString() >= (this.saved(server).since.avail ?? "") && c.now.getTime() - due.getTime() < DAY) await this.openPoll(server);
+  private async openPoll(server: string, p: PollPlan): Promise<"ok" | "empty" | "failed"> {
+    const c = this.ctx(server), ask = c ? askNow(c, p) : null;
+    if (!c || !this.rest || this.state !== "on") return "failed";
+    if (!ask) return this.note(server, { what: "poll", channel: p.channel, ok: false, why: "empty" }), "empty";
+    const m = pollMessage(p, ask), send = async (x: Message) => await this.rest!.call<{ id: string; poll?: { answers?: { answer_id: number }[] } }>("POST", `/channels/${p.channel}/messages`, wire(fit(x)));
+    let made: Awaited<ReturnType<typeof send>>;
+    try {
+      try {
+        made = await send(m);
+      } catch (e) {
+        // Should Discord not want words beside a poll: the role is called just after it.
+        if (!(e instanceof BotError) || e.kind !== "refused" || !m.content) throw e;
+        made = await send({ poll: m.poll });
+        await send({ content: m.content, ping: m.ping, reply: made.id }).catch(() => {});
+      }
+    } catch (e) {
+      if (!(e instanceof BotError)) throw e;
+      this.app.log.warn(`discord bot: poll not posted, ${e.message}`);
+      return this.note(server, { what: "poll", channel: p.channel, ok: false, why: e.kind }), "failed";
+    }
+    this.note(server, { what: "poll", channel: p.channel, ok: true });
+    const at = c.now.toISOString(), older = this.saved(server).polls.filter((x) => x.plan === p.id && !x.closed);
+    this.put(server, (x) => {
+      x.polls.push({
+        id: newId(), plan: p.id, name: p.name, kind: p.kind, question: ask.question, answers: ask.answers.map((a, i) => ({ n: made.poll?.answers?.[i]?.answer_id ?? i + 1, text: a.text, at: a.at })), multi: p.multi, channel: p.channel, message: String(made.id), role: p.role,
+        need: p.need, nudge: p.nudge, at, until: new Date(c.now.getTime() + ask.hours * HOUR).toISOString(), votes: {}, closed: false, nudged: false, news: null, said: "",
+      });
+      x.plans[p.id] = { armed: x.plans[p.id]?.armed ?? at, sent: at };
+    });
+    // The one before has had its time.
+    for (const x of older) {
+      await this.rest.call("POST", `/channels/${x.channel}/polls/${x.message}/expire`).catch((e) => e instanceof BotError ? null : Promise.reject(e));
+      this.onPoll(server, x.id, (y) => void (y.closed = true));
+    }
+    return "ok";
+  }
+  private async keepPolls(server: string): Promise<void> {
+    if (this.solo(server)) return;
+    const now = this.now();
+    for (const p of this.used(server).polls.list.filter((x) => x.on && x.channel)) {
+      const st = this.saved(server), x = st.plans[p.id], d = due(p, now, x?.sent ?? null), key = d ? `poll:${p.id}:${d.toISOString()}` : "";
+      if (!d || !x || d.toISOString() < x.armed || st.done.includes(key)) continue;
+      this.put(server, (y) => void y.done.push(key));
+      if (now.getTime() - d.getTime() < lateOf(p)) await this.openPoll(server, p);
+      else this.note(server, { what: "poll", channel: p.channel, ok: false, why: "late" });
+    }
+    for (const p of this.saved(server).polls.filter((x) => !x.closed)) {
+      const left = Date.parse(p.until) - now.getTime();
+      if (left <= 0) await this.endPoll(server, p.id);
+      else if (p.nudge && !p.nudged && left <= p.nudge * HOUR) await this.callVoters(server, p);
+    }
+  }
+  /** Those of the role who have not voted. Discord only gives its members to a bot that may see who comes in. */
+  private async callVoters(server: string, p: Poll): Promise<void> {
+    const c = this.ctx(server), fresh = await this.readVotes(server, p) ?? p;
+    this.onPoll(server, p.id, (y) => void (y.nudged = true));
+    if (!c || !p.role || !this.members || fresh.closed) return;
+    const there = voters(fresh), l = (await this.roster(server)).filter((m) => m.user && !m.user.bot && m.roles?.includes(p.role) && !there.includes(m.user.id)).map((m) => m.user!.id).slice(0, 40);
+    if (l.length) await this.post(server, "nudge", p.channel, nudge(c, p, l));
+  }
+  private async endPoll(server: string, id: string): Promise<void> {
+    const p = this.saved(server).polls.find((x) => x.id === id);
+    if (!p || p.closed) return;
+    await this.readVotes(server, p);
+    this.onPoll(server, id, (y) => void (y.closed = true));
+    await this.pollWord(server, id);
+  }
+  /** Who chose what, asked of Discord: at the start, at the end, and for the names of those who have just voted. */
+  private async readVotes(server: string, p: Poll): Promise<Poll | null> {
+    const votes: Poll["votes"] = {};
+    try {
+      for (const a of p.answers) {
+        const l: string[] = [];
+        for (let after = "";;) {
+          const got = (await this.rest!.call<{ users: { id: string; username: string; global_name?: string | null }[] }>("GET", `/channels/${p.channel}/polls/${p.message}/answers/${a.n}?limit=100${after ? `&after=${after}` : ""}`)).users ?? [];
+          l.push(...got.map((u) => u.id));
+          this.meet(got);
+          if (got.length < 100) break;
+          after = got[got.length - 1].id;
+        }
+        // Those already there keep their place.
+        votes[a.n] = [...(p.votes[a.n] ?? []).filter((u) => l.includes(u)), ...l.filter((u) => !(p.votes[a.n] ?? []).includes(u))];
+      }
+    } catch (e) {
+      if (!(e instanceof BotError)) throw e;
+      if (e.kind === "gone") this.onPoll(server, p.id, (y) => void (y.closed = true));
+      else this.app.log.debug("discord bot: votes not read", e);
+      return null;
+    }
+    this.put(server, (x) => void (x.people = { ...x.people, ...Object.fromEntries(Object.values(votes).flat().map((u) => [u, this.names.get(u) ?? x.people[u] ?? ""])) }));
+    return this.onPoll(server, p.id, (y) => void (y.votes = votes)) ?? null;
+  }
+  /** The best evening, once there is one: said once, then kept up to date in the same message. */
+  private async pollWord(server: string, id: string): Promise<void> {
+    const c = this.ctx(server), p = this.saved(server).polls.find((x) => x.id === id), m = c && p ? pollNews(c, p) : null;
+    if (!c || !p || (!m && !p.news)) return;
+    const said = JSON.stringify(m), at = said === p.said ? null : m ? await this.post(server, "best", p.channel, p.news ? m : { ...m, reply: p.message }, p.news, !!p.news) : (await this.drop(p.channel, p.news!), "");
+    if (at !== null) this.onPoll(server, id, (y) => (y.news = at || null, y.said = at ? said : ""));
+  }
+  private voted(server: string, d: Data, on: boolean): void {
+    const p = this.saved(server).polls.find((x) => x.message === String(d.message_id) && !x.closed), user = String(d.user_id), n = Number(d.answer_id);
+    if (!p || user === this.config().user) return;
+    this.onPoll(server, p.id, (y) => void (y.votes[n] = on ? [...(y.votes[n] ?? []).filter((u) => u !== user), user] : (y.votes[n] ?? []).filter((u) => u !== user)));
+    this.later(`p${p.id}`, () => this.queue(async () => {
+      const x = this.saved(server).polls.find((y) => y.id === p.id);
+      if (!x || x.closed) return;
+      if (voters(x).some((u) => !this.nameOf(server, u))) await this.readVotes(server, x);
+      await this.pollWord(server, x.id);
+    }));
   }
 
   // ---------------------------------------------------------------- what happens on Discord
@@ -628,6 +741,7 @@ export class Bot {
     else if (type === "CHANNEL_DELETE") p.channels = p.channels.filter((c) => c.id !== d.id);
     else if (type === "GUILD_MEMBER_UPDATE" && (d.user as { id: string })?.id === this.config().user) p.mine = (d.roles as string[]) ?? p.mine;
     else if (/^MESSAGE_REACTION_(ADD|REMOVE)$/.test(type)) return this.reacted(server, d, type.endsWith("ADD"));
+    else if (/^MESSAGE_POLL_VOTE_(ADD|REMOVE)$/.test(type)) return this.voted(server, d, type.endsWith("ADD"));
     else if (type === "GUILD_MEMBER_ADD") {
       p.members++;
       return void this.queue(() => this.greet(server, [d]));
@@ -655,12 +769,7 @@ export class Bot {
       this.put(server, (x) => x.scrims.filter((y) => y.id === s.id).forEach((y) => (changed = answersOf(y, found))));
       if (changed) await this.showScrim(server, s.id);
     }
-    for (const p of st.avail.filter((x) => !x.closed && x.message)) {
-      const found = await this.reactors(p.channel, p.message!, [...DAYS, NONE]);
-      if (!found) continue;
-      this.put(server, (x) => x.avail.filter((y) => y.id === p.id).forEach((y) => (y.days = found.slice(0, 7), y.none = found[7])));
-      await this.showPoll(server, p.id);
-    }
+    for (const p of st.polls.filter((x) => !x.closed)) if (await this.readVotes(server, p)) await this.pollWord(server, p.id);
     for (const m of this.settings(server).roles.menus) await this.settleRoles(server, m);
     await this.late(server);
     await this.minute(server);
@@ -698,18 +807,12 @@ export class Bot {
     const user = String(d.user_id), message = String(d.message_id), e = d.emoji as { id: string | null; name: string }, emoji = e.id ? `${e.name}:${e.id}` : e.name, m = d.member as Member | undefined;
     if (user === this.config().user || m?.user?.bot) return;
     if (m?.user) this.meet([{ ...m.user, nick: m.nick }]);
-    const st = this.saved(server), s = st.scrims.find((x) => x.message === message && x.status === "planned"), p = st.avail.find((x) => x.message === message && !x.closed), people = { [user]: this.names.get(user) ?? st.people[user] ?? "" };
+    const st = this.saved(server), s = st.scrims.find((x) => x.message === message && x.status === "planned"), people = { [user]: this.names.get(user) ?? st.people[user] ?? "" };
     if (s) {
       let changed = false;
       this.put(server, (x) => (x.people = { ...x.people, ...people }, x.scrims.filter((y) => y.id === s.id).forEach((y) => (changed = answer(y, user, emoji, on)))));
       if (on && changed) void this.queue(() => this.onlyOne(server, s.channel, message, user, emoji));
       if (changed) this.later(`s${s.id}`, () => this.queue(() => this.showScrim(server, s.id)));
-      return;
-    }
-    if (p) {
-      let changed = false;
-      this.put(server, (x) => (x.people = { ...x.people, ...people }, x.avail.filter((y) => y.id === p.id).forEach((y) => (changed = pollAnswer(y, user, emoji, on)))));
-      if (changed) this.later(`p${p.id}`, () => this.queue(() => this.showPoll(server, p.id)));
       return;
     }
     const set = this.settings(server).roles, menu = set.on ? set.menus.find((x) => x.message === message) : null, it = menu?.items.find((x) => same(x.emoji, emoji));
@@ -723,10 +826,6 @@ export class Bot {
   private can(server: string, channel: string, need: Can[]): boolean {
     const p = this.places.get(server), c = p?.channels.find((x) => x.id === channel);
     return !!p && !!c && !missing(channelBits(p, c, this.config().user), need).length;
-  }
-  private async showPoll(server: string, id: string): Promise<void> {
-    const c = this.ctx(server), p = this.saved(server).avail.find((x) => x.id === id);
-    if (c && p) await this.post(server, "poll", p.channel, pollCard(c, p), p.message, true);
   }
 
   // ---------------------------------------------------------------- roles
@@ -797,22 +896,28 @@ export class Bot {
     if (!set.on || !set.bye || !set.channel || !p || !c || !u || u.bot) return;
     await this.post(server, "bye", set.channel, bye(c, u.global_name || u.username, p));
   }
-  /** Who came in while the PC was off. */
-  private async late(server: string): Promise<void> {
-    const seen = this.saved(server).seen;
-    if (!this.settings(server).welcome.on || !this.members || !seen) return this.seen();
-    const news: Member[] = [];
+  /** Everybody in the server, five thousand at most; nobody when Discord does not say. */
+  private async roster(server: string): Promise<Member[]> {
+    const out: Member[] = [];
     try {
       for (let after = "0", n = 0; n < 5; n++) {
         const l = await this.rest!.call<Member[]>("GET", `/guilds/${server}/members?limit=1000&after=${after}`);
-        news.push(...l.filter((m) => m.joined_at && Date.parse(m.joined_at) > Date.parse(seen) && this.fresh(m.joined_at, 7 * 24)));
+        out.push(...l);
         if (l.length < 1000) break;
         after = l[l.length - 1].user!.id;
       }
     } catch (e) {
       if (!(e instanceof BotError)) throw e;
-      return this.app.log.warn(`discord bot: ${e.message}`);
+      this.app.log.warn(`discord bot: ${e.message}`);
+      return [];
     }
+    return out;
+  }
+  /** Who came in while the PC was off. */
+  private async late(server: string): Promise<void> {
+    const seen = this.saved(server).seen;
+    if (!this.settings(server).welcome.on || !this.members || !seen) return this.seen();
+    const news = (await this.roster(server)).filter((m) => m.joined_at && Date.parse(m.joined_at) > Date.parse(seen) && this.fresh(m.joined_at, 7 * 24));
     if (news.length) await this.greet(server, news.slice(0, 60) as unknown as Data[]);
     this.seen();
   }
@@ -892,7 +997,7 @@ export class Bot {
     const flags = set.commands.hidden ? EPHEMERAL : 0;
     if (name === "splats") return await this.question(c, d, o.question ?? "", flags, reply, alone);
     if (name === "rotation") await this.maps();
-    const out = fit(name === "rotation" ? rotationNow(c, o.mode) : name === "stats" ? stats(c, o) : name === "weapon" ? weapon(c, o.weapon ?? "") : name === "map" ? map(c, o.map ?? "") : name === "session" ? session(c) : name === "replays" ? lastReplays(c, this.saved(server).scrims) : nextScrim(c, this.saved(server).scrims));
+    const out = fit(name === "rotation" ? rotationNow(c, o.mode) : name === "stats" ? stats(c, o) : name === "weapon" ? weapon(c, o.weapon ?? "") : name === "map" ? map(c, o.map ?? "") : name === "session" ? session(c) : name === "replays" ? lastReplays(c, this.saved(server).scrims) : name === "poll" ? pollNow(c, this.saved(server).polls) : nextScrim(c, this.saved(server).scrims));
     await reply(4, { ...wire(out), flags }, await this.files(out));
   }
   /** The maps of the moment, without making anybody wait: Discord gives an answer three seconds. */
@@ -947,7 +1052,7 @@ export class Bot {
   private async minute(server: string): Promise<void> {
     if (this.state !== "on" || !this.places.has(server)) return;
     this.ready();
-    for (const f of [this.keepSession, this.keepRotations, this.sendSets, this.keepCodes, this.sendWeek, this.callScrims, this.autoPoll, this.sendOwn]) await (f as (id: string) => Promise<void>).call(this, server);
+    for (const f of [this.keepSession, this.keepRotations, this.sendSets, this.keepCodes, this.sendWeek, this.callScrims, this.keepPolls, this.sendOwn]) await (f as (id: string) => Promise<void>).call(this, server);
   }
   async tick(): Promise<void> {
     if (this.state !== "on") return;

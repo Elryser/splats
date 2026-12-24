@@ -12,7 +12,7 @@ const PATHS = {
   solo: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0", team: "M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 19.500a6.500 6.500 0 0 1 13 0M16 4.300a3.500 3.500 0 0 1 0 6.400M18.500 14a6.500 6.500 0 0 1 3 5.500",
   home: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", recap: "M4 19V9M10 19V5M16 19v-7M21 19H3", rotations: "M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5",
   feats: "M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.600 19.600l1.100-6L3.200 9.400l6.100-.8z", week: "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4",
-  results: "M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8", scrims: "M5 5l14 14M19 5L5 19", avail: "M8 12.500l3 3 6-6.500M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+  results: "M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8", scrims: "M5 5l14 14M19 5L5 19", polls: "M4 5h16M4 5v4h10V5M4 13h16v4H4zM4 21h7",
   commands: "M15 5L9 19M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z", welcome: "M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M4 12h11M11 8l4 4-4 4",
   roles: "M12 3l8 3v6c0 4.600-3.400 7.800-8 9-4.600-1.200-8-4.400-8-9V6zM9 12l2 2 4-4", messages: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", x: "M6 6l12 12M18 6L6 18", down: "M6 9l6 6 6-6", plus: "M12 5v14M5 12h14",
 };
@@ -68,7 +68,7 @@ function piece(x, d) {
   return h("span", { class: "dm-at", style: r?.color ? { color: r.color } : null }, `@${r?.name ?? (x.k === "user" ? nameOf(d, x.id) : "?")}`);
 }
 export const nameOf = (d, id) => {
-  const s = d.server, l = [...s.scrims.flatMap((x) => [...x.yes, ...x.maybe, ...x.no]), ...(s.poll?.days.flatMap((x) => x.who) ?? []), ...(s.poll?.none ?? [])];
+  const s = d.server, l = [...s.scrims.flatMap((x) => [...x.yes, ...x.maybe, ...x.no]), ...s.polls.flatMap((x) => x.answers.flatMap((a) => a.who))];
   return l.find((x) => x.id === id)?.name ?? B("newMember");
 };
 const text = (s, d) => lines(s).map((l) => h("div", { class: `dm-${l.as}` }, l.in.length ? l.in.map((x) => piece(x, d)) : "\u00a0"));
@@ -85,11 +85,15 @@ export function fieldRows(fields) {
   return out;
 }
 
+/** One of Discord's polls, before anybody has voted. */
+const drawPoll = (p) => h("div", { class: "dm-poll" }, h("div", { class: "dm-title" }, p.question.replace(/ (?=[?!:;»])/g, "\u00a0")), h("small", {}, B(p.multi ? "polls.pickMany" : "polls.pickOne")),
+  p.answers.map((a) => h("div", {}, a.emoji ? h("span", {}, /^\w+:\d+$/.test(a.emoji) ? "🙂" : a.emoji) : null, h("b", {}, a.text), h("i", { class: p.multi ? "many" : null }))),
+  h("footer", {}, h("small", {}, B("polls.left", { t: p.hours < 48 ? B("hoursN", { n: p.hours }) : B("polls.days", { n: Math.round(p.hours / 24) }) })), h("em", {}, B("polls.vote"))));
 export function drawMessage(m, d) {
   if (!m) return h("p", { class: "muted dc-none" }, B("nothing"));
   return h("div", { class: "dm" }, h("img", { class: "dm-face", src: "brand/icon.svg", alt: "", width: 42, height: 42 }), h("div", { class: "dm-in" },
     h("div", { class: "dm-who" }, h("strong", {}, d.name || "SPLATS"), h("span", {}, "APP"), h("small", {}, new Date().toLocaleTimeString(L(), { hour: "numeric", minute: "2-digit" }))),
-    m.content ? h("div", { class: "dm-text" }, text(m.content, d)) : null,
+    m.content ? h("div", { class: "dm-text" }, text(m.content, d)) : null, m.poll ? drawPoll(m.poll) : null,
     (m.embeds ?? []).map((e) => h("div", { class: "dm-card", style: { "--c": e.color } },
       h("div", { class: "dm-main" }, e.author ? h("div", { class: "dm-author" }, e.author.name) : null, e.title ? h("div", { class: "dm-title" }, text(e.title, d)) : null, e.description ? h("div", {}, text(e.description, d)) : null,
         e.fields ? h("div", { class: "dm-fields" }, fieldRows(e.fields).map(([f, span]) => h("div", { class: "dm-field", style: { gridColumn: `span ${span}` } }, h("b", {}, text(f.name, d)), text(f.value, d)))) : null,

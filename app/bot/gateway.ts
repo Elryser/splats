@@ -1,6 +1,6 @@
 // The line to Discord (1.9.3): the bot is online while it is open, and hears the reactions, the commands and who comes in.
 // Built on Discord's Gateway, version 10: a beat at the pace it asks for, and after a cut it goes on where it stopped.
-export const INTENTS = { guilds: 1 << 0, members: 1 << 1, reactions: 1 << 10 } as const;
+export const INTENTS = { guilds: 1 << 0, members: 1 << 1, reactions: 1 << 10, polls: 1 << 24 } as const;
 export const GATEWAY = "wss://gateway.discord.gg";
 export type LineState = "off" | "connecting" | "on" | "bad_token" | "members_off" | "unreachable";
 export type Data = Record<string, unknown>;

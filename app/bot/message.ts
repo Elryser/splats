@@ -10,7 +10,7 @@ import type { Rule } from "../types.ts";
 export type Field = { name: string; value: string; inline?: boolean };
 export type Card = { title?: string; description?: string; color?: number; fields?: Field[]; footer?: { text: string }; thumbnail?: { url: string }; image?: { url: string }; author?: { name: string } };
 /** `pics`: pictures of this PC sent with the message (attachment://name). `ping`: who is really called; anybody else is only named. */
-export type Message = { content?: string; embeds?: Card[]; pics?: { name: string; key: string }[]; ping?: { users?: string[]; roles?: string[] } };
+export type Message = { content?: string; embeds?: Card[]; pics?: { name: string; key: string }[]; ping?: { users?: string[]; roles?: string[] }; /** One of Discord's own polls. */ poll?: { question: string; answers: { text: string; emoji: string }[]; multi: boolean; hours: number }; /** The message it answers. */ reply?: string };
 
 export type Ctx = { app: App; acc: string; lang: AppLang; loc: Localizer; d: Dict; now: Date; set: ServerSettings; player: string };
 export function ctxOf(app: App, set: ServerSettings, now: Date): Ctx | null {
@@ -58,6 +58,7 @@ export function fit(m: Message): Message {
   };
   return {
     ...m, content: m.content ? cut(m.content, 2000) : undefined,
+    poll: m.poll ? { ...m.poll, question: cut(m.poll.question, 300), answers: m.poll.answers.slice(0, 10).map((a) => ({ ...a, text: cut(a.text, 55) })) } : undefined,
     embeds: (m.embeds ?? []).slice(0, 10).map((e) => {
       const title = take(e.title, LIMITS.title), footer = take(e.footer?.text, LIMITS.footer), description = take(e.description, LIMITS.description);
       const fields = (e.fields ?? []).slice(0, 25).map((f) => ({ name: take(f.name, LIMITS.name) ?? "\u200b", value: take(f.value, LIMITS.value) ?? "", inline: !!f.inline })).filter((f) => f.value);
@@ -66,4 +67,10 @@ export function fit(m: Message): Message {
   };
 }
 /** As Discord wants it: only those who must be called are. */
-export const wire = (m: Message) => ({ content: m.content ?? "", embeds: m.embeds ?? [], allowed_mentions: { parse: [], users: (m.ping?.users ?? []).slice(0, 100), roles: (m.ping?.roles ?? []).slice(0, 100) } });
+export const wire = (m: Message) => ({ content: m.content ?? "", embeds: m.embeds ?? [], allowed_mentions: { parse: [], users: (m.ping?.users ?? []).slice(0, 100), roles: (m.ping?.roles ?? []).slice(0, 100) },
+  ...(m.reply ? { message_reference: { message_id: m.reply, fail_if_not_exists: false } } : {}), ...(m.poll ? { poll: asPoll(m.poll) } : {}),
+});
+const asPoll = (p: NonNullable<Message["poll"]>) => ({
+  question: { text: p.question }, duration: p.hours, allow_multiselect: p.multi, layout_type: 1,
+  answers: p.answers.map((a) => ({ poll_media: { text: a.text, ...(a.emoji ? { emoji: /^\w+:\d+$/.test(a.emoji) ? { id: a.emoji.split(":")[1] } : { name: a.emoji } } : {}) } })),
+});

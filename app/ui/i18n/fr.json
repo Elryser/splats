@@ -4044,10 +4044,7 @@
       "sheetGuns": "Leurs armes",
       "sheetMaps": "Nos résultats contre eux",
       "place": "Splatoon 3, partie privée",
-      "poll": "Qui est dispo ? Semaine du {d}",
-      "pollHow": "Une réaction par jour où tu peux jouer, vers {h}.",
-      "pollBest": "Meilleur soir : {d}",
-      "pollNone": "Il faut {n} joueurs le même soir",
+      "pollBest": "Meilleur créneau : {d}",
       "nothing": "Pas assez de matchs pour répondre.",
       "byRule": "Par mode",
       "noScrim": "Aucun scrim prévu.",
@@ -4063,7 +4060,13 @@
       "askLost": "Je n'ai pas la réponse. Essaie avec une arme, une map ou un mode.",
       "codes": "Codes replay",
       "codesUntil": "Valables jusqu'au {d}",
-      "noCodes": "Pas encore de code : il arrive quand le replay est mis en ligne depuis le jeu."
+      "noCodes": "Pas encore de code : il arrive quand le replay est mis en ligne depuis le jeu.",
+      "pollWeek": "Qui est dispo la semaine du {d} ?",
+      "pollNobody": "Pas dispo",
+      "pollNever": "Pas de créneau à {n} joueurs cette fois",
+      "pollNo": "Pas de sondage en cours.",
+      "pollEnds": "Le sondage ferme {r}.",
+      "pollNudge": "il manque votre vote : le sondage ferme {r}."
     },
     "cmd": {
       "n_rotation": "rotation",
@@ -4095,7 +4098,9 @@
       "w_week": "7 jours",
       "w_all": "Depuis le début",
       "n_replays": "replays",
-      "h_replays": "Les codes replay du dernier set"
+      "h_replays": "Les codes replay du dernier set",
+      "n_poll": "dispos",
+      "h_poll": "Où en est le sondage de la semaine"
     },
     "pcOnly": "Cette page s'ouvre sur ton PC.",
     "s": {
@@ -4122,12 +4127,12 @@
       "feats": "Exploits",
       "week": "Bilan de la semaine",
       "scrims": "Scrims",
-      "avail": "Disponibilités",
       "results": "Résultats",
       "commands": "Commandes",
       "welcome": "Bienvenue",
       "roles": "Rôles",
-      "messages": "Messages"
+      "messages": "Messages",
+      "polls": "Sondages"
     },
     "d": {
       "recap": "Ta session suivie en direct, puis résumée dans le même message.",
@@ -4135,12 +4140,12 @@
       "feats": "Un record, un succès, un badge ou une série, dès que tu l'as.",
       "week": "Ton XP, tes maps et ton temps de jeu, une fois par semaine.",
       "scrims": "Une date, qui vient, un rappel, puis le résultat tout seul.",
-      "avail": "Chaque semaine, le soir où vous êtes assez nombreux.",
       "results": "Chaque set privé, map par map, avec les armes des deux équipes.",
       "commands": "/rotation, /stats, /arme… Ton serveur demande, SPLATS répond.",
       "welcome": "Un mot et un rôle pour chaque nouveau membre.",
       "roles": "Une réaction, un rôle : support, slayer, dispo ce soir…",
-      "messages": "Tes propres messages, envoyés maintenant ou à l'heure choisie."
+      "messages": "Tes propres messages, envoyés maintenant ou à l'heure choisie.",
+      "polls": "Vos dispos chaque semaine, ou n'importe quelle question."
     },
     "h": {
       "recap": "Le récap part à la fin de ta session. Il remplace celui des réglages.",
@@ -4148,11 +4153,11 @@
       "feats": "Tout ce qu'un match t'apporte part dans un seul message.",
       "week": "Il attend la fin de ta session si tu joues encore.",
       "results": "SPLATS reconnaît tes sets dans tes matchs privés. Le résultat part 20 minutes après la dernière map.",
-      "avail": "Le bot demande qui est là, chacun met une réaction par jour, et le meilleur soir ressort.",
       "commands": "Elles ne font que lire tes chiffres : rien ne peut changer dans SPLATS depuis Discord. Clique sur une commande pour voir sa réponse.",
       "welcome": "Si ton PC était éteint, les nouveaux sont salués à son retour.",
       "roles": "Chacun prend ses rôles avec une réaction, et les rend en l'enlevant.",
-      "messages": "Une annonce, un règlement, un rappel : écris-le ici, change-le quand tu veux."
+      "messages": "Une annonce, un règlement, un rappel : écris-le ici, change-le quand tu veux.",
+      "polls": "De vrais sondages Discord. SPLATS les publie à l'heure que tu choisis, lit les votes et annonce le meilleur créneau."
     },
     "server": "Serveur",
     "membersN": "{n} membres",
@@ -4210,7 +4215,8 @@
       "reactions": "Ajouter des réactions",
       "messages": "Gérer les messages",
       "roles": "Gérer les rôles",
-      "events": "Créer des évènements"
+      "events": "Créer des évènements",
+      "polls": "Créer des sondages"
     },
     "rt": {
       "power": "donne des pouvoirs",
@@ -4224,7 +4230,8 @@
       "bad_date": "Choisis une date à venir.",
       "token_shape": "Ce n'est pas un jeton de bot : il a trois parties, séparées par des points.",
       "token_token": "Discord refuse ce jeton. Fais-en un nouveau avec Reset Token.",
-      "token_net": "Discord ne répond pas. Réessaie dans un instant."
+      "token_net": "Discord ne répond pas. Réessaie dans un instant.",
+      "empty_poll": "Il faut une question et au moins deux réponses, ou un créneau à venir."
     },
     "recap": {
       "live": "Suivre la session en direct",
@@ -4297,17 +4304,7 @@
       "copyCodes": "Copier les codes",
       "codesCopied": "Copiés"
     },
-    "avail": {
-      "answers": "Semaine du {d}",
-      "click": "Clique sur un jour pour y prévoir un scrim.",
-      "when": "Poser la question le",
-      "whenHelp": "À partir du jeudi, elle porte sur la semaine d'après",
-      "from": "Heure habituelle",
-      "need": "Joueurs nécessaires",
-      "needHelp": "Le meilleur soir ressort dès qu'ils sont assez, vers {h}",
-      "now": "Poser la question maintenant",
-      "again": "Reposer la question"
-    },
+    "avail": {},
     "cmds": {
       "role": "Qui peut s'en servir",
       "hidden": "Réponse discrète",
@@ -4373,14 +4370,16 @@
       "short": "Il manque du monde",
       "sheet": "Fiche de l'adversaire",
       "event": "Évènement Discord",
-      "poll": "Question des dispos",
+      "poll": "Sondage",
       "welcome": "Bienvenue",
       "bye": "Départ d'un membre",
       "roles": "Rôles",
       "message": "Ton message",
       "commands": "Commandes",
       "trial": "Essai",
-      "codes": "Codes replay ajoutés"
+      "codes": "Codes replay ajoutés",
+      "best": "Meilleur créneau",
+      "nudge": "Relance d'un sondage"
     },
     "w": {
       "permission": "Le bot n'en a pas le droit",
@@ -4389,7 +4388,8 @@
       "busy": "Discord demandait d'attendre",
       "refused": "Discord a refusé",
       "late": "Trop tard : SPLATS était éteint",
-      "token": "Le jeton est refusé"
+      "token": "Le jeton est refusé",
+      "empty": "Rien à proposer : tous les créneaux sont passés"
     },
     "setup": {
       "title": "Ton bot Discord, en 3 étapes",
@@ -4423,10 +4423,61 @@
       "ask": "Tu joues seul ou en équipe sur ce serveur ?",
       "askHelp": "SPLATS range la page selon ta réponse. Tu peux changer quand tu veux : rien ne s'efface.",
       "soloHelp": "Tes sessions, tes exploits, les rotations, les commandes et ton serveur.",
-      "teamHelp": "La même chose, avec les scrims, les disponibilités, les résultats et leurs codes replay.",
-      "paused": "Scrims, dispos et résultats sont en pause. Rien n'est effacé.",
+      "teamHelp": "La même chose, avec les scrims, les sondages de dispo, les résultats et leurs codes replay.",
+      "paused": "Scrims, sondages et résultats sont en pause. Rien n'est effacé.",
       "both": "Solo ou en équipe",
       "more": "En équipe"
+    },
+    "polls": {
+      "add": "Nouveau sondage",
+      "week": "Dispos de la semaine",
+      "weekHelp": "SPLATS écrit les dates tout seul et cherche le soir où vous êtes assez.",
+      "own": "Ma propre question",
+      "ownHelp": "Tes réponses, une fois ou à chaque répétition.",
+      "question": "Question",
+      "auto": "Laisse vide : SPLATS l'écrit avec la date",
+      "slots": "Créneaux proposés",
+      "slotsHelp": "Clique sur une heure pour l'enlever. {n} réponses sur 10.",
+      "none": "Ajouter la réponse « Pas dispo »",
+      "answers": "Réponses",
+      "answer": "Réponse {n}",
+      "addAnswer": "Ajouter une réponse",
+      "multi": "Plusieurs réponses possibles",
+      "hours": "Ouvert pendant",
+      "until": "Jusqu'au dernier créneau",
+      "days": "{n} jours",
+      "on": "Envoi automatique",
+      "onHelp": "Si ton PC est éteint à cette heure, il part à ton retour, jusqu'à un jour après.",
+      "every": "Rythme",
+      "e": {
+        "once": "Une fois",
+        "day": "Chaque jour",
+        "week": "Chaque semaine",
+        "two": "Toutes les 2 semaines",
+        "month": "Chaque mois"
+      },
+      "when": "Envoyer le",
+      "nth": "Le {n} du mois",
+      "next": "Prochain envoi : {t}",
+      "soon": "dans un instant",
+      "weekRule": "Jusqu'à mercredi, il porte sur la semaine en cours. À partir de jeudi, sur la suivante.",
+      "need": "Joueurs nécessaires",
+      "needHelp": "Dès qu'un créneau les réunit, le bot l'annonce avec les noms.",
+      "nudge": "Relancer ceux qui n'ont pas voté",
+      "nudgeHelp": "Seulement les membres du rôle à prévenir.",
+      "before": "{n} h avant la fin",
+      "publish": "Publier maintenant",
+      "noEdit": "Discord ne permet pas de changer un sondage déjà publié : tes réglages servent au prochain.",
+      "close": "Fermer le sondage",
+      "open": "En cours",
+      "closed": "Terminé",
+      "voters": "{n} votants",
+      "votersOne": "{n} votant",
+      "click": "Clique sur un créneau pour y prévoir un scrim.",
+      "pickOne": "Choisis une réponse",
+      "pickMany": "Choisis une ou plusieurs réponses",
+      "vote": "Voter",
+      "left": "0 vote · {t}"
     }
   },
   "bubble": {

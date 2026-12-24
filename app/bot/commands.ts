@@ -45,7 +45,7 @@ export function definitions(set: ServerSettings, lang: AppLang): unknown[] {
     ],
     weapon: [opt("weapon", 3, { autocomplete: true, required: true })],
     map: [opt("map", 3, { autocomplete: true, required: true })],
-    session: [], scrim: [], replays: [],
+    session: [], scrim: [], poll: [], replays: [],
     splats: [opt("question", 3, { required: true, max_length: 300 })],
   };
   return set.commands.list.map((c) => ({

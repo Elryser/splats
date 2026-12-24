@@ -8,19 +8,20 @@ import { B, dayHour, ico, pick, row, toggle } from "./discord_parts.js";
 import * as posts from "./discord_posts.js";
 import * as team from "./discord_team.js";
 import * as own from "./discord_server.js";
+import { polls } from "./discord_polls.js";
 import { segment } from "./studio_parts.js";
 
-const GROUPS = [["posts", ["recap", "rotations", "feats", "week"]], ["team", ["scrims", "avail", "results"]], ["ask", ["commands"]], ["server", ["welcome", "roles", "messages"]]];
+const GROUPS = [["posts", ["recap", "rotations", "feats", "week"]], ["team", ["scrims", "polls", "results"]], ["ask", ["commands"]], ["server", ["welcome", "roles", "messages"]]];
 const PARTS = GROUPS.flatMap(([, l]) => l), TEAM = GROUPS[1][1];
 /** Alone, the team's parts are not shown; with a team, they come first. */
 const groupsOf = (d) => {
   const p = d.server.settings.profile;
   return p === "solo" ? GROUPS.filter(([g]) => g !== "team") : p === "team" ? [GROUPS[1], GROUPS[0], ...GROUPS.slice(2)] : GROUPS;
 };
-const DRAW = { ...posts, ...team, ...own };
+const DRAW = { ...posts, ...team, ...own, polls };
 const isOn = (d, k) => {
   const s = d.server.settings;
-  return k === "messages" ? s.messages.list.some((m) => m.message || m.at) : k === "roles" ? s.roles.menus.some((m) => m.message) : k === "scrims" ? !!s.scrims.channel && d.server.scrims.some((x) => x.status === "planned") : s[k].on;
+  return k === "messages" ? s.messages.list.some((m) => m.message || m.at) : k === "roles" ? s.roles.menus.some((m) => m.message) : k === "polls" ? s.polls.list.some((p) => p.on) || d.server.polls.some((p) => !p.closed) : k === "scrims" ? !!s.scrims.channel && d.server.scrims.some((x) => x.status === "planned") : s[k].on;
 };
 const TINTS = { on: "ok", connecting: "", off: "", unreachable: "bad", bad_token: "bad", none: "", members_off: "" };
 
@@ -114,10 +115,10 @@ function nav(page) {
 
 function home(page) {
   const { d } = page, { server } = d, name = (id) => server.channels.find((c) => c.id === id)?.name;
-  const solo = server.settings.profile === "solo", kept = solo && (server.settings.scrims.channel || server.settings.avail.on || server.settings.results.on);
+  const solo = server.settings.profile === "solo", kept = solo && (server.settings.scrims.channel || server.settings.polls.list.length || server.settings.results.on);
   const card = (k) => {
-    const on = isOn(d, k), s = server.settings[k], direct = !["scrims", "messages", "roles"].includes(k), bad = server.trouble[k] && (on || !direct) ? B(server.trouble[k].code === "gone" ? "t.gone" : "t.short") : null;
-    const where = k === "commands" ? (s.on ? B("cmds.n", { n: s.list.filter((c) => !solo || !own.TEAM_ONLY.includes(c)).length }) : "") : k === "messages" ? (s.list.length ? String(s.list.length) : "") : k === "roles" ? "" : name(s.channel) ? `#${name(s.channel)}` : "";
+    const on = isOn(d, k), s = server.settings[k], direct = !["scrims", "polls", "messages", "roles"].includes(k), bad = server.trouble[k] && (on || !direct) ? B(server.trouble[k].code === "gone" ? "t.gone" : "t.short") : null;
+    const where = k === "commands" ? (s.on ? B("cmds.n", { n: s.list.filter((c) => !solo || !own.TEAM_ONLY.includes(c)).length }) : "") : k === "messages" || k === "polls" ? (s.list.length ? String(s.list.length) : "") : k === "roles" ? "" : name(s.channel) ? `#${name(s.channel)}` : "";
     return h("section", { class: ["card dc-part", on ? "on" : null] }, h("header", {}, h("span", { class: "dc-ico" }, ico(k)), h("h2", {}, h("button", { type: "button", onClick: () => page.go(k) }, B(`m.${k}`))),
       direct ? toggle(B(`m.${k}`), s.on, async (v) => {
         await page.keep({ [k]: { on: v } });

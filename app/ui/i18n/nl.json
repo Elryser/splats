@@ -4044,10 +4044,7 @@
       "sheetGuns": "Hun wapens",
       "sheetMaps": "Onze resultaten tegen hen",
       "place": "Splatoon 3, privégevecht",
-      "poll": "Wie kan er? Week van {d}",
-      "pollHow": "Eén reactie per dag waarop je kunt spelen, rond {h}.",
-      "pollBest": "Beste avond: {d}",
-      "pollNone": "Er zijn {n} spelers nodig op dezelfde avond",
+      "pollBest": "Beste tijdstip: {d}",
       "nothing": "Niet genoeg matches om te antwoorden.",
       "byRule": "Per modus",
       "noScrim": "Geen scrim gepland.",
@@ -4063,7 +4060,13 @@
       "askLost": "Ik heb het antwoord niet. Probeer het met een wapen, een arena of een modus.",
       "codes": "Replaycodes",
       "codesUntil": "Geldig tot {d}",
-      "noCodes": "Nog geen code: die komt zodra de replay vanuit het spel is geüpload."
+      "noCodes": "Nog geen code: die komt zodra de replay vanuit het spel is geüpload.",
+      "pollWeek": "Wie kan er in de week van {d}?",
+      "pollNobody": "Kan niet",
+      "pollNever": "Deze keer geen tijdstip met {n} spelers",
+      "pollNo": "Geen poll op dit moment.",
+      "pollEnds": "De poll sluit {r}.",
+      "pollNudge": "je stem ontbreekt nog: de poll sluit {r}."
     },
     "cmd": {
       "n_rotation": "rotatie",
@@ -4095,7 +4098,9 @@
       "w_week": "7 dagen",
       "w_all": "Sinds het begin",
       "n_replays": "replays",
-      "h_replays": "De replaycodes van de laatste set"
+      "h_replays": "De replaycodes van de laatste set",
+      "n_poll": "beschikbaar",
+      "h_poll": "Hoe de poll van deze week ervoor staat"
     },
     "pcOnly": "Deze pagina open je op je pc.",
     "s": {
@@ -4122,12 +4127,12 @@
       "feats": "Hoogtepunten",
       "week": "Weekoverzicht",
       "scrims": "Scrims",
-      "avail": "Beschikbaarheid",
       "results": "Uitslagen",
       "commands": "Commando's",
       "welcome": "Welkom",
       "roles": "Rollen",
-      "messages": "Berichten"
+      "messages": "Berichten",
+      "polls": "Polls"
     },
     "d": {
       "recap": "Je sessie live gevolgd en daarna samengevat in hetzelfde bericht.",
@@ -4135,12 +4140,12 @@
       "feats": "Een record, een prestatie, een badge of een reeks, zodra je hem hebt.",
       "week": "Je XP, je arena's en je speeltijd, één keer per week.",
       "scrims": "Een datum, wie er komt, een herinnering en dan vanzelf de uitslag.",
-      "avail": "Elke week de avond waarop jullie met genoeg zijn.",
       "results": "Elke privéset, arena per arena, met de wapens van beide teams.",
       "commands": "/rotatie, /statistieken, /wapen… Je server vraagt, SPLATS antwoordt.",
       "welcome": "Een woordje en een rol voor elk nieuw lid.",
       "roles": "Eén reactie, één rol: support, slayer, vanavond vrij…",
-      "messages": "Je eigen berichten, nu of op het gekozen moment."
+      "messages": "Je eigen berichten, nu of op het gekozen moment.",
+      "polls": "Wie er elke week kan, of elke andere vraag."
     },
     "h": {
       "recap": "Het verslag gaat weg als je sessie voorbij is. Het vervangt dat van de instellingen.",
@@ -4148,11 +4153,11 @@
       "feats": "Alles wat een match oplevert gaat in één bericht.",
       "week": "Het wacht tot je sessie voorbij is als je nog speelt.",
       "results": "SPLATS herkent je sets in je privégevechten. De uitslag gaat 20 minuten na de laatste arena weg.",
-      "avail": "De bot vraagt wie er kan, iedereen reageert per dag en de beste avond springt eruit.",
       "commands": "Ze lezen alleen je cijfers: vanuit Discord kan niets in SPLATS veranderen. Klik op een commando om het antwoord te zien.",
       "welcome": "Stond je pc uit, dan worden nieuwkomers begroet zodra hij terug is.",
       "roles": "Iedereen pakt rollen met een reactie en geeft ze terug door die weg te halen.",
-      "messages": "Een aankondiging, regels, een herinnering: schrijf het hier, wijzig het wanneer je wilt."
+      "messages": "Een aankondiging, regels, een herinnering: schrijf het hier, wijzig het wanneer je wilt.",
+      "polls": "Echte Discord-polls. SPLATS plaatst ze op het gekozen moment, leest de stemmen en noemt het beste tijdstip."
     },
     "server": "Server",
     "membersN": "{n} leden",
@@ -4210,7 +4215,8 @@
       "reactions": "Reacties toevoegen",
       "messages": "Berichten beheren",
       "roles": "Rollen beheren",
-      "events": "Evenementen maken"
+      "events": "Evenementen maken",
+      "polls": "Polls maken"
     },
     "rt": {
       "power": "geeft bevoegdheden",
@@ -4224,7 +4230,8 @@
       "bad_date": "Kies een datum in de toekomst.",
       "token_shape": "Dat is geen bottoken: het heeft drie delen, gescheiden door punten.",
       "token_token": "Discord weigert dit token. Maak een nieuw met Reset Token.",
-      "token_net": "Discord reageert niet. Probeer het zo nog eens."
+      "token_net": "Discord reageert niet. Probeer het zo nog eens.",
+      "empty_poll": "Er is een vraag met minstens twee antwoorden nodig, of een tijd in de toekomst."
     },
     "recap": {
       "live": "Sessie live volgen",
@@ -4297,17 +4304,7 @@
       "copyCodes": "Codes kopiëren",
       "codesCopied": "Gekopieerd"
     },
-    "avail": {
-      "answers": "Week van {d}",
-      "click": "Klik op een dag om er een scrim te plannen.",
-      "when": "Vragen op",
-      "whenHelp": "Vanaf donderdag gaat het over de week erna",
-      "from": "Gebruikelijke tijd",
-      "need": "Benodigde spelers",
-      "needHelp": "De beste avond valt op zodra jullie met genoeg zijn, rond {h}",
-      "now": "Nu vragen",
-      "again": "Opnieuw vragen"
-    },
+    "avail": {},
     "cmds": {
       "role": "Wie ze mag gebruiken",
       "hidden": "Discreet antwoord",
@@ -4373,14 +4370,16 @@
       "short": "Spelers te weinig",
       "sheet": "Fiche van de tegenstander",
       "event": "Discord-evenement",
-      "poll": "Vraag wie er kan",
+      "poll": "Poll",
       "welcome": "Welkom",
       "bye": "Vertrek van een lid",
       "roles": "Rollen",
       "message": "Je bericht",
       "commands": "Commando's",
       "trial": "Test",
-      "codes": "Replaycodes toegevoegd"
+      "codes": "Replaycodes toegevoegd",
+      "best": "Beste tijdstip",
+      "nudge": "Pollherinnering"
     },
     "w": {
       "permission": "De bot mag dat niet",
@@ -4389,7 +4388,8 @@
       "busy": "Discord vroeg om te wachten",
       "refused": "Discord weigerde",
       "late": "Te laat: SPLATS stond uit",
-      "token": "Het token wordt geweigerd"
+      "token": "Het token wordt geweigerd",
+      "empty": "Niets voor te stellen: alle tijden zijn voorbij"
     },
     "setup": {
       "title": "Je Discord-bot in 3 stappen",
@@ -4423,10 +4423,61 @@
       "ask": "Is deze server voor jou alleen of voor een team?",
       "askHelp": "SPLATS deelt de pagina daarop in. Je kunt altijd wisselen: er wordt niets gewist.",
       "soloHelp": "Je sessies, je prestaties, de rotaties, de commando's en je server.",
-      "teamHelp": "Hetzelfde, plus scrims, beschikbaarheid, resultaten en hun replaycodes.",
-      "paused": "Scrims, beschikbaarheid en resultaten staan op pauze. Er is niets gewist.",
+      "teamHelp": "Hetzelfde, plus scrims, polls om te zien wie kan, resultaten en hun replaycodes.",
+      "paused": "Scrims, polls en resultaten staan op pauze. Er is niets gewist.",
       "both": "Solo of in een team",
       "more": "In een team"
+    },
+    "polls": {
+      "add": "Nieuwe poll",
+      "week": "Wie kan er deze week",
+      "weekHelp": "SPLATS schrijft zelf de datums en zoekt de avond waarop er genoeg kunnen.",
+      "own": "Mijn eigen vraag",
+      "ownHelp": "Je eigen antwoorden, één keer of steeds weer.",
+      "question": "Vraag",
+      "auto": "Laat leeg: SPLATS schrijft hem met de datum",
+      "slots": "Voorgestelde tijden",
+      "slotsHelp": "Klik op een tijd om hem weg te halen. {n} van 10 antwoorden.",
+      "none": "Antwoord 'Kan niet' toevoegen",
+      "answers": "Antwoorden",
+      "answer": "Antwoord {n}",
+      "addAnswer": "Antwoord toevoegen",
+      "multi": "Meerdere antwoorden mogelijk",
+      "hours": "Open gedurende",
+      "until": "Tot de laatste tijd",
+      "days": "{n} dagen",
+      "on": "Automatisch versturen",
+      "onHelp": "Staat je pc dan uit, dan gaat hij weg als je terug bent, tot een dag later.",
+      "every": "Hoe vaak",
+      "e": {
+        "once": "Eén keer",
+        "day": "Elke dag",
+        "week": "Elke week",
+        "two": "Om de 2 weken",
+        "month": "Elke maand"
+      },
+      "when": "Versturen op",
+      "nth": "Dag {n} van de maand",
+      "next": "Volgende: {t}",
+      "soon": "zo meteen",
+      "weekRule": "Tot en met woensdag gaat hij over deze week. Vanaf donderdag over de volgende.",
+      "need": "Benodigde spelers",
+      "needHelp": "Zodra een tijdstip genoeg spelers heeft, meldt de bot het met de namen.",
+      "nudge": "Wie niet stemde herinneren",
+      "nudgeHelp": "Alleen de leden van de opgeroepen rol.",
+      "before": "{n} uur voor het einde",
+      "publish": "Nu plaatsen",
+      "noEdit": "Een geplaatste poll kun je op Discord niet wijzigen: je instellingen gelden voor de volgende.",
+      "close": "Poll sluiten",
+      "open": "Loopt",
+      "closed": "Gesloten",
+      "voters": "{n} stemmers",
+      "votersOne": "{n} stemmer",
+      "click": "Klik op een tijd om er een scrim te plannen.",
+      "pickOne": "Kies één antwoord",
+      "pickMany": "Kies een of meer antwoorden",
+      "vote": "Stemmen",
+      "left": "0 stemmen · {t}"
     }
   },
   "bubble": {

@@ -13,12 +13,13 @@ import { map, rotationNow, session, stats, weapon } from "./commands.ts";
 import { COLOR, type Ctx, fit, type Message, ruleOf } from "./message.ts";
 import { codeOf, feats, noFeats, recap, rotations, sessionsFor, setResult, week } from "./publish.ts";
 import { clean, type ServerSettings, TIERS_FROM } from "./settings.ts";
-import type { Avail, Scrim } from "./state.ts";
-import { bestDays, newId, pollCard, pollDay, pollWeek, scrimCard } from "./team.ts";
+import type { Scrim } from "./state.ts";
+import { newId, scrimCard } from "./team.ts";
+import { askNow, best, nextDue, pollMessage } from "./polls.ts";
 import { hello, menuCard, own } from "./welcome.ts";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
-const POSTING: Can[] = ["view", "send", "embeds", "files", "history"], ANSWERED: Can[] = [...POSTING, "reactions"];
+const POSTING: Can[] = ["view", "send", "embeds", "files", "history"], ANSWERED: Can[] = [...POSTING, "reactions"], ASKING: Can[] = ["view", "send", "history", "polls"];
 
 /** The replay codes of a scrim that was played, each with its map. */
 function codesOf(app: App, c: Ctx | null, s: Scrim) {
@@ -35,7 +36,7 @@ export function botPayload(app: App) {
     langs: LOCALES.map((l) => [l, LOCALE_NAMES[l]]), servers: list.map((p) => ({ id: p.id, name: p.name, members: p.members })), server: null as unknown,
   };
   if (!server) return base;
-  const set = bot.settings(server.id), st = bot.saved(server.id), at = (ch: string, need: Can[] = POSTING) => bot.trouble(server.id, ch, need), name = (u: string) => bot.nameOf(server.id, u) ?? "?", people = (l: string[]) => l.map((id) => ({ id, name: name(id) })), now = new Date();
+  const set = bot.settings(server.id), st = bot.saved(server.id), at = (ch: string, need: Can[] = POSTING) => bot.trouble(server.id, ch, need), name = (u: string) => bot.nameOf(server.id, u) ?? "?", people = (l: string[]) => l.map((id) => ({ id, name: name(id) })), now = bot.today();
   const c1 = bot.example(server.id, set), order = (id: string | null) => server.channels.find((x) => x.id === id)?.position ?? -1;
   base.server = {
     id: server.id, name: server.name, members: server.members, settings: set, missing: missing(serverBits(server), ASKED),
@@ -43,10 +44,12 @@ export function botPayload(app: App) {
     roles: server.roles.filter((r) => r.id !== server.id && !r.managed).sort((a, b) => b.position - a.position).map((r) => ({ id: r.id, name: r.name, color: r.color ? `#${r.color.toString(16).padStart(6, "0")}` : null, trouble: roleTrouble(server, r) })),
     trouble: {
       recap: at(set.recap.channel), rotations: at(set.rotations.channel), feats: at(set.feats.channel), week: at(set.week.channel), results: at(set.results.channel), scrims: at(set.scrims.channel, ANSWERED), sheet: at(set.scrims.sheet),
-      avail: at(set.avail.channel, ANSWERED), welcome: at(set.welcome.channel), roles: set.roles.menus.map((m) => at(m.channel, ANSWERED)).find((x) => x) ?? null,
+      polls: set.polls.list.map((p) => at(p.channel, ASKING)).find((x) => x) ?? null, welcome: at(set.welcome.channel), roles: set.roles.menus.map((m) => at(m.channel, ANSWERED)).find((x) => x) ?? null,
     },
     scrims: st.scrims.map((s) => ({ id: s.id, at: s.at, format: s.format, vs: s.vs, opp: s.opp, note: s.note, weekly: s.weekly, status: s.status, result: s.result, posted: !!s.message, maps: s.set?.keys.length ?? 0, codes: codesOf(app, c1, s), yes: people(s.yes), maybe: people(s.maybe), no: people(s.no) })).sort((a, b) => b.at.localeCompare(a.at)),
-    poll: st.avail.filter((p) => !p.closed).slice(-1).map((p) => ({ id: p.id, days: p.days.map((l, i) => ({ at: pollDay(p, i).toISOString(), who: people(l) })), none: people(p.none), best: bestDays(p, set.avail.need, now) }))[0] ?? null,
+    /** The polls prepared: what is wrong with their channel, when each one leaves next. */
+    plans: Object.fromEntries(set.polls.list.map((p) => [p.id, { trouble: at(p.channel, ASKING), next: p.on ? nextDue(p, now, st.plans[p.id]?.sent ?? null, st.plans[p.id]?.armed ?? null)?.toISOString() ?? null : null }])),
+    polls: st.polls.slice(-6).reverse().map((p) => ({ id: p.id, plan: p.plan, name: p.name, kind: p.kind, question: p.question, until: p.until, closed: p.closed, at: p.at, voters: new Set(Object.values(p.votes).flat()).size, best: p.kind === "week" ? best(p, now) : [], answers: p.answers.map((a) => ({ ...a, who: people(p.votes[a.n] ?? []) })) })),
     log: st.log.slice(-30).reverse().map((l) => ({ ...l, channel: server.channels.find((x) => x.id === l.channel)?.name ?? null })),
     done: Object.fromEntries(["recap", "rotations", "feats", "week", "results", "scrim", "poll", "welcome", "roles", "message"].map((k) => [k, st.log.findLast((l) => l.what === k && l.ok)?.at ?? null])),
   };
@@ -79,10 +82,9 @@ export function example(app: App, c: Ctx, part: string, b: Record<string, unknow
     const base: Scrim = !b.fresh && s ? s : { id: newId(), at: new Date(c.now.getTime() + 2 * 86_400_000).toISOString(), format: "", vs: "", opp: null, note: "", weekly: false, channel: "", message: null, event: null, yes: [], maybe: [], no: [], told: [], status: "planned", result: null };
     return scrimCard(c, { ...base, at: Number.isFinite(at) ? new Date(at).toISOString() : base.at, format: word("format", 30, base.format), vs: word("vs", 60, base.vs), note: word("note", 300, base.note) }, true);
   }
-  if (part === "avail") {
-    const w = pollWeek(c.now), p = app.bot.saved(String(b.server)).avail.filter((x) => !x.closed).at(-1), monday = `${w.getFullYear()}-${String(w.getMonth() + 1).padStart(2, "0")}-${String(w.getDate()).padStart(2, "0")}`;
-    const one: Avail = p ?? { id: "", monday, from: set.avail.from, channel: "", message: null, days: Array.from({ length: 7 }, () => []), none: [], closed: false };
-    return pollCard(c, one, true);
+  if (part === "polls") {
+    const p = set.polls.list.find((x) => x.id === b.id), a = p ? askNow(c, p) : null;
+    return p && a ? pollMessage(p, a) : null;
   }
   if (part === "commands") {
     const gun = [...repo.weaponCounts(c.acc)].sort((x, y) => y.n - x.n)[0]?.weaponId ?? "", last = repo.allMatches({ accountId: c.acc }).at(-1);
@@ -134,11 +136,11 @@ export async function botRoute(app: App, req: Request, url: URL, body: () => Pro
       const key = !u ? null : u.url.startsWith("attachment://") ? f.pics?.find((x) => u.url.endsWith(`/${x.name}`))?.key : imageKey(u.url);
       return key && app.images.has(key) ? { url: `/img/${key}` } : undefined;
     };
-    return json({ message: { content: f.content, embeds: f.embeds?.map((e) => ({ ...e, color: `#${(e.color ?? COLOR.lime).toString(16).padStart(6, "0")}`, thumbnail: pic(e.thumbnail), image: pic(e.image) })) } });
+    return json({ message: { content: f.content, poll: f.poll, embeds: f.embeds?.map((e) => ({ ...e, color: `#${(e.color ?? COLOR.lime).toString(16).padStart(6, "0")}`, thumbnail: pic(e.thumbnail), image: pic(e.image) })) } });
   }
   const done = (r: string) => (r === "ok" ? now() : json({ code: r }, r === "not_found" ? 404 : 409));
   if (p === "/scrim") return done(await bot.scrim(server, b));
-  if (p === "/poll") return done(await bot.poll(server));
+  if (p === "/poll") return done(await bot.poll(server, String(b.id ?? ""), b.what === "close" ? "close" : b.what === "forget" ? "forget" : "send"));
   if (p === "/menu") return done(await bot.menu(server, String(b.id ?? "")));
   if (p === "/message") return done(await bot.message(server, String(b.id ?? ""), b.what === "delete" ? "delete" : "send"));
   if (p === "/test") {
