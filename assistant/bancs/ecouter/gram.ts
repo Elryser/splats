@@ -1,0 +1,10 @@
+import fr from "/home/claude/splats/app/micro/lang/fr.json" with { type: "json" };
+import { phrases, sentences, type Speech, wakeWords } from "/home/claude/splats/app/micro/understand.ts";
+const l = { say: {}, ...fr } as unknown as Speech;
+const raw = JSON.parse(Deno.readTextFileSync("/home/claude/scratch/badges/EUfr.json"));
+const st = raw["CommonMsg/VS/VSStageName"], wp = raw["CommonMsg/Weapon/WeaponName_Main"];
+const maps = Object.entries(st).filter(([k]) => !/Unknown|^Random|^Tutorial/.test(k)).map(([id, name]) => ({ id, name: String(name) }));
+const weapons = ["Shooter_Gravity_00", "Shooter_Heavy_00", "Shooter_Normal_00", "Roller_Normal_00", "Blaster_Middle_00", "Charger_Normal_00", "Maneuver_Dual_00", "Shooter_Blaze_00", "Slosher_Strong_00"].filter((k) => wp[k]).map((id) => ({ id, name: String(wp[id]) }));
+const s = sentences(l, maps, weapons), p = phrases(l, "splats", s);
+console.log(maps.length, "maps", weapons.map((w) => w.name).join(", "), "|", s.length, "phrases,", p.length, "avec le nom", wakeWords(l, "splats").length, "façons de l'appeler");
+Deno.writeTextFileSync("/home/claude/scratch/ecoute/fr_said.json", JSON.stringify({ said: s, phrases: p, wake: wakeWords(l, "splats"), maps, weapons }));

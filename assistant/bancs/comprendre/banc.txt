@@ -1,0 +1,304 @@
+# question | attendu
+# --- chiffres généraux
+combien de kills je fais en moyenne | stat kills avg
+je fais combien de kills par match en palourdes | stat kills avg rule=clams
+c'est quoi mon winrate en zones | stat wr rule=zones
+mon pourcentage de victoires sur Supermarché Cétacé | stat wr map=mako
+mon winrate sur Manta Maria en tour | stat wr map=manta rule=tower
+combien de morts en moyenne avec le Calibre 2000 | stat deaths avg weapon=52
+combien de fois je meurs par match | stat deaths avg
+combien de morts au dernier match | stat deaths last
+j'ai fait combien de kills au dernier match | stat kills last
+combien de spéciaux j'ai lancé cette semaine | stat specials total period=week
+combien j'ai encré en tout aujourd'hui | stat paint total period=day
+combien de matchs j'ai joué en tout | stat games
+combien de parties j'ai joué cette saison | stat games period=season
+combien de matchs x j'ai joué ce mois-ci | stat games mode=x period=month
+combien de victoires j'ai en tout | stat wins
+combien de défaites cette semaine | stat losses period=week
+combien de temps j'ai joué cette semaine | stat time period=week
+combien d'heures j'ai joué ce mois-ci | stat time period=month
+j'ai joué combien de temps hier | stat time period=yesterday
+mon ratio | stat kd
+c'est quoi mon ratio kills morts | stat kd
+mon ratio en mission bazookarpe | stat kd rule=rainmaker
+combien de ko j'ai mis | stat ko
+combien de fois j'ai gagné par ko en zones | stat ko rule=zones
+combien de fois j'ai perdu par ko | stat kolost
+mon record de kills en tour | stat kills max rule=tower
+combien de kills au maximum avec le Rouleau | stat kills max weapon=roller
+mon plus gros match en encrage | stat paint max
+c'est quoi mon winrate sur les vingt derniers matchs | stat wr last=20
+mes dix derniers matchs | stat wr last=10
+combien de victoires sur mes cinquante derniers matchs | stat wins last=50
+mon winrate en anarchie ouverte | stat wr mode=anarchy_open
+et en série | stat wr mode=anarchy_series
+mon taux de victoire en match x | stat wr mode=x
+mon winrate en territoire | stat wr mode=turf
+combien d'assists je fais en moyenne | stat assists avg
+combien d'éliminations par minute | stat kills min
+combien de morts par minute en zones | stat deaths min rule=zones
+combien de points d'encrage par match | stat paint avg
+combien de temps dure un match en moyenne | stat duration avg
+c'est quoi mon winrate la saison dernière | stat wr period=lastseason
+combien de matchs avec le Calibre 2000 | stat games weapon=52
+combien de victoires avec le Seauceur | stat wins weapon=slosher
+mon winrate le weekend | stat wr
+mon winrate ce soir | stat wr period=day
+combien de kills cette session | stat kills total period=session
+combien de morts depuis le début de la session | stat deaths total period=session
+combien de défaites d'affilée au maximum | stat lossstreak max
+mon winrate contre le Concentraceur | stat wr foe=charger
+je gagne contre les Rouleaux | stat wr foe=roller
+combien de fois j'ai joué contre le Calibre 3000 | stat games foe=96
+mon winrate quand j'ai un Rouleau dans mon équipe | stat wr ally=roller
+# --- classements
+sur quelle map je gagne le plus | best map wr
+c'est quoi ma pire map en palourdes | worst map wr rule=clams
+sur quelle map je meurs le plus | most map deaths
+sur quelle map je fais le plus de kills | most map kills
+quelle map j'ai le plus joué | most map games
+quelle est ma meilleure arme en zones | best weapon wr rule=zones
+avec quelle arme je fais le plus de kills | most weapon kills
+c'est quoi l'arme que je joue le plus | most weapon games
+quelles sont mes armes les plus jouées | most weapon games
+quel est mon meilleur mode | best rule wr
+dans quel mode je suis le plus mauvais | worst rule wr
+quel mode je joue le plus | most rule games
+à quelle heure je joue le mieux | best hour wr
+c'est quoi mes meilleures heures | best hour wr
+à quelle heure je devrais éviter de jouer | worst hour wr
+quel jour de la semaine je gagne le plus | best day wr
+c'est quoi mon pire jour | worst day wr
+contre quelle arme je gagne le plus | best foe wr
+quelle arme je croise le plus | most foe games
+quelle arme me pose le plus de problèmes | worst foe wr
+avec quel coéquipier je gagne le plus | best mate wr
+avec qui je joue le plus | most mate games
+quel joueur je croise le plus souvent | most opponent games
+contre quel joueur je perds le plus | worst opponent wr
+quelle arme est la mieux dans mon équipe | best ally wr
+# --- match x
+c'est quoi mon xp en tour | ask xp
+quel est mon meilleur mode en match x | best rule xp
+j'ai gagné combien d'xp aujourd'hui | stat xp period=day
+combien d'xp j'ai gagné cette semaine | stat xp period=week
+je suis à combien du top cinq cents en zones | ask top
+quelle place je ferais au classement | fact place
+je suis combientième | fact place
+combien vaut un set gagné | fact setvalue
+combien de sets il me faut pour atteindre mon objectif | ask goal
+combien de sets j'ai gagné cette saison | fact sets
+quand se termine la saison | ask season
+c'était quoi mon xp la saison dernière en palourdes | fact lastxp
+c'est quoi l'arme la plus jouée du top cinq cents | fact meta
+quelles armes montent dans le top cinq cents | fact rising
+c'est quoi la méta en ce moment | fact meta
+qui est premier du top cinq cents en zones | fact first
+c'est qui le meilleur joueur au Calibre 2000 | fact firstweapon
+c'est quoi ma division | fact division
+# --- rotations
+c'est quoi les maps en anarchie | fact rotation mode=anarchy_series
+c'est quoi les maps à vingt et une heures | fact rotationat hour=21
+il y a quoi ce soir | fact rotationat
+c'est quoi la rotation de demain matin | fact rotationat
+quand est-ce qu'il y a Terminal Rorqual | fact whenmap map=hammerhead
+quand est-ce que je peux jouer palourdes sur Manta Maria | fact whenmap
+c'est quoi les maps en guerre de territoire | fact rotation mode=turf
+le prochain festival c'est quand | fact fest
+il y a un défi en ce moment | fact challenge
+quelle arme jouer sur ces maps | ask weapon
+# --- sessions / fatigue
+combien de matchs dans ma session | ask long
+combien de matchs je devrais jouer par session | fact ideal
+c'est quoi la durée idéale d'une session | fact ideal
+est-ce que les pauses m'aident | fact pause
+est-ce que je joue mieux après une pause | fact pause
+est-ce que je suis bon à l'échauffement | fact warmup
+combien de matchs pour être chaud | fact warmup
+est-ce que je joue moins bien quand je suis fatigué | fact ideal
+je gagne combien après deux défaites de suite | fact afterloss
+c'était comment ma dernière session | fact lastsession
+combien de sessions cette semaine | fact sessions
+c'était quoi ma meilleure session | fact bestsession
+est-ce que je joue mieux le soir ou le matin | fact daypart
+combien de jours d'affilée j'ai joué | fact dayrow
+mon bilan de la saison | stat wr period=season
+mon bilan de la semaine dernière | stat wr period=lastweek
+# --- analyse performance
+qu'est-ce qui me fait gagner | fact factors
+c'est quoi mes facteurs de victoire | fact factors
+est-ce que je suis bon sous pression | fact decisive
+mon winrate dans les matchs décisifs | fact decisive
+comment je perds le plus souvent | fact loss
+à quel moment je prends des ko | fact kotime
+combien de médailles j'ai | fact medals
+est-ce que je meurs plus que mon équipe | fact share
+quelle est ma part de kills dans l'équipe | fact share
+est-ce que je joue mieux depuis la mise à jour | fact patch
+est-ce que je suis meilleur depuis le dernier patch | fact patch
+est-ce que je m'améliore en ce moment | ask better
+j'ai eu combien de fois la médaille d'or | fact medals
+qu'est-ce que je dois travailler | ask tip
+qu'est-ce que je dois retenir | fact retenir
+# --- composition et couronnes
+est-ce que je gagne plus avec un chargeur dans l'équipe | fact comp
+combien de joueurs du top cinq cents j'ai croisés | fact crowns
+est-ce que je gagne contre les joueurs couronnés | fact crowns
+# --- builds
+c'est quoi mon build actuel | fact build
+quel stuff je porte | fact build
+c'est quoi mon meilleur build | fact bestbuild
+c'est quoi mon build habituel avec le Calibre 2000 | fact build
+quel build jouent les autres au Calibre 2000 | fact peers
+quel bonus me réussit | fact effects
+combien j'ai de vitesse de course | fact ability
+où en est mon essai | fact trial
+# --- revue, repères
+qu'est-ce qui me tue le plus | fact deathcause
+pourquoi je meurs | fact deathcause
+combien de matchs il me reste à revoir | fact toreview
+c'est quoi mes repères | fact marks
+est-ce que je joue mieux depuis que j'ai changé ma sensi | fact marks
+# --- équipe
+combien de scrims on a fait | fact teamsets
+c'est quoi notre meilleure map | fact teambest
+quelle map il faut éviter avec l'équipe | fact teamworst
+quelle map on doit demander | fact teambest
+c'était combien le dernier scrim | fact teamlast
+qui fait le plus de kills dans l'équipe | fact teamkills
+qui meurt le plus dans mon équipe | fact teamdeaths
+on a déjà joué contre quelle équipe | fact teamopps
+# --- historique
+c'était quoi mon dernier match | ask last
+et celui d'avant | fact prevmatch
+c'était quoi mon avant-dernier match | fact prevmatch
+quand est-ce que j'ai joué pour la dernière fois | fact lastplayed
+c'était quand mon dernier match en tour | fact lastplayed
+quand est-ce que j'ai joué le Rouleau pour la dernière fois | fact lastplayed
+combien de matchs j'ai ratés | fact missed
+c'est quoi le code replay du dernier match | fact replay
+quel était le score du dernier match | fact lastscore
+le dernier match a duré combien de temps | stat duration last
+contre qui j'ai joué au dernier match | fact lastfoes
+quelles armes il y avait en face | fact lastfoes
+j'ai eu quelles médailles au dernier match | fact lastmedals
+qui a fait le plus de kills au dernier match | fact lasttop
+# --- profil
+je suis quel niveau | fact level
+combien de badges j'ai | fact badges
+combien d'étoiles j'ai sur le Calibre 2000 | fact stars
+c'est quoi mon rang maximum | fact rankmax
+combien j'ai de victoires depuis le début du jeu | fact totalwins
+combien de points d'encrage au total | fact totalpaint
+depuis quand je joue | fact since
+c'est quoi mon arsenal power | fact arsenal
+c'est quoi mes neuf meilleures armes | fact bestnine
+combien de coupes j'ai gagnées | fact trophies
+combien de victoires il me manque pour le badge du Calibre 2000 | fact badgeleft
+quel badge je peux avoir bientôt | fact badgenext
+# --- succès
+combien de succès j'ai débloqués | fact achcount
+c'est quoi mon dernier succès | fact achlast
+combien de points de succès j'ai | fact achcount
+quel succès est le plus proche | ask ach
+combien d'armes j'ai maîtrisées | fact mastery
+# --- anarchie
+combien il me manque pour passer s plus dix | fact rankgoal
+combien de points me rapporte une série | fact seriesavg
+combien de séries j'ai gagnées cette saison | fact serieswon
+j'ai réussi combien de séries de promotion | fact promos
+c'est quoi ma puissance d'arme | fact seriespower
+où en est ma série | ask set
+# --- appli
+t'es à quelle version | fact version
+il y a une mise à jour | fact update
+quand est-ce que tu as synchronisé | fact synced
+c'était quand ma dernière sauvegarde | fact backup
+combien de matchs tu as enregistrés | stat games
+c'est quoi les nouveautés | fact news
+où est-ce que je change le thème | where theme
+comment je fais pour changer la langue | where lang
+où je peux voir mes builds | where builds
+comment on exporte mes matchs | where export
+c'est quoi la xp | define xp
+ça veut dire quoi pas encore sûr | define sure
+# --- pilotage : pages
+ouvre la page analyse | page analysis
+va dans les builds | page analysis/builds
+montre-moi les matchups | page analysis/matchups
+va sur mes sessions | page sessions
+ouvre la fatigue | page sessions/fatigue
+affiche le calendrier de la semaine | page week/week
+montre-moi le bilan du mois | page week/month
+ouvre les réglages | page settings
+va dans les réglages discord | page settings/discord
+ouvre la page équipe | page team
+montre le pool de maps | page team/pool
+prépare un set | page prep
+ouvre le profil | page profile
+montre-moi mes badges | page achievements/badges
+va sur les succès | page achievements
+montre la maîtrise des armes | page achievements/mastery
+ouvre le classement | page xp/ranking
+montre-moi le top cinq cents en tour | page xp/top
+ouvre la revue | page review
+montre-moi mon dernier match | page match
+montre-moi ma dernière défaite | page match
+ouvre l'avant-dernier match | page match
+retourne à l'accueil | page home
+montre les rotations | page rotations
+ouvre la régie | page studio
+affiche mes stats du Calibre 2000 | page analysis
+montre-moi mes matchs sur Manta Maria | page history
+montre-moi mes défaites en zones | page history
+montre mes matchs avec le Rouleau | page history
+# --- pilotage : dans la page
+reviens en arrière | cmd back
+page suivante | cmd next
+page précédente | cmd prev
+descends | cmd down
+remonte | cmd up
+descends encore | cmd down
+va tout en bas | cmd bottom
+remonte en haut | cmd top
+ferme | cmd close
+ferme la fenêtre | cmd close
+clique sur comparer | cmd click
+appuie sur voir les matchs | cmd click
+filtre sur les zones | cmd filter rule=zones
+mets en palourdes | cmd filter rule=clams
+filtre avec le Calibre 2000 | cmd filter weapon=52
+mets la saison dernière | cmd filter season=last
+enlève les filtres | cmd clear
+affiche seulement les matchs x | cmd filter mode=x
+montre toutes les saisons | cmd filter season=all
+affiche les numéros | cmd numbers
+clique sur le douze | cmd number
+le numéro sept | cmd number
+recherche Manta Maria | cmd search
+actualise la page | cmd reload
+synchronise | cmd sync
+récupère mes derniers matchs | cmd sync
+lis-moi la page | cmd read
+qu'est-ce qu'il y a sur cette page | cmd read
+explique-moi cette page | cmd read
+agrandis le texte | cmd zoom
+# --- pilotage : réglages
+mets le thème violet | cmd theme
+passe en thème clair | cmd theme
+remets le thème noir | cmd theme
+active le mode concentration | cmd toggle focus on
+désactive les notifications | cmd toggle notify off
+coupe le son des succès | cmd toggle sound off
+active le statut discord | cmd toggle discord on
+mets l'appli en anglais | cmd lang en
+change de voix | cmd voice
+fais une sauvegarde | cmd backup
+installe la mise à jour | cmd update
+envoie le récap sur discord | cmd recap
+copie le code du replay | cmd copyreplay
+mets un objectif à deux mille cinq cents en zones | cmd goal
+mets mon objectif à deux mille quatre cents | cmd goal
+ajoute un repère nouvelle manette | cmd mark
+passe à l'antenne | cmd studio

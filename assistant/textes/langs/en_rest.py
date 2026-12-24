@@ -1,0 +1,223 @@
+# -*- coding: utf-8 -*-
+import json,sys
+P="/home/claude/splats/voice/lang/en.json"
+def lines(p): return dict(l.rstrip("\n").split("=",1) for l in open(p,encoding="utf-8") if l.strip())
+ASK=dict(l.split("=",1) for l in """do.back=back / go back / the previous page / page before
+do.forward=forward / go forward
+do.next=next page / the next page
+do.prev=the page before / previous one
+do.down=down / scroll down / go down / lower / a bit lower
+do.up=up / scroll up / go up / higher / a bit higher
+do.top=top / all the way up / go to the top / top of the page
+do.bottom=all the way down / go to the bottom / bottom of the page
+do.close=close / close this / close that / close the window
+do.numbers=show the numbers / show numbers / numbers on
+do.nonumbers=hide the numbers / hide numbers / numbers off
+do.reload=reload / reload the page / refresh / refresh the page
+do.sync=(sync|update) my matches / fetch my matches / get my matches / check for new matches
+do.read=read (me|) (the|this) page / read (me|) this / read it (to me|) / what does (the|this) page say
+do.bigger=bigger / bigger text / make (it|the text) bigger / zoom in
+do.smaller=smaller / smaller text / make (it|the text) smaller / zoom out
+do.show=open splats / show me splats / bring up the window
+do.backup=(make|do) a backup / back up my data / save my data
+do.update=install the update / update splats / do the update
+do.recap=send the recap (to discord|) / post the recap / send my session to discord
+do.replay=copy the replay code / (give me|copy) the replay
+do.air=go live / start the stream
+do.offair=stop the stream / end the stream
+do.voice=change (the|your) voice / another voice / next voice
+do.menu=open the settings / go to the settings
+do.search=search / open the search / i want to search
+coach=coach me / give me some advice / what should i work on / how do i get better / how can i improve / how do i improve / help me get better / what am i doing wrong / what should i improve
+coachhow=how do i do that / how do i do it / how / tell me how / and how
+coachdid=does your advice work / is your advice working / did your advice help / am i getting better since your advice
+prev=the match before / what about the match before / the one before / the previous match
+lastplayed=when did i last play (on|in|with|) (the|) {rule} / when did i last play {rule} / when did i last play on {map} / when did i last play the {weapon} / my last match (on {map}|in {rule})
+lastscore=what was the score / the score of the last match / the last score
+lastfoes=who was i facing / what was i facing / what weapons did they have / who did i play against / the other team's weapons
+lastmates=who was on my team / who was i playing with / what weapons did i have on my team / my teammates' weapons
+lasttop=who was the best (in the last match|) / who got the most (kills|splats) / who was the best player in the match
+sessions=how many sessions have i played / how many sessions / how long are my sessions / how long do my sessions last
+bestsession=what was my best session / my best session / my best day
+worstsession=what was my worst session / my worst session
+longsession=what was my longest session / my longest session
+dayrow=how many days in a row have i played / how many days in a row / my day streak
+whenmap=when is {map} (on|back|up|) / when can i play {map} / is {map} on (today|) / when does {map} come back
+fest=when is the next splatfest / the next splatfest / is there a splatfest / when is the splatfest / when does the splatfest end
+challenge=when is the next challenge / is there a challenge (right now|) / the next challenge / what's the challenge
+build=what's my build / my build / what am i wearing / what gear am i wearing / what's my gear / my current build / my usual build
+bestbuild=what's my best build / my best build / which build wins the most / the best build (with|for) the {weapon} / what build should i wear
+ability=how much {ability} do i have / do i have {ability} / how many {ability} do i have / my {ability}
+teamkills=who gets the most (kills|splats) (on|in) (the|my) team / who kills the most (on|in) (the|my) team
+teamdeaths=who dies the most (on|in) (the|my) team
+teamsafe=who dies the least (on|in) (the|my) team
+teamspecials=who uses the most specials (on|in) (the|my) team
+teampaint=who inks the most (on|in) (the|my) team / who paints the most (on|in) (the|my) team
+division=what division am i in / my division / which division am i in
+first=who is number one / who's number one / who is first / who's the best player / who is the best player in the world
+firstweapon=who is the best (with|on) the {weapon} / who's the best {weapon} / the best {weapon} player
+stars=how many stars do i have (on|with) the {weapon} / my stars (on|with) the {weapon} / what level is my {weapon} / how much for the next star
+badges=how many badges do i have / how many badges are left / how many badges am i missing / my badges
+nextbadge=what's my next badge / my next badge / what's the closest badge / which badge is the closest / the easiest badge
+version=what version are you / which version is this / your version / what version is this
+synced=when did you last sync / the last sync / are my matches up to date / how many matches do you have
+backup=when was my last backup / my last backup / is my data saved
+news=what's new / what's new in this version / what changed / what's new in splats
+missed=are there missing matches / did you miss any matches / am i missing matches
+define=what is {term} / what's {term} / what does {term} mean / explain {term}
+upd=is there an update / are you up to date / is there a new version
+teamopps=how many teams have we (met|played|faced) / which teams have we (met|played|faced)
+serieswon=how many series have i won / my anarchy series
+promos=how many rank ups / how many rank up series have i passed / my rank up series
+howto=how do i play {rule} / how do i play in {rule} / how do i win (in|) {rule} / how do i beat (a|the) {weapon} / how do i counter (a|the) {weapon} / how do i play against (a|the) {weapon} / how do i play the {weapon} / how do i play on {map} / how do i beat it / how do i beat them / how do i stop dying / how do i die less / how do i get more kills / tips for {rule} / tips on {map}
+factors=what makes me win / what makes the difference / my win factors / what do i do when i win
+lossways=how do i lose / how do i usually lose / the way i lose
+kotime=when do i get knocked out / how fast do i get knocked out / when do they knock me out
+patch=did the patch change anything (for me|) / am i better since the patch / the last patch / since the patch
+pausehelp=do breaks help me / do breaks help / are breaks good for me / should i take breaks
+setvalue=how much is a set worth / how much do i gain for a set / how many points is a set / what's a set worth
+meta=what's the meta (in {rule}|) / the meta (in {rule}|) / what do the best players use / the best weapons right now / what do the top players play
+deathcause=why do i die / why do i die so much / what kills me / how do i die
+toreview=how many matches (do i have|) to review / matches to review / what should i review
+lastxp=where did i finish last season (in {rule}|) / my x p last season (in {rule}|) / my power last season
+teamsets=how many sets with my team / how many sets have we played / our sets / our last set
+teambest=our best map / which map should we ask for / what's our best map / the team's best map
+teamworst=our worst map / which map should we avoid / the team's worst map
+lastmedals=what medals did i get / my medals in the last match / the medals of the last match
+mastered=how many weapons have i mastered / how many weapons at level five / my mastered weapons""".split("\n"))
+ASK.update({"joke":"tell me a joke / a joke / make me laugh / do you know a joke","weather":"what's the weather (like|) / how's the weather / the weather / is it going to rain (tomorrow|)","robot":"are you (a robot|human|real|alive|an a i)","taste":"what's your favorite weapon / your favorite weapon / what's your favorite map / do you play splatoon"})
+W=dict(l.split("=",1) for l in """m.wr=win rate / winning percentage / percentage (of wins|) / win ratio / winning rate / percent of wins
+m.win=win(s) / won / victory / victories / do i win / i win
+m.loss=loss / losses / lost / lose / defeat(s)
+m.game=match / matches / game(s) / battle(s)
+m.kill=kill(s) / splat(s) / splatted / killed / elimination(s)
+m.assist=assist(s)
+m.ka=(kills|splats) (and|plus) assists
+m.death=death(s) / die / died / dying
+m.kd=ratio / k d / kill death ratio / kills per death / k d ratio
+m.special=special(s)
+m.paint=ink / inked / inking / paint / painted / turf inked / points of ink / turf
+m.ko=knockout(s) / knock out(s) / k o
+m.time=time / hours / play time / hours of play / minutes / how long have i played / how long did i play / how long have i been playing
+m.duration=length / duration / how long does a match last / how long do matches last / how long is a match / how long are my matches / how long did it last
+m.xp=x p / x power / power / point(s)
+m.medal=medal(s)
+m.streak=in a row / streak / straight
+a.avg=on average / average / per (match|game) / a (match|game) / each (match|game)
+a.min=per minute / a minute
+a.total=in total / total / altogether / overall / in all
+a.max=record / most ever / maximum / at most / highest / max / best ever
+a.last=(the|my|in the|in my) last (match|game) / last match / last game
+a.prev=(the|my) (match|game) before last / the match before / the previous (match|game) / second to last match
+o.best=best / better / the best / good / strongest / strong / well
+o.worst=worst / the worst / worse / weakest / weak / bad / avoid / hardest
+o.most=the most / most / most often / more / mostly
+o.least=the least / least / least often / less / fewest
+b.map=map(s) / stage(s)
+b.weapon=weapon(s)
+b.rule=mode(s) / game mode(s) / rule(s)
+b.hour=hour(s) / what time / time of (the|) day / time of day / times
+b.day=day(s) / day of the week / days of the week
+b.mate=teammate(s) / partner(s) / friend(s) / buddy / buddies / who with
+b.player=player(s) / opponent(s) / enemy / enemies / who against
+b.foe=(enemy|opposing|opponent) weapon(s)
+r.with=with / on my team
+r.against=against / versus / facing / on the other (side|team) / beat / counter
+r.team=on my team / on our team / on my side
+r.cross=meet / met / run into / face / faced / see / seen
+r.beats=beats me / beat me / kills me / kill me / gives me trouble / give me trouble / hurts me / bothers me / destroys me
+q.count=how many times / how many / how much / how often
+v.play=play / played / playing / use / used
+m.sum=stats / statistics / results / numbers / record so far / how did i do / how am i doing
+w.day=today / tonight / this morning / this afternoon / this evening
+w.yesterday=yesterday / last night
+w.week=this week / these last days / the last seven days
+w.lastweek=last week / the week before
+w.month=this month / these last weeks
+w.lastmonth=last month / the month before
+w.season=this season / the season / the current season
+w.lastseason=last season / the season before / the previous season
+w.session=this session / in the session / since i started / so far today
+w.lastsession=last session / my last session / the previous session / the session before
+w.weekend=(on|this|the) weekend(s) / at the weekend
+w.morning=in the morning / mornings / morning
+w.afternoon=in the afternoon / afternoons / afternoon
+w.evening=in the evening / evenings / evening
+w.night=at night / nights / late at night / after midnight / night
+w.year=this year / over the year
+w.ever=ever / since the beginning / of all time / all time / since i started playing
+last.n=(in |over |)(my |the |)last {n} (matches|games) / last {n}
+after.n=after {n} losses (in a row|)
+go.open=open / show me / show / go to / take me to / bring up / display / let me see / i want to see / back to
+go.click=click (on|) / press (on|) / tap (on|) / select / choose / tick / untick / push
+go.filter=filter (by|on|with|) / switch to / only show / show only / keep only / only
+go.clear=remove / clear / delete / take off / cancel / reset
+go.filters=(the|all the|all|this) filter(s) / everything
+go.on=turn on / enable / activate / switch on
+go.off=turn off / disable / deactivate / switch off
+go.set=set / change (to|) / put / make it / adjust
+go.what=(the|a) (player|map|weapon|page) / player
+go.search=(search|look) for / find (me|) / search / i'm looking for / look up
+go.number=(the |)number
+go.goal=(a|my|the) goal / goal
+go.mark=(add|set|put) a mark / new mark
+go.where=where (do|can) i (change|find|see|set) / where is / where are / how (do|can) i (change|set|find|turn on|turn off) / where's
+all.modes=all modes / every mode / all the modes
+all.seasons=all seasons / every season / all the seasons / all time
+all.weapons=all weapons / every weapon / all the weapons
+that=that / this one / that one / this match / this page / it
+theme=(the |a |)theme(s) / background
+t.at=(at|around|by) {n} / (at|around|by) {n} o'clock
+t.in=in {n} hour(s)
+t.tomorrow=tomorrow
+t.tonight=tonight
+t.morning=this morning
+t.now=now / right now / at the moment / currently
+rot=(the|) rotation(s) / the maps / what's on / what is on / what maps are on / what are the maps / what will be on / what do we have / the modes
+x.long=longest / the longest / longer
+x.short=shortest / the shortest / quickest / fastest / shorter
+v.compare=compare / the difference between / difference between
+go.page=(the|) page / the page of / the tab / tab
+last=last / latest / most recent
+v.howto=how (do|can|should|would) i / how to / tips / any tips / advice / what should i do / how do the best / best way to
+q.who=who / who's / who is""".split("\n"))
+D=json.load(open(P,encoding="utf-8"))
+D["ask"].update(ASK);D["say"].update(lines("/home/claude/scratch/voix/langs/en.say"));D["words"]=W
+D["ask"]["hello"]=D["ask"].get("hello","hello")
+D["numbers"].update({"4":"four","6":"six","7":"seven","8":"eight","9":"nine","11":"eleven","12":"twelve","13":"thirteen","14":"fourteen","16":"sixteen","17":"seventeen","18":"eighteen","19":"nineteen","21":"twenty one","22":"twenty two","23":"twenty three","24":"twenty four","25":"twenty five","40":"forty","50":"fifty","60":"sixty","100":"one hundred / a hundred"})
+from num2words import num2words
+def big(n):
+    a=num2words(n,lang="en").replace(",","").replace("-"," ").replace(" and "," ");h,r=divmod(n,100);w=[a]
+    if n>=1000 and h%10: w.append((num2words(h,lang="en").replace("-"," ")+" hundred"+(" "+num2words(r,lang="en") if r else "")))
+    if n>=1000: w.append(num2words(n//1000,lang="en")+" "+(num2words(n%1000//100,lang="en")+" hundred" if n%1000//100 else "")+(" "+num2words(r,lang="en") if r else "")) if n%1000 else None
+    return " / ".join(dict.fromkeys(" ".join(x.split()) for x in w))
+D["big"]={str(n):big(n) for n in range(500,5001,50)}
+D["pages"].update({"sessions#fatigue":"fatigue / my fatigue","xp":"x battle / the x battle page / my curve / the curve / my x p","xp|mx.tabTop500":"the top five hundred / top five hundred","xp|mx.tabMeta":"the meta / meta","xp|mx.tabRanking":"the ranking / ranking / the leaderboard","maps":"my maps / the maps / maps page","analysis":"the analysis / analysis / my stats page","analysis/perf":"performance / my performance","analysis/matchups":"matchups / my matchups / the matchups","analysis/builds":"builds / the builds / my builds","analysis/review":"the review / review / my deaths","team":"my team / the team page / the team","history":"my history / the history / history / my matches / all my matches","achievements":"my challenges / the challenges of the week","achievements/season":"the season / season achievements","achievements/mastery":"mastery / the mastery","achievements/badges":"the badges / my badges / badges","achievements/all":"my achievements / the achievements / all achievements","achievements/records":"my records / the records / records","week/day-0":"the daily report","week/week-0":"the weekly report / my report / the report","week/month-0":"the monthly report / the calendar / calendar","week/season-0":"the season report","series":"anarchy series / my series","settings":"the settings / settings / the options","settings/voice":"the voice settings / the microphone settings","settings/share":"the discord settings / discord","settings/phone":"the phone settings / the phone","settings/backup":"the backup / the backups","settings/rotations":"the rotation alerts","settings/updates":"the updates","studio":"the studio / the o b s studio","prep":"the set sheet / prepare a set"})
+D["ask"]["yesterday"]="(and|) yesterday / how was yesterday / how did yesterday go / what did i do yesterday / how did i do yesterday / how many matches yesterday"
+D["ask"]["today"]=D["ask"]["today"]+" / what did i do today / how was today / how did i do today / how is today going"
+D["modes"]={"x":"x battle(s) / x battle / x matches","anarchy":"anarchy / anarchy battle(s)","anarchy_series":"series / anarchy series","anarchy_open":"open / anarchy open","turf":"turf war(s) / turf / regular battle(s)","private":"private battle(s) / private match(es) / scrim(s)","fest":"splatfest / fest","challenge":"challenge(s)"}
+D["same"]=[["^(it's|its)$","its"],["^(what's|whats)$","what"],["^(they're|their|there)$","there"],["^(your|you're)$","your"],["^(to|too|two)$","to"],["^(for|four)$","for"],["^(when|win)$","w_n"],["^(one|won)$","w_1"],["(?<=.{3})(ing|ed|es|s)$",""]]
+D["same"]=[x for x in D["same"] if x[0] not in ("^(to|too|two)$","^(for|four)$","^(when|win)$","^(one|won)$")]
+D["small"]="i i'm im am is are was were be been the a an my me mine of in on at to for with and or do did does have has had it it's its that's that this what what's whats how when where who can could you your tell show me give so just please there's there any some all more than from as by about got get if we our us will would i've know like"
+D["aloud"]=[[r"(\d+)\s*/\s*(\d+)\s*/\s*(\d+)(?!\d)","$1 splats, $2 assists, $3 deaths"],[r"(\d+)\s*/\s*(\d+)","$1 out of $2"],[r"(?<![\d,.])1 W\s*[–-]\s*","1 win, "],[r"(\d+) W\s*[–-]\s*","$1 wins, "],[r"(?<![\d,.])1 L(?!\w)","1 loss"],[r"(\d+) L(?!\w)","$1 losses"],[r"(?<![\d,.])1 m\.(?!\w)","1 match"],[r"(\d) m\.(?!\w)","$1 matches"],[r"(\d) min(?![\w.])\.?","$1 minutes"],[r"/ min(?!\w)","per minute"],[r"avg\.","average"],[r"prev\.","previous"],[r"(\d) pts?\.?(?!\w)","$1 points"],[r"\bpts\b","points"],[r"×\s?(\d+)","$1 times"],[r"★\s?(\d+)","$1 stars"],["★"," stars"],[r"(?<=S)\+"," plus "],["≈","about "],[r"(?<=[\s(,:])\+(?=\d)","plus "],[r"(?<=[\s(,:])[−-](?=\d)","minus "],[r"(\d)\s*[–-]\s*(\d)","$1 to $2"],[r"(\d) h(?!\w)","$1 hours"],["[Ww]in %","win rate"],[r"#\d{3,4}",""],["KO","knockout"],["SplatNet","Nintendo's app"]]
+D["settings"]={"focus":"focus mode / the focus mode","notify":"(the |)notifications","lossSound":"the (losing streak|stop|loss) sound","unlockSound":"the achievement sound","weekNotice":"the sunday report","eventThemes":"(the |)event themes / the decorations","autostart":"(start|starting) with windows","bestMapAlerts":"(the |)best map alerts","presence":"(the |my |)discord status / discord","voice":"(the |your |)voice","coach":"(the |your |)advice / the coach","stop.lossStreakOn":"(the |)losing streak alert(s) / the alerts","stop.idealOn":"the session length alert","stop.formOn":"the form alert"}
+D["themes"]={"black":"black / dark","purple":"purple","oled":"deep black / pure black","night":"midnight blue / blue / night","abyss":"abyss green / green","wine":"burgundy / red"}
+D["langs"]={"fr-FR":"french","en-US":"english","de-DE":"german","es-ES":"spanish","it-IT":"italian","nl-NL":"dutch","ja-JP":"japanese","ko-KR":"korean","ru-RU":"russian","zh-CN":"chinese"}
+D["terms"]={"xp":"x p / x power / the x power","sure":"not sure yet / not enough data","form":"form / the form / the form score","ghost":"a ghost / the ghost / my ghost","tilt":"tilt / tilting / the tilt","matchup":"a matchup / matchups","ko":"a knockout","set":"a set / an x battle set","forecast":"a forecast / the forecast","meta":"the word meta","arsenal":"arsenal power / the arsenal power","build":"a build","decisive":"a deciding match","factor":"a win factor","bestnine":"the best nine / best nine","crown":"a crown / the crown","mark":"a mark","cue":"a cue / the cue","trial":"a trial","mastery":"mastery","top":"the top five hundred","winrate":"a win rate / the win rate","peak":"a peak / the peak","series":"an anarchy series","ideal":"the ideal length","focus":"focus mode","benchmark":"the benchmark"}
+D["leads"]="can you read me / can you show me / can you tell me / tell me about / could you tell me / i want to know / i'd like to know / remind me / what's / what is / what was / what are / how is / how are / tell me / give me / show me / read me / explain / and / so / what about / how about"
+D["classes"]={"shooter":"shooter(s)","blaster":"blaster(s)","roller":"roller(s)","brush":"brush / brushes","charger":"charger(s) / sniper(s)","slosher":"slosher(s) / bucket(s)","splatling":"splatling(s) / gatling(s)","dualies":"dualies / a dualies / dualie","brella":"brella(s) / umbrella(s)","stringer":"stringer(s) / bow(s)","splatana":"splatana(s) / sword(s) / katana(s)"}
+D["notnames"]="ink / splat / turf / power / pro / hero / big / mini / dark / water / custom / fresh / market / center / port / crossing / place / station"
+D["turns"]=["how many {count} (do i get|did i get|do i have|did i have|have i got|do i make) (on average|per match|in total|at most) {where} {when}","how many {count} {where}","how many {count} {when}","how many {count} in the last match","how many {count} in my last {n} matches","how many matches have i played {where} {when}","how many matches (did i win|did i lose|have i won|have i lost) {where} {when}","how many times (do i die|did i die|did i win|did i lose|have i played) {where} {when}","how often do i (win|lose|die) {where} {when}","how long have i played {when}","how long does a match last","how much x p (did i gain|did i lose|have i gained|have i lost) {when}","how much ink do i (put down|cover) (on average|per match|in total) {when}","(what's|what is|give me|tell me) my {rate} {where} {when}","my {rate} {where} {when}","my {rate} (with|against) the {weapon}","my {rate} in my last {n} matches","my stats {where} {when}","my {count} record {where}","my average {count} {where}","my best (map|weapon|mode|day|hour|build|score) {where} {when}","my worst (map|weapon|mode|day|hour) {where} {when}","(which|what) map do i (win|lose|die|play) (the most|the least|best on) {where} {when}","(which|what) weapon do i (win|lose|play) (the most|the least|best) with {where} {when}","(which|what) weapon do i lose to the most {where}","(which|what) weapon beats me the most","(which|what) mode (am i|do i) (best at|worst at|win the most|lose the most) {when}","what time do i play (best|worst)","who do i win the most with","who do i play the most with","do i win more in {rule} or {rule}","am i better in {rule} or {rule}","do i die more {where}","and {where}","and {when}","and my {count}","and my {rate}","and (with|against) (a|the) {weapon}","and the {weapon}","what about {where}","what about {when}","what are the maps (at|around) {hour}","what are the maps {soon}","open {page}","go to {page}","show me {page} in {rule}","filter by {rule}","search for {map}","search for the {weapon}","set the {theme} theme","turn (on|off) the {setting}","set a goal of {thousand} in {rule}","what is {term}","what does {term} mean"]
+D["lists"]={"count":"kills / splats / assists / deaths / specials / wins / losses / matches / games / knockouts / medals / points","rate":"win rate / ratio / x p / score / average / record","when":" / today / tonight / yesterday / this week / last week / this month / last month / this season / last season / this session / this year / since the beginning / right now","hour":"nine / ten / eleven / midnight / one / two / three / four / five / six / seven / eight","n":"two / three / four / five / six / seven / eight / ten / fifteen / twenty / thirty / forty / fifty / a hundred","number":"one / two / three / four / five / six / seven / eight / nine / ten / eleven / twelve / thirteen / fourteen / fifteen / sixteen / seventeen / eighteen / nineteen / twenty / thirty / forty / fifty / first / second / third / fourth / last","thousand":"fifteen hundred / eighteen hundred / two thousand / twenty one hundred / twenty two hundred / twenty three hundred / twenty four hundred / twenty five hundred / twenty six hundred / twenty eight hundred / three thousand","open":"open / show / show me / go to / take me to","theme":"black / purple / green / blue / red / dark / burgundy","lang":"french / english / german / spanish / italian / japanese / korean / russian / chinese / dutch","setting":"focus mode / notifications / voice / alerts / discord status / achievement sound / event themes","soon":"tonight / tomorrow / tomorrow morning / tomorrow evening / this evening / later / after that","todo":""}
+D["ordinals"]={"1":"the first / the first one / first / number one / the top one","2":"the second / the second one / second / number two","3":"the third / the third one / third / number three","4":"the fourth / the fourth one / number four","5":"the fifth / the fifth one / number five","6":"the sixth / number six","7":"the seventh / number seven","8":"the eighth / number eight","9":"the ninth / number nine"}
+D["typed"]=[[r"(?<![\p{L}])win ?rate(?![\p{L}])","win rate"],[r"(?<![\p{L}])wr(?![\p{L}])","win rate"],[r"(?<![\p{L}])k\.?o\.?s?(?![\p{L}])","knockouts"],[r"(?<![\p{L}])xp(?![\p{L}])","x p"],[r"(?<![\p{L}])top ?500(?![\p{L}\d])","top five hundred"],[r"(?<![\p{L}])obs(?![\p{L}])","o b s"],[r"(?<![\p{L}])k\/?d(?![\p{L}])","k d"],["%"," percent "],[r"(?<![\p{L}])rn(?![\p{L}])","right now"],[r"(?<![\p{L}])pls|plz(?![\p{L}])"," "],[r"(?<![\p{L}])whats(?![\p{L}])","what's"],[r"(?<![\p{L}])hows(?![\p{L}])","how's"],[r"(?<![\p{L}])u(?![\p{L}])","you"]]
+D["examples"]={"stats":"How many deaths do I average in Tower Control? / What's my win rate with the {weapon}? / My splat record in Splat Zones? / And last week?","maps":"Which map do I win the most on? / How am I doing on {map}? / What are the maps tonight? / When can I play {map}?","sessions":"How is my session going? / What time do I play best? / Do breaks help me? / What was my best session?","xp":"What's my XP in Splat Zones? / How much is a set worth? / How far am I from the top 500? / Set a goal of 2500 in Tower Control","team":"Who gets the most splats on the team? / Which map should we ask for? / Which weapon do I lose to the most?","coach":"Coach me / How do I play Tower Control? / How do I beat a charger? / Is your advice working?","drive":"Open the builds / Filter by Clam Blitz / Scroll down / Click on Performance / Read me the page / Show the numbers","search":"Search for {map} / Open the first one / Where do I change the theme? / Set the purple theme","talk":"Five minute break / Say that again / Speak louder / Be quiet / Stop listening"}
+D["offer"]={"yes":"Yes","no":"No","more":"More details","why":"Why?","tip":"Any advice?","how":"How do I do that?"}
+D["links"]="and / what about / how about / and also"
+D["topics"]={}
+D["ask"]["next"]=" / ".join(dict.fromkeys((D["ask"]["next"]+" / what are the maps later / what's on later / the maps later").split(" / ")))
+D["words"]["v.beat"]="how (do|can|should) (i|you) (beat|counter|stop|kill|fight|deal with|handle) / how to (beat|counter|stop|kill|fight) / what (do|should) i do against / how (do|should) i play against"
+sys.path.insert(0,"/home/claude/scratch/voix/langs"); import round2; round2.apply("en",D)
+json.dump(D,open(P,"w",encoding="utf-8"),ensure_ascii=False,indent=1);open(P,"a").write("\n")
+F=json.load(open("/home/claude/splats/voice/lang/fr.json",encoding="utf-8"))
+print("asks",[k for k in F["ask"] if k not in D["ask"]],"say",[k for k in F["say"] if k not in D["say"]],"mots",[k for k in F["words"] if k not in W],"sections",[k for k in F if k not in D])

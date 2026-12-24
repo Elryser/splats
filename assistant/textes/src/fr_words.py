@@ -1,0 +1,61 @@
+# -*- coding: utf-8 -*-
+# Le vocabulaire français : ce que chaque chose peut s'appeler à voix haute. " / " sépare, "(x)" facultatif, "(x|y)" l'un des deux.
+W = {
+ # ce qu'on compte
+ "wr": "win rate / taux de victoire(s) / pourcentage de victoire(s) / pourcentage / pour cent de victoire(s) / win ratio / taux",
+ "win": "victoire(s) / win / matchs gagnés / gagné / gagne / remporté",
+ "loss": "défaite(s) / matchs perdus / perdu / perds",
+ "game": "match(s) / partie(s) / game(s)",
+ "kill": "kill(s) / élimination(s) / kil / tué / tue / frag",
+ "assist": "assist / assistance(s) / passe(s)",
+ "ka": "kills et assist / éliminations et assistances",
+ "death": "mort(s) / meurs / fois mort",
+ "kd": "ratio / ratio kills morts / ratio éliminations morts / k d",
+ "special": "spéciaux / spécial(e) / spéciales / arme(s) spéciale(s)",
+ "paint": "encrage / encré / encre / points d'encrage / points d'encre / peinture / peint",
+ "ko": "k o",
+ "time": "temps / heures",
+ "duration": "durée / dure / duré",
+ "xp": "x p / expérience / puissance / puissance x",
+ "point": "points",
+ "medal": "médaille(s)",
+ "streak": "de suite / d'affilée",
+ # comment on compte
+ "avg": "en moyenne / par match / par partie / moyenne / ma moyenne / d'habitude",
+ "min": "par minute / à la minute",
+ "total": "en tout / au total / total",
+ "max": "maximum / au maximum / record / plus gros / plus grand / plus grosse / au mieux",
+ "last": "(le|au|du|mon) dernier match / (la|à la) dernière partie / dernier match",
+ "prev": "(l'|mon |le |du |au )avant dernier match / (le|du|au) match d'avant / celui d'avant / avant dernier match",
+ # quand
+ "day": "aujourd'hui / ce soir / ce matin / cet après-midi / de la journée / de la soirée",
+ "yesterday": "hier / hier soir",
+ "week": "cette semaine / de la semaine",
+ "lastweek": "la semaine dernière / la semaine passée / de la semaine dernière",
+ "month": "ce mois ci / ce mois / du mois",
+ "lastmonth": "le mois dernier / le mois passé / du mois dernier",
+ "season": "cette saison / de la saison / la saison en cours",
+ "lastseason": "la saison dernière / la saison passée / la saison d'avant / la saison précédente / de la saison dernière",
+ "session": "cette session / de la session / ma session / la session / depuis tout à l'heure / depuis le début de la session",
+ "lastsession": "ma dernière session / la dernière session / la session d'avant",
+ "year": "cette année",
+ "ever": "depuis le début / depuis toujours / de tous les temps / depuis le début du jeu",
+ # quel classement
+ "best": "meilleur(e)(s) / le mieux / plus fort(e) / plus fort / mieux",
+ "worst": "pire(s) / le moins bien / plus mauvais(e) / mauvais / moins bien / éviter / plus faible",
+ "most": "le plus / le plus de / le plus souvent / la plus / les plus / plus souvent",
+ "least": "le moins / le moins de / le moins souvent",
+ # par quoi
+ "g.map": "map(s) / carte(s) / terrain(s) / stage(s)",
+ "g.weapon": "arme(s)",
+ "g.rule": "mode(s) / règle(s)",
+ "g.hour": "heure(s) / moment(s)",
+ "g.day": "jour(s) / jour de la semaine / journée",
+ "g.mate": "coéquipier(s) / partenaire(s) / ami(s) / pote(s) / mate(s) / avec qui",
+ "g.foe": "joueur(s) / adversaire(s) / ennemi(s) / contre qui",
+ "g.build": "build(s) / stuff(s) / équipement(s)",
+ "with": "avec / au / dans mon équipe / allié / alliée",
+ "against": "contre / face à / en face / adverse(s) / ennemie(s)",
+}
+RULES = {"zones": "zone(s) / défense de zone(s)", "tower": "tour / expédition / expédition risquée", "rainmaker": "mission / mission bazooka / bazooka / bazooka carpe / mission bazooka carpe", "clams": "palourdes / pluie de palourdes", "turf": "guerre de territoire / territoire"}
+MODES = {"x": "match(s) x / en x / x", "anarchy": "anarchie", "anarchy_series": "série(s) / anarchie série(s) / en série", "anarchy_open": "ouvert(e) / anarchie ouvert(e) / open / en ouvert", "turf": "guerre de territoire / territoire", "private": "privé(e)(s) / partie(s) privée(s) / scream / entraînement(s)", "fest": "festival / fest", "challenge": "défi(s)"}

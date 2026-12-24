@@ -1,0 +1,80 @@
+est-ce que je fais plus de kills en tour ou en zones | stat kills
+c'est quoi mon ratio avec le Rouleau | stat kd weapon=roller
+j'ai gagné combien de matchs aujourd'hui | stat wins period=day
+j'ai perdu combien de fois hier soir | stat losses period=yesterday
+je meurs combien de fois par match en palourdes | stat deaths rule=clams
+mon taux de victoire du mois dernier | stat wr period=lastmonth
+combien de spéciaux par match avec le Seauceur | stat specials weapon=slosher
+je fais combien d'encrage en moyenne | stat paint avg
+mon pire mode de jeu | worst rule wr
+quelle est la map où je gagne le moins | worst map wr
+sur quel terrain je suis le plus fort | best map wr
+mon arme la plus jouée cette saison | most weapon games
+quelle arme je joue le mieux en tour | best weapon wr rule=tower
+est-ce que je gagne plus le soir que l'après-midi | fact daypart
+à quelle heure je perds le plus | worst hour wr
+le jeudi je joue bien | stat wr
+combien d'heures de jeu cette saison | stat time period=season
+tu peux me dire mon xp en palourdes | ask xp
+mon xp max en zones | ask peak
+il me manque combien pour le top cinq cents en tour | ask top
+quand reviennent les zones | ask when
+les prochaines zones c'est quand | ask when
+c'est quoi les maps après | ask next
+il y a quoi demain soir en match x | fact rotationat
+on joue quoi à vingt heures | fact rotationat
+et dans deux heures | fact rotationat
+est-ce que je devrais continuer | ask continue
+faut que j'arrête non | ask continue
+donne-moi un conseil | ask tip
+pourquoi j'ai perdu | ask why
+qu'est-ce que je peux améliorer | ask tip
+j'ai un build qui marche bien | fact bestbuild
+combien de fois j'ai joué sur Manta Maria | stat games map=manta
+montre-moi les builds du Calibre 2000 | page analysis/builds
+ouvre les rotations | page rotations
+va voir mes succès | page achievements
+affiche-moi les statistiques en zones | page analysis
+va sur la page des sessions | page sessions
+reviens sur l'accueil | page home
+passe en palourdes | cmd filter
+remets toutes les armes | cmd filter
+descends un peu | cmd down
+ferme cette fenêtre | cmd close
+cherche le Rouleau | cmd search
+coupe les notifications | cmd toggle
+mets le fond bleu nuit | cmd theme
+quel est mon niveau dans le jeu | fact level
+j'ai débloqué combien de succès | fact achcount
+combien de badges il me manque | fact badgeleft
+mon rang en anarchie | ask rank
+qui est le meilleur de mon équipe | fact teamkills
+notre taux de victoire en équipe | stat wr
+combien de temps dure mes sessions | fact sessions
+est-ce que je tilte | fact pause
+combien de matchs avant de fatiguer | fact ideal
+qu'est-ce que je dois porter comme bonus | fact effects
+mon meilleur coéquipier c'est qui | best mate wr
+contre quoi je perds le plus | worst foe wr
+est-ce que les chargeurs me posent problème | stat wr foe=charger
+combien de victoires d'affilée au maximum | stat winstreak
+c'est quoi mon record d'encrage | stat paint max
+mon plus long match | stat duration max
+combien de points j'ai pris en zones cette semaine | stat xp rule=zones
+je suis en avance sur la saison dernière | ask ghost
+qui est en ligne | ask friends
+raconte-moi mon dernier match | ask last
+c'est quoi le mode du moment | ask now
+tu me conseilles quelle arme | ask weapon
+est-ce que mon nouveau build est mieux | fact trial
+j'ai combien de victoires au Calibre 2000 | stat wins weapon=52
+est-ce que je suis meilleur en solo | fact duo
+combien je prends par victoire en match x | fact setvalue
+c'est quoi mon plus gros score en kills | stat kills max
+je joue depuis combien de temps ce soir | ask long
+quelle map travailler | fact work
+résume ma semaine | stat wr period=week
+compare zones et tour | stat wr
+mes stats sur Supermarché Cétacé en zones | stat wr map=mako rule=zones
+active le coach | cmd toggle
+quel est le code du dernier replay | fact replay
