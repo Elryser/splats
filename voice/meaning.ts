@@ -2,7 +2,7 @@
 // which map, weapon, hour, player... comes first ("sur quelle map je meurs le plus"), and on which matches. Pure.
 import type { Rule } from "splats/types.ts";
 import { type Agg, type By, type Metric, type ModeKey, type Order, type Span, type Tagger, units, type When } from "./words.ts";
-import { list, type Speech, VERB_LAST, ways } from "./understand.ts";
+import { list, NO_SPACES, type Speech, VERB_LAST, ways } from "./understand.ts";
 
 export type Filter = {
   rule?: Rule;
@@ -84,7 +84,7 @@ export class Reader {
     for (const x of all("r.with")) if (spans.some((s) => used.has(s) && s.from >= x.s.to && s.from - x.s.to <= 1)) take(x);
     const filters = [...used], bare = units.filter((_, i) => !filters.some((s) => i >= s.from && i < s.to));
 
-    const frame = this.frame((k) => all(k).filter((x) => !told.some((t) => t.s === x.s && k.startsWith("b."))), take, f, { team, beats, cross, against: against[0] }, Object.keys(or).length > 0);
+    const frame = this.frame((k) => all(k).filter((x) => !told.some((t) => t.s === x.s && k.startsWith("b."))), take, f, { team, beats, cross, against: against[0], packed: NO_SPACES.test(text) }, Object.keys(or).length > 0);
     let got = 0, sum = 0;
     units.forEach((u, i) => {
       const w = this.weight(u);
@@ -94,7 +94,7 @@ export class Reader {
     return { frame, f, or: Object.keys(or).length ? { ...f, ...or } : null, score: sum ? got / sum : 0, units, bare, spans };
   }
 
-  private frame(all: (kind: string) => Piece[], take: (...l: (Piece | undefined)[]) => void, f: Filter, r: Record<"team" | "beats" | "cross" | "against", Piece | undefined>, twice: boolean): Frame | null {
+  private frame(all: (kind: string) => Piece[], take: (...l: (Piece | undefined)[]) => void, f: Filter, r: Record<"team" | "beats" | "cross" | "against", Piece | undefined> & { packed: boolean }, twice: boolean): Frame | null {
     const long = all("x.long")[0], short = all("x.short")[0], compare = all("v.compare")[0], filtered = Object.keys(f).length > 0;
     const m = (k: Metric | "sum") => all(`m.${k}`)[0], of = <T extends string>(kind: string, l: T[]) => l.flatMap((v) => all(`${kind}.${v}`).map((x) => ({ v, s: x.s }))).sort((a, b) => a.s.from - b.s.from);
     const orders = of<Order>("o", ["best", "worst", "most", "least"]), aggs = of<Agg>("a", ["avg", "min", "total", "max", "low", "last", "prev"]);
@@ -133,7 +133,8 @@ export class Reader {
     if (long || short) return take(long, short), agg0(long ? "max" : "low");
     // Rank points are not XP.
     const what = counted.find((x) => x.v !== "xp" || !f.mode?.startsWith("anarchy"));
-    const least = many && what && ["kill", "assist", "ka", "death", "special"].includes(what.v) ? all("n").find((x) => Number(x.v) > 1) : undefined;
+    // Not "on average"; and where the words are not apart, "이" is a two or the end of a word: only with "at least".
+    const least = many && !agg && what && ["kill", "assist", "ka", "death", "special"].includes(what.v) && (!r.packed || all("q.least")[0] || all("q.over")[0]) ? all("n").find((x) => Number(x.v) > 1) : undefined;
     if (least) return take(least, all("q.least")[0], all("q.over")[0]), { ...one(what!.v, what, game, time), count: true, least: Number(least.v) + Number(!!all("q.over")[0]) } as Frame;
     if (what?.v === "ko") return one(loss ? "koloss" : "ko", what, game);
     if (what) return one(what.v, what, time, game);

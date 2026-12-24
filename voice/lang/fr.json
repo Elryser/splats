@@ -1815,7 +1815,11 @@
   "plein écran",
   "cache la fenêtre",
   "montre-toi",
-  "ouvre spla"
+  "ouvre spla",
+  "(et|hé) la (meilleure|pire|suivante|deuxième|troisième)",
+  "(et|hé) le (meilleur|pire|suivant|deuxième|troisième)",
+  "(et|hé) les (meilleures|pires|meilleurs)",
+  "et mes {n} (meilleures|pires|meilleurs)"
  ],
  "lists": {
   "count": "kills / kill / éliminations / assist / morts / spéciaux / spéciales / victoires / défaites / matchs / parties / games / k o / médailles / points / points d'encrage / matchs x / matchs classés / matchs en anarchie",
@@ -2115,5 +2119,5 @@
   "tip": "Un conseil ?",
   "how": "Comment je fais ?"
  },
- "links": "et / et du coup / et sinon / et donc"
+ "links": "et / et du coup / et sinon / et donc / hé"
 }

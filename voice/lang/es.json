@@ -1528,7 +1528,10 @@
   "cómo gano a {weapon}",
   "y mis {count}",
   "y {rate}",
-  "y (con|contra) {weapon}"
+  "y (con|contra) {weapon}",
+  "y el (mejor|peor|siguiente|segundo|tercero)",
+  "y la (mejor|peor|siguiente|segunda|tercera)",
+  "y mis {n} (mejores|peores)"
  ],
  "lists": {
   "count": "bajas / muertes / asistencias / especiales / victorias / derrotas / partidas / medallas / puntos",

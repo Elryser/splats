@@ -237,9 +237,10 @@ jobs:
             $script:at = "47402"
             $script:log = "$demo\logs\engine.log"
             WaitFor { (Api "/api/status").sync.state -eq "ok" } "the demo" 60
-            $null = Api "/api/settings" "Post" @{ micro = @{ on = $true } }
+            # In the language whose model is here: another one would first be downloaded.
+            $null = Api "/api/settings" "Post" @{ lang = "fr-FR"; micro = @{ on = $true } }
             $m = Start-Process -FilePath "$demo\micro\SPLATS-micro.exe" -ArgumentList "`"$demo`"" -PassThru
-            WaitFor { (Api "/api/micro").mic -notin "off", "nofile" } "its language and its sentences, then the microphone"
+            WaitFor { (Api "/api/micro").mic -notin "off", "nofile" } "its language and its sentences, then the microphone" 90
             $s = Api "/api/micro"
             Write-Host "microphone: $($s.mic) $($s.code), sentences left out: $($s.left), $($s.devices.Count) device(s)"
             Stop-Process -Id $m.Id, $e.Id -Force

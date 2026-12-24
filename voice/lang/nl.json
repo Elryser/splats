@@ -1525,7 +1525,9 @@
   "wat doe ik tegen {weapon}",
   "en mijn {count}",
   "en {rate}",
-  "en (met|tegen) {weapon}"
+  "en (met|tegen) {weapon}",
+  "en (de|het) (beste|slechtste|volgende|tweede|derde)",
+  "en mijn {n} (beste|slechtste)"
  ],
  "lists": {
   "count": "splats / kills / doden / assists / specials / overwinningen / nederlagen / wedstrijden / medailles / punten",

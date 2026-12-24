@@ -1557,7 +1557,9 @@
   "was mache ich gegen {weapon}",
   "und meine {count}",
   "und {rate}",
-  "und (mit|gegen) {weapon}"
+  "und (mit|gegen) {weapon}",
+  "und (die|der|das) (beste|schlechteste|nächste|zweite|dritte)",
+  "und meine {n} (besten|schlechtesten)"
  ],
  "lists": {
   "count": "splats / kills / tode / assists / spezials / siege / niederlagen / matches / k o s / medaillen / punkte",

@@ -1504,7 +1504,9 @@
   "come batto {weapon}",
   "e i miei {count}",
   "e {rate}",
-  "e (con|contro) {weapon}"
+  "e (con|contro) {weapon}",
+  "e (il|la) (migliore|peggiore|prossima|prossimo|seconda|secondo|terza|terzo)",
+  "e le mie {n} (migliori|peggiori)"
  ],
  "lists": {
   "count": "splat / morti / assist / speciali / vittorie / sconfitte / partite / medaglie / punti",

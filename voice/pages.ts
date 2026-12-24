@@ -144,7 +144,9 @@ export class Atlas {
         const near = entry.label ? sum(q.filter((w) => !mine.has(w) && around.has(w))) : 0;
         // "Mes stats en général" is not about the settings called "Général": one word in common is not enough when others say something.
         const lone = !own && !near && q.length > 1 && q.filter((w) => mine.has(w)).length === 1 && words.filter((w) => !this.small(w)).length === 1;
-        const score = 2 * (same + near) / (asked + near + sum(mine)) * (lone ? 0.6 : 1), by = own ? "topic" : entry.label ? "label" : "title";
+        // "Jour" alone is not "Mises à jour": most of a title is said, small words too.
+        const thin = !own && !near && words.filter((w) => all.includes(w)).length * 2 < words.length;
+        const score = 2 * (same + near) / (asked + near + sum(mine)) * (lone || thin ? 0.6 : 1), by = own ? "topic" : entry.label ? "label" : "title";
         if (!best || score > best.score + 1e-9 || (score > best.score - 1e-9 && RANK[by] > RANK[best.by])) best = { entry, score, by };
       }
     }

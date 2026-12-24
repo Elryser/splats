@@ -154,7 +154,7 @@ Deno.test("the turns of phrase of each language are understood, whatever fills t
 const short = (x: Meant | null): string => {
   if (!x) return "-";
   const f = "f" in x ? x.f : x.kind === "go" && "f" in x.order ? x.order.f : {}, by = Object.entries(f).map(([k, v]) => `${k}=${v}`).join(",");
-  const what = x.kind === "ask" ? x.said.ask : x.kind === "figure" ? (x.frame.kind === "stat" ? `${x.frame.metric}${x.frame.agg ? `.${x.frame.agg}` : ""}` : `${x.frame.order} ${x.frame.by}${x.frame.metric === "wr" ? "" : ` ${x.frame.metric}`}`) : x.kind === "go" ? `!${x.order.do}${"q" in x.order ? ` ${x.order.q}` : "name" in x.order ? ` ${x.order.name}` : "theme" in x.order ? ` ${x.order.theme}` : "what" in x.order ? ` ${x.order.what}` : "n" in x.order ? ` ${x.order.n}` : ""}` : x.kind;
+  const what = x.kind === "ask" ? x.said.ask : x.kind === "figure" ? (x.frame.kind === "stat" ? `${x.frame.metric}${x.frame.agg ? `.${x.frame.agg}` : ""}${x.frame.least ? ` ≥ ${x.frame.least}` : ""}` : `${x.frame.order} ${x.frame.by}${x.frame.metric === "wr" ? "" : ` ${x.frame.metric}`}`) : x.kind === "go" ? `!${x.order.do}${"q" in x.order ? ` ${x.order.q}` : "name" in x.order ? ` ${x.order.name}` : "theme" in x.order ? ` ${x.order.theme}` : "what" in x.order ? ` ${x.order.what}` : "n" in x.order ? ` ${x.order.n}` : ""}` : x.kind;
   return `${what}${by ? ` [${by}]` : ""}`;
 };
 Deno.test("a free question: what is counted, on which matches; an order, and what it is about", () => {
@@ -165,7 +165,7 @@ Deno.test("a free question: what is counted, on which matches; an order, and wha
       ["à quelle heure je joue le mieux", "best hour"], ["comment battre un fusil", "howto [foe=class:charger]"], ["c'est quoi mon x p en zones", "xp [rule=zones]"], ["la semaine dernière", "more [when=lastweek]"], ["mon match le plus long", "duration.max"],
       ["cherche manta maria", "!search manta maria"], ["clique sur performance", "!click performance"], ["mets le thème violet", "!theme purple"], ["mets un objectif de deux mille cinq cents en tour", "!goal 2500 [rule=tower]"], ["où est-ce que je change le thème", "!where le thème"], ["filtre en palourdes", "!filter [rule=clams]"],
       ["avec qui je perds", "worstmate"], ["avec quel mate je meurs le plus", "most mate death"], ["supprime mon objectif en tour", "!goal 0 [rule=tower]"], ["mets le mode concentration", "!set focus"], ["on fait quoi à trois contre quatre", "howto"], ["comment bien commencer un match", "howto"], ["mes trois pires maps", "worst map"],
-      ["combien de matchs avec plus de huit kills en zones", "kill [rule=zones]"], ["le calibre deux mille ou le rouleau", "wr [weapon=w]"], ["c'est quoi le bilan de la semaine", "session [when=week]"], ["quand est-ce que j'ai atteint mon record en tour", "peakwhen [rule=tower]"],
+      ["combien de matchs avec plus de huit kills en zones", "kill ≥ 9 [rule=zones]"], ["le calibre deux mille ou le rouleau", "wr [weapon=w]"], ["c'est quoi le bilan de la semaine", "session [when=week]"], ["quand est-ce que j'ai atteint mon record en tour", "peakwhen [rule=tower]"],
     ]],
     ["en-US", [["how many deaths do i average in tower control", "death.avg [rule=tower]"], ["my win rate against rollers", "wr [foe=class:roller]"], ["how do i beat a charger", "howto [foe=class:charger]"], ["search for manta maria", "!search manta maria"], ["turn off the notifications", "!set notify"]]],
     ["de-DE", [["wie viele tode habe ich im schnitt in turm", "death.avg [rule=tower]"], ["meine siegquote gegen roller", "wr [foe=class:roller]"], ["was mache ich gegen einen konzentrator", "howto [foe=class:charger]"], ["gegen welche waffe verliere ich am meisten", "worst foe"], ["schalte den fokusmodus ein", "!set focus"]]],
@@ -393,6 +393,8 @@ Deno.test("rankings: as many as asked, the next one, the other end; teammates; h
     const three = await ask("mes trois pires maps");
     assert([1, 2].every((i) => three.includes(pc(worst[i].v))), `${three} ≠ ${worst.slice(0, 3).map((x) => pc(x.v))}`);
     assertMatch(await ask("et la troisième"), new RegExp(`${Math.round(worst[2].v * 100)} %|${worst[2].w}`));
+    // Heard without its name, just after: it is for SPLATS. A number alone may not be.
+    assertEquals([t.score("et la meilleure"), t.score("deux") < 1], [1, true]);
     assertMatch(await ask("et la meilleure"), new RegExp(`${Math.round(best[0].v * 100)} %|${best[0].w}`));
     // Without "et", it is a question of its own.
     await ask("où est-ce que je suis le plus nul");
@@ -405,6 +407,26 @@ Deno.test("rankings: as many as asked, the next one, the other end; teammates; h
     assertMatch(await ask("combien de matchs avec au moins 8 kills"), new RegExp(`(^|\\D)${n(8).toLocaleString("fr-FR").replace(/\s/g, "\\s?")}(\\D|$)`));
     assertMatch(await ask("combien de matchs avec plus de 8 kills"), new RegExp(`(^|\\D)${n(9).toLocaleString("fr-FR").replace(/\s/g, "\\s?")}(\\D|$)`));
     t.close();
+  });
+});
+
+Deno.test("and the best one? and the second? in every language, and as they are heard", async () => {
+  const all: Record<UiLang, string[]> = {
+    fr: ["et la meilleure", "hé la meilleure", "la meilleure", "et mes trois meilleures", "hé la deuxième", "l la troisième"], en: ["and the best", "the best one", "and my three best", "and the second one"], de: ["und die beste", "und die zweite"], es: ["y el mejor", "y el segundo"], it: ["e la migliore", "e la seconda"],
+    nl: ["en de beste", "en de tweede"], ru: ["а лучшая", "а вторая"], ja: ["一番いいのは", "二番目は"], ko: ["제일 좋은 건", "두 번째는"], "zh-CN": ["那最好的呢", "第二个呢"], "zh-TW": ["那最好的呢", "第二个呢"], // in the characters Vosk writes
+  };
+  await withApp(async (app, now) => {
+    for (const ui of UI_LANGS) {
+      await app.saveSettings({ lang: LANGS[ui], micro: { ...app.settings().micro, coach: 0 } });
+      const { t, ask } = talkTo(app, now), worst = list(speechOf(LANGS[ui]).ask.worst).flatMap(ways)[0];
+      for (const q of all[ui]) {
+        await ask(worst);
+        assertEquals([t.heard?.ask, t.score(q)], ["worst", 1], `${ui}: ${q}`);
+        const said = (await t.turn(q, { named: false }))?.parts[0]?.text ?? "";
+        assert(said && !broken.test(said) && t.heard?.text === q, `${ui}: ${q} → ${said}`);
+      }
+      t.close();
+    }
   });
 });
 

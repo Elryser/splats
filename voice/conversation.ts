@@ -280,21 +280,23 @@ export class Conversation {
   }
 
   /** The second, the third... of what has just been ranked; "et la pire ?", the other end of it. */
-  private async nthOf(raw: string, text: string): Promise<Turn | null> {
+  private next(text: string, heard = false): Prev | null {
     const p = this.prev && Date.now() - this.prev.at < MEMORY_MS ? this.prev : null, link = list(this.l.links ?? "").sort((a, b) => b.length - a.length).find((w) => text.startsWith(NO_SPACES.test(w) ? w : `${w} `));
     if (!p || !((p.m.kind === "figure" && p.m.frame.kind === "rank") || (p.m.kind === "ask" && LISTS.includes(p.m.said.ask)))) return null;
     const what = link ? text.slice(link.length).trim() : text, n = this.ordinal(what);
-    if (!n) {
-      const { units: u, spans } = this.mind.tagger.read(what, false), said = spans.flatMap((s) => s.is.map(([k]) => k)), o = (["best", "worst", "most", "least"] as const).find((x) => said.includes(`o.${x}`)), top = Number(spans.flatMap((s) => s.is).find(([k]) => k === "n")?.[1] ?? 0);
-      const was = p.m.kind === "figure" ? p.m.frame as { by: By; metric: Metric } : p.m.kind === "ask" && RANKS[p.m.said.ask] ? { by: RANKS[p.m.said.ask][0], metric: "wr" as Metric } : null;
-      if (!link || !o || !was || u.some((w, i) => this.mind.reader.weight(w) === 1 && !spans.some((s) => i >= s.from && i < s.to && s.is.some(([k]) => k.startsWith("o.") || k === "n")))) return null;
-      const m: Meant = { kind: "figure", frame: { kind: "rank", by: was.by, metric: was.metric, order: o, ...(top >= 2 && top <= 5 ? { top } : {}) }, f: "f" in p.m ? p.m.f : {}, or: null, score: 1 }, t = await this.act(m, 0, { typed: true, text });
-      if (t) this.prev = { m, nth: 0, at: Date.now() };
-      return t && this.done(raw, t);
-    }
-    const t = await this.act(p.m, n - 1, { typed: true, text });
+    if (n) return { ...p, nth: n - 1, at: Date.now() };
+    const { units: u, spans } = this.mind.tagger.read(what, false), said = spans.flatMap((s) => s.is.map(([k]) => k)), o = (["best", "worst", "most", "least"] as const).find((x) => said.includes(`o.${x}`)), top = Number(spans.flatMap((s) => s.is).find(([k]) => k === "n")?.[1] ?? 0);
+    const was = p.m.kind === "figure" ? p.m.frame as { by: By; metric: Metric } : p.m.kind === "ask" && RANKS[p.m.said.ask] ? { by: RANKS[p.m.said.ask][0], metric: "wr" as Metric } : null;
+    // Without "and", only a few words: "where am I the worst?" is a question of its own.
+    const whole = (link || u.length <= (NO_SPACES.test(what) ? 8 : 4)) && !!o && !!was && !u.some((w, i) => this.mind.reader.weight(w) === 1 && !spans.some((s) => i >= s.from && i < s.to && s.is.some(([k]) => k.startsWith("o.") || k === "n")));
+    // "Et la deuxième" may be heard "l la deuxième": its first word is the one that is lost.
+    if (!whole) return heard && !link && text.split(" ").length > 2 ? this.next(text.split(" ").slice(1).join(" ")) : null;
+    return { m: { kind: "figure", frame: { kind: "rank", by: was.by, metric: was.metric, order: o, ...(top >= 2 && top <= 5 ? { top } : {}) }, f: "f" in p.m ? p.m.f : {}, or: null, score: 1 }, nth: 0, at: Date.now() };
+  }
+  private async nthOf(raw: string, text: string, heard: boolean): Promise<Turn | null> {
+    const next = this.next(text, heard), t = next && await this.act(next.m, next.nth, { typed: true, text });
     if (!t) return null;
-    this.prev = { ...p, nth: n - 1, at: Date.now() };
+    this.prev = next;
     return this.done(raw, t);
   }
   /** "J'ai déjà joué avec Kiri ?", "c'est qui Kiri ?": a player met, by their name. */
@@ -315,7 +317,8 @@ export class Conversation {
   /** How much of a sentence is understood (0 to 1), and which of the simple questions it is: to tell a call from ordinary talk. */
   score(text: string): number {
     if (this.asked && Date.now() < this.asked.until && (this.ordinal(text) || (this.mind.known.find(text)?.score ?? 0) >= 0.85)) return 1;
-    return this.mind.mean(text)?.score ?? 0;
+    // "Et la meilleure ?" says nothing without what came before; a number alone may be about anything.
+    return (NO_SPACES.test(text) || text.includes(" ")) && this.next(text, true) ? 1 : this.mind.mean(text)?.score ?? 0;
   }
   means(text: string): string | null {
     const k = this.mind.known.find(text);
@@ -331,7 +334,7 @@ export class Conversation {
     if (reply) return this.done(raw, reply);
     const least = o.typed ? 0.5 : o.named === false ? 0.8 : 0.6;
     // "Et la deuxième ?" after a ranking; "tu connais Kiri ?".
-    const other = await this.nthOf(raw, text) ?? this.player(raw, text, o);
+    const other = await this.nthOf(raw, text, !o.typed) ?? this.player(raw, text, o);
     if (other) return other;
     let m = this.mind.mean(text), used = text;
     // Typed too fast: "combien de mort en palourdse".
@@ -505,7 +508,7 @@ export class Conversation {
   }
   /** "Le premier", "le deux", "numéro trois". */
   private ordinal(text: string): number | null {
-    const bare = spoken(text);
+    const bare = spoken(text).replace(/(は|の|呢|는|은)$/u, "").trim();
     for (const [n, s] of Object.entries(this.l.ordinals ?? {})) if (list(s).flatMap(ways).some((w) => w === bare)) return Number(n);
     const { spans, units } = this.mind.tagger.read(text), n = spans.find((s) => s.is.some(([k]) => k === "n")), acts = (s?: Span) => !!s?.is.some(([k]) => k === "go.open" || k === "go.click" || k === "v.play"), verb = spans[0]?.from === 0 && acts(spans[0]) ? spans[0] : null, end = VERB_LAST.test(text) ? spans.findLast(acts) : undefined;
     // "Ouvre le premier", "prends le deuxième".

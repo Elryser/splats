@@ -124,7 +124,8 @@ export class Coach {
       const f = winFactors(app.repo.teamRows({ accountId: id }).filter((r) => RANKED.includes(r.rule)).slice(-2400)).factors.find((x) => x.lo > 0 || x.hi < 0), metric = f && ({ kills: "kill", deaths: "death", specials: "special", paint: "paint" } as Record<string, Metric>)[f.stat];
       if (!f || !metric || (metric === "death") !== (f.coef < 0)) return;
       const of = (l: MatchRow[]) => mean(l.map((r) => r[f.stat as "kills"])), w = of(recent.filter((r) => r.outcome === "win")), l = of(recent.filter((r) => r.outcome === "loss"));
-      if (Math.abs(w - l) / Math.max(1, l) > 0.08) add({ id: `factor.${metric}`, topics: ["stats", "loss"], metric, weight: 0.75, mood: "even", key: `factor.${metric}`, how: `stat.${metric}`, vars: { x: t.n1(w), y: t.n1(l) }, aim: { metric: metric as Aim["metric"], f: {}, base: (w + l) / 2, up: metric !== "death" } });
+      // The two averages must say what the factor says: "you die less when you win" is not "5 when you win, 4.5 when you lose".
+      if (Math.abs(w - l) / Math.max(1, l) > 0.08 && w > l === (metric !== "death")) add({ id: `factor.${metric}`, topics: ["stats", "loss"], metric, weight: 0.75, mood: "even", key: `factor.${metric}`, how: `stat.${metric}`, vars: { x: t.n1(w), y: t.n1(l) }, aim: { metric: metric as Aim["metric"], f: {}, base: (w + l) / 2, up: metric !== "death" } });
     });
     // The session against the usual, and the level against the luck.
     safe(() => {

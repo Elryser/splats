@@ -72,7 +72,8 @@ export class FigureTalk {
     else if (m === "wr" && n >= 20 && (v.v >= 0.6 || v.v <= 0.4)) out.push(t.part(v.v >= 0.6 ? "up" : "even", v.v >= 0.6 ? "fig.good" : "fig.bad"));
     return out;
   }
-  private what = (m: Metric, v: number) => (this.t.has(`u.${m}`) ? tell(this.t.lang, this.t.l.say[`u.${m}`], { v: Math.abs(v) }) : "");
+  /** "Deaths", in the form that goes with the figure as it is shown: 5.03 is said "5". */
+  private what = (m: Metric, v: number) => (this.t.has(`u.${m}`) ? tell(this.t.lang, this.t.l.say[`u.${m}`], { v: DIGITS[m] === 0 ? Math.round(Math.abs(v)) : Math.round(Math.abs(v) * 10) / 10 }) : "");
 
   /** How it compares with what is usual, when both are known well enough. */
   private usual(m: Metric, agg: string | null, f: Filter, v: Value): { mood: Mood; part: Part | null } | null {
