@@ -1,5 +1,6 @@
 import {
   AGENT_NAME,
+  S3SI_LINK,
   S3SI_VERSION,
   SPLATNET3_STATINK_MAP,
   USERAGENT,
@@ -35,6 +36,7 @@ import {
   b64Number,
   gameId,
   nonNullable,
+  retryTransient,
   s3sCoopGameId,
   s3siGameId,
   urlSimplify,
@@ -48,6 +50,50 @@ const COOP_POINT_MAP: Record<number, number | undefined> = {
   2: 0,
   3: 20,
 };
+
+export type StatInkIdentity = {
+  agent: string;
+  agentVersion: string;
+  userAgent: string;
+};
+
+// stat.ink stores `agent` as a short identifier. Keep the same character set
+// as the existing CLI value (ASCII letters/digits/._-) and stay well inside
+// the field's 32-character limit.
+const GUI_AGENT_NAME = "s3si-gui";
+const agentNameRe = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/;
+
+export function resolveStatInkIdentity(
+  getEnv: (key: string) => string | undefined = (key) => {
+    try {
+      return Deno.env.get(key);
+    } catch {
+      return undefined;
+    }
+  },
+): StatInkIdentity {
+  const envValue = (key: string) => {
+    try {
+      return (getEnv(key) ?? "").trim();
+    } catch {
+      return "";
+    }
+  };
+  const explicit = envValue("S3SI_AGENT_NAME");
+  const guiClient = envValue("S3SI_CLIENT").toLowerCase() === "gui";
+  const agent = agentNameRe.test(explicit)
+    ? explicit
+    : guiClient
+    ? GUI_AGENT_NAME
+    : AGENT_NAME;
+  // The GUI bundles the same s3si.ts version/commit it runs; keep the version
+  // identical to CLI because stat.ink expects agent + agent_version together.
+  const agentVersion = S3SI_VERSION;
+  const userAgent = agent === AGENT_NAME
+    ? USERAGENT
+    : `${agent}/${agentVersion} (${S3SI_LINK})`;
+  return { agent, agentVersion, userAgent };
+}
 
 async function checkResponse(resp: Response) {
   // 200~299
@@ -66,7 +112,11 @@ class StatInkAPI {
   FETCH_LOCK = new Mutex();
   cache: Record<string, unknown> = {};
 
-  constructor(private statInkApiKey: string, private env: Env) {
+  constructor(
+    private statInkApiKey: string,
+    private env: Env,
+    private identity: StatInkIdentity = resolveStatInkIdentity(),
+  ) {
     if (statInkApiKey.length !== 43) {
       throw new Error("Invalid stat.ink API key");
     }
@@ -74,32 +124,34 @@ class StatInkAPI {
 
   requestHeaders() {
     return {
-      "User-Agent": USERAGENT,
+      "User-Agent": this.identity.userAgent,
       "Authorization": `Bearer ${this.statInkApiKey}`,
     };
   }
 
   async uuidList(type: Game["type"]): Promise<string[]> {
-    const fetch = this.env.newFetcher();
-    const response = await fetch.get({
-      url: type === "VsInfo"
-        ? `${this.statInk}/api/v3/s3s/uuid-list`
-        : `${this.statInk}/api/v3/salmon/uuid-list`,
-      headers: this.requestHeaders(),
-    });
-    await checkResponse(response);
-
-    const uuidResult: StatInkUuidList = await response.json();
-
-    if (!Array.isArray(uuidResult)) {
-      throw new APIError({
-        response,
-        json: uuidResult,
-        message: uuidResult.message,
+    return await retryTransient(async () => {
+      const fetch = this.env.newFetcher();
+      const response = await fetch.get({
+        url: type === "VsInfo"
+          ? `${this.statInk}/api/v3/s3s/uuid-list`
+          : `${this.statInk}/api/v3/salmon/uuid-list`,
+        headers: this.requestHeaders(),
       });
-    }
+      await checkResponse(response);
 
-    return uuidResult;
+      const uuidResult: StatInkUuidList = await response.json();
+
+      if (!Array.isArray(uuidResult)) {
+        throw new APIError({
+          response,
+          json: uuidResult,
+          message: uuidResult.message,
+        });
+      }
+
+      return uuidResult;
+    });
   }
 
   async postBattle(body: StatInkPostBody) {
@@ -246,47 +298,52 @@ export class StatInkExporter implements GameExporter {
   name = "stat.ink";
   private api: StatInkAPI;
   private uploadMode: string;
+  private identity: StatInkIdentity;
 
   constructor(
-    { statInkApiKey, uploadMode, env }: {
+    { statInkApiKey, uploadMode, env, identity }: {
       statInkApiKey: string;
       uploadMode: string;
       env: Env;
+      identity?: StatInkIdentity;
     },
   ) {
-    this.api = new StatInkAPI(statInkApiKey, env);
+    this.identity = identity ?? resolveStatInkIdentity();
+    this.api = new StatInkAPI(statInkApiKey, env, this.identity);
     this.uploadMode = uploadMode;
   }
   isTriColor({ vsMode }: VsHistoryDetail): boolean {
     return vsMode.mode === "FEST" && b64Number(vsMode.id) === 8;
   }
   async exportGame(game: Game): Promise<ExportResult> {
-    switch (game.type) {
-      case "VsInfo": {
-        const body = await this.mapBattle(game);
-        const { url } = await this.api.postBattle(body);
+    return await retryTransient(async (): Promise<ExportResult> => {
+      switch (game.type) {
+        case "VsInfo": {
+          const body = await this.mapBattle(game);
+          const { url } = await this.api.postBattle(body);
 
-        return {
-          status: "success",
-          url,
-        };
-      }
-      case "CoopInfo": {
-        const body = await this.mapCoop(game);
-        const { url } = await this.api.postCoop(body);
+          return {
+            status: "success",
+            url,
+          };
+        }
+        case "CoopInfo": {
+          const body = await this.mapCoop(game);
+          const { url } = await this.api.postCoop(body);
 
-        return {
-          status: "success",
-          url,
-        };
+          return {
+            status: "success",
+            url,
+          };
+        }
+        case "SideOrderInfo": {
+          return {
+            status: "skip",
+            reason: "stat.ink does not support Side Order",
+          };
+        }
       }
-      case "SideOrderInfo": {
-        return {
-          status: "skip",
-          reason: "stat.ink does not support Side Order",
-        };
-      }
-    }
+    });
   }
   async notExported(
     { type, list }: { list: string[]; type: Game["type"] },
@@ -430,6 +487,7 @@ export class StatInkExporter implements GameExporter {
       challengeProgress,
       bankaraMatchChallenge,
       listNode,
+      powerBefore,
       detail: vsDetail,
       rankBeforeState,
       rankState,
@@ -476,8 +534,8 @@ export class StatInkExporter implements GameExporter {
         ),
       ),
 
-      agent: AGENT_NAME,
-      agent_version: S3SI_VERSION,
+      agent: this.identity.agent,
+      agent_version: this.identity.agentVersion,
       agent_variables: {
         "Upload Mode": this.uploadMode,
       },
@@ -504,6 +562,11 @@ export class StatInkExporter implements GameExporter {
     if (festMatch) {
       result.fest_dragon =
         SPLATNET3_STATINK_MAP.DRAGON[festMatch.dragonMatchType];
+      const conchClash =
+        SPLATNET3_STATINK_MAP.CONCH_CLASH[festMatch.dragonMatchType];
+      if (conchClash) {
+        result.conch_clash = conchClash;
+      }
       result.clout_change = festMatch.contribution;
       result.fest_power = festMatch.myFestPower ?? undefined;
     }
@@ -559,7 +622,10 @@ export class StatInkExporter implements GameExporter {
         }
       }
     }
-    if (knockout) {
+    // stat.ink documents `knockout` as meaningless for Turf War / Tricolor
+    // Turf War (no knockout condition), so leave it unset there instead of
+    // always sending "no" for `NEITHER`.
+    if (knockout && rule !== "TURF_WAR" && rule !== "TRI_COLOR") {
       result.knockout = knockout === "NEITHER" ? "no" : "yes";
     }
     result.our_team_count = myTeam?.result?.score ?? undefined;
@@ -606,7 +672,24 @@ export class StatInkExporter implements GameExporter {
       }
     }
 
-    result.bankara_power_after = vsDetail.bankaraMatch?.bankaraPower?.power;
+    const bankaraPowerAfter = vsDetail.bankaraMatch?.bankaraPower?.power;
+    if (typeof bankaraPowerAfter === "number") {
+      result.bankara_power_after = bankaraPowerAfter;
+      if (typeof powerBefore?.bankaraPower === "number") {
+        result.bankara_power_before = powerBefore.bankaraPower;
+      }
+    }
+
+    // Series Weapon Power (Anarchy Series, Splatoon 3 v10.0.0+). SplatNet 3
+    // only reports the value after the battle; `powerBefore` chains it from the
+    // previous battle of the same series when that value is known.
+    const seriesWeaponPower = vsDetail.bankaraMatch?.weaponPower;
+    if (typeof seriesWeaponPower === "number") {
+      result.series_weapon_power_after = seriesWeaponPower;
+      if (typeof powerBefore?.seriesWeaponPower === "number") {
+        result.series_weapon_power_before = powerBefore.seriesWeaponPower;
+      }
+    }
 
     if (rankBeforeState && rankState) {
       result.rank_before_exp = rankBeforeState.rankPoint;
@@ -883,8 +966,8 @@ export class StatInkExporter implements GameExporter {
         ...memberResults.map((p) => this.mapCoopPlayer(false, p)),
       ]),
       bosses,
-      agent: AGENT_NAME,
-      agent_version: S3SI_VERSION,
+      agent: this.identity.agent,
+      agent_version: this.identity.agentVersion,
       agent_variables: {
         "Upload Mode": this.uploadMode,
       },

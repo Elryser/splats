@@ -1,6 +1,7 @@
 import { AGENT_NAME, S3SI_VERSION, USERAGENT } from "../constant.ts";
 import {
   Color,
+  DragonMatchType,
   ExportResult,
   Game,
   GameExporter,
@@ -13,7 +14,9 @@ import {
 import { base64, msgpack, Mutex } from "../../deps.ts";
 import { APIError } from "../APIError.ts";
 import { Env } from "../env.ts";
+import { retryTransient } from "../utils.ts";
 import {
+  CloutMultiplier,
   Gear,
   Player,
   Rank,
@@ -52,24 +55,26 @@ class SplashcatAPI {
   }
 
   async uuidList(): Promise<string[]> {
-    const fetch = this.env.newFetcher();
-    const response = await fetch.get({
-      url: `${this.splashcat}/battles/api/recent/`,
-      headers: this.requestHeaders(),
-    });
-    await checkResponse(response);
-
-    const recentBattlesData: SplashcatRecentBattleIds = await response.json();
-    const recentBattleIds = recentBattlesData.battle_ids;
-
-    if (!Array.isArray(recentBattleIds)) {
-      throw new APIError({
-        response,
-        json: recentBattlesData,
+    return await retryTransient(async () => {
+      const fetch = this.env.newFetcher();
+      const response = await fetch.get({
+        url: `${this.splashcat}/battles/api/recent/`,
+        headers: this.requestHeaders(),
       });
-    }
+      await checkResponse(response);
 
-    return recentBattleIds;
+      const recentBattlesData: SplashcatRecentBattleIds = await response.json();
+      const recentBattleIds = recentBattlesData.battle_ids;
+
+      if (!Array.isArray(recentBattleIds)) {
+        throw new APIError({
+          response,
+          json: recentBattlesData,
+        });
+      }
+
+      return recentBattleIds;
+    });
   }
 
   async postBattle(body: SplashcatUpload) {
@@ -141,31 +146,33 @@ export class SplashcatExporter implements GameExporter {
     this.uploadMode = uploadMode;
   }
   async exportGame(game: Game): Promise<ExportResult> {
-    if (game.type === "VsInfo") {
-      const battle = await this.mapBattle(game);
-      const body: SplashcatUpload = {
-        battle,
-        data_type: "splashcat",
-        uploader_agent: {
-          name: AGENT_NAME,
-          version: S3SI_VERSION,
-          extra: `Upload Mode: ${this.uploadMode}`,
-        },
-      };
-      const resp = await this.api.postBattle(body);
+    return await retryTransient(async (): Promise<ExportResult> => {
+      if (game.type === "VsInfo") {
+        const battle = await this.mapBattle(game);
+        const body: SplashcatUpload = {
+          battle,
+          data_type: "splashcat",
+          uploader_agent: {
+            name: AGENT_NAME,
+            version: S3SI_VERSION,
+            extra: `Upload Mode: ${this.uploadMode}`,
+          },
+        };
+        const resp = await this.api.postBattle(body);
 
-      return {
-        status: "success",
-        url: resp.battle_id
-          ? `https://splashcat.ink/battles/${resp.battle_id}/`
-          : undefined,
-      };
-    } else {
-      return {
-        status: "skip",
-        reason: "Splashcat does not support Salmon Run or Side Order",
-      };
-    }
+        return {
+          status: "success",
+          url: resp.battle_id
+            ? `https://splashcat.ink/battles/${resp.battle_id}/`
+            : undefined,
+        };
+      } else {
+        return {
+          status: "skip",
+          reason: "Splashcat does not support Salmon Run or Side Order",
+        };
+      }
+    });
   }
 
   static getGameId(id: string) {
@@ -294,9 +301,9 @@ export class SplashcatExporter implements GameExporter {
       knockout: vsDetail.knockout ?? undefined,
       splatfest: vsDetail.vsMode.mode === "FEST"
         ? {
-          cloutMultiplier: vsDetail.festMatch?.dragonMatchType === "NORMAL"
-            ? "NONE"
-            : (vsDetail.festMatch?.dragonMatchType ?? undefined),
+          cloutMultiplier: splashcatCloutMultiplier(
+            vsDetail.festMatch?.dragonMatchType,
+          ),
           power: vsDetail.festMatch?.myFestPower ?? undefined,
         }
         : undefined,
@@ -355,5 +362,25 @@ export class SplashcatExporter implements GameExporter {
       primaryAbility: gear.primaryGearPower.name,
       secondaryAbilities: gear.additionalGearPowers.map((i) => i.name),
     };
+  }
+}
+
+/**
+ * Splashcat only knows the three Dragon (10x/100x/333x) multipliers. Conch
+ * Clash battles are a different Splatfest mode and must not be reported as
+ * one of them, so they are left unset instead of being mislabelled.
+ */
+export function splashcatCloutMultiplier(
+  dragonMatchType: DragonMatchType | undefined | null,
+): CloutMultiplier | undefined {
+  switch (dragonMatchType) {
+    case "NORMAL":
+      return "NONE";
+    case "DECUPLE":
+    case "DRAGON":
+    case "DOUBLE_DRAGON":
+      return dragonMatchType;
+    default:
+      return undefined;
   }
 }
