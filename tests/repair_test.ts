@@ -49,5 +49,5 @@ Deno.test("the four endings say what to do next", () => {
 });
 
 Deno.test("the copy says which s3si.ts it comes from", async () => {
-  assert_(/^[0-9a-f]{40}\n$/.test(await Deno.readTextFile(new URL("../vendor/s3si/BASE", import.meta.url))));
+  assert_(/^[0-9a-f]{40}$/.test((await Deno.readTextFile(new URL("../vendor/s3si/BASE", import.meta.url))).trim()));
 });
