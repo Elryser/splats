@@ -117,11 +117,17 @@ export function countDefis(repo: Repo, acc: string, gapMin: number, matches: num
   return { challenges: fresh, week: !!fresh.length && s.items.every((c) => got[c.id]), season: up, tier: tier !== seasonTier(before) ? tier : null, near };
 }
 
+/** What would come in place of challenge number `i`: none for someone who plays too few modes. */
+function replacement(s: DefiState, d: AchInput, i: number): Challenge | null {
+  const rows = inWeek(d.rows, dayOf(s.week));
+  return swapChallenge(input(d, dayOf(s.week)), s.items, i, (x) => progressOf(x, rows, d.team).value >= x.n);
+}
+
 /** Another challenge in place of number `i`, once a week. */
 export function swapDefi(repo: Repo, acc: string, i: number, gapMin: number, now = new Date()): boolean {
   const d = achInput(repo, acc, gapMin, now), s = roll(readDefis(repo, acc), d), old = s.items[i];
   if (s.swapped || !old || s.got[old.id]) return false;
-  const rows = inWeek(d.rows, dayOf(s.week)), c = swapChallenge(input(d, dayOf(s.week)), s.items, i, (x) => progressOf(x, rows, d.team).value >= x.n);
+  const c = replacement(s, d, i);
   if (!c) return false;
   save(repo, acc, { ...s, swapped: true, items: s.items.map((x, k) => (k === i ? c : x)) });
   return true;
@@ -179,9 +185,9 @@ function current(repo: Repo, acc: string, gapMin: number, now: Date) {
 export function weekPayload(repo: Repo, acc: string, loc: Localizer, gapMin: number, lang: AppLang, now = new Date()) {
   const { d, s } = current(repo, acc, gapMin, now), monday = dayOf(s.week), rows = inWeek(d.rows, monday), t = dict(lang), byKey = new Map(rows.map((r) => [r.key, r]));
   const season = seasonOf(now), today = Math.min(6, Math.max(0, Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - monday.getTime()) / DAY)));
-  const items = s.items.map((c) => {
+  const items = s.items.map((c, i) => {
     const p = progressOf(c, rows, d.team), done = p.value >= c.n || !!s.got[c.id], m = p.key ? byKey.get(p.key) : null;
-    return { id: c.id, kind: c.kind, fam: FAMS[c.kind], ...defiText(c, lang, loc, t), value: done ? c.n : p.value, max: c.n, pct: done ? 100 : Math.floor(p.value / c.n * 100), done, at: done ? s.got[c.id] ?? p.at : null, match: done && m ? m.key : null };
+    return { id: c.id, kind: c.kind, fam: FAMS[c.kind], ...defiText(c, lang, loc, t), value: done ? c.n : p.value, max: c.n, pct: done ? 100 : Math.floor(p.value / c.n * 100), done, at: done ? s.got[c.id] ?? p.at : null, match: done && m ? m.key : null, swap: !done && !s.swapped && !!replacement(s, d, i) };
   });
   // The season week by week; the one that ends in the next season is shown with that one.
   const at = seasonWeeks(season).includes(s.week) ? season : seasonOf(new Date(season.end.getTime() + DAY));

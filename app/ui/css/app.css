@@ -728,7 +728,7 @@ select.input.small { width: auto; flex: none; }
 
 /* Sets in progress (1.1): lives and the decisive-match tag */
 .set-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; }
-.decisive-tag { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 999px; background: var(--danger); color: #fff; }
+.decisive-tag { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 999px; background: var(--danger); color: var(--ink); }
 
 /* Top 500 (1.1) */
 .top500-spark { width: 100%; height: 120px; margin: 10px 0 4px; background: rgba(255,255,255,0.03); border-radius: 10px; }

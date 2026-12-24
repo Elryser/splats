@@ -33,7 +33,7 @@ export async function drawWeek(box, ctx) {
         h("article", { class: ["hb-defi", x.done ? "done" : null], tabindex: "-1" }, badge({ ...x, tier: "w" }, 176),
           h("div", {}, h("h2", {}, x.name), x.why ? h("p", {}, x.why.replace(/(\d) %/g, "$1\u00a0%")) : null),
           h("div", { class: "hb-foot" }, h("strong", { class: "num" }, x.done ? t("hub.doneOn", { day: x.at ? wd(new Date(x.at), "long") : "" }).trim() : t("ach.of", { a: n1(x.value), b: n1(x.max) })),
-            !x.done && d.canSwap && !ctx.status?.readOnly ? h("button", { type: "button", title: t("hub.swapHelp"), "aria-label": `${t("hub.swap")} : ${x.name}`, onClick: () => swap(i) }, t("hub.swap")) : null)))),
+            x.swap && !ctx.status?.readOnly ? h("button", { type: "button", title: t("hub.swapHelp"), "aria-label": `${t("hub.swap")} : ${x.name}`, onClick: () => swap(i) }, t("hub.swap")) : null)))),
       msg,
       h("section", { class: "card hb-weeks" },
         h("div", { class: "between" }, h("h2", {}, t("hub.weeks")), h("p", { class: "muted" }, t("hub.weeksFull", { a: d.weeks.filter((w) => w.done >= 3).length }))),

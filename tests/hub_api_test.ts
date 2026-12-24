@@ -22,6 +22,7 @@ Deno.test("the pages of the demo: three challenges, thirty season achievements, 
   const app = await demo();
   const w = await call(app, "GET", "/api/challenges");
   assertEquals([w.items.length, w.canSwap, w.weeks.filter((x: { now: boolean }) => x.now).length], [3, true, 1]);
+  assertEquals(w.items.filter((x: { done: boolean; swap: boolean }) => x.done && x.swap).length, 0);
   assert(w.items.every((x: { name: string; value: number; max: number }) => x.name && !/[{}]/.test(x.name) && x.value <= x.max));
   assertEquals(w, await call(app, "GET", "/api/challenges"), "drawn once");
   const s = await call(app, "GET", "/api/season");
@@ -51,7 +52,7 @@ Deno.test("the pages of the demo: three challenges, thirty season achievements, 
 Deno.test("one swap a week, never of a challenge that is done", async () => {
   const app = await demo(), before = await call(app, "GET", "/api/challenges"), i = before.items.findIndex((x: { done: boolean }) => !x.done);
   const after = await call(app, "POST", "/api/challenges/swap", { index: i });
-  assert(after.items[i].id !== before.items[i].id && !after.canSwap);
+  assert(after.items[i].id !== before.items[i].id && !after.canSwap && after.items.every((x: { swap: boolean }) => !x.swap));
   assertEquals((await call(app, "POST", "/api/challenges/swap", { index: (i + 1) % 3 })).code, "no_swap");
   assertEquals((await call(app, "GET", "/api/challenges")).items[i].id, after.items[i].id);
   app.close();

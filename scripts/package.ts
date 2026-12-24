@@ -138,14 +138,15 @@ CE QUE FAIT SPLATS
 - Mises à jour en un clic.
 
 NOUVEAU DANS LA 1.9.4
-- Gros historique : les pages s'ouvrent bien plus vite. Avec 20 000 matchs, l'accueil passe de 14 à 4 secondes, et aucune
-  autre page ne dépasse 4 secondes, contre 8 à 17 avant.
+- Gros historique : les pages s'ouvrent bien plus vite. Avec 20 000 matchs, l'accueil passe de 14 à moins de 4 secondes, et les
+  autres pages, qui en demandaient 5 à 17, s'ouvrent en moins de 3.
 - Chacun son jeu : si tu ne joues qu'en Territoire, les Rotations s'ouvrent en Territoire ; si tu ne fais que des scrims, les pages
   restent sur Privées et l'accueil montre tes derniers matchs.
 - Fenêtre sur une moitié d'écran : le bouton Territoire de l'accueil n'est plus coupé, le tableau des builds et « À retenir » tiennent.
 - Téléphone : l'horloge et les courbes de Fatigue et tilt se lisent, et les petits liens répondent mieux au doigt.
 - Matchups : la ligne de ta moyenne a sa légende au-dessus du graphique, elle était cachée par les armes.
 - Discord : toute la carte d'une fonction est cliquable, plus seulement son titre.
+- « Changer ce défi » n'apparaît que s'il y a un autre défi à te proposer.
 - Le russe et le coréen gardent le même ton partout.
 
 NOUVEAU DANS LA 1.9.3

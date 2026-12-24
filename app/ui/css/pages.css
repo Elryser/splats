@@ -935,7 +935,8 @@ button.st-map:hover { outline: 2px solid var(--muted); outline-offset: 2px; } .s
 
 /* Small links and buttons on a touch screen (1.9.4): they answer a little around them too, and nothing moves. */
 @media (pointer: coarse) {
-  :is(.logo, .footer .go, .between > a, .page > a, .rv-m a, .x-seasons summary, .th-sort, .replay-chip, .pip) { position: relative; }
-  :is(.logo, .footer .go, .between > a, .page > a, .rv-m a, .x-seasons summary, .th-sort, .replay-chip, .pip)::before { content: ""; position: absolute; inset: -10px -6px; }
+  :is(.logo, .footer .go, .between > a, .page > a, .page a.muted, .rv-m a, .x-seasons summary, .th-sort, .replay-chip, .rename-btn, .pip) { position: relative; }
+  :is(.logo, .footer .go, .between > a, .page > a, .page a.muted, .rv-m a, .x-seasons summary, .th-sort, .replay-chip, .rename-btn, .pip)::before { content: ""; position: absolute; inset: -10px -6px; }
   .pip::before { inset: -7px -2px; }
+  .toast-close { top: 0; right: 0; width: 44px; height: 44px; }
 }
