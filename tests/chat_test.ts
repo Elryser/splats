@@ -4,6 +4,7 @@ import { Chat, chatText, type Desk, marksOf, pageText, requestsOf, type Screen }
 import { AiFailure, type Message, shortList, Stopped } from "../voice/ai.ts";
 import { type Ground, Names } from "../voice/smart.ts";
 import { argsOf, Refs, Table } from "../voice/table.ts";
+import { fileURLToPath } from "node:url";
 import { createApp } from "../app/app.ts";
 import { MICRO_DEFAULT } from "../app/micro/service.ts";
 import { Pack } from "../app/micro/pack.ts";
@@ -124,7 +125,7 @@ async function whole(words: (m: Message[], n: number) => string, fn: (o: { app: 
     return Response.json({ choices: [{ message: { content: words(b.messages, bodies.length) } }], usage: { prompt_tokens: 10, completion_tokens: 5 } });
   });
   const value = <T>(value: T) => ({ value });
-  const pack = Object.create(Pack.prototype, { available: value(() => true), current: value(() => true), state: value(() => ({ brain: true, model: null, ready: false, old: false, progress: null, error: null })), sizes: value(() => ({ download: 0, disk: 0, text: 0 })), voiceDir: value(new URL("../voice", import.meta.url).pathname), install: value(() => Promise.resolve(true)) });
+  const pack = Object.create(Pack.prototype, { available: value(() => true), current: value(() => true), state: value(() => ({ brain: true, model: null, ready: false, old: false, progress: null, error: null })), sizes: value(() => ({ download: 0, disk: 0, text: 0 })), voiceDir: value(fileURLToPath(new URL("../voice", import.meta.url))), install: value(() => Promise.resolve(true)) });
   const did: string[] = [];
   Object.assign(app.micro, { pack });
   Object.assign((app.micro as unknown as { o: object }).o, { window: () => false, show: (p: string) => did.push(p) });
