@@ -140,7 +140,8 @@ CE QUE FAIT SPLATS
 NOUVEAU DANS LA 1.9.2
 - L'assistant : pose-lui n'importe quelle question, à la voix ou par écrit. Il lit toutes les pages, jusqu'aux petits chiffres,
   et calcule sur tes matchs : « combien de morts en moyenne en Tour avec le Calibre 2000 ? », « et en Zones ? », « pourquoi ? ».
-  Dis-le comme tu veux, dans les onze langues de l'interface. À l'écrit, les noms anglais du jeu passent aussi (« .52 Gal »).
+  Dis-le comme tu veux, dans les onze langues de l'interface. À l'écrit, les fautes de frappe passent, et les noms anglais du
+  jeu aussi (« .52 Gal »).
 - Il coache : un conseil tiré de tes matchs, ou de ce que font les joueurs expérimentés, avec sa réponse. Il regarde plus tard
   si le conseil a servi. « Coache-moi » pour faire le point, ou « comment battre un fusil ? », « comment on joue en Tour ? ».
   Dans Réglages, La voix, Ses conseils : souvent, de temps en temps, ou seulement si tu demandes.
@@ -156,7 +157,8 @@ NOUVEAU DANS LA 1.9.2
 - Jouer sans le son, dans Réglages, Général : malentendant ou sourd, au choix. De grands sous-titres pour tout ce que SPLATS
   dit, même par-dessus une autre fenêtre, le tour de la page qui s'allume en couleur (rien ne clignote), et la vibration du
   téléphone (Android).
-- Badges du jeu : en images, ceux qui te manquent aussi. Passe dessus pour voir ce qu'il faut faire.
+- Badges du jeu : en images, ceux qui te manquent aussi. Passe dessus pour voir ce qu'il faut faire, ou demande-le :
+  « comment avoir le badge top 3000 ? ».
 - Badges du Match X : un palier que tu as dans une division n'est plus proposé dans l'autre, les suivants le restent.
 
 NOUVEAU DANS LA 1.9.1

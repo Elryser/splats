@@ -18,8 +18,8 @@ export type Filter = {
   ally?: string;
 };
 export type Frame =
-  | { kind: "stat"; metric: Metric; agg: Agg | null; /** "How many", not a rate. */ count: boolean }
-  | { kind: "rank"; by: By; order: Order; metric: Metric };
+  | { kind: "stat"; metric: Metric; agg: Agg | null; /** "How many", not a rate. */ count: boolean; /** "My stats": the averages too. */ sum?: boolean; /** "How many matches with ten splats": that many, or more. */ least?: number }
+  | { kind: "rank"; by: By; order: Order; metric: Metric; /** "Mes trois pires maps". */ top?: number };
 export type Reading = {
   frame: Frame | null;
   f: Filter;
@@ -98,11 +98,12 @@ export class Reader {
     const long = all("x.long")[0], short = all("x.short")[0], compare = all("v.compare")[0], filtered = Object.keys(f).length > 0;
     const m = (k: Metric | "sum") => all(`m.${k}`)[0], of = <T extends string>(kind: string, l: T[]) => l.flatMap((v) => all(`${kind}.${v}`).map((x) => ({ v, s: x.s }))).sort((a, b) => a.s.from - b.s.from);
     const orders = of<Order>("o", ["best", "worst", "most", "least"]), aggs = of<Agg>("a", ["avg", "min", "total", "max", "low", "last", "prev"]);
-    const by = of<By>("b", ["foe", "map", "weapon", "rule", "hour", "day", "mate", "player", "build"]), counted = of<Metric>("m", ["ka", "kd", "kill", "assist", "death", "special", "paint", "ko", "duration", "medal", "wr", "xp"]);
+    const by = of<By>("b", ["foe", "map", "weapon", "rule", "hour", "day", "mate", "player", "build"]), counted = of<Metric>("m", ["koloss", "ka", "kd", "kill", "assist", "death", "special", "paint", "ko", "duration", "medal", "wr", "xp"]);
     const win = m("win"), loss = m("loss"), game = m("game"), play = all("v.play")[0], many = all("q.count")[0], sum = m("sum"), streak = all("m.streak")[0], time = m("time");
 
     const order = orders.find((x) => x.v === "best" || x.v === "worst") ?? orders[0], g = by[0];
-    if (g && (order || r.beats || (play && !many && g.v !== "hour"))) {
+    // "Avec qui je perds ?" needs no "the most".
+    if (g && (order || r.beats || (g.v === "mate" && (win || loss)) || (play && !many && g.v !== "hour"))) {
       let group = g.v, o: Order = order?.v ?? (r.beats ? "worst" : "most"), metric: Metric = "wr";
       if (group === "weapon" && (r.beats || r.cross || r.against)) group = "foe", take(r.beats, r.cross, r.against);
       else if (group === "weapon" && r.team) group = "ally", take(r.team);
@@ -113,11 +114,16 @@ export class Reader {
       // "The weapon that beats me the most" is the worst to meet.
       else if (r.beats) o = o === "best" || o === "least" ? "best" : "worst";
       else if (o === "most" || o === "least") metric = "game";
-      take(g, play, many, ...orders, metric === "game" ? game : undefined, ...(group === "mate" || group === "weapon" || group === "build" ? all("r.with") : []));
-      return { kind: "rank", by: group, order: o, metric };
+      const top = all("n").find((x) => Number(x.v) >= 2 && Number(x.v) <= 5);
+      take(g, play, many, top, ...orders, metric === "game" ? game : undefined, ...(group === "mate" || group === "weapon" || group === "build" ? all("r.with") : []));
+      return { kind: "rank", by: group, order: o, metric, ...(top ? { top: Number(top.v) } : {}) };
     }
     // "Qui a fait le plus de kills au dernier match ?" is about the others.
     if (all("q.who")[0] && !g && (r.team || aggs.some((x) => x.v === "last"))) return null;
+    // "Qui me fait perdre ?": a teammate.
+    if (all("q.who")[0] && !g && loss && !r.team && !aggs.length) return take(all("q.who")[0], loss, play, ...orders), { kind: "rank", by: "mate", order: "worst", metric: "wr" };
+    // "Qui me bat le plus ?": a player.
+    if (all("q.who")[0] && !g && r.beats) return take(all("q.who")[0], r.beats, ...orders, play), { kind: "rank", by: "player", order: "worst", metric: "wr" };
     const agg = aggs.find((x) => x.v !== "total") ?? aggs[0], one = (metric: Metric, ...l: (Piece | undefined)[]): Frame => {
       take(...l, ...aggs, many, play, win, loss, sum);
       return { kind: "stat", metric, agg: agg?.v ?? null, count: !!many };
@@ -127,6 +133,8 @@ export class Reader {
     if (long || short) return take(long, short), agg0(long ? "max" : "low");
     // Rank points are not XP.
     const what = counted.find((x) => x.v !== "xp" || !f.mode?.startsWith("anarchy"));
+    const least = many && what && ["kill", "assist", "ka", "death", "special"].includes(what.v) ? all("n").find((x) => Number(x.v) > 1) : undefined;
+    if (least) return take(least, all("q.least")[0], all("q.over")[0]), { ...one(what!.v, what, game, time), count: true, least: Number(least.v) + Number(!!all("q.over")[0]) } as Frame;
     if (what?.v === "ko") return one(loss ? "koloss" : "ko", what, game);
     if (what) return one(what.v, what, time, game);
     // "How long have I played" is a piece of its own.
@@ -134,12 +142,14 @@ export class Reader {
     // "My record of wins": in a row.
     if ((win || loss) && agg?.v === "max" && !many) return one(win ? "winrun" : "lossrun", game);
     if (win || loss) return one(many ? (win ? "win" : "loss") : "wr", game);
-    if (sum) return one("wr", game);
+    if (sum) return { ...one("wr", game), sum: true } as Frame;
     if (many && (game || play || f.mode)) return one("game", game);
     // "Est-ce que je joue mieux le soir ou le matin ?"
     if ((twice || filtered) && (orders.length || play || game || compare || r.beats)) return take(...orders, compare), one("wr", game);
     // "My average in Tower Control": of what is not said, so how it goes there.
     if (aggs[0]?.v === "avg" && filtered) return one("wr");
+    // "Le liquidateur ou le calibre deux mille ?"
+    if (twice) return one("wr", game);
     // "Mes dix derniers matchs", "ma saison", "en zones": what they add up to.
     return null;
   }

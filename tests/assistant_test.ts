@@ -4,12 +4,16 @@ import { type App, createApp } from "../app/app.ts";
 import { type AppLang, UI_LANGS, type UiLang } from "../app/lang.ts";
 import { startServer } from "../app/server/server.ts";
 import type { WindowOrder } from "../app/micro/brain.ts";
+import { goalsOf } from "../app/analyze/analysis_api.ts";
+import { recurring } from "../app/analyze/matchups.ts";
 import { ACCESS_DEFAULT, cleanAccess } from "../app/coach/access.ts";
+import { achPayload } from "../app/coach/achievements.ts";
+import { Localizer } from "../app/lexicon/localize.ts";
 import { notesKey } from "../voice/coach.ts";
 import { alike } from "../voice/alike.ts";
 import { Aloud } from "../voice/aloud.ts";
 import { spell } from "../voice/answers.ts";
-import { Conversation } from "../voice/conversation.ts";
+import { Conversation, gap } from "../voice/conversation.ts";
 import { callings, isForIt } from "../voice/ear.ts";
 import { Figures } from "../voice/figures.ts";
 import { figureOf, fromEnglish, SPEECH, speechOf, tell } from "../voice/langs.ts";
@@ -160,6 +164,8 @@ Deno.test("a free question: what is counted, on which matches; an order, and wha
       ["sur quelle map je meurs le plus en zones", "most map death [rule=zones]"], ["contre quelle arme je perds le plus en tour", "foe [rule=tower]"], ["mon taux de victoire contre les fusils", "wr [foe=class:charger]"], ["mon taux de victoire avec les rouleaux", "wr [weapon=class:roller]"],
       ["à quelle heure je joue le mieux", "best hour"], ["comment battre un fusil", "howto [foe=class:charger]"], ["c'est quoi mon x p en zones", "xp [rule=zones]"], ["la semaine dernière", "more [when=lastweek]"], ["mon match le plus long", "duration.max"],
       ["cherche manta maria", "!search manta maria"], ["clique sur performance", "!click performance"], ["mets le thème violet", "!theme purple"], ["mets un objectif de deux mille cinq cents en tour", "!goal 2500 [rule=tower]"], ["où est-ce que je change le thème", "!where le thème"], ["filtre en palourdes", "!filter [rule=clams]"],
+      ["avec qui je perds", "worstmate"], ["avec quel mate je meurs le plus", "most mate death"], ["supprime mon objectif en tour", "!goal 0 [rule=tower]"], ["mets le mode concentration", "!set focus"], ["on fait quoi à trois contre quatre", "howto"], ["comment bien commencer un match", "howto"], ["mes trois pires maps", "worst map"],
+      ["combien de matchs avec plus de huit kills en zones", "kill [rule=zones]"], ["le calibre deux mille ou le rouleau", "wr [weapon=w]"], ["c'est quoi le bilan de la semaine", "session [when=week]"], ["quand est-ce que j'ai atteint mon record en tour", "peakwhen [rule=tower]"],
     ]],
     ["en-US", [["how many deaths do i average in tower control", "death.avg [rule=tower]"], ["my win rate against rollers", "wr [foe=class:roller]"], ["how do i beat a charger", "howto [foe=class:charger]"], ["search for manta maria", "!search manta maria"], ["turn off the notifications", "!set notify"]]],
     ["de-DE", [["wie viele tode habe ich im schnitt in turm", "death.avg [rule=tower]"], ["meine siegquote gegen roller", "wr [foe=class:roller]"], ["was mache ich gegen einen konzentrator", "howto [foe=class:charger]"], ["gegen welche waffe verliere ich am meisten", "worst foe"], ["schalte den fokusmodus ein", "!set focus"]]],
@@ -175,6 +181,23 @@ Deno.test("a free question: what is counted, on which matches; an order, and wha
   for (const [lang, l] of all) {
     const m = mindOf(lang);
     for (const [q, what] of l) assertEquals(short(m.mean(q)), what, `${lang}: ${q}`);
+  }
+});
+
+Deno.test("the newer questions, in every language: small talk, moments of a match, dates, ranks of achievements", () => {
+  // One way of asking each, as the language files have it: the whole sentence means that and nothing else.
+  for (const ui of UI_LANGS) {
+    const l = speechOf(LANGS[ui]), m = new Mind(l, { maps: MAPS, weapons: GUNS, tiers: [{ id: "d", name: "diamant" }] }, LANGS[ui]);
+    for (const ask of ["stress", "love", "date", "sing", "salmon", "cheer", "price", "privacy", "maker", "defisleft", "peakwhen", "worstmate", "achtier", "do.clear"]) {
+      const x = list(l.ask[ask]).flatMap(ways)[0].replace("{tier}", "diamant"), k = m.mean(x);
+      assert(k?.kind === "ask" && k.said.ask === ask, `${ui} ${ask}: ${x} → ${JSON.stringify(k)}`);
+    }
+    // What to do at some point of a match: the advice of that moment.
+    for (const s of ["numbers", "open", "end", "warmup", "loss", "kill", "review", "weapon"]) {
+      assert(l.say[`pro.${s}`], `${ui} pro.${s}`);
+      const at = list(l.words![`s.${s}`]).flatMap(ways)[0], { spans } = m.tagger.read(at);
+      assert(spans.some((x) => x.is.some(([k]) => k === `s.${s}`)), `${ui} s.${s}: ${at}`);
+    }
   }
 });
 
@@ -210,6 +233,14 @@ Deno.test("the short forms of the pages, read as they are meant", () => {
   assertEquals(read("en-US", "12 W – 1 L"), "12 wins, 1 loss");
   assertEquals(read("de-DE", "12 S – 1 N"), "12 Siege, 1 Niederlage");
   assertEquals(read("es-ES", "12 V – 1 D"), "12 victorias, 1 derrota");
+  // "Set" is September in Italian, and five matches; "so" is Sunday in German, and "so".
+  assertEquals([read("it-IT", "il 42% dei tuoi set"), read("it-IT", "12 set 2026")], ["il 42% dei tuoi set", "12 settembre 2026"]);
+  assertEquals([read("de-DE", "So gewinnst du"), read("de-DE", "Mi., 23. Dez.")], ["So gewinnst du", "Mittwoch, 23. Dezember"]);
+  assertEquals([read("fr-FR", "mer. 23 déc."), read("fr-FR", "après 3+ déf."), read("fr-FR", "4 %, =")], ["mercredi 23 décembre", "après 3 défaites ou plus", "4 %"]);
+  // The names of three figures that are said in full, and the sign before a place.
+  const fr = new Aloud("fr-FR", dict("fr-FR"), speechOf("fr-FR").aloud), en = new Aloud("en-US", dict("en-US"), speechOf("en-US").aloud);
+  assertEquals(fr.sentences({ title: "x", lines: [["K/A/D", "7 / 4 / 5"]] }), ["7 éliminations, 4 assistances, 5 morts."]);
+  assertEquals(en.text("splats + assists"), "splats and assists");
 });
 
 // ------------------------------------------------------------------ on real matches
@@ -332,6 +363,80 @@ Deno.test("what follows a question stays on the same side, and asks when the nex
     await ask("c'est quoi la suite");
     assertMatch(await ask("et en palourdes ?"), /^(Palourdes|C'est maintenant|Je ne vois pas de Palourdes)/);
     t.close();
+  });
+});
+
+Deno.test("typed too fast: letters missing or swapped, and the short forms of messages", async () => {
+  assertEquals([gap("palourdse", "palourdes", 2), gap("mort", "morts", 2), gap("zones", "tour", 2)], [1, 1, 3]);
+  await withApp(async (app, now) => {
+    await app.saveSettings({ lang: "fr-FR", micro: { ...app.settings().micro, coach: 0 } });
+    const { t, ask } = talkTo(app, now), same = async (a: string, b: string) => assertEquals(await ask(a), await ask(b), a);
+    await same("cb de mort en palourdse", "combien de morts en palourdes");
+    await same("jsuis a combien en zones", "je suis à combien en zones");
+    await same("c koi mon wr en tuor", "c'est quoi mon taux de victoire en tour");
+    await same("y a quoi demain a 21h", "il y a quoi demain à 21 heures");
+    // A word that SPLATS knows is left as it is, and nonsense stays nonsense.
+    assertEquals(t.heard?.ask, "at");
+    assertMatch(await ask("blorf zindou kapla"), /pas (compris|saisi)|échappé/);
+    // What was not understood is not given back as a guess.
+    assert(!/blorf/.test(await ask("blorf zindou")));
+    t.close();
+  });
+});
+
+Deno.test("rankings: as many as asked, the next one, the other end; teammates; how many matches reach a figure", async () => {
+  await withApp(async (app, now) => {
+    const id = app.accountId!, rows = app.repo.allMatches({ accountId: id }), g = new Figures({ rows, team: () => app.repo.teamRows({ accountId: id }), gapMin: 60, now });
+    await app.saveSettings({ lang: "fr-FR", micro: { ...app.settings().micro, coach: 0 } });
+    const { t, ask } = talkTo(app, now);
+    const worst = g.rank("map", "wr", "worst", {}).list, best = g.rank("map", "wr", "best", {}).list, pc = (v: number) => `${Math.round(v * 100)} %`;
+    const three = await ask("mes trois pires maps");
+    assert([1, 2].every((i) => three.includes(pc(worst[i].v))), `${three} ≠ ${worst.slice(0, 3).map((x) => pc(x.v))}`);
+    assertMatch(await ask("et la troisième"), new RegExp(`${Math.round(worst[2].v * 100)} %|${worst[2].w}`));
+    assertMatch(await ask("et la meilleure"), new RegExp(`${Math.round(best[0].v * 100)} %|${best[0].w}`));
+    // Without "et", it is a question of its own.
+    await ask("où est-ce que je suis le plus nul");
+    assertEquals(t.heard?.ask, "worst");
+    const mate = g.rank("mate", "wr", "worst", {}).list[0];
+    assertMatch(await ask("avec qui je perds"), new RegExp(mate.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    // "More than eight" is nine or more.
+    const l = g.select({}), n = (k: number) => l.filter((r) => (r.kills ?? -1) >= k).length;
+    assertEquals([g.atLeast("kill", 8, l), g.atLeast("kill", 9, l)], [n(8), n(9)]);
+    assertMatch(await ask("combien de matchs avec au moins 8 kills"), new RegExp(`(^|\\D)${n(8).toLocaleString("fr-FR").replace(/\s/g, "\\s?")}(\\D|$)`));
+    assertMatch(await ask("combien de matchs avec plus de 8 kills"), new RegExp(`(^|\\D)${n(9).toLocaleString("fr-FR").replace(/\s/g, "\\s?")}(\\D|$)`));
+    t.close();
+  });
+});
+
+Deno.test("what a badge or an achievement asks for; a player by their name; a goal put and taken away", async () => {
+  await withApp(async (app, now) => {
+    const id = app.accountId!;
+    await app.saveSettings({ lang: "fr-FR", micro: { ...app.settings().micro, coach: 0 } });
+    const server = await startServer({ app, basePort: 47890 });
+    try {
+      Deno.mkdirSync(app.paths.run, { recursive: true });
+      const { t, ask } = talkTo(app, now), all = achPayload(app.repo, id, new Localizer(app.repo.lexicon(), "fr-FR"), 60, "fr-FR", now).items, one = all.find((x) => x.done && x.name && x.desc)!, todo = all.find((x) => !x.done && x.name && x.desc)!;
+      assertMatch(await ask(`c'est quoi le succès ${one.name}`), /déjà/);
+      const how = await ask(`comment débloquer le succès ${todo.name}`);
+      assert(how.toLowerCase().includes(todo.name!.toLowerCase()) && !/déjà/.test(how), how);
+      assertMatch(await ask("comment avoir un truc qui n'existe pas"), /ne trouve pas/);
+      const met = recurring(app.repo.teamRows({ accountId: id }), 0)[0];
+      assertMatch(await ask(`tu connais ${met.name} ?`), new RegExp(`${met.with.n} match|${met.with.n.toLocaleString("fr-FR")}`));
+      assertMatch(await ask("j'ai déjà joué avec Personne Du Tout ?"), /pas ce joueur|aucun de tes matchs/);
+      await ask("mon objectif c'est 2500 en tour");
+      assertEquals(goalsOf(app.repo, id).tower, 2500);
+      await ask("supprime mon objectif en tour");
+      assertEquals(goalsOf(app.repo, id).tower ?? null, null);
+      assertMatch(await ask("supprime mon objectif en tour"), /pas d'objectif/);
+      // The switch of the sounds, and nothing of the voice.
+      await ask("coupe les sons");
+      assertEquals([app.settings().access.sound, app.settings().voice.on], [false, false]);
+      await ask("remets les sons");
+      assertEquals(app.settings().access.sound, true);
+      t.close();
+    } finally {
+      await server.close();
+    }
   });
 });
 

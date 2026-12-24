@@ -1,7 +1,7 @@
 // The words of a question (1.9.2): what each piece of a sentence stands for, in every language of the app. "combien de kills
 // en moyenne en zones avec le calibre deux mille" is [kills] [average] [Splat Zones] [.52 Gal], whatever comes in between.
 //   lang/*.json, "words": a piece → its ways of being said. m. what is counted (m.sum: a summary), a. how, o. which one,
-//   b. by what, w. when, r. with or against, q.count "how many", v.play "I play", v.howto "how do I", v.beat the same against a weapon. last.n and after.n hold a number. The
+//   b. by what, w. when, s. a moment of a match ("à trois contre quatre"), r. with or against, q.count "how many", v.play "I play", v.howto "how do I", v.beat the same against a weapon. last.n and after.n hold a number. The
 //   rules, the modes, the maps, the weapons and the numbers have their own lists.
 import type { AppLang } from "splats/lang.ts";
 import { list, type Named, NO_SPACES, sameOf, shortNames, type Speech, units, ways } from "./understand.ts";
@@ -50,7 +50,11 @@ export class Tagger {
     for (const [c, s] of Object.entries(l.classes ?? {})) put("weapon", `class:${c}`, s);
     for (const x of more) this.add(x.kind, x.value, x.way);
   }
+  /** Every word it knows, as it is written. */
+  readonly ways = (): string[] => [...this.known];
+  private known = new Set<string>();
   private add(kind: string, value: string, way: string) {
+    this.known.add(way);
     const u = units(way, this.same);
     if (this.letters && !NO_SPACES.test(way) && way.length > 1) this.put(kind, value, [...way.toLowerCase().replace(/[\s'’-]+/g, "")]);
     this.put(kind, value, u);

@@ -36,7 +36,7 @@ export const VOSK: Item = {
 };
 const EXE = "SPLATS-micro.exe", VOICE = "SPLATS-voix.zip";
 /** Once unpacked. */
-const VOICE_DISK = 1_400_000;
+const VOICE_DISK = 1_600_000;
 
 export type PackError = "download" | "bad_hash" | "not_writable";
 /** To write to SPLATS, or to talk to it as well. */

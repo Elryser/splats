@@ -140,6 +140,8 @@ export async function answer(said: Said, c: Talk): Promise<Reply> {
       return p.length ? { parts: p } : only("even", "setNone");
     }
     case "xp": {
+      // Only Match X has an XP.
+      if (c.mode && c.mode !== "x") return only("even", "page.empty");
       const { xp } = currentX(app.repo, id, rule, now), change = Math.round(cur?.xp[rule] ?? 0);
       if (xp == null) return only("even", "xpNone", { rule: ruleName(rule) });
       return { parts: [part("even", "xp", { n: n0(xp), rule: ruleName(rule) }), ...(change ? [part(change > 0 ? "up" : "soft", change > 0 ? "xpMore" : "xpLess", { n: Math.abs(change) })] : [])] };
@@ -322,8 +324,8 @@ export async function answer(said: Said, c: Talk): Promise<Reply> {
     case "top": {
       const t = await app.top500(rule as RankedRule), { xp } = currentX(app.repo, id, rule, now);
       if (t.power500 == null) return only("even", "later");
-      const gap = xp == null ? null : Math.ceil(t.power500 - xp);
-      return { parts: [part("even", "top", { n: n0(t.power500), rule: ruleName(rule) }), ...(gap == null ? [] : [gap <= 0 ? part("up", "topIn") : part("even", "topGap", { n: gap })])] };
+      const gap = xp == null ? null : Math.ceil(t.power500 - xp), place = app.repo.getProfile(id)?.extras?.xRankNow?.[rule as RankedRule];
+      return { parts: [...(place ? [part("up", "top.place", { n: n0(place), rule: ruleName(rule) })] : []), part("even", "top", { n: n0(t.power500), rule: ruleName(rule) }), ...(gap == null ? [] : [gap <= 0 ? part("up", "topIn") : part("even", "topGap", { n: gap })])] };
     }
     case "met": {
       const team = app.repo.teamRows({ accountId: id }), here = new Set(team.filter((r) => r.key === last!.key && !r.isSelf).map((r) => r.uid ?? `n:${r.name}#${r.nameId ?? ""}`)), known = recurring(team, 2).filter((x) => here.has(x.id)), x = list(known);
@@ -365,7 +367,7 @@ export async function answer(said: Said, c: Talk): Promise<Reply> {
     case "no": return { parts: [] };
     // "And in Zones?" with nothing before: that rule's X Power.
     case "and": return await answer({ ...said, ask: "xp" }, c);
-    default: return l.say[said.ask] ? only(["tired", "lag", "insult"].includes(said.ask) ? "soft" : "up", said.ask) : only("even", "missed");
+    default: return l.say[said.ask] ? only(["tired", "lag", "insult", "stress"].includes(said.ask) ? "soft" : "up", said.ask) : only("even", "missed");
   }
 }
 

@@ -6,7 +6,7 @@ import { type Filter, type Frame, Reader, type Reading } from "./meaning.ts";
 import { Atlas, type Entry } from "./pages.ts";
 import type { AppLang } from "splats/lang.ts";
 import { between, list, type Named, NO_SPACES, pieces, type Said, sentences, shortNames, type Slots, type Speech, spoken, Understanding, VERB_LAST, ways } from "./understand.ts";
-import { Tagger, units } from "./words.ts";
+import { type Span, Tagger, units } from "./words.ts";
 
 export type Meant =
   | { kind: "ask"; said: Said; f: Filter; score: number }
@@ -15,10 +15,10 @@ export type Meant =
   | { kind: "page"; entry: Entry; f: Filter; score: number }
   /** Only filters ("et en Tour ?", "la semaine dernière"): the question before, on other matches. */
   | { kind: "more"; f: Filter; score: number };
-export type Names = { maps: Named[]; weapons: Named[]; /** Every weapon met, on both sides. */ met?: Named[]; abilities?: Named[]; };
+export type Names = { maps: Named[]; weapons: Named[]; /** Every weapon met, on both sides. */ met?: Named[]; abilities?: Named[]; /** The ranks of the achievements, as the pages name them. */ tiers?: Named[] };
 
 /** The sentences that take the filters said with them ("mon record de kills" + "en Tour"). */
-export const TAKES = new Set(["best", "worst", "arsenal", "foe", "mate", "why", "tip", "better", "xp", "peak", "goal", "ghost", "top", "coach", "now", "next", "prev", "lastplayed", "lastscore", "sessions", "bestsession", "worstsession", "first", "build", "bestbuild", "last", "serieswon", "promos", "fest", "challenge", "lasttop", "lossways", "factors", "kotime", "patch", "meta", "lastxp", "teambest", "teamworst", "lastmedals", "howto", "rank"]);
+export const TAKES = new Set(["best", "worst", "arsenal", "foe", "mate", "worstmate", "bestday", "why", "tip", "better", "xp", "peak", "goal", "ghost", "top", "coach", "now", "next", "prev", "lastplayed", "lastscore", "sessions", "bestsession", "worstsession", "first", "build", "bestbuild", "last", "serieswon", "promos", "fest", "challenge", "lasttop", "lossways", "factors", "kotime", "patch", "meta", "lastxp", "teambest", "teamworst", "lastmedals", "howto", "rank", "weapon", "perday", "strong", "peakwhen"]);
 /** Those that can be about a time: "how many sessions last week". */
 const TIMED = new Set(["sessions", "bestsession", "worstsession", "longsession", "serieswon", "promos", "lastxp", "first", "teamsets", "lossways", "factors", "kotime", "missed"]);
 /** What a filter is, among the pieces of a sentence. */
@@ -37,7 +37,7 @@ export class Mind {
   private leads: string[][];
   /** The small words around a filter, as SPLATS writes them itself: "in" before a rule, "で" after a map. */
   private joints: { before: Set<string>; after: Set<string> };
-  constructor(readonly l: Speech, { maps, weapons, met = weapons, abilities = [] }: Names, lang?: AppLang) {
+  constructor(readonly l: Speech, { maps, weapons, met = weapons, abilities = [], tiers = [] }: Names, lang?: AppLang) {
     // The same weapon may have several ids in the game's text: the player's, then the first one.
     const have = new Set(weapons.map((w) => w.name));
     met = met.filter((m) => !have.has(m.name) && have.add(m.name));
@@ -57,7 +57,7 @@ export class Mind {
     this.leads = list(l.leads ?? "").flatMap(ways).map((x) => units(x, this.tagger.same)).sort((a, b) => b.length - a.length);
     const common = new Set(Object.values(l.ask).join(" ").split(/[^\p{L}\p{M}'-]+/u)), own = (all: Named[], more: Record<string, string> = {}) => [...new Set([...[...shortNames(all, common, l).values()].flat(), ...Object.values(more).flatMap(list).flatMap(ways)])];
     this.called = { map: own(maps), weapon: own([...weapons, ...met], l.classes) };
-    this.said = sentences(l, maps, weapons, abilities);
+    this.said = sentences(l, maps, weapons, abilities, tiers);
     this.known = new Understanding(l, this.said);
     /** The other ways of saying a page's titles, in this language. */
     this.topics = Object.fromEntries(Object.entries(l.topics ?? {}).map(([title, s]) => [title, list(s).flatMap(ways)]));
@@ -85,14 +85,14 @@ export class Mind {
   page = (text: string) => this.atlas?.find(units(text, this.tagger.same).slice(this.lead(units(text, this.tagger.same)))) ?? null;
 
   mean(text: string): Meant | null {
-    const r = this.reader.read(text), whole = this.closest(text), hasFilter = Object.keys(r.f).length > 0, out: { m: Meant; at: number }[] = [];
+    const r = this.reader.read(text), spans = this.tagger.read(text).spans, whole = this.asked(text, spans), hasFilter = Object.keys(r.f).length > 0, out: { m: Meant; at: number }[] = [];
     const add = (m: Meant, at: number) => out.push({ m, at });
     // Close enough to a sentence, it is that one; from afar, what the pieces say is worth more.
     const near = (score: number) => (score >= 0.9 ? score : score - (0.9 - score) * 0.6);
     if (whole) add({ kind: "ask", said: whole.said, f: r.f, score: whole.score }, near(whole.score));
     // The same without its filters: "ma pire map" in "ma pire map en palourdes".
     if (hasFilter && r.bare.some((w) => this.reader.weight(w) === 1)) {
-      const bare = this.closest(this.without(text, r));
+      const bare = this.asked(this.without(text, r), spans);
       if (bare) add({ kind: "ask", said: { ...bare.said, slots: { ...bare.said.slots, ...(r.f.rule ? { rule: r.f.rule } : {}) } }, f: r.f, score: bare.score }, near(bare.score) * (TAKES.has(bare.said.ask) ? 0.97 : 0.9));
     }
     // Or without its time only: "combien de séries j'ai gagnées cette saison".
@@ -100,10 +100,10 @@ export class Mind {
       const timeless = this.closest(this.without(text, r, isTime));
       if (timeless && TIMED.has(timeless.said.ask)) add({ kind: "ask", said: timeless.said, f: r.f, score: timeless.score }, near(timeless.score) * 0.965);
     }
-    // "Comment battre un chargeur ?": how to, about whatever is named.
-    const how = r.spans.find((s) => s.is.some(([k]) => k === "v.howto" || k === "v.beat")), to = how && (how.from <= this.lead(r.units) + 1 || NO_SPACES.test(text)) ? this.covered(r) : 0;
-    if (to > 0.6 && (Object.keys(r.f).some((k) => k !== "when" && k !== "n") || r.frame)) add({ kind: "ask", said: { ask: "howto", slots: r.f.rule ? { rule: r.f.rule } : {}, text }, f: r.f, score: to }, to * 0.99);
-    const go = readOrder(text, r, this.tagger.read(text).spans, this.reader.weight);
+    // "Comment battre un chargeur ?", "on fait quoi à trois contre quatre ?": how to, about whatever is named.
+    const how = r.spans.find((s) => s.is.some(([k]) => k === "v.howto" || k === "v.beat")), moment = r.spans.some((s) => s.is.some(([k]) => k.startsWith("s."))), to = how && (moment || how.from <= this.lead(r.units) + 1 || NO_SPACES.test(text)) ? this.covered(r) : 0;
+    if (to > 0.6 && (Object.keys(r.f).some((k) => k !== "when" && k !== "n") || r.frame || moment)) add({ kind: "ask", said: { ask: "howto", slots: r.f.rule ? { rule: r.f.rule } : {}, text }, f: r.f, score: to }, to * 0.99);
+    const go = readOrder(text, r, spans, this.reader.weight);
     if (go) add({ kind: "go", order: go.order, score: go.score }, go.score * 0.98);
     if (r.frame) add({ kind: "figure", frame: r.frame, f: r.f, or: r.or, score: r.score }, r.score * 0.97);
     // "And my matches?" after a figure: how many.
@@ -115,15 +115,23 @@ export class Mind {
     if (time) add({ kind: "ask", said: { ask: "at", slots: time.slots, text }, f: r.f, score: time.score }, time.score * 0.99);
     // A page: the whole question first ("depuis le début du jeu" may be in the title), then without its filters.
     const lead = this.lead(r.units), a = this.atlas?.find(r.units.slice(lead)) ?? null, b = hasFilter ? this.atlas?.find(r.bare.slice(this.lead(r.bare))) ?? null : null, page = a && b ? (b.score > a.score + 0.02 ? b : a) : a ?? b;
-    if (page) add({ kind: "page", entry: page.entry, f: page === a && a.by === "topic" && a.score > 0.9 ? {} : r.f, score: page.score }, page.score * (page.by === "topic" && page.score > 0.97 ? 0.985 : { topic: 0.95, title: 0.92, label: 0.9 }[page.by]) * (page.by === "topic" || !r.frame ? 1 : 0.8));
+    if (page) add({ kind: "page", entry: page.entry, f: page === a && a.by === "topic" && a.score > 0.9 ? {} : r.f, score: page.score }, page.score * (page.by === "topic" && page.score > 0.97 ? 0.985 : { topic: 0.95, title: 0.92, label: 0.9 }[page.by]) * (page.by === "topic" || !r.frame ? 1 : page.by === "label" ? 0.7 : 0.8));
     if (hasFilter && !r.frame && !(go && go.score > 0.85) && r.bare.every((w) => this.reader.weight(w) < 1)) add({ kind: "more", f: r.f, score: 0.95 }, 0.93);
     return out.sort((x, y) => y.at - x.at)[0]?.m ?? null;
   }
 
   /** The sentence it is closest to, with or without its opening ("raconte-moi mon dernier match"). */
-  private closest(text: string) {
-    const a = this.known.find(text), n = this.lead(units(text, this.tagger.same)), b = n ? this.known.find(between(text, n)) : null;
+  private closest(text: string, skip?: string) {
+    const a = this.known.find(text, skip), n = this.lead(units(text, this.tagger.same)), b = n ? this.known.find(between(text, n), skip) : null;
     return a && b ? (b.score > a.score ? b : a) : a ?? b;
+  }
+  /** "C'est quoi le bilan de la saison ?" has all the words of "ouvre le bilan de la saison", but orders nothing. The name of
+      a page alone ("mes builds") still opens it, unless something else is said that way ("mes badges"). */
+  private asked(text: string, spans: Span[]) {
+    const best = this.closest(text);
+    if (best?.said.ask !== "open" || spans.some((s) => s.is.some(([k]) => ["go.open", "go.set", "go.on"].includes(k)))) return best;
+    const other = this.closest(text, "open");
+    return this.lead(units(text, this.tagger.same)) || best.said.slots.page?.startsWith("week/") || (other?.score ?? 0) >= best.score ? other : best;
   }
   /** How many words only open the question ("c'est quoi", "est-ce que"). */
   private lead(u: string[]): number {
@@ -168,6 +176,6 @@ export class Mind {
       for (let i = from; i < to; i++) gone.add(i);
     }
     const left = words.filter((_, i) => !gone.has(i));
-    return NO_SPACES.test(text) ? left.join("") : left.join(" ").replace(/' /g, "'").replace(/ (en|sur|avec|contre|le|la|les|au|du|de)$/u, "").trim();
+    return NO_SPACES.test(text) ? left.join("") : left.join(" ").replace(/' /g, "'").replace(/ (en|sur|avec|contre|le|la|les|au|du|de|depuis|since|seit|desde|sinds)$/u, "").trim();
   }
 }

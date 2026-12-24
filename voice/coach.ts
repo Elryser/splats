@@ -27,7 +27,7 @@ import type { Metric } from "./words.ts";
 
 export type Topic = "map" | "rule" | "weapon" | "foe" | "loss" | "session" | "fatigue" | "xp" | "build" | "stats" | "review" | "challenge" | "rotation" | "luck";
 /** What the player has just asked about: the advice is about the same thing. */
-export type About = { topics?: Topic[]; metric?: Metric; f?: Filter };
+export type About = { topics?: Topic[]; metric?: Metric; f?: Filter; /** A moment of the match, or a skill: `pro.<this>`. */ pro?: string };
 /** Checked later: the figure it wants to change, and what it was. */
 type Aim = { metric: "wr" | "death" | "kill" | "special" | "paint"; f: Filter; base: number; up: boolean };
 export type Remark = {
@@ -108,7 +108,7 @@ export class Coach {
       if (gain && gain.pause > gain.direct + 0.04) add({ id: "pause", topics: ["fatigue", "session", "loss"], weight: 0.7, mood: "even", key: "pause", vars: { pause: p(gain.pause), direct: p(gain.direct) } });
       if (fat.ideal && cur && cur.keys.length >= fat.ideal.length - 2) add({ id: "ideal", topics: ["fatigue", "session"], weight: 0.95, mood: "even", key: "ideal", vars: { n: fat.ideal.length, k: cur.keys.length, p: p(fat.ideal.after) }, live: true });
       const h = fat.bestHours[0], at = h == null ? null : fat.byHour.find((x) => x.label === h || Number.parseInt(x.label) === Number(h));
-      if (at?.wr.rate) add({ id: "hour", topics: ["fatigue", "session"], weight: 0.45, mood: "up", key: "hour", vars: { h: Number.parseInt(h), p: p(at.wr.rate) } });
+      if (at?.wr.rate) add({ id: "hour", topics: ["fatigue", "session"], weight: 0.45, mood: "up", key: "hour", vars: { h: t.hour(Number.parseInt(h)), p: p(at.wr.rate) } });
     });
     // The matches where the set is decided.
     safe(() => {
@@ -232,6 +232,10 @@ export class Coach {
   private say = (r: Remark): Part => this.o.t.part(r.mood, `coach.${r.key}`, r.vars);
   has = (r: Remark) => this.o.t.has(`coach.${r.key}`);
 
+  /** What the player does well, the clearest first: findings that last, not the good news of the day. */
+  strengths(f: Filter = {}): Part[] {
+    return this.remarks.filter((r) => r.mood === "up" && !r.live && !PASSING.test(r.id) && this.has(r) && Object.entries(f).every(([k, v]) => !r.f?.[k as keyof Filter] || r.f[k as keyof Filter] === v)).sort((a, b) => b.weight - a.weight).map(this.say);
+  }
   /** One piece of advice to go with an answer, or after a match. */
   one(about: About, live = true): { part: Part; remark: Remark } | null {
     const r = this.ranked(about, live).find(this.has);
@@ -265,6 +269,7 @@ export class Coach {
   }
   private proKeys(about: About): string[] {
     const f = about.f ?? {}, on = (x: Topic) => !!about.topics?.includes(x);
+    if (about.pro && this.o.t.has(`pro.${about.pro}`)) return [`pro.${about.pro}`];
     return [
       ...(f.foe ? [`how.foe.${classOf(f.foe)}`] : []), ...(f.rule && RANKED.includes(f.rule) ? [`pro.${f.rule}`] : []),
       ...(about.metric === "death" ? ["pro.death", "pro.numbers"] : about.metric === "kill" || about.metric === "kd" ? ["pro.kill"] : about.metric === "special" ? ["pro.special"] : about.metric === "paint" ? ["pro.paint"] : []),
@@ -283,8 +288,8 @@ export class Coach {
   howto(about: About): Part[] {
     const { t, g } = this.o, f = about.f ?? {}, out: Part[] = [], w = Object.keys(f).length ? g.value("wr", null, g.select(f)) : null;
     if (w && w.n >= ENOUGH) out.push(t.part("even", f.foe ? "howto.foe" : f.weapon ? "howto.weapon" : f.map ? "howto.map" : "howto.you", { where: t.where(f), rule: f.rule ? t.rule(f.rule) : "", name: f.foe || f.weapon ? t.weapon((f.foe ?? f.weapon)!) : "", p: t.pct(w.v), n: w.n }));
-    if (!Object.keys(f).length && !about.metric && !about.topics) about = { topics: ["loss"] };
-    const pro = this.pro(f.foe ? { f } : f.weapon && !f.rule ? { ...about, topics: ["weapon"] } : f.map && !f.rule ? { ...about, topics: ["map"] } : about), mine = this.ranked({ ...about, f }, true).find((r) => this.has(r) && (f.map ? r.f?.map === f.map : f.rule ? r.f?.rule === f.rule : f.foe ? r.f?.foe === f.foe : r.metric === about.metric || !!about.topics?.some((x) => r.topics.includes(x))));
+    if (!Object.keys(f).length && !about.metric && !about.topics && !about.pro) about = { topics: ["loss"] };
+    const pro = this.pro(about.pro ? about : f.foe ? { f } : f.weapon && !f.rule ? { ...about, topics: ["weapon"] } : f.map && !f.rule ? { ...about, topics: ["map"] } : about), mine = about.pro && !Object.keys(f).length ? null : this.ranked({ ...about, f }, true).find((r) => this.has(r) && (f.map ? r.f?.map === f.map : f.rule ? r.f?.rule === f.rule : f.foe ? r.f?.foe === f.foe : r.metric === about.metric || !!about.topics?.some((x) => r.topics.includes(x))));
     if (pro) out.push(pro);
     if (mine) this.note(mine), out.push(this.say(mine));
     return out.length ? out : [t.part("even", "coach.howWhat")];
@@ -309,6 +314,8 @@ export class Coach {
     });
   }
 }
+/** Good news that is not a strength: something to come, or to finish. */
+const PASSING = /^(goal|rotation|weapon\.now|challenge|ghost|hour|luck|trial)/;
 const classOf = (weapon: string) => (weapon.startsWith("class:") ? weapon.slice(6) : weaponClass(weapon));
 /** The same advice about another map is another one. */
 const idOf = (r: Remark) => [r.id, r.f?.rule, r.f?.map, r.f?.weapon, r.f?.foe].filter(Boolean).join("|");

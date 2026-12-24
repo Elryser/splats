@@ -13,6 +13,8 @@ export type Slots = {
   /** 1.9.2: a bonus of the gear, a word to explain; a time to come (part of the day, tomorrow, in n hours). */
   ability?: string;
   term?: string;
+  /** The rank of an achievement: bronze, silver, gold, diamond. */
+  tier?: string;
   part?: string;
   day?: string;
   in?: number;
@@ -119,7 +121,7 @@ export function shortNames(all: Named[], common: Set<string> = new Set(), { figu
     return l.length === 1 || (l[0] === id && l.every((x) => family(x) === family(id)));
   };
   const each = all.map((x) => {
-    const plain = spoken(x.name), said = [...x.name.matchAll(/\d+/g)].map((m) => figures[m[0]]).filter(Boolean);
+    const plain = spoken(x.name), said = [...x.name.matchAll(/\d+/g)].filter((m) => Number(m[0]) >= 40 && m[0] !== "100").map((m) => figures[m[0]]).filter(Boolean); // "five" and "a hundred" name nothing
     const full = /\d/.test(x.name) ? spoken(x.name.replace(/\d+/g, (n) => ` ${figures[n] ?? list(numbers[n] ?? "")[0] ?? ""} `)) : plain;
     for (const w of new Set([plain, ...plain.split(" "), ...said])) seen.set(w, [...(seen.get(w) ?? []), x.id]);
     return { id: x.id, plain, full, said, called: nick[x.name] ? list(nick[x.name]) : [] };
@@ -140,7 +142,7 @@ function heardAs(name: string, sounds: Record<string, string>): string[] {
 }
 
 /** Every sentence SPLATS understands, with what it means. */
-export function sentences(l: Speech, maps: Named[], weapons: Named[], abilities: Named[] = []): Said[] {
+export function sentences(l: Speech, maps: Named[], weapons: Named[], abilities: Named[] = [], tiers: Named[] = []): Said[] {
   const common = new Set(Object.values(l.ask).join(" ").split(/[^\p{L}\p{M}'-]+/u));
   const mapNames = shortNames(maps, common, { sounds: l.sounds, nick: l.nick }), weaponNames = shortNames(weapons, common, l), out: Said[] = [];
   const values: Record<string, [Slots, string][]> = {
@@ -150,6 +152,7 @@ export function sentences(l: Speech, maps: Named[], weapons: Named[], abilities:
     page: Object.entries(l.pages).flatMap(([page, s]) => list(s).map((x): [Slots, string] => [{ page }, x])),
     n: Object.entries(l.numbers).flatMap(([n, s]) => list(s).map((x): [Slots, string] => [{ n: Number(n) }, x])),
     ability: abilities.map((a): [Slots, string] => [{ ability: a.id }, spoken(a.name)]).filter(([, x]) => x),
+    tier: tiers.map((x): [Slots, string] => [{ tier: x.id }, spoken(x.name)]),
     term: Object.entries(l.terms ?? {}).flatMap(([term, s]) => list(s).map((x): [Slots, string] => [{ term }, x])),
   };
   const put = (ask: string, text: string, slots: Slots) => {
@@ -239,19 +242,20 @@ export class Understanding {
     }
     return all > 0 && miss > all * 0.5;
   }
-  /** The closest sentence, and how close (0 to 1); null: nothing like it. With "well" and the like, then without. */
-  find(text: string): { said: Said; score: number } | null {
+  /** The closest sentence, and how close (0 to 1); null: nothing like it. With "well" and the like, then without. `skip`: all
+      but this question. */
+  find(text: string, skip?: string): { said: Said; score: number } | null {
     let bare = ` ${text} `;
     for (const f of this.fillers) bare = bare.replaceAll(` ${f} `, " ");
-    const a = this.closest(text), b = bare.trim() === text ? null : this.closest(bare.trim());
+    const a = this.closest(text, skip), b = bare.trim() === text ? null : this.closest(bare.trim(), skip);
     return a && b ? (b.score > a.score ? b : a) : a ?? b;
   }
-  private closest(s: string): { said: Said; score: number } | null {
+  private closest(s: string, skip?: string): { said: Said; score: number } | null {
     if (!s) return null;
     const words = cut(s, this.same), bag = bagOf(words), total = this.sum(bag), pairs = new Set(words.slice(1).map((w, i) => `${words[i]} ${w}`));
     let best: { said: Said; score: number } | null = null;
     for (const k of this.known) {
-      if (k.own?.length && !k.own.some((w) => bag.has(w))) continue;
+      if (k.said.ask === skip || (k.own?.length && !k.own.some((w) => bag.has(w)))) continue;
       let same = 0;
       for (const [w, n] of k.bag) same += Math.min(n, bag.get(w) ?? 0) * this.weight.get(w)!;
       if (!same) continue;

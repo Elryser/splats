@@ -130,6 +130,8 @@ export class Figures {
     }
     return null;
   }
+  /** How many of these matches have at least that much of something. */
+  atLeast = (metric: Metric, least: number, l: MatchRow[]): number => l.filter((r) => (PER_MATCH[metric]?.(r) ?? -1) >= least).length;
   /** Minutes: whole sessions when all their matches count, else the matches alone. */
   private played(l: MatchRow[]): number {
     const keys = new Set(l.map((r) => r.key));
@@ -147,6 +149,11 @@ export class Figures {
    */
   rank(by: By, metric: Metric, order: Order, f: Filter): { list: Place[]; few: boolean } {
     const l = this.select(f), groups = this.groups(by, l), down = order === "best" || order === "most";
+    // XP is where a mode stands, not a figure per match.
+    if (by === "rule" && metric === "xp") return { list: groups.flatMap((g): Place[] => {
+      const v = this.select({ mode: "x", when: "season" }).findLast((r) => r.rule === g.id && r.xpAfter != null)?.xpAfter;
+      return v == null ? [] : [{ id: g.id, name: g.name, v, n: ENOUGH, w: 0 }];
+    }).sort((a, b) => (down ? b.v - a.v : a.v - b.v)), few: false };
     const each = groups.flatMap((g): Place[] => {
       const x = this.value(metric, metric === "wr" || metric === "game" || metric === "xp" ? null : "avg", g.rows);
       return x ? [{ id: g.id, name: g.name, v: x.v, n: metric === "game" ? x.v : x.n, w: x.w }] : [];

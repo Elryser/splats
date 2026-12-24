@@ -3,17 +3,25 @@
 import type { AppLang } from "splats/lang.ts";
 import type { Dict } from "splats/i18n_server.ts";
 import type { Block } from "./pages.ts";
+import { firstOf, NO_SPACE } from "./say.ts";
 
 const NUM = /^[≈×~+−–-]?\s?\d[\d\s.,]*\s?(%|★|m\.|pts?\.?|XP|K|k|h|j|min|s)?$/u;
 export const isFigure = (s: string) => NUM.test(s.trim()) || s === "—";
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Longer names for the short ones of a language: the days and the months, from the PC itself. */
+/**
+ * Longer names for the short ones of a language: the days and the months, from the PC itself. Only beside a figure, or a day
+ * on its own: "set" is September in Italian, and five matches; "so" is Sunday in German, and "so".
+ */
 function longNames(lang: AppLang): [RegExp, string][] {
-  const out: [RegExp, string][] = [], add = (s: string, l: string) => s !== l && out.push([new RegExp(`(?<![\\p{L}\\p{N}])${escape(s)}(?![\\p{L}])`, "giu"), l]);
+  const out: [RegExp, string][] = [], add = (s: string, l: string, day = false) => {
+    if (s === l) return;
+    const w = `${escape(s)}${s.endsWith(".") ? "" : "\\.?"}`, year = lang.startsWith("en") ? "\\d" : "\\d{4}";
+    out.push([new RegExp(day ? `(?<![\\p{L}\\p{N}])${w}(?=,? ?\\d|[\\s.,)]*$)` : `(?<=\\d\\.? ?(?:de )?)${w}(?![\\p{L}])|(?<![\\p{L}\\p{N}])${w}(?= ?${year})`, "giu"), l]);
+  };
   for (let i = 0; i < 7; i++) {
     const d = new Date(2026, 1, 1 + i);
-    add(d.toLocaleDateString(lang, { weekday: "short" }), d.toLocaleDateString(lang, { weekday: "long" }));
+    add(d.toLocaleDateString(lang, { weekday: "short" }), d.toLocaleDateString(lang, { weekday: "long" }), true);
   }
   for (let i = 0; i < 12; i++) {
     const d = new Date(2026, i, 15), of = (month: "short" | "long") => new Intl.DateTimeFormat(lang, { day: "numeric", month }).formatToParts(d).find((p) => p.type === "month")!.value;
@@ -29,7 +37,7 @@ function writtenDates(lang: AppLang): [RegExp, (m: string[]) => string] | null {
   const re = new RegExp(kinds.map((p) => (p.type === "year" ? "(\\d{4})" : p.type === "literal" ? escape(p.value).replace(/ /g, "\\s") : "(\\d{1,2})")).join(""), "gu");
   return [re, (m) => {
     const of = (k: string) => Number(m[at.indexOf(k as never) + 1]);
-    return new Date(of("year"), of("month") - 1, of("day")).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+    return firstOf(lang, new Date(of("year"), of("month") - 1, of("day")).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }));
   }];
 }
 
@@ -38,11 +46,14 @@ export class Aloud {
   private names: [RegExp, string][];
   private own: [RegExp, string][];
   private helps: RegExp[] = [];
+  private and: string;
   /** `own`: the short forms of the pages in this language, and what they stand for (lang/*.json, "aloud"). */
   constructor(lang: AppLang, d: Dict, own: [string, string][] = []) {
     this.names = longNames(lang);
     this.dates = writtenDates(lang);
     this.own = own.map(([re, to]) => [new RegExp(re, "gu"), to]);
+    // "Splats + assists": the word of the language between two things; nothing where the words are not apart.
+    this.and = NO_SPACE.test(lang) ? "" : new Intl.ListFormat(lang, { type: "conjunction" }).formatToParts(["x", "z"])[1].value.trim();
     // The explanations of the pages (every text whose key says so): only read when there is nothing else.
     const walk = (o: unknown, key: string) => {
       if (typeof o === "string") {
@@ -59,6 +70,9 @@ export class Aloud {
     if (this.dates) t = t.replace(this.dates[0], (...m) => this.dates![1](m as string[]));
     for (const [re, to] of this.own) t = t.replace(re, to);
     for (const [re, to] of this.names) t = t.replace(re, to);
+    // "4 %, =" and "50 = your usual": a sign that is only for the eye.
+    t = t.replace(/\s=(?=\s*(?:[.,)]|$))/g, "").replace(/\s=\s/g, ", ").replace(/±(?=\d)/g, "");
+    if (this.and) t = t.replace(/(?<=\p{L}) \+ (?=\p{L})/gu, ` ${this.and} `);
     return t.replace(/\s*·\s*/g, ", ").replace(/\s*→\s*/g, ", ").replace(/[✎›‹←→⟶▾▴⇄]/g, " ").replace(/(?<=\d) (?=\d{3}(?!\d))/g, "").replace(/(?<=\d)\*/g, "").replace(/\s+/g, " ").replace(/\s+,/g, ",").replace(/,(\s*,)+/g, ",").replace(/^[\s,]+|[\s,:]+$/g, "");
   }
 
@@ -116,7 +130,11 @@ export class Aloud {
 /** A figure on its own, or a time on an axis. */
 const isBare = (s: string) => /^[\d\s.,:%+–−-]+$/.test(s);
 const low1 = (a: string, b: string) => b.toLocaleLowerCase().includes(a.toLocaleLowerCase());
-const dot = (s: string) => (/[.!?…。！？]$/u.test(s.trim()) ? s.trim() : `${s.trim()}.`);
+/** A sentence ends with a dot. "K/A/D" before "3 splats, 4 assists" says nothing more, nor "#" before a place, nor the dot of a title. */
+const dot = (s0: string) => {
+  const s = s0.replace(/(?<![\p{L}\p{N}])\p{L} ?\/ ?\p{L} ?\/ ?\p{L} (?:: )?(?=\D{0,8}\d)/gu, "").replace(/#\s*(?=[\d第])/gu, "").replace(/[.。]\s*:/g, " :").trim();
+  return /[.!?…。！？]$/u.test(s) ? s : `${s}.`;
+};
 
 /** The rows of the longest run of lines that have as many pieces, and the names of its columns. */
 export function table(lines: string[][]): { rows: string[][]; head: string[] | null } {

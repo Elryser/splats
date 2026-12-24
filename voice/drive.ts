@@ -18,6 +18,7 @@ export type Order =
   | { do: "set"; what: string; on: boolean }
   | { do: "theme"; theme: string }
   | { do: "lang"; lang: string }
+  /** 0: no more goal. */
   | { do: "goal"; n: number | null; f: Filter }
   | { do: "mark"; name: string }
   | { do: "where"; what: string };
@@ -61,13 +62,14 @@ export function readOrder(text: string, r: Reading, spans: Span[], weigh: (w: st
     if (name) return free({ do: "click", name });
   }
   if (go.mark && leads(go.mark.s) && about(go.mark.s)) return free({ do: "mark", name: about(go.mark.s) });
-  if (go.goal && (go.set || n)) {
+  if (go.goal && (go.clear || go.off) && !n && !one("big")) return take(go.goal, go.clear, go.off, ...filters.map((s) => ({ s }))), how({ do: "goal", n: 0, f: r.f.rule ? { rule: r.f.rule } : {} });
+  if (go.goal && (go.set || n || one("big"))) {
     const v = [...all("big"), ...all("n")].map((x) => (take(x), Number(x.v))).find((x) => x >= 500 && x <= 5000) ?? null;
     if (v || go.set) return take(go.goal, go.set, ...filters.map((s) => ({ s }))), how({ do: "goal", n: v, f: r.f.rule ? { rule: r.f.rule } : {} });
   }
   if (theme && (go.set || go.open || go.on || one("theme"))) return take(theme, go.set, go.open, go.on, one("theme")), how({ do: "theme", theme: theme.v });
   if (one("theme") && (go.set || go.filter || go.open || go.on) && units.length < 7) return free({ do: "theme", theme: "" });
-  if (lang && (go.set || go.open)) return take(lang, go.set, go.open), { ...how({ do: "lang", lang: lang.v }), score: 0.9 };
+  if (lang && (go.set || go.open || go.filter)) return take(lang, go.set, go.open, go.filter), { ...how({ do: "lang", lang: lang.v }), score: 0.9 };
   if (setting && (go.on || go.off)) {
     // "enlève" turns off, "remets" on; a word may be in both lists: the sentence's first one decides.
     const on = go.on && (!go.off || go.on.s.from < go.off.s.from || go.on.s === go.off.s && !go.clear);
@@ -80,13 +82,17 @@ export function readOrder(text: string, r: Reading, spans: Span[], weigh: (w: st
   const lost = one("m.loss"), won = one("m.win"), outcome = lost ? "loss" : won ? "win" : null, latest = one("a.last") ?? one("last"), prev = one("a.prev"), games = one("m.game"), sum = one("m.sum");
   take(...filters.map((s) => ({ s })), one("r.with"), one("r.against"));
   if (go.open) {
+    // "Mes stats de la semaine" are in the week's report: the analysis takes no dates.
+    const report = { day: "week/day-0", yesterday: "week/day-1", week: "week/week-0", lastweek: "week/week-1", month: "week/month-0", lastmonth: "week/month-1", season: "week/season-0", lastseason: "week/season-1" }[r.f.when as string];
+    if (page?.v === "analysis" && report) return take(go.open, page), how({ do: "open", page: report, f: r.f });
+    if (page?.v === "history" && (lost || won)) take(page);
     if (page && !lost && !won && !prev) {
       const other = spans.some((s) => s !== page.s && s.from > page.s.to && s.is.some(([k]) => k === "page"));
       if (!other) return take(go.open, page, latest, go.page), how({ do: "open", page: page.v, f: r.f });
     }
     if (latest || prev) return take(go.open, latest, prev, lost, won, games), how({ do: "match", back: prev ? 1 : 0, outcome, f: r.f });
     if (games || lost || won) return take(go.open, games, lost, won), how({ do: "history", outcome, f: r.f });
-    if (sum && has) return take(go.open, sum), how({ do: "open", page: "analysis/perf", f: r.f });
+    if (sum && has) return take(go.open, sum), how({ do: "open", page: report ?? "analysis/perf", f: r.f });
   }
   if (has && (go.filter || go.set || go.open)) return take(go.filter, go.set, go.open, games), how({ do: "filter", f: r.f, all: [] });
   // "La méta": the name of a page alone is not an order, but may be a question.

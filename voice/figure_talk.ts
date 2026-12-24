@@ -32,6 +32,10 @@ export class FigureTalk {
     const one = agg === "last" || agg === "prev";
     // XP moves with the matches of a time: the session's when none is said.
     if (m === "xp" && !f.when && !f.n) f = { ...f, when: g.sessions[0]?.current ? "session" : "week" };
+    if (x.least) {
+      const l = g.select(f), k = g.atLeast(m, x.least, l);
+      return [t.part(k && GOOD[m] === 1 ? "up" : "even", "fig.least", { where: t.where(f), v: k, k: x.least, what: this.what(m, x.least), m: l.length })];
+    }
     if (["kill", "assist", "ka", "death", "special", "paint"].includes(m) && !agg) agg = x.count && (f.when === "day" || f.when === "yesterday" || f.when === "session" || f.when === "lastsession") ? "total" : "avg";
     const l = g.select(f), v = g.value(m, agg, l), where = t.where(f);
     if (!v || (m === "wr" && !v.n)) return [t.part("even", "fig.none", { where })];
@@ -59,6 +63,11 @@ export class FigureTalk {
     else if (agg === "total") say("fig.total", { what: this.what(m, v.v), n: l.length });
     else say("fig.avg", { what: this.what(m, v.v) });
     if (few()) return out;
+    // "Mes stats": what a match looks like, too.
+    if (x.sum) {
+      const [k, d, s] = (["kill", "death", "special"] as const).map((y) => g.value(y, "avg", l)?.v);
+      if (k != null && d != null && s != null) return [...out, t.part("even", "fig.sum", { k: t.n1(k), d: t.n1(d), s: t.n1(s) })];
+    }
     if (usual?.part) out.push(usual.part);
     else if (m === "wr" && n >= 20 && (v.v >= 0.6 || v.v <= 0.4)) out.push(t.part(v.v >= 0.6 ? "up" : "even", v.v >= 0.6 ? "fig.good" : "fig.bad"));
     return out;
@@ -89,17 +98,17 @@ export class FigureTalk {
     return [...out, Math.abs(gap) < (GAP[m] ?? Math.max(0.4, b.v * 0.08)) ? t.part("even", "fig.orEven") : t.part("up", "fig.orBest", { a: gap * dir > 0 ? A : B })];
   }
 
-  /** Which one comes first, and the next one. `skip`: "another one". */
+  /** Which one comes first, and the next one (as many as asked). `skip`: "another one". */
   first(x: Extract<Frame, { kind: "rank" }>, f: Filter, skip = 0): Part[] {
-    const { t, g } = this, { list, few } = g.rank(x.by, x.metric, x.order, f), a = list[skip], b = list[skip + 1], where = t.where(f);
+    const { t, g } = this, { list, few } = g.rank(x.by, x.metric, x.order, f), a = list[skip], after = skip ? [] : list.slice(1, x.top ?? 2), where = t.where(f);
     if (!a || (list.length < 2 && !skip && x.metric !== "game")) return [t.part("even", "rank.none", { where })];
-    const name = (p: Place) => (x.by === "map" ? t.stage(p.id) : x.by === "weapon" || x.by === "foe" || x.by === "ally" ? t.weapon(p.id, p.name) : x.by === "rule" ? t.rule(p.id as never) : x.by === "day" ? t.weekday(Number(p.id)) : p.name);
+    const name = (p: Place) => (x.by === "map" ? t.stage(p.id) : x.by === "weapon" || x.by === "foe" || x.by === "ally" ? t.weapon(p.id, p.name) : x.by === "rule" ? t.rule(p.id as never) : x.by === "day" ? t.weekday(Number(p.id)) : x.by === "hour" ? t.hour(Number(p.id)) : p.name);
     const vars = { where, name: name(a), n: a.n, w: a.w, p: t.pct(a.v), v: a.v, x: this.number(x.metric, a.v), what: this.what(x.metric, a.v) }, own = `rank.${x.by}.${x.order}`;
     const mood: Mood = x.order === "worst" ? "even" : "up";
-    const key = x.metric === "wr" ? (t.has(own) ? own : `rank.${x.order === "worst" || x.order === "least" ? "worst" : "best"}`) : x.metric === "game" ? (t.has(own) ? own : `rank.${x.order === "least" ? "least" : "most"}`) : "rank.value";
+    const key = x.metric === "xp" && x.by === "rule" ? "rank.xp" : x.metric === "wr" ? (t.has(own) ? own : `rank.${x.order === "worst" || x.order === "least" ? "worst" : "best"}`) : x.metric === "game" ? (t.has(own) ? own : `rank.${x.order === "least" ? "least" : "most"}`) : "rank.value";
     const out = [t.part(mood, key, vars)];
-    if (few && x.metric === "wr") out.push(t.part("even", "fig.few", { n: a.n }));
-    else if (b && !skip) out.push(t.part("even", t.has(`rank.${x.by}.next`) ? `rank.${x.by}.next` : x.metric === "game" ? "rank.nextN" : "rank.next", { name: name(b), x: x.metric === "wr" ? t.pc(b.v) : x.metric === "game" ? this.t.n0(b.v) : this.number(x.metric, b.v) }));
+    if (few && x.metric === "wr") return [...out, t.part("even", "fig.few", { n: a.n })];
+    for (const b of after) out.push(t.part("even", t.has(`rank.${x.by}.next`) ? `rank.${x.by}.next` : x.metric === "game" ? "rank.nextN" : "rank.next", { name: name(b), x: x.metric === "wr" ? t.pc(b.v) : x.metric === "game" ? this.t.n0(b.v) : this.number(x.metric, b.v) }));
     return out;
   }
 }

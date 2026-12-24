@@ -141,7 +141,10 @@ export class Atlas {
         // One of the language's own ways is a whole sentence; a title says it in its own words, whatever is around it.
         const same = sum(all.filter((w) => mine.has(w))), asked = own ? whole : content + sum(all.filter((w) => mine.has(w) && this.small(w)));
         // The page, the tab or the title said with a line's name helps to tell which one it is.
-        const near = entry.label ? sum(q.filter((w) => !mine.has(w) && around.has(w))) : 0, score = 2 * (same + near) / (asked + near + sum(mine)), by = own ? "topic" : entry.label ? "label" : "title";
+        const near = entry.label ? sum(q.filter((w) => !mine.has(w) && around.has(w))) : 0;
+        // "Mes stats en général" is not about the settings called "Général": one word in common is not enough when others say something.
+        const lone = !own && !near && q.length > 1 && q.filter((w) => mine.has(w)).length === 1 && words.filter((w) => !this.small(w)).length === 1;
+        const score = 2 * (same + near) / (asked + near + sum(mine)) * (lone ? 0.6 : 1), by = own ? "topic" : entry.label ? "label" : "title";
         if (!best || score > best.score + 1e-9 || (score > best.score - 1e-9 && RANK[by] > RANK[best.by])) best = { entry, score, by };
       }
     }

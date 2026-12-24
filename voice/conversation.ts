@@ -10,6 +10,10 @@ import type { TeamRow } from "splats/analyze/performance.ts";
 import type { Part, Pick } from "splats/coach/voice.ts";
 import type { HeardLine, Host, WindowOrder } from "splats/micro/brain.ts";
 import { goalsOf } from "splats/analyze/analysis_api.ts";
+import { recurring } from "splats/analyze/matchups.ts";
+import { badgeFamilyPayload } from "splats/analyze/hub_api.ts";
+import { BADGE_FAMILIES } from "splats/analyze/game_badges.ts";
+import { achPayload } from "splats/coach/achievements.ts";
 import { listSeasons } from "splats/analyze/seasons.ts";
 import { SECTIONS, SETTINGS } from "splats/ui/js/settings_index.js";
 import { type Act, answer, type Question, type Talk } from "./answers.ts";
@@ -26,8 +30,8 @@ import type { By, Metric, Order as OrderOf, Span } from "./words.ts";
 import { more, MORE_ASKS } from "./more.ts";
 import { type Block, entriesOf, type Entry, type PageFilter, Pages, type Seen, TOUR } from "./pages.ts";
 import { Teller } from "./say.ts";
-import { between, list, NO_SPACES, type Said, simple, type Speech, spoken, VERB_LAST, ways } from "./understand.ts";
-import { fill } from "splats/i18n_server.ts";
+import { between, list, NO_SPACES, type Said, simple, type Speech, spoken, units, VERB_LAST, ways } from "./understand.ts";
+import { dict, fill } from "splats/i18n_server.ts";
 import { Ai } from "./ai.ts";
 import { groundOf } from "./ground.ts";
 import { type Ground, Names, Talker } from "./smart.ts";
@@ -128,15 +132,17 @@ export class Conversation {
     const maps = stageList(app.repo, id, loc), counts = [...app.repo.weaponCounts(id)].sort((a, b) => b.n - a.n);
     const weapons = counts.slice(0, WEAPONS).map((w) => ({ id: w.weaponId, name: loc.name("weapon", w.weaponId, w.weaponName) }));
     const met = loc.known("weapon").sort((a, b) => numberOf(a) - numberOf(b)).slice(0, 400).map((w) => ({ id: w, name: loc.name("weapon", w, "") })).filter((w) => w.name), abilities = loc.known("power").map((p) => ({ id: p, name: loc.name("power", p, "") })).filter((p) => p.name);
+    const tiers = Object.entries((dict(lang) as unknown as { ach: { tier: Record<string, string> } }).ach.tier).map(([id, name]) => ({ id, name }));
     const key = JSON.stringify([lang, maps, weapons, met.length, abilities.length]);
     if (key === this.built) return false;
     // Another language: what was read, found or asked in the one before is of no use.
+    this.words = null;
     if (this.lang && this.lang !== lang) Object.assign(this, { seen: [], entries: [], toured: null, prev: null, asked: null, reading: null });
     if (this.data) this.data.coach = null;
     this.built = key;
     this.lang = lang;
     this.l = speechOf(lang);
-    this.mind = new Mind(this.l, { maps, weapons, met: met.length ? met : weapons, abilities }, lang);
+    this.mind = new Mind(this.l, { maps, weapons, met: met.length ? met : weapons, abilities, tiers }, lang);
     // A name that already says something here ("zone", "blaster") stays what it is.
     this.english = lang.startsWith("en") ? [] : fromEnglish(lang, this.l, maps, [...weapons, ...met]).flatMap(([way, own]) => {
       const { units, spans } = this.mind.tagger.read(way), whole = spans.length === 1 && spans[0].to - spans[0].from === units.length ? spans[0].is.map(([k]) => k) : [], figure = whole.includes("n") || /^\d+$/.test(way);
@@ -249,6 +255,63 @@ export class Conversation {
     return s;
   }
 
+  private words: Map<string, string[]> | null = null;
+  /** A word typed wrong, as the closest one SPLATS knows: a letter too many, missing, or in the wrong place. */
+  private mend(text: string): string {
+    if (NO_SPACES.test(text)) return text;
+    const { same } = this.mind.tagger, bare = (w: string) => units(w, same)[0] ?? w;
+    if (!this.words) {
+      this.words = new Map();
+      const seen = new Set<string>(), all = [...this.mind.said.map((s) => s.text), ...this.mind.tagger.ways(), ...this.mind.called.map, ...this.mind.called.weapon, ...this.entries.flatMap((e) => e.ways), this.l.small ?? "", ...list(this.l.fill)];
+      for (const w of all.flatMap((x) => x.toLowerCase().replace(/['’-]/g, " ").split(/[^\p{L}\p{M}]+/u))) {
+        if (w.length < 3 || seen.has(w)) continue;
+        seen.add(w);
+        const k = flat(w)[0];
+        (this.words.get(k) ?? this.words.set(k, []).get(k)!).push(w);
+      }
+    }
+    const known = new Set([...this.words.values()].flat().map(bare));
+    return text.split(" ").map((token) => {
+      const cut = token.lastIndexOf("'") + 1, w = token.slice(cut), n = w.length;
+      if (n < 4 || known.has(bare(w)) || /[^\p{L}\p{M}]/u.test(w)) return token;
+      const most = n >= 8 ? 2 : 1, near = (this.words!.get(flat(w)[0]) ?? []).filter((x) => Math.abs(x.length - n) <= most).map((x) => ({ x, d: gap(flat(w), flat(x), most) })).filter((x) => x.d <= most).sort((a, b) => a.d - b.d);
+      return near[0] ? token.slice(0, cut) + near[0].x : token;
+    }).join(" ");
+  }
+
+  /** The second, the third... of what has just been ranked; "et la pire ?", the other end of it. */
+  private async nthOf(raw: string, text: string): Promise<Turn | null> {
+    const p = this.prev && Date.now() - this.prev.at < MEMORY_MS ? this.prev : null, link = list(this.l.links ?? "").sort((a, b) => b.length - a.length).find((w) => text.startsWith(NO_SPACES.test(w) ? w : `${w} `));
+    if (!p || !((p.m.kind === "figure" && p.m.frame.kind === "rank") || (p.m.kind === "ask" && LISTS.includes(p.m.said.ask)))) return null;
+    const what = link ? text.slice(link.length).trim() : text, n = this.ordinal(what);
+    if (!n) {
+      const { units: u, spans } = this.mind.tagger.read(what, false), said = spans.flatMap((s) => s.is.map(([k]) => k)), o = (["best", "worst", "most", "least"] as const).find((x) => said.includes(`o.${x}`)), top = Number(spans.flatMap((s) => s.is).find(([k]) => k === "n")?.[1] ?? 0);
+      const was = p.m.kind === "figure" ? p.m.frame as { by: By; metric: Metric } : p.m.kind === "ask" && RANKS[p.m.said.ask] ? { by: RANKS[p.m.said.ask][0], metric: "wr" as Metric } : null;
+      if (!link || !o || !was || u.some((w, i) => this.mind.reader.weight(w) === 1 && !spans.some((s) => i >= s.from && i < s.to && s.is.some(([k]) => k.startsWith("o.") || k === "n")))) return null;
+      const m: Meant = { kind: "figure", frame: { kind: "rank", by: was.by, metric: was.metric, order: o, ...(top >= 2 && top <= 5 ? { top } : {}) }, f: "f" in p.m ? p.m.f : {}, or: null, score: 1 }, t = await this.act(m, 0, { typed: true, text });
+      if (t) this.prev = { m, nth: 0, at: Date.now() };
+      return t && this.done(raw, t);
+    }
+    const t = await this.act(p.m, n - 1, { typed: true, text });
+    if (!t) return null;
+    this.prev = { ...p, nth: n - 1, at: Date.now() };
+    return this.done(raw, t);
+  }
+  /** "J'ai déjà joué avec Kiri ?", "c'est qui Kiri ?": a player met, by their name. */
+  private player(raw: string, text: string, o: { typed?: boolean; free?: string }): Turn | null {
+    const met = list(this.l.words?.["go.met"] ?? "").flatMap(ways), lead = [...met, ...list(this.l.words?.["go.who"] ?? "").flatMap(ways)].sort((a, b) => b.length - a.length), at = lead.find((w) => (NO_SPACES.test(w) ? text.endsWith(w) || text.startsWith(w) : text.startsWith(`${w} `)));
+    if (!at || (this.mind.known.find(text)?.score ?? 0) >= 0.9) return null;
+    const norm = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[?!.\s]+/gu, ""), end = NO_SPACES.test(at) && text.endsWith(at);
+    const said = o.typed ? (NO_SPACES.test(at) ? (end ? raw.replace(/[?？!！。]+$/u, "").slice(0, -at.length) : raw.slice(at.length)) : raw.trim().split(/\s+/).slice(at.split(" ").length).join(" ")) : (o.free ? this.rest(o.free, "go.who", text.slice(at.length)) : text.slice(at.length)) ?? "";
+    if (!norm(said) || norm(said).length > 24) return null;
+    const all = recurring(this.app.repo.teamRows({ accountId: this.app.accountId! }), 0), found = all.filter((p) => norm(p.name) === norm(said)).sort((a, b) => b.against.n + b.with.n - a.against.n - a.with.n)[0] ?? (o.typed ? null : all.find((p) => p.name === alike(said, this.regulars())));
+    // "Have I played with them?" can only be about a player; "who is ..." may be about anything.
+    const other = this.mind.tagger.read(text.slice(at.length)).spans.some((s) => s.is.some(([k]) => ["map", "weapon", "rule", "mode"].includes(k)));
+    if (!found) return o.typed && met.includes(at) && !other ? this.done(raw, this.only("even", "player.none", {}, { ask: "player", closed: true })) : null;
+    this.subject = {};
+    return this.done(raw, { parts: [this.teller().part("even", "player", { name: found.name, a: found.with.n, b: found.against.n }), ...(found.against.n >= 3 ? [this.teller().part("even", "player.foe", { w: found.against.wins, n: found.against.n })] : [])], ask: "player", closed: true });
+  }
+
   /** How much of a sentence is understood (0 to 1), and which of the simple questions it is: to tell a call from ordinary talk. */
   score(text: string): number {
     if (this.asked && Date.now() < this.asked.until && (this.ordinal(text) || (this.mind.known.find(text)?.score ?? 0) >= 0.85)) return 1;
@@ -267,7 +330,15 @@ export class Conversation {
     const reply = asked ? await this.reply(asked, text, o) : null;
     if (reply) return this.done(raw, reply);
     const least = o.typed ? 0.5 : o.named === false ? 0.8 : 0.6;
+    // "Et la deuxième ?" after a ranking; "tu connais Kiri ?".
+    const other = await this.nthOf(raw, text) ?? this.player(raw, text, o);
+    if (other) return other;
     let m = this.mind.mean(text), used = text;
+    // Typed too fast: "combien de mort en palourdse".
+    if (o.typed && (m?.score ?? 0) < 0.9) {
+      const mended = this.mend(text), again = mended === text ? null : this.mind.mean(mended);
+      if (again && again.score >= 0.6 && again.score > (m?.score ?? 0) + 0.04) m = again, used = mended;
+    }
     // It may be about a page that is still being read for the first time.
     if ((m?.score ?? 0) < least && o.typed && !this.seen.length) await this.readSoon(), m = this.mind.mean(text);
     // Heard again without the list, it may make more sense.
@@ -276,8 +347,10 @@ export class Conversation {
     const kept = this.prev && Date.now() - this.prev.at < MEMORY_MS ? this.prev : null;
     if (!m || m.score < least) {
       if (o.named === false && !o.typed) return null;
+      const earned = this.earned(used, true);
+      if (earned) return this.done(raw, earned);
       const said = await this.think(o.free || raw, null);
-      return this.done(raw, said ?? this.lost(o.free || raw, m));
+      return this.done(raw, said ?? this.lost(o.free || raw, m, text));
     }
     this.asked = null;
     const then = this.follow(m, kept, used);
@@ -350,11 +423,11 @@ export class Conversation {
     return t;
   }
   /** Nothing close enough: the nearest thing, if there is one, else it says so. */
-  private lost(raw: string, m: Meant | null): Turn {
+  private lost(raw: string, m: Meant | null, text = raw): Turn {
     const line = { text: raw, ask: null, answer: "", at: this.now().toISOString() };
     this.missed = [line, ...this.missed.filter((x) => x.text !== raw)].slice(0, MISSES);
     const q = m && m.score >= 0.42 && !(m.kind === "page" && m.entry.label) ? this.describe(m) : null;
-    if (!q) return this.only("even", "missed", {}, { ask: null, closed: true });
+    if (!q || spoken(q) === spoken(raw) || spoken(q) === text) return this.only("even", "missed", {}, { ask: null, closed: true });
     this.asked = { q: "guess", m: m!, until: Date.now() + ASKED_MS };
     return this.only("even", "guess", { q }, { ask: null, listen: true, closed: true });
   }
@@ -438,12 +511,27 @@ export class Conversation {
     // "Ouvre le premier", "prends le deuxième".
     if (verb && verb.to < units.length) return this.ordinal(between(text, verb.to));
     if (end && end.from > 0) return this.ordinal(between(text, 0, end.from).replace(/[をのに을를]$/u, ""));
-    return n && units.length <= n.to - n.from + 2 ? Number(n.is.find(([k]) => k === "n")![1]) : null;
+    // "Mes trois meilleures" are three of them.
+    return n && units.length <= n.to - n.from + 2 && !spans.some((s) => s.is.some(([k]) => k.startsWith("o."))) ? Number(n.is.find(([k]) => k === "n")![1]) : null;
   }
 
   // ---------------------------------------------------------------- doing it
 
-  private async act(m: Meant, nth: number, o: { typed?: boolean; free?: string; sure?: number; text: string }): Promise<Turn | null> {
+  /** "Le liquidateur" of a player who only ever plays the Pro is the Pro. */
+  private mine(m: Meant): Meant {
+    const { rows } = this.facts(), played = (id: string) => rows.some((r) => r.weaponId === id), t = this.teller();
+    const swap = (id: string): string => {
+      if (id.startsWith("class:") || played(id)) return id;
+      const name = `${spoken(t.weapon(id))} `, n = new Map<string, number>();
+      for (const r of rows) if (name.trim() && `${spoken(t.weapon(r.weaponId, r.weaponName))} `.startsWith(name)) n.set(r.weaponId, (n.get(r.weaponId) ?? 0) + 1);
+      return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? id;
+    };
+    const own = (f: Filter): Filter => (f.weapon ? { ...f, weapon: swap(f.weapon) } : f);
+    if (m.kind === "figure") return { ...m, f: own(m.f), or: m.or && own(m.or) };
+    return m.kind === "ask" && m.said.ask === "with" && m.said.slots.weapon ? { ...m, f: own(m.f), said: { ...m.said, slots: { ...m.said.slots, weapon: swap(m.said.slots.weapon) } } } : m;
+  }
+  private async act(m0: Meant, nth: number, o: { typed?: boolean; free?: string; sure?: number; text: string }): Promise<Turn | null> {
+    const m = this.mine(m0);
     try {
       if (m.kind === "ask") return await this.ask(m.said, m.f, nth, o);
       if (m.kind === "go") return await this.go(m.order, o);
@@ -453,7 +541,8 @@ export class Conversation {
         this.subject = m.frame.kind === "rank" ? this.top(m.frame.by, m.frame.order, m.f, nth, m.frame.metric) : pickOf(m.f);
         return { parts: rank && nth ? talk.first(m.frame as never, m.f, nth) : talk.answer(m.frame, m.f, m.or), ask: `fig.${m.frame.metric}`, about: { metric: m.frame.metric, f: m.f, topics: rank ? [topicOf((m.frame as { by: string }).by)] : ["stats"] } };
       }
-      if (m.kind === "page") return await this.show(m.entry, m.f);
+      // "C'est quoi le succès Sang-froid ?": what it takes, more than when it was unlocked.
+      if (m.kind === "page") return this.earned(o.text, true) ?? await this.show(m.entry, m.f);
     } catch (e) {
       // Nintendo or the network did not answer (friends, the top 500), or a page could not be read.
       this.app.log.warn("micro: no answer", e);
@@ -467,13 +556,22 @@ export class Conversation {
     if (ask.startsWith("do.")) return await this.press(ask.slice(3), o);
     if (ask === "more") return this.readOn();
     if (ask === "repeat") return this.lastParts.length ? { parts: this.lastParts, ask, closed: true } : this.only("even", "repeatNone", {}, { closed: true });
-    if (ask === "coach") return this.lesson({ f });
-    if (ask === "tip") return this.advice({ f });
+    // "Sur quoi je bosse ce soir ?": what the matches say does not depend on tonight.
+    const lasting: Filter = ["day", "evening", "night", "morning", "afternoon"].includes(f.when ?? "") ? { ...f, when: undefined } : f;
+    if (ask === "coach") return this.lesson({ f: clean(lasting) });
+    if (ask === "tip") return this.advice({ f: clean(lasting) });
+    // "Mon point fort ?": the good news of the coach; else what makes them win.
+    if (ask === "strong") {
+      const good = this.coach().strengths(clean(lasting)).slice(nth * 2, nth * 2 + 2);
+      return good.length ? { parts: good, ask, closed: true } : nth ? this.only("even", "noMore", {}, { ask, closed: true }) : await this.ask({ ...said, ask: "factors" }, f, nth, o);
+    }
+    if (ask === "worstmate") return await this.act({ kind: "figure", frame: { kind: "rank", by: "mate", order: "worst", metric: "wr" }, f, or: null, score: 1 }, nth, o);
+    if (ask === "bestday") return await this.act({ kind: "figure", frame: { kind: "rank", by: "day", order: "best", metric: "wr" }, f: clean({ ...f, when: f.when === "week" ? undefined : f.when }), or: null, score: 1 }, nth, o);
     if (ask === "teambest" || ask === "teamworst") return await this.act({ kind: "figure", frame: { kind: "rank", by: "map", order: ask === "teambest" ? "best" : "worst", metric: "wr" }, f: { ...f, mode: "private" }, or: null, score: 1 }, nth, o);
     if (ask === "howto") {
       const own = topicsOf(o.text, this.l), named = { ...f, ...(said.slots.rule ? { rule: said.slots.rule } : {}) };
       // "Comment je la bats ?": the weapon, the map or the mode that was just named.
-      const about: About = { f: Object.keys(named).length || own.metric || own.topics ? named : this.subject, ...own };
+      const about: About = { f: Object.keys(named).length || own.metric || own.pro ? named : this.subject, ...own };
       return { parts: this.coach().howto(about), ask, closed: true };
     }
     if (ask === "coachhow") return this.how();
@@ -502,8 +600,13 @@ export class Conversation {
     const as = RANKS[said.ask], about = Object.keys(f).filter((k) => f[k as keyof Filter] !== undefined);
     // "La semaine dernière, c'était comment ?": its results, not the last match.
     if ((said.ask === "last" || said.ask === "session") && (f.when && !["session", "lastsession"].includes(f.when) || f.n)) return (await this.act({ kind: "figure", frame: { kind: "stat", metric: "wr", agg: null, count: false }, f, or: null, score: 1 }, 0, { text: said.text }))!;
+    // "J'ai progressé depuis novembre ?": then, and now.
+    const then2 = said.ask === "better" && f.when ? (/^mo/.test(f.when) || f.when === "lastmonth" ? "month" : f.when === "lastseason" ? "season" : f.when === "lastweek" ? "week" : f.when === "yesterday" ? "day" : null) : null;
+    if (then2) return (await this.act({ kind: "figure", frame: { kind: "stat", metric: "wr", agg: null, count: false }, f, or: { ...f, when: then2 }, score: 1 }, 0, { text: said.text }))!;
     if (as && about.length) return (await this.act({ kind: "figure", frame: { kind: "rank", by: as[0], order: as[1], metric: "wr" }, f, or: null, score: 1 }, nth, { text: said.text }))!;
     if (as) this.subject = this.top(as[0], as[1], f, nth);
+    // "Quelle arme prendre sur Manta Maria ?": there, not on the maps of the moment.
+    if (said.ask === "weapon" && (f.map || f.rule)) return (await this.act({ kind: "figure", frame: { kind: "rank", by: "weapon", order: "best", metric: "wr" }, f: { map: f.map, rule: f.rule, mode: f.mode }, or: null, score: 1 }, nth, { text: said.text }))!;
     if (IN_TIME.includes(said.ask) || ["weapon", "play", "here", "hello"].includes(said.ask)) await this.app.schedules.refresh().catch(() => {});
     const r = await answer({ ...said, slots: { ...(f.rule ? { rule: f.rule } : {}), ...said.slots } }, c);
     if (r.ask) this.asked = { q: r.ask, until: Date.now() + ASKED_MS };
@@ -536,9 +639,13 @@ export class Conversation {
   private async show(e: Entry, f: Filter): Promise<Turn> {
     if (!e.page) return this.only("even", "page.empty", {}, { ask: "page" });
     const page = weekOf(e.page, f), t = this.teller(), filter = this.pageFilter(f), names = this.names(f), tries: PageFilter[] = Object.keys(filter).length ? [filter, { ...filter, group: filter.group ?? "all", season: filter.season ?? "all" }] : [{}, { group: "all", season: "all" }];
-    for (const x of tries) {
-      const { blocks } = await this.pages.read(page, e.tab, x), b = findBlock(blocks, e);
+    const read: Block[][] = [];
+    let there = false;
+    // Its very title, with any of the filters; a title that begins the same way ("your builds with...") when it is nowhere.
+    for (const i of [...tries.keys(), ...tries.keys()]) {
+      const loose = read.length === tries.length && !there, blocks = read[i] ?? (read[i] = (await this.pages.read(page, e.tab, tries[i])).blocks), b = findBlock(blocks, e, loose);
       if (!b) continue;
+      there = true;
       const lines = this.aloud.sentences(b, names, e.label);
       if (!lines.length) continue;
       const title = `${this.aloud.text(b.title)}${Object.keys(f).length ? ` ${t.where(f)}` : ""}`;
@@ -683,9 +790,18 @@ export class Conversation {
       return this.only("up", "go.lang", {}, closed);
     }
     if (x.do === "goal") {
-      const last = this.figures().rows.findLast((r) => r.mode === "x"), rule = (x.f.rule && x.f.rule !== "turf" ? x.f.rule : last?.rule) as Rule | undefined;
+      const last = this.figures().rows.findLast((r) => r.mode === "x"), goals = goalsOf(app.repo, app.accountId!) as Partial<Record<Rule, number | null>>;
+      let rule = (x.f.rule && x.f.rule !== "turf" ? x.f.rule : last?.rule) as Rule | undefined;
+      if (x.n === 0) {
+        // The mode that has one, when it is not said.
+        if (!x.f.rule && rule && goals[rule] == null) rule = (Object.keys(goals) as Rule[]).find((r) => goals[r] != null) ?? rule;
+        if (!rule || goals[rule] == null) return this.only("even", "go.goalNone", { rule: rule ? t.rule(rule) : "" }, { ...closed, page: "xp" });
+        await this.post("/api/goals", { ...goals, [rule]: null });
+        await this.order({ do: "reload" });
+        return this.only("up", "go.goalOff", { rule: t.rule(rule) }, { ...closed, page: "xp" });
+      }
       if (!x.n || !rule) return this.only("even", "go.goalWhat", {}, { ...closed, listen: true });
-      await this.post("/api/goals", { ...goalsOf(app.repo, app.accountId!), [rule]: x.n });
+      await this.post("/api/goals", { ...goals, [rule]: x.n });
       await this.order({ do: "reload" });
       return this.only("up", "go.goal", { n: t.n0(x.n), rule: t.rule(rule) }, { ...closed, page: "xp" });
     }
@@ -707,7 +823,8 @@ export class Conversation {
   }
   private async set(what: string, on: boolean): Promise<Turn> {
     const { app } = this, st = app.settings(), closed = { closed: true, ask: "go.set" }, [a, b] = what.split(".");
-    if (what === "presence") await app.saveSettings({ presence: { ...st.presence, on } });
+    if (what === "sound") await app.saveSettings({ access: { ...st.access, sound: on } });
+    else if (what === "presence") await app.saveSettings({ presence: { ...st.presence, on } });
     else if (what === "voice") await app.saveSettings({ voice: { ...st.voice, on } });
     else if (what === "coach") await app.saveSettings({ micro: { ...st.micro, coach: on ? 2 : 0 } });
     else if (a === "stop") await app.saveSettings({ stopLoss: { ...st.stopLoss, [b]: on } });
@@ -781,9 +898,14 @@ export class Conversation {
 
   /** "Où est-ce que je change le thème ?": the settings by their names and what they explain, then the pages. */
   private where(what: string): Turn {
-    const d = this.ui(), cut = (s: string) => new Set(this.mind.tagger.read(spoken(s)).units.filter((u) => this.mind.reader.weight(u) === 1)), q = cut(what), closed = { closed: true, ask: "where" };
+    const earned = this.earned(what);
+    if (earned) return earned;
+    const d = this.ui(), cut = (s: string) => new Set(this.mind.tagger.read(this.asSaid(s)).units.filter((u) => this.mind.reader.weight(u) === 1)), q = cut(what), closed = { closed: true, ask: "where" };
     // "Exporte" is in "export", and the other way round.
     const like = (a: string, b: string) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))), holds = (l: Set<string>, w: string) => [...l].some((x) => like(x, w));
+    // The accounts are in a menu of their own, at the top of every page.
+    const accounts = cut(`${d("account.menu")} ${d("account.accounts")}`);
+    if (q.size && [...q].every((w) => holds(accounts, w))) return this.only("up", "where.account", {}, closed);
     let best: { page: string; name: string; in: string } | null = null, top = 0;
     for (const x of SETTINGS as { section: string; key: string; help?: string; vars?: Record<string, string> }[]) {
       const name = d(x.key, x.vars), mine = cut(name), help = x.help ? cut(d(x.help, x.vars)) : new Set<string>(), hit = [...q].reduce((a, w) => a + (holds(mine, w) ? 1 : holds(help, w) ? 0.45 : 0), 0), score = hit / Math.max(1, q.size) + (mine.size && [...mine].every((w) => holds(q, w)) ? 0.3 : 0);
@@ -800,14 +922,46 @@ export class Conversation {
       return this.only("up", "where.page", { page: this.pageName(named) }, { ...closed, listen: true, page: named });
     }
     const m = this.mind.mean(what), page = m?.kind === "page" && m.score >= 0.6 && m.entry.page ? m.entry : null;
+    // A button of a page: "Recap picture".
+    const button = page ? null : this.seen.flatMap((s) => s.buttons.map((name) => ({ page: s.page, name, w: cut(name) }))).map((x) => ({ ...x, hit: [...q].filter((w) => holds(x.w, w)).length / Math.max(1, q.size) - x.w.size / 100 })).sort((a, b) => b.hit - a.hit)[0];
+    if (button && button.hit >= 0.6) {
+      this.asked = { q: "open", page: button.page, until: Date.now() + ASKED_MS };
+      return this.only("up", "where", { page: this.pageName(button.page), name: button.name }, { ...closed, listen: true, page: button.page });
+    }
     if (!page) return this.only("even", "where.none", {}, closed);
     this.asked = { q: "open", page: page.page, until: Date.now() + ASKED_MS };
     return this.only("up", "where", { page: this.pageName(page.page), name: this.aloud.text(page.title) }, { ...closed, listen: true, page: page.page });
   }
 
+  /** "Comment avoir le badge top 3000 ?", "le succès Rafale ?": what it takes, as the game or SPLATS words it. `named`: only the
+      one that is really named, where the sentence may ask for something else ("mes succès en Match X"). */
+  private earned(what: string, named = false): Turn | null {
+    const { app } = this, id = app.accountId!, st = app.settings(), { units: u, spans } = this.mind.tagger.read(what), at = spans.find((s) => s.is.some(([k, v]) => k === "page" && /^achievements\/(badges|all)$/.test(v)));
+    if (!at) return null;
+    const counts = (w: string) => this.mind.reader.weight(w) === 1, badges = at.is.some(([, v]) => v === "achievements/badges"), q = new Set(u.filter((w, i) => counts(w) && (i < at.from || i >= at.to)));
+    if (!q.size) return null;
+    const figures = new Set(Object.values(this.l.numbers).flatMap(list).flatMap((x) => units(x, this.mind.tagger.same)).filter(counts));
+    // "Top 3 000" is one number, written with a space.
+    const words = (s: string) => new Set(this.mind.tagger.read(this.asSaid(s.replace(/(?<=\d)[\s.,\u00a0\u202f](?=\d{3}(?!\d))/g, ""))).units.filter(counts));
+    const all: { name: string; text: string; done: boolean; a: number; b: number }[] = badges
+      ? BADGE_FAMILIES.flatMap((f) => {
+        const x = badgeFamilyPayload(app.repo, id, this.lang, st.xRegion, f), one = (done: boolean) => (b: { text: string | null }) => ({ name: "", text: b.text ?? "", done, a: 0, b: 0 });
+        return x ? [...x.have.map(one(true)), ...x.missing.flatMap((b) => ("or" in b && b.or ? [b, b.or] : [b])).map(one(false))] : [];
+      })
+      : achPayload(app.repo, id, this.teller().loc, st.sessionGapMin, this.lang, this.now()).items.flatMap((x) => (x.name ? [{ name: x.name, text: x.desc ?? "", done: x.done, a: x.value, b: x.max }] : []));
+    const best = all.filter((x) => x.text).map((x) => {
+      const w = words(`${x.name} ${x.text}`), hit = [...q].filter((y) => w.has(y)).length / q.size, own = x.name ? words(x.name) : null;
+      const it = !named || (own ? own.size > 0 && [...own].every((y) => q.has(y)) : q.size > 1 && [...q].every((y) => !(figures.has(y) || /\d/.test(y)) || w.has(y)));
+      return { x, hit: it ? hit - w.size / 1000 : 0 };
+    }).sort((a, b) => b.hit - a.hit)[0];
+    if (!best || best.hit < (badges ? 0.7 : 0.6)) return null;
+    const { x } = best, t = this.teller(), vars = { name: x.name, text: x.text.replace(/[.!。！]+$/u, ""), a: t.n0(x.a), b: t.n0(x.b) };
+    return this.only(x.done ? "up" : "even", x.done ? "earn.have" : badges ? "earn.badge" : "earn.ach", x.done && x.name ? { ...vars, text: `${x.name}, ${vars.text}` } : vars, { closed: true, ask: "where", page: badges ? "achievements/badges" : "achievements/all" });
+  }
+
   /** "analysis/builds" is "Analyse, Builds": the names of the menu and of the page's tab. */
   private pageName(page: string): string {
-    const [view, tab] = page.split("/"), d = this.ui(), own: Record<string, string> = { profile: "profile.title", achievements: "ach.title", settings: "settings.title", studio: "studio.title", prep: "prep.title", week: "week.title", series: "modes.anarchy_series" };
+    const [view, tab] = page.split("/"), d = this.ui(), own: Record<string, string> = { profile: "profile.title", achievements: "ach.title", settings: "settings.title", studio: "studio.title", prep: "prep.title", week: "week.title", series: "modes.anarchy_series", session: "nav.sessions", match: "nav.history" };
     const name = d(`nav.${view}`) || d(own[view] ?? "") || view, sub = tab ? d(`analysis.tab${tab.charAt(0).toUpperCase()}${tab.slice(1)}`) || d((SECTIONS as { id: string; key: string }[]).find((s) => view === "settings" && s.id === tab)?.key ?? "") : "";
     return sub ? this.teller().pair(name, sub) : name;
   }
@@ -902,26 +1056,47 @@ export function merge(a: Filter, b: Filter): Filter {
 }
 const keep = ({ rule, map, weapon, mode, foe }: Filter): Filter => Object.fromEntries(Object.entries({ rule, map, weapon, mode, foe }).filter(([, v]) => v));
 const pickSlots = ({ slots: { rule, map, weapon } }: Said): Filter => Object.fromEntries(Object.entries({ rule, map, weapon }).filter(([, v]) => v));
+/** The questions whose answer is the first of a list. */
+const LISTS = ["best", "worst", "arsenal", "foe", "mate", "worstmate", "bestday", "ach", "defis", "nextbadge", "first", "meta", "bestbuild", "bestsession", "worstsession", "longsession", "teamkills", "teamdeaths", "teamsafe", "teamspecials", "teampaint", "teamopps", "why", "lastxp", "weapon"];
+/** A word without its accents. */
+const flat = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+/** How many letters apart two words are, neighbours swapped counting as one; past `most`, it does not matter. */
+export function gap(a: string, b: string, most: number): number {
+  let last: number[] = [], row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) next[j] = Math.min(next[j], last[j - 2] + 1);
+    }
+    if (Math.min(...next) > most) return most + 1;
+    last = row, row = next;
+  }
+  return row[b.length];
+}
+const clean = (f: Filter): Filter => Object.fromEntries(Object.entries(f).filter(([, v]) => v !== undefined));
 /** What the next question may refer to. */
-const remembered = (m: Meant, t: Turn) => m.kind !== "go" && !(m.kind === "ask" && /^(do\..+|repeat|louder|softer|faster|slower|hush|talk|thanks|hello|how|who|yes|no|more)$/.test(m.said.ask)) && !!t.parts.length;
+const remembered = (m: Meant, t: Turn) => m.kind !== "go" && !(m.kind === "ask" && /^(do\..+|repeat|louder|softer|faster|slower|hush|talk|thanks|hello|how|who|yes|no|more|praise|insult|love|joke|sing|joy|rage|stress|cheer|tired|time|date|weather|robot|taste|source|privacy|price|maker)$/.test(m.said.ask)) && !!t.parts.length;
 const pickOf = ({ rule, map, weapon, foe }: Filter): Filter => Object.fromEntries(Object.entries({ rule, map, weapon, foe }).filter(([, v]) => v));
-const RANKS: Record<string, [By, OrderOf]> = { best: ["map", "best"], worst: ["map", "worst"], arsenal: ["weapon", "best"], foe: ["foe", "worst"], mate: ["mate", "best"] };
+const RANKS: Record<string, [By, OrderOf]> = { best: ["map", "best"], worst: ["map", "worst"], arsenal: ["weapon", "best"], foe: ["foe", "worst"], mate: ["mate", "best"], worstmate: ["mate", "worst"], bestday: ["day", "best"] };
 const topicOf = (by: string): Topic => (({ map: "map", weapon: "weapon", rule: "rule", foe: "foe", ally: "foe", hour: "fatigue", day: "fatigue", build: "build" } as Record<string, Topic>)[by] ?? "stats");
 /** Answers that name players; questions that do something, or only talk: not for the model to look up. */
-const PEOPLE = ["met", "mate", "lastmates", "lasttop", "teamkills", "teamdeaths", "teamsafe", "teamspecials", "teampaint", "teamopps", "team"];
-const DOES = ["friends", "pause", "resume", "note", "repeat", "louder", "softer", "faster", "slower", "hush", "talk", "sleep", "open", "hello", "thanks", "how", "who", "praise", "insult", "joy", "rage", "joke", "weather", "robot", "taste", "bye", "yes", "no", "and", "help", "coach", "coachhow", "coachdid", "tip", "howto", "upd", "more"];
+const PEOPLE = ["met", "mate", "worstmate", "lastmates", "lasttop", "teamkills", "teamdeaths", "teamsafe", "teamspecials", "teampaint", "teamopps", "team"];
+const DOES = ["friends", "pause", "resume", "note", "repeat", "louder", "softer", "faster", "slower", "hush", "talk", "sleep", "open", "hello", "thanks", "how", "who", "praise", "insult", "joy", "rage", "stress", "cheer", "love", "sing", "joke", "weather", "robot", "taste", "bye", "yes", "no", "and", "help", "coach", "coachhow", "coachdid", "tip", "howto", "upd", "more"];
 /** What gains from being said in other words: figures and advice. Not the maps of the moment (quicker without), nor a page that is read. */
-const worthThinking = (m: Meant, t: Turn): boolean => m.kind === "figure" || (m.kind === "ask" && !IN_TIME.includes(m.said.ask) && m.said.ask !== "friends" && !t.listen && !t.after && (["coach", "tip", "howto", "coachhow", "luck", "tired", "rage"].includes(m.said.ask) || !!t.about?.topics?.length));
+const worthThinking = (m: Meant, t: Turn): boolean => m.kind === "figure" || (m.kind === "ask" && !IN_TIME.includes(m.said.ask) && m.said.ask !== "friends" && !t.listen && !t.after && (["coach", "tip", "howto", "coachhow", "strong", "luck", "tired", "rage", "stress"].includes(m.said.ask) || !!t.about?.topics?.length));
 const TOPICS: Record<string, Topic[]> = {
   xp: ["xp"], peak: ["xp"], goal: ["xp"], ghost: ["xp"], top: ["xp"], session: ["session"], last: ["stats", "session"], today: ["session"], yesterday: ["session"], week: ["session"], month: ["session"], best: ["map"], worst: ["map"], map: ["map"], here: ["map", "rotation"], now: ["rotation", "map"], next: ["rotation"], play: ["rotation"],
   weapon: ["weapon"], arsenal: ["weapon"], with: ["weapon"], foe: ["foe"], why: ["loss"], better: ["stats"], streak: ["session"], lastfoes: ["foe"], prev: ["session"], build: ["build"], bestbuild: ["build"], bestsession: ["session"], worstsession: ["fatigue", "session"], sessions: ["session", "fatigue"], long: ["fatigue", "session"], forecast: ["session"], defis: ["challenge"], ach: ["challenge"], stars: ["weapon"], at: ["rotation"], whenmap: ["map"],
 };
 const PAGE_TOPICS: Record<string, Topic[]> = { sessions: ["session", "fatigue"], session: ["session"], xp: ["xp"], maps: ["map"], analysis: ["stats", "loss"], match: ["stats"], rotations: ["rotation"], week: ["session"] };
-/** "Comment faire moins de morts ?": the figure it is about. */
+/** The moments of a match and the skills that experienced players have something to say about: words "s.…", sentences "pro.…". */
+const MOMENTS = ["numbers", "open", "end", "warmup", "loss", "kill", "review", "weapon"];
+/** "Comment faire moins de morts ?": the figure it is about; "comment bien commencer un match ?": the moment. */
 function topicsOf(text: string, l: Speech): Partial<About> {
   const has = (k: string) => list(l.words?.[k] ?? "").flatMap(ways).some((w) => (NO_SPACES.test(w) ? text.includes(w) : ` ${text} `.includes(` ${w} `)));
-  const metric = (["death", "kill", "special", "paint"] as const).find((m) => has(`m.${m}`));
-  return metric ? { metric } : /éch|warm|aufw|calent|riscald/.test(text) ? { topics: ["session"] } : /replay|revoir/.test(text) ? { topics: ["review"] } : {};
+  const pro = MOMENTS.find((m) => has(`s.${m}`)), metric = (["death", "kill", "special", "paint"] as const).find((m) => has(`m.${m}`));
+  return pro ? { pro } : metric ? { metric } : {};
 }
 /** The weekly report of last week is a page of its own. */
 function weekOf(page: string, f: Filter): string {
@@ -929,10 +1104,10 @@ function weekOf(page: string, f: Filter): string {
   const to: Partial<Record<NonNullable<Filter["when"]>, string>> = { day: "day-0", yesterday: "day-1", week: "week-0", lastweek: "week-1", month: "month-0", lastmonth: "month-1", season: "season-0", lastseason: "season-1" };
   return f.when && to[f.when] ? `week/${to[f.when]}` : page;
 }
-const findBlock = (blocks: Block[], e: Entry): Block | null => {
+const findBlock = (blocks: Block[], e: Entry, loose: boolean): Block | null => {
   const same = blocks.filter((b) => b.title === e.title);
   // Its title changes with what it shows ("mer. 23 déc."): the one that has the line, or whose first words are the same.
-  return (e.label ? same.find((b) => b.lines.some((l) => l[0] === e.label)) ?? blocks.find((b) => b.lines.some((l) => l[0] === e.label)) : null) ?? same[0] ?? blocks.find((b) => b.title.split(" ").slice(0, 2).join(" ") === e.title.split(" ").slice(0, 2).join(" ")) ?? null;
+  return (e.label ? same.find((b) => b.lines.some((l) => l[0] === e.label)) ?? blocks.find((b) => b.lines.some((l) => l[0] === e.label)) : null) ?? same[0] ?? (loose ? blocks : []).find((b) => b.title.split(" ").slice(0, 2).join(" ") === e.title.split(" ").slice(0, 2).join(" ")) ?? null;
 };
 /** How many sentences make about `most` letters. */
 function cutAt(l: string[], most: number): number {

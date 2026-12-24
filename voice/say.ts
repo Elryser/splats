@@ -9,6 +9,9 @@ import { tell } from "./langs.ts";
 import type { Filter } from "./meaning.ts";
 import type { Speech } from "./understand.ts";
 
+/** The first of a month, as it is said: "le 1er décembre". */
+export const firstOf = (lang: AppLang, date: string) => (lang.startsWith("fr") ? date.replace(/(^|\s)1 (?=\p{L})/u, "$11er ") : date);
+
 export class Teller {
   readonly d: Dict;
   constructor(readonly l: Speech, readonly lang: AppLang, readonly loc: Localizer, readonly pick: Pick, private stages: Map<string, string>) {
@@ -45,7 +48,12 @@ export class Teller {
     const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), back = Math.round((start(now) - start(t)) / 86_400_000);
     if (back === 0 || back === 1) return this.l.say[back ? "when.yesterday" : "when.day"];
     // "mardi", but "le 3 décembre": each language has its own small word.
-    return tell(this.lang, this.l.say[back < 7 ? "when.recent" : "when.date"] ?? "{v}", { v: t.toLocaleDateString(this.lang, back < 330 ? { weekday: back < 7 ? "long" : undefined, day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" }) });
+    return tell(this.lang, this.l.say[back < 7 ? "when.recent" : "when.date"] ?? "{v}", { v: firstOf(this.lang, t.toLocaleDateString(this.lang, back < 330 ? { weekday: back < 7 ? "long" : undefined, day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" })) });
+  }
+  /** An hour of the day: "23 heures", "11 PM"; the other languages have their word in the sentence. */
+  hour(h: number): string {
+    if (this.lang.startsWith("fr")) return h === 0 ? "minuit" : h === 12 ? "midi" : `${h} heure${h > 1 ? "s" : ""}`;
+    return this.lang.startsWith("en") ? new Date(2026, 0, 1, h).toLocaleTimeString(this.lang, this.lang === "en-US" ? { hour: "numeric" } : { hour: "2-digit", minute: "2-digit" }) : String(h);
   }
   weekday = (i: number) => new Date(2026, 1, 1 + i).toLocaleDateString(this.lang, { weekday: "long" }); // 1 February 2026 was a Sunday
 

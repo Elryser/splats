@@ -10,6 +10,8 @@ import type { TeamRow } from "splats/analyze/performance.ts";
 import { buildsPayload } from "splats/analyze/builds_api.ts";
 import { storedWeaponRecords } from "splats/analyze/weapon_records.ts";
 import { badgesPayload } from "splats/analyze/hub_api.ts";
+import { achPayload } from "splats/coach/achievements.ts";
+import { weekPayload } from "splats/coach/challenges.ts";
 import { readMissed } from "splats/collect/sync.ts";
 import { buildRoster } from "splats/team/sets.ts";
 import { teamPayload } from "splats/team/team_api.ts";
@@ -23,7 +25,7 @@ import { winFactors } from "splats/analyze/factors.ts";
 import { spell } from "./answers.ts";
 import type { Figures } from "./figures.ts";
 import type { Filter } from "./meaning.ts";
-import type { Teller } from "./say.ts";
+import { firstOf, type Teller } from "./say.ts";
 import type { Slots } from "./understand.ts";
 
 export type Told = { parts: Part[]; ask?: "open"; page?: string };
@@ -171,10 +173,11 @@ const MORE: Record<string, Answer> = {
     const side = b.isSelf ? "me" : b.team === "mine" ? "mate" : "foe", me = mates.find((x) => x.isSelf);
     return { parts: [c.t.part(b.isSelf ? "up" : "even", `top.${side}`, { name: b.name, k: b.kills, d: b.deaths ?? 0, weapon: c.t.weapon(b.weaponId, b.weaponName) }), ...(me && !b.isSelf && me.kills != null ? [c.t.part("even", "top.you", { k: me.kills, d: me.deaths ?? 0 })] : [])], page: `match/${r!.key}` };
   },
-  sessions: (c) => {
-    const keys = new Set(c.g.select(c.f).map((r) => r.key)), l = c.g.sessions.filter((s) => s.keys.some((k) => keys.has(k)));
+  sessions: (c0) => {
+    // "My session" lasts as long as they all do.
+    const c = { ...c0, f: { ...c0.f, when: c0.f.when === "session" || c0.f.when === "lastsession" ? undefined : c0.f.when } }, keys = new Set(c.g.select(c.f).map((r) => r.key)), l = c.g.sessions.filter((s) => s.keys.some((k) => keys.has(k)));
     if (!l.length) return only(c, "even", "fig.none", { where: c.t.where(c.f) });
-    return only(c, "even", "sessions", { n: l.length, m: keys.size, where: c.t.where(c.f), left: spell(c.t.lang, l.reduce((a, s) => a + s.minutes, 0) * 60_000 / l.length) });
+    return only(c, "even", "sessions", { n: l.length, m: keys.size, k: Math.round(l.reduce((a, s) => a + s.keys.length, 0) / l.length), where: c.t.where(c.f), left: spell(c.t.lang, l.reduce((a, s) => a + s.minutes, 0) * 60_000 / l.length) });
   },
   bestsession: (c) => {
     const s = bigSessions(c).sort(byRate)[c.nth];
@@ -223,8 +226,11 @@ const MORE: Record<string, Answer> = {
     const f = winFactors(c.app.repo.teamRows({ accountId: c.id }).filter((r) => RANKED.includes(r.rule) && (!c.f.rule || r.rule === c.f.rule)).slice(-2400)), sure = f.factors.filter((x) => x.lo > 0 || x.hi < 0).slice(0, 2);
     if (!f.enough) return only(c, "even", "factors.few", { n: 60 });
     if (!sure.length) return { ...only(c, "even", "factors.none"), page: "analysis/perf" };
-    const rows = c.g.select(c.f).filter((r) => RANKED.includes(r.rule)), of = (k: "kills", o: string) => avg(rows.filter((r) => r.outcome === o).map((r) => r[k]));
-    return { parts: sure.map((x, i) => c.t.part("even", `factors.${x.stat}${i ? ".too" : ""}`, { x: c.t.n1(of(x.stat as "kills", "win")), y: c.t.n1(of(x.stat as "kills", "loss")) })), page: "analysis/perf" };
+    // For a match of four minutes, as the factors are measured: a long match has more of everything, won or lost.
+    const rows = c.g.select(c.f).filter((r) => RANKED.includes(r.rule) && r.durationSec), of = (k: "kills", o: string) => avg(rows.filter((r) => r.outcome === o).map((r) => (r[k] == null ? null : r[k]! / r.durationSec * 240)));
+    const said = sure.map((x) => ({ x, win: of(x.stat as "kills", "win"), loss: of(x.stat as "kills", "loss") })).filter((y) => (y.win - y.loss) * (y.x.lo > 0 ? 1 : -1) > 0);
+    if (!said.length) return { ...only(c, "even", "factors.none"), page: "analysis/perf" };
+    return { parts: said.map(({ x, win, loss }, i) => c.t.part("even", `factors.${x.stat}${i ? ".too" : ""}`, { x: c.t.n1(win), y: c.t.n1(loss) })), page: "analysis/perf" };
   },
   lossways: (c) => {
     const l = lossProfile(c.g.select(c.f)), t = l.total;
@@ -246,7 +252,8 @@ const MORE: Record<string, Answer> = {
   },
   pausehelp: (c) => {
     const [direct, pause] = buildFatigue(c.g.rows, c.app.settings().sessionGapMin).afterLossPause.map((x) => x.wr), v = { pause: c.t.pct(pause?.rate ?? 0), direct: c.t.pct(direct?.rate ?? 0), n: pause?.n ?? 0, min: PAUSE_MIN };
-    if (!pause || pause.n < 10 || !direct || direct.n < 10) return only(c, "even", "pausehelp.few", { ...v, k: 10 });
+    if (!pause || pause.n < 10) return only(c, "even", pause?.n ? "pausehelp.few" : "pausehelp.zero", { ...v, k: 10 });
+    if (!direct || direct.n < 10) return only(c, "even", "few");
     const gap = pause.rate! - direct.rate!;
     return { ...only(c, gap > 0.03 ? "up" : "even", gap > 0.03 ? "pausehelp.yes" : gap < -0.03 ? "pausehelp.no" : "pausehelp.even", v), page: "sessions" };
   },
@@ -256,8 +263,9 @@ const MORE: Record<string, Answer> = {
     return { parts: [c.t.part("even", "setvalue", { a: mean(won), b: mean(lost) }), ...(s.breakEven ? [c.t.part("even", "setvalue.even", { p: c.t.pct(s.breakEven) })] : [])], page: "xp" };
   },
   meta: async (c) => {
-    const rule = ruleNow(c), m = await c.app.top500Meta(rule), all = m.current.weapons, sum = all.reduce((a, w) => a + w.n, 0) || 1, top = [...all].sort((a, b) => b.n - a.n), name = (w: { weaponId: string; weaponName: string }) => c.t.weapon(w.weaponId, w.weaponName), a = top[c.nth * 3];
+    const rule = ruleNow(c), m = await c.app.top500Meta(rule), all = m.current.weapons, one = c.f.weapon && !c.f.weapon.startsWith("class:") ? c.f.weapon : null, sum = all.reduce((a, w) => a + w.n, 0) || 1, top = [...all].sort((a, b) => b.n - a.n), name = (w: { weaponId: string; weaponName: string }) => c.t.weapon(w.weaponId, w.weaponName), a = top[c.nth * 3];
     if (!a) return only(c, "even", c.nth ? "noMore" : "later");
+    if (one) return { ...only(c, "even", "meta.weapon", { n: all.find((w) => w.weaponId === one)?.n ?? 0, name: c.t.weapon(one), rule: c.t.rule(rule) }), page: "xp" };
     const before = new Map((m.previous ?? m.reference).weapons.map((w) => [w.weaponId, w.n])), up = [...all].map((w) => ({ w, d: w.n - (before.get(w.weaponId) ?? 0) })).sort((x, y) => y.d - x.d)[0];
     return { parts: [c.t.part("even", "meta", { rule: c.t.rule(rule), name: name(a), p: Math.round(a.n / sum * 100), list: names(c, top.slice(c.nth * 3 + 1, c.nth * 3 + 3).map(name)) }), ...(!c.nth && up && up.d >= 4 ? [c.t.part("even", "meta.up", { name: name(up.w), n: up.d })] : [])], page: "xp" };
   },
@@ -332,7 +340,36 @@ const MORE: Record<string, Answer> = {
     return { parts: [c.t.part("even", `badge.${b.kind}`, { name: v.name, star: v.star, left: n(v.left), n: n(v.n), have: n(v.have), rank: n(v.rank), rule: v.rule ? c.t.rule(v.rule as Rule) : "" })], page: "achievements/badges" };
   },
 
+  // ------------------------------------------------------------- the player
+  me: (c) => {
+    const a = c.app.repo.getAccount(c.id), title = c.t.loc.title(a?.byname);
+    return a ? { ...only(c, "up", a.level == null ? "me.name" : title ? "me" : "me.short", { name: a.name, title, level: a.level }), page: "profile" } : only(c, "even", "nothing");
+  },
+  /** How often they play: the matches of a day with matches, and the days of the last thirty. */
+  perday: (c) => {
+    const l = c.g.select(c.f), day = (r: MatchRow) => new Date(Date.parse(r.playedAt) - 5 * HOUR).toDateString(), all = new Set(l.map(day)), since = midnight(new Date(c.now.getTime() - 5 * HOUR), -29) + 5 * HOUR;
+    if (!l.length) return only(c, "even", "fig.none", { where: c.t.where(c.f) });
+    return { parts: [c.t.part("even", "perday", { n: Math.round(l.length / all.size), where: c.t.where(c.f) }), c.t.part("even", "perday.month", { d: new Set(l.filter((r) => Date.parse(r.playedAt) >= since).map(day)).size })], page: "sessions" };
+  },
+
+  /** When the X Power of a mode was at its highest, in the matches SPLATS has. */
+  peakwhen: (c) => {
+    const x = c.g.rows.filter((r) => r.mode === "x" && RANKED.includes(r.rule)), rule = c.f.rule && RANKED.includes(c.f.rule) ? c.f.rule : x.at(-1)?.rule, top = x.filter((r) => r.rule === rule && r.xpAfter != null).reduce<MatchRow | null>((a, r) => (!a || r.xpAfter! > a.xpAfter! ? r : a), null);
+    return top ? { ...only(c, "up", "peak.when", { n: c.t.n0(top.xpAfter!), rule: c.t.rule(top.rule), date: c.t.day(new Date(top.playedAt), c.now) }), page: "xp" } : only(c, "even", "xpNone", { rule: rule ? c.t.rule(rule) : "" });
+  },
+  achtier: (c, slots) => {
+    const st = c.app.settings(), x = achPayload(c.app.repo, c.id, c.t.loc, st.sessionGapMin, c.t.lang, c.now).tiers.find((y) => y.tier === slots.tier), name = (c.t.d as unknown as { ach: { tier: Record<string, string> } }).ach.tier[slots.tier ?? ""] ?? "";
+    return x ? { ...only(c, x.done ? "up" : "even", "achtier", { name: c.t.lang.startsWith("fr") ? name.toLowerCase() : name, a: x.done, b: x.all }), page: "achievements/all" } : only(c, "even", "missed");
+  },
+  /** The week's challenges end on Sunday. */
+  defisleft: (c) => ({ ...only(c, "even", "defisleft", { n: weekPayload(c.app.repo, c.id, c.t.loc, c.app.settings().sessionGapMin, c.t.lang, c.now).left }), page: "achievements" }),
+  date: (c) => only(c, "even", "date", { date: firstOf(c.t.lang, c.now.toLocaleDateString(c.t.lang, { weekday: "long", day: "numeric", month: "long" })) }),
+
   // ------------------------------------------------------------- SPLATS itself
+  privacy: (c) => {
+    const ai = json<{ when?: string } | null>(c.app.repo.getMeta("ai"), null);
+    return { parts: [c.t.part("up", "privacy"), ...(ai?.when && ai.when !== "off" ? [c.t.part("even", "privacy.ai")] : [])] };
+  },
   version: (c) => {
     const u = c.app.updater.status();
     return { parts: [c.t.part("even", "version", { v: c.app.version }), ...(u.latest && u.installable ? [c.t.part("up", "version.new", { v: u.latest.version })] : u.state === "uptodate" ? [c.t.part("up", "version.last")] : [])], page: "settings/updates" };
@@ -375,4 +412,11 @@ function teamTop(c: More, stat: "kills" | "deaths" | "specials" | "paint", dir: 
   const per = (q: typeof p) => q.perMin[stat]! * 4;
   return { parts: [c.t.part(p.isSelf ? "up" : "even", p.isSelf ? `${key}.me` : key, { name: p.name, x: x(per(p)) }), ...(me && !p.isSelf ? [c.t.part("even", "team.you", { x: x(per(me)) })] : [])], page: "team" };
 }
+const json = <T>(s: string | null, dflt: T): T => {
+  try {
+    return s ? JSON.parse(s) : dflt;
+  } catch {
+    return dflt;
+  }
+};
 export const MORE_ASKS = Object.keys(MORE);
