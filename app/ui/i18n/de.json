@@ -36,7 +36,9 @@
     "brokenBanner": "Nintendo-Verbindung verloren. Deine Kämpfe werden nicht mehr abgerufen: Spiele nicht mehr als 50 Kämpfe pro Modus, bis das behoben ist.",
     "networkBanner": "Nintendo ist nicht erreichbar. SPLATS versucht es weiter; deine Kämpfe bleiben auf SplatNet (50 pro Modus).",
     "reconnect": "Neu verbinden",
-    "syncNow": "Jetzt synchronisieren"
+    "syncNow": "Jetzt synchronisieren",
+    "changed": "SplatNet lehnt ab",
+    "changedBanner": "Nintendo antwortet, lehnt die Anfrage aber ab: Wartung oder ein Update von SplatNet. SPLATS passt sich selbst an, wenn es kann. Dauert es länger als einen Tag, sieh nach, ob es eine neue Version von SPLATS gibt. Deine Kämpfe bleiben auf SplatNet (50 pro Modus)."
   },
   "ticker": {
     "session": "HEUTE · {w} S – {l} N",

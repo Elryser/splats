@@ -36,7 +36,9 @@
     "brokenBanner": "Connexion Nintendo coupée. Tes matchs ne sont plus récupérés : ne dépasse pas 50 matchs par mode avant que ce soit réglé.",
     "networkBanner": "Impossible de joindre Nintendo. SPLATS réessaie tout seul ; tes matchs sont conservés sur SplatNet (50 par mode).",
     "reconnect": "Me reconnecter",
-    "syncNow": "Synchroniser maintenant"
+    "syncNow": "Synchroniser maintenant",
+    "changed": "SplatNet refuse",
+    "changedBanner": "Nintendo répond, mais refuse la demande : une maintenance, ou une mise à jour de SplatNet. SPLATS s'adapte tout seul quand il le peut. Si ça dure plus d'un jour, regarde si une nouvelle version de SPLATS existe. Tes matchs restent sur SplatNet (50 par mode)."
   },
   "ticker": {
     "session": "AUJOURD'HUI · {w} V – {l} D",

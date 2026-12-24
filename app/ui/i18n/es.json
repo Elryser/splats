@@ -36,7 +36,9 @@
     "brokenBanner": "Conexión con Nintendo perdida. Tus combates ya no se recuperan: no juegues más de 50 combates por modo hasta que se arregle.",
     "networkBanner": "No se puede contactar con Nintendo. SPLATS lo sigue intentando; tus combates siguen en SplatNet (50 por modo).",
     "reconnect": "Reconectar",
-    "syncNow": "Sincronizar ahora"
+    "syncNow": "Sincronizar ahora",
+    "changed": "SplatNet lo rechaza",
+    "changedBanner": "Nintendo responde, pero rechaza la petición: mantenimiento o una actualización de SplatNet. SPLATS se adapta solo cuando puede. Si dura más de un día, mira si hay una nueva versión de SPLATS. Tus combates siguen en SplatNet (50 por modo)."
   },
   "ticker": {
     "session": "HOY · {w} V – {l} D",

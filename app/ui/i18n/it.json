@@ -36,7 +36,9 @@
     "brokenBanner": "Connessione Nintendo persa. Le tue partite non vengono più recuperate: non giocare più di 50 partite per modalità finché non è risolto.",
     "networkBanner": "Impossibile raggiungere Nintendo. SPLATS continua a riprovare; le tue partite restano su SplatNet (50 per modalità).",
     "reconnect": "Riconnetti",
-    "syncNow": "Sincronizza ora"
+    "syncNow": "Sincronizza ora",
+    "changed": "SplatNet rifiuta",
+    "changedBanner": "Nintendo risponde ma rifiuta la richiesta: manutenzione o un aggiornamento di SplatNet. SPLATS si adatta da solo quando può. Se dura più di un giorno, controlla se c'è una nuova versione di SPLATS. Le tue partite restano su SplatNet (50 per modalità)."
   },
   "ticker": {
     "session": "OGGI · {w} V – {l} S",

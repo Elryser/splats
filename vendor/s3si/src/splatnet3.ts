@@ -32,6 +32,11 @@ export class Splatnet3 {
     this.env = env;
   }
 
+  /** SPLATS: the web app version to announce; null for the one of constant.ts. */
+  protected webViewVersion(): string | null {
+    return null;
+  }
+
   protected request<Q extends Queries>(
     query: Q,
     ...rest: VarsMap[Q]
@@ -69,7 +74,7 @@ export class Splatnet3 {
           "Authorization": `Bearer ${state.loginState?.bulletToken}`,
           "Accept-Language": state.userLang ?? "en-US",
           "User-Agent": state.appUserAgent ?? DEFAULT_APP_USER_AGENT,
-          "X-Web-View-Ver": webViewVersion ?? WEB_VIEW_VERSION,
+          "X-Web-View-Ver": webViewVersion ?? this.webViewVersion() ?? WEB_VIEW_VERSION,
           "Content-Type": "application/json",
           "Accept": "*/*",
           "Origin": "https://api.lp1.av5ja.srv.nintendo.net",
@@ -123,6 +128,11 @@ export class Splatnet3 {
     }
   }
 
+  /** SPLATS: the last step of the sign-in, on its own so that it can be tried again without the ones before. */
+  protected bulletTokenOf(o: Parameters<typeof getBulletToken>[0]) {
+    return getBulletToken(o);
+  }
+
   async fetchToken() {
     const state = this.profile.state;
     if (state.tokenFile) {
@@ -149,11 +159,12 @@ export class Splatnet3 {
       env: this.env,
     });
 
-    const bulletToken = await getBulletToken({
+    const bulletToken = await this.bulletTokenOf({
       webServiceToken,
       userLang,
       userCountry,
       appUserAgent: state.appUserAgent,
+      webViewVersion: this.webViewVersion() ?? undefined,
       env: this.env,
     });
 

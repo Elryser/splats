@@ -12,7 +12,8 @@ export function extractQueryHash(js: string, name: string): string | null {
 /** Every persisted query id in the web app bundle, by query name. */
 export function extractAllQueryHashes(js: string): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const m of js.matchAll(/params:\{id:"([0-9a-f]{64})",metadata:\{\},name:"([A-Za-z0-9_]+)"/g)) out[m[2]] = m[1];
+  // The metadata are empty, or tell how the query comes by pages.
+  for (const m of js.matchAll(/params:\{id:"([0-9a-f]{64})",metadata:\{(?:(?!params:\{)[^]){0,600}?\},name:"([A-Za-z0-9_]+)"/g)) out[m[2]] = m[1];
   return out;
 }
 
@@ -82,6 +83,26 @@ export function extractWebViewVersion(js: string): string | null {
 type Cached = { at: number; hashes: Record<string, string>; webViewVersion: string | null };
 const WEEK = 7 * 24 * 3600 * 1000;
 
+async function readCache(cacheDir: string): Promise<Cached | null> {
+  try {
+    return JSON.parse(await Deno.readTextFile(join(cacheDir, "query-hashes.json")));
+  } catch {
+    return null; // no cache yet
+  }
+}
+
+/** Reads the web app: every query id and its version, kept in the cache. Null when its script is not where it was. */
+export async function readWebApp(fetchText: (url: string) => Promise<string>, cacheDir: string, now = Date.now()): Promise<Cached | null> {
+  const home = await fetchText(`${SPLATNET3_WEB}/`);
+  const mainJs = /src="(\/[^"]*?main\.[^"]*?\.js)"/.exec(home)?.[1] ?? /src="(\/.*?\.js)"/.exec(home)?.[1];
+  if (!mainJs) return null;
+  const js = await fetchText(SPLATNET3_WEB + mainJs), all = extractAllQueryHashes(js), cached = await readCache(cacheDir);
+  const next: Cached = { at: now, hashes: { ...(cached?.hashes ?? {}), ...all }, webViewVersion: extractWebViewVersion(js) };
+  await Deno.mkdir(cacheDir, { recursive: true });
+  await Deno.writeTextFile(join(cacheDir, "query-hashes.json"), JSON.stringify(next));
+  return { ...next, hashes: all };
+}
+
 /** Returns the current id of a SplatNet query, or null when it cannot be found. Cached for 7 days. */
 export async function resolveQueryHash(
   name: string,
@@ -89,25 +110,7 @@ export async function resolveQueryHash(
   cacheDir: string,
   now = Date.now(),
 ): Promise<string | null> {
-  const file = join(cacheDir, "query-hashes.json");
-  let cached: Cached | null = null;
-  try {
-    cached = JSON.parse(await Deno.readTextFile(file));
-  } catch { /* no cache yet */ }
+  const cached = await readCache(cacheDir);
   if (cached && now - cached.at < WEEK && cached.hashes[name]) return cached.hashes[name];
-
-  const home = await fetchText(`${SPLATNET3_WEB}/`);
-  const mainJs = /src="(\/[^"]*?main\.[^"]*?\.js)"/.exec(home)?.[1] ?? /src="(\/.*?\.js)"/.exec(home)?.[1];
-  if (!mainJs) return cached?.hashes[name] ?? null;
-  const js = await fetchText(SPLATNET3_WEB + mainJs);
-  const all = extractAllQueryHashes(js);
-  const hash = all[name] ?? extractQueryHash(js, name);
-  const next: Cached = {
-    at: now,
-    hashes: { ...(cached?.hashes ?? {}), ...all, ...(hash ? { [name]: hash } : {}) },
-    webViewVersion: extractWebViewVersion(js),
-  };
-  await Deno.mkdir(cacheDir, { recursive: true });
-  await Deno.writeTextFile(file, JSON.stringify(next));
-  return hash;
+  return (await readWebApp(fetchText, cacheDir, now))?.hashes[name] ?? cached?.hashes[name] ?? null;
 }

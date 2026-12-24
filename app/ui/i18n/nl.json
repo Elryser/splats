@@ -36,7 +36,9 @@
     "brokenBanner": "Verbinding met Nintendo verbroken. Je gevechten worden niet meer opgehaald: speel niet meer dan 50 gevechten per modus tot het opgelost is.",
     "networkBanner": "Nintendo is niet bereikbaar. SPLATS blijft het proberen; je gevechten blijven op SplatNet (50 per modus).",
     "reconnect": "Opnieuw verbinden",
-    "syncNow": "Nu synchroniseren"
+    "syncNow": "Nu synchroniseren",
+    "changed": "SplatNet weigert",
+    "changedBanner": "Nintendo antwoordt, maar weigert de aanvraag: onderhoud of een update van SplatNet. SPLATS past zich vanzelf aan als het kan. Duurt het langer dan een dag, kijk dan of er een nieuwe versie van SPLATS is. Je gevechten blijven op SplatNet (50 per modus)."
   },
   "ticker": {
     "session": "VANDAAG · {w} W – {l} V",

@@ -5,11 +5,11 @@ import { Profile, type State } from "../../vendor/s3si/src/state.ts";
 import { SealedElsewhere, StateFile } from "./state_file.ts";
 import type { Vault } from "../vault.ts";
 import { DEFAULT_ENV, type Env } from "../../vendor/s3si/src/env.ts";
-import { loginSteps } from "../../vendor/s3si/src/iksm.ts";
+import { type getBulletToken, loginSteps } from "../../vendor/s3si/src/iksm.ts";
 import { Splatnet3 } from "../../vendor/s3si/src/splatnet3.ts";
-import { BattleListType } from "../../vendor/s3si/src/types.ts";
+import { BattleListType, type RespMap, type VarsMap } from "../../vendor/s3si/src/types.ts";
 import { GameFetcher } from "../../vendor/s3si/src/GameFetcher.ts";
-import { Queries } from "../../vendor/s3si/src/constant.ts";
+import { Queries, WEB_VIEW_VERSION } from "../../vendor/s3si/src/constant.ts";
 import type { Logger } from "../log.ts";
 import { type RawProfile, type RawReplay, SourceError, type SplatnetSource, type VsInfo } from "./source.ts";
 import { cachedWebViewVersion, candidateIds, queryAttempts, resolveQueryHash } from "./query_hash.ts";
@@ -33,6 +33,7 @@ import {
   type XRegion,
 } from "./records.ts";
 import { classify } from "./classify.ts";
+import { outdated, WebApp } from "./web_app.ts";
 import { type AppLang, splatnetLang } from "../lang.ts";
 import { NXAPI_CLIENT_ID } from "../config.ts";
 import { nxapiClientFor } from "./nxapi_client.ts";
@@ -59,6 +60,25 @@ function envFor(log: Logger): Env {
 }
 
 class Splatnet3Plus extends Splatnet3 {
+  /** Every query and the sign-in follow SplatNet when Nintendo updates it (web_app.ts). */
+  constructor(o: { profile: Profile; env: Env }, private web: WebApp) {
+    super(o);
+  }
+  protected override webViewVersion() {
+    return this.web.version;
+  }
+  protected override request<Q extends Queries>(query: Q, ...rest: VarsMap[Q]): Promise<RespMap[Q]> {
+    return this.web.ask(query, (id, version) => this.requestWith(id, rest?.[0] ?? {}, version)) as Promise<RespMap[Q]>;
+  }
+  override async bulletTokenOf(o: Parameters<typeof getBulletToken>[0]) {
+    try {
+      return await super.bulletTokenOf(o);
+    } catch (e) {
+      const version = outdated(e) ? await this.web.newVersion() : null;
+      if (!version) throw e;
+      return await super.bulletTokenOf({ ...o, webViewVersion: version });
+    }
+  }
   // deno-lint-ignore no-explicit-any
   rawQuery(hash: string, variables?: Record<string, unknown>, webViewVersion: string | null = null): Promise<any> {
     return this.requestWith(hash, variables ?? {}, webViewVersion);
@@ -71,6 +91,7 @@ class Splatnet3Plus extends Splatnet3 {
 export class S3siSource implements SplatnetSource {
   private profile: Profile;
   private splatnet: Splatnet3Plus;
+  private web: WebApp;
   private fetcher: GameFetcher | null = null;
   private ready: Promise<void>;
   lang: AppLang;
@@ -79,7 +100,11 @@ export class S3siSource implements SplatnetSource {
     this.lang = opts.lang ?? "en-US";
     const env = envFor(opts.log);
     this.profile = new Profile({ stateBackend: new StateFile(opts.stateFile, opts.vault), env });
-    this.splatnet = new Splatnet3Plus({ profile: this.profile, env });
+    this.web = new WebApp({
+      cacheDir: opts.cacheDir, builtIn: WEB_VIEW_VERSION, names: Queries, log: opts.log,
+      fetchText: async (u) => await (await fetch(u, { signal: AbortSignal.timeout(30_000) })).text(),
+    });
+    this.splatnet = new Splatnet3Plus({ profile: this.profile, env }, this.web);
     this.ready = Deno.mkdir(dirname(opts.stateFile), { recursive: true }).then(() => this.profile.readState())
       .then(() => useOwnNxapiClient(this.profile));
   }
@@ -129,6 +154,11 @@ export class S3siSource implements SplatnetSource {
 
   setLang(lang: AppLang) {
     this.lang = lang;
+  }
+
+  /** The last step of the sign-in alone, for the self-check of the package (selfcheck.ts). */
+  bulletToken(o: { webServiceToken: string; userLang: string; userCountry: string }): Promise<string> {
+    return this.splatnet.bulletTokenOf({ ...o, env: envFor(this.opts.log) });
   }
 
   /** s3si sends state.userLang as Accept-Language; keep it equal to the app language. */
@@ -210,15 +240,31 @@ export class S3siSource implements SplatnetSource {
     });
   }
 
-  /** Runs a query by name: the id read from the web app first, then the known fallbacks. */
+  /** Runs a query by name; when every id is refused, once more with what the web app says today (1.9.3). */
   // deno-lint-ignore no-explicit-any
   private async named(name: string, variables?: Record<string, unknown>): Promise<any> {
-    let resolved: string | null = null;
+    const known = async () => `${await this.idOf(name)} ${await cachedWebViewVersion(this.opts.cacheDir)}`, before = await known();
     try {
-      resolved = await resolveQueryHash(name, async (u) => await (await fetch(u)).text(), this.opts.cacheDir);
+      return await this.byName(name, variables);
+    } catch (e) {
+      if (!(e instanceof SourceError) || e.kind !== "upstream" || !(await this.web.reread()) || await known() === before) throw e;
+      return await this.byName(name, variables);
+    }
+  }
+
+  private async idOf(name: string): Promise<string | null> {
+    try {
+      return await resolveQueryHash(name, async (u) => await (await fetch(u)).text(), this.opts.cacheDir);
     } catch (e) {
       this.opts.log.debug(`web app unreadable, ${name} uses known ids`, e);
+      return null;
     }
+  }
+
+  /** The id read from the web app first, then the known fallbacks. */
+  // deno-lint-ignore no-explicit-any
+  private async byName(name: string, variables?: Record<string, unknown>): Promise<any> {
+    const resolved = await this.idOf(name);
     const ids = candidateIds(name, resolved);
     if (!ids.length) throw new SourceError("upstream", `${name} id not found in the SplatNet web app`);
     const webVer = await cachedWebViewVersion(this.opts.cacheDir);
@@ -330,9 +376,7 @@ export class S3siSource implements SplatnetSource {
 
   listReplays(): Promise<RawReplay[]> {
     return this.call(async () => {
-      const hash = await resolveQueryHash("ReplayQuery", async (u) => await (await fetch(u)).text(), this.opts.cacheDir);
-      if (!hash) throw new SourceError("upstream", "ReplayQuery id not found in the SplatNet web app");
-      const data = await this.splatnet.rawQuery(hash);
+      const data = await this.named("ReplayQuery");
       const nodes = data?.replays?.nodes;
       if (!Array.isArray(nodes)) {
         const keys = data && typeof data === "object" ? Object.keys(data).join(",") : typeof data;

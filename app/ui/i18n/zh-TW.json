@@ -36,7 +36,9 @@
     "brokenBanner": "與任天堂的連線已中斷。對戰不再被取得：在修復之前，每個模式不要超過 50 場。",
     "networkBanner": "無法連線到任天堂。SPLATS 會持續重試；你的對戰仍保存在 SplatNet（每個模式 50 場）。",
     "reconnect": "重新連線",
-    "syncNow": "立即同步"
+    "syncNow": "立即同步",
+    "changed": "SplatNet 拒絕",
+    "changedBanner": "任天堂有回應，但拒絕了請求：可能在維護，或者 SplatNet 更新了。SPLATS 會盡量自行適應。如果超過一天仍未恢復，請看看 SPLATS 是否有新版本。你的對戰仍保存在 SplatNet（每個模式 50 場）。"
   },
   "ticker": {
     "session": "今天 · {w} 勝 – {l} 敗",

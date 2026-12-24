@@ -1,6 +1,7 @@
 import { assertEquals } from "./_assert.ts";
 import { generateFixtures } from "./fixtures/gen.ts";
 import { FakeSource } from "../app/collect/fake_source.ts";
+import { SourceError } from "../app/collect/source.ts";
 import { SyncService } from "../app/collect/sync.ts";
 import { openDb } from "../app/db/db.ts";
 import { Repo } from "../app/db/repo.ts";
@@ -268,4 +269,29 @@ Deno.test("1.8: a private battle the account only watched: given to the studio, 
   assertEquals([first.fetched, first.failed, seen, repo.hasMatch("acc", matchKey(id))], [259, 0, [matchKey(id)], false]);
   const again = await sync.runOnce();
   assertEquals([again.fetched, again.failed, source.fetchCount, seen.length], [0, 0, asked, 1]);
+});
+
+// 1.9.3: the lists of matches answer, but none of the matches can be read: SplatNet has changed.
+Deno.test("no match readable at all is told as such, not as a missing network; a few odd ones are only skipped", async () => {
+  const refused = () => Promise.reject(new SourceError("upstream", "SplatNet HTTP 400 (Unknown query)"));
+  const a = await setup();
+  a.source.fetchBattle = refused;
+  await a.sync.runOnce();
+  assertEquals([a.sync.status().state, a.sync.status().reason, a.repo.countMatches({ accountId: "acc" })], ["network_error", "upstream", 0]);
+  a.source.fetchBattle = FakeSource.prototype.fetchBattle;
+  a.advance(60 * MIN);
+  await a.sync.runOnce();
+  assertEquals([a.sync.status().state, a.sync.status().reason, a.repo.countMatches({ accountId: "acc" })], ["ok", null, 260], "and they all come once it is repaired");
+
+  const b = await setup(), read = FakeSource.prototype.fetchBattle, odd = new Set((await b.source.listBattleIds()).slice(0, 5));
+  b.source.fetchBattle = (id: string) => odd.has(id) ? refused() : read.call(b.source, id);
+  const first = await b.sync.runOnce();
+  assertEquals([first.failed >= 3, b.sync.status().state], [true, "ok"]);
+  await b.sync.runOnce(); // only the odd ones are left to ask for
+  assertEquals([b.sync.status().state, b.sync.status().reason], ["ok", null]);
+
+  const c = await setup();
+  c.source.failNext("network", 1);
+  await c.sync.runOnce();
+  assertEquals([c.sync.status().state, c.sync.status().reason], ["network_error", "network"]);
 });

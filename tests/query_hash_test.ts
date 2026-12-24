@@ -45,4 +45,6 @@ Deno.test("queryAttempts: the web app's id with its own version first, known ids
 Deno.test("classify keeps Nintendo's error text for the log", () => {
   const e = Object.assign(new Error("Splatnet3 request failed: {\"errors\":[{\"message\":\"Unknown query\"}]}"), { response: { status: 400 } });
   assertEquals(classify(e).message, 'SplatNet HTTP 400 ({"errors":[{"message":"Unknown query"}]})');
+  const old = Object.assign(new Error("Forbidden error (ERROR_OBSOLETE_VERSION). Cannot fetch tokens at this time."), { response: { status: 403 } });
+  assertEquals([classify(old).kind, classify(Object.assign(new Error("no"), { response: { status: 403 } })).kind], ["upstream", "auth"]);
 });

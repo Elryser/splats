@@ -139,7 +139,7 @@ function syncLabel(s) {
   if (!sync) return t("status.idle");
   if (sync.state === "syncing") return t("status.syncing", { done: sync.progress?.done ?? 0, total: sync.progress?.total ?? "…" });
   if (sync.state === "auth_broken") return t("status.broken");
-  if (sync.state === "network_error") return t("status.network");
+  if (sync.state === "network_error") return t(sync.reason === "upstream" ? "status.changed" : "status.network");
   if (sync.state === "paused") return t("status.paused");
   return t("status.ok", { ago: ago(sync.lastSyncAt) });
 }
@@ -561,7 +561,7 @@ function renderBanner() {
       h("div", { class: "wrap" }, h("span", {}, t("status.brokenBanner")),
         h("a", { class: "btn-small", href: "#/welcome", style: { display: "inline-flex", alignItems: "center", color: "#fff" } }, t("status.reconnect")))));
   } else if (st === "network_error") {
-    mount(shell.banner, h("div", { class: "banner warn", role: "status" }, h("div", { class: "wrap" }, h("span", {}, t("status.networkBanner")),
+    mount(shell.banner, h("div", { class: "banner warn", role: "status" }, h("div", { class: "wrap" }, h("span", {}, t(ctx.status.sync.reason === "upstream" ? "status.changedBanner" : "status.networkBanner")),
         h("button", { type: "button", class: "btn-small", onClick: resyncNow }, t("common.retry")))));
   } else if (!ctx.updating) {
     // Rebuilt only when the version on offer changes, so the 10 s status refresh does not reset a click.

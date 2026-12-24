@@ -493,12 +493,15 @@ export async function getBulletToken(
     appUserAgent = DEFAULT_APP_USER_AGENT,
     userLang,
     userCountry,
+    // SPLATS: the web app version to announce, when the one below is refused.
+    webViewVersion = WEB_VIEW_VERSION,
     env,
   }: {
     webServiceToken: string;
     appUserAgent?: string;
     userLang: string;
     userCountry: string;
+    webViewVersion?: string;
     env: Env;
   },
 ) {
@@ -516,7 +519,7 @@ export async function getBulletToken(
       "Content-Type": "application/json",
       "Accept-Language": userLang,
       "User-Agent": appUserAgent,
-      "X-Web-View-Ver": WEB_VIEW_VERSION,
+      "X-Web-View-Ver": webViewVersion,
       "X-NACOUNTRY": userCountry,
       "Accept": "*/*",
       "Origin": "https://api.lp1.av5ja.srv.nintendo.net",

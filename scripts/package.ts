@@ -146,6 +146,8 @@ NOUVEAU DANS LA 1.9.3
 - Avant et après un repère, avec et sans un essai : les deux côtés comptent dans le calcul, plus seulement le second.
 - Ses conseils : quand un chiffre remonte, SPLATS le dit sans s'en attribuer le mérite.
 - Facteurs de victoire : ce qui va avec tes victoires, sans prétendre que c'en est la cause.
+- Quand Nintendo met SplatNet à jour, SPLATS relit lui-même ce qui a changé et continue de récupérer tes matchs. S'il n'y arrive
+  pas, le bandeau te le dit clairement, au lieu de parler d'un problème de réseau.
 - Correction : le bouton choisi (Cartes, Tableau, Contre, Avec...) perdait son texte quand la souris était dessus.
 - Sécurité : ta connexion Nintendo, ta clé d'IA, le mot de passe d'OBS, le lien Discord et la clé du téléphone sont maintenant
   chiffrés sur ton PC, avec la protection de Windows. Copiés ailleurs, ces fichiers ne servent à rien.

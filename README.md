@@ -5,6 +5,8 @@ Les matchs sont récupérés automatiquement depuis SplatNet 3 et restent sur le
 
 Application non affiliée à Nintendo. Licence GPL-3.0 (elle embarque [s3si.ts](https://github.com/spacemeowx2/s3si.ts), GPL-3.0, et qrcode-generator de Kazuhiko Arase, MIT, dans `app/ui/js/vendor/`).
 
+Si quelque chose casse, ou pour reprendre le projet : [SECOURS.md](SECOURS.md).
+
 ## Développement
 
 - Runtime : Deno 2.9.6. Tests : `deno task test`. Démo sans compte Nintendo : `deno task demo`.

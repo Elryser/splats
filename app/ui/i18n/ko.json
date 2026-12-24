@@ -36,7 +36,9 @@
     "brokenBanner": "Nintendo 연결이 끊겼습니다. 배틀을 더 이상 가져오지 못하고 있으니, 해결될 때까지 모드당 50판 이상 플레이하지 마세요.",
     "networkBanner": "Nintendo에 연결할 수 없습니다. SPLATS가 계속 재시도합니다. 배틀은 SplatNet에 남아 있습니다(모드당 50판).",
     "reconnect": "다시 연결",
-    "syncNow": "지금 동기화"
+    "syncNow": "지금 동기화",
+    "changed": "SplatNet 거부",
+    "changedBanner": "Nintendo가 응답하지만 요청을 거부합니다. 점검 중이거나 SplatNet이 업데이트되었을 수 있습니다. SPLATS는 가능하면 스스로 적응합니다. 하루 넘게 계속되면 SPLATS 새 버전이 있는지 확인하세요. 배틀은 SplatNet에 남아 있습니다(모드당 50판)."
   },
   "ticker": {
     "session": "오늘 · {w}승 {l}패",

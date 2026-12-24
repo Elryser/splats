@@ -36,7 +36,9 @@
     "brokenBanner": "Nintendo connection lost. Your matches are no longer fetched: don't play more than 50 matches per mode until it's fixed.",
     "networkBanner": "Can't reach Nintendo. SPLATS keeps retrying; your matches stay on SplatNet (50 per mode).",
     "reconnect": "Reconnect",
-    "syncNow": "Sync now"
+    "syncNow": "Sync now",
+    "changed": "SplatNet refuses",
+    "changedBanner": "Nintendo answers but refuses the request: maintenance, or an update of SplatNet. SPLATS adapts by itself when it can. If it lasts more than a day, see whether there is a new version of SPLATS. Your matches stay on SplatNet (50 per mode)."
   },
   "ticker": {
     "session": "TODAY · {w} W – {l} L",

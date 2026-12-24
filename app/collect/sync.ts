@@ -18,6 +18,8 @@ export type SyncStatus = {
   state: SyncState;
   lastSyncAt: string | null;
   lastError: string | null;
+  /** What went wrong (1.9.3): "upstream" when Nintendo answers but refuses or has changed, not the same news as "network". */
+  reason: string | null;
   nextRunAt: string | null;
   matchesStored: number;
   progress: { done: number; total: number } | null;
@@ -76,11 +78,14 @@ export function readMissed(raw: string | null): Missed[] {
 
 /** SplatNet lists 50 private battles: older ones never come back. */
 const MAX_WATCHED = 100;
+/** So many new matches, and not one that could be read. */
+const NONE_READ = 3;
 
 export class SyncService {
   private state: SyncState = "idle";
   private lastSyncAt: string | null = null;
   private lastError: string | null = null;
+  private reason: string | null = null;
   private nextRunAt: number | null = null;
   private failures = 0;
   private paused = false;
@@ -94,6 +99,8 @@ export class SyncService {
   private fast = false;
   /** Matches whose detail failed in the last full sync: the quick checks do not count them as new. */
   private failedKeys = new Set<string>();
+  /** Those that failed while others were read: they say nothing about SplatNet. */
+  private odd = new Set<string>();
   private now: () => number;
 
   constructor(private d: SyncDeps) {
@@ -105,6 +112,7 @@ export class SyncService {
       state: this.paused ? "paused" : this.state,
       lastSyncAt: this.lastSyncAt,
       lastError: this.lastError,
+      reason: this.reason,
       nextRunAt: this.nextRunAt === null ? null : new Date(this.nextRunAt).toISOString(),
       matchesStored: this.d.repo.countMatches({ accountId: this.d.accountId }),
       progress: this.progress,
@@ -246,9 +254,12 @@ export class SyncService {
       const groups = MISSED_GROUPS.map((g) => ({ ...g, before: repo.latestAt(accountId, g.modes), fresh: [] as string[] }))
         .map((g) => ({ ...g, known: g.before ? repo.countIn(accountId, known, g.modes) : 0 }));
       this.progress = { done: 0, total: todo.length };
+      const unreadable: string[] = [];
+      let read = 0, lastFailure: unknown = null;
       for (const [key, id] of todo) {
         try {
           const info = await source.fetchBattle(id);
+          read++;
           await archive.write(accountId, key, info);
           if (isWatched(info)) {
             // Not one of the player's matches: it counts nowhere, and is not asked again.
@@ -271,11 +282,17 @@ export class SyncService {
         } catch (e) {
           if (e instanceof SourceError && (e.kind === "auth" || e.kind === "network")) throw e;
           result.failed++;
+          lastFailure = e;
+          unreadable.push(key);
           this.failedKeys.add(key);
           log.error(`match ${key} skipped`, e);
         }
         this.progress = { done: this.progress.done + 1, total: todo.length };
       }
+      // A match that cannot be read while others can is odd, and skipped. Several and not one readable: SplatNet has
+      // changed, and the player must know (1.9.3).
+      if (read) for (const k of this.failedKeys) this.odd.add(k);
+      if (!read && unreadable.filter((k) => !this.odd.has(k)).length >= NONE_READ) throw lastFailure instanceof SourceError ? lastFailure : new SourceError("upstream", String(lastFailure));
       if (anarchyBefore && anarchyNew.length && anarchyKnown === 0) {
         const gap: AnarchyGap = { from: anarchyBefore, to: anarchyNew.reduce((a, b) => (a < b ? a : b)) };
         const k = `anarchyGaps:${accountId}`;
@@ -317,7 +334,7 @@ export class SyncService {
 
       this.state = "ok";
       this.failures = 0;
-      this.lastError = null;
+      this.lastError = this.reason = null;
       this.lastSyncAt = new Date(this.now()).toISOString();
       this.planNext();
       repo.logSync({ accountId, kind: "sync", fetched: result.fetched, skipped: result.skipped, failed: result.failed });
@@ -326,6 +343,7 @@ export class SyncService {
       const kind = e instanceof SourceError ? e.kind : "unknown";
       this.state = kind === "auth" ? "auth_broken" : "network_error";
       this.lastError = e instanceof Error ? e.message : String(e);
+      this.reason = kind;
       const wait = BACKOFF_MIN[Math.min(this.failures, BACKOFF_MIN.length - 1)];
       this.failures++;
       this.fast = false;
