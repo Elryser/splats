@@ -16,7 +16,7 @@ export const isWatched = (key: string) => key.startsWith("w-");
 /** The mode the counters point at; the line is the same in two modes, and Tower Control is the one said first. */
 export const ruleOf = (kind: unknown, turf: boolean): Rule => (turf ? "turf" : kind === "rail" ? "tower" : kind === "clams" ? "clams" : "zones");
 
-const word = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max) : "");
+const word = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\p{Cc}/gu, " ").trim().slice(0, max) : "");
 /** What a page or the live reading says of a match watched, in its bounds; null when it is not one. */
 export function cleanWatched(raw: unknown): Watched | null {
   const r = raw as Record<string, unknown> | null, v = r?.video as Record<string, unknown> | null | undefined;

@@ -42,7 +42,7 @@ export function filmBlock(ctx, m) {
     box.hidden = false;
     who ??= c.me;
     const ok = film && trusted(film);
-    mount(head, h("h2", {}, t("film.title")), film ? h("span", { class: ["tag-pill", ok ? "win" : "loss"], title: t("film.checkHelp") }, t("film.check", { n: film.check.seen, of: film.check.of }), film.check.kills ? ` · ${t("film.checkKills", { n: Math.min(...film.check.kills), of: film.check.kills[1] })}` : null) : null);
+    mount(head, h("h2", {}, t("film.title")), film && d.own !== false ? h("span", { class: ["tag-pill", ok ? "win" : "loss"], title: t("film.checkHelp") }, t("film.check", { n: film.check.seen, of: film.check.of }), film.check.kills ? ` · ${t("film.checkKills", { n: Math.min(...film.check.kills), of: film.check.kills[1] })}` : null) : null);
     warn.hidden = !film || ok;
     warn.textContent = t("film.unsure");
     mount(eyes, film || all.length > 1 || panel ? eyesBar(d, who, { onWho: look, wall: all.length > 1 ? wall : null, onWall: () => {
@@ -50,6 +50,10 @@ export function filmBlock(ctx, m) {
       draw(d);
     }, adding: panel, onAdd: pc && d.videos ? add : null, onRole: pc ? async (ord, role) => {
       const r = await ctx.api.post(`${path}/role`, { who: ord, role }).catch(() => null);
+      if (r) draw(r);
+    } : null, onName: pc && d.own === false ? async (ord, name) => {
+      await ctx.api.post(`/api/watched/${m.key}`, { names: d.players.map((p) => (p.ord === ord ? name : p.name)) }).catch(() => null);
+      const r = await ctx.api.get(path).catch(() => null);
       if (r) draw(r);
     } : null }) : null);
     mount(extra, panel?.el, twin?.el);
@@ -66,8 +70,8 @@ export function filmBlock(ctx, m) {
     mount(more, film ? [workOn(d, who, player ? (parts) => {
       player.run(parts);
       player.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    } : null), figures(who === c.me ? d.digest : seatFigures(d, who)), phaseRows(d.digest.phases), eight(d, who, look)] : null, film && film.sure[0] === false && placeOf(film, c.me) !== null ? whoAmI() : null,
-      film && d.video?.plays && pc ? h("p", { class: "fm-again" }, h("button", { type: "button", class: "btn-small", onClick: () => readFilms([m.key]) }, t("film.readAgain")), progress()) : null);
+    } : null), figures(who === c.me ? d.digest : seatFigures(d, who)), phaseRows(d.digest.phases), eight(d, who, look)] : null, film && d.own !== false && film.sure[0] === false && placeOf(film, c.me) !== null ? whoAmI() : null,
+      film && d.own !== false && d.video?.plays && pc ? h("p", { class: "fm-again" }, h("button", { type: "button", class: "btn-small", onClick: () => readFilms([m.key]) }, t("film.readAgain")), progress()) : null);
   }
 
   /** The view of the player chosen when there is one, else the one being watched, else the first. */

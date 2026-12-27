@@ -180,6 +180,48 @@
 .fm-rest summary { cursor: pointer; font-weight: 700; padding: 4px 2px; }
 .fm-rest .fm-work { margin-top: 8px; }
 .fm-rest .fm-work ul { margin-top: 0; }
+.fr p { margin: 0; }
+.fr-lines { display: grid; gap: 9px; margin-top: 14px; }
+.fr-line { display: grid; grid-template-columns: minmax(0, 1fr) 90px 76px; gap: 12px; align-items: center; font-size: 14.5px; }
+.fr-line i { height: 9px; border-radius: 5px; background: var(--loss); justify-self: start; min-width: 4px; }
+.fr-line.good i { background: var(--win); }
+.fr-line b { text-align: right; font-weight: 700; color: var(--muted); }
+.fr-pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px 26px; margin-top: 14px; }
+.fr-pair { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.fr-pair strong { font-size: 14.5px; }
+.fr-pair .muted { font-size: 13px; }
+.fr-pair > b { font-size: 18px; }
+.fr-sp { display: flex; gap: 4px; }
+.btn-small:has(> .glyph) { display: inline-flex; align-items: center; gap: 7px; }
+/* Any recording: its matches in a list, those watched, and the page of one of them. */
+.wt { display: grid; gap: 14px; }
+.wt h2, .wt p { margin: 0; }
+.wt-found { display: grid; gap: 12px; }
+.wt-found:empty { display: none; }
+.wt-rows, .wt-kept { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wt-rows li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; background: var(--surface-2); border-radius: 16px; padding: 12px 16px; }
+.wt-rows li > b { font-size: 16px; }
+.wt-what { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.wt-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.wt-act p { margin: 0; width: 100%; }
+.wt-act .fm-reading { min-width: 260px; }
+.wt-weapons { display: flex; gap: 12px; }
+.wt-weapons > span { display: flex; gap: 3px; }
+.wt-kept { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); margin-top: 14px; }
+.wt-kept a { display: grid; gap: 6px; padding: 14px 16px; border-radius: 16px; background: var(--surface-2); color: var(--text); text-decoration: none; }
+.wt-kept a:hover { background: var(--border-strong); }
+.wt-head { justify-content: flex-start; }
+.wt-title { flex: 1 1 260px; min-width: 0; font-size: 20px; font-weight: 800; }
+.wt-pick { display: grid; gap: 3px; font-size: 12.5px; font-weight: 600; }
+.wt-pick select { min-width: 130px; }
+.vs { display: grid; gap: 12px; }
+.vs p { margin: 0; }
+.vs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vs-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; background: var(--surface-2); border-radius: 14px; padding: 10px 14px; }
+.vs-list strong { overflow-wrap: anywhere; }
+.vs-usual { display: flex; flex-wrap: wrap; gap: 8px; }
+.vs-row { grid-template-columns: 1fr; display: grid; }
+.fm-namer { width: 170px; padding-right: 12px; }
 .fm-role { min-height: 0; height: 32px; padding: 0 30px 0 12px; font-size: 13.5px; font-weight: 700; width: auto; }
 .fm-work.them .fm-who1 { color: var(--text); }
 .fm-clipping { font-size: 14px; }
@@ -289,6 +331,11 @@
   .fm-axis .late { display: none; }
   .fm-moments { grid-template-columns: 1fr; }
   .fm-body.video .fm-moments { max-height: none; overflow: visible; padding: 0; }
+  .wt-rows li { grid-template-columns: 1fr; }
+  .wt-act { justify-content: flex-start; }
+  .wt-kept { grid-template-columns: 1fr; }
+  .vs-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .vs-list strong { grid-column: 1 / -1; }
   .fm-work { padding: 16px; }
   .fm-work li.good { grid-template-columns: minmax(0, 1fr); }
   .fm-tip .fm-tip-more { display: none; }

@@ -96,7 +96,10 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
   }
   if (p === "/api/films" && get) {
     const keys = url.searchParams.get("keys")?.split(",").filter((k) => KEY.test(k)).slice(0, 200), digests = app.repo.digests(acc);
-    if (!keys) return json({ ...filmSummary(app.repo.allMatches(o.filters()), digests), videos: readVideos(app.repo).on });
+    if (!keys) {
+      const s = filmSummary(app.repo.allMatches(o.filters()), digests), loc = new Localizer(app.repo.lexicon(), app.settings().lang), sp = (id: string | null) => (id ? { name: loc.name("special", id, ""), img: loc.img("special", id) } : null);
+      return json({ ...s, pairs: s.pairs.map((x) => ({ ...x, aName: sp(x.a)!.name, aImg: sp(x.a)!.img, bName: sp(x.b)?.name ?? null, bImg: sp(x.b)?.img ?? null })), videos: readVideos(app.repo).on });
+    }
     // One line per match: its film in a few numbers, and the recording that holds it.
     const shifts = readShifts(app.repo), rows = app.repo.matchRows(acc, keys);
     const out = await Promise.all(rows.map(async (m) => ({ key: m.key, len: m.durationSec, digest: digests.get(m.key) as Digest ?? null, video: await videoFor(app, m.playedAt, m.durationSec, shifts) })));

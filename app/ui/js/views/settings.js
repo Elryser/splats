@@ -16,6 +16,7 @@ import { voiceCard } from "./voice.js";
 import { microCard } from "./micro.js";
 import { accessCard } from "./access.js";
 import { statusCard } from "./dstatus.js";
+import { videoCard } from "./video_setup.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams"];
 const MODES = ["x", "anarchy_series"];
@@ -189,13 +190,14 @@ export async function render(root, ctx, arg) {
     rotations: () => alerts,
     backup: () => [backupCard(ctx), ctx.status?.readOnly ? null : [moveCard(ctx), importCard(ctx)]],
     phone: () => phoneCard(ctx),
+    videos: () => videoCard(ctx, { row, check }),
     share: async () => [await statusCard(ctx, s, { row, check, save }), await discordCard(ctx), overlayCard()],
     patches: () => patchesCard(s, save, msg),
     updates: () => updateCard(ctx),
   };
   let current = cards[arg] ? arg : "general";
   const body = h("div", { class: "sets-body" });
-  const nav = h("nav", { class: "sets-nav", "aria-label": t("sets.nav") }, SECTIONS.map((x) =>
+  const nav = h("nav", { class: "sets-nav", "aria-label": t("sets.nav") }, SECTIONS.filter((x) => !(ctx.status?.readOnly && x.id === "videos")).map((x) =>
     h("button", { type: "button", "data-id": x.id, onClick: () => open(x.id) }, t(x.key))));
   const search = h("input", { class: "input sets-q", type: "search", placeholder: t("sets.search"), "aria-label": t("sets.search"), autocomplete: "off" });
   const index = settingsHere(ctx.status).map((x) => ({ group: "settings", ...x, label: t(x.key), also: [x.help ? t(x.help, x.vars) : "", t(SECTIONS.find((y) => y.id === x.section).key)].join(" ") }));

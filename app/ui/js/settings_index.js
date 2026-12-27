@@ -3,7 +3,7 @@
 
 export const SECTIONS = [
   { id: "general", key: "settings.general" }, { id: "sessions", key: "sets.sessions" }, { id: "voice", key: "voice.title" }, { id: "rotations", key: "nav.rotations" },
-  { id: "backup", key: "sets.backup" }, { id: "phone", key: "sets.phone" }, { id: "share", key: "sets.share" },
+  { id: "backup", key: "sets.backup" }, { id: "phone", key: "sets.phone" }, { id: "videos", key: "videos.title" }, { id: "share", key: "sets.share" },
   { id: "patches", key: "settings.patches" }, { id: "updates", key: "sets.updates" },
 ];
 
@@ -49,6 +49,9 @@ export const SETTINGS = [
   { section: "backup", key: "move.title", help: "move.help" },
   { section: "backup", key: "import.title", help: "import.help" },
   { section: "phone", key: "phone.title", help: "phone.help" },
+  { section: "videos", key: "videos.on", help: "videos.onHelp" },
+  { section: "videos", key: "videos.folders", help: "videos.foldersHelp" },
+  { section: "videos", key: "watch.any", help: "watch.anyHelp" },
   { section: "share", key: "dstatus.title", help: "dstatus.help" },
   { section: "share", key: "discord.title", help: "discord.help" },
   { section: "share", key: "studio.title", help: "studio.fromSettings" },
@@ -57,4 +60,4 @@ export const SETTINGS = [
   { section: "updates", key: "sets.updates" },
 ];
 /** What this window can set: the microphone and the Discord status are the PC's, and the second needs a SPLATS that Discord knows. */
-export const settingsHere = (status) => SETTINGS.filter((x) => !((status?.readOnly && /^(micro|dstatus)\./.test(x.key)) || (!status?.discord && x.key.startsWith("dstatus."))));
+export const settingsHere = (status) => SETTINGS.filter((x) => !((status?.readOnly && (/^(micro|dstatus)\./.test(x.key) || x.section === "videos")) || (!status?.discord && x.key.startsWith("dstatus."))));

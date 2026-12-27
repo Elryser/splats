@@ -25,9 +25,11 @@ const median = (list) => {
 const r1 = (x) => Math.round(x * 10) / 10;
 
 export class Tracker {
-  /** `rule`: the mode when it is known; the counters say which kind it is otherwise. @param {{ onMatch?: (film: any, m?: any) => void, rule?: string | null }} [o] */
-  constructor({ onMatch, rule = null } = {}) {
+  /** `rule`: the mode when it is known; the counters say which kind it is otherwise. `lost`, `least`: for pictures taken far apart. @param {{ onMatch?: (film: any, m?: any) => void, rule?: string | null, lost?: number, least?: number }} [o] */
+  constructor({ onMatch, rule = null, lost = LOST, least = 12 } = {}) {
     this.onMatch = onMatch ?? (() => {});
+    this.lost = lost;
+    this.least = least;
     this.kind = KINDS[rule] ?? null;
     this.ema = new Float32Array(SPACINGS.length);
     this.cur = null;
@@ -67,14 +69,14 @@ export class Tracker {
     if (!clock || clock.sure < SURE) {
       // In overtime a word takes the place of the clock, and the end of a match may hide it: the eight icons are enough then.
       if (this.cur?.running && t - this.cur.last < 4 && t > this.cur.zero - 45 && this.same(icons, this.cur)) return this.keep(t, px, rail, icons, spacing, null);
-      if (this.cur && t - this.cur.last > LOST) this.end();
+      if (this.cur && t - this.cur.last > this.lost) this.end();
       this.now = null;
       return null;
     }
     const hud = { clock };
     const zero = t + hud.clock.sec + 0.5, m = this.cur;
     // 0:00 stays on screen in overtime: the sum moves on, and it is still the same match.
-    const over = m && hud.clock.sec === 0 && t > m.zero - 1.5 && t - m.last < LOST;
+    const over = m && hud.clock.sec === 0 && t > m.zero - 1.5 && t - m.last < this.lost;
     if (m && !over && Math.abs(zero - m.zero) > 2.2) {
       // The clock stands still before the start; otherwise three pictures that agree with each other make another match.
       if (hud.clock.sec === m.top && !m.running) m.zero = zero;
@@ -129,7 +131,7 @@ export class Tracker {
     this.now = null;
     this.odd = [];
     this.ema.fill(0);
-    if (!m || m.rows.length < 12 || !m.running) return null;
+    if (!m || m.rows.length < this.least || !m.running) return null;
     const film = finish(m);
     this.onMatch(film, m);
     return film;

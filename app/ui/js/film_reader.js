@@ -9,6 +9,7 @@ import { Eyes, victims, whoseEyes } from "./vision/eyes.js";
 import { placeMatch, stretches } from "./vision/place.js";
 import { GAUGE } from "./vision/gauge.js";
 import { FEED } from "./vision/feed.js";
+import { RAIL } from "./vision/rail.js";
 import { lengthOf, settle, trusted } from "./vision/settle.js";
 
 /** Pictures wanted per second of match, and how fast the video goes for it. */
@@ -53,7 +54,7 @@ export function closeVideo(v) {
   v.load();
 }
 
-const boards = new Map([STRIP, GAUGE, FEED].map((a) => [a, canvas(a.w, a.h)]));
+const boards = new Map([STRIP, GAUGE, FEED, RAIL].map((a) => [a, canvas(a.w, a.h)]));
 /** A part of what the video shows (the strip, the gauge, the bars), for a game placed at `rect` in it. */
 export function partOf(v, rect, a) {
   const W = v.videoWidth, H = v.videoHeight, k = (rect.w * W) / 1280, kv = (rect.w * H) / 720, g = boards.get(a);
@@ -61,8 +62,10 @@ export function partOf(v, rect, a) {
   return g.getImageData(0, 0, a.w, a.h).data;
 }
 export const stripOf = (v, rect) => partOf(v, rect, STRIP);
+/** The modes whose counters are on a line under the strip, or a mode nobody told. */
+const LINE = new Set(["tower", "rainmaker", undefined, null]);
 
-async function seek(v, t) {
+export async function seek(v, t) {
   const to = Math.min(Math.max(t, 0), Math.max(0, v.duration - 0.05));
   if (Math.abs(v.currentTime - to) < 0.01 && v.readyState >= 2) return;
   const done = once(v, "seeked", 12_000);
@@ -70,7 +73,7 @@ async function seek(v, t) {
   await done;
 }
 
-const lastRect = () => {
+export const lastRect = () => {
   try {
     const r = JSON.parse(localStorage.getItem(RECT_KEY));
     return r && r.w > 0.3 ? r : null;
@@ -78,14 +81,14 @@ const lastRect = () => {
     return null;
   }
 };
-const keepRect = (r) => {
+export const keepRect = (r) => {
   try {
     localStorage.setItem(RECT_KEY, JSON.stringify(r));
   } catch { /* private window: found again next time */ }
 };
 
 /** Where the clock shows 0:00 around `t`, with the game's place; null when no match is on screen then. */
-async function clockAround(v, t, check) {
+export async function clockAround(v, t, check) {
   const frames = [], small = canvas(SMALL.w, SMALL.h);
   for (const d of [0, 4, 8, 13, 19]) {
     if (t + d >= v.duration) break;
@@ -141,8 +144,8 @@ export function bestShift(zeros, near) {
   return best;
 }
 
-/** Whose weapon is on each icon. */
-async function pictures(players) {
+/** The pictures of the weapons, made ready to be compared with an icon. @param {{ weaponId: string, weaponImg: string | null }[]} players */
+export async function pictures(players) {
   const out = new Map();
   await Promise.all(players.map(async (p) => {
     if (!p.weaponImg || out.has(p.weaponId)) return;
@@ -157,7 +160,7 @@ async function pictures(players) {
 }
 
 /** Plays from `from` to `to` as fast as the PC follows, calling `see` about four times per second of the video. */
-async function watch(v, rect, from, to, see, check) {
+export async function watch(v, rect, from, to, see, check) {
   await seek(v, from);
   let last = -1, rate = FAST, slow = 0;
   v.playbackRate = rate;
@@ -165,7 +168,8 @@ async function watch(v, rect, from, to, see, check) {
     if (t - last < EVERY * 0.9) return;
     if (last >= 0 && t - last > 0.6) slow++;
     last = t;
-    see(t);
+    // Nothing more to see: the match is over.
+    if (see(t) === false) last = to;
     // The PC does not follow: slower, so that enough pictures are seen.
     if (slow >= 4 && rate > SLOW) {
       slow = 0;
@@ -238,10 +242,10 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
       hit = { rect, zero };
     }
     keepRect(hit.rect);
-    const start = hit.zero - L, shift = start - m.video.base, films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) });
+    const start = hit.zero - L, shift = start - m.video.base, films = [], tracker = new Tracker({ onMatch: (f) => films.push(f), rule: m.rule }), line = LINE.has(m.rule);
     const art = pictures(m.players), end = start + m.duration, eyes = new Eyes();
     await watch(v, hit.rect, Math.max(0, start - 1.5), Math.min(end + 2.5, v.duration - 0.1), (t) => {
-      tracker.add(t, stripOf(v, hit.rect));
+      tracker.add(t, stripOf(v, hit.rect), line ? partOf(v, hit.rect, RAIL) : null);
       eyes.add(t, partOf(v, hit.rect, GAUGE), partOf(v, hit.rect, FEED));
       onProgress?.({ step: "read", part: Math.min(1, Math.max(0, (t - start) / m.duration)) });
     }, check);

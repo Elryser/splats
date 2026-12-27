@@ -20,7 +20,9 @@ const pc = (v, of) => `${(v / of) * 100}%`;
 export function cast(d) {
   const by = new Map(d.players.map((p) => [p.ord, p])), me = d.players.find((p) => p.isSelf)?.ord ?? null;
   return {
-    me, player: (ord) => by.get(ord) ?? null, name: (ord) => (ord === me ? t("film.you") : by.get(ord)?.name || by.get(ord)?.weaponName || "?"),
+    me, player: (ord) => by.get(ord) ?? null, name: (ord) => (ord === me && d.own !== false ? t("film.you") : by.get(ord)?.name || by.get(ord)?.weaponName || "?"),
+    /** The page speaks to them: only the player's own matches do. */
+    mine: (ord) => ord === me && d.own !== false,
     at: (place) => (place === null || place === undefined ? null : d.film?.who[place] ?? null),
     /** What the picture told of this player: their gauge and their splats, when a recording shows their eyes. */
     eyes: (ord) => {
@@ -129,7 +131,7 @@ export function timeline(d, who, { onPick, onWho, notes = [] } = {}) {
 
 /** What happened, from the side of one of the eight: their deaths, their splats in a row, a whole side down, the turn of the match. */
 export function moments(d, who) {
-  const film = d.film, turn = turning(film, d.outcome), c = cast(d), mine = who === c.me, list = deathItems(d, who), eyes = c.eyes(who);
+  const film = d.film, turn = turning(film, d.outcome), c = cast(d), mine = c.mine(who), list = deathItems(d, who), eyes = c.eyes(who);
   for (const s of streaks({ ...film, eyes })) {
     list.push({ t: s.from, end: s.to, kind: "kill", text: t(mine ? "film.streak" : "film.streakOf", { n: s.who.length, name: c.name(who) }), tags: [["good", s.who.map((k) => (k === null ? "?" : c.name(c.at(k)))).join(", ")]] });
   }
@@ -143,7 +145,7 @@ export function moments(d, who) {
 
 /** Each death of one of the eight. */
 export function deathItems(d, who) {
-  const c = cast(d), mine = who === c.me, eyes = c.eyes(who);
+  const c = cast(d), mine = c.mine(who), eyes = c.eyes(who);
   return deathsOf(d.film, who).map((x) => {
     const g = eyes ? gaugeAt({ ...d.film, eyes }, x.t - 0.3) : null;
     return { t: x.t, kind: "death", text: t(mine ? "film.death" : "film.deathOf", { us: x.us, them: x.them, name: c.name(who) }), bad: x.us < x.them, tags: [
@@ -154,7 +156,7 @@ export function deathItems(d, who) {
 }
 /** Each splat of one of the eight, when a recording shows their eyes. */
 export function killItems(d, who) {
-  const c = cast(d), mine = who === c.me;
+  const c = cast(d), mine = c.mine(who);
   return (c.eyes(who)?.kills ?? []).map(([s, k]) => ({ t: s, kind: "kill", text: k === null ? t(mine ? "film.killOne" : "film.killOneOf", { name: c.name(who) }) : t(mine ? "film.killed" : "film.killedOf", { who: c.name(who), name: c.name(c.at(k)) }), tags: [] }));
 }
 /** The fights of the match, always from the side of the player's team: who opened, the specials ready, what came of it. */
@@ -181,7 +183,7 @@ export function runItems(d) {
 }
 /** The specials of one of the eight: used alone or with others, for which fight, or lost. */
 export function specialItems(d, who) {
-  const c = cast(d), k = placeOf(d.film, who), mine = who === c.me;
+  const c = cast(d), k = placeOf(d.film, who), mine = c.mine(who);
   if (k === null) return [];
   const used = uses(d.film).filter((u) => u.k === k).map((u) => ({
     t: u.t, kind: "special", text: t(mine ? "film.used" : "film.usedOf", { us: u.us, them: u.them, name: c.name(who) }),

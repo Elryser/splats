@@ -53,10 +53,11 @@ const VIEWS = {
   studio: () => import("./views/studio.js"),
   discord: () => import("./views/discord.js"),
   health: () => import("./views/health.js"),
+  watch: () => import("./views/watch.js"),
 };
 const NAV = ["home", "rotations", "sessions", "xp", "maps", "analysis", "team", "history"];
 /** Pages reached from a nav entry keep that entry lit. */
-const NAV_OF = { set: "team", opponent: "team", match: "history", session: "sessions", week: "sessions", series: "home", achievements: "profile", review: "analysis", prep: "team" };
+const NAV_OF = { set: "team", opponent: "team", match: "history", session: "sessions", week: "sessions", series: "home", achievements: "profile", review: "analysis", watch: "analysis", prep: "team" };
 
 const root = document.getElementById("app");
 const ctx = {

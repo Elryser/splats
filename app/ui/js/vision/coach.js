@@ -194,7 +194,7 @@ export function findings(film, who, outcome, team = {}) {
   const entries = ours.filter((x) => roleAt(x.k) === "aggro"), bare1 = entries.filter((x) => !answered(all, x));
   if (entries.length >= 6 && bare1.length / entries.length >= 0.7) say("follow", "fight", 0.2 + bare1.length / entries.length / 1.7, { n: bare1.length, of: entries.length }, cut(bare1.slice(0, 8), 6, 4));
   const twos = ours.filter((d, i) => i && d.t - ours[i - 1].t <= 1.5 && (i < 2 || ours[i - 1].t - ours[i - 2].t > 1.5));
-  if (twos.length >= 3) say("bunch", "fight", 0.2 + twos.length / 12, { n: twos.length }, cut(twos, 7, 2));
+  if (twos.length >= 4 || (twos.length === 3 && ours.length <= 12)) say("bunch", "fight", 0.2 + twos.length / 12, { n: twos.length }, cut(twos, 7, 2));
   if (b[0]?.result === "lost" && b[0].from < 50 && b[0].us >= 2) say("start", "fight", 0.38, { n: b[0].us, them: b[0].them }, cut([b[0]], 8, 5));
 
   // ---- one player

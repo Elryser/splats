@@ -14,6 +14,7 @@ import { matchMapBlock } from "./matchmap.js";
 import { perfTiles } from "./perf.js";
 import { marksTile } from "./marks.js";
 import { reviewTab } from "./review.js";
+import { filmsCard } from "./film_review.js";
 import { why } from "./why.js";
 import { whyQuery } from "../why_rules.js";
 
@@ -535,7 +536,7 @@ export async function render(root, ctx, arg) {
         draw();
       }, q);
     } else if (tab === "review") {
-      body = reviewTab(await ctx.api.get(`/api/deaths?${q}`), ctx);
+      body = [filmsCard(ctx, q), ...reviewTab(await ctx.api.get(`/api/deaths?${q}`), ctx)];
     } else if (own) {
       body = await buildsTab(ctx, q, {
         wrCell: (wr) => wrCell(wr, null), verdictText,
