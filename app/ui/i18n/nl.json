@@ -4860,5 +4860,46 @@
     "worst": "Het duo dat het minst wint.",
     "long": "Vaak twee wapens met groot bereik tegelijk.",
     "none": "Geen duo valt op: daarvoor zijn 15 arena's samen en 8 punten verschil met het team nodig."
+  },
+  "mate": {
+    "title": "Ik of zij?",
+    "hold": "Bij verlies houd jij beter stand dan je teamgenoten",
+    "drop": "Bij verlies zak jij meer weg dan je teamgenoten",
+    "same": "Bij verlies zakken jullie even veel weg",
+    "you": "jij",
+    "ally": "een teamgenoot, gemiddeld",
+    "won": "winst",
+    "lost": "verlies",
+    "foot": "Kills en assists per dood, over {n} gevechten",
+    "change": {
+      "deaths": "Wat jij kunt veranderen: bij verlies ga je {a} keer vaker dood dan bij winst. Je teamgenoten: {b}.",
+      "ka": "Wat jij kunt veranderen: bij verlies haal je {a} kills en assists minder dan bij winst. Je teamgenoten: {b}.",
+      "specials": "Wat jij kunt veranderen: bij verlies gebruik je {a} specials minder dan bij winst. Je teamgenoten: {b}."
+    },
+    "nothing": "Bij jou verandert niets meer dan bij hen: bij verlies zakt het hele team weg.",
+    "help": "Je laatste X- en chaosgevechten, zonder privégevechten: {w} keer winst, {l} keer verlies. Per 5 minuten speeltijd, want een knock-out duurt korter.",
+    "review": "Deze verliespartijen bekijken"
+  },
+  "duel2": {
+    "title": "Duel voor twee",
+    "help": "Jij en {name}, ieder tegen je eigen gemiddelde, in jullie volgende 15 X-gevechten samen. Ook een beginner kan winnen. Niets te installeren aan die kant.",
+    "need": "Nog {n} X-gevechten met {name} en jullie kunnen een duel beginnen.",
+    "deaths": "Minder doodgaan",
+    "ka": "Meer kills en assists",
+    "specials": "Meer specials",
+    "unit": {
+      "deaths": "Doden per gevecht, vergeleken met het gemiddelde van jullie eerdere gevechten samen.",
+      "ka": "Kills en assists per gevecht, vergeleken met het gemiddelde van jullie eerdere gevechten samen.",
+      "specials": "Specials per gevecht, vergeleken met het gemiddelde van jullie eerdere gevechten samen."
+    },
+    "left": "nog {n} gevechten",
+    "over": "klaar, na {n} gevechten",
+    "usual": "{a} gewoonlijk",
+    "line": "{a} gewoonlijk, {b} hier",
+    "you": "Jij",
+    "won": "Jij wint het duel.",
+    "lost": "{name} wint het duel.",
+    "tie": "Gelijkspel: geen van jullie liep uit.",
+    "stop": "Duel stoppen"
   }
 }

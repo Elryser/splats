@@ -4860,5 +4860,46 @@
     "worst": "La pareja que menos gana.",
     "long": "A menudo, dos armas de largo alcance a la vez.",
     "none": "Ninguna pareja destaca: hacen falta 15 mapas juntos y 8 puntos de diferencia con el equipo."
+  },
+  "mate": {
+    "title": "¿Yo o ellos?",
+    "hold": "Cuando perdéis, aguantas mejor que tus aliados",
+    "drop": "Cuando perdéis, bajas más que tus aliados",
+    "same": "Cuando perdéis, bajáis todos lo mismo",
+    "you": "tú",
+    "ally": "un aliado, de media",
+    "won": "victorias",
+    "lost": "derrotas",
+    "foot": "Bajas y asistencias por muerte, en {n} combates",
+    "change": {
+      "deaths": "Lo que puedes cambiar: mueres {a} veces más en una derrota que en una victoria. Tus aliados, {b}.",
+      "ka": "Lo que puedes cambiar: haces {a} bajas y asistencias menos en una derrota que en una victoria. Tus aliados, {b}.",
+      "specials": "Lo que puedes cambiar: usas {a} especiales menos en una derrota que en una victoria. Tus aliados, {b}."
+    },
+    "nothing": "Nada cambia más en ti que en ellos: en tus derrotas baja todo el equipo.",
+    "help": "Tus últimos combates X y caóticos, sin los privados: {w} victorias, {l} derrotas. Por cada 5 minutos de juego, ya que un K. O. es más corto.",
+    "review": "Revisar esas derrotas"
+  },
+  "duel2": {
+    "title": "Duelo a dos",
+    "help": "Tú y {name}, cada uno contra su propia media, en vuestros próximos 15 combates X juntos. Puede ganar un principiante. No tiene que instalar nada.",
+    "need": "{n} combates X más con {name} y podréis retaros.",
+    "deaths": "Morir menos",
+    "ka": "Más bajas y asistencias",
+    "specials": "Más especiales",
+    "unit": {
+      "deaths": "Muertes por combate, comparadas con la media de vuestros combates juntos anteriores.",
+      "ka": "Bajas y asistencias por combate, comparadas con la media de vuestros combates juntos anteriores.",
+      "specials": "Especiales por combate, comparados con la media de vuestros combates juntos anteriores."
+    },
+    "left": "quedan {n} combates",
+    "over": "terminado, tras {n} combates",
+    "usual": "{a} de costumbre",
+    "line": "{a} de costumbre, {b} aquí",
+    "you": "Tú",
+    "won": "Ganas el duelo.",
+    "lost": "{name} gana el duelo.",
+    "tie": "Empate: ninguno de los dos se ha despegado.",
+    "stop": "Terminar el duelo"
   }
 }

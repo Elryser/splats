@@ -3,7 +3,7 @@
 import { vial } from "./vial.js";
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
-import { num, pct } from "./common.js";
+import { chips, L, num, pct } from "./common.js";
 import { weaponIcon } from "../img.js";
 
 function nineSpark(history) {
@@ -73,6 +73,33 @@ export async function drawDuo(card, ctx) {
             h("span", { class: "num muted" }, t("common.matches", { n: p.matches })),
             h("span", { class: "num" }, p.rate == null ? "—" : pct(p.rate))))))
       : null,
+    duelPart(d, (b) => ctx.api.post("/api/duo/duel", b).catch(() => null).then(() => drawDuo(card, ctx)), () => drawDuo(card, ctx)),
     h("p", { class: "muted small-note" }, t("duo.help")));
+}
+
+const DUELS = ["deaths", "ka", "specials"];
+let rival = null;
+/** A duel for two (1.9.4): each against their own average. The one that runs, its result, or the three one can start. */
+function duelPart(d, act, redraw) {
+  if (!d.rivals?.length) return null;
+  const s = d.duel, box = (...x) => h("div", { class: "dd" }, h("h3", {}, t("duel2.title")), x);
+  const start = () => {
+    const ready = d.rivals.filter((r) => !r.need);
+    if (!ready.length) return h("p", { class: "muted" }, t("duel2.need", { name: d.rivals[0].name, n: d.rivals[0].need }));
+    const who = ready.find((r) => r.id === rival) ?? ready[0];
+    return [h("p", { class: "muted" }, t("duel2.help", { name: who.name })),
+      ready.length > 1 ? chips(ready.map((r) => ({ id: r.id, label: r.name })), who.id, (id) => { rival = id; redraw(); }, t("duo.partners")) : null,
+      h("div", { class: "dd-acts" }, DUELS.map((what) => h("button", { type: "button", class: "btn-small primary", onClick: () => act({ partner: who.id, what }) }, t(`duel2.${what}`))))];
+  };
+  if (!s) return box(start());
+  const row = (k, name) => {
+    const x = s[k], change = x.change == null ? "—" : new Intl.NumberFormat(L(), { style: "percent", signDisplay: "exceptZero" }).format(x.change).replace("-", "−");
+    return h("div", { class: ["dd-row", k, s.ahead === k ? "up" : null] }, h("span", { class: "dd-who", "aria-hidden": "true" }, name.slice(0, 1).toUpperCase()), h("strong", {}, name),
+      h("span", { class: "muted num" }, x.now == null ? t("duel2.usual", { a: num(x.before, 1) }) : t("duel2.line", { a: num(x.before, 1), b: num(x.now, 1) })), h("span", { class: "dd-c num" }, change));
+  };
+  const end = !s.over ? null : s.ahead === null ? t("duel2.tie") : s.ahead === "me" ? t("duel2.won") : t("duel2.lost", { name: s.name });
+  return box(h("p", { class: "muted" }, `${t(`duel2.${s.what}`)} · ${s.over ? t("duel2.over", { n: s.n }) : t("duel2.left", { n: s.left })}`), end ? h("p", { class: "dd-end" }, end) : null,
+    row("me", t("duel2.you")), row("them", s.name), h("p", { class: "muted small-note" }, t(`duel2.unit.${s.what}`)),
+    s.over ? start() : h("div", { class: "dd-acts" }, h("button", { type: "button", class: "btn-small", onClick: () => act({ stop: true }) }, t("duel2.stop"))));
 }
 

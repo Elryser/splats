@@ -3,6 +3,7 @@ import type { Repo } from "../db/repo.ts";
 import type { Localizer } from "../lexicon/localize.ts";
 import type { RawFriend } from "../collect/records.ts";
 import { addNineSnapshot, bestNine, type NineSnapshot } from "./best_nine.ts";
+import { cleanDuel, type Duel, DUEL_MATCHES, duelState, eligible } from "./duo_duel.ts";
 import { DUO_FROM, duoSplit } from "./duo.ts";
 import { friendRecords } from "./friends.ts";
 import { seasonOf } from "./seasons.ts";
@@ -43,7 +44,28 @@ export function storedFriendNames(repo: Repo, accountId: string): string[] {
 export function duoOf(repo: Repo, accountId: string) {
   const rows = repo.teamRows({ accountId, modes: ["x"], from: DUO_FROM });
   const matches = repo.allMatches({ accountId, modes: ["x"], from: DUO_FROM });
-  return { since: DUO_FROM, ...duoSplit(rows, matches, storedFriendNames(repo, accountId)) };
+  const friends = storedFriendNames(repo, accountId), last = readDuels(repo, accountId).at(-1);
+  return { since: DUO_FROM, ...duoSplit(rows, matches, friends), duel: last ? duelState(rows, last, friends) : null, rivals: eligible(rows, friends).slice(0, 4) };
+}
+
+const duelKey = (acc: string) => `duoDuels:${acc}`;
+function readDuels(repo: Repo, acc: string): Duel[] {
+  try {
+    const l = JSON.parse(repo.getMeta(duelKey(acc)) ?? "[]");
+    return Array.isArray(l) ? l.filter((d) => typeof d?.partner === "string" && typeof d.from === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 1.9.4: a duel for two begins now (the one before it stops), or the last one is put away. */
+export function setDuel(repo: Repo, accountId: string, raw: Record<string, unknown>, now = new Date()): boolean {
+  const l = readDuels(repo, accountId), d = cleanDuel(raw);
+  if (raw.stop === true) return repo.setMeta(duelKey(accountId), JSON.stringify(l.slice(0, -1))), true;
+  const p = d && eligible(repo.teamRows({ accountId, modes: ["x"], from: DUO_FROM }), storedFriendNames(repo, accountId)).find((x) => x.id === d.partner && !x.need);
+  if (!d || !p) return false;
+  repo.setMeta(duelKey(accountId), JSON.stringify([...l, { id: now.getTime().toString(36), partner: p.id, name: p.name, what: d.what, from: now.toISOString(), n: DUEL_MATCHES }].slice(-20)));
+  return true;
 }
 
 const STATE_ORDER: Record<RawFriend["state"], number> = { playing: 0, matching: 1, coop: 2, tableturf: 3, online: 4, offline: 5 };

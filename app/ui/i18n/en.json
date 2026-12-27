@@ -4860,5 +4860,46 @@
     "worst": "The pair that wins the least.",
     "long": "Often two long ranges at once.",
     "none": "No pair stands out: it takes 15 maps together and 8 points away from the team."
+  },
+  "mate": {
+    "title": "Me or them?",
+    "hold": "When you lose, you hold up better than your teammates",
+    "drop": "When you lose, you drop more than your teammates",
+    "same": "When you lose, you all drop as much",
+    "you": "you",
+    "ally": "an average teammate",
+    "won": "wins",
+    "lost": "losses",
+    "foot": "Kills and assists per death, over {n} matches",
+    "change": {
+      "deaths": "What you can change: you die {a} more times in a loss than in a win. Your teammates, {b}.",
+      "ka": "What you can change: you get {a} fewer kills and assists in a loss than in a win. Your teammates, {b}.",
+      "specials": "What you can change: you use {a} fewer specials in a loss than in a win. Your teammates, {b}."
+    },
+    "nothing": "Nothing moves more for you than for them: in your losses, the whole team drops.",
+    "help": "Your latest X and Anarchy Battles, private battles left out: {w} wins, {l} losses. Per 5 minutes of play, since a knockout is shorter.",
+    "review": "Review these losses"
+  },
+  "duel2": {
+    "title": "A duel for two",
+    "help": "You and {name}, each against your own average, over your next 15 X Battles together. A beginner can win. Nothing to install on their side.",
+    "need": "{n} more X Battles with {name} and you can start a duel.",
+    "deaths": "Die less",
+    "ka": "More kills and assists",
+    "specials": "More specials",
+    "unit": {
+      "deaths": "Deaths per match, against the average of your earlier matches together.",
+      "ka": "Kills and assists per match, against the average of your earlier matches together.",
+      "specials": "Specials per match, against the average of your earlier matches together."
+    },
+    "left": "{n} matches left",
+    "over": "over, after {n} matches",
+    "usual": "{a} usually",
+    "line": "{a} usually, {b} here",
+    "you": "You",
+    "won": "You win the duel.",
+    "lost": "{name} wins the duel.",
+    "tie": "A tie: neither of you pulled ahead.",
+    "stop": "Stop the duel"
   }
 }

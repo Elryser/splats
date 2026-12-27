@@ -9,6 +9,7 @@ import { compositions, paintHeavy } from "./composition.ts";
 import { SMALL_SAMPLE } from "../config.ts";
 import { buildDecisive } from "./decisive.ts";
 import { byPatch, type Patch } from "./patches.ts";
+import { meOrThem } from "./me_or_them.ts";
 import { cleanGoals, type Goals, projectGoal, setPlan } from "./goals.ts";
 import { xSets } from "./set_stakes.ts";
 import { buildOverview } from "./overview.ts";
@@ -58,6 +59,7 @@ export function analysisPayload(repo: Repo, f: Filters, loc: Localizer, patches:
     crowns: crownStats(rows),
     decisive: buildDecisive(repo.allMatches(f)),
     lossProfile: lossProfile(repo.allMatches(f)),
+    meOrThem: meOrThem(rows),
     medals: medalSummary(repo.allMatches(f), loc.awardDict()),
     patches: byPatch(repo.allMatches(noPatch), patches),
   };

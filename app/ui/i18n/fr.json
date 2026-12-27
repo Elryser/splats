@@ -4860,5 +4860,46 @@
     "worst": "La paire qui gagne le moins.",
     "long": "Souvent deux longues portées en même temps.",
     "none": "Aucune paire ne se détache : il faut 15 maps ensemble et 8 points d'écart avec l'équipe."
+  },
+  "mate": {
+    "title": "Moi ou eux ?",
+    "hold": "Quand ça perd, tu tiens mieux que tes alliés",
+    "drop": "Quand ça perd, tu baisses plus que tes alliés",
+    "same": "Quand ça perd, vous baissez autant",
+    "you": "toi",
+    "ally": "un allié, en moyenne",
+    "won": "victoires",
+    "lost": "défaites",
+    "foot": "Élim. et assists pour une mort, sur {n} matchs",
+    "change": {
+      "deaths": "Ce que tu peux changer : tu meurs {a} fois de plus dans une défaite que dans une victoire. Tes alliés, {b}.",
+      "ka": "Ce que tu peux changer : tu fais {a} élim. et assists de moins dans une défaite que dans une victoire. Tes alliés, {b}.",
+      "specials": "Ce que tu peux changer : tu lances {a} spécial de moins dans une défaite que dans une victoire. Tes alliés, {b}."
+    },
+    "nothing": "Rien ne bouge plus chez toi que chez eux : dans tes défaites, c'est toute l'équipe qui baisse.",
+    "help": "Tes derniers Match X et Anarchie, sans tes parties privées : {w} victoires, {l} défaites. Ramené à 5 minutes de jeu, un K.-O. étant plus court.",
+    "review": "Revoir ces défaites"
+  },
+  "duel2": {
+    "title": "Défi à deux",
+    "help": "Toi et {name}, chacun contre sa propre moyenne, sur vos 15 prochains Match X ensemble. Un débutant peut gagner. Rien à installer de son côté.",
+    "need": "Encore {n} Match X avec {name} et vous pourrez vous lancer un défi.",
+    "deaths": "Mourir moins",
+    "ka": "Plus d'élim. et d'assists",
+    "specials": "Plus de spéciaux",
+    "unit": {
+      "deaths": "Morts par match, comparées à la moyenne de vos matchs ensemble d'avant.",
+      "ka": "Élim. et assists par match, comparées à la moyenne de vos matchs ensemble d'avant.",
+      "specials": "Spéciaux par match, comparés à la moyenne de vos matchs ensemble d'avant."
+    },
+    "left": "encore {n} matchs",
+    "over": "terminé, sur {n} matchs",
+    "usual": "{a} d'habitude",
+    "line": "{a} d'habitude, {b} ici",
+    "you": "Toi",
+    "won": "Tu gagnes le défi.",
+    "lost": "{name} gagne le défi.",
+    "tie": "Égalité : aucun de vous deux n'a creusé l'écart.",
+    "stop": "Arrêter le défi"
   }
 }

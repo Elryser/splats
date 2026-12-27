@@ -4860,5 +4860,46 @@
     "worst": "Das Duo, das am wenigsten gewinnt.",
     "long": "Oft zwei Waffen mit großer Reichweite zugleich.",
     "none": "Kein Duo sticht heraus: nötig sind 15 gemeinsame Arenen und 8 Punkte Abstand zum Team."
+  },
+  "mate": {
+    "title": "Ich oder die anderen?",
+    "hold": "Bei Niederlagen hältst du besser stand als dein Team",
+    "drop": "Bei Niederlagen fällst du stärker ab als dein Team",
+    "same": "Bei Niederlagen fallt ihr gleich stark ab",
+    "you": "du",
+    "ally": "ein Mitspieler im Schnitt",
+    "won": "Siege",
+    "lost": "Niederlagen",
+    "foot": "Kills und Assists pro Tod, in {n} Kämpfen",
+    "change": {
+      "deaths": "Was du ändern kannst: Bei Niederlagen stirbst du {a}-mal öfter als bei Siegen. Dein Team: {b}.",
+      "ka": "Was du ändern kannst: Bei Niederlagen hast du {a} Kills und Assists weniger als bei Siegen. Dein Team: {b}.",
+      "specials": "Was du ändern kannst: Bei Niederlagen setzt du {a} Spezialwaffen weniger ein als bei Siegen. Dein Team: {b}."
+    },
+    "nothing": "Bei dir verändert sich nichts stärker als bei ihnen: Bei Niederlagen fällt das ganze Team ab.",
+    "help": "Deine letzten X- und Anarchie-Kämpfe, ohne private Kämpfe: {w} Siege, {l} Niederlagen. Auf 5 Minuten gerechnet, da ein K. o. kürzer ist.",
+    "review": "Diese Niederlagen ansehen"
+  },
+  "duel2": {
+    "title": "Duell zu zweit",
+    "help": "Du und {name}, jeder gegen den eigenen Schnitt, in euren nächsten 15 gemeinsamen X-Kämpfen. Auch Anfänger können gewinnen. {name} muss nichts installieren.",
+    "need": "Noch {n} X-Kämpfe mit {name}, dann könnt ihr euch duellieren.",
+    "deaths": "Seltener sterben",
+    "ka": "Mehr Kills und Assists",
+    "specials": "Mehr Spezialwaffen",
+    "unit": {
+      "deaths": "Tode pro Kampf, verglichen mit dem Schnitt eurer früheren gemeinsamen Kämpfe.",
+      "ka": "Kills und Assists pro Kampf, verglichen mit dem Schnitt eurer früheren gemeinsamen Kämpfe.",
+      "specials": "Spezialwaffen pro Kampf, verglichen mit dem Schnitt eurer früheren gemeinsamen Kämpfe."
+    },
+    "left": "noch {n} Kämpfe",
+    "over": "beendet, nach {n} Kämpfen",
+    "usual": "{a} im Schnitt",
+    "line": "{a} im Schnitt, {b} hier",
+    "you": "Du",
+    "won": "Du gewinnst das Duell.",
+    "lost": "{name} gewinnt das Duell.",
+    "tie": "Unentschieden: Keiner von euch hat sich abgesetzt.",
+    "stop": "Duell abbrechen"
   }
 }

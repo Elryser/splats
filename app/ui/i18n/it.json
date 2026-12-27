@@ -4860,5 +4860,46 @@
     "worst": "La coppia che vince di meno.",
     "long": "Spesso due armi a lunga gittata insieme.",
     "none": "Nessuna coppia spicca: servono 15 mappe insieme e 8 punti di scarto dalla squadra."
+  },
+  "mate": {
+    "title": "Io o loro?",
+    "hold": "Quando si perde, tieni meglio dei tuoi alleati",
+    "drop": "Quando si perde, cali più dei tuoi alleati",
+    "same": "Quando si perde, calate tutti allo stesso modo",
+    "you": "tu",
+    "ally": "un alleato, in media",
+    "won": "vittorie",
+    "lost": "sconfitte",
+    "foot": "Uccisioni e assist per morte, su {n} partite",
+    "change": {
+      "deaths": "Quello che puoi cambiare: in una sconfitta muori {a} volte in più che in una vittoria. I tuoi alleati, {b}.",
+      "ka": "Quello che puoi cambiare: in una sconfitta fai {a} uccisioni e assist in meno che in una vittoria. I tuoi alleati, {b}.",
+      "specials": "Quello che puoi cambiare: in una sconfitta usi {a} speciali in meno che in una vittoria. I tuoi alleati, {b}."
+    },
+    "nothing": "Niente cambia più in te che in loro: nelle sconfitte cala tutta la squadra.",
+    "help": "Le tue ultime partite X e anarchiche, senza le private: {w} vittorie, {l} sconfitte. Riportato a 5 minuti di gioco, perché un KO è più breve.",
+    "review": "Rivedi queste sconfitte"
+  },
+  "duel2": {
+    "title": "Sfida a due",
+    "help": "Tu e {name}, ognuno contro la propria media, nelle vostre prossime 15 partite X insieme. Può vincere anche un principiante. Non deve installare niente.",
+    "need": "Ancora {n} partite X con {name} e potrete sfidarvi.",
+    "deaths": "Morire meno",
+    "ka": "Più uccisioni e assist",
+    "specials": "Più speciali",
+    "unit": {
+      "deaths": "Morti a partita, rispetto alla media delle vostre partite insieme di prima.",
+      "ka": "Uccisioni e assist a partita, rispetto alla media delle vostre partite insieme di prima.",
+      "specials": "Speciali a partita, rispetto alla media delle vostre partite insieme di prima."
+    },
+    "left": "ancora {n} partite",
+    "over": "finita, dopo {n} partite",
+    "usual": "{a} di solito",
+    "line": "{a} di solito, {b} qui",
+    "you": "Tu",
+    "won": "Vinci la sfida.",
+    "lost": "{name} vince la sfida.",
+    "tie": "Pareggio: nessuno dei due ha preso il largo.",
+    "stop": "Ferma la sfida"
   }
 }

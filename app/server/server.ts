@@ -33,7 +33,7 @@ import { goalsAt, goalSuggestion, pushGoals, readGoals } from "../analyze/sessio
 import { formScores } from "../analyze/form.ts";
 import { localizeMatch, localizeRow } from "../analyze/localize_payload.ts";
 import { playerDetail, searchPlayers, weaponList } from "../analyze/players.ts";
-import { bestNineOf, duoOf, friendsWithRecords } from "../analyze/research_api.ts";
+import { bestNineOf, duoOf, friendsWithRecords, setDuel } from "../analyze/research_api.ts";
 import { SOUND_MAX_BYTES } from "../coach/sound.ts";
 import { achCard, achPayload, readAch, seenAch } from "../coach/achievements.ts";
 import { seasonPayload, swapDefi, weekDone, weekPayload } from "../coach/challenges.ts";
@@ -1164,6 +1164,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/weapons") return json(weaponList(app.repo, accountId, loc));
     if (req.method === "GET" && p === "/api/best-nine") return json(bestNineOf(app.repo, accountId, loc));
     if (req.method === "GET" && p === "/api/duo") return json(duoOf(app.repo, accountId));
+    if (req.method === "POST" && p === "/api/duo/duel") return setDuel(app.repo, accountId, await body(req)) ? json(duoOf(app.repo, accountId)) : json({ code: "bad_request" }, 400);
     if (req.method === "POST" && p === "/api/friends/watch") {
       const b = await req.json().catch(() => null);
       if (!b || typeof b.id !== "string" || !b.id || b.id.length > 200) return json({ code: "bad_request" }, 400);

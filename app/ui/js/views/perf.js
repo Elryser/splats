@@ -134,6 +134,30 @@ function koTile(p) {
   });
 }
 
+/** "Me or them?" (1.9.4): kills and assists for one death, won and lost, me and an average teammate. */
+function mateSlope(m) {
+  const all = [m.me.win, m.me.loss, m.them.win, m.them.loss], lo = Math.min(...all), hi = Math.max(...all, lo + 0.3), y = (v) => 14 + ((hi - v) / (hi - lo)) * 62;
+  // Two figures closer than a line of text are pushed apart, the higher one up.
+  const pair = (a, b) => (Math.abs(y(a) - y(b)) >= 17 ? [0, 0] : a >= b ? [-(17 - Math.abs(y(a) - y(b))) / 2, (17 - Math.abs(y(a) - y(b))) / 2] : [(17 - Math.abs(y(a) - y(b))) / 2, -(17 - Math.abs(y(a) - y(b))) / 2]);
+  const w = pair(m.me.win, m.them.win), l = pair(m.me.loss, m.them.loss), line = (v, k, i) => [
+    h("path", { class: k, d: `M96 ${y(v.win)}L244 ${y(v.loss)}` }), h("circle", { class: k, cx: 96, cy: y(v.win), r: 6 }), h("circle", { class: k, cx: 244, cy: y(v.loss), r: 6 }),
+    h("text", { x: 82, y: y(v.win) + 6 + w[i], "text-anchor": "end" }, num(v.win, 1)), h("text", { x: 258, y: y(v.loss) + 6 + l[i] }, num(v.loss, 1))];
+  return h("span", { class: "mt" },
+    h("svg", { viewBox: "0 0 340 110", role: "img", "aria-label": `${t("mate.you")} ${num(m.me.win, 1)}, ${num(m.me.loss, 1)} ; ${t("mate.ally")} ${num(m.them.win, 1)}, ${num(m.them.loss, 1)}` },
+      line(m.them, "them", 1), line(m.me, "me", 0), h("text", { class: "l", x: 96, y: 106, "text-anchor": "middle" }, t("mate.won")), h("text", { class: "l", x: 244, y: 106, "text-anchor": "middle" }, t("mate.lost"))),
+    h("span", { class: "pt-legend" }, h("span", {}, h("i", { class: "mt-me" }), t("mate.you")), h("span", {}, h("i", { class: "mt-them" }), t("mate.ally"))));
+}
+
+function mateTile(m) {
+  const c = m.change;
+  return tile({
+    q: t("mate.title"), answer: t(`mate.${m.verdict}`), view: mateSlope(m), foot: t("mate.foot", { n: m.n }),
+    open: () => h("section", { class: "card mt-card" }, h("h2", {}, t("mate.title")), h("p", { class: "loss-headline" }, t(`mate.${m.verdict}`)), mateSlope(m),
+      h("p", { class: "mt-say" }, c ? t(`mate.change.${c.what}`, { a: num(c.me, 1), b: num(c.them, 1) }) : t("mate.nothing")),
+      h("p", { class: "muted set-help" }, t("mate.help", { w: m.wins, l: m.losses })), h("a", { class: "btn-small", href: "#/analysis/review" }, t("mate.review"))),
+  });
+}
+
 function medalTile(m, open) {
   const a = medalAnswer(m.objective);
   return tile({
@@ -172,6 +196,7 @@ export function perfTiles(a, trend, cards, extra = null) {
     decisive ? decisiveTile(decisive, cards.decisive) : null,
     a.lossProfile?.total.n ? lossTile(a.lossProfile, cards.loss) : null,
     a.lossProfile?.total.n ? koTile(a.lossProfile) : null,
+    a.meOrThem ? mateTile(a.meOrThem) : null,
     a.medals?.objective.some((o) => o.matches) ? medalTile(a.medals, cards.medals) : null,
     a.patches.some((x) => x.version) ? patchTile(a.patches, a.matchups.overall?.rate ?? null, cards.patches) : null);
 }
