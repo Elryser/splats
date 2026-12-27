@@ -4,7 +4,8 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDuration } from "../format.js";
 import { weaponIcon } from "../img.js";
-import { aliveSteps, battles, deathsOf, fights, gaugeAt, left, lessons, placeOf, specials, streaks, turning, uses, wipes } from "../vision/facts.js";
+import { aliveSteps, battles, deathsOf, fights, gaugeAt, left, placeOf, specials, streaks, turning, uses, wipes } from "../vision/facts.js";
+import { findings, pick, runs, wording } from "../vision/coach.js";
 import { num } from "./common.js";
 import { AFTER, BEFORE } from "../film_player.js";
 import { glyph } from "../glyphs.js";
@@ -169,6 +170,14 @@ export function fightItems(d) {
     ].filter(Boolean),
   }));
 }
+/** Where the counters moved, the way to look at a match again that starts from the points and not from the deaths. */
+export function runItems(d) {
+  if (!d.film.counts) return [];
+  return [0, 1].flatMap((side) => runs(d.film, side).filter((r) => r.points >= 3).map((r) => ({
+    t: r.from, kind: side ? "turn-them" : "turn-us", bad: !!side, text: t(side ? "film.runThem" : "film.runUs", { n: r.points }),
+    tags: [["", t("film.vs", { us: r.us, them: r.them })], ["", t("film.sec", { n: Math.max(1, Math.round(r.to - r.from)) })]],
+  }))).sort((a, b) => a.t - b.t);
+}
 /** The specials of one of the eight: used alone or with others, for which fight, or lost. */
 export function specialItems(d, who) {
   const c = cast(d), k = placeOf(d.film, who), mine = who === c.me;
@@ -181,13 +190,36 @@ export function specialItems(d, who) {
   return [...used, ...gone].sort((a, b) => a.t - b.t);
 }
 
-/** What the team could work on, each with a button that plays the moments that show it. */
-export function workOn(d, play) {
-  const l = lessons(d.film), c = cast(d);
-  if (!l.length) return null;
-  return h("section", { class: "fm-work" }, h("h3", {}, t("film.work")), h("ul", {}, l.map((x) => h("li", {},
-    h("span", {}, t(`film.w.${x.id}`, { ...x.v, name: x.v.ord === undefined ? "" : x.v.ord === c.me ? t("film.youName") : c.name(x.v.ord) })),
-    play ? h("button", { type: "button", class: "btn-small", onClick: () => play(x.parts) }, glyph("play", 14), t("film.workShow", { n: x.parts.length })) : h("span", { class: "muted num" }, x.parts.map((p) => at(p.from)).join(" · "))))));
+/** A finding in words: what was counted, then what to do about it. The advice has several wordings, one of them for the player's role. */
+export function told(x, key, name) {
+  const v = Object.fromEntries(Object.entries(x.v).map(([k, n]) => [k, Number.isInteger(n) ? n : num(n, 1)])), id = x.v.n === 0 && ["wipe", "safe"].includes(x.id) ? `${x.id}0` : x.id;
+  const fact = t(`film.w.${id}`, { ...v, name: x.v.ord === undefined ? "" : name(x.v.ord) });
+  if (x.good) return { fact, advice: null };
+  const own = `film.r.${x.role}.${x.id}`, role = x.role && t(own) !== own ? [t(own), t(own)] : [], all = [...role, ...t(`film.a.${x.id}`).split("|")];
+  return { fact, advice: all[wording(key, x.id, all.length)] };
+}
+/** What was found for a player and the team. @param {any} d what /api/film/<match> gives */
+export const found = (d, who) => findings({ ...d.film, eyes: cast(d).eyes(who) }, who, d.outcome, { players: d.players, norms: d.norms });
+
+/** What to work on, for the team and for the player chosen, each with a button that plays the moments that show it; then what went well. */
+export function workOn(d, who, play) {
+  const c = cast(d), { work, well, rest } = pick(found(d, who));
+  if (!work.length && !well.length) return null;
+  const line = (x) => {
+    const { fact, advice } = told(x, d.key, c.name), n = d.past?.found[x.id] ?? 0, often = !x.good && (x.who === "team" || who === c.me) && d.past.n >= 5 && n >= 3 && n / d.past.n >= 0.4;
+    return h("li", {}, h("span", { class: "fm-who1" }, x.who === "team" ? t("film.team") : c.name(who)),
+      h("div", {}, h("strong", {}, fact), advice ? h("p", { class: "muted" }, advice) : null, often ? h("p", { class: "fm-past" }, t("film.past", { n, of: d.past.n })) : null),
+      !x.parts.length ? null : play ? h("button", { type: "button", class: "btn-small", onClick: () => play(x.parts) }, glyph("play", 14), t("film.workShow", { n: x.parts.length })) : h("span", { class: "muted num" }, x.parts.map((p) => at(p.from)).join(" · ")));
+  };
+  const more = [...rest.filter((x) => !x.good), ...rest.filter((x) => x.good)];
+  return h("div", { class: "fm-coach" },
+    work.length ? h("section", { class: "fm-work" }, h("h3", {}, t("film.work")), h("ul", {}, work.map(line))) : null,
+    well.length ? h("section", { class: "fm-work good" }, h("h3", {}, t("film.well")), h("ul", {}, well.map(line))) : null,
+    more.length ? h("details", { class: "fm-rest" }, h("summary", {}, t("film.rest", { n: more.length })), h("div", { class: "fm-work" }, h("ul", {}, more.map((x) => {
+      const li = line(x);
+      if (x.good) li.classList.add("good");
+      return li;
+    })))) : null);
 }
 
 const share = (parts) => {

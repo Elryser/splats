@@ -3,7 +3,8 @@ import type { App } from "../app.ts";
 import type { Seat } from "../db/repo.ts";
 import type { Filters } from "../types.ts";
 import { Localizer } from "../lexicon/localize.ts";
-import { cleanFilm, cleanNotes, cleanViews, type Digest, type FilmView, keepFilm, readShifts, saveShift, sidesOf } from "./store.ts";
+import { chooseRole, type Role, ROLES } from "../analyze/roles.ts";
+import { cleanFilm, cleanNotes, cleanViews, countAgain, type Digest, type FilmView, keepFilm, pastOf, readShifts, saveShift, sidesOf, teamOf } from "./store.ts";
 import { cleanFolders, readVideos, serveVideo, usualFolders, VideoShelf, VIDEOS_KEY } from "./videos.ts";
 import { filmSummary } from "./summary.ts";
 
@@ -68,14 +69,20 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     const out = await Promise.all(rows.map(async (m) => ({ key: m.key, len: m.durationSec, digest: digests.get(m.key) as Digest ?? null, video: await videoFor(app, m.playedAt, m.durationSec, shifts) })));
     return json({ items: out, videos: readVideos(app.repo).on, summary: filmSummary(rows, digests) });
   }
-  const one = /^\/api\/film\/([\w-]{1,80})(?:\/(notes|views))?$/.exec(p);
+  const one = /^\/api\/film\/([\w-]{1,80})(?:\/(notes|views|role))?$/.exec(p);
   if (!one) return null;
   const m = app.repo.getMatch(acc, one[1]);
   if (!m) return json({ code: "not_found" }, 404);
   if (one[2]) {
     if (req.method !== "POST") return null;
-    const what = one[2] as "notes" | "views", b = await body();
-    app.repo.saveFilmExtra(acc, m.key, what, what === "notes" ? cleanNotes(b.notes, m.durationSec) : cleanViews(b.views, m.durationSec));
+    const what = one[2] as "notes" | "views" | "role", b = await body();
+    if (what === "role") {
+      const s = app.repo.seats(acc, m.key).find((x) => x.ord === b.who);
+      if (!s || !ROLES.includes(b.role as Role)) return json({ code: "bad_request" }, 400);
+      chooseRole(app.repo, s, b.role as Role);
+      countAgain(app.repo, acc);
+    }
+    if (what !== "role") app.repo.saveFilmExtra(acc, m.key, what, what === "notes" ? cleanNotes(b.notes, m.durationSec) : cleanViews(b.views, m.durationSec));
     if (what === "notes") return json({ notes: app.repo.filmExtra(acc, m.key, "notes") });
   }
   const seats = app.repo.seats(acc, m.key), sides = sidesOf(seats), loc = new Localizer(app.repo.lexicon(), app.settings().lang);
@@ -99,12 +106,13 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     return file?.plays ? [{ ...x, name: file.name }] : [];
   });
   const others = o.remote ? [] : VideoShelf.allHolding(all, t0, t0 + m.durationSec * 1000, readShifts(app.repo)).filter((x) => x.plays && x.by !== "end" && x.id !== video?.id && !views.some((y) => y.id === x.id)).slice(0, 8).map((x) => ({ id: x.id, name: x.name }));
+  const team = sides ? teamOf(app.repo, acc, m.rule, seats) : null, role = new Map(team?.players?.map((x) => [x.ord, x.role]));
   const player = (s: Seat) => ({
     ord: s.ord, team: s.team === "mine" ? "us" : "them", isSelf: s.isSelf, name: s.name, weaponId: s.weaponId, weaponName: loc.name("weapon", s.weaponId, s.weaponName), weaponImg: loc.img("weapon", s.weaponId),
-    kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials,
+    kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials, role: role.get(s.ord) ?? null,
   });
   return json({
     key: m.key, rule: m.rule, duration: m.durationSec, outcome: m.outcome, playedAt: m.playedAt, readable: !!sides, players: sides ? seats.map(player) : [],
-    film: kept?.film ?? null, via: kept?.via ?? null, digest: kept?.digest ?? null, notes: app.repo.filmExtra(acc, m.key, "notes"), video, views, others, near, videos: pref.on, asked: pref.on || pref.folders.length > 0,
+    film: kept?.film ?? null, via: kept?.via ?? null, digest: kept?.digest ?? null, norms: team?.norms ?? null, past: pastOf(app.repo, acc, m.playedAt), notes: app.repo.filmExtra(acc, m.key, "notes"), video, views, others, near, videos: pref.on, asked: pref.on || pref.folders.length > 0,
   });
 }

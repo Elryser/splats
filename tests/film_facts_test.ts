@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { alive, aliveSteps, balance, battles, deathsOf, digest, fights, left, lessons, myDeaths, specials, teamwork, turning, uses, wipes } from "../app/ui/js/vision/facts.js";
+import { alive, aliveSteps, balance, battles, deathsOf, digest, fights, left, myDeaths, specials, teamwork, turning, uses, wipes } from "../app/ui/js/vision/facts.js";
 
 /** You are in the second place. */
 const film: Parameters<typeof alive>[0] = {
@@ -74,18 +74,6 @@ Deno.test("film: specials used, alone or together", () => {
   const [us, them] = teamwork(film);
   assertEquals([us.adv, us.regroup, us.more, us.solo, us.duo, us.lost, us.late], [[0, 0], [15, 2], 0, [2, 0], [0, 0], [1, 3], [4, 7]]);
   assertEquals([them.adv, them.regroup, them.solo, them.lost, them.late], [[1, 1], [8, 1], [1, 1], [0, 1], [0, 3]]);
-});
-
-Deno.test("film: what the team could work on, with the moments that show it", () => {
-  // Three fights won by two players, and nothing gained; specials lost again and again.
-  const f: Parameters<typeof lessons>[0] = {
-    ...film, len: 300, down: [[[200, 208], [250, 258]], [[230, 238]], [], [], [[20, 28], [60, 68], [100, 108]], [[21, 29], [61, 69], [101, 109]], [], []],
-    ready: [[[190, 200], [240, 250]], [[220, 230]], [], [], [], [], [], []], counts: [[[0, 100], [150, 90]], [[0, 100]]],
-  };
-  const l = lessons(f);
-  assertEquals(l.map((x) => [x.id, x.v]), [["wasted", { n: 3, of: 3 }], ["lost", { n: 3, them: 0 }]]);
-  assertEquals(l[0].parts, [{ from: 17, to: 31 }, { from: 57, to: 71 }, { from: 97, to: 111 }]);
-  assertEquals(lessons({ ...film, len: 60, down: Array(8).fill([]), ready: Array(8).fill([]) }), [], "nothing plain, nothing said");
 });
 
 Deno.test("film: the eight in the digest", () => {

@@ -1,11 +1,22 @@
 // The films kept (1.9.5): what the pictures of a match showed, already checked against SplatNet by the page or by the live reading,
 // cleaned here before it is written. A film weighs one or two thousand characters; no picture is ever kept.
 import type { Repo, Seat } from "../db/repo.ts";
-import type { MatchRow } from "../types.ts";
-import { digest, type Film } from "../ui/js/vision/facts.js";
+import type { MatchRow, Rule } from "../types.ts";
+import { roleNorms, rolesOf } from "../analyze/roles.ts";
+import { digest as inFacts, type Film } from "../ui/js/vision/facts.js";
+import { findings } from "../ui/js/vision/coach.js";
 
 const SHIFT_KEY = "videoShift", MAX_SHIFTS = 300;
+export type Team = NonNullable<Parameters<typeof findings>[3]>;
+/** One match in a few numbers, with what a coach would point at. */
+const digest = (film: Film, me: number, outcome: string, team?: Team) => ({ ...inFacts(film, me, outcome), found: findings(film, me, outcome, team).map((f) => ({ id: f.id, good: f.good, w: f.weight })) });
 export type Digest = ReturnType<typeof digest>;
+
+/** The eight with their part in the team, and what each part usually does. */
+export function teamOf(repo: Repo, acc: string, rule: Rule, seats: Seat[]): Team {
+  const role = rolesOf(repo);
+  return { players: seats.map((s) => ({ ord: s.ord, role: role(s), kills: s.kills, deaths: s.deaths, specials: s.specials })), norms: roleNorms(repo, acc, rule) };
+}
 
 /** SplatNet's teams, as the strip shows them; null for a Tricolor battle, whose strip is another one. */
 export function sidesOf(seats: Seat[]): { ord: number; team: "us" | "them"; deaths: number | null; isSelf: boolean; weaponId: string }[] | null {
@@ -56,12 +67,28 @@ export function cleanFilm(raw: unknown, seats: Seat[], len: number): Film | null
   };
 }
 
-export function keepFilm(repo: Repo, acc: string, m: Pick<MatchRow, "key" | "outcome">, via: "file" | "obs", film: Film, at = new Date()): Digest | null {
-  const me = repo.seats(acc, m.key).find((s) => s.isSelf)?.ord;
+export function keepFilm(repo: Repo, acc: string, m: Pick<MatchRow, "key" | "outcome" | "rule">, via: "file" | "obs", film: Film, at = new Date()): Digest | null {
+  const seats = repo.seats(acc, m.key), me = seats.find((s) => s.isSelf)?.ord;
   if (me === undefined) return null;
-  const d = digest(film, me, m.outcome);
+  const d = digest(film, me, m.outcome, teamOf(repo, acc, m.rule, seats));
   repo.saveFilm(acc, m.key, via, film, d, at.toISOString());
   return d;
+}
+
+/** Every film said again in numbers, after somebody's part in the team was corrected. */
+export function countAgain(repo: Repo, acc: string) {
+  for (const m of repo.matchRows(acc, [...repo.digests(acc).keys()])) {
+    const f = repo.film(acc, m.key);
+    if (f) keepFilm(repo, acc, m, f.via as "file" | "obs", f.film as Film, new Date(f.at));
+  }
+}
+
+/** What the last films before this one had already shown: how many of them, and how often each finding was there. */
+export function pastOf(repo: Repo, acc: string, playedAt: string, last = 10): { n: number; found: Record<string, number> } {
+  const all = repo.digests(acc), l = repo.matchRows(acc, [...all.keys()]).filter((m) => m.playedAt < playedAt).sort((a, b) => b.playedAt.localeCompare(a.playedAt)).slice(0, last);
+  const found: Record<string, number> = {};
+  for (const m of l) for (const f of (all.get(m.key) as Digest).found ?? []) found[f.id] = (found[f.id] ?? 0) + 1;
+  return { n: l.length, found };
 }
 
 /** A note put on a moment by the player: a few words, a drawing on the picture, or both, for one of the eight or for everybody. The

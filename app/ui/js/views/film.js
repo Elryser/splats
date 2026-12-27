@@ -9,10 +9,10 @@ import { placeOf } from "../vision/facts.js";
 import { trusted } from "../vision/settle.js";
 import { createPlayer } from "../film_player.js";
 import { failure, followReading, readFilms, reading, stopReading } from "../film_queue.js";
-import { at, cast, deathItems, eight, fightItems, figures, killItems, momentList, moments, seen, specialItems, timeline, workOn } from "./film_parts.js";
+import { at, cast, deathItems, eight, fightItems, figures, killItems, momentList, moments, runItems, seen, specialItems, timeline, workOn } from "./film_parts.js";
 import { eyesBar, viewPanel } from "./film_views.js";
 
-const LISTS = ["all", "deaths", "kills", "fights", "specials", "notes"];
+const LISTS = ["all", "deaths", "kills", "fights", "runs", "specials", "notes"];
 
 /** The whole block of the match's page. Empty when there is neither a recording nor a film. */
 export function filmBlock(ctx, m) {
@@ -45,19 +45,22 @@ export function filmBlock(ctx, m) {
     mount(eyes, film || all.length > 1 || panel ? eyesBar(d, who, { onWho: look, wall: all.length > 1 ? wall : null, onWall: () => {
       wall = !wall;
       draw(d);
-    }, adding: panel, onAdd: pc && d.videos ? add : null }) : null);
+    }, adding: panel, onAdd: pc && d.videos ? add : null, onRole: pc ? async (ord, role) => {
+      const r = await ctx.api.post(`${path}/role`, { who: ord, role }).catch(() => null);
+      if (r) draw(r);
+    } : null }) : null);
     mount(extra, panel?.el);
     line = film ? timeline(d, who, { notes, onWho: look, onPick: all.length ? (s) => player.go(s) : null }) : null;
 
-    const lists = film ? { all: moments(d, who), deaths: deathItems(d, who), kills: killItems(d, who), fights: fightItems(d), specials: specialItems(d, who) } : { all: [] };
-    lists.notes = notes.map((n) => ({ t: n.t, kind: "note", text: n.text || t("film.drawing"), tags: [["", n.who === null ? t("film.forAll") : c.name(n.who)]], note: n }));
+    const lists = film ? { all: moments(d, who), deaths: deathItems(d, who), kills: killItems(d, who), fights: fightItems(d), runs: runItems(d), specials: specialItems(d, who) } : { all: [] };
+    lists.notes = notes.map((n) => ({ t: n.t, kind: "note", text: n.text || t("film.drawing"), tags: [["", (n.who ?? null) === null ? t("film.forAll") : c.name(n.who)]], note: n }));
     lists.all = [...lists.all, ...lists.notes].sort((a, b) => a.t - b.t);
     if (!lists[what]?.length) what = "all";
     if (all.length) show(all, lists);
     body.className = ["fm-body", player ? "video" : null].filter(Boolean).join(" ");
     drawSide(lists, c);
     mount(time, line);
-    mount(more, film ? [workOn(d, player ? (parts) => {
+    mount(more, film ? [workOn(d, who, player ? (parts) => {
       player.run(parts);
       player.scrollIntoView({ block: "nearest", behavior: "smooth" });
     } : null), figures(who === c.me ? d.digest : seatFigures(d, who)), eight(d, who, look)] : null, film && film.sure[0] === false && placeOf(film, c.me) !== null ? whoAmI() : null,
@@ -132,7 +135,7 @@ export function filmBlock(ctx, m) {
   /** The notes as a message: the match, then a line per note, with who it is for. */
   function notesText() {
     const c = cast(d);
-    return [`**${[m.stageName, t(`rulesShort.${d.rule}`), t(`outcome.${d.outcome}Long`)].join(" · ")}**`, ...(d.notes ?? []).map((n) => `\`${at(n.t)}\` ${n.who === null ? "" : `**${c.name(n.who)}** : `}${n.text || t("film.drawing")}`)].join("\n");
+    return [`**${[m.stageName, t(`rulesShort.${d.rule}`), t(`outcome.${d.outcome}Long`)].join(" · ")}**`, ...(d.notes ?? []).map((n) => `\`${at(n.t)}\` ${(n.who ?? null) === null ? "" : `**${c.name(n.who)}** : `}${n.text || t("film.drawing")}`)].join("\n");
   }
 
   function add() {

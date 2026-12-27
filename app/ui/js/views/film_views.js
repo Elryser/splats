@@ -11,8 +11,9 @@ import { nameView, readMatch, readView } from "../film_reader.js";
 import { at, cast } from "./film_parts.js";
 
 /** The eight as buttons, yours first. `wall`: null when there is one view at most. */
-export function eyesBar(d, who, { onWho, onWall, wall, onAdd, adding }) {
-  const c = cast(d), filmed = new Set((d.views ?? []).map((v) => v.who)), own = !!d.video?.plays;
+const ROLES = ["aggro", "mid", "support", "back"];
+export function eyesBar(d, who, { onWho, onWall, wall, onAdd, adding, onRole }) {
+  const c = cast(d), role = c.player(who)?.role, filmed = new Set((d.views ?? []).map((v) => v.who)), own = !!d.video?.plays;
   const one = (ord) => {
     const p = c.player(ord), seen = ord === c.me ? own : filmed.has(ord);
     return h("button", { type: "button", class: ["fm-eye", seen ? "seen" : null], "aria-pressed": String(ord === who), title: `${c.name(ord)}${seen ? ` · ${t("film.filmed")}` : ""}`, onClick: () => onWho(ord) },
@@ -21,6 +22,8 @@ export function eyesBar(d, who, { onWho, onWall, wall, onAdd, adding }) {
   const side = (team) => h("div", { class: ["fm-eyes4", team], role: "group", "aria-label": t(team === "us" ? "film.yourTeam" : "film.theirTeam") }, d.players.filter((p) => p.team === team).map((p) => one(p.ord)));
   return h("div", { class: "fm-eyes" }, h("span", { class: "muted" }, t("film.eyes")), side("us"), side("them"),
     h("strong", {}, c.name(who)),
+    // The part this player has with this weapon: a starting point, corrected here for good.
+    !role ? null : onRole ? h("select", { class: "input fm-role", "aria-label": t("film.role"), title: t("film.roleHelp"), onChange: (e) => onRole(who, e.target.value) }, ROLES.map((r) => h("option", { value: r, selected: r === role }, t(`role.${r}`)))) : h("span", { class: "muted" }, t(`role.${role}`)),
     h("div", { class: "fm-eyes-more" },
       wall === null ? null : h("button", { type: "button", class: "btn-small", "aria-pressed": String(wall), onClick: onWall }, t("film.wall")),
       onAdd ? h("button", { type: "button", class: "btn-small", "aria-expanded": String(!!adding), onClick: onAdd }, t("film.addView")) : null));

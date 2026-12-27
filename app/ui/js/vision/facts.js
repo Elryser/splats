@@ -259,36 +259,6 @@ export function teamwork(film) {
 /** Points from which an advantage was worth something. */
 const PAYS = 5;
 
-/**
- * What the team could work on in this match, the clearest first, each with the moments that show it. Only what is plainly there: a gap
- * with the side in front, or something that happened again and again.
- * @param {Film} film
- */
-export function lessons(film) {
-  const [us, them] = teamwork(film), b = battles(film), u = uses(film);
-  /** @type {{ id: string, weight: number, v: Record<string, number>, parts: { from: number, to: number }[] }[]} */
-  const out = [];
-  const cut = (list, from, to) => list.map((x) => ({ from: Math.max(0, round((x.from ?? x.t) - from)), to: Math.min(film.len, round((x.to ?? x.t) + to)) }));
-  const wasted = b.filter((f) => f.gain && f.them - f.us >= 2 && f.gain[0] < PAYS);
-  if (wasted.length >= 2 && wasted.length / us.adv[0] >= 0.5) out.push({ id: "wasted", weight: wasted.length / us.adv[0] + wasted.length * 0.08, v: { n: wasted.length, of: us.adv[0] }, parts: cut(wasted, 3, 10) });
-  const mean = ([sum, n]) => (n ? sum / n : null), a = mean(us.regroup), t = mean(them.regroup), slow = b.filter((f) => f.regroup?.side === 0 && f.regroup.sec !== null).sort((x, y) => y.regroup.sec - x.regroup.sec).slice(0, 4).sort((x, y) => x.from - y.from);
-  if (a !== null && t !== null && us.regroup[1] >= 3 && them.regroup[1] >= 3 && a - t >= 3) out.push({ id: "regroup", weight: (a - t) / 6, v: { us: Math.round(a), them: Math.round(t) }, parts: cut(slow, 2, 12) });
-  if (us.more >= 3 && us.more > them.more) out.push({ id: "stagger", weight: us.more / 6, v: { n: us.more }, parts: cut(b.filter((f) => f.regroup?.side === 0 && f.regroup.more), 2, 14) });
-  const all = us.solo[0] + us.duo[0], alone = u.filter((x) => !x.side && !x.mates && x.fight !== "won");
-  if (all >= 5 && us.solo[0] / all >= 0.6 && us.duo[0] >= 2 && us.duo[1] / us.duo[0] > us.solo[1] / us.solo[0]) out.push({ id: "solo", weight: us.solo[0] / all - us.solo[1] / us.solo[0] + 0.2, v: { n: us.solo[0], of: all, won: us.duo[1], pairs: us.duo[0] }, parts: cut(alone, 4, 8) });
-  if (us.lost[0] >= 3 && us.lost[0] / us.lost[1] >= 0.3 && us.lost[0] > them.lost[0]) {
-    const gone = [0, 1, 2, 3].flatMap((k) => film.ready[k].filter(([, e]) => film.down[k].some(([x]) => Math.abs(x - e) <= 0.6)).map(([, e]) => ({ t: e }))).sort((x, y) => x.t - y.t);
-    out.push({ id: "lost", weight: us.lost[0] / us.lost[1] + 0.2, v: { n: us.lost[0], them: them.lost[0] }, parts: cut(gone, 7, 2) });
-  }
-  if (us.late[0] >= 4 && us.late[0] / us.late[1] >= 0.35 && us.late[0] / us.late[1] - them.late[0] / Math.max(1, them.late[1]) >= 0.1) {
-    const l = deaths(film).filter((d) => !d.side && alive(film, 0, Math.max(0, d.t - 0.15)) < alive(film, 1, Math.max(0, d.t - 0.15)));
-    out.push({ id: "late", weight: us.late[0] / us.late[1] + 0.1, v: { n: us.late[0], of: us.late[1] }, parts: cut(l, 7, 2) });
-  }
-  const opened = b.filter((f) => f.result === "lost" && f.list[0].side === 0), by = [0, 1, 2, 3].map((k) => opened.filter((f) => f.opener === k)).sort((x, y) => y.length - x.length)[0];
-  if (by.length >= 3 && by.length / opened.length >= 0.5) out.push({ id: "opener", weight: by.length / opened.length, v: { ord: /** @type {number} */ (film.who[by[0].opener]), n: by.length, of: opened.length }, parts: cut(by, 7, 4) });
-  return out.sort((x, y) => y.weight - x.weight).slice(0, 3);
-}
-
 /** One match in a few numbers, kept with the film so that a whole season can be read at once. @param {Film} film @param {number} me @param {string} outcome */
 export function digest(film, me, outcome) {
   const k = myPlace(film, me), d = myDeaths(film, me), fs = fights(film), b = balance(film), sp = k === null ? null : specials(film, k);
