@@ -2769,6 +2769,30 @@
     "bubble": {
       "t": "Chat met SPLATS",
       "x": "Met je AI een ballon rechtsonder: hij leest de open pagina, doorzoekt je gevechten en onthoudt het gesprek."
+    },
+    "strip": {
+      "t": "Van gevecht naar gevecht",
+      "x": "Met de pijlen, het toetsenbord of je vinger, in de lijst waar je vandaan kwam. En terug brengt je echt naar die pagina."
+    },
+    "why": {
+      "t": "Waar komt dit getal vandaan?",
+      "x": "Klik op een winstpercentage: de gevechten erachter, tussen welke waarden je echte niveau ligt en wat er nog nodig is."
+    },
+    "newstart": {
+      "t": "Nieuwe start, nieuwe pagina",
+      "x": "Nieuwe naam, nieuwe spelers: SPLATS merkt het in je scrims en stelt een verse pagina voor. Het verleden houdt de zijne."
+    },
+    "patchme": {
+      "t": "De patch, voor jou",
+      "x": "Als Nintendo een patch uitbrengt, laat SPLATS je één keer zien wat er verandert aan jouw wapens en aan de wapens die van je winnen."
+    },
+    "mini": {
+      "t": "Een klein venster dat met je meegaat",
+      "x": "De rotatie, je sessie en je laatste gevecht, boven de andere vensters. Zet het neer waar je wilt."
+    },
+    "bringin": {
+      "t": "Je oude gevechten, je nieuwe pc",
+      "x": "SPLATS leest de bestanden van stat.ink en andere apps. En voor een nieuwe pc is een code genoeg: alles gaat via je thuisnetwerk."
     }
   },
   "studio": {

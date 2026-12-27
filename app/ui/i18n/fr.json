@@ -2769,6 +2769,30 @@
     "bubble": {
       "t": "Discute avec SPLATS",
       "x": "Avec ton IA, une bulle en bas à droite : il lit la page ouverte, fouille tes matchs et se souvient de la conversation."
+    },
+    "strip": {
+      "t": "D'un match à l'autre",
+      "x": "Avec les flèches, le clavier ou le doigt, dans la liste d'où tu viens. Et le retour te ramène vraiment à cette page."
+    },
+    "why": {
+      "t": "D'où vient ce chiffre ?",
+      "x": "Clique sur un win % : les matchs derrière, entre combien et combien est ton vrai niveau, et ce qu'il manque pour en être sûr."
+    },
+    "newstart": {
+      "t": "Un nouveau départ, une nouvelle page",
+      "x": "Nouveau nom, nouveaux joueurs : SPLATS le remarque dans tes scrims et te propose une page neuve. Le passé garde la sienne."
+    },
+    "patchme": {
+      "t": "Le patch, pour toi",
+      "x": "Quand Nintendo sort un patch, SPLATS te montre une fois ce qu'il change sur tes armes, et sur celles qui te battent."
+    },
+    "mini": {
+      "t": "Une petite fenêtre qui te suit",
+      "x": "La rotation, ta session et ton dernier match, par-dessus les autres fenêtres. Pose-la où tu veux."
+    },
+    "bringin": {
+      "t": "Tes matchs d'avant, ton nouveau PC",
+      "x": "SPLATS lit les fichiers de stat.ink et des autres applis. Et pour changer de PC, un code suffit : tout passe par ta box."
     }
   },
   "studio": {

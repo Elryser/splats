@@ -2769,6 +2769,30 @@
     "bubble": {
       "t": "Unterhalte dich mit SPLATS",
       "x": "Mit deiner KI eine Blase unten rechts: Sie liest die offene Seite, durchsucht deine Kämpfe und merkt sich das Gespräch."
+    },
+    "strip": {
+      "t": "Von Kampf zu Kampf",
+      "x": "Mit den Pfeilen, der Tastatur oder dem Finger, in der Liste, aus der du kommst. Und zurück führt wirklich zu dieser Seite."
+    },
+    "why": {
+      "t": "Woher kommt diese Zahl?",
+      "x": "Klick auf eine Siegquote: die Kämpfe dahinter, zwischen welchen Werten dein echtes Niveau liegt, und was zur Sicherheit fehlt."
+    },
+    "newstart": {
+      "t": "Ein Neuanfang, eine neue Seite",
+      "x": "Neuer Name, neue Leute: SPLATS bemerkt es in deinen Scrims und bietet eine frische Seite an. Die Vergangenheit behält ihre."
+    },
+    "patchme": {
+      "t": "Der Patch, für dich",
+      "x": "Wenn Nintendo einen Patch bringt, zeigt SPLATS dir einmal, was er an deinen Waffen ändert, und an denen, die dich schlagen."
+    },
+    "mini": {
+      "t": "Ein kleines Fenster, das mitkommt",
+      "x": "Die Rotation, deine Session und dein letzter Kampf, über den anderen Fenstern. Leg es hin, wo du willst."
+    },
+    "bringin": {
+      "t": "Deine alten Kämpfe, dein neuer PC",
+      "x": "SPLATS liest die Dateien von stat.ink und anderen Apps. Und für den Umzug auf einen neuen PC reicht ein Code: alles läuft über dein Heimnetz."
     }
   },
   "studio": {
@@ -4882,7 +4906,7 @@
   },
   "duel2": {
     "title": "Duell zu zweit",
-    "help": "Du und {name}, jeder gegen den eigenen Schnitt, in euren nächsten 15 gemeinsamen X-Kämpfen. Auch Anfänger können gewinnen. {name} muss nichts installieren.",
+    "help": "Du und {name}, jeder gegen den eigenen Schnitt, in euren nächsten 15 gemeinsamen X-Kämpfen. Auch Anfänger können gewinnen. Auf der anderen Seite muss nichts installiert werden.",
     "need": "Noch {n} X-Kämpfe mit {name}, dann könnt ihr euch duellieren.",
     "deaths": "Seltener sterben",
     "ka": "Mehr Kills und Assists",

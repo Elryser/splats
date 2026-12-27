@@ -138,6 +138,32 @@ CE QUE FAIT SPLATS
 - Mises à jour en un clic.
 
 NOUVEAU DANS LA 1.9.4
+- D'un match à l'autre : dans la page d'un match, les flèches (ou ←/→, ou un glissement du doigt) passent au précédent et au suivant,
+  dans la liste d'où tu viens. Le retour te ramène à cette page, à la même hauteur, et plus toujours dans l'Historique.
+- Téléphone : le menu est en bas, sous le pouce.
+- Petite fenêtre (Sessions) : la rotation, ta session et ton dernier match, par-dessus les autres fenêtres. Tu la poses où tu veux à la
+  souris. Trois tailles. Il faut Edge ou Chrome.
+- Territoire : le pourcentage de chaque équipe est écrit partout, et la partie Territoire de l'accueil montre ta part moyenne, ton
+  record et ta victoire la plus serrée.
+- D'où vient ce chiffre : clique sur un win % (accueil, maps, rotations, matchups) et tu vois les matchs derrière, entre combien et
+  combien est ton vrai niveau, et ce qu'il manque pour en être sûr.
+- « À retenir » n'est plus jamais vide : ce qui tient bon, ce qui baisse doucement, et une chose à essayer.
+- Nouveau patch : à l'ouverture, une seule fois, ce qu'il change pour tes armes et pour celles qui te battent, lu sur la page de
+  Nintendo. Il reste dans Analyse, Performance, Par patch. Quand SPLATS n'est pas sûr du sens d'un changement, il ne tranche pas.
+- Te revoilà : après quelques jours sans jouer, ce qui a changé, comment tu reprends d'habitude, et par quoi recommencer. Il peut te
+  prévenir quand la rotation commence.
+- Premier soir : dès la première synchro, trois choses que Nintendo ne te dit pas.
+- Équipe, nouveau départ : SPLATS reconnaît tes équipes dans tes scrims, aux joueurs et aux pseudos, et remarque un changement de nom, des
+  arrivées et des départs. Il te propose d'ouvrir une nouvelle page : le passé garde la sienne. C'est toi qui décides. Tu peux aussi le
+  faire toi-même, à la date de ton choix.
+- Équipe, Roster : « avec / sans » compare l'équipe avec un joueur et sans lui, et tu peux le mettre à l'essai. Rien n'en part sur Discord.
+- Équipe, Compos : « Qui avec qui », ce que chaque paire gagne ensemble.
+- Analyse, Performance : « Moi ou eux ? », ce qui change dans tes défaites, chez toi et chez tes alliés.
+- Match X, duo : un défi à deux, chacun contre sa propre moyenne, sur 15 matchs. Rien à installer pour ton partenaire.
+- Rapatrier un ancien historique (Réglages, Sauvegarde) : donne les fichiers de stat.ink, s3s, s3si.ts, nxapi ou ikaWidget, SPLATS y
+  retrouve tes matchs, sans doublon. Et ça s'annule.
+- Changer de PC : le nouveau affiche un code, l'ancien lui envoie tout, par ta box et chiffré. Ton compte Nintendo est à reconnecter.
+- « Un truc cloche ? », dans la bulle de l'IA : un message prêt à coller sur Discord, sans ton pseudo ni tes matchs.
 - Gros historique : les pages s'ouvrent bien plus vite. Avec 20 000 matchs, l'accueil passe de 14 à moins de 4 secondes, et les
   autres pages, qui en demandaient 5 à 17, s'ouvrent en moins de 3.
 - Chacun son jeu : si tu ne joues qu'en Territoire, les Rotations s'ouvrent en Territoire ; si tu ne fais que des scrims, les pages

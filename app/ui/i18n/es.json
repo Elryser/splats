@@ -2769,6 +2769,30 @@
     "bubble": {
       "t": "Charla con SPLATS",
       "x": "Con tu IA, una burbuja abajo a la derecha: lee la página abierta, busca en tus partidas y recuerda la conversación."
+    },
+    "strip": {
+      "t": "De un combate a otro",
+      "x": "Con las flechas, el teclado o el dedo, en la lista de la que vienes. Y volver te lleva de verdad a esa página."
+    },
+    "why": {
+      "t": "¿De dónde sale este número?",
+      "x": "Haz clic en un % de victorias: los combates que hay detrás, entre qué valores está tu nivel real y qué falta para estar seguro."
+    },
+    "newstart": {
+      "t": "Nuevo comienzo, página nueva",
+      "x": "Nombre nuevo, jugadores nuevos: SPLATS lo nota en tus scrims y te propone una página nueva. El pasado conserva la suya."
+    },
+    "patchme": {
+      "t": "El parche, para ti",
+      "x": "Cuando Nintendo saca un parche, SPLATS te enseña una vez qué cambia en tus armas y en las que te ganan."
+    },
+    "mini": {
+      "t": "Una ventanita que te sigue",
+      "x": "La rotación, tu sesión y tu último combate, por encima de las demás ventanas. Ponla donde quieras."
+    },
+    "bringin": {
+      "t": "Tus combates de antes, tu PC nuevo",
+      "x": "SPLATS lee los archivos de stat.ink y de otras apps. Y para cambiar de PC basta un código: todo va por la red de tu casa."
     }
   },
   "studio": {
