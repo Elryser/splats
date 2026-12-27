@@ -1155,14 +1155,14 @@ body.modal-open { overflow: hidden; }
 .story-grade { flex: none; display: flex; align-items: baseline; gap: 2px; padding: 8px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
 .story-grade strong { font-size: 30px; line-height: 1; }
 .story-grade span { color: var(--muted); font-weight: 700; }
-.story-grade.low strong { color: #FF7A59; }
+.story-grade.low strong { color: var(--low); }
 .story-grade.mid strong { color: var(--text); }
 .story-grade.high strong { color: var(--win); }
 .story-verdict.carried { color: var(--muted); }
 .story-verdict.unlucky { color: var(--win); }
 .story-lines { list-style: none; margin: 14px 0 8px; padding: 0; display: grid; gap: 7px; }
 .story-lines li { display: flex; align-items: center; gap: 10px; }
-.story-lines li.bad .story-mark { color: #FF7A59; }
+.story-lines li.bad .story-mark { color: var(--low); }
 .story-lines li.good .story-mark { color: var(--win); }
 .story-mark { width: 16px; display: inline-flex; justify-content: center; font-size: 12px; flex: none; }
 
