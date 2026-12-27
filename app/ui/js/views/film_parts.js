@@ -1,9 +1,10 @@
-// What the pages of the films share (1.9.5): the strip of time, the moments, the figures, the list with a picture of each moment.
+// What the pages of the films share (1.9.5): the strip of time with its eight lines, the moments, the fights, the specials, the
+// figures, and the list with a picture of each moment. Everything can be seen from the side of any of the eight.
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDuration } from "../format.js";
 import { weaponIcon } from "../img.js";
-import { aliveSteps, fights, left, myDeaths, myPlace, specials, turning, wipes } from "../vision/facts.js";
+import { aliveSteps, battles, deathsOf, fights, gaugeAt, left, lessons, placeOf, specials, streaks, turning, uses, wipes } from "../vision/facts.js";
 import { num } from "./common.js";
 import { AFTER, BEFORE } from "../film_player.js";
 import { glyph } from "../glyphs.js";
@@ -12,6 +13,21 @@ export const at = (sec) => fmtDuration(sec);
 /** Points given within fifteen seconds of a death, from which it is worth saying. */
 const COSTLY = 8;
 const pc = (v, of) => `${(v / of) * 100}%`;
+
+/** Who is who, for the words of the page. @param {any} d what /api/film/<match> gives */
+export function cast(d) {
+  const by = new Map(d.players.map((p) => [p.ord, p])), me = d.players.find((p) => p.isSelf)?.ord ?? null;
+  return {
+    me, player: (ord) => by.get(ord) ?? null, name: (ord) => (ord === me ? t("film.you") : by.get(ord)?.name || by.get(ord)?.weaponName || "?"),
+    at: (place) => (place === null || place === undefined ? null : d.film?.who[place] ?? null),
+    /** What the picture told of this player: their gauge and their splats, when a recording shows their eyes. */
+    eyes: (ord) => {
+      if (ord === me && d.film?.eyes) return { ...d.film.eyes, cover: [[0, d.duration]] };
+      const v = d.views?.find((x) => x.who === ord);
+      return v?.eyes ? { ...v.eyes, cover: v.segs.map(([a, b, m]) => [Math.max(0, m), Math.min(d.duration, m + b - a)]) } : null;
+    },
+  };
+}
 
 /** Stretches as one path of rectangles: x in tenths of a second, y and height given. */
 const boxes = (list, y, hgt) => list.map(([a, b]) => `M${a * 10} ${y}H${b * 10}V${y + hgt}H${a * 10}Z`).join("");
@@ -34,42 +50,62 @@ const stairs = (steps, len, y) => {
 };
 
 /**
- * The match as a strip of time. `onPick(sec)` when a moment is chosen; the element has `.cursor(sec)` to follow a video.
+ * The match as a strip of time: a line for each of the eight, who has more players, the counters. `onPick(sec)` when a moment is
+ * chosen, `onWho(ord)` when a player is; the element has `.cursor(sec)` to follow a video.
+ * @param {any} d what /api/film/<match> gives @param {number} who whose line is in full
  */
-export function timeline(film, me, { outcome, onPick, notes = [] } = {}) {
-  const len = film.len, k = myPlace(film, me), steps = aliveSteps(film), turn = turning(film, outcome), W = len * 10;
-  const mine = k === null ? [] : film.down[k], ready = k === null ? [] : film.ready[k], counts = film.counts;
+export function timeline(d, who, { onPick, onWho, notes = [] } = {}) {
+  const film = d.film, len = film.len, W = len * 10, steps = aliveSteps(film), turn = turning(film, d.outcome), counts = film.counts, c = cast(d), k0 = placeOf(film, who);
   // Two scores close to each other: the one behind goes under its line, so that both can be read.
   const under = (s) => counts[1 - s] && (left(film, s, len) - left(film, 1 - s, len) || s - 0.5) > 0 && Math.abs(left(film, s, len) - left(film, 1 - s, len)) < 34;
   const line = h("i", { class: "fm-cursor", hidden: true }), tip = h("span", { class: "fm-tip num", hidden: true });
+  const readyAt = (side, s) => [0, 1, 2, 3].filter((i) => film.ready[side * 4 + i].some(([a, b]) => s >= a && s < b)).length;
   const say = (s) => {
     const u = steps.findLast(([x]) => x <= s) ?? steps[0], a = left(film, 0, s), b = left(film, 1, s);
-    return [h("b", {}, at(s)), h("span", {}, t("film.vs", { us: u[1], them: u[2] })), a === null && b === null ? null : h("span", { class: "muted" }, `${a ?? "–"} | ${b ?? "–"}`)];
+    return [h("b", {}, at(s)), h("span", {}, t("film.vs", { us: u[1], them: u[2] })), a === null && b === null ? null : h("span", { class: "muted" }, `${a ?? "–"} | ${b ?? "–"}`),
+      h("span", { class: "muted" }, t("film.readyVs", { us: readyAt(0, s), them: readyAt(1, s) }))];
   };
   const show = (s, soft) => {
     line.hidden = false;
     line.style.left = pc(s, len);
     tip.hidden = !!soft;
     if (soft) return;
-    tip.style.left = pc(Math.min(Math.max(s, len * 0.09), len * 0.91), len);
+    tip.style.left = pc(Math.min(Math.max(s, len * 0.13), len * 0.87), len);
     mount(tip, ...say(s));
   };
-  const area = (side) => {
-    const y = (n) => (side ? 40 + n * 10 : 40 - n * 10);
-    return `${stairs(steps.map((x) => [x[0], x[1 + side]]), len, y)}V40H0Z`;
-  };
-  const row = (label, cls, ...body) => h("div", { class: ["fm-row", cls] }, h("span", { class: "fm-label" }, label), h("div", { class: "fm-lane" }, body));
   const svg = (hgt, ...body) => h("svg", { viewBox: `0 0 ${W} ${hgt}`, preserveAspectRatio: "none", "aria-hidden": "true" }, body);
+  const row = (label, cls, ...body) => h("div", { class: ["fm-row", ...[cls].flat()] }, h("span", { class: "fm-label" }, label), h("div", { class: "fm-lane" }, body));
+
+  /** One of the eight. In full: the gauge when it was seen, the splats, the deaths, the notes. */
+  const player = (k) => {
+    const ord = film.who[k], p = c.player(ord), full = k === k0, eyes = full ? c.eyes(ord) : null, name = c.name(ord), gauge = eyes?.gauge?.length ? eyes.gauge : null;
+    const label = h("button", { type: "button", class: "fm-name", "aria-pressed": String(full), title: name, onClick: (e) => {
+      e.stopPropagation();
+      onWho?.(ord);
+    } }, weaponIcon(p?.weaponImg, p?.weaponName ?? "?", 22), h("span", {}, name));
+    return row(onWho ? label : [weaponIcon(p?.weaponImg, p?.weaponName ?? "?", 22), h("span", { class: "fm-short" }, name)], ["one", k < 4 ? "us" : "them", full ? "full" : null],
+      svg(20, h("path", { class: "fm-gone", d: `M0 0H${W}V20H0Z` }), h("path", { class: "fm-up", d: boxes(outside(film.down[k], len), 0, 20) }),
+        gauge ? h("path", { class: "fm-gauge", d: eyes.cover.map(([a, b]) => {
+          // Only where it was seen.
+          const l = gauge.filter(([x]) => x > a && x < b), start = gauge.findLast(([x]) => x <= a)?.[1] ?? l[0]?.[1] ?? 0;
+          return `M${a * 10} 20V${20 - start * 0.2}${l.map(([x, v]) => `H${x * 10}V${20 - v * 0.2}`).join("")}H${b * 10}V20Z`;
+        }).join("") }) : null,
+        h("path", { class: "fm-ready", d: boxes(film.ready[k], 0, 20) }), gauge ? h("path", { class: "fm-hole", d: boxes(film.down[k], 0, 20) }) : null),
+      full ? film.down[k].map(([s]) => h("i", { class: "fm-x", style: { left: pc(s, len) } }, "×")) : null,
+      full ? eyes?.kills?.map(([s]) => h("i", { class: "fm-kill", style: { left: pc(s, len) } })) : null,
+      full ? notes.map((n) => h("i", { class: "fm-flag", style: { left: pc(n.t, len) }, title: n.text || null })) : null);
+  };
+  const seats = (side) => [0, 1, 2, 3].map((i) => side * 4 + i).filter((k) => film.who[k] !== null);
+  const more = (sign) => boxes(steps.flatMap(([s, u, v], i) => (Math.sign(u - v) === sign ? [[s, steps[i + 1]?.[0] ?? len]] : [])), 0, 6);
   const marks = [];
   for (let s = 60; s < len - 12; s += 60) marks.push(s);
-  const lanes = h("div", { class: "fm-lanes", role: "img", "aria-label": t("film.alt", { n: mine.length }) },
+  const lanes = h("div", { class: "fm-lanes", role: "group", "aria-label": t("film.alt", { n: k0 === null ? 0 : film.down[k0].length }) },
     h("div", { class: "fm-under" },
       turn ? h("i", { class: ["fm-turn", turn.side ? "them" : "us"], style: { left: pc(turn.t, len), width: pc(Math.max(turn.to - turn.t, len * 0.006), len) } }) : null,
       marks.map((s) => h("i", { class: "fm-grid", style: { left: pc(s, len) } }))),
-    k === null ? null : row(t("film.you"), "me",
-      svg(20, h("path", { class: "fm-gone", d: `M0 0H${W}V20H0Z` }), h("path", { class: "fm-up", d: boxes(outside(mine, len), 0, 20) }), h("path", { class: "fm-ready", d: boxes(ready, 0, 20) })),
-      mine.map(([s]) => h("i", { class: "fm-x", style: { left: pc(s, len) } }, "×")), notes.map((n) => h("i", { class: "fm-flag", style: { left: pc(n.t, len) }, title: n.text || null }))),
-    row(t("film.alive"), "alive", svg(80, h("path", { class: "fm-us", d: area(0) }), h("path", { class: "fm-them", d: area(1) }), h("path", { class: "fm-each", d: [10, 20, 30, 40, 50, 60, 70].map((y) => `M0 ${y}H${W}`).join("") }))),
+    h("div", { class: "fm-side4" }, seats(0).map(player)),
+    row(t("film.more"), "more", svg(6, h("path", { class: "fm-us", d: more(1) }), h("path", { class: "fm-them", d: more(-1) }))),
+    h("div", { class: "fm-side4" }, seats(1).map(player)),
     counts ? row(t("film.counter"), "count", svg(54, [1, 0].map((s) => counts[s] ? h("path", { class: s ? "fm-line them" : "fm-line us", d: stairs([[0, 100], ...counts[s]], len, (n) => 4 + n * 0.46) }) : null)),
       [0, 1].map((s) => (counts[s] ? h("b", { class: ["fm-end num", s ? "them" : "us", under(s) ? "under" : null], style: { top: `${7 + left(film, s, len) * 0.85}%` } }, left(film, s, len)) : null))) : null,
     h("div", { class: "fm-over" }, film.blind.map(([a, b]) => h("i", { class: "fm-blind", style: { left: pc(a, len), width: pc(b - a, len) } })), line, tip));
@@ -80,21 +116,20 @@ export function timeline(film, me, { outcome, onPick, notes = [] } = {}) {
   lanes.addEventListener("pointermove", (e) => show(secAt(e)));
   lanes.addEventListener("pointerleave", () => (tip.hidden = true));
   lanes.addEventListener("click", (e) => onPick?.(secAt(e)));
+  const eyes = c.eyes(who);
   const el = h("div", { class: ["fm-time", onPick ? "fm-pick" : null] }, lanes,
     h("div", { class: "fm-axis num", "aria-hidden": "true" }, [0, ...marks, len].map((s) => h("span", { class: s < len && len - s < len * 0.16 ? "late" : null, style: { left: pc(s, len) } }, at(s)))),
-    h("div", { class: "fm-legend" }, [["up", "film.up"], ["ready", "film.ready"], ["gone", "film.down"], ...(film.blind.length ? [["blind", "film.blind"]] : [])].map(([c, key]) => h("span", {}, h("i", { class: c }), t(key)))));
+    h("div", { class: "fm-legend" }, [["up", "film.up"], ["ready", "film.ready"], ["gone", "film.down"], ...(eyes?.gauge?.length ? [["gauge", "film.gauge"]] : []), ...(eyes?.kills?.length ? [["kill", "film.kill"]] : []), ...(film.blind.length ? [["blind", "film.blind"]] : [])]
+      .map(([cls, key]) => h("span", {}, h("i", { class: cls }), t(key)))));
   el.cursor = (s) => (s === null || s < 0 || s > len ? (line.hidden = true) : show(s, true));
   return el;
 }
 
-/** What happened, in order: your deaths, a whole side down, the turn of the match. */
-export function moments(film, me, outcome) {
-  const turn = turning(film, outcome), list = [];
-  for (const d of myDeaths(film, me)) {
-    list.push({ t: d.t, kind: "death", text: t("film.death", { us: d.us, them: d.them }), bad: d.us < d.them, tags: [
-      d.first ? ["bad", t("film.first")] : null, d.special ? ["bad", t("film.lost")] : null, d.traded ? ["good", t("film.traded")] : null, d.after ? ["", t("film.after", { n: d.after })] : null,
-      d.theirGain >= COSTLY ? ["bad", t("film.cost", { n: d.theirGain })] : null,
-    ].filter(Boolean) });
+/** What happened, from the side of one of the eight: their deaths, their splats in a row, a whole side down, the turn of the match. */
+export function moments(d, who) {
+  const film = d.film, turn = turning(film, d.outcome), c = cast(d), mine = who === c.me, list = deathItems(d, who), eyes = c.eyes(who);
+  for (const s of streaks({ ...film, eyes })) {
+    list.push({ t: s.from, end: s.to, kind: "kill", text: t(mine ? "film.streak" : "film.streakOf", { n: s.who.length, name: c.name(who) }), tags: [["good", s.who.map((k) => (k === null ? "?" : c.name(c.at(k)))).join(", ")]] });
   }
   for (const w of wipes(film)) list.push({ t: w.t, kind: w.side ? "wipe-them" : "wipe-us", text: t(w.side ? "film.wipeThem" : "film.wipeUs"), tags: [] });
   if (turn) {
@@ -102,6 +137,57 @@ export function moments(film, me, outcome) {
       tags: [["", t("film.vs", { us: turn.us, them: turn.them })]] });
   }
   return list.sort((a, b) => a.t - b.t);
+}
+
+/** Each death of one of the eight. */
+export function deathItems(d, who) {
+  const c = cast(d), mine = who === c.me, eyes = c.eyes(who);
+  return deathsOf(d.film, who).map((x) => {
+    const g = eyes ? gaugeAt({ ...d.film, eyes }, x.t - 0.3) : null;
+    return { t: x.t, kind: "death", text: t(mine ? "film.death" : "film.deathOf", { us: x.us, them: x.them, name: c.name(who) }), bad: x.us < x.them, tags: [
+      x.first ? ["bad", t("film.first")] : null, x.special ? ["bad", t("film.lost")] : g !== null && g >= 50 ? ["bad", t("film.gaugeAt", { n: g })] : null, x.traded ? ["good", t("film.traded")] : null, x.after ? ["", t("film.after", { n: x.after })] : null,
+      x.theirGain >= COSTLY ? ["bad", t(who === c.me || placeOf(d.film, who) < 4 ? "film.cost" : "film.costThem", { n: x.theirGain })] : null,
+    ].filter(Boolean) };
+  });
+}
+/** Each splat of one of the eight, when a recording shows their eyes. */
+export function killItems(d, who) {
+  const c = cast(d), mine = who === c.me;
+  return (c.eyes(who)?.kills ?? []).map(([s, k]) => ({ t: s, kind: "kill", text: k === null ? t(mine ? "film.killOne" : "film.killOneOf", { name: c.name(who) }) : t(mine ? "film.killed" : "film.killedOf", { who: c.name(who), name: c.name(c.at(k)) }), tags: [] }));
+}
+/** The fights of the match, always from the side of the player's team: who opened, the specials ready, what came of it. */
+export function fightItems(d) {
+  const c = cast(d);
+  return battles(d.film).filter((f) => f.us + f.them > 1).map((f) => ({
+    t: f.from, end: f.to, kind: f.result === "won" ? "turn-us" : f.result === "lost" ? "turn-them" : "even", bad: f.result === "lost",
+    text: f.result === "even" ? t("film.fightEven", { n: f.us }) : t(f.result === "won" ? "film.fightWon" : "film.fightLost", { us: f.them, them: f.us }),
+    tags: [
+      ["", t("film.openedBy", { name: c.name(d.film.who[f.opener]) })], f.ready[0] || f.ready[1] ? ["", t("film.readyVs", { us: f.ready[0], them: f.ready[1] })] : null,
+      f.gain && f.result === "won" ? (f.gain[0] >= 1 ? ["good", t("film.gain", { n: f.gain[0] })] : f.them - f.us > 1 ? ["bad", t("film.gainNone")] : null) : null,
+      f.gain && f.result === "lost" && f.gain[1] >= 1 ? ["bad", t("film.cost", { n: f.gain[1] })] : null,
+      f.regroup?.side === 0 && f.regroup.sec !== null ? ["", t("film.backIn", { n: Math.round(f.regroup.sec) })] : null,
+    ].filter(Boolean),
+  }));
+}
+/** The specials of one of the eight: used alone or with others, for which fight, or lost. */
+export function specialItems(d, who) {
+  const c = cast(d), k = placeOf(d.film, who), mine = who === c.me;
+  if (k === null) return [];
+  const used = uses(d.film).filter((u) => u.k === k).map((u) => ({
+    t: u.t, kind: "special", text: t(mine ? "film.used" : "film.usedOf", { us: u.us, them: u.them, name: c.name(who) }),
+    tags: [["", u.mates ? t("film.withN", { n: u.mates }) : t("film.alone")], ["", t("film.keptFor", { n: Math.round(u.held) })], u.fight === "won" ? ["good", t("film.thenWon")] : u.fight === "lost" ? ["bad", t("film.thenLost")] : null].filter(Boolean),
+  }));
+  const gone = deathsOf(d.film, who).filter((x) => x.special).map((x) => ({ t: x.t, kind: "special", bad: true, text: t(mine ? "film.lostIt" : "film.lostItOf", { name: c.name(who) }), tags: [["", t("film.vs", { us: x.us, them: x.them })]] }));
+  return [...used, ...gone].sort((a, b) => a.t - b.t);
+}
+
+/** What the team could work on, each with a button that plays the moments that show it. */
+export function workOn(d, play) {
+  const l = lessons(d.film), c = cast(d);
+  if (!l.length) return null;
+  return h("section", { class: "fm-work" }, h("h3", {}, t("film.work")), h("ul", {}, l.map((x) => h("li", {},
+    h("span", {}, t(`film.w.${x.id}`, { ...x.v, name: x.v.ord === undefined ? "" : x.v.ord === c.me ? t("film.youName") : c.name(x.v.ord) })),
+    play ? h("button", { type: "button", class: "btn-small", onClick: () => play(x.parts) }, glyph("play", 14), t("film.workShow", { n: x.parts.length })) : h("span", { class: "muted num" }, x.parts.map((p) => at(p.from)).join(" · "))))));
 }
 
 const share = (parts) => {
@@ -120,24 +206,25 @@ export function figures(d) {
     d.specials ? box(t("film.special"), d.held === null ? "–" : t("film.sec", { n: num(d.held, 0) }), h("span", { class: "muted" }, t(d.lost ? "film.specialLost" : "film.specialHelp", { n: d.specials, lost: d.lost }))) : null);
 }
 
-/** The eight players: who falls first, who keeps the special. */
-export function eight(d) {
-  const film = d.film, fs = fights(film), cell = (v) => h("td", { class: "num" }, v);
+/** The eight players: who falls first, who keeps the special, whom you splatted. A line gives the page their side. */
+export function eight(d, who, onWho) {
+  const film = d.film, c = cast(d), fs = fights(film), cell = (v) => h("td", { class: "num" }, v), mine = film.eyes?.kills ?? [];
   const rows = (side) => [0, 1, 2, 3].map((i) => i + side * 4).filter((k) => film.who[k] !== null).map((k) => {
-    const p = d.players.find((x) => x.ord === film.who[k]), sp = specials(film, k), group = fs.filter((f) => (side ? f.them : f.us) > 1 && f.list.some((x) => x.k === k));
+    const ord = film.who[k], p = c.player(ord), sp = specials(film, k), group = fs.filter((f) => (side ? f.them : f.us) > 1 && f.list.some((x) => x.k === k)), traded = deathsOf(film, ord).filter((x) => x.traded).length;
     const first = group.filter((f) => f.list.find((x) => x.side === side).k === k).length;
-    return h("tr", { class: p?.isSelf ? "self" : null },
-      h("td", {}, h("span", { class: "with-thumb" }, weaponIcon(p?.weaponImg, p?.weaponName ?? "?", 26), h("span", {}, p?.isSelf ? t("duel.you") : p?.name || "?"))),
-      cell(film.down[k].length), cell(group.length ? `${first}/${group.length}` : "–"), cell(sp.avg === null ? "–" : t("film.sec", { n: num(sp.avg, 0) })), cell(sp.n ? sp.lost : "–"));
+    return h("tr", { class: [p?.isSelf ? "self" : null, "clickable"], tabindex: "0", "aria-current": ord === who ? "true" : null, onClick: () => onWho(ord), onKeydown: (e) => e.key === "Enter" && onWho(ord) },
+      h("td", {}, h("span", { class: "with-thumb" }, weaponIcon(p?.weaponImg, p?.weaponName ?? "?", 26), h("span", {}, c.name(ord)))),
+      cell(film.down[k].length), cell(group.length ? `${first}/${group.length}` : "–"), cell(film.down[k].length ? `${traded}/${film.down[k].length}` : "–"), cell(sp.avg === null ? "–" : t("film.sec", { n: num(sp.avg, 0) })), cell(sp.n ? sp.lost : "–"),
+      mine.length ? cell(side ? mine.filter(([, v]) => v === k).length || "–" : "") : null);
   });
   return h("details", { class: "fm-eight" }, h("summary", {}, t("film.eight")),
     h("div", { class: "table-wrap" }, h("table", { class: "data" },
-      h("thead", {}, h("tr", {}, [t("match.player"), t("film.deaths"), t("film.firstT"), t("film.kept"), t("film.lostT")].map((x) => h("th", {}, x)))),
+      h("thead", {}, h("tr", {}, [t("match.player"), t("film.deaths"), t("film.firstT"), t("film.tradedT"), t("film.kept"), t("film.lostT"), ...(mine.length ? [t("film.byYou")] : [])].map((x) => h("th", {}, x)))),
       [0, 1].map((s) => h("tbody", { class: s ? "them" : "us" }, rows(s))))));
 }
 
 /** Eight seconds before a moment: enough to see what led to it. */
-export const seen = (x) => ({ from: Math.max(-2, x.t - BEFORE), to: x.t + AFTER });
+export const seen = (x) => ({ from: Math.max(-2, x.t - (x.kind === "kill" ? BEFORE / 2 : BEFORE)), to: (x.end ?? x.t) + AFTER });
 
 /** The moments as a list. With a recording: a picture of each, and one touch goes there. */
 export function momentList(list, { player, line, onEdit, onDrop }) {

@@ -30,10 +30,11 @@ const segsOf = (c) => c.segs ?? [[Math.max(0, c.start - LEAD), c.start + c.len +
 const times = (n) => `×${String(n).replace(".", t("film.point"))}`;
 
 /**
- * @param {{ onTime?: (sec: number | null) => void, onPart?: (i: number | null) => void, onNote?: ((n: { t: number, text: string, draw: any[] }) => Promise<any>) | null }} o
+ * @param {{ onTime?: (sec: number | null) => void, onPart?: (i: number | null) => void, onNote?: ((n: { t: number, text: string, draw: any[] }, old?: any) => Promise<any>) | null,
+ *   noteFor?: ((old?: any) => Node) | null }} o `noteFor`: the page's own field in the form of a note
  * @returns the element, with `load(clip)`, `go(sec)`, `run(parts)`, `side(views)`, `now()`, `leave()`, `stop()`, `thumbs`, `keysFrom(around)`
  */
-export function createPlayer({ onTime, onPart, onNote = null } = {}) {
+export function createPlayer({ onTime, onPart, onNote = null, noteFor = null } = {}) {
   const kept = recall(), thumbs = createThumbs();
   let clip = null, id = null, ready = Promise.resolve(), marks = [], run = null, turn = 0, frame = 1 / 60, seen = null, zoom = { k: 1, x: 0, y: 0 }, quiet = 0, raf = 0;
   const v = h("video", { class: "vp-video", preload: "metadata", playsinline: true });
@@ -125,6 +126,9 @@ export function createPlayer({ onTime, onPart, onNote = null } = {}) {
   /** The same file is kept open from one match to the next. */
   function load(c) {
     clip = c;
+    // Whose eyes, when there are several.
+    label.textContent = c.name ?? "";
+    label.hidden = !c.name;
     segs = segsOf(c);
     if (id !== c.id) {
       id = c.id;
@@ -162,8 +166,8 @@ export function createPlayer({ onTime, onPart, onNote = null } = {}) {
 
   // ---- the same moment through several pairs of eyes
   let tiles = [];
-  /** @param {{ clip: object, name: string, onPick: () => void }[]} list the other views @param {string} [name] of the one being played */
-  function side(list, name = "") {
+  /** @param {{ clip: object, name: string, onPick: () => void }[]} list the other views */
+  function side(list) {
     for (const x of tiles) {
       x.v.pause();
       x.v.removeAttribute("src");
@@ -177,8 +181,6 @@ export function createPlayer({ onTime, onPart, onNote = null } = {}) {
       wall.append(el);
       return { v: video, el, segs: segsOf(x.clip) };
     });
-    label.hidden = !tiles.length;
-    label.textContent = name;
     wall.dataset.n = String(tiles.length + 1);
     stage.classList.toggle("walled", tiles.length > 0);
     if (tiles.length && zoom.k > 1) magnify();
@@ -389,7 +391,7 @@ export function createPlayer({ onTime, onPart, onNote = null } = {}) {
       save.disabled = true;
       await onNote({ t: Math.round(s * 10) / 10, text: text.value.trim(), draw }, note);
       write(false);
-    } }, h("b", { class: "num" }, fmtDuration(s)), text, save, h("button", { type: "button", class: "btn-small", onClick: () => shoot() }, t("film.k.photo")), h("button", { type: "button", class: "btn-small", onClick: () => write(false) }, t("common.cancel"))));
+    } }, h("b", { class: "num" }, fmtDuration(s)), noteFor?.(note), text, save, h("button", { type: "button", class: "btn-small", onClick: () => shoot() }, t("film.k.photo")), h("button", { type: "button", class: "btn-small", onClick: () => write(false) }, t("common.cancel"))));
     text.focus({ preventScroll: true });
   }
   /** What is on the picture, drawing included, ready to be pasted in a message. */

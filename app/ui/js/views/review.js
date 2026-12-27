@@ -8,7 +8,7 @@ import { fmtDateTime, fmtDuration } from "../format.js";
 import { L, modeBadge, pct, replayChip, replayNote, scoreText } from "./common.js";
 import { emptyState, needGauge } from "./states.js";
 import { createPlayer } from "../film_player.js";
-import { figures, moments, seen } from "./film_parts.js";
+import { cast, deathItems, figures, seen } from "./film_parts.js";
 
 const CAUSES = ["place", "duel", "flank", "special", "outnumbered", "rush"];
 const DRAW = {
@@ -34,7 +34,7 @@ export async function render(root, ctx, key) {
     mount(root, h("section", { class: "card" }, emptyState({ title: t("rv.gone"), action: h("a", { class: "btn-small primary", href: "#/analysis/review" }, t("rv.back")) })));
     return;
   }
-  const film = await ctx.api.get(`/api/film/${encodeURIComponent(key)}`).catch(() => null), falls = film?.film ? moments(film.film, film.players.find((p) => p.isSelf)?.ord, film.outcome).filter((x) => x.kind === "death") : [];
+  const film = await ctx.api.get(`/api/film/${encodeURIComponent(key)}`).catch(() => null), falls = film?.film ? deathItems(film, cast(film).me) : [];
   const player = falls.length && film.video?.plays ? createPlayer() : null;
   let causes = d.causes, sending = Promise.resolve(), shown = -1;
   const note = h("p", { class: "error rv-error", role: "alert" });

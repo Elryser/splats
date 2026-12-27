@@ -37,18 +37,39 @@ export class Eyes {
   }
 }
 
+/** The gauge falls back when the player is splatted, on the spot or once they are back. */
+const DROP = 8, WITHIN = 9;
+
 /**
- * The place whose icon turns pale when the gauge is full, or null when nothing tells one from another.
- * @param {[number, number][][]} ready of the eight places @param {[number, number][]} own of the gauge
+ * The place of the player whose gauge it is: their icon turns pale when it is full, and it falls back each time they go down. null
+ * when nothing tells one from another.
+ * @param {{ ready: [number, number][][], down: [number, number][][] }} film the eight places
+ * @param {{ ready: [number, number][], gauge: [number, number][] }} own
+ * @param {[number, number][]} cover the stretches of the match where the gauge was seen
  */
-export function whoseEyes(ready, own) {
-  if (own.reduce((n, [a, b]) => n + b - a, 0) < 2) return null;
+export function whoseEyes(film, own, cover) {
   const len = (l) => l.reduce((n, [a, b]) => n + b - a, 0), both = (a, b) => a.reduce((n, [x, y]) => n + b.reduce((m, [u, v]) => m + Math.max(0, Math.min(y, v) - Math.max(x, u)), 0), 0);
-  const score = ready.map((l, k) => {
-    const c = both(l, own);
-    return { k, v: c / Math.max(0.1, len(l) + len(own) - c) };
+  const inside = (t) => cover.some(([a, b]) => t >= a && t <= b);
+  // Falls that are not a special being used: those come from a full gauge.
+  const falls = own.gauge.slice(1).flatMap(([t, v], i) => {
+    const [t0, v0] = own.gauge[i];
+    return v0 - v >= DROP && t - t0 < 2 && !own.ready.some(([a, b]) => t > a && t < b + 8) ? [t] : [];
+  }).filter((t, i, l) => !i || t - l[i - 1] > 3);
+  const score = film.ready.map((l, k) => {
+    const seen = l.flatMap(([a, b]) => cover.flatMap(([x, y]) => (Math.min(b, y) - Math.max(a, x) > 0.3 ? [[Math.max(a, x), Math.min(b, y)]] : []))), c = both(seen, own.ready), all = len(seen) + len(own.ready) - c;
+    const down = film.down[k].map(([t]) => t).filter(inside), left = [...down];
+    let hit = 0;
+    for (const t of falls) {
+      const q = left.findIndex((d) => t - d >= -1 && t - d <= WITHIN);
+      if (q >= 0) {
+        left.splice(q, 1);
+        hit++;
+      }
+    }
+    const pale = all > 2 ? c / all : null, drops = falls.length + down.length > 1 ? (2 * hit) / (falls.length + down.length) : null;
+    return { k, v: pale === null ? (drops === null ? 0 : drops * 0.8) : drops === null ? pale : pale * 0.6 + drops * 0.4 };
   }).sort((a, b) => b.v - a.v);
-  return score[0].v >= 0.45 && score[0].v - score[1].v >= 0.2 ? score[0].k : null;
+  return score[0].v >= 0.45 && score[0].v - score[1].v >= 0.15 ? score[0].k : null;
 }
 
 /**

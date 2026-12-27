@@ -53,8 +53,15 @@ export function givePlaces(seen, players, like) {
  * @param {any} raw what the tracker gives; times count from the clock's 0:00
  * @param {{ rule: string, duration: number, players: { ord: number, team: string, deaths: number | null, kills?: number | null, isSelf?: boolean }[] }} match
  * @param {((place: number, player: any) => number | null) | null} like how much the icon at a place (0 to 7) looks like the player's weapon, 0 to 1
+ * @param {boolean} anySide the picture may be seen from the other team
  */
-export function settle(raw, match, like = null) {
+export function settle(raw, match, like = null, anySide = false) {
+  if (anySide) {
+    // The game's replay through the eyes of one of theirs: their team is then on the left.
+    const turn = (l) => [...l.slice(4), ...l.slice(0, 4)], pair = (l) => [l[1], l[0]], a = settle(raw, match, like);
+    const b = settle({ ...raw, down: turn(raw.down), ready: turn(raw.ready), counts: pair(raw.counts), hold: pair(raw.hold), ink: pair(raw.ink), art: raw.art ? turn(raw.art) : raw.art }, match, like && ((k, p) => like((k + 4) % 8, p)));
+    return a && b && b.check.off < a.check.off - 2 ? b : a;
+  }
   const L = lengthOf(match.rule), len = match.duration, us = match.players.filter((p) => p.team === "us"), them = match.players.filter((p) => p.team === "them");
   if (us.length > 4 || them.length > 4 || !us.length) return null;
   const T = (t) => r1(Math.min(Math.max(t + L, 0), len)), inside = (l) => l.filter(([a, b]) => a + L < len - 0.2 && b + L > 0.2).map(([a, b]) => [T(a), T(b)]);
@@ -64,7 +71,7 @@ export function settle(raw, match, like = null) {
   const side = (from, list) => givePlaces([0, 1, 2, 3].map((k) => down[from + k].length), list, like && ((k, p) => like(from + k, list[p])));
   const a = side(0, us), b = side(4, them), eyes = eyesOf();
   // The gauge says which icon is the player's: it settles two teammates with the same weapon and as many deaths.
-  const mine = us.findIndex((p) => p.isSelf), seenAt = a.who.indexOf(mine), told = eyes ? whoseEyes(ready, eyes.ready) : null;
+  const mine = us.findIndex((p) => p.isSelf), seenAt = a.who.indexOf(mine), told = eyes ? whoseEyes({ ready, down }, eyes, [[seenFrom, seenTo]]) : null;
   if (mine >= 0 && told !== null && told < 4 && told !== seenAt && Math.abs(down[told].length - (us[mine].deaths ?? 0)) <= Math.abs(down[seenAt].length - (us[mine].deaths ?? 0))) {
     [a.who[told], a.who[seenAt]] = [a.who[seenAt], a.who[told]];
   }

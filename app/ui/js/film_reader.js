@@ -205,9 +205,10 @@ async function watch(v, rect, from, to, see, check) {
 /**
  * @param {{ rule: string, duration: number, players: any[], video: { id: string, base: number, at: number, by: string, ends: number, found: boolean }, near: { at: number, rule: string }[] }} m
  * what /api/film/<match> gives; `near` in seconds from this match's start
+ * `replay`: the game's replay, seen through anybody's eyes
  * @returns the film, how far the recording's clock is from SplatNet's, and whether the film agrees with SplatNet
  */
-export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.video.id}` } = {}) {
+export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.video.id}`, replay = false } = {}) {
   const check = () => {
     if (signal?.aborted) throw new ReadError("stopped");
   };
@@ -247,14 +248,14 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
     tracker.end();
     const raw = films.sort((a, b) => b.to - b.from - (a.to - a.from))[0];
     if (!raw) throw new ReadError("not_seen");
-    raw.eyes = eyes.between(raw.zero, raw.from, raw.to);
+    if (!replay) raw.eyes = eyes.between(raw.zero, raw.from, raw.to);
     const lib = await art, seen = new Map();
     const like = (k, p) => {
       const id = `${k}|${p.weaponId}`;
       if (!seen.has(id)) seen.set(id, raw.art[k] && raw.ink[k < 4 ? 0 : 1] && lib.has(p.weaponId) ? likeness(raw.art[k].px, raw.ink[k < 4 ? 0 : 1], lib.get(p.weaponId)) : null);
       return seen.get(id);
     };
-    const film = settle(raw, m, like);
+    const film = settle(raw, m, like, replay);
     if (!film) throw new ReadError("not_seen");
     // The clock seen all along the match places it to a few hundredths of a second.
     const exact = Math.abs(raw.zero - L - start) < 2 ? raw.zero - L : start;
@@ -272,8 +273,7 @@ const LOOK = 4.1, LOOKS = 900;
  * @param {string} src @param {{ rule: string, duration: number, film: any, players: any[] }} m what /api/film/<match> gives
  * @param {{ onProgress?: (p: { step: "search" | "read", part: number }) => void, signal?: AbortSignal, around?: number | null }} [o] `around`: where the
  *   times of the file put the match, in seconds, when they tell
- * @returns {Promise<{ who: number | null, segs: [number, number, number][], eyes: { gauge: any[], kills: any[] }, agree: number }[]>} one per pair of
- *   eyes; `who`: their place in SplatNet's list, null when nothing tells
+ * @returns {Promise<{ place: number | null, segs: [number, number, number][], ready: any[], gauge: any[], kills: number[], swapped: boolean, agree: number }[]>} one per pair of eyes
  */
 export async function readView(src, m, { onProgress, signal, around = null } = {}) {
   const check = () => {
@@ -309,24 +309,30 @@ export async function readView(src, m, { onProgress, signal, around = null } = {
         onProgress?.({ step: "read", part: Math.min(1, (before + t - x) / total) });
       }, check);
       before += y - x;
-      const e = eyes.between(x - m0, Math.max(0, m0), Math.min(m.duration, m0 + y - x)), place = film ? whoseEyes(film.ready, e.ready) : null;
-      out.push({ place, segs: [seg], e });
+      const e = eyes.between(x - m0, Math.max(0, m0), Math.min(m.duration, m0 + y - x));
+      out.push({ place: film ? whoseEyes(film, e, [[m0, m0 + y - x]]) : null, segs: [seg], e });
     }
-    // The stretches through the same eyes are one view; those nothing tells apart stay with the one before.
+    // A short stretch tells little: between a pause and a jump it is the same pass as its neighbour, unless the match started again.
+    const near = (a, b) => a && b && b.segs[0][0] - a.segs[0][1] < 40 && !(b.segs[0][2] < 15 && a.segs[0][2] + a.segs[0][1] - a.segs[0][0] > m.duration * 0.6);
+    for (let turn = 0; turn < out.length; turn++) out.forEach((o, i) => (o.place ??= (near(out[i - 1], o) ? out[i - 1].place : null) ?? (near(o, out[i + 1]) ? out[i + 1].place : null)));
+    // The stretches through the same eyes are one view.
     const views = [];
     for (const o of out) {
-      const same = views.find((w) => w.place === o.place) ?? (o.place === null ? views.at(-1) : null);
+      const same = views.find((w) => w.place === o.place);
       if (same) {
         same.segs.push(...o.segs);
         const last = same.e.gauge.at(-1)?.[0] ?? -1;
-        same.e = { gauge: [...same.e.gauge, ...o.e.gauge.filter(([t]) => t > last)], kills: [...new Set([...same.e.kills, ...o.e.kills.filter((t) => !same.e.kills.some((k) => Math.abs(k - t) < 1))])].sort((p, q) => p - q) };
+        same.e = { ready: [...same.e.ready, ...o.e.ready], gauge: [...same.e.gauge, ...o.e.gauge.filter(([t]) => t > last)], kills: [...new Set([...same.e.kills, ...o.e.kills.filter((t) => !same.e.kills.some((k) => Math.abs(k - t) < 1))])].sort((p, q) => p - q) };
       } else views.push(o);
     }
-    return views.map((w) => {
-      const side = w.place === null ? Number(found.swapped) : w.place < 4 ? 0 : 1;
-      return { who: w.place === null ? null : film.who[w.place], segs: w.segs, eyes: { gauge: w.e.gauge, kills: film ? victims(w.e.kills, film.down, side) : w.e.kills.map((t) => [t, null]) }, agree: found.agree };
-    });
+    return views.map((w) => ({ place: w.place, segs: w.segs, ...w.e, swapped: found.swapped, agree: found.agree }));
   } finally {
     closeVideo(v);
   }
+}
+
+/** Whose eyes a view shows, as far as the film tells, and what they did. @param {any} film @param {Awaited<ReturnType<typeof readView>>[number]} view */
+export function nameView(film, view) {
+  const place = view.place ?? whoseEyes(film, view, view.segs.map(([a, b, m]) => [m, m + b - a])), side = place === null ? Number(view.swapped) : place < 4 ? 0 : 1;
+  return { who: place === null ? null : film.who[place], segs: view.segs, eyes: { gauge: view.gauge, kills: victims(view.kills, film.down, side) } };
 }

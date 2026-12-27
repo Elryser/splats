@@ -35,10 +35,15 @@ Deno.test("the splats: one per bar, whoever they are, the same name twice includ
 });
 
 Deno.test("whose eyes: the icon that is pale when the gauge is full", () => {
-  const own: [number, number][] = [[10, 20], [60, 71]], none: [number, number][] = [];
-  assertEquals(whoseEyes([[[0, 9]], [[10.3, 20], [60, 70]], [[40, 60]], none, [[10, 30]], none, none, none], own), 1);
-  assertEquals(whoseEyes([own, own, none, none, none, none, none, none], own), null, "two alike");
-  assertEquals(whoseEyes([own, none, none, none, none, none, none, none], []), null, "never ready");
+  type S = [number, number][];
+  const own: S = [[10, 20], [60, 71]], none: S = [], all: S = [[0, 100]], flat = Array<S>(8).fill([]), at = (ready: S, gauge: S = []) => ({ ready, gauge });
+  assertEquals(whoseEyes({ ready: [[[0, 9]], [[10.3, 20], [60, 70]], [[40, 60]], none, [[10, 30]], none, none, none], down: flat }, at(own), all), 1);
+  assertEquals(whoseEyes({ ready: [own, own, none, none, none, none, none, none], down: flat }, at(own), all), null, "two alike");
+  // Never full, or full at the same time as somebody else's: it also falls back each time they go down.
+  const down: S[] = [[[30, 38]], [[25, 33], [80, 88]], [[50, 58]], none, none, none, [[12, 20]], none], drops: S = [[0, 0], [20, 60], [24.8, 72], [25.6, 40], [60, 66], [79.9, 80], [81, 45]];
+  assertEquals(whoseEyes({ ready: flat, down }, at([], drops), all), 1);
+  assertEquals(whoseEyes({ ready: [own, own, none, none, none, none, none, none], down }, at(own, [[0, 0], [24.8, 72], [25.6, 40], [79.9, 80], [81, 45]]), all), 1);
+  assertEquals(whoseEyes({ ready: flat, down: flat }, at([]), all), null, "nothing seen");
 });
 
 Deno.test("who went down at each splat: the closest fall of the other side, once", () => {
