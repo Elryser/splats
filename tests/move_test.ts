@@ -71,6 +71,23 @@ Deno.test("nothing can be read on the way, and a new PC with an older SPLATS is 
   again.stop();
 });
 
+Deno.test("someone who answers in place of the new PC, without the code, gets nothing", async () => {
+  const { from } = await two(47406), asked: string[] = [];
+  const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]) as CryptoKeyPair, pub = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey))));
+  const other = Deno.serve({ hostname: "127.0.0.1", port: 47406, onListen: () => {} }, async (req) => {
+    const path = new URL(req.url).pathname;
+    asked.push(path);
+    await req.body?.cancel();
+    return Response.json(path === "/move/hello" ? { app: "SPLATS", v: "9.9.9", pub } : { ok: btoa("anything that is long enough to look sealed") });
+  });
+  try {
+    assertEquals((await from.send(pack("127.0.0.1", 0x123456)!)).step, "failed");
+    assertEquals(asked, ["/move/hello", "/move/check"], "the backup has not left");
+  } finally {
+    await other.shutdown();
+  }
+});
+
 Deno.test("the page: receive, send, stop; and a phone never sees the code", async () => {
   const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false }), PORT = 47331;
   app.mover = new Mover(app, { port: 47405, addresses: () => ["192.168.1.5"] });

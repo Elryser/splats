@@ -33,13 +33,16 @@ export function homeAddresses(all = Deno.networkInterfaces()): string[] {
     .map((i) => i.address).sort((a, b) => rank(a) - rank(b)).slice(0, 3);
 }
 
-// ---- the seal: a key both PCs make, that nobody on the network can
+// ---- the seal: a key both PCs make, that nobody listening can. Each shows the other it knows the code before anything of value leaves:
+// someone standing between the two would have a few seconds to find a secret that is made slow to try.
+const SLOW = 400_000, READY = "ready";
 const te = new TextEncoder(), b64 = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b as ArrayBuffer))), un64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const newPair = () => crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]) as Promise<CryptoKeyPair>;
 async function keyOf(own: CryptoKeyPair, theirs: string, secret: number): Promise<CryptoKey> {
   const pub = await crypto.subtle.importKey("raw", un64(theirs), { name: "ECDH", namedCurve: "P-256" }, false, []), bits = await crypto.subtle.deriveBits({ name: "ECDH", public: pub }, own.privateKey, 256);
-  const base = await crypto.subtle.importKey("raw", bits, "HKDF", false, ["deriveKey"]);
-  return await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: te.encode(`splats-move:${secret}`), info: te.encode("1") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  const code = await crypto.subtle.importKey("raw", te.encode(`splats-move:${secret}`), "PBKDF2", false, ["deriveBits"]);
+  const salt = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bits, iterations: SLOW }, code, 256), base = await crypto.subtle.importKey("raw", bits, "HKDF", false, ["deriveKey"]);
+  return await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt, info: te.encode("splats-move") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 async function seal(key: CryptoKey, data: Bytes): Promise<Bytes> {
   const iv = crypto.getRandomValues(new Uint8Array(12)), box = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data)), out = new Uint8Array(12 + box.length);
@@ -112,7 +115,7 @@ export class Mover {
           return answer({ code: "wrong_code" }, 403);
         };
         if (!key) return wrong();
-        if (path === "/move/check") return await unseal(key, new Uint8Array(await req.arrayBuffer())).then(() => answer({ ok: true }), wrong);
+        if (path === "/move/check") return await unseal(key, new Uint8Array(await req.arrayBuffer())).then(async () => answer({ ok: b64(await seal(key, te.encode(READY))) }), wrong);
         if (path !== "/move/send") return answer({ code: "not_found" }, 404);
         const total = Number(req.headers.get("content-length") ?? req.headers.get("x-size") ?? 0);
         if (total > MAX_BACKUP_BYTES + 64) return answer({ code: "too_big" }, 413);
@@ -160,7 +163,7 @@ export class Mover {
       const pair = await newPair(), key = await keyOf(pair, hello.pub, to.secret), headers = { "x-pub": b64(await crypto.subtle.exportKey("raw", pair.publicKey)) };
       const check = await fetch(`${url}/check`, { method: "POST", headers, body: await seal(key, te.encode("hello")), signal: AbortSignal.timeout(6000) });
       if (!check.ok) return this.fail((await check.json()).code === "wrong_code" ? "wrong_code" : "closed");
-      await check.body?.cancel();
+      if (await unseal(key, un64(String((await check.json()).ok))).then((b) => new TextDecoder().decode(b), () => "") !== READY) return this.fail("not_found");
       const box = await seal(key, await this.app.backup() as Bytes);
       if (box.length > MAX_BACKUP_BYTES) return this.fail("too_big");
       const s = this.s = { ...this.s!, step: "moving" as MoveState["step"], total: box.length };
