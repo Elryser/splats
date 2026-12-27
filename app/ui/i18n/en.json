@@ -211,6 +211,21 @@
       "achievements": "What you have already done, and what is close.",
       "rotations": "The maps right now, and the ones after.",
       "settings": "Language, colours, how long a session lasts."
+    },
+    "facts": "Three things Nintendo doesn't tell you",
+    "factsFew": "What SPLATS has already seen",
+    "fact": {
+      "deaths": "{n} deaths per match",
+      "deathsX": "The other {weapon} players you met: {n}.",
+      "mode": "{w} – {l} in {rule}",
+      "modeX": "Your best mode right now. You mostly play {most}.",
+      "modeSame": "Your best mode right now, and the one you play the most.",
+      "again": "{name}, {n} times",
+      "againX": "The same player in front of you again. Losses against them: {lost}.",
+      "streak": "{n} wins in a row",
+      "streakX": "Your longest run in these matches.",
+      "ko": "{n} knockouts",
+      "koX": "Out of {wins} wins, these did not wait for the clock."
     }
   },
   "home": {
@@ -4732,5 +4747,59 @@
     "enough": "Enough matches to rely on it.",
     "see": "See the matches",
     "ok": "Got it"
+  },
+  "back": {
+    "hello": "You're back",
+    "title": "{n} days without a match",
+    "since": "Meanwhile",
+    "patch": "Patch {v} came out on {d}",
+    "season": "A new season has started: {s}",
+    "top500": "{rule}: {n} points for 500th place",
+    "rising": "On the rise in the Top 500: {list}",
+    "seePatch": "See what the patch changes for you",
+    "settle0": "You are usually back at your level at once",
+    "settle": "You usually find your level again after {n} matches",
+    "settleNot": "You usually need more than {n} matches to find your level again",
+    "settleX": "Your win % after your last {n} breaks, five matches at a time.",
+    "before": "before the break",
+    "start": "To start again",
+    "onMaps": "Your record on these maps: {w} – {l}",
+    "onRule": "Your record in this mode: {w} – {l}",
+    "now": "On right now, until {time}",
+    "remind": "Tell me at {time}",
+    "reminded": "Noted: SPLATS will tell you at {time}"
+  },
+  "patch": {
+    "title": "Patch {v}, for you",
+    "out": "Out since {d}",
+    "count": "Changes: {n}, {m} of them for you",
+    "mine": "Your weapons",
+    "mineNone": "Nothing changes on the weapons you play.",
+    "theirs": "The ones that beat you",
+    "with": "with your {weapon}",
+    "lost": "against you in {n} of your last {m} losses",
+    "good": "Better for you",
+    "bad": "Worse for you",
+    "unsure": "To be seen",
+    "up": "up",
+    "down": "down",
+    "line": "{what}: {how}",
+    "what": {
+      "damage": "Damage",
+      "ink": "Ink used",
+      "paint": "Ground inked",
+      "range": "Range",
+      "rate": "Fire rate",
+      "time": "Waiting time",
+      "speed": "Speed",
+      "hp": "Durability",
+      "duration": "Duration",
+      "points": "Points for the special"
+    },
+    "text": "Nintendo's own words",
+    "record": "With {weapon} in ranked: {a} before the patch, {b} since.",
+    "recordFew": "{n} more ranked matches with {weapon} and SPLATS compares before and after.",
+    "source": "Read on Nintendo's official update page.",
+    "open": "This patch, for you"
   }
 }

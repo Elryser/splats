@@ -211,6 +211,21 @@
       "achievements": "Ce que tu as déjà accompli, et ce qui est tout près.",
       "rotations": "Les maps du moment, et celles d'après.",
       "settings": "La langue, les couleurs, la durée des sessions."
+    },
+    "facts": "Trois choses que Nintendo ne te dit pas",
+    "factsFew": "Ce que SPLATS a déjà vu",
+    "fact": {
+      "deaths": "{n} morts par match",
+      "deathsX": "Les autres joueurs au {weapon} que tu as croisés : {n}.",
+      "mode": "{w} – {l} en {rule}",
+      "modeX": "Ton meilleur mode en ce moment. Tu joues surtout {most}.",
+      "modeSame": "Ton meilleur mode en ce moment, et celui que tu joues le plus.",
+      "again": "{name}, {n} fois",
+      "againX": "Toujours le même joueur en face. Défaites contre lui : {lost}.",
+      "streak": "{n} victoires d'affilée",
+      "streakX": "Ta plus longue série parmi ces matchs.",
+      "ko": "{n} K.-O.",
+      "koX": "Sur {wins} victoires, celles-là n'ont pas attendu la fin du temps."
     }
   },
   "home": {
@@ -4732,5 +4747,59 @@
     "enough": "Assez de matchs pour s'y fier.",
     "see": "Voir les matchs",
     "ok": "D'accord"
+  },
+  "back": {
+    "hello": "Te revoilà",
+    "title": "{n} jours sans un match",
+    "since": "Pendant ce temps",
+    "patch": "Le patch {v} est sorti le {d}",
+    "season": "Une nouvelle saison a commencé : {s}",
+    "top500": "{rule} : {n} points pour la 500e place",
+    "rising": "En hausse dans le Top 500 : {list}",
+    "seePatch": "Voir ce que le patch change pour toi",
+    "settle0": "D'habitude, tu reprends tout de suite à ton niveau",
+    "settle": "D'habitude, tu retrouves ton niveau après {n} matchs",
+    "settleNot": "D'habitude, il te faut plus de {n} matchs pour retrouver ton niveau",
+    "settleX": "Tes victoires après tes {n} dernières pauses, par tranche de 5 matchs.",
+    "before": "avant la pause",
+    "start": "Pour reprendre",
+    "onMaps": "Ton bilan sur ces maps : {w} – {l}",
+    "onRule": "Ton bilan dans ce mode : {w} – {l}",
+    "now": "C'est en ce moment, jusqu'à {time}",
+    "remind": "Me prévenir à {time}",
+    "reminded": "C'est noté : SPLATS te préviendra à {time}"
+  },
+  "patch": {
+    "title": "Patch {v}, pour toi",
+    "out": "Sorti le {d}",
+    "count": "Changements : {n}, dont {m} pour toi",
+    "mine": "Tes armes",
+    "mineNone": "Rien ne change sur les armes que tu joues.",
+    "theirs": "Celles qui te battent",
+    "with": "avec ton {weapon}",
+    "lost": "en face dans {n} de tes {m} dernières défaites",
+    "good": "Mieux pour toi",
+    "bad": "Moins bien pour toi",
+    "unsure": "À voir",
+    "up": "en hausse",
+    "down": "en baisse",
+    "line": "{what} : {how}",
+    "what": {
+      "damage": "Dégâts",
+      "ink": "Encre utilisée",
+      "paint": "Sol encré",
+      "range": "Portée",
+      "rate": "Cadence de tir",
+      "time": "Temps d'attente",
+      "speed": "Vitesse",
+      "hp": "Résistance",
+      "duration": "Durée",
+      "points": "Points pour le spécial"
+    },
+    "text": "Le texte de Nintendo, en anglais",
+    "record": "Avec {weapon} en classé : {a} avant le patch, {b} depuis.",
+    "recordFew": "Encore {n} matchs classés avec {weapon} et SPLATS compare avant et après.",
+    "source": "Lu sur la page officielle des mises à jour de Nintendo.",
+    "open": "Ce patch, pour toi"
   }
 }

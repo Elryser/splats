@@ -211,6 +211,21 @@
       "achievements": "Was du schon geschafft hast, und was ganz nah ist.",
       "rotations": "Die aktuellen Maps und die danach.",
       "settings": "Sprache, Farben, Länge einer Session."
+    },
+    "facts": "Drei Dinge, die Nintendo dir nicht sagt",
+    "factsFew": "Was SPLATS schon gesehen hat",
+    "fact": {
+      "deaths": "{n} Tode pro Kampf",
+      "deathsX": "Die anderen mit {weapon}, denen du begegnet bist: {n}.",
+      "mode": "{w} – {l} in {rule}",
+      "modeX": "Dein bester Modus im Moment. Du spielst vor allem {most}.",
+      "modeSame": "Dein bester Modus im Moment und der, den du am meisten spielst.",
+      "again": "{name}, {n}-mal",
+      "againX": "Immer wieder derselbe Gegner. Niederlagen gegen ihn: {lost}.",
+      "streak": "{n} Siege in Folge",
+      "streakX": "Deine längste Serie in diesen Kämpfen.",
+      "ko": "{n} K.-o.-Siege",
+      "koX": "Von {wins} Siegen brauchten diese nicht die volle Zeit."
     }
   },
   "home": {
@@ -4732,5 +4747,59 @@
     "enough": "Genug Kämpfe, um sich darauf zu verlassen.",
     "see": "Kämpfe ansehen",
     "ok": "Verstanden"
+  },
+  "back": {
+    "hello": "Da bist du wieder",
+    "title": "{n} Tage ohne Kampf",
+    "since": "In der Zwischenzeit",
+    "patch": "Patch {v} ist am {d} erschienen",
+    "season": "Eine neue Saison hat begonnen: {s}",
+    "top500": "{rule}: {n} Punkte für Platz 500",
+    "rising": "Im Kommen in den Top 500: {list}",
+    "seePatch": "Was der Patch für dich ändert",
+    "settle0": "Meist bist du sofort wieder auf deinem Niveau",
+    "settle": "Meist findest du nach {n} Kämpfen wieder zu deinem Niveau",
+    "settleNot": "Meist brauchst du mehr als {n} Kämpfe, um zu deinem Niveau zurückzufinden",
+    "settleX": "Deine Siegquote nach deinen letzten {n} Pausen, in Schritten von 5 Kämpfen.",
+    "before": "vor der Pause",
+    "start": "Zum Wiedereinstieg",
+    "onMaps": "Deine Bilanz auf diesen Arenen: {w} – {l}",
+    "onRule": "Deine Bilanz in diesem Modus: {w} – {l}",
+    "now": "Läuft gerade, bis {time}",
+    "remind": "Um {time} Bescheid geben",
+    "reminded": "Notiert: SPLATS sagt dir um {time} Bescheid"
+  },
+  "patch": {
+    "title": "Patch {v}, für dich",
+    "out": "Erschienen am {d}",
+    "count": "Änderungen: {n}, davon {m} für dich",
+    "mine": "Deine Waffen",
+    "mineNone": "An deinen Waffen ändert sich nichts.",
+    "theirs": "Die, die dich schlagen",
+    "with": "mit deiner Waffe: {weapon}",
+    "lost": "gegen dich in {n} deiner letzten {m} Niederlagen",
+    "good": "Besser für dich",
+    "bad": "Schlechter für dich",
+    "unsure": "Mal sehen",
+    "up": "mehr",
+    "down": "weniger",
+    "line": "{what}: {how}",
+    "what": {
+      "damage": "Schaden",
+      "ink": "Tintenverbrauch",
+      "paint": "Eingefärbte Fläche",
+      "range": "Reichweite",
+      "rate": "Feuerrate",
+      "time": "Wartezeit",
+      "speed": "Tempo",
+      "hp": "Haltbarkeit",
+      "duration": "Dauer",
+      "points": "Punkte für die Spezialwaffe"
+    },
+    "text": "Nintendos Text, auf Englisch",
+    "record": "Mit {weapon} in Rangkämpfen: {a} vor dem Patch, {b} seitdem.",
+    "recordFew": "Noch {n} Rangkämpfe mit {weapon}, dann vergleicht SPLATS vorher und nachher.",
+    "source": "Gelesen auf der offiziellen Update-Seite von Nintendo.",
+    "open": "Dieser Patch, für dich"
   }
 }

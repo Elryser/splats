@@ -8,6 +8,8 @@ import { LOCALES, type AppLang, appLangOf, isAppLang } from "./lang.ts";
 import { goalAlerts } from "./coach/goal_alerts.ts";
 import { cueKey } from "./analyze/deaths.ts";
 import { goalsPayload } from "./analyze/analysis_api.ts";
+import { readPatchNotes } from "./coach/patch_read.ts";
+import { dueReminders, reminders } from "./coach/reminders.ts";
 import { cleanPatches, DEFAULT_PATCHES, type Patch } from "./analyze/patches.ts";
 import { seedFromLocale } from "./lexicon/localize.ts";
 import { reindex } from "./collect/reindex.ts";
@@ -41,6 +43,7 @@ import { DEFAULT_START, DEMO_AWARD_NAMES, DEMO_WEAPON_INFO, WEAPONS as DEMO_WEAP
 import { Schedules } from "./schedules/schedules.ts";
 import { SourceError, type SplatnetSource } from "./collect/source.ts";
 import type { RankedRule, RawFriend, RawXRanking, XRegion } from "./collect/records.ts";
+import type { Rule } from "./types.ts";
 import { bestNineOf, friendNamesKey } from "./analyze/research_api.ts";
 import { friendAlert, friendArrivals } from "./coach/friend_alerts.ts";
 import { lossSoundFile, removeCustomSound, saveCustomSound, soundDir, unlockSoundFile } from "./coach/sound.ts";
@@ -144,6 +147,15 @@ async function fetchJsonWithUA(url: string): Promise<unknown> {
     throw new Error(`HTTP ${res.status} for ${url}`);
   }
   return await res.json();
+}
+/** A public page, read as it is: five megabytes and twenty seconds at most. */
+async function fetchPage(url: string): Promise<string> {
+  const res = await fetch(url, { headers: { "user-agent": USER_AGENT, accept: "text/html" }, signal: AbortSignal.timeout(20_000) });
+  if (!res.ok || Number(res.headers.get("content-length") ?? 0) > 5_000_000) {
+    await res.body?.cancel();
+    throw new Error(`HTTP ${res.status} for ${url}`);
+  }
+  return (await res.text()).slice(0, 5_000_000);
 }
 function readPatches(raw: string | null): Patch[] {
   try {
@@ -1221,6 +1233,16 @@ export async function createApp(
       .catch((e) => log.warn("patch check failed", e));
   };
   patchWatch();
+  // 1.9.4: what the patch changes, on Nintendo's own page (once a day). It is often told there before the tables are out.
+  const notesWatch = () => {
+    if (!startTimers || demo) return;
+    readPatchNotes(repo, { text: fetchPage, json: fetchJsonWithUA }).then((n) => {
+      if (!n) return;
+      log.info(`patch notes read: ${n.version}`);
+      if (n.version.endsWith(".0") && !settings().patches.some((x) => x.version === n.version)) app.saveSettings({ patches: [...settings().patches, { version: n.version, date: n.date }] }).catch(() => {});
+    }).catch((e) => log.warn("patch notes not read", e));
+  };
+  notesWatch();
   // Self-update: look for a new build 30 s after start and every 6 hours; announce each version once.
   const updateWatch = () => {
     if (!startTimers || demo || !updater.supported() || !settings().updateCheck) return;
@@ -1293,7 +1315,7 @@ export async function createApp(
     }
   };
   const namesTimer = startTimers && !demo
-    ? setInterval(() => (names(), weekly(), patchWatch(), top500Daily(), nineDaily(), metaDaily().catch(() => {}), app.ensureCrowns().catch(() => {})), 6 * 3600_000)
+    ? setInterval(() => (names(), weekly(), patchWatch(), notesWatch(), top500Daily(), nineDaily(), metaDaily().catch(() => {}), app.ensureCrowns().catch(() => {})), 6 * 3600_000)
     : null;
   // The first daily read of the Top 500 a few minutes after the start, once the first sync is done.
   const metaStart = startTimers && !demo ? setTimeout(() => metaDaily().catch(() => {}), 3 * 60_000) : null;
@@ -1356,14 +1378,17 @@ export async function createApp(
           log.warn("weekly review not made", e);
         }
       }
-      if (!id || (!st.rotationAlerts.length && !st.bestMapAlerts)) return;
+      if (!id || (!st.rotationAlerts.length && !st.bestMapAlerts && !reminders(repo).length)) return;
       const rec = repo.stageRuleRecords(id);
       const slots = schedules.all(new Date());
-      const due = dueRotationAlerts(slots, st.rotationAlerts, new Date(), (stage, rule) => {
+      const rate = (stage: string, rule: Rule) => {
         const r = rec.get(`${stage}|${rule}`) ?? { w: 0, l: 0 };
         const n = r.w + r.l;
         return { n, rate: n ? r.w / n : null };
-      }, st.lang);
+      };
+      const due = dueRotationAlerts(slots, st.rotationAlerts, new Date(), rate, st.lang);
+      // 1.9.4: the rotation asked for once ("You're back"): said even with the other notifications off.
+      for (const a of dueReminders(repo, slots, new Date(), rate, st.lang)) notifier.send(id, a, true).catch(() => {});
       if (st.bestMapAlerts) due.push(...bestMapAlerts(slots, bestStages(rec), new Date(), st.lang, st.rotationAlerts));
       for (const a of due) notifier.send(id, a, st.notify).catch(() => {});
     }, 60_000)

@@ -211,6 +211,21 @@
       "achievements": "你已達成的成就，以及即將達成的。",
       "rotations": "目前地圖和接下來的地圖。",
       "settings": "語言、顏色、時段長度。"
+    },
+    "facts": "任天堂沒告訴你的三件事",
+    "factsFew": "SPLATS 已經看出來的事",
+    "fact": {
+      "deaths": "每場陣亡 {n} 次",
+      "deathsX": "你遇到的其他{weapon}玩家：{n}。",
+      "mode": "{rule} {w} – {l}",
+      "modeX": "你目前最擅長的模式。你打得最多的是{most}。",
+      "modeSame": "你目前最擅長、也打得最多的模式。",
+      "again": "{name}，{n} 次",
+      "againX": "對面又是同一位玩家。輸給他：{lost} 次。",
+      "streak": "{n} 連勝",
+      "streakX": "這些對戰裡最長的連勝。",
+      "ko": "{n} 次 K.O.",
+      "koX": "{wins} 場勝利裡，這些沒有等到時間結束。"
     }
   },
   "home": {
@@ -4732,5 +4747,59 @@
     "enough": "對戰數足夠，可以相信。",
     "see": "查看對戰",
     "ok": "知道了"
+  },
+  "back": {
+    "hello": "歡迎回來",
+    "title": "{n} 天沒有對戰",
+    "since": "這段時間裡",
+    "patch": "{d} 發布了更新 {v}",
+    "season": "新賽季已經開始：{s}",
+    "top500": "{rule}：第 500 名的分數 {n}",
+    "rising": "500 強裡變多的武器：{list}",
+    "seePatch": "看看這次更新對你的影響",
+    "settle0": "通常你一回來就能打出平時的水準",
+    "settle": "通常打 {n} 場後就能找回平時的水準",
+    "settleNot": "通常要打超過 {n} 場才能找回平時的水準",
+    "settleX": "最近 {n} 次休息後的勝率，每 5 場一組。",
+    "before": "休息前",
+    "start": "從這裡重新開始",
+    "onMaps": "你在這些地圖的戰績：{w} – {l}",
+    "onRule": "你在這個模式的戰績：{w} – {l}",
+    "now": "正在進行，到 {time} 為止",
+    "remind": "{time} 提醒我",
+    "reminded": "已記下：SPLATS 會在 {time} 提醒你"
+  },
+  "patch": {
+    "title": "更新 {v}：與你有關的",
+    "out": "{d} 發布",
+    "count": "共 {n} 處改動，其中 {m} 處與你有關",
+    "mine": "你的武器",
+    "mineNone": "你常用的武器沒有改動。",
+    "theirs": "經常贏你的武器",
+    "with": "你的{weapon}所帶的",
+    "lost": "最近 {m} 場失利中，{n} 場對面有它",
+    "good": "對你有利",
+    "bad": "對你不利",
+    "unsure": "有待觀察",
+    "up": "提高",
+    "down": "降低",
+    "line": "{what}：{how}",
+    "what": {
+      "damage": "傷害",
+      "ink": "耗墨量",
+      "paint": "塗地範圍",
+      "range": "射程",
+      "rate": "射速",
+      "time": "等待時間",
+      "speed": "速度",
+      "hp": "耐久",
+      "duration": "持續時間",
+      "points": "特殊武器所需點數"
+    },
+    "text": "任天堂的原文（英文）",
+    "record": "{weapon}的排位勝率：更新前 {a}，更新後 {b}。",
+    "recordFew": "再用{weapon}打 {n} 場排位，SPLATS 就會比較更新前後。",
+    "source": "內容來自任天堂官方更新頁面。",
+    "open": "這次更新與你有關的內容"
   }
 }

@@ -39,6 +39,18 @@ function explain(e) {
   return t("welcome.loginError", { msg: e.code ?? e.message });
 }
 
+/** 1.9.4: what the first matches already say (app/analyze/first_facts.ts), in a few words and one line. */
+function factText(f) {
+  const n1 = (v) => fmtNum(v, 1, L());
+  switch (f.kind) {
+    case "deaths": return [t("welcome.fact.deaths", { n: n1(f.mine) }), t("welcome.fact.deathsX", { weapon: f.weaponName, n: n1(f.theirs) })];
+    case "mode": return [t("welcome.fact.mode", { w: f.wins, l: f.losses, rule: t(`rules.${f.rule}`) }), f.most ? t("welcome.fact.modeX", { most: t(`rules.${f.most}`) }) : t("welcome.fact.modeSame")];
+    case "again": return [t("welcome.fact.again", { name: f.name, n: f.n }), t("welcome.fact.againX", { lost: f.lost })];
+    case "streak": return [t("welcome.fact.streak", { n: f.n }), t("welcome.fact.streakX")];
+    default: return [t("welcome.fact.ko", { n: f.n }), t("welcome.fact.koX", { wins: f.wins })];
+  }
+}
+
 export async function render(root, ctx, arg) {
   const adding = arg === "add"; // "#/welcome/add": log in one more Nintendo account
   const again = arg === "again" && ctx.status?.consent; // "#/welcome/again": the sign-in ran out, straight to it
@@ -198,8 +210,9 @@ export async function render(root, ctx, arg) {
   }
 
   /** The matches are in: what was found, and three places to start from, chosen for what this player plays. */
-  function readyStep(autostart) {
+  async function readyStep(autostart) {
     const n = ctx.status.sync.matchesStored, plays = ctx.status.plays;
+    const facts = n ? (await ctx.api.get("/api/first-facts").catch(() => null))?.facts ?? [] : [];
     const leaveTo = (hash) => async () => {
       if (autostart) await ctx.api.post("/api/settings", { autostart: autostart.checked }).catch(() => null);
       ctx.navigate(hash);
@@ -208,6 +221,7 @@ export async function render(root, ctx, arg) {
       h("div", { class: "welcome-body" },
         h("h1", { class: "page-title", role: "status" }, n ? t("welcome.syncDone", { n: fmtNum(n, 0, L()) }) : t("welcome.ready")),
         n ? h("div", { class: "wl-found" }, playedModes(plays).map((m) => h("span", {}, t(`modes.${m}`), " ", h("strong", { class: "num" }, plays[m])))) : h("p", {}, t("welcome.none")),
+        facts.length ? [h("h2", { class: "wl-where" }, t(facts.length === 3 ? "welcome.facts" : "welcome.factsFew")), h("div", { class: "wl-facts" }, facts.map((f) => h("div", {}, factText(f).map((x, i) => h(i ? "p" : "strong", {}, x)))))] : null,
         h("p", { class: "muted" }, t("welcome.leaveOn")),
         autostart ? h("label", { for: "autostart", style: { display: "flex", gap: "10px", alignItems: "center", fontWeight: 600 } }, autostart, t("welcome.autostart")) : null,
         h("h2", { class: "wl-where" }, t("welcome.where")),

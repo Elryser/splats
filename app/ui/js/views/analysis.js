@@ -97,6 +97,13 @@ function factorsPlot(f) {
   return svg;
 }
 
+/** 1.9.4: what the last patch changes for this player, once Nintendo's page has been read. */
+function patchButton(ctx) {
+  const box = h("div", { class: "op-again" });
+  ctx.api.get("/api/patch-notes").then((p) => p && box.append(h("button", { type: "button", class: "btn-small", onClick: async () => (await import("./openers.js")).showPatch(ctx, p) }, t("patch.open")))).catch(() => {});
+  return box;
+}
+
 /** The full cards behind the tiles of Performance (views/perf.js), each drawn when its tile is opened. */
 function perfCards(a, settings, ctx) {
   const p = a.performance;
@@ -124,6 +131,7 @@ function perfCards(a, settings, ctx) {
     patches: () => h("section", { class: "card" },
       h("h2", {}, t("analysis.byPatch")),
       h("p", { class: "muted set-help" }, t("analysis.byPatchHelp")),
+      patchButton(ctx),
       h("ul", { class: "rank-list" }, a.patches.map((b) =>
         h("li", {},
           h("span", { class: "grow-text" }, b.version ? t("analysis.patchSince", { v: b.version, d: fmtDate(b.from) }) : t("analysis.beforeFirst", { v: first })),

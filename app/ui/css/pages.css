@@ -1008,3 +1008,35 @@ button.st-map:hover { outline: 2px solid var(--muted); outline-offset: 2px; } .s
   .pip::before { inset: -7px -2px; }
   .toast-close { top: 0; right: 0; width: 44px; height: 44px; }
 }
+
+/* The first evening (1.9.4): three things already seen. */
+.wl-facts { display: grid; gap: 10px; }
+.wl-facts > div { padding: 16px 20px 17px; border-radius: 20px; background: var(--win); color: #111; } .wl-facts > div:nth-child(2) { background: #B49CFF; } .wl-facts > div:nth-child(3) { background: #22E0B0; }
+.wl-facts strong { display: block; font-size: 23px; font-weight: 900; line-height: 1.1; letter-spacing: -.03em; overflow-wrap: anywhere; } .wl-facts p { margin: 6px 0 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+
+/* The window of the opening (1.9.4): back after some days, or a new patch. */
+.modal.op { width: min(600px, 100%); padding: 0; border-radius: 30px; background: var(--surface); }
+.op-head { padding: 26px 74px 24px 28px; background: var(--op, #22E0B0); color: #0C0C0F; } .op-patch { --op: #B49CFF; }
+.op-head p { margin: 0; font-size: 15px; font-weight: 700; } .op-head h2 { margin: 4px 0; font-size: clamp(30px, 6.4vw, 42px); font-weight: 900; line-height: 1.05; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.op .modal-close { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #0C0C0F; color: #F4F4F6; font-size: 24px; }
+.op-body { display: grid; gap: 14px; padding: 20px 22px 24px; } .op-body h3 { margin: 0 0 8px; font-size: 17px; font-weight: 900; line-height: 1.3; } .op-body p { margin: 0; }
+.op-card { padding: 16px 18px; border-radius: 20px; background: var(--surface-2); font-weight: 600; line-height: 1.45; }
+.op-card ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; } .op-card .btn-small { margin-top: 12px; }
+.op-small { color: var(--muted); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+.op-start h3 { margin: 2px 0 4px; font-size: 22px; letter-spacing: -.02em; } .op-start .op-small + .op-go, .op-start .op-small + .op-done { margin-top: 14px; }
+.op-go { width: 100%; min-height: 52px; padding: 0 20px; border: 0; border-radius: 26px; background: var(--win); color: var(--bg); font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; } .op-go:disabled { opacity: .6; }
+.op-done { color: var(--win); font-weight: 800; }
+.op-curve { display: block; width: 100%; height: auto; margin: 4px 0; overflow: visible; } .op-curve path { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.op-was { stroke: var(--muted); } .op-gap { stroke: var(--muted); stroke-dasharray: 2 10; stroke-width: 4; } .op-line { stroke: #22E0B0; } .op-curve circle { fill: var(--surface-2); stroke: #22E0B0; stroke-width: 5; }
+.op-v { fill: var(--text); font-size: 17px; font-weight: 900; } .op-l { fill: var(--muted); font-size: 14px; font-weight: 700; }
+.op-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.op-touch { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 14px; align-items: start; padding: 14px 16px; border-radius: 20px; background: var(--surface-2); font-weight: 600; line-height: 1.4; }
+.op-touch strong { display: block; font-size: 16.5px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; } .op-touch p { margin-top: 3px; font-size: 15px; }
+.op-touch details { margin-top: 6px; color: var(--muted); font-size: 13.5px; } .op-touch summary { min-height: 32px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } .op-touch details p { font-size: 13.5px; }
+.op-chip { padding: 6px 12px; border-radius: 999px; background: var(--border-strong); color: var(--text); font-size: 13px; font-weight: 800; } .op-chip.good { background: var(--win); color: #111; } .op-chip.bad { background: var(--loss); color: #111; }
+.op-again:empty { display: none; } .op-again { margin-bottom: 12px; }
+@media (max-width: 640px) {
+  .modal.op { max-height: calc(100dvh - 24px); border-radius: 26px; } .op-head { padding: 20px 66px 18px 20px; } .op-body { padding: 16px 14px 18px; }
+  .op-touch { grid-template-columns: auto 1fr; padding: 14px; } .op-touch > .wicon { grid-row: 1 / 3; } .op-touch > .op-chip { grid-area: 1 / 2; justify-self: start; } .op-touch > div { grid-area: 2 / 2; }
+  .op-v { font-size: 25px; } .op-l { font-size: 21px; }
+}

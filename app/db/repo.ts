@@ -425,6 +425,12 @@ export class Repo {
     return l.slice();
   }
 
+  /** The sub and the special of each weapon met (1.9.4), as last seen: a patch may change a kit. */
+  kits(accountId: string): Map<string, { subId: string | null; specialId: string | null }> {
+    const rows = this.db.prepare("SELECT weapon_id, sub_id, special_id, MAX(match_key) FROM players WHERE account_id = ? AND sub_id IS NOT NULL GROUP BY weapon_id").all(accountId) as Row[];
+    return new Map(rows.map((r) => [r.weapon_id as string, { subId: (r.sub_id as string) ?? null, specialId: (r.special_id as string) ?? null }]));
+  }
+
   private readTeam(f: Filters): TeamRow[] {
     const w = where(f);
     const rows = this.db.prepare(

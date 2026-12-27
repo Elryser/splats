@@ -51,6 +51,14 @@ export async function datamineNames(text: Text, tables: Tables): Promise<LexName
   return out;
 }
 
+/** The American names of every weapon, sub and special (1.9.4): the words of Nintendo's update page. */
+export async function englishNames(fetchJson: (url: string) => Promise<unknown>): Promise<LexName[]> {
+  const v = await latestVersion(fetchJson), rows = (x: unknown) => (Array.isArray(x) ? x as Row[] : []);
+  const [text, main, sub, special] = await Promise.all([`${REPO}/language/USen.json`, ...["Main", "Sub", "Special"].map((k) => `${REPO}/mush/${v}/WeaponInfo${k}.json`)].map(fetchJson));
+  const names = Object.fromEntries(Object.entries((text ?? {}) as Text).filter(([k]) => k.startsWith("CommonMsg/Weapon/WeaponName_")));
+  return await datamineNames(names, { main: rows(main), sub: rows(sub), special: rows(special) });
+}
+
 /** The newest game-data folder ("1200" for Ver. 12.0.0). */
 async function latestVersion(fetchJson: (url: string) => Promise<unknown>): Promise<string> {
   try {

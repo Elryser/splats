@@ -211,6 +211,21 @@
       "achievements": "Wat je al hebt bereikt, en wat dichtbij is.",
       "rotations": "De maps van nu, en die erna.",
       "settings": "Taal, kleuren, hoe lang een sessie duurt."
+    },
+    "facts": "Drie dingen die Nintendo je niet vertelt",
+    "factsFew": "Wat SPLATS al heeft gezien",
+    "fact": {
+      "deaths": "{n} keer dood per gevecht",
+      "deathsX": "De andere spelers met {weapon} die je tegenkwam: {n}.",
+      "mode": "{w} – {l} in {rule}",
+      "modeX": "Je beste modus op dit moment. Je speelt vooral {most}.",
+      "modeSame": "Je beste modus op dit moment, en die je het meest speelt.",
+      "again": "{name}, {n} keer",
+      "againX": "Steeds dezelfde speler tegenover je. Verloren tegen hem: {lost}.",
+      "streak": "{n} keer winst op rij",
+      "streakX": "Je langste reeks in deze gevechten.",
+      "ko": "{n} keer knock-out",
+      "koX": "Van de {wins} keer winst hadden deze de volle tijd niet nodig."
     }
   },
   "home": {
@@ -4732,5 +4747,59 @@
     "enough": "Genoeg gevechten om erop te vertrouwen.",
     "see": "Gevechten bekijken",
     "ok": "Begrepen"
+  },
+  "back": {
+    "hello": "Daar ben je weer",
+    "title": "{n} dagen zonder gevecht",
+    "since": "Intussen",
+    "patch": "Patch {v} kwam uit op {d}",
+    "season": "Er is een nieuw seizoen begonnen: {s}",
+    "top500": "{rule}: {n} punten voor plaats 500",
+    "rising": "In opkomst in de Top 500: {list}",
+    "seePatch": "Bekijk wat de patch voor jou verandert",
+    "settle0": "Meestal zit je meteen weer op je niveau",
+    "settle": "Meestal zit je na {n} gevechten weer op je niveau",
+    "settleNot": "Meestal heb je meer dan {n} gevechten nodig om op je niveau te komen",
+    "settleX": "Je winstpercentage na je laatste {n} pauzes, per 5 gevechten.",
+    "before": "voor de pauze",
+    "start": "Om weer te beginnen",
+    "onMaps": "Je balans op deze levels: {w} – {l}",
+    "onRule": "Je balans in deze modus: {w} – {l}",
+    "now": "Nu bezig, tot {time}",
+    "remind": "Laat het me weten om {time}",
+    "reminded": "Genoteerd: SPLATS laat het je weten om {time}"
+  },
+  "patch": {
+    "title": "Patch {v}, voor jou",
+    "out": "Uit sinds {d}",
+    "count": "Wijzigingen: {n}, waarvan {m} voor jou",
+    "mine": "Jouw wapens",
+    "mineNone": "Er verandert niets aan de wapens die jij speelt.",
+    "theirs": "De wapens die van je winnen",
+    "with": "met je {weapon}",
+    "lost": "tegenover je in {n} van je laatste {m} nederlagen",
+    "good": "Beter voor jou",
+    "bad": "Slechter voor jou",
+    "unsure": "Nog te bezien",
+    "up": "omhoog",
+    "down": "omlaag",
+    "line": "{what}: {how}",
+    "what": {
+      "damage": "Schade",
+      "ink": "Inktverbruik",
+      "paint": "Geïnkte grond",
+      "range": "Bereik",
+      "rate": "Vuursnelheid",
+      "time": "Wachttijd",
+      "speed": "Snelheid",
+      "hp": "Stevigheid",
+      "duration": "Duur",
+      "points": "Punten voor het speciale wapen"
+    },
+    "text": "De tekst van Nintendo, in het Engels",
+    "record": "Met {weapon} in ranked: {a} voor de patch, {b} sindsdien.",
+    "recordFew": "Nog {n} ranked gevechten met {weapon} en SPLATS vergelijkt voor en na.",
+    "source": "Gelezen op de officiële updatepagina van Nintendo.",
+    "open": "Deze patch, voor jou"
   }
 }

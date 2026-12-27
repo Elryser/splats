@@ -1,5 +1,8 @@
 import { lanAddresses, PHONE_PORT, PhoneServer, readPhone, savePhone } from "./phone.ts";
 import { behind } from "../analyze/behind.ts";
+import { markOpened, openersPayload, patchCard } from "../coach/openers_api.ts";
+import { addReminder } from "../coach/reminders.ts";
+import { firstFacts } from "../analyze/first_facts.ts";
 import { miniPayload } from "../share/mini.ts";
 import { overlayPayload } from "../share/overlay.ts";
 import { postTest, publicDiscord, readDiscord, saveDiscord } from "../share/discord_service.ts";
@@ -1198,6 +1201,26 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
           }];
         })),
       });
+    }
+    // 1.9.4: what may be shown at the opening, once.
+    const card = () => ({ repo: app.repo, accountId, loc, slots: app.schedules.all(new Date()), patches: app.settings().patches, region: app.settings().xRegion, now: new Date() });
+    if (req.method === "GET" && p === "/api/openers") {
+      const s = app.sync?.status();
+      return json(!s?.lastSyncAt ? { wait: true } : s.state === "auth_broken" ? {} : openersPayload(card()));
+    }
+    if (req.method === "POST" && p === "/api/openers/seen") {
+      markOpened(app.repo, accountId, await body(req));
+      return json({ ok: true });
+    }
+    if (req.method === "GET" && p === "/api/patch-notes") return json(patchCard(card()));
+    if (req.method === "POST" && p === "/api/remind") {
+      const b = await body(req);
+      return json({ ok: addReminder(app.repo, { mode: String(b?.mode), rule: String(b?.rule), start: String(b?.start) }, app.schedules.all(new Date()), new Date()) });
+    }
+    // 1.9.4: the first evening, once the matches SplatNet still had are in.
+    if (req.method === "GET" && p === "/api/first-facts") {
+      const facts = firstFacts(app.repo.allMatches({ accountId }), app.repo.teamRows({ accountId }));
+      return json({ facts: facts.map((f) => f.kind === "deaths" ? { ...f, weaponName: loc.name("weapon", f.weaponId, f.weaponName), weaponImg: loc.img("weapon", f.weaponId) } : f) });
     }
     if (req.method === "GET" && p === "/api/why") return json(behind(app.repo, parseFilters(url, accountId, app.settings().patches)));
     if (req.method === "GET" && p === "/api/matches") {

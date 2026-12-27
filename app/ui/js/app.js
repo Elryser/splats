@@ -642,6 +642,21 @@ async function updatedNotice() {
   api.post("/api/update/seen").catch(() => {});
 }
 
+/**
+ * 1.9.4: "You're back", or what a patch changes. Asked for until the first sync is done, shown on the home page only and never
+ * over another window; at most one at each opening.
+ */
+let opener = null, openerOver = false;
+const openedAt = Date.now(), OPENER_WAIT = 10 * 60_000;
+async function openerWindow() {
+  if (openerOver || dock || !ctx.status?.loggedIn || ctx.status.readOnly) return;
+  if (updatedShown || Date.now() - openedAt > OPENER_WAIT) return void (openerOver = true);
+  opener ??= await api.get("/api/openers").then((o) => (o.wait ? null : o)).catch(() => null);
+  if (!opener || openerOver || currentView !== "home" || document.body.classList.contains("modal-open")) return;
+  openerOver = true;
+  if (opener.back || opener.patch) (await import("./views/openers.js")).showOpener(ctx, opener);
+}
+
 function renderFooter() {
   mount(shell.footer, h("footer", { class: "footer" },
     h("div", { class: "wrap" },
@@ -701,6 +716,7 @@ async function route() {
   }
   if (lastHash !== hash) return; // another page was asked for meanwhile
   if (!next) window.scrollTo(0, backAt ?? 0);
+  if (view === "home") openerWindow();
 }
 
 // 1.3.18: event themes (events.js): Christmas, New Year, Halloween, Lunar New Year, Valentine's Day for the PC's
@@ -792,6 +808,7 @@ async function start() {
   setInterval(async () => {
     const prev = ctx.status?.sync?.lastSyncAt;
     await ctx.refreshStatus().catch(() => {});
+    openerWindow();
     if (ctx.status?.sync?.lastSyncAt !== prev && currentView !== "welcome") ctx.onNewData?.();
   }, 10_000);
   clearInterval(tickerTimer);
