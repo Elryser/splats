@@ -546,6 +546,14 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       return json(schedulesPayload(app, now));
     }
 
+    // 1.9.4: from one PC to another: before any login, on the new one.
+    if (p === "/api/move" && req.method === "GET") return json({ state: app.mover.state(), here: app.accountId ? app.repo.countMatches({ accountId: app.accountId }) : 0 });
+    if (p === "/api/move/receive" && req.method === "POST") return json({ state: app.mover.receive() });
+    if (p === "/api/move/stop" && req.method === "POST") {
+      app.mover.stop();
+      return json({ state: app.mover.state() });
+    }
+    if (p === "/api/move/send" && req.method === "POST") return json({ state: await app.mover.send(String((await body(req))?.code ?? "")) });
     const accountId = app.accountId;
     if (!accountId) return json({ code: "not_logged_in" }, 409);
     const loc = new Localizer(app.repo.lexicon(), app.settings().lang);

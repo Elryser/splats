@@ -37,6 +37,7 @@ import { isLoggedIn, sealStates, STATE_FILE } from "./collect/state_file.ts";
 import { Repo } from "./db/repo.ts";
 import { Archive } from "./collect/archive.ts";
 import { Importer } from "./import/importer.ts";
+import { Mover } from "./move/move.ts";
 import { type Names, plainName } from "./import/statink.ts";
 import { SyncService } from "./collect/sync.ts";
 import { FakeSource } from "./collect/fake_source.ts";
@@ -212,6 +213,8 @@ export type App = {
   log: Logger;
   repo: Repo;
   archive: Archive;
+  /** 1.9.4: from one PC to another, over the home network. */
+  mover: Mover;
   /** 1.9.4: an old history brought in from another program, and the names it is read with. */
   importer: Importer;
   importNames(accountId: string): Promise<Names>;
@@ -719,6 +722,7 @@ export async function createApp(
     archive,
     importer: new Importer({ repo, archive, log, names: (id) => app.importNames(id), done: (id) => app.checkAchievements(id) }),
     importNames,
+    mover: null as unknown as Mover, // just below: it needs the app
     schedules,
     images,
     sync: null,
@@ -1140,6 +1144,7 @@ export async function createApp(
   };
 
   app.studio = new Studio(app);
+  app.mover = new Mover(app);
   app.bot = demo ? demoBot(app) : new Bot(app, { synced: () => Date.parse(app.sync?.status().lastSyncAt ?? "") || null });
   app.micro = new Micro(app, {
     say: (parts, light) => say(parts, 0, true, light),
