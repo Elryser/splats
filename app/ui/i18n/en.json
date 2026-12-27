@@ -5054,7 +5054,8 @@
     "e": {
       "cantPlay": "This video cannot be played here. In OBS, turn it into an MP4: File, Remux Recordings.",
       "noMatch": "This match was not found in the video.",
-      "notSeen": "The top of the game's picture is not visible in this video, or something hides it."
+      "notSeen": "The top of the game's picture is not visible in this video, or something hides it.",
+      "writing": "OBS is still writing this video. Wait until the recording ends."
     },
     "cost": "{n} points for them right after",
     "point": ".",
@@ -5586,7 +5587,8 @@
     "nobody": "Not known",
     "drop": "Delete",
     "dropSure": "Delete for good?",
-    "player": "This player's name"
+    "player": "This player's name",
+    "tab": "Recordings"
   },
   "videos": {
     "title": "Videos",
@@ -5609,5 +5611,52 @@
     "badFolder": "That is not the path of a folder. It starts with a drive letter, such as C:\\Users\\…",
     "open": "Open",
     "link": "Link my videos"
+  },
+  "live": {
+    "title": "Live",
+    "open": "Open the page",
+    "off": "SPLATS can follow what OBS shows",
+    "offHelp": "A replay, or a match you are watching: the film moves along with the picture, and your own matches are recognised. While you play, SPLATS keeps quiet, on screen and aloud.",
+    "onPc": "Turn it on from the PC, in Settings, Videos.",
+    "on": "Follow the picture in OBS",
+    "onHelp": "OBS must be open with the Switch on screen. SPLATS looks at a few pictures a second and keeps none.",
+    "source": "Source with the game",
+    "sourceAuto": "Found by itself",
+    "sourceHelp": "The one that shows the Switch in OBS.",
+    "clips": "Keep my moments",
+    "clipsHelp": "While you play, OBS saves the last seconds of each moment, and SPLATS puts them in the right match. Turn on the replay buffer in OBS (Settings, Output). The files are deleted after a day and never take more than 500 MB.",
+    "clip": {
+      "none": "None",
+      "kills": "My splats",
+      "deaths": "My deaths",
+      "both": "Both"
+    },
+    "voice": "Say \"three against four\"",
+    "voiceHelp": "While you watch, to get used to counting. Never during a match you play.",
+    "noObs": "OBS is not answering",
+    "noObsHelp": "Open OBS. The first time, link it to SPLATS in the Studio.",
+    "badPassword": "OBS refuses the password",
+    "badPasswordHelp": "Type it again in the Studio, OBS tab.",
+    "link": "Set up the link with OBS",
+    "noPicture": "SPLATS cannot see the game",
+    "noPictureHelp": "Choose below the source that shows the Switch. Nothing may cover the top of the picture.",
+    "idle": "Nothing on screen for now",
+    "idleHelp": "Start a replay, or a match to watch: SPLATS follows it as soon as the clock shows.",
+    "play": "Match in progress",
+    "playHelp": "SPLATS keeps quiet. The film will be ready at the end.",
+    "replay": "This is a replay",
+    "yours": "One of your matches",
+    "unknown": "Match being watched",
+    "unknownHelp": "Not recognised in your history. Its film is written while you watch, and you can keep it at the end.",
+    "reading": "Nobody has read this match yet. Watch it to the end: its film will be filed with it.",
+    "which": "Which one is it?",
+    "paused": "paused",
+    "next": "Next",
+    "in": "in {time}",
+    "now": "now",
+    "nothing": "Nothing more to point out until the end.",
+    "here": "To work on, right here",
+    "kept": "You have just watched a match that is not in your history.",
+    "keep": "Keep it and read it"
   }
 }

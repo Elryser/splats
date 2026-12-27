@@ -40,6 +40,26 @@ Deno.test("recordings: the one that holds a match", () => {
   assertEquals([hold(19), hold(21), hold(19, { late: { l: 5400 } }), hold(21, { late: { l: 5400 } })], ["late", "late", null, "late"]);
 });
 
+Deno.test("recordings: the one OBS is still writing lasts until now, whatever time Windows gives it", async () => {
+  const dir = await Deno.makeTempDir(), d = new Date(Date.now() - 40 * 60_000), two = (n: number) => String(n).padStart(2, "0"), name = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}-${two(d.getMinutes())}-${two(d.getSeconds())}.mkv`, path = join(dir, name);
+  const write = async (n: number) => {
+    await Deno.writeFile(path, new Uint8Array(n), { append: true });
+    await Deno.utime(path, d, d); // the time of change stays the one of the start until the file is closed
+  };
+  await write(1000);
+  const shelf = new VideoShelf(120), ask = async () => (await shelf.list([dir], true)).map((v) => [!!v.live, Math.round((v.to - v.from) / 60_000)])[0];
+  const first = shelf.list([dir], true);
+  setTimeout(() => write(500), 30);
+  const [v] = await first;
+  assertEquals([v.live, Math.round((v.to - v.from) / 60_000)], [true, 40]);
+  assert_(VideoShelf.holding([v], Date.now() - 8 * 60_000, Date.now() - 3 * 60_000) !== null);
+  await write(500);
+  assertEquals(await ask(), [true, 40]);
+  // Stopped: its own times are right from then on.
+  assertEquals(await ask(), [false, 0]);
+  await Deno.remove(dir, { recursive: true });
+});
+
 Deno.test("recordings: folders as they are typed", () => {
   const f = Deno.build.os === "windows" ? "C:\\Users\\me\\Videos" : "/home/me/Videos";
   assertEquals(cleanFolders([` "${f}" `, f, `${f}/`, "Videos", 3, ""]), [f]);

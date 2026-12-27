@@ -63,6 +63,7 @@ import { SET_GAP_MIN } from "./team/sets.ts";
 import type { Speaker } from "./news/deepcut.ts";
 import { Studio } from "./studio/service.ts";
 import { VideoShelf } from "./film/videos.ts";
+import { LiveApp } from "./film/live_app.ts";
 import { knownNames } from "./studio/studio_api.ts";
 import { Bot } from "./bot/bot.ts";
 import { demoBot } from "./demo/bot.ts";
@@ -243,6 +244,10 @@ export type App = {
   studio: Studio;
   /** The player's own recordings (1.9.5), where they said they are. */
   shelf: VideoShelf;
+  /** The game read while it is on screen, through OBS (1.9.5). */
+  live: LiveApp;
+  /** One sentence the player asked for, aloud (1.9.5). */
+  speak(text: string): void;
   /** The phone server (set by startServer). */
   phone?: { apply(): Promise<void>; stop(): Promise<void>; readonly running: boolean };
   /** A .splats file with the database and the raw archive (no Nintendo tokens). */
@@ -491,6 +496,7 @@ export async function createApp(
       },
       onNewMatches: (keys) => {
         app.studio.onMatches(id, keys).catch((e) => log.warn("studio update failed", e));
+        app.live.onMatches(id, keys).catch((e) => log.warn("films of the new matches failed", e));
         app.bot.onMatches(id);
         if (demo) seedDemoMmr(repo, id);
         coach(id, keys.length).catch((e) => log.warn("coach check failed", e));
@@ -734,6 +740,7 @@ export async function createApp(
     updater,
     exitForUpdate: null,
     studio: null as unknown as Studio, // just below: they need the app
+    live: null as unknown as LiveApp,
     shelf: new VideoShelf(),
     micro: null as unknown as Micro,
     bot: null as unknown as Bot,
@@ -965,6 +972,7 @@ export async function createApp(
       await Deno.remove(join(paths.run, "voice")).catch(() => {});
       say(sampleLine(settings().lang, pick), 0, true);
     },
+    speak: (text) => say([{ text, mood: "even" }], 0, true),
     voiceRoom,
     discordKnown: discord.available(),
     async presence() {
@@ -1140,6 +1148,7 @@ export async function createApp(
     },
     close() {
       app.studio.stop();
+      app.live.stop();
       app.voiceRoom.close();
       app.micro.close();
       for (const id of [...syncs.keys()]) stopAccount(id);
@@ -1148,6 +1157,8 @@ export async function createApp(
   };
 
   app.studio = new Studio(app);
+  app.live = new LiveApp(app);
+  if (startTimers && !demo) app.live.apply();
   app.mover = new Mover(app);
   app.bot = demo ? demoBot(app) : new Bot(app, { synced: () => Date.parse(app.sync?.status().lastSyncAt ?? "") || null });
   app.micro = new Micro(app, {

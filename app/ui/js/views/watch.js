@@ -12,6 +12,7 @@ import { cast } from "./film_parts.js";
 import { failure } from "../film_queue.js";
 import { asKnown, readAny, scanVideo } from "../film_scan.js";
 import { videoSetup } from "./video_setup.js";
+import { videoTabs } from "./video_tabs.js";
 
 const RULES = ["turf", "zones", "tower", "rainmaker", "clams"];
 let stop = () => {};
@@ -22,7 +23,7 @@ export async function render(root, ctx, key) {
   if (key) return await one(root, ctx, key);
   const pc = !ctx.status?.readOnly;
   const [set, seen] = await Promise.all([ctx.api.get("/api/videos"), ctx.api.get("/api/watched")]);
-  const box = h("section", { class: "card wt" }), list = h("div", {}), head = h("div", { class: "page-head" }, h("h1", {}, t("watch.title")));
+  const box = h("section", { class: "card wt" }), list = h("div", {}), head = h("div", { class: "page-head" }, h("h1", {}, t("watch.title")), videoTabs("watch"));
   mount(root, head, pc ? box : null, list);
   if (pc) scanBox(ctx, box, set, () => render(root, ctx));
   watchedList(ctx, list, seen.items);
@@ -70,7 +71,7 @@ function scanBox(ctx, box, set, again) {
         const q = progress();
         mount(act, q.el);
         try {
-          m.read ??= await readAny(src, m, m.rect, { signal: job.signal, at, onProgress: (x) => q.say(t("film.reading", { p: Math.round(x * 100) }), x) });
+          m.read ??= await readAny(src, m, m.rect, { signal: job.signal, at, length: file.len, onProgress: (x) => q.say(t("film.reading", { p: Math.round(x * 100) }), x) });
           const r = m.read, key = chosen ?? (r.sure ? r.found[0].key : null);
           // Played in a row by the same eight, and still not told apart: the player says which one it is.
           if (!key && chosen === null && r.found.length && r.found[0].score > 0.72) return ask(r.found);
@@ -103,7 +104,7 @@ function scanBox(ctx, box, set, again) {
     };
     try {
       const { armoury } = await import("../film_scan.js"), art = new Map((await armoury()).weapons.map((w) => [w.weaponId, w]));
-      const { rect } = await scanVideo(src, { signal: job.signal, at, onProgress: (x) => p.say(t("watch.looking", { n: found.length }), x), onFound: (m) => found.push(m) }).then((r) => {
+      const { rect } = await scanVideo(src, { signal: job.signal, at, length: file.len, onProgress: (x) => p.say(t("watch.looking", { n: found.length }), x), onFound: (m) => found.push(m) }).then((r) => {
         // The buttons come once the search is over: one thing at a time on the recording.
         for (const m of r.matches) rows.append(line(Object.assign(m, { rect: r.rect, art })));
         return r;

@@ -66,6 +66,7 @@ import { phoneMayWrite } from "./phone.ts";
 import { dict } from "../i18n_server.ts";
 import { packResult, resultOf } from "../studio/result.ts";
 import { studioRoute } from "../studio/routes.ts";
+import { liveRoute } from "../film/live_api.ts";
 import { filmRoute } from "../film/routes.ts";
 import { botRoute } from "../bot/routes.ts";
 import { seasonOf } from "../analyze/seasons.ts";
@@ -1090,6 +1091,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (/^\/api\/(videos|films?|watched)(\/|$)/.test(p)) {
       return await filmRoute(app, accountId, req, url, { remote: !!opts.readOnly, filters: () => parseFilters(url, accountId, patches) }, () => body(req)) ?? json({ code: "not_found" }, 404);
     }
+    if (p === "/api/live" || p.startsWith("/api/live/")) return await liveRoute(app, accountId, req, url, !!opts.readOnly, () => body(req)) ?? json({ code: "not_found" }, 404);
     if (p === "/api/phone" && (req.method === "GET" || req.method === "POST")) {
       if (req.method === "POST") {
         const b = await body(req);

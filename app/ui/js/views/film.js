@@ -32,12 +32,13 @@ export function filmBlock(ctx, m) {
   /** The recordings of the match, with whose eyes each has. */
   const views = () => {
     const c = cast(d), all = [...(d.video?.plays ? [{ who: c.me, id: d.video.id, start: d.video.at }] : []), ...(d.views ?? [])];
-    return all.map((v) => ({ who: v.who, clip: { id: v.id, start: v.start ?? 0, segs: v.segs, len: d.duration, name: all.length > 1 ? (v.who === "top" ? t("film.top") : c.name(v.who)) : null } }));
+    // A moment OBS saved holds a few seconds: it only serves the moments it shows.
+    return all.map((v) => ({ who: v.who, short: !!v.clip, clip: { short: !!v.clip, id: v.id, start: v.start ?? 0, segs: v.segs, len: d.duration, name: all.length > 1 ? (v.who === "top" ? t("film.top") : c.name(v.who)) : null } }));
   };
 
   function draw(next) {
     d = next;
-    const { film } = d, c = cast(d), notes = d.notes ?? [], all = views();
+    const { film } = d, c = cast(d), notes = d.notes ?? [], all = views(), long = all.filter((v) => !v.short);
     if (!d.readable || (!film && !all.length && !panel)) return void (box.hidden = true);
     box.hidden = false;
     who ??= c.me;
@@ -45,7 +46,7 @@ export function filmBlock(ctx, m) {
     mount(head, h("h2", {}, t("film.title")), film && d.own !== false ? h("span", { class: ["tag-pill", ok ? "win" : "loss"], title: t("film.checkHelp") }, t("film.check", { n: film.check.seen, of: film.check.of }), film.check.kills ? ` · ${t("film.checkKills", { n: Math.min(...film.check.kills), of: film.check.kills[1] })}` : null) : null);
     warn.hidden = !film || ok;
     warn.textContent = t("film.unsure");
-    mount(eyes, film || all.length > 1 || panel ? eyesBar(d, who, { onWho: look, wall: all.length > 1 ? wall : null, onWall: () => {
+    mount(eyes, film || long.length > 1 || panel ? eyesBar(d, who, { onWho: look, wall: long.length > 1 ? wall : null, onWall: () => {
       wall = !wall;
       draw(d);
     }, adding: panel, onAdd: pc && d.videos ? add : null, onRole: pc ? async (ord, role) => {
@@ -57,7 +58,7 @@ export function filmBlock(ctx, m) {
       if (r) draw(r);
     } : null }) : null);
     mount(extra, panel?.el, twin?.el);
-    line = film ? timeline(d, who, { notes, onWho: look, onPick: all.length ? (s) => player.go(s) : null }) : null;
+    line = film ? timeline(d, who, { notes, onWho: look, onPick: all.length ? pickTime : null }) : null;
 
     const lists = film ? { all: moments(d, who), deaths: deathItems(d, who), kills: killItems(d, who), fights: fightItems(d), runs: runItems(d), specials: specialItems(d, who) } : { all: [] };
     lists.notes = notes.map((n) => ({ t: n.t, kind: "note", text: n.text || t("film.drawing"), tags: [["", (n.who ?? null) === null ? t("film.forAll") : c.name(n.who)]], note: n }));
@@ -68,8 +69,11 @@ export function filmBlock(ctx, m) {
     drawSide(lists, c);
     mount(time, line);
     mount(more, film ? [workOn(d, who, player ? (parts) => {
-      player.run(parts);
-      player.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      const list = parts.flatMap((p) => part(p) ?? []);
+      return !list.length ? null : { n: list.length, go() {
+        player.run(list);
+        player.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      } };
     } : null), figures(who === c.me ? d.digest : seatFigures(d, who)), phaseRows(d.digest.phases), eight(d, who, look)] : null, film && d.own !== false && film.sure[0] === false && placeOf(film, c.me) !== null ? whoAmI() : null,
       film && d.own !== false && d.video?.plays && pc ? h("p", { class: "fm-again" }, h("button", { type: "button", class: "btn-small", onClick: () => readFilms([m.key]) }, t("film.readAgain")), progress()) : null);
   }
@@ -92,14 +96,14 @@ export function filmBlock(ctx, m) {
       body.prepend(player);
       player.keysFrom(box);
     }
-    const v = all.find((x) => x.who === who) ?? all.find((x) => x.who === shown?.who) ?? all[0], first = !shown, moved = shown && (shown.clip.id !== v.clip.id || shown.clip.start !== v.clip.start || shown.who !== v.who), now = first ? 0 : player.now(), paused = player.paused();
+    const long = all.filter((x) => !x.short), list = long.length ? long : all, v = list.find((x) => x.who === who) ?? list.find((x) => x.who === shown?.who) ?? list[0], first = !shown, moved = shown && (shown.clip.id !== v.clip.id || shown.clip.start !== v.clip.start || shown.who !== v.who), now = first ? 0 : player.now(), paused = player.paused();
     shown = v;
     player.load({ ...v.clip, marks: lists.all.map((x) => ({ t: x.t, kind: x.kind, text: x.note?.text, draw: x.note?.draw })) });
-    if (first || moved) player.go(Math.max(0, now), !first && !paused);
-    const key = wall ? all.map((x) => `${x.who}|${x.clip.id}`).join() + v.who : "";
+    if (first || moved) player.go(v.short ? v.clip.segs[0][2] : Math.max(0, now), !first && !paused);
+    const key = wall ? long.map((x) => `${x.who}|${x.clip.id}`).join() + v.who : "";
     if (player.dataset.wall !== key) {
       player.dataset.wall = key;
-      player.side(wall ? all.filter((x) => x !== v).map((x) => ({ clip: x.clip, name: x.clip.name, onPick: () => (x.who === "top" ? swap(x) : look(x.who)) })) : []);
+      player.side(wall ? long.filter((x) => x !== v).map((x) => ({ clip: x.clip, name: x.clip.name, onPick: () => (x.who === "top" ? swap(x) : look(x.who)) })) : []);
     }
   }
   /** The view from above belongs to nobody: it takes the big place, and the page stays with the player chosen. */
@@ -116,28 +120,42 @@ export function filmBlock(ctx, m) {
     draw(d);
   }
 
-  /** A replay seldom holds the whole match: the view being watched when it shows that time, else one that does. */
+  /** A replay seldom holds the whole match: the view being watched when it shows that time, else one that does. With nothing but
+   * the moments OBS saved, null for a time none of them shows. */
   function at1(s) {
-    const holds = (v) => !v.clip.segs || v.clip.segs.some(([a, b, m]) => s >= m && s <= m + b - a);
-    return (shown && holds(shown) ? shown : views().find(holds) ?? shown).clip;
+    const holds = (v) => !v.clip.segs || v.clip.segs.some(([a, b, m]) => s >= m && s <= m + b - a), all = views(), v = shown && holds(shown) ? shown : all.find((x) => !x.short && holds(x)) ?? all.find(holds);
+    return v ? v.clip : shown && !shown.short ? shown.clip : null;
+  }
+  /** A part of the match as the recordings have it, cut to what a short one holds; null when none shows it. */
+  function part(p, marks = []) {
+    const clip = at1(p.from) ?? at1((p.from + p.to) / 2) ?? at1(p.to);
+    if (!clip) return null;
+    const [a, b, m] = clip.short ? clip.segs[0] : [0, 1e6, -1e3], from = Math.max(p.from, m), to = Math.min(p.to, m + b - a - 0.1);
+    return to - from >= 1 ? { ...p, from, to, clip: { ...clip, marks } } : null;
+  }
+  async function pickTime(s) {
+    const clip = at1(s);
+    if (!clip) return;
+    if (clip.id !== player.clip()?.id) await player.load(clip);
+    player.go(s);
   }
   function drawSide(lists, c) {
-    const film = d.film, now = lists[what], clip = shown?.clip, playable = player && now.length > 1 && what !== "notes";
+    const film = d.film, now = lists[what], clip = shown?.clip, marks = lists.all.map((y) => ({ t: y.t, kind: y.kind })), filmed = player ? now.flatMap((x) => part(seen(x), marks) ?? []) : [], playable = filmed.length > 1 && what !== "notes";
     mount(side,
       film ? h("div", { class: "fm-kinds", role: "group", "aria-label": t("film.kinds") }, LISTS.filter((k) => lists[k]?.length).map((k) => h("button", { type: "button", class: "btn-small", "aria-pressed": String(k === what), onClick: () => {
         player?.leave();
         what = k;
         drawSide(lists, c);
       } }, t(`film.l.${k}`), k === "all" ? null : [" ", h("b", { class: "num" }, lists[k].length)]))) : null,
-      playable ? h("button", { type: "button", class: "btn-small fm-reel", "aria-pressed": "false", onClick: () => (player.running() ? player.leave() : player.run(now.map((x) => ({ ...seen(x), clip: { ...at1(x.t), marks: lists.all.map((y) => ({ t: y.t, kind: y.kind })) } })))) }, t("film.reelAll")) : null,
+      playable ? h("button", { type: "button", class: "btn-small fm-reel", "aria-pressed": "false", onClick: () => (player.running() ? player.leave() : player.run(filmed)) }, t("film.reelAll")) : null,
       what === "notes" ? h("button", { type: "button", class: "btn-small", onClick: async (e) => {
         const button = e.target;
         button.textContent = t(await copyText(notesText()) ? "studio.copied" : "studio.notCopied");
       } }, t("film.copyNotes")) : null,
       // The same list as one video, to send: the splats of a match, or the moments to talk about.
-      clips && player && now.length && what !== "all" ? h("button", { type: "button", class: "btn-small fm-reel", onClick: () => toClip(now, t(`film.l.${what}`), lists) }, glyph("clip", 16), t("film.clipAll")) : null,
+      clips && filmed.length && what !== "all" ? h("button", { type: "button", class: "btn-small fm-reel", onClick: () => toClip(now, t(`film.l.${what}`), lists) }, glyph("clip", 16), t("film.clipAll")) : null,
       clips?.el,
-      now.length ? momentList(clip ? now.map((x) => ({ ...x, clip: { ...at1(x.t), marks: lists.all.map((y) => ({ t: y.t, kind: y.kind, text: y.note?.text, draw: y.note?.draw })) } })) : now, {
+      now.length ? momentList(clip ? now.map((x) => ({ ...x, clip: at1(x.t) && { ...at1(x.t), marks: lists.all.map((y) => ({ t: y.t, kind: y.kind, text: y.note?.text, draw: y.note?.draw })) } })) : now, {
         player, line, onEdit: pc && player ? (n) => player.go(n.t, false).then(() => player.write(true, n)) : null, onDrop: (n) => keep((d.notes ?? []).filter((x) => !same(x, n))),
         onClip: clips && player ? (x) => toClip([x], at(x.t).replace(":", "-"), lists) : null, onTwin: (x) => {
           twin = twinPanel(ctx, path, x, { onPlay: (part) => {
@@ -155,7 +173,7 @@ export function filmBlock(ctx, m) {
   }
   function toClip(list, name, lists) {
     const marks = lists.notes.map((y) => ({ t: y.t, kind: y.kind, draw: y.note?.draw }));
-    clips.make(list.map((x) => ({ ...(x.kind === "note" ? { from: Math.max(0, x.t - 3), to: x.t + 4 } : seen(x)), clip: { ...at1(x.t), marks } })), name);
+    clips.make(list.flatMap((x) => part(x.kind === "note" ? { from: Math.max(0, x.t - 3), to: x.t + 4 } : seen(x), marks) ?? []), name);
   }
   /** The notes as a message: the match, then a line per note, with who it is for. */
   function notesText() {

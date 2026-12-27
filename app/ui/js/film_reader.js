@@ -18,7 +18,7 @@ const SMALL = { w: 640, h: 360 };
 const RECT_KEY = "splats.gameRect";
 
 export class ReadError extends Error {
-  /** @param {"cant_play" | "no_match" | "not_seen" | "stopped"} code */
+  /** @param {"cant_play" | "no_match" | "not_seen" | "stopped" | "writing"} code */
   constructor(code) {
     super(code);
     this.code = code;
@@ -41,11 +41,17 @@ const once = (el, type, ms) => new Promise((ok) => {
 });
 const rest = () => new Promise((r) => setTimeout(r));
 
-export async function openVideo(src) {
+/**
+ * @param {string} src @param {number | null} [len] how long it is, for a file OBS is still writing: nothing in it says so yet
+ * @returns the video, its length in `total`
+ */
+export async function openVideo(src, len = null) {
   const v = document.createElement("video");
   Object.assign(v, { muted: true, preload: "auto", playsInline: true, src });
   const ok = await Promise.race([once(v, "loadedmetadata", 20_000), once(v, "error", 20_000).then((e) => !e)]);
   if (!ok || !v.videoWidth) throw new ReadError("cant_play");
+  v.total = Number.isFinite(v.duration) ? v.duration : len;
+  if (!v.total) throw new ReadError("writing");
   return v;
 }
 export function closeVideo(v) {
@@ -66,9 +72,10 @@ export const stripOf = (v, rect) => partOf(v, rect, STRIP);
 const LINE = new Set(["tower", "rainmaker", undefined, null]);
 
 export async function seek(v, t) {
-  const to = Math.min(Math.max(t, 0), Math.max(0, v.duration - 0.05));
+  const to = Math.min(Math.max(t, 0), Math.max(0, v.total - 0.05));
   if (Math.abs(v.currentTime - to) < 0.01 && v.readyState >= 2) return;
-  const done = once(v, "seeked", 12_000);
+  // A file without its index yet is read up to that place, the first time.
+  const done = once(v, "seeked", Number.isFinite(v.duration) ? 12_000 : 90_000);
   v.currentTime = to;
   await done;
 }
@@ -91,7 +98,7 @@ export const keepRect = (r) => {
 export async function clockAround(v, t, check) {
   const frames = [], small = canvas(SMALL.w, SMALL.h);
   for (const d of [0, 4, 8, 13, 19]) {
-    if (t + d >= v.duration) break;
+    if (t + d >= v.total) break;
     check();
     await seek(v, t + d);
     const bmp = await createImageBitmap(v);
@@ -116,11 +123,11 @@ export async function clockAround(v, t, check) {
 /** All the matches of a recording, when the times do not say where this one is: a look every fifteen seconds. */
 async function survey(v, rect, check, onProgress) {
   const zeros = [];
-  for (let t = 5; t < v.duration; t += 15) {
+  for (let t = 5; t < v.total; t += 15) {
     check();
     await seek(v, t);
     const c = readClock(stripOf(v, rect));
-    onProgress?.({ step: "search", part: t / v.duration });
+    onProgress?.({ step: "search", part: t / v.total });
     if (!c || c.sure < 0.9) continue;
     const z = v.currentTime + c.sec + 0.5, known = zeros.find((x) => Math.abs(x.z - z) < 2);
     if (known) known.n++;
@@ -207,7 +214,7 @@ export async function watch(v, rect, from, to, see, check) {
 }
 
 /**
- * @param {{ rule: string, duration: number, players: any[], video: { id: string, base: number, at: number, by: string, ends: number, found: boolean }, near: { at: number, rule: string }[] }} m
+ * @param {{ rule: string, duration: number, playedAt?: string, players: any[], video: { id: string, base: number, at: number, by: string, ends: number, found: boolean }, near: { at: number, rule: string }[] }} m
  * what /api/film/<match> gives; `near` in seconds from this match's start
  * `replay`: the game's replay, seen through anybody's eyes
  * @returns the film, how far the recording's clock is from SplatNet's, and whether the film agrees with SplatNet
@@ -216,7 +223,7 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
   const check = () => {
     if (signal?.aborted) throw new ReadError("stopped");
   };
-  const v = await openVideo(src), L = lengthOf(m.rule);
+  const v = await openVideo(src, m.video.by === "end" || !m.playedAt ? null : m.video.base + (m.video.ends - Date.parse(m.playedAt)) / 1000), L = lengthOf(m.rule);
   try {
     onProgress?.({ step: "search", part: 0 });
     // Only the end of the recording was known: its length now says when it began.
@@ -224,7 +231,7 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
     const mid = Math.min(25, m.duration * 0.25), tries = m.video.found ? [mid, mid + 40] : [mid, mid + 45, mid + 90, mid - 60, mid + 150];
     let hit = null;
     for (const d of tries) {
-      if (at + d < 0 || at + d > v.duration - 8) continue;
+      if (at + d < 0 || at + d > v.total - 8) continue;
       const r = await clockAround(v, at + d, check);
       if (r && Math.abs(r.zero - L - at) < (m.video.found ? 25 : 170)) {
         hit = r;
@@ -244,7 +251,7 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
     keepRect(hit.rect);
     const start = hit.zero - L, shift = start - m.video.base, films = [], tracker = new Tracker({ onMatch: (f) => films.push(f), rule: m.rule }), line = LINE.has(m.rule);
     const art = pictures(m.players), end = start + m.duration, eyes = new Eyes();
-    await watch(v, hit.rect, Math.max(0, start - 1.5), Math.min(end + 2.5, v.duration - 0.1), (t) => {
+    await watch(v, hit.rect, Math.max(0, start - 1.5), Math.min(end + 2.5, v.total - 0.1), (t) => {
       tracker.add(t, stripOf(v, hit.rect), line ? partOf(v, hit.rect, RAIL) : null);
       eyes.add(t, partOf(v, hit.rect, GAUGE), partOf(v, hit.rect, FEED));
       onProgress?.({ step: "read", part: Math.min(1, Math.max(0, (t - start) / m.duration)) });
@@ -275,15 +282,15 @@ const LOOK = 4.1, LOOKS = 900;
 /**
  * A match in another recording: a teammate's, or the game's replay filmed later through one player's eyes, then another's.
  * @param {string} src @param {{ rule: string, duration: number, film: any, players: any[] }} m what /api/film/<match> gives
- * @param {{ onProgress?: (p: { step: "search" | "read", part: number }) => void, signal?: AbortSignal, around?: number | null }} [o] `around`: where the
+ * @param {{ onProgress?: (p: { step: "search" | "read", part: number }) => void, signal?: AbortSignal, around?: number | null, length?: number | null }} [o] `length`: of a file still being written; `around`: where the
  *   times of the file put the match, in seconds, when they tell
  * @returns {Promise<{ place: number | null, segs: [number, number, number][], ready: any[], gauge: any[], kills: number[], swapped: boolean, agree: number }[]>} one per pair of eyes
  */
-export async function readView(src, m, { onProgress, signal, around = null } = {}) {
+export async function readView(src, m, { onProgress, signal, around = null, length = null } = {}) {
   const check = () => {
     if (signal?.aborted) throw new ReadError("stopped");
   };
-  const v = await openVideo(src), L = lengthOf(m.rule), D = v.duration;
+  const v = await openVideo(src, length), L = lengthOf(m.rule), D = v.total;
   try {
     const a = around === null ? 0 : Math.max(0, around - 600), b = around === null ? D : Math.min(D, around + m.duration + 600), step = Math.max(LOOK, (b - a) / LOOKS);
     onProgress?.({ step: "search", part: 0 });

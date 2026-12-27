@@ -43,11 +43,11 @@ export const weaponsOf = (like) => like.map((l) => {
  * recording starts, when its name tells
  * @returns {Promise<{ rect: any, matches: any[] }>} each with `zero` (when the clock shows 0:00), `from`, `to`, `len`, `like`, `kind`, and what the history says
  */
-export async function scanVideo(src, { onProgress, onFound, signal, at = null } = {}) {
+export async function scanVideo(src, { onProgress, onFound, signal, at = null, length = null } = {}) {
   const check = () => {
     if (signal?.aborted) throw new ReadError("stopped");
   };
-  const v = await openVideo(src), D = v.duration;
+  const v = await openVideo(src, length), D = v.total;
   try {
     const { art } = await armoury();
     onProgress?.(0);
@@ -100,13 +100,13 @@ export async function scanVideo(src, { onProgress, onFound, signal, at = null } 
  * each place and its length, matches played in a row by the same eight are told apart.
  * @param {string} src @param {any} m one of scanVideo's @param {any} rect @param {{ onProgress?: (share: number) => void, signal?: AbortSignal, at?: number | null }} o
  */
-export async function readAny(src, m, rect, { onProgress, signal, at = null } = {}) {
+export async function readAny(src, m, rect, { onProgress, signal, at = null, length = null } = {}) {
   const check = () => {
     if (signal?.aborted) throw new ReadError("stopped");
   };
-  const v = await openVideo(src);
+  const v = await openVideo(src, length);
   try {
-    const { art } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), from = Math.max(0, m.zero - m.L - 2), to = Math.min(v.duration - 0.1, m.zero + 200);
+    const { art } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), from = Math.max(0, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
     await watch(v, rect, from, to, (t) => {
       tracker.add(t, stripOf(v, rect), partOf(v, rect, RAIL));
       eyes.add(t, partOf(v, rect, GAUGE), partOf(v, rect, FEED));

@@ -222,6 +222,8 @@ export class Studio {
     this.app.repo.setMeta(OBS_KEY, JSON.stringify(next));
     const same = (["enabled", "host", "port", "password"] as const).every((k) => cur[k] === next[k]);
     if (!same || (next.enabled && (this.link.state === "off" || this.link.state === "bad_password"))) this.link.configure(next);
+    // The live reading has a link of its own, to the same OBS (1.9.5).
+    if (!(["host", "port", "password"] as const).every((k) => cur[k] === next[k])) this.app.live.apply();
     this.tell();
     return next;
   }

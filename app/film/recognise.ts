@@ -42,7 +42,7 @@ function fit(seen: Seen, m: Known, swapped: boolean): number {
 }
 
 /** The matches it may be, the likeliest first, and whether the first one is beyond doubt. */
-export function recognise(seen: Seen, matches: Iterable<Known>): { found: Match[]; sure: boolean } {
+export function recognise(seen: Seen, matches: Iterable<Known>, most = 5): { found: Match[]; sure: boolean } {
   // A match must have, on one side at least, weapons its icons could be: the rest is not looked at closely.
   const best = seen.like.map((l) => (l ? Math.max(...Object.values(l)) : 0)), clear = best.filter((v) => v >= LOOKS).length, out: Match[] = [];
   if (clear < 5) return { found: [], sure: false };
@@ -55,7 +55,8 @@ export function recognise(seen: Seen, matches: Iterable<Known>): { found: Match[
     const len = seen.len ? Math.max(0, 0.03 - Math.abs(seen.len - m.durationSec) * 0.006) : 0;
     out.push({ key: m.key, score: Math.max(a, b) + near + len, swapped: b > a });
   }
-  out.sort((x, y) => y.score - x.score);
+  // As likely as each other: the latest first.
+  out.sort((x, y) => y.score - x.score || y.key.localeCompare(x.key));
   const [first, second] = out;
-  return { found: out.slice(0, 5), sure: !!first && first.score >= 0.68 && (!second || first.score - second.score >= 0.035) };
+  return { found: out.slice(0, most), sure: !!first && first.score >= 0.68 && (!second || first.score - second.score >= 0.035) };
 }

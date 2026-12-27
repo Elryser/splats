@@ -5054,7 +5054,8 @@
     "e": {
       "cantPlay": "Cette vidéo ne se lit pas ici. Dans OBS, convertis-la en MP4 : Fichier, Convertir les enregistrements.",
       "noMatch": "Je n'ai pas trouvé ce match dans la vidéo.",
-      "notSeen": "Le haut de l'image du jeu n'est pas visible dans cette vidéo, ou quelque chose le cache."
+      "notSeen": "Le haut de l'image du jeu n'est pas visible dans cette vidéo, ou quelque chose le cache.",
+      "writing": "OBS écrit encore cette vidéo. Attends la fin de l'enregistrement."
     },
     "cost": "{n} points pour eux dans la foulée",
     "point": ",",
@@ -5586,7 +5587,8 @@
     "nobody": "Pas connu",
     "drop": "Supprimer",
     "dropSure": "Supprimer pour de bon ?",
-    "player": "Nom de ce joueur"
+    "player": "Nom de ce joueur",
+    "tab": "Enregistrements"
   },
   "videos": {
     "title": "Vidéos",
@@ -5609,5 +5611,52 @@
     "badFolder": "Ce chemin n'est pas celui d'un dossier. Il commence par une lettre de disque, comme C:\\Users\\…",
     "open": "Ouvrir",
     "link": "Relier mes vidéos"
+  },
+  "live": {
+    "title": "En direct",
+    "open": "Ouvrir la page",
+    "off": "SPLATS peut suivre ce que montre OBS",
+    "offHelp": "Une rediffusion ou un match que tu regardes : le film avance avec l'image, et tes matchs sont reconnus tout seuls. Pendant que tu joues, SPLATS se tait, à l'écran comme à la voix.",
+    "onPc": "À allumer sur le PC, dans Réglages, Vidéos.",
+    "on": "Suivre l'image d'OBS",
+    "onHelp": "OBS doit être ouvert, avec l'image de la Switch. SPLATS en regarde quelques-unes par seconde et n'en garde aucune.",
+    "source": "Source du jeu",
+    "sourceAuto": "Trouvée toute seule",
+    "sourceHelp": "Celle qui montre la Switch dans OBS.",
+    "clips": "Garder mes moments",
+    "clipsHelp": "Pendant que tu joues, OBS enregistre les dernières secondes de chaque moment, et SPLATS les range dans le bon match. Il faut activer le tampon de rediffusion dans OBS (Paramètres, Sortie). Les fichiers s'effacent au bout d'un jour et ne dépassent jamais 500 Mo.",
+    "clip": {
+      "none": "Aucun",
+      "kills": "Mes éliminations",
+      "deaths": "Mes morts",
+      "both": "Les deux"
+    },
+    "voice": "Dire « trois contre quatre »",
+    "voiceHelp": "Quand tu regardes, pour prendre l'habitude de compter. Jamais pendant un match que tu joues.",
+    "noObs": "OBS ne répond pas",
+    "noObsHelp": "Ouvre OBS. La première fois, relie-le à SPLATS dans la Régie.",
+    "badPassword": "OBS refuse le mot de passe",
+    "badPasswordHelp": "Écris-le à nouveau dans la Régie, onglet OBS.",
+    "link": "Régler le lien avec OBS",
+    "noPicture": "SPLATS ne voit pas le jeu",
+    "noPictureHelp": "Choisis ci-dessous la source qui montre la Switch. Rien ne doit cacher le haut de l'image.",
+    "idle": "Rien à l'écran pour l'instant",
+    "idleHelp": "Lance une rediffusion, ou un match à regarder : SPLATS le suit dès que le chrono apparaît.",
+    "play": "Match en cours",
+    "playHelp": "SPLATS se tait. Le film t'attend à la fin.",
+    "replay": "C'est une rediffusion",
+    "yours": "Un de tes matchs",
+    "unknown": "Match regardé",
+    "unknownHelp": "Pas reconnu dans ton historique. Son film s'écrit pendant que tu regardes, tu pourras le garder à la fin.",
+    "reading": "Personne n'a encore lu ce match. Regarde-le en entier : son film sera rangé avec lui.",
+    "which": "Lequel est-ce ?",
+    "paused": "en pause",
+    "next": "Ensuite",
+    "in": "dans {time}",
+    "now": "maintenant",
+    "nothing": "Plus rien à signaler jusqu'à la fin.",
+    "here": "À travailler, c'est ici",
+    "kept": "Tu viens de regarder un match qui n'est pas dans ton historique.",
+    "keep": "Le garder et le lire"
   }
 }

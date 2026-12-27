@@ -128,7 +128,7 @@ export function cleanNotes(raw: unknown, len: number): FilmNote[] {
  * "top" from above. `segs`: stretches of the file, from and to in seconds, and the time of the match where each begins; a replay is
  * paused and wound, so there may be several.
  */
-export type FilmView = { id: string; who: number | "top"; segs: [number, number, number][]; eyes: Eyes | null };
+export type FilmView = { id: string; who: number | "top"; segs: [number, number, number][]; eyes: Eyes | null; /** a moment saved by OBS: there may be many */ clip?: true };
 /** What a view tells of the player whose eyes it shows: their special gauge, in percent, and each of their splats with who went down. */
 export type Eyes = { gauge: [number, number][]; kills: [number, number | null][] };
 function cleanEyes(raw: unknown, len: number): Eyes | null {
@@ -143,15 +143,17 @@ function cleanEyes(raw: unknown, len: number): Eyes | null {
 export function cleanViews(raw: unknown, len: number): FilmView[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
-  return raw.slice(0, 16).flatMap((x) => {
+  return raw.slice(0, 80).flatMap((x) => {
     const who = x?.who === "top" ? "top" as const : Number.isInteger(x?.who) && x.who >= 0 && x.who < 8 ? x.who as number : null;
     const segs = (Array.isArray(x?.segs) ? x.segs.slice(0, 60) : []).flatMap((s: unknown[]) => {
       const [a, b, m] = [num(s?.[0], 0, 400_000), num(s?.[1], 0, 400_000), num(s?.[2], -30, len + 30)];
       return a !== null && b !== null && m !== null && b - a >= 1 ? [[a, b, m].map((v) => Math.round(v * 100) / 100) as [number, number, number]] : [];
     });
-    if (typeof x?.id !== "string" || !/^[0-9a-f]{18}$/.test(x.id) || who === null || !segs.length || seen.has(`${who}`)) return [];
-    seen.add(`${who}`);
-    return [{ id: x.id, who, segs, eyes: cleanEyes(x.eyes, len) }];
+    if (typeof x?.id !== "string" || !/^[0-9a-f]{18}$/.test(x.id) || who === null || !segs.length) return [];
+    const one = x.clip === true ? `clip ${x.id}` : `${who}`;
+    if (seen.has(one)) return [];
+    seen.add(one);
+    return [{ id: x.id, who, segs, eyes: cleanEyes(x.eyes, len), ...(x.clip === true ? { clip: true as const } : {}) }];
   });
 }
 

@@ -34,15 +34,15 @@ export function createThumbs() {
     const to = Math.min(Math.max(0, sec), Math.max(0, v.duration - 0.1));
     if (Math.abs(v.currentTime - to) > 0.01) {
       const done = new Promise((ok) => {
-        const end = () => {
+        const end = (e) => {
           clearTimeout(timer);
           v?.removeEventListener("seeked", end);
-          ok();
-        }, timer = setTimeout(end, 4000);
+          ok(!!e);
+        }, timer = setTimeout(end, Number.isFinite(v.duration) ? 4000 : 60_000); // still being recorded: read up to there first
         v.addEventListener("seeked", end);
       });
       v.currentTime = to;
-      await done;
+      if (!await done) return null;
     }
     if (!v) return null;
     const c = document.createElement("canvas");

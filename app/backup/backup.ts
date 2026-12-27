@@ -10,7 +10,7 @@ import { tarPack, tarUnpack } from "./tar.ts";
 
 export const BACKUP_FORMAT = "splats-backup";
 /** Kept out of backups and left as they are by a restore: secrets, and facts about this PC's install. */
-export const LOCAL_META = [...SECRET_META, "lastRunVersion", "updatedFrom", "backupCopyDir", "backupCopyAt", "backupCopyError", "videos", "videoShift"];
+export const LOCAL_META = [...SECRET_META, "lastRunVersion", "updatedFrom", "backupCopyDir", "backupCopyAt", "backupCopyError", "videos", "videoShift", "live", "liveClips"];
 export const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
 const AUTO_DAYS = 7, AUTO_KEEP = 4;
 

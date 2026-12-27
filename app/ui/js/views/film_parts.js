@@ -204,11 +204,16 @@ export function told(x, key, name) {
 /** What was found for a player and the team. @param {any} d what /api/film/<match> gives */
 export const found = (d, who) => findings({ ...d.film, eyes: cast(d).eyes(who) }, who, d.outcome, { players: d.players, norms: d.norms });
 
-/** What to work on, for the team and for the player chosen, each with a button that plays the moments that show it; then what went well. */
+/** What to work on, for the team and for the player chosen, each with a button that plays the moments that show it; then what went well.
+ * `play(parts)`: how many of these moments were filmed, and what plays them; null when none was. */
 export function workOn(d, who, play) {
   const c = cast(d), { work, well, rest } = pick(found(d, who));
   if (!work.length && !well.length) return null;
-  const show = (parts) => (!parts.length ? null : play ? h("button", { type: "button", class: "btn-small", onClick: () => play(parts) }, glyph("play", 14), t("film.workShow", { n: parts.length })) : h("span", { class: "muted num" }, parts.map((p) => at(p.from)).join(" · ")));
+  const show = (parts) => {
+    const p = parts.length ? play?.(parts) : null;
+    return !parts.length ? null : p ? h("button", { type: "button", class: "btn-small", onClick: p.go }, glyph("play", 14), t("film.workShow", { n: p.n })) : times(parts);
+  };
+  const times = (parts) => h("span", { class: "muted num" }, parts.map((p) => at(p.from)).join(" · "));
   const item = (who1, fact, tip, parts, o = {}) => h("li", { class: o.good ? "good" : null }, h("div", {}, h("span", { class: "fm-who1" }, who1), h("strong", {}, fact), tip ? h("p", { class: "muted" }, tip) : null, o.often ? h("p", { class: "fm-past" }, o.often) : null), show(parts));
   const line = (x) => {
     const { fact, advice } = told(x, d.key, c.name), n = d.past?.found[x.id] ?? 0, often = !x.good && (x.who === "team" || who === c.me) && d.past.n >= 5 && n >= 3 && n / d.past.n >= 0.4;
@@ -309,13 +314,13 @@ export const seen = (x) => ({ from: Math.max(-2, x.t - (x.kind === "kill" ? BEFO
 /** The moments as a list. With a recording: a picture of each, and one touch goes there. */
 export function momentList(list, { player, line, onEdit, onDrop, onClip, onTwin }) {
   return h("ol", { class: "fm-moments" }, list.map((x) => {
-    const shot = player ? h("canvas", { width: 128, height: 72, "aria-hidden": "true" }) : null;
+    const shot = player && x.clip ? h("canvas", { width: 128, height: 72, "aria-hidden": "true" }) : null;
     if (shot) player.thumbs.later(`/api/videos/${x.clip.id}`, player.fileTime(x.clip, Math.max(0, x.t - (x.kind === "note" ? 0 : 0.8))) ?? 0, shot);
     const body = [shot, h("span", { class: "fm-what" }, h("span", { class: "fm-line1" }, h("b", { class: "num" }, at(x.t)), h("strong", {}, x.text)), x.where ? h("span", { class: "fm-where" }, x.where) : null,
       x.tags.length ? h("span", { class: "fm-tags" }, x.tags.map(([c, w]) => h("span", { class: c || null }, w))) : null)];
     const here = { onMouseenter: () => line?.cursor(x.t) };
     return h("li", { class: [x.kind, x.bad ? "bad" : null, shot ? "shot" : null], "data-t": x.t },
-      player ? h("button", { type: "button", onClick: async (e) => {
+      player && x.clip ? h("button", { type: "button", onClick: async (e) => {
         await player.load(x.clip);
         player.go(x.kind === "note" ? x.t : seen(x).from, x.kind !== "note");
         if (e.detail) player.focus({ preventScroll: true });

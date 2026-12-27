@@ -3,6 +3,7 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
 import { L } from "./common.js";
+import { liveSetup } from "./live_setup.js";
 
 /** @param {any} set what GET /api/videos gives @param {((next: any) => void) | null} [onChange] */
 export function videoSetup(ctx, set, onChange = null) {
@@ -40,11 +41,13 @@ export function videoSetup(ctx, set, onChange = null) {
 
 /** The card of the settings. */
 export function videoCard(ctx, { row, check }) {
-  const body = h("div", {}), card = h("section", { class: "card" }, h("h2", {}, t("videos.title")), h("p", { class: "muted set-help" }, t("videos.help")), body);
+  const body = h("div", {}), live = h("div", {}), card = h("section", { class: "card" }, h("h2", {}, t("videos.title")), h("p", { class: "muted set-help" }, t("videos.help")), body, live);
   const draw = (set) => mount(body,
     row(t("videos.on"), check(set.on, async (on) => draw(await ctx.api.post("/api/videos", { on }).catch(() => set)), t("settings.on")), t("videos.onHelp")),
     set.on ? h("div", { class: "set-row vs-row" }, h("div", {}, h("strong", {}, t("videos.folders")), h("p", { class: "muted set-help" }, t("videos.foldersHelp"))), videoSetup(ctx, set)) : null,
     set.on ? row(t("watch.any"), h("a", { class: "btn-small", href: "#/watch" }, t("videos.open")), t("watch.anyHelp")) : null);
   ctx.api.get("/api/videos").then(draw).catch(() => {});
+  // Following the picture of OBS, on the same card: the other way to look at a match.
+  ctx.api.get("/api/live").then((s) => mount(live, h("h3", {}, t("live.title")), liveSetup(ctx, s), h("p", {}, h("a", { class: "btn-small", href: "#/live" }, t("live.open"))))).catch(() => {});
   return card;
 }

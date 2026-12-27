@@ -33,7 +33,9 @@ export function eyesBar(d, who, { onWho, onWall, wall, onAdd, adding, onRole, on
 export function viewPanel(ctx, d, path, { onDone, onClose }) {
   const c = cast(d), box = h("section", { class: "fm-add" }), pick = h("select", { class: "input", "aria-label": t("film.whichVideo") }), body = h("div", { class: "fm-add-body" });
   let job = null, gone = false;
+  const lens = new Map();
   ctx.api.get("/api/videos/list").then(({ files }) => {
+    for (const f of files) lens.set(f.id, f.len);
     const mine = new Set([d.video?.id]), sure = d.others ?? [], rest = files.filter((f) => !mine.has(f.id) && !sure.some((x) => x.id === f.id));
     const option = (f) => h("option", { value: f.id }, f.at ? `${f.name} · ${fmtDateTime(f.at, L())}` : f.name);
     mount(pick, sure.length ? h("optgroup", { label: t("film.sameTime") }, sure.map(option)) : null, h("optgroup", { label: t("film.lastVideos") }, rest.map(option)));
@@ -47,7 +49,7 @@ export function viewPanel(ctx, d, path, { onDone, onClose }) {
     job = new AbortController();
     mount(body, h("div", { class: "fm-reading" }, h("div", { class: "between" }, word, h("button", { type: "button", class: "btn-small", onClick: stop }, t("common.cancel"))), h("div", { class: "fm-bar" }, bar)));
     let round = 0;
-    const o = { signal: job.signal, onProgress: (p) => {
+    const o = { signal: job.signal, length: lens.get(id) ?? null, onProgress: (p) => {
       word.textContent = p.step === "read" ? t("film.reading", { p: Math.round(p.part * 100) }) : t("film.searching");
       bar.style.width = `${Math.round(((round + (p.step === "read" ? 0.5 + p.part / 2 : p.part / 2)) / (d.film ? 1 : 2)) * 100)}%`;
     } };

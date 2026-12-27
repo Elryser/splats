@@ -13,9 +13,11 @@ const DEPTH = 2, MAX_FILES = 1500, MAX_FOLDERS = 6;
 const FRESH_MS = 60_000;
 /** A match may begin a little before the file says it does: names and clocks are not exact. */
 const LOOSE_SEC = 150;
+/** A recording begun less than this long ago may still be going: Windows only writes its time of change once it is closed. */
+const MAY_GO_ON_MS = 16 * 3600_000, GROWS_MS = 900;
 
 export type VideoPrefs = { on: boolean; folders: string[] };
-export type Video = { id: string; path: string; name: string; size: number; from: number; to: number; by: "name" | "birth" | "end"; plays: boolean };
+export type Video = { id: string; path: string; name: string; size: number; from: number; to: number; by: "name" | "birth" | "end"; plays: boolean; /** still being recorded */ live?: boolean };
 
 export function readVideos(repo: Repo): VideoPrefs {
   try {
@@ -54,11 +56,14 @@ export function spanOf(name: string, st: { mtime: number; birth: number | null }
   return { from: st.mtime - 4 * 3600_000, to: st.mtime, by: "end" }; // only the end is known: the page finds the length
 }
 
-const idOf = async (path: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(path)))].slice(0, 9).map((b) => b.toString(16).padStart(2, "0")).join("");
+export const idOf = async (path: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(path)))].slice(0, 9).map((b) => b.toString(16).padStart(2, "0")).join("");
 
 export class VideoShelf {
   private seen: { at: number; key: string; list: Video[] } | null = null;
   private job: Promise<Video[]> | null = null;
+  private sizes = new Map<string, number>();
+
+  constructor(private wait = GROWS_MS) {}
 
   async list(folders: string[], fresh = false): Promise<Video[]> {
     const key = folders.join("|");
@@ -95,7 +100,19 @@ export class VideoShelf {
       id: await idOf(path), path, name, size: st.size, plays: !!TYPES[extname(name).toLowerCase()],
       ...spanOf(name, { mtime: st.mtime?.getTime() ?? 0, birth: st.birthtime?.getTime() ?? null }),
     })));
-    return out.sort((a, b) => b.to - a.to);
+    return (await this.going(out)).sort((a, b) => b.to - a.to);
+  }
+
+  /** The recordings OBS is still writing last until now: their size says so, from one look to the next. */
+  private async going(list: Video[], now = Date.now()): Promise<Video[]> {
+    const before = this.sizes, late = list.filter((v) => v.by !== "end" && now - v.from < MAY_GO_ON_MS && now > v.from).sort((a, b) => b.from - a.from).slice(0, 3);
+    this.sizes = new Map(late.map((v) => [v.path, v.size]));
+    const grew = new Set(late.filter((v) => (before.get(v.path) ?? v.size) < v.size)), ask = late.filter((v) => !before.has(v.path));
+    if (ask.length) {
+      await new Promise((r) => setTimeout(r, this.wait));
+      for (const v of ask) if (((await Deno.stat(v.path).catch(() => null))?.size ?? 0) > v.size) grew.add(v);
+    }
+    return list.map((v) => (grew.has(v) ? { ...v, to: Math.max(v.to, now), live: true } : v));
   }
 
   /** The recording that holds a match: one that plays, whose times are the best known, then the one that holds the most of it. */

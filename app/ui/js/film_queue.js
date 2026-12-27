@@ -61,6 +61,6 @@ export function stopReading() {
   stopper?.abort();
 }
 
-const WORDS = { cant_play: "film.e.cantPlay", no_match: "film.e.noMatch", not_seen: "film.e.notSeen" };
+const WORDS = { cant_play: "film.e.cantPlay", no_match: "film.e.noMatch", not_seen: "film.e.notSeen", writing: "film.e.writing" };
 /** What went wrong, in the player's words. */
 export const failure = (t, code) => t(WORDS[code] ?? "common.error", { msg: code });
