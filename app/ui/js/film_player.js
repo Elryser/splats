@@ -7,6 +7,7 @@ import { fmtDuration } from "./format.js";
 import { glyph } from "./glyphs.js";
 import { createThumbs } from "./film_thumbs.js";
 import { drawingPad, paint } from "./film_draw.js";
+import { fileTime, matchTime } from "./vision/place.js";
 
 /** What is shown around a moment, in seconds. */
 export const BEFORE = 8, AFTER = 2.5;
@@ -24,11 +25,13 @@ const remember = (v) => {
     localStorage.setItem(KEEP, JSON.stringify(v));
   } catch { /* private window */ }
 };
+/** Where the match is in the file: in one piece, a little before and after included, or in several (a replay, paused and wound). */
+const segsOf = (c) => c.segs ?? [[Math.max(0, c.start - LEAD), c.start + c.len + TAIL, Math.max(-LEAD, -c.start)]];
 const times = (n) => `×${String(n).replace(".", t("film.point"))}`;
 
 /**
  * @param {{ onTime?: (sec: number | null) => void, onPart?: (i: number | null) => void, onNote?: ((n: { t: number, text: string, draw: any[] }) => Promise<any>) | null }} o
- * @returns the element, with `load(clip)`, `go(sec)`, `run(parts)`, `now()`, `leave()`, `stop()`, `thumbs`, `keysFrom(around)`
+ * @returns the element, with `load(clip)`, `go(sec)`, `run(parts)`, `side(views)`, `now()`, `leave()`, `stop()`, `thumbs`, `keysFrom(around)`
  */
 export function createPlayer({ onTime, onPart, onNote = null } = {}) {
   const kept = recall(), thumbs = createThumbs();
@@ -37,7 +40,7 @@ export function createPlayer({ onTime, onPart, onNote = null } = {}) {
   v.volume = kept.volume ?? 0.8;
   v.muted = kept.muted ?? false;
 
-  const pad = drawingPad(), sheet = h("div", { class: "vp-sheet" }, v, pad.el);
+  const pad = drawingPad(), sheet = h("div", { class: "vp-sheet" }, v, pad.el), label = h("figcaption", { hidden: true }), wall = h("div", { class: "vp-wall" }, h("figure", { class: "main" }, sheet, label));
   const big = h("button", { type: "button", class: "vp-big", "aria-label": t("film.k.play"), onClick: () => toggle() }, glyph("play", 34));
   const said = h("p", { class: "vp-said", hidden: true, role: "status" }), word = h("p", { class: "vp-word", hidden: true });
   const small = h("canvas", { width: 208, height: 117 }), peek = h("div", { class: "vp-peek", hidden: true }, small, h("b", { class: "num" }));
@@ -66,11 +69,13 @@ export function createPlayer({ onTime, onPart, onNote = null } = {}) {
       document.pictureInPictureEnabled ? button("small", "small", "I", () => (document.pictureInPictureElement ? document.exitPictureInPicture() : v.requestPictureInPicture()).catch(() => {}), { class: "vp-b wide" }) : null,
       button("keys", "keys", "?", () => (help.hidden = !help.hidden), { class: "vp-b wide" }), button("full", "full", "F", () => whole())));
   const noteBox = h("div", { class: "vp-note", hidden: true });
-  const stage = h("div", { class: "vp-stage" }, sheet, word, said, big, help, line, bar);
+  const stage = h("div", { class: "vp-stage" }, wall, word, said, big, help, line, bar);
   const el = h("div", { class: "vp", tabindex: "-1" }, stage, noteBox);
 
   // ---- where we are
-  const now = () => v.currentTime - (clip?.start ?? 0), from = () => Math.max(-LEAD, -(clip?.start ?? 0)), to = () => (clip?.len ?? 0) + TAIL;
+  let segs = [], held = 0;
+  /** The time of the match on the picture; between two stretches of a replay, the last one known. */
+  const now = () => (held = matchTime(segs, v.currentTime) ?? held), from = () => (clip?.segs ? 0 : segs[0]?.[2] ?? 0), to = () => (clip?.len ?? 0) + (clip?.segs ? 0 : TAIL);
   const toShare = (s) => Math.min(1, Math.max(0, (s - from()) / (to() - from() || 1)));
   const show = () => {
     const s = now(), p = toShare(s);
@@ -87,6 +92,8 @@ export function createPlayer({ onTime, onPart, onNote = null } = {}) {
     cancelAnimationFrame(raf);
     show();
     if (run && !run.done && now() >= run.parts[turn].to) nextPart();
+    else if (clip && !v.paused && !v.seeking) onward();
+    together();
     if (!v.paused) raf = requestAnimationFrame(follow);
   };
   const state = () => {
@@ -118,6 +125,7 @@ export function createPlayer({ onTime, onPart, onNote = null } = {}) {
   /** The same file is kept open from one match to the next. */
   function load(c) {
     clip = c;
+    segs = segsOf(c);
     if (id !== c.id) {
       id = c.id;
       ready = new Promise((ok) => v.addEventListener("loadedmetadata", ok, { once: true }));
@@ -132,8 +140,72 @@ export function createPlayer({ onTime, onPart, onNote = null } = {}) {
   }
   async function place(s, start = true) {
     await ready;
-    v.currentTime = Math.max(0, Math.min(clip.start + s, (v.duration || 1e9) - 0.05));
+    let at = fileTime(segs, s, v.currentTime);
+    if (at === null) {
+      // Not filmed there: the nearest that was.
+      const near = segs.flatMap(([a, b, m]) => [[a, m], [b - 0.1, m + b - a]]).sort((p, q) => Math.abs(p[1] - s) - Math.abs(q[1] - s))[0];
+      at = near[0];
+      if (Math.abs(near[1] - s) > 4) tell(t("film.notFilmed"), 2200);
+    }
+    held = matchTime(segs, at) ?? s;
+    v.currentTime = Math.max(0, Math.min(at, (v.duration || 1e9) - 0.05));
     if (start) await v.play().catch(() => {});
+    together(true);
+  }
+  /** At the end of a stretch, the one that carries on; at the end of the match, a stop. */
+  function onward() {
+    if (matchTime(segs, v.currentTime) !== null) return;
+    const next = segs.filter(([a, , m]) => a > v.currentTime && m >= held - 45).sort((p, q) => Math.abs(p[2] - held) - Math.abs(q[2] - held))[0];
+    if (next) v.currentTime = next[0] + Math.max(0, Math.min(held - next[2], next[1] - next[0] - 0.2));
+    else v.pause();
+  }
+
+  // ---- the same moment through several pairs of eyes
+  let tiles = [];
+  /** @param {{ clip: object, name: string, onPick: () => void }[]} list the other views @param {string} [name] of the one being played */
+  function side(list, name = "") {
+    for (const x of tiles) {
+      x.v.pause();
+      x.v.removeAttribute("src");
+      x.v.load();
+      x.el.remove();
+    }
+    tiles = list.map((x) => {
+      const video = h("video", { preload: "auto", playsinline: true, src: `/api/videos/${x.clip.id}` });
+      video.muted = true;
+      const el = h("figure", {}, h("button", { type: "button", "aria-label": x.name, onClick: x.onPick }, video), h("figcaption", {}, x.name));
+      wall.append(el);
+      return { v: video, el, segs: segsOf(x.clip) };
+    });
+    label.hidden = !tiles.length;
+    label.textContent = name;
+    wall.dataset.n = String(tiles.length + 1);
+    stage.classList.toggle("walled", tiles.length > 0);
+    if (tiles.length && zoom.k > 1) magnify();
+    together(true);
+  }
+  /** Every view follows the main one: a little faster or slower when it drifts, a jump when it is far. */
+  function together(jump = false) {
+    if (!tiles.length) return;
+    const m = now(), still = v.paused || v.seeking;
+    for (const x of tiles) {
+      if (x.v.readyState < 1) continue;
+      const at = fileTime(x.segs, m, x.v.currentTime), off = at === null ? null : x.v.currentTime - at;
+      x.el.classList.toggle("away", at === null);
+      if (at === null) {
+        if (!x.v.paused) x.v.pause();
+        continue;
+      }
+      if (still) {
+        if (!x.v.paused) x.v.pause();
+        if (Math.abs(off) > 0.02 && !x.v.seeking) x.v.currentTime = at;
+        continue;
+      }
+      if (jump || Math.abs(off) > 0.4) {
+        if (!x.v.seeking) x.v.currentTime = at + 0.05;
+      } else x.v.playbackRate = Math.max(0.1, v.playbackRate * (1 - Math.max(-0.15, Math.min(0.15, off * 1.4))));
+      if (x.v.paused) x.v.play().catch(() => {});
+    }
   }
   const go = (s, start = true) => {
     leave();
@@ -207,8 +279,8 @@ export function createPlayer({ onTime, onPart, onNote = null } = {}) {
     lens.setAttribute("aria-pressed", String(zoom.k > 1));
   };
   const at = (e) => {
-    const r = stage.getBoundingClientRect(), b = sheet.offsetHeight;
-    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / b };
+    const r = sheet.parentNode.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
   };
   const nearer = (k, p) => {
     const n = Math.min(5, Math.max(1, k)), g = n / zoom.k;
@@ -268,7 +340,8 @@ export function createPlayer({ onTime, onPart, onNote = null } = {}) {
     peek.hidden = false;
     peek.style.left = `clamp(104px, ${p * 100}%, calc(100% - 104px))`;
     peek.lastChild.textContent = fmtDuration(Math.max(0, s));
-    thumbs.now(`/api/videos/${clip.id}`, clip.start + s, small);
+    const at = fileTime(segs, s);
+    if (at !== null) thumbs.now(`/api/videos/${clip.id}`, at, small);
   }
 
   // ---- sound, full screen, what is said on the picture
@@ -368,11 +441,14 @@ export function createPlayer({ onTime, onPart, onNote = null } = {}) {
   Object.assign(el, {
     /** The keys work from everything around the player as well: its list, its line. */
     keysFrom: (around) => around.addEventListener("keydown", keys),
-    load, go, run: start, now, mark, look, leave, thumbs, write,
+    load, go, run: start, side,
+    /** The place in its file of a time of the match, for a picture of it. */
+    fileTime: (c, s) => fileTime(segsOf(c), s), now, mark, look, leave, thumbs, write,
     clip: () => clip, paused: () => v.paused, running: () => !!run?.list, pause: () => v.pause(),
     stop() {
       cancelAnimationFrame(raf);
       thumbs.stop();
+      side([]);
       v.pause();
       v.removeAttribute("src");
       v.load();

@@ -143,7 +143,7 @@ export const seen = (x) => ({ from: Math.max(-2, x.t - BEFORE), to: x.t + AFTER 
 export function momentList(list, { player, line, onEdit, onDrop }) {
   return h("ol", { class: "fm-moments" }, list.map((x) => {
     const shot = player ? h("canvas", { width: 128, height: 72, "aria-hidden": "true" }) : null;
-    if (shot) player.thumbs.later(`/api/videos/${x.clip.id}`, x.clip.start + Math.max(0, x.t - (x.kind === "note" ? 0 : 0.8)), shot);
+    if (shot) player.thumbs.later(`/api/videos/${x.clip.id}`, player.fileTime(x.clip, Math.max(0, x.t - (x.kind === "note" ? 0 : 0.8))) ?? 0, shot);
     const body = [shot, h("span", { class: "fm-what" }, h("span", { class: "fm-line1" }, h("b", { class: "num" }, at(x.t)), h("strong", {}, x.text)), x.where ? h("span", { class: "fm-where" }, x.where) : null,
       x.tags.length ? h("span", { class: "fm-tags" }, x.tags.map(([c, w]) => h("span", { class: c || null }, w))) : null)];
     const here = { onMouseenter: () => line?.cursor(x.t) };
