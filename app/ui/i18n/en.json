@@ -381,7 +381,8 @@
     "around": "Matches around this one",
     "place": "{n} of {total}",
     "inList": "In the list you came from",
-    "inAll": "Among all your matches"
+    "inAll": "Among all your matches",
+    "image": "Match image"
   },
   "search": {
     "meta": "{n} matches · with {w} · against {a}",

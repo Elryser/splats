@@ -8,6 +8,7 @@ import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
 import { mapNoteHere } from "./map_note.js";
+import { matchImage } from "./match_share.js";
 import { duelView } from "./duel.js";
 import { remembered, viewSwitch } from "./filterbar.js";
 import { followMoves, matchNav, neighbours } from "./matchnav.js";
@@ -204,7 +205,7 @@ function classicView(m, ctx, film) {
           ? m.awards.map((x) => h("span", { class: ["medal-chip", x.gold ? "gold" : "silver", x.kind] }, x.kind ? medalIcon(x.kind) : null, x.name))
           : h("span", { class: "dim" }, t("medals.none"))),
       h("div", { class: "between" },
-        h("span", {}, `${t("match.replayCode")} : `, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, t("match.noReplayCode")), " ", replayNote(m.replay)), h("span", { class: "match-links" }, forCaster(m) ? casterButton(ctx, [m.key]) : null, reviewLink(m))),
+        h("span", {}, `${t("match.replayCode")} : `, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, t("match.noReplayCode")), " ", replayNote(m.replay)), h("span", { class: "match-links" }, matchImage(ctx, m), forCaster(m) ? casterButton(ctx, [m.key]) : null, reviewLink(m))),
       journalWidget(ctx, `match:${m.key}`, m.journal), mapNoteHere(ctx, m)),
     storyCard(m),
     film,

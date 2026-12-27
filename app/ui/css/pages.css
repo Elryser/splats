@@ -1144,3 +1144,6 @@ button.st-map:hover { outline: 2px solid var(--muted); outline-offset: 2px; } .s
 .mn-here { display: grid; gap: 10px; justify-items: start; }
 .mn-here:empty { display: none; }
 .mn-here .mn-pen { display: inline-flex; align-items: center; gap: 8px; }
+.mi-box { width: min(860px, calc(100vw - 24px)); }
+.mi-box h2 { margin: 0 0 14px; }
+.mi-box .recap-canvas { width: 100%; height: auto; border-radius: 14px; display: block; }

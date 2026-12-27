@@ -10,6 +10,7 @@ import { img, weaponIcon } from "../img.js";
 import { duelSides, METRICS, scoresOf, territory } from "../duel.js";
 import { journalWidget } from "./journal.js";
 import { mapNoteHere } from "./map_note.js";
+import { matchImage } from "./match_share.js";
 
 /** The figure compared, kept from one match to the next while SPLATS is open. */
 let metric = "ka";
@@ -53,7 +54,7 @@ function verdict(m, story) {
 function who(q, openSheet) {
   const { p } = q;
   const line = p.kills == null ? t("match.disconnected")
-    : [`${p.kills} / ${p.assists} / ${p.deaths}`, h("span", { class: "du-more" }, ` · ${num(p.paint)} p · ×${p.specials ?? 0}`)];
+    : [[p.kills, p.assists, p.deaths].map((v) => v ?? "–").join(" / "), h("span", { class: "du-more" }, ` · ${num(p.paint)} p · ×${p.specials ?? 0}`)];
   return h("button", { type: "button", class: ["du-who", p.isSelf ? "self" : null], "aria-haspopup": "dialog", onClick: () => openSheet(p), title: `${p.weaponName} · ${t("match.kam")} · ${t("match.paint")} · ${t("match.specials")}` },
     weaponIcon(p.weaponImg, p.weaponName, 40),
     h("span", { class: "du-id" },
@@ -133,7 +134,7 @@ export function duelView(m, ctx, { story, gearCell, openSheet, film }) {
           : h("span", { class: "dim" }, t("medals.none")))),
       h("section", { class: "card" }, h("h2", {}, t("match.replayCode")),
         h("div", { class: "du-replay" }, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, t("match.noReplayCode")), replayNote(m.replay)),
-        reviewLink(m) || forCaster(m) ? h("div", { class: "match-links" }, reviewLink(m), forCaster(m) ? casterButton(ctx, [m.key]) : null) : null,
+        h("div", { class: "match-links" }, matchImage(ctx, m), reviewLink(m), forCaster(m) ? casterButton(ctx, [m.key]) : null),
         self ? h("div", {}, buildsLink(ctx, self.weaponId, t("builds.matchLink"))) : null),
       h("section", { class: "card" }, journalWidget(ctx, `match:${m.key}`, m.journal), mapNoteHere(ctx, m))),
   ];

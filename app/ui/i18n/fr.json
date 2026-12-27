@@ -381,7 +381,8 @@
     "around": "Les matchs autour",
     "place": "{n} sur {total}",
     "inList": "Dans la liste d'où tu viens",
-    "inAll": "Parmi tous tes matchs"
+    "inAll": "Parmi tous tes matchs",
+    "image": "Image du match"
   },
   "search": {
     "meta": "{n} matchs · avec {w} · contre {a}",

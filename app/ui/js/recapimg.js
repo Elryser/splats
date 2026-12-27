@@ -3,31 +3,16 @@
 import { h } from "./dom.js";
 import { t } from "./i18n.js";
 
-const W = 1200, H = 675;
+export const W = 1200, H = 675;
 
-function loadImg(src) {
-  return new Promise((resolve) => {
-    if (!src) return resolve(null);
-    const i = new Image();
-    i.onload = () => resolve(i);
-    i.onerror = () => resolve(null);
-    i.src = src;
-  });
-}
-
-/**
- * card = { kicker, title, name, big: { left, right } (wins / losses), lines: [{ label, value, tone }], weapons: [{ img, name }] }
- * tone: "win" | "loss" | null
- */
-export async function drawRecap(card, hideName) {
+/** A blank image: the dark ground, the logo, and the player's name unless they hide it. Shared with the matches' (matchimg.js). */
+export async function paper(name, hideName) {
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
   const g = c.getContext("2d");
   await document.fonts?.ready;
-  const css = getComputedStyle(document.documentElement);
-  const font = css.getPropertyValue("--font").trim() || "sans-serif";
-  const body = font;
+  const css = getComputedStyle(document.documentElement), font = css.getPropertyValue("--font").trim() || "sans-serif";
   const lime = css.getPropertyValue("--win").trim() || "#D6F53D", orange = css.getPropertyValue("--loss").trim() || "#FF8A4C";
   // Background: dark with two ink splashes.
   g.fillStyle = "#121019";
@@ -50,19 +35,45 @@ export async function drawRecap(card, hideName) {
     g.font = `900 34px ${font}`;
     g.fillText("SPLATS", 60, 86);
   }
+  if (!hideName && name) {
+    g.font = `700 24px ${font}`;
+    g.fillStyle = "rgba(255,255,255,0.75)";
+    g.textAlign = "right";
+    g.fillText(name, W - 60, 86);
+    g.textAlign = "left";
+  }
+  return { c, g, font, lime, orange };
+}
+export function foot(g, font) {
+  g.font = `600 16px ${font}`;
+  g.fillStyle = "rgba(255,255,255,0.45)";
+  g.textAlign = "right";
+  g.fillText(t("app.notAffiliated"), W - 60, H - 40);
+  g.textAlign = "left";
+}
+
+export function loadImg(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = () => resolve(null);
+    i.src = src;
+  });
+}
+
+/**
+ * card = { kicker, title, name, big: { left, right } (wins / losses), lines: [{ label, value, tone }], weapons: [{ img, name }] }
+ * tone: "win" | "loss" | null
+ */
+export async function drawRecap(card, hideName) {
+  const { c, g, font, lime, orange } = await paper(card.name, hideName), body = font;
   g.fillStyle = "rgba(255,255,255,0.6)";
   g.font = `800 20px ${body}`;
   g.fillText(card.kicker.toUpperCase(), 60, 140);
   g.fillStyle = "#fff";
   g.font = `900 52px ${font}`;
   g.fillText(card.title, 60, 200);
-  if (!hideName && card.name) {
-    g.font = `700 24px ${body}`;
-    g.fillStyle = "rgba(255,255,255,0.75)";
-    g.textAlign = "right";
-    g.fillText(card.name, W - 60, 86);
-    g.textAlign = "left";
-  }
   // Wins – losses.
   g.font = `900 150px ${font}`;
   g.fillStyle = lime;
@@ -103,42 +114,45 @@ export async function drawRecap(card, hideName) {
     }
     x += 116;
   }
-  g.font = `600 16px ${body}`;
-  g.fillStyle = "rgba(255,255,255,0.45)";
-  g.textAlign = "right";
-  g.fillText(t("app.notAffiliated"), W - 60, H - 40);
-  g.textAlign = "left";
+  foot(g, body);
   return c;
+}
+
+/** A canvas on screen with what to do of it: hide one's name, download, copy. `draw(hide)` gives the canvas. */
+export function imageBox(draw, fileName, onClose) {
+  const box = h("div", { class: "recap-box" }), hide = h("input", { type: "checkbox" });
+  const show = async () => {
+    const canvas = await draw(hide.checked);
+    canvas.className = "recap-canvas";
+    box.replaceChildren(
+      canvas,
+      h("div", { class: "patch-row" },
+        h("label", { class: "check" }, hide, t("share.hideName")),
+        h("a", { class: "btn-small primary", href: canvas.toDataURL("image/png"), download: fileName }, t("share.download")),
+        h("button", { type: "button", class: "btn-small", onClick: async (e) => {
+          const button = e.target;
+          try {
+            const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            button.textContent = t("share.copied");
+          } catch {
+            button.textContent = t("share.copyFailed");
+          }
+        } }, t("share.copy")),
+        onClose ? h("button", { type: "button", class: "btn-small", onClick: onClose }, t("team.cancel")) : null));
+  };
+  hide.addEventListener("change", show);
+  return { el: box, ready: show() };
 }
 
 /** "Image" button: preview, hide-name option, download and copy. */
 export function recapButton(build, fileName) {
-  const box = h("div", { class: "recap-box", hidden: true });
+  const box = h("div", { hidden: true });
   const open = async () => {
-    const hide = h("input", { type: "checkbox" });
-    const show = async () => {
-      const canvas = await drawRecap(await build(), hide.checked);
-      canvas.className = "recap-canvas";
-      const url = canvas.toDataURL("image/png");
-      box.replaceChildren(
-        canvas,
-        h("div", { class: "patch-row" },
-          h("label", { class: "check" }, hide, t("share.hideName")),
-          h("a", { class: "btn-small primary", href: url, download: fileName }, t("share.download")),
-          h("button", { type: "button", class: "btn-small", onClick: async (e) => {
-            try {
-              const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
-              await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-              e.target.textContent = t("share.copied");
-            } catch {
-              e.target.textContent = t("share.copyFailed");
-            }
-          } }, t("share.copy")),
-          h("button", { type: "button", class: "btn-small", onClick: () => (box.hidden = true) }, t("team.cancel"))));
-      hide.addEventListener("change", show, { once: true });
-    };
+    const image = imageBox(async (hide) => await drawRecap(await build(), hide), fileName, () => (box.hidden = true));
+    box.replaceChildren(image.el);
     box.hidden = false;
-    await show();
+    await image.ready;
   };
   return { button: h("button", { type: "button", class: "btn-small", onClick: open }, t("share.image")), box };
 }
