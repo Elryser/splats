@@ -1,0 +1,154 @@
+// Finding the game inside a picture (1.9.5): most recordings are the game itself, but a stream's scene shows it smaller, with things
+// around. The clock gives it away: a black box with bright digits, always in the same place of the game's picture and of the same size.
+import { readClock, spacingScores, STRIP } from "./hud.js";
+
+/** The clock's box in a 1280 x 720 game: the dark frame around the digits, and the digits. */
+const FRAME = { x: 360, y: 32, w: 77, h: 36 }, DIGITS = { x: 371, y: 39, w: 56, h: 21 };
+const SIZES = [1, 0.94, 0.89, 0.84, 0.8, 0.75, 0.71, 2 / 3, 0.62, 0.58, 0.54, 0.5];
+
+/**
+ * @param {Uint8ClampedArray} px a small version of the picture, RGBA
+ * @returns {{ x: number, y: number, w: number, score: number }[]} where the game could be, as parts of the picture's width (x, w) and
+ * height (y); the best first. A game keeps the shape of the picture (16:9).
+ */
+export function candidates(px, w, h) {
+  // Sums of the dark and of the bright points above and left of each point: any rectangle is then four look-ups.
+  const dark = new Int32Array((w + 1) * (h + 1)), bright = new Int32Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let d = 0, b = 0;
+    for (let x = 0; x < w; x++) {
+      const p = (y * w + x) * 4, hi = Math.max(px[p], px[p + 1], px[p + 2]);
+      if (hi < 78) d++;
+      else if (hi > 165) b++;
+      const i = (y + 1) * (w + 1) + x + 1;
+      dark[i] = dark[i - w - 1] + d;
+      bright[i] = bright[i - w - 1] + b;
+    }
+  }
+  const sum = (m, x0, y0, x1, y1) => m[y1 * (w + 1) + x1] - m[y0 * (w + 1) + x1] - m[y1 * (w + 1) + x0] + m[y0 * (w + 1) + x0];
+  const out = [], k0 = w / 1280;
+  for (const z of SIZES) {
+    const k = k0 * z, gw = w * z, gh = h * z, step = 1;
+    const fx = (STRIP.x + FRAME.x) * k, fy = FRAME.y * k, fw = FRAME.w * k, fh = FRAME.h * k, dx = (STRIP.x + DIGITS.x) * k, dy = DIGITS.y * k, dw = DIGITS.w * k, dh = DIGITS.h * k;
+    for (let y = 0; y <= h - gh + 0.5; y += step) {
+      for (let x = 0; x <= w - gw + 0.5; x += step) {
+        const X0 = Math.round(x + fx), Y0 = Math.round(y + fy), X1 = Math.round(x + fx + fw), Y1 = Math.round(y + fy + fh), U0 = Math.round(x + dx), V0 = Math.round(y + dy), U1 = Math.round(x + dx + dw), V1 = Math.round(y + dy + dh);
+        if (X1 > w || Y1 > h) continue;
+        const inner = (U1 - U0) * (V1 - V0), ring = (X1 - X0) * (Y1 - Y0) - inner;
+        const lit = sum(bright, U0, V0, U1, V1) / inner;
+        if (lit < 0.16 || lit > 0.62) continue;
+        const black = (sum(dark, X0, Y0, X1, Y1) - sum(dark, U0, V0, U1, V1)) / ring;
+        if (black < 0.86) continue;
+        out.push({ x: x / w, y: y / h, w: z, score: black - Math.abs(lit - 0.36) * 0.4 });
+      }
+    }
+  }
+  // One answer per neighbourhood.
+  out.sort((a, b) => b.score - a.score);
+  const kept = [];
+  for (const c of out) {
+    if (kept.length >= 40) break;
+    if (!kept.some((q) => Math.abs(q.w - c.w) < 0.03 && Math.abs(q.x - c.x) < 0.012 && Math.abs(q.y - c.y) < 0.02)) kept.push(c);
+  }
+  return kept;
+}
+
+/** The four sides of the clock's black box, where they are in the game: how much darker the inside is, 0 to 1 for each. */
+function box(px) {
+  const W = STRIP.w, light = (x0, y0, x1, y1) => {
+    let n = 0, v = 0;
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++, n++) {
+        const p = (y * W + x) * 4;
+        v += Math.max(px[p], px[p + 1], px[p + 2]);
+      }
+    }
+    return v / n;
+  };
+  const side = (out, inn) => Math.min(Math.max(out - inn, 0), 90) / 90;
+  return side(light(353, 33, 356, 46), light(357, 33, 360, 46)) + side(light(442, 33, 445, 46), light(438, 33, 441, 46)) + side(light(362, 25, 436, 28), light(362, 29, 436, 32)) +
+    side(light(362, 74, 436, 77), light(362, 70, 436, 73));
+}
+
+/** How much a strip looks like the game's: the clock is read, its box and the sides of the eight icons fall in place. */
+export function trial(px) {
+  const c = readClock(px);
+  if (!c || c.sure < 0.75) return null;
+  return { sec: c.sec, sure: c.sure, score: c.sure + Math.max(...spacingScores(px)) / 260 + box(px) * 0.3 };
+}
+
+const FULL = { x: 0, y: 0, w: 1 };
+/** The middle of the clock, as a part of the height. */
+const CLOCK_Y = 50 / 720;
+const near = (a, b, k = 1) => Math.abs(a.w - b.w) < 0.035 * k && Math.abs(a.x + a.w / 2 - b.x - b.w / 2) < 0.012 * k && Math.abs(a.y - b.y) < 0.014 * k;
+
+/** The clocks read at several moments agree: what each shows plus its time gives the same sum. */
+export function agree(reads) {
+  const z = reads.filter((r) => r.sec !== null).map((r) => r.t + r.sec).sort((a, b) => a - b), mid = z[z.length >> 1];
+  return z.length >= 3 && z.filter((v) => Math.abs(v - mid) <= 1.2).length >= Math.max(3, z.length * 0.7) ? mid + 0.5 : null;
+}
+
+/**
+ * The game's place in the pictures of one match, taken a few seconds apart: it does not move, so what holds in all of them is right.
+ * @param {{ t: number, small: Uint8ClampedArray, strip: (rect: { x: number, y: number, w: number }) => Uint8ClampedArray }[]} frames
+ * `strip` gives the strip of the full picture for a rectangle: x and w as parts of the width, y of the height
+ * @param {{ first?: { x: number, y: number, w: number } | null, rest?: () => Promise<void> }} [o] `first`: where it was last time; `rest`: lets the page
+ * breathe between two tries
+ * @returns {Promise<{ rect: { x: number, y: number, w: number }, zero: number } | null>} `zero`: when the clock shows 0:00
+ */
+export async function locate(frames, w, h, { first = null, rest = null } = {}) {
+  const test = (rect) => {
+    const reads = frames.map((f) => ({ t: f.t, r: trial(f.strip(rect)) }));
+    return { rect, score: reads.reduce((a, x) => a + (x.r?.score ?? 0), 0) / frames.length, zero: agree(reads.map((x) => ({ t: x.t, sec: x.r?.sec ?? null }))) };
+  };
+  for (const rect of [first, FULL]) {
+    const r = rect && test(rect);
+    if (r && r.zero !== null) return { rect, zero: r.zero };
+  }
+  // The likely clocks of each picture; the real one comes back in most of them, at the same place.
+  const groups = [];
+  frames.forEach((f, i) => {
+    for (const c of candidates(f.small, w, h)) {
+      const g = groups.find((x) => near(x, c));
+      if (g) {
+        if (!g.in.has(i)) g.sum += c.score;
+        g.in.add(i);
+      } else groups.push({ ...c, sum: c.score, in: new Set([i]) });
+    }
+  });
+  const best = [];
+  for (const g of groups.sort((a, b) => b.in.size - a.in.size || b.sum - a.sum).slice(0, 24)) {
+    best.push(test({ x: g.x, y: g.y, w: g.w }));
+    await rest?.();
+  }
+  best.sort((a, b) => b.score - a.score);
+  let out = null;
+  for (const c of best.slice(0, 3)) {
+    // The clock's centre is known; its size is only roughly: every size around that centre, then small steps.
+    const cx = c.rect.x + c.rect.w / 2, cy = c.rect.y + c.rect.w * CLOCK_Y;
+    let b = c;
+    for (let z = Math.max(0.42, c.rect.w * 0.74); z <= Math.min(1.02, c.rect.w * 1.36); z += 0.012) {
+      for (const d of [-0.002, 0.001]) {
+        const r = test({ x: cx + d - z / 2, y: cy - z * CLOCK_Y, w: z });
+        if (r.score > b.score) b = r;
+      }
+      await rest?.();
+    }
+    for (let step = 0.006; step > 0.0009; step /= 2) {
+      for (let moved = true, n = 0; moved && n < 10; n++) {
+        moved = false;
+        const { x, y, w: z } = b.rect;
+        for (const [d, e, f] of [[-0.5, -CLOCK_Y, 1], [0.5, CLOCK_Y, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]) {
+          const r = test({ x: x + d * step, y: y + e * step, w: z + f * step });
+          if (r.score > b.score + 0.001) {
+            b = r;
+            moved = true;
+          }
+        }
+        await rest?.();
+      }
+    }
+    if (b.zero !== null && (!out || b.score > out.score)) out = b;
+  }
+  return out && { rect: out.rect, zero: out.zero };
+}

@@ -32,8 +32,8 @@ async function videoFor(app: App, playedAt: string, sec: number, shifts = readSh
   if (!p.on || !p.folders.length) return null;
   const from = Date.parse(playedAt), v = VideoShelf.holding(await app.shelf.list(p.folders), from, from + sec * 1000);
   if (!v) return null;
-  const shift = shifts[v.id];
-  return { id: v.id, name: v.name, plays: v.plays, at: Math.round((from - v.from) / 100) / 10 + (shift ?? 0), found: shift !== undefined, by: v.by, ends: v.to };
+  const shift = shifts[v.id], base = Math.round((from - v.from) / 100) / 10;
+  return { id: v.id, name: v.name, plays: v.plays, base, at: Math.round((base + (shift ?? 0)) * 10) / 10, found: shift !== undefined, by: v.by, ends: v.to };
 }
 
 export async function filmRoute(app: App, acc: string, req: Request, url: URL, o: { remote: boolean; filters: () => Filters }, body: () => Promise<Record<string, unknown>>): Promise<Response | null> {
@@ -71,17 +71,20 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     const b = await body(), film = sides && cleanFilm(b.film, seats, m.durationSec);
     if (!film) return json({ code: "bad_request" }, 400);
     const v = b.video as { id?: unknown; shift?: unknown } | undefined;
-    if (typeof v?.id === "string" && /^[0-9a-f]{18}$/.test(v.id) && typeof v.shift === "number" && Math.abs(v.shift) < 7200) saveShift(app.repo, v.id, v.shift);
+    if (typeof v?.id === "string" && /^[0-9a-f]{18}$/.test(v.id) && typeof v.shift === "number" && Math.abs(v.shift) < 50_000) saveShift(app.repo, v.id, v.shift);
     keepFilm(app.repo, acc, m, "file", film);
   } else if (req.method === "DELETE") app.repo.dropFilm(acc, m.key);
   else if (!get) return null;
-  const kept = app.repo.film(acc, m.key), pref = readVideos(app.repo);
+  const kept = app.repo.film(acc, m.key), pref = readVideos(app.repo), video = await videoFor(app, m.playedAt, m.durationSec), t0 = Date.parse(m.playedAt);
+  // The other matches of the evening: when the recording's clock is far off, their rhythm says which one is which.
+  const near = !video || video.found || o.remote ? [] : app.repo.allMatches({ accountId: acc, from: new Date(t0 - 6 * 3600_000).toISOString(), to: new Date(t0 + 6 * 3600_000).toISOString() })
+    .filter((x) => x.key !== m.key).slice(0, 80).map((x) => ({ at: Math.round((Date.parse(x.playedAt) - t0) / 1000), rule: x.rule }));
   const player = (s: Seat) => ({
     ord: s.ord, team: s.team === "mine" ? "us" : "them", isSelf: s.isSelf, name: s.name, weaponId: s.weaponId, weaponName: loc.name("weapon", s.weaponId, s.weaponName), weaponImg: loc.img("weapon", s.weaponId),
     kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials,
   });
   return json({
     key: m.key, rule: m.rule, duration: m.durationSec, outcome: m.outcome, playedAt: m.playedAt, readable: !!sides, players: sides ? seats.map(player) : [],
-    film: kept?.film ?? null, via: kept?.via ?? null, digest: kept?.digest ?? null, video: await videoFor(app, m.playedAt, m.durationSec), videos: pref.on, asked: pref.on || pref.folders.length > 0,
+    film: kept?.film ?? null, via: kept?.via ?? null, digest: kept?.digest ?? null, video, near, videos: pref.on, asked: pref.on || pref.folders.length > 0,
   });
 }
