@@ -357,8 +357,6 @@
 
 /* What is on screen, followed as it plays (1.9.5): large enough to be read on a phone put next to the TV. */
 .lw { display: grid; gap: 18px; }
-a.mx-tab { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-a.mx-tab[aria-current="page"] { background: var(--text); color: var(--bg); }
 .lw-plain { display: flex; flex-flow: row wrap; align-items: center; gap: 16px 22px; padding: 34px 28px; }
 .lw-plain > div { flex: 1 1 260px; }
 .lw-plain h2 { margin: 0 0 4px; font-size: 26px; }

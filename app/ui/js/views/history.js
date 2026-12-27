@@ -2,7 +2,8 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
 import { delta, L, modeBadge, modeRule, num, pager, pageSize, replayChip, resultPill, scoreText, tintPage, xpDelta } from "./common.js";
-import { barQuery, filterBar, filterState, openAll, pageHead } from "./filterbar.js";
+import { barQuery, filterBar, filterState, openAll } from "./filterbar.js";
+import { matchesHead } from "./matches_head.js";
 import { noMatch } from "./states.js";
 import { img, weaponIcon } from "../img.js";
 
@@ -40,7 +41,7 @@ export async function render(root, ctx) {
     const missed = (await ctx.api.get("/api/missed").catch(() => ({ items: [] }))).items;
     tintPage(filter.group);
     mount(root,
-      pageHead(t("history.title")),
+      matchesHead("history"),
       bar,
       missedNote(missed),
       !list.total ? h("section", { class: "card" }, noMatch(() => { openAll(ctx, filter); replayOnly = false; again(); })) : h("section", { class: "card" },

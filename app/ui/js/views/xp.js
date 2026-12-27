@@ -6,7 +6,7 @@ import { fmtDateTime } from "../format.js";
 import { delta, L, num, pct, RANKED, replayChip, resultPill, tintPage, xpDelta } from "./common.js";
 import { seasonPicker, seasonQuery } from "./seasonpicker.js";
 import { xpChart } from "./xpchart.js";
-import { pageHead } from "./filterbar.js";
+import { matchesHead } from "./matches_head.js";
 import { emptyState } from "./states.js";
 import { ghostCard } from "./ghost.js";
 import { ruleGauges, setChart, setsCard, worthCard } from "./xsets.js";
@@ -78,7 +78,7 @@ export async function render(root, ctx) {
     if (tab !== "season") {
       const body = h("div", { class: "mx-body" });
       mount(root,
-        pageHead(t("xp.title"), tabs),
+        matchesHead("xp", tabs),
         h("div", { class: "fbar", role: "group", "aria-label": t("common.rule"), style: { "--fc": "var(--mode-x)" } },
           h("div", { class: "fbar-modes" }, RANKED.map((x) => h("button", { type: "button", class: "fbar-chip", "aria-pressed": x === rule ? "true" : "false", onClick: () => { rule = x; draw(); } }, t(`rules.${x}`))))),
         body);
@@ -133,7 +133,7 @@ export async function render(root, ctx) {
             h("td", {}, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, "—")));
         }))));
     mount(root,
-      pageHead(t("xp.title"), h("div", { class: "head-side" }, share.button, picker, tabs)),
+      matchesHead("xp", h("div", { class: "head-side" }, share.button, picker, tabs)),
       share.box,
       ruleGauges({ rule, overview, goals, sets, current, onPick: pick }),
       h("div", { class: "xs-row" },

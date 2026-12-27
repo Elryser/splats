@@ -14,6 +14,7 @@ import { applyColors, applyTheme, earlyTheme } from "./theme.js";
 import { activeEvent, countryOf } from "./events.js";
 import { errorCard, loading, setStored } from "./views/states.js";
 import { startWith } from "./views/filterbar.js";
+import { matchesDoor } from "./views/matches_head.js";
 import { startGroup } from "./filter_modes.js";
 import { verdictOf } from "./views/health.js";
 import { pauseFromAlerts } from "./views/pause.js";
@@ -56,9 +57,11 @@ const VIEWS = {
   watch: () => import("./views/watch.js"),
   live: () => import("./views/live.js"),
 };
-const NAV = ["home", "rotations", "sessions", "xp", "maps", "analysis", "team", "history"];
+const NAV = ["home", "rotations", "sessions", "history", "maps", "analysis", "team"];
+/** The matches and the X Battles share one entry (1.9.5): it opens the page looked at last. */
+const navTo = (v) => (v === "history" ? matchesDoor() : `#/${v}`), navName = (v) => t(v === "history" ? "nav.matches" : `nav.${v}`);
 /** Pages reached from a nav entry keep that entry lit. */
-const NAV_OF = { set: "team", opponent: "team", match: "history", session: "sessions", week: "sessions", series: "home", achievements: "profile", review: "analysis", watch: "analysis", live: "analysis", prep: "team" };
+const NAV_OF = { set: "team", opponent: "team", match: "history", xp: "history", session: "sessions", week: "sessions", series: "home", achievements: "profile", review: "analysis", watch: "analysis", live: "analysis", prep: "team" };
 
 const root = document.getElementById("app");
 const ctx = {
@@ -403,7 +406,7 @@ function closeMenu(focusBack = true) {
 function openMenu(current) {
   closeMenu(false);
   const here = NAV_OF[current] ?? current;
-  const link = (v, label, cls = null) => h("a", { href: `#/${v}`, class: cls, "aria-current": v === here ? "page" : null, onClick: () => closeMenu(false) }, label);
+  const link = (v, label, cls = null) => h("a", { href: navTo(v), class: cls, "aria-current": v === here ? "page" : null, onClick: () => closeMenu(false) }, label);
   menuSheet = h("div", {
     class: "menu-sheet", id: "menu-sheet", role: "dialog", "aria-modal": "true", "aria-label": t("nav.main"),
     onKeydown: (e) => { if (e.key === "Escape") closeMenu(); },
@@ -412,7 +415,7 @@ function openMenu(current) {
     h("svg", { width: 22, height: 22, viewBox: "0 0 16 16", "aria-hidden": "true" },
       h("path", { d: "M3 3l10 10M13 3L3 13", stroke: "currentColor", "stroke-width": "2.4", "stroke-linecap": "round" }))),
   h("button", { type: "button", class: "menu-search", onClick: openSearch }, t("pal.open")),
-  h("nav", { class: "menu-big", "aria-label": t("nav.main") }, NAV.map((v) => link(v, t(`nav.${v}`)))),
+  h("nav", { class: "menu-big", "aria-label": t("nav.main") }, NAV.map((v) => link(v, navName(v)))),
   ctx.status?.account
     ? h("div", { class: "menu-small" }, [["profile", "account.profile"], ["settings", "account.settings"], ctx.status.readOnly ? null : ["discord", "discord.title"], ["studio", "studio.title"]].filter(Boolean)
       .map(([v, key]) => link(v, [glyph(v, v === "profile" ? 27 : 23), t(key)], v === "profile" ? "me" : null)))
@@ -465,7 +468,7 @@ function renderHeader(current) {
         // Short in the bar (its full wording on hover): the long one pushed the bar onto two lines.
         s?.demo ? h("span", { class: "badge", title: t("app.demoBadge") }, t("app.demoShort")) : null,
         h("nav", { class: "nav", "aria-label": t("nav.main") },
-          NAV.map((v) => h("a", { href: `#/${v}`, "aria-current": v === (NAV_OF[current] ?? current) ? "page" : null }, t(`nav.${v}`)))),
+          NAV.map((v) => h("a", { href: navTo(v), "aria-current": v === (NAV_OF[current] ?? current) ? "page" : null }, navName(v)))),
         searchButton(),
         resyncBtn,
         acc ? friendsMenu(s.accountId) : null,

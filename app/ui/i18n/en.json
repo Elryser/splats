@@ -19,7 +19,8 @@
     "team": "Team",
     "menu": "Menu",
     "close": "Close the menu",
-    "quick": "Quick access"
+    "quick": "Quick access",
+    "matches": "Matches"
   },
   "header": {
     "searchSoon": "Coming soon",
