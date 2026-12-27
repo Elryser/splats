@@ -960,7 +960,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const now = new Date();
       return json({
         ...deathSummary(rows, reviews), cue: app.repo.getMeta(cueKey(accountId)) ?? "",
-        todo: toReview(rows, reviews).map((m) => ({ ...withReplay(localizeRow(m, loc), patches, now), reviewed: m.reviewed })),
+        todo: toReview(rows, reviews, app.repo.digests(accountId)).map((m) => ({ ...withReplay(localizeRow(m, loc), patches, now), reviewed: m.reviewed })),
       });
     }
     const death = /^\/api\/deaths\/([\w-]+)$/.exec(p);
@@ -977,7 +977,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       return json({
         key: m.key, playedAt: m.playedAt, mode: m.mode, rule: m.rule, stageName: lm.stageName, outcome: m.outcome, myScore: m.myScore, theirScore: m.theirScore,
         replayCode: m.replayCode, replay: lm.replay, deaths: lost, causes: readDeaths(app.repo.getMeta(deathsKey(accountId)))[m.key]?.c ?? [],
-        next: toReview(app.repo.allMatches({ accountId }), readDeaths(app.repo.getMeta(deathsKey(accountId)))).find((x) => x.key !== m.key)?.key ?? null,
+        next: toReview(app.repo.allMatches({ accountId }), readDeaths(app.repo.getMeta(deathsKey(accountId))), app.repo.digests(accountId)).find((x) => x.key !== m.key)?.key ?? null,
       });
     }
     if (req.method === "POST" && p === "/api/cue") {

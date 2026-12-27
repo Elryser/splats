@@ -69,9 +69,10 @@ export function deathSummary(rows: MatchRow[], reviews: DeathReviews) {
   return { matches: seen.length, need: Math.max(0, REVIEW_MIN - seen.length), min: REVIEW_MIN, deaths, win, loss, causes: [...known, causes.find((c) => c.id === "unknown")!].filter((c) => c.n), top };
 }
 
-/** The recent matches worth a review: the ones already started, then the losses with a replay, then the losses. */
-export function toReview(rows: MatchRow[], reviews: DeathReviews, limit = 6): (MatchRow & { reviewed: number })[] {
-  const rank = (r: MatchRow) => (reviews[r.key]?.c.length ? 0 : r.outcome === "loss" ? (r.replayCode ? 1 : 2) : 3);
+/** The recent matches worth a review: the ones already started, then the losses whose recording was read (each death then plays by itself),
+ * those with a replay, then the losses. */
+export function toReview(rows: MatchRow[], reviews: DeathReviews, read: Pick<Set<string>, "has"> = new Set(), limit = 6): (MatchRow & { reviewed: number })[] {
+  const rank = (r: MatchRow) => (reviews[r.key]?.c.length ? 0 : r.outcome === "loss" ? (read.has(r.key) ? 1 : r.replayCode ? 2 : 3) : 4);
   return rows.filter((r) => (r.outcome === "win" || r.outcome === "loss") && (r.deaths ?? 0) > 0)
     .sort((a, b) => b.playedAt.localeCompare(a.playedAt)).slice(0, RECENT)
     .filter((r) => (reviews[r.key]?.c.length ?? 0) < r.deaths!)

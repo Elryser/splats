@@ -9,11 +9,26 @@ import { placeOf } from "../vision/facts.js";
 import { trusted } from "../vision/settle.js";
 import { glyph } from "../glyphs.js";
 import { createPlayer } from "../film_player.js";
+import { footage } from "../footage.js";
+import { videoSetup } from "./video_setup.js";
 import { failure, followReading, readFilms, reading, stopReading } from "../film_queue.js";
 import { at, cast, clipMaker, deathItems, eight, fightItems, figures, killItems, momentList, moments, phaseRows, runItems, seen, specialItems, timeline, workOn } from "./film_parts.js";
 import { eyesBar, viewPanel } from "./film_views.js";
 import { twinPanel } from "./film_twins.js";
 
+const NO_KEY = "splats.noVideos";
+const declined = () => {
+  try {
+    return localStorage.getItem(NO_KEY) === "1";
+  } catch {
+    return true;
+  }
+};
+const decline = () => {
+  try {
+    localStorage.setItem(NO_KEY, "1");
+  } catch { /* private window: it asks again */ }
+};
 const LISTS = ["all", "deaths", "kills", "fights", "runs", "specials", "notes"];
 
 /** The whole block of the match's page. Empty when there is neither a recording nor a film. */
@@ -22,25 +37,21 @@ export function filmBlock(ctx, m) {
   const head = h("div", { class: "between fm-head" }), warn = h("p", { class: "fm-warn", hidden: true }), eyes = h("div", {}), extra = h("div", {}), side = h("div", { class: "fm-side" }), time = h("div", { class: "fm-under-video" }), more = h("div", { class: "fm-more" });
   const body = h("div", { class: "fm-body" }, side, time), box = h("section", { class: "card fm", id: "film", hidden: true }, head, warn, eyes, extra, body, more);
   const clips = clipMaker([m.stageName, t(`rulesShort.${m.rule}`)].join(" "));
-  let d = null, player = null, line = null, panel = null, twin = null, gone = false, who = null, what = "all", wall = false, shown = null, noteWho = null;
+  let d = null, tape = null, player = null, line = null, panel = null, twin = null, gone = false, who = null, what = "all", wall = false, shown = null, noteWho = null;
 
   const keep = async (notes) => {
     const r = await ctx.api.post(`${path}/notes`, { notes }).catch(() => null);
     if (r) draw({ ...d, notes: r.notes });
   };
   const same = (a, b) => a.t === b.t && a.text === b.text;
-  /** The recordings of the match, with whose eyes each has. */
-  const views = () => {
-    const c = cast(d), all = [...(d.video?.plays ? [{ who: c.me, id: d.video.id, start: d.video.at }] : []), ...(d.views ?? [])];
-    // A moment OBS saved holds a few seconds: it only serves the moments it shows.
-    return all.map((v) => ({ who: v.who, short: !!v.clip, clip: { short: !!v.clip, id: v.id, start: v.start ?? 0, segs: v.segs, len: d.duration, name: all.length > 1 ? (v.who === "top" ? t("film.top") : c.name(v.who)) : null } }));
-  };
-
   function draw(next) {
     d = next;
-    const { film } = d, c = cast(d), notes = d.notes ?? [], all = views(), long = all.filter((v) => !v.short);
-    if (!d.readable || (!film && !all.length && !panel)) return void (box.hidden = true);
+    const { film } = d, c = cast(d), notes = d.notes ?? [];
+    tape = footage(d, { me: c.me, name: (w) => (w === "top" ? t("film.top") : c.name(w)) });
+    const { all, long } = tape;
+    if (!d.readable || (!film && !all.length && !panel)) return invite();
     box.hidden = false;
+    box.classList.remove("asks");
     who ??= c.me;
     const ok = film && trusted(film);
     mount(head, h("h2", {}, t("film.title")), film && d.own !== false ? h("span", { class: ["tag-pill", ok ? "win" : "loss"], title: t("film.checkHelp") }, t("film.check", { n: film.check.seen, of: film.check.of }), film.check.kills ? ` · ${t("film.checkKills", { n: Math.min(...film.check.kills), of: film.check.kills[1] })}` : null) : null);
@@ -78,11 +89,35 @@ export function filmBlock(ctx, m) {
       film && d.own !== false && d.video?.plays && pc ? h("p", { class: "fm-again" }, h("button", { type: "button", class: "btn-small", onClick: () => readFilms([m.key]) }, t("film.readAgain")), progress()) : null);
   }
 
+  /** No recording and no film: one line to link the recordings, once, or to add one of this match. */
+  function invite() {
+    const ask = pc && d.readable && d.own !== false && (d.videos || (!d.asked && !declined()));
+    box.hidden = !ask;
+    box.classList.toggle("asks", !!ask);
+    if (!ask) return;
+    if (d.videos) return mount(head, h("button", { type: "button", class: "btn-small", onClick: add }, glyph("zoom", 16), t("film.addOne")));
+    const link = h("button", { type: "button", class: "btn-small", onClick: async () => {
+      link.disabled = true;
+      const set = await ctx.api.get("/api/videos").catch(() => null);
+      if (set) mount(extra, h("p", { class: "muted" }, t("videos.help")), videoSetup(ctx, set, async () => {
+        const next = await ctx.api.get(path).catch(() => null);
+        if (next?.video || next?.film) {
+          mount(extra);
+          draw(next);
+        }
+      }));
+    } }, t("videos.link"));
+    mount(head, h("p", {}, h("strong", {}, t("film.invite")), " ", h("span", { class: "muted" }, t("film.inviteHelp"))), h("div", { class: "fm-invite" }, link, h("button", { type: "button", class: "btn-small", onClick: () => {
+      decline();
+      box.hidden = true;
+    } }, t("film.inviteNo"))));
+  }
+
   /** The view of the player chosen when there is one, else the one being watched, else the first. */
   function show(all, lists) {
     player ??= createPlayer({
       onTime: (s) => line?.cursor(s),
-      onPart: (i) => side.querySelectorAll(".fm-reel").forEach((b) => b.setAttribute("aria-pressed", String(i !== null))),
+      onPart: (i) => side.querySelectorAll(".fm-reel[aria-pressed]").forEach((b) => b.setAttribute("aria-pressed", String(i !== null))),
       noteFor: (old) => {
         const c = cast(d);
         noteWho = h("select", { class: "input", "aria-label": t("film.noteFor") }, h("option", { value: "" }, t("film.forAll")), d.players.filter((p) => p.team === "us").map((p) => h("option", { value: String(p.ord) }, c.name(p.ord))));
@@ -96,7 +131,7 @@ export function filmBlock(ctx, m) {
       body.prepend(player);
       player.keysFrom(box);
     }
-    const long = all.filter((x) => !x.short), list = long.length ? long : all, v = list.find((x) => x.who === who) ?? list.find((x) => x.who === shown?.who) ?? list[0], first = !shown, moved = shown && (shown.clip.id !== v.clip.id || shown.clip.start !== v.clip.start || shown.who !== v.who), now = first ? 0 : player.now(), paused = player.paused();
+    const { long } = tape, list = long.length ? long : all, v = list.find((x) => x.who === who) ?? list.find((x) => x.who === shown?.who) ?? list[0], first = !shown, moved = shown && (shown.clip.id !== v.clip.id || shown.clip.start !== v.clip.start || shown.who !== v.who), now = first ? 0 : player.now(), paused = player.paused();
     shown = v;
     player.load({ ...v.clip, marks: lists.all.map((x) => ({ t: x.t, kind: x.kind, text: x.note?.text, draw: x.note?.draw })) });
     if (first || moved) player.go(v.short ? v.clip.segs[0][2] : Math.max(0, now), !first && !paused);
@@ -120,19 +155,7 @@ export function filmBlock(ctx, m) {
     draw(d);
   }
 
-  /** A replay seldom holds the whole match: the view being watched when it shows that time, else one that does. With nothing but
-   * the moments OBS saved, null for a time none of them shows. */
-  function at1(s) {
-    const holds = (v) => !v.clip.segs || v.clip.segs.some(([a, b, m]) => s >= m && s <= m + b - a), all = views(), v = shown && holds(shown) ? shown : all.find((x) => !x.short && holds(x)) ?? all.find(holds);
-    return v ? v.clip : shown && !shown.short ? shown.clip : null;
-  }
-  /** A part of the match as the recordings have it, cut to what a short one holds; null when none shows it. */
-  function part(p, marks = []) {
-    const clip = at1(p.from) ?? at1((p.from + p.to) / 2) ?? at1(p.to);
-    if (!clip) return null;
-    const [a, b, m] = clip.short ? clip.segs[0] : [0, 1e6, -1e3], from = Math.max(p.from, m), to = Math.min(p.to, m + b - a - 0.1);
-    return to - from >= 1 ? { ...p, from, to, clip: { ...clip, marks } } : null;
-  }
+  const at1 = (s) => tape.at(s, shown), part = (p, marks) => tape.part(p, { now: shown, marks });
   async function pickTime(s) {
     const clip = at1(s);
     if (!clip) return;

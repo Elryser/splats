@@ -52,7 +52,7 @@ export function sessionFilm(ctx, matches) {
     if (moments.length) {
       if (!player) {
         player = createPlayer({ onTime: () => {}, onPart: (i) => {
-          side.querySelectorAll(".fm-reel").forEach((b) => b.setAttribute("aria-pressed", String(i !== null)));
+          side.querySelectorAll(".fm-reel[aria-pressed]").forEach((b) => b.setAttribute("aria-pressed", String(i !== null)));
           side.querySelectorAll(".fm-moments li").forEach((li, n) => li.classList.toggle("on", n === i));
           if (i !== null) side.querySelectorAll(".fm-moments li")[i]?.scrollIntoView({ block: "nearest" });
           here();

@@ -5552,7 +5552,13 @@
     "reviewTitleOne": "What your video says ({n} match read)",
     "reviewNone": "Read a match you recorded, and what comes back from one match to the next will show here: what goes well, what costs, and which of your team's specials work together.",
     "often": "What comes back most",
-    "oftenWell": "What goes well"
+    "oftenWell": "What goes well",
+    "addOne": "Add a video of this match",
+    "invite": "Do you record your matches?",
+    "inviteHelp": "SPLATS finds the video of each one, and reads it for you.",
+    "inviteNo": "No thanks",
+    "by": "by {name}, {weapon}",
+    "byMe": "by you"
   },
   "role": {
     "aggro": "Frontline",

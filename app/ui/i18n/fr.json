@@ -5552,7 +5552,13 @@
     "reviewTitleOne": "Ce que dit ta vidéo ({n} match lu)",
     "reviewNone": "Lis un match filmé, et ce qui revient d'un match à l'autre s'affichera ici : tes points forts, ce qui coûte, et les spéciaux qui marchent ensemble dans ton équipe.",
     "often": "Ce qui revient le plus",
-    "oftenWell": "Tes points forts"
+    "oftenWell": "Tes points forts",
+    "addOne": "Ajouter une vidéo de ce match",
+    "invite": "Tu enregistres tes matchs ?",
+    "inviteHelp": "SPLATS retrouve la vidéo de chacun, et la lit pour toi.",
+    "inviteNo": "Non merci",
+    "by": "par {name}, {weapon}",
+    "byMe": "par toi"
   },
   "role": {
     "aggro": "Aggro",

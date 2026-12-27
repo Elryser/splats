@@ -143,12 +143,20 @@ export function moments(d, who) {
   return list.sort((a, b) => a.t - b.t);
 }
 
+/** Who put this place down at that time, when the one who did was filmed too: a teammate's recording, or the replay through their eyes.
+ * @returns {number | null} their number on SplatNet's list */
+export function killer(d, place, s) {
+  const c = cast(d), near = (l) => l?.some(([x, k]) => k === place && x > s - 1.2 && x < s + 2.2);
+  return d.film.who.find((ord, k) => ord !== null && k > 3 !== place > 3 && near(c.eyes(ord)?.kills)) ?? null;
+}
+
 /** Each death of one of the eight. */
 export function deathItems(d, who) {
-  const c = cast(d), mine = c.mine(who), eyes = c.eyes(who);
+  const c = cast(d), mine = c.mine(who), eyes = c.eyes(who), place = placeOf(d.film, who);
   return deathsOf(d.film, who).map((x) => {
-    const g = eyes ? gaugeAt({ ...d.film, eyes }, x.t - 0.3) : null;
-    return { t: x.t, kind: "death", text: t(mine ? "film.death" : "film.deathOf", { us: x.us, them: x.them, name: c.name(who) }), bad: x.us < x.them, tags: [
+    const g = eyes ? gaugeAt({ ...d.film, eyes }, x.t - 0.3) : null, by = killer(d, place, x.t);
+    return { t: x.t, kind: "death", text: t(mine ? "film.death" : "film.deathOf", { us: x.us, them: x.them, name: c.name(who) }), bad: x.us < x.them, by, tags: [
+      by === null ? null : ["", c.mine(by) ? t("film.byMe") : t("film.by", { name: c.name(by), weapon: c.player(by)?.weaponName ?? "?" })],
       x.first ? ["bad", t("film.first")] : null, x.special ? ["bad", t("film.lost")] : g !== null && g >= 50 ? ["bad", t("film.gaugeAt", { n: g })] : null, x.traded ? ["good", t("film.traded")] : null, x.after ? ["", t("film.after", { n: x.after })] : null,
       x.theirGain >= COSTLY ? ["bad", t(who === c.me || placeOf(d.film, who) < 4 ? "film.cost" : "film.costThem", { n: x.theirGain })] : null,
     ].filter(Boolean) };

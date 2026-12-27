@@ -9,6 +9,8 @@ import { draw, type Place } from "./vision_draw.ts";
 import { deaths, type Film } from "../app/ui/js/vision/facts.js";
 import { join } from "node:path";
 
+// deno-lint-ignore no-explicit-any
+type Any = any;
 const UP: Place[] = Array(8).fill("up");
 const bmp = (strip: Uint8ClampedArray | null) => {
   const W = 1280, H = 720, line = W * 3, out = new Uint8Array(54 + line * H).fill(60), v = new DataView(out.buffer);
@@ -28,7 +30,7 @@ const make = async () => {
   await app.sync!.runOnce();
   const ask = async (path: string, o: { method?: string; body?: unknown } = {}, readOnly = false) => {
     const r = await handle(new Request(`http://127.0.0.1:47391${path}`, { method: o.method ?? (o.body === undefined ? "GET" : "POST"), headers: { "x-splats": "1", "content-type": "application/json", host: "127.0.0.1:47391" }, body: o.body === undefined ? undefined : JSON.stringify(o.body) }), app, 47391, { readOnly });
-    return { status: r.status, d: r.headers.get("content-type")?.includes("json") ? await r.json() : await r.bytes() } as { status: number; d: any };
+    return { status: r.status, d: r.headers.get("content-type")?.includes("json") ? await r.json() : await r.bytes() } as { status: number; d: Any };
   };
   return { app, ask };
 };

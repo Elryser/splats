@@ -8,6 +8,7 @@ import { fmtDateTime, fmtDuration } from "../format.js";
 import { L, modeBadge, pct, replayChip, replayNote, scoreText } from "./common.js";
 import { emptyState, needGauge } from "./states.js";
 import { createPlayer } from "../film_player.js";
+import { footage } from "../footage.js";
 import { cast, deathItems, figures, seen } from "./film_parts.js";
 
 const CAUSES = ["place", "duel", "flank", "special", "outnumbered", "rush"];
@@ -35,7 +36,8 @@ export async function render(root, ctx, key) {
     return;
   }
   const film = await ctx.api.get(`/api/film/${encodeURIComponent(key)}`).catch(() => null), falls = film?.film ? deathItems(film, cast(film).me) : [];
-  const player = falls.length && film.video?.plays ? createPlayer() : null;
+  // The recording of the match, or the few seconds OBS saved at each death.
+  const tape = falls.length ? footage(film, { me: cast(film).me }) : null, parts = falls.map((x) => tape.part(seen(x), { marks: falls.map((y) => ({ t: y.t, kind: y.kind })) })), player = parts.some(Boolean) ? createPlayer() : null;
   let causes = d.causes, sending = Promise.resolve(), shown = -1;
   const note = h("p", { class: "error rv-error", role: "alert" });
   // Saved at each touch, one after the other, so a review stopped halfway is kept.
@@ -49,7 +51,7 @@ export async function render(root, ctx, key) {
   const play = (k) => {
     if (!player || shown === k) return;
     shown = k;
-    if (falls[k]) player.run([seen(falls[k])], { again: true });
+    if (parts[k]) player.run([parts[k]], { again: true });
     else player.leave() ?? player.pause();
   };
   const draw = () => {
@@ -69,7 +71,7 @@ export async function render(root, ctx, key) {
           fall ? h("p", { class: "rv-fall" }, h("b", { class: "num" }, fmtDuration(fall.t)), h("span", {}, fall.text), fall.tags.map(([c, w]) => h("span", { class: c || null }, w))) : null,
           h("p", { class: "rv-help" }, done
             ? n(best) > 1 ? t("rv.here", { cause: t(`rv.c.${best}`), n: n(best) }) : t("rv.hereNone")
-            : t(player ? "rv.watch" : k ? "rv.touch" : falls.length ? "rv.howAt" : "rv.how")),
+            : t(parts[k] ? "rv.watch" : k ? "rv.touch" : falls.length ? "rv.howAt" : "rv.how")),
           h("div", { class: "rv-grid" }, CAUSES.map((id) =>
             h("button", { type: "button", class: ["rv-cause", n(id) ? "on" : null, id === "outnumbered" && fall?.bad ? "seen" : null], disabled: done, onClick: () => save([...causes, id]) },
               h("span", {}, causeIcon(id), n(id) ? h("b", { class: "num" }, n(id)) : null), h("strong", {}, t(`rv.c.${id}`))))),
@@ -85,7 +87,7 @@ export async function render(root, ctx, key) {
   };
   mount(root, page);
   if (player) {
-    player.load({ id: film.video.id, start: film.video.at, len: film.duration, marks: falls.map((x) => ({ t: x.t, kind: x.kind })) });
+    player.load(parts.find(Boolean).clip);
     player.keysFrom(page);
   }
   draw();

@@ -411,3 +411,6 @@ a.mx-tab[aria-current="page"] { background: var(--text); color: var(--bg); }
   .lw-next li > b { width: 76px; }
   .lw-plain { padding: 24px 18px; }
 }
+.fm.asks { padding: 12px 18px; }
+.fm.asks p { margin: 0; }
+.fm-invite { display: flex; gap: 8px; }

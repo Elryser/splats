@@ -34,6 +34,8 @@ Deno.test("matches to review: the one started first, then losses with a replay, 
   const list = toReview([win, loss, replay, started, done, clean], { [started.key]: { c: ["duel"], at: "a" }, [done.key]: { c: ["duel"], at: "a" } });
   assertEquals(list.map((m) => m.key), [started.key, replay.key, loss.key, win.key]);
   assertEquals(list[0].reviewed, 1);
+  // 1.9.5: a loss whose recording was read comes before the others, its deaths play by themselves.
+  assertEquals(toReview([win, loss, replay, started], { [started.key]: { c: ["duel"], at: "a" } }, new Set([loss.key, win.key])).map((m) => m.key), [started.key, loss.key, replay.key, win.key]);
 });
 
 Deno.test("a mark is a name and a day that has come", () => {
