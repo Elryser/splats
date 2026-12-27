@@ -2,7 +2,10 @@
 import type { Repo, UserTeam } from "../db/repo.ts";
 import type { Localizer } from "../lexicon/localize.ts";
 import { localizeRow } from "../analyze/localize_payload.ts";
-import { buildRoster, buildSets, groupOpponents, matchOwners, nameOf, nameTeam, setReport, type TeamNames } from "./sets.ts";
+import { buildRoster, buildSets, groupOpponents, nameOf, nameTeam, setReport, type TeamNames } from "./sets.ts";
+import { accept, chainOf, eraName, ownersOf, type Proposal, proposals, refuse, refused, spanTeams } from "./era_api.ts";
+import { findTeams } from "./eras.ts";
+import { pairs, withWithout } from "./together.ts";
 import { withReplay } from "../analyze/replay_status.ts";
 import { paintHeavy, profilesByMap } from "../analyze/composition.ts";
 import { SMALL_SAMPLE } from "../config.ts";
@@ -66,9 +69,9 @@ const RULE_ORDER: Rule[] = ["zones", "tower", "rainmaker", "clams", "turf", "tri
 /** The keys of the matches one of your teams played (its Maps tab); null when that team does not exist. */
 export function teamMatchKeys(repo: Repo, accountId: string, teamId: number): Set<string> | null {
   const all = load(repo, accountId);
-  const teams = repo.teams(accountId);
+  const teams = spanTeams(repo, accountId);
   if (!teams.some((t) => t.id === teamId)) return null;
-  const owners = matchOwners(all.rows, teams.map((t) => ({ id: t.id, members: t.members.map((m) => m.id) })));
+  const owners = ownersOf(all.rows, teams);
   return new Set(teamSets(all, owners, teamId).flatMap((s) => s.matches.map((m) => m.key)));
 }
 
@@ -78,8 +81,8 @@ export function teamMatchKeys(repo: Repo, accountId: string, teamId: number): Se
  */
 export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamId: number | null = null, rule: string | null = null) {
   const all = load(repo, accountId);
-  const teams = repo.teams(accountId);
-  const owners = matchOwners(all.rows, teams.map((t) => ({ id: t.id, members: t.members.map((m) => m.id) })));
+  const teams = spanTeams(repo, accountId);
+  const owners = ownersOf(all.rows, teams);
   const owner = new Map(all.sets.map((s) => [s.id, setOwner(s, owners)]));
   const team = teamId == null ? null : teams.find((t) => t.id === teamId) ?? undefined;
   if (team === undefined) return null;
@@ -103,8 +106,15 @@ export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamI
     const ss = teamSets(all, owners, id);
     return { sets: ss.length, wins: ss.filter((s) => s.result === "win").length, losses: ss.filter((s) => s.result === "loss").length };
   };
+  const chain = team ? chainOf(teams, team.id) : [];
   return {
     team,
+    /** 1.9.4: the pages of this team's life when it started again, and what its scrims suggest. */
+    chain: chain.length > 1 ? chain.map((t) => {
+      const ss = teamSets(all, owners, t.id);
+      return { id: t.id, name: t.name, event: t.event, from: t.since ?? ss[0]?.start ?? null, to: t.until ?? null, players: t.members.length + 1, ...record(t.id) };
+    }) : [],
+    news: proposals(findTeams(all.sets), all.rows, teams, refused(repo, accountId)).filter((p) => !team || ("teamId" in p && p.teamId === team.id)).map(told),
     teams: teams.map((t) => ({ ...t, ...record(t.id) })),
     /** Everyone who played on your side in private battles: the pool to build a team from. */
     pool: buildRoster(all.rows).filter((p) => !p.isSelf).map((p) => ({ id: p.id, name: p.name, nameId: p.nameId, matches: p.matches })),
@@ -118,6 +128,9 @@ export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamI
     opponents: opps,
     rules,
     rule: only,
+    /** 1.9.4: what each pair wins together, and the players on trial. */
+    pairs: pairs(shown, repo.weaponInfo(), team ? team.members.map((m) => m.id) : undefined),
+    tried: team ? onTrial(repo, accountId, team.id).map((id) => ({ id, name: team.members.find((m) => m.id === id)?.name ?? "?", ...withWithout(rows, id) })) : [],
     roster: (team ? teamRoster(shown, team) : buildRoster(shown)).map((p) => ({ ...p, weapons: p.weapons.map(weapon) })),
     // Your side's profile by map and mode (1.3.8), never exact lineups.
     comps: (() => {
@@ -126,6 +139,50 @@ export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamI
         .map((c) => ({ ...c, stageName: loc.name("stage", c.stageId, c.stageName), stageImg: loc.img("stage", c.stageId) }));
     })(),
   };
+}
+
+const tryKey = (acc: string) => `teamTry:${acc}`;
+function trying(repo: Repo, acc: string): Record<string, string[]> {
+  try {
+    const v = JSON.parse(repo.getMeta(tryKey(acc)) ?? "{}");
+    return v && typeof v === "object" ? v : {};
+  } catch {
+    return {};
+  }
+}
+const onTrial = (repo: Repo, acc: string, team: number) => trying(repo, acc)[team] ?? [];
+
+/** Puts a player of a team on trial, or takes them off it. It stays in SPLATS: nothing of it is told anywhere. */
+export function setTrial(repo: Repo, acc: string, teamId: number, id: string, on: boolean): boolean {
+  const team = repo.teams(acc).find((t) => t.id === teamId), all = trying(repo, acc);
+  if (!team?.members.some((m) => m.id === id)) return false;
+  const rest = (all[teamId] ?? []).filter((x) => x !== id);
+  repo.setMeta(tryKey(acc), JSON.stringify({ ...all, [teamId]: on ? [...rest, id].slice(-4) : rest }));
+  return true;
+}
+
+/** The team's scrims with this player and without them; null when the team or the player is not known. */
+export function playerInTeam(repo: Repo, accountId: string, teamId: number, id: string) {
+  const all = load(repo, accountId), teams = spanTeams(repo, accountId), team = teams.find((t) => t.id === teamId), m = team?.members.find((x) => x.id === id);
+  if (!team || !m) return null;
+  return { id, name: m.name, on: onTrial(repo, accountId, teamId).includes(id), ...withWithout(teamSets(all, ownersOf(all.rows, teams), teamId).flatMap((s) => s.rows), id) };
+}
+
+/** A proposal as the page tells it. */
+function told(p: Proposal) {
+  const { era } = p, few = (l: { id: string; name: string }[]) => l.map((x) => ({ id: x.id, name: x.name }));
+  return {
+    id: p.id, kind: p.kind, name: p.name, teamId: "teamId" in p ? p.teamId : null, from: era.from, to: era.to, wins: era.wins, losses: era.losses, sets: era.sets.length, players: few(era.players.slice(0, 7)),
+    why: p.kind === "roster" ? { tag: null, came: few(p.came), gone: few(p.gone), gapDays: 0 } : era.why ? { tag: era.why.tag, came: few(era.why.came), gone: few(era.why.gone), gapDays: era.why.gapDays } : null,
+  };
+}
+
+/** The player's answer to a proposal: `yes` opens its page (or completes the roster), else it is not made again. */
+export function answerNews(repo: Repo, accountId: string, b: { id: string; yes: boolean; name?: string; event?: string }): { id: number | null } | null {
+  const all = load(repo, accountId), found = findTeams(all.sets), p = proposals(found, all.rows, spanTeams(repo, accountId), new Set()).find((x) => x.id === b.id);
+  if (!p) return null;
+  if (!b.yes) refuse(repo, accountId, p.id);
+  return { id: b.yes ? accept(repo, accountId, found, p, { name: b.name ?? eraName(p.era), event: b.event }) : null };
 }
 
 /** Checks and completes a team sent by the page: a name, an optional event, members as player ids, subs among them. */
@@ -154,8 +211,8 @@ export function setPayload(repo: Repo, accountId: string, id: string, loc: Local
     .map((m) => withReplay(localizeRow(m, loc), patches));
   const { players } = setReport(set);
   const { rows: _rows, ...summary } = set;
-  const teams = repo.teams(accountId);
-  const owners = matchOwners(all.rows, teams.map((t) => ({ id: t.id, members: t.members.map((m) => m.id) })));
+  const teams = spanTeams(repo, accountId);
+  const owners = ownersOf(all.rows, teams);
   const mine = teams.find((t) => t.id === setOwner(set, owners));
   return {
     ...summary,

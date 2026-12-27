@@ -225,14 +225,16 @@ export function nameTeam(names: TeamNames, team: Named, name: string): TeamNames
 /**
  * The team you made that played each match: at least 2 of its players (starters or subs) beside you, or all of
  * them if it has fewer, and none of them against you; someone outside the team filling in does not matter.
- * Ties go to the team made first. Match key → team id, or null.
+ * Ties go to the team made first. A team started again (1.9.4, era_api.ts) only owns what was played from its start, or
+ * until its end. Match key → team id, or null.
  */
-export function matchOwners(rows: TeamRow[], teams: { id: number; members: string[] }[]): Map<string, number | null> {
+export function matchOwners(rows: TeamRow[], teams: { id: number; members: string[]; since?: string; until?: string }[]): Map<string, number | null> {
   const out = new Map<string, number | null>();
   for (const m of toMatches(rows)) {
     let best: { id: number; n: number } | null = null;
     for (const t of teams) {
       if (!t.members.length || t.members.some((id) => m.enemies.includes(id))) continue;
+      if ((t.since && m.playedAt < t.since) || (t.until && m.playedAt >= t.until)) continue;
       const n = t.members.filter((id) => m.allies.includes(id)).length;
       if (n >= Math.min(2, t.members.length) && (!best || n > best.n)) best = { id: t.id, n };
     }

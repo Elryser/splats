@@ -7,6 +7,7 @@ import { img, weaponIcon } from "../img.js";
 import { heatGrid } from "./maps.js";
 import { emptyState } from "./states.js";
 import { boLength, poolCell, poolPicks } from "../team_pool.js";
+import { chainStrip, newsCard, openPlayer, pairsCard, trialCards } from "./teamlife.js";
 
 let tab = "sets";
 /** Pages of the sets list, the opponents and the compos (10, 20 or 50 a page). */
@@ -15,7 +16,7 @@ let setsPage = 0, oppPage = 0, compsPage = 0;
 let rule = null;
 /** null: all private battles; else the id of one of your teams. */
 let teamId = null;
-/** The team form: null (closed), "new", or the team being edited. */
+/** The team form: null (closed), "new", the team being edited, or { again: team } for its new start (1.9.4). */
 let editing = null;
 
 export const oppName = (o) => o.name ?? t("team.teamOf", { name: o.lead });
@@ -120,9 +121,9 @@ function ruleChips(d, redraw) {
       d.rule ?? "all", (x) => { rule = x === "all" ? null : x; compsPage = 0; redraw(); }, t("common.rule")));
 }
 
-function rosterTab(d, redraw) {
+function rosterTab(d, redraw, ctx) {
   const per = (v, digits = 2) => (v == null ? "—" : num(v, digits));
-  return h("section", { class: "card" },
+  return h("div", { class: "stack" }, trialCards(d, ctx, redraw), h("section", { class: "card" },
     ruleChips(d, redraw),
     h("p", { class: "muted set-help" }, d.team ? t("team.rosterHelpTeam") : t("team.rosterHelp")),
     h("div", { class: "table-wrap" }, h("table", { class: "data num" },
@@ -132,22 +133,23 @@ function rosterTab(d, redraw) {
         h("tr", { class: p.isSelf ? "self" : "" },
           h("td", {}, p.isSelf ? h("strong", {}, p.name) : h("a", { href: `#/player/${encodeURIComponent(p.id)}`, style: { color: "var(--text)", fontWeight: 800 } }, p.name),
             p.nameId ? h("span", { class: "dim" }, ` #${p.nameId}`) : null,
-            p.sub ? h("span", { class: "sub-tag" }, t("team.sub")) : null),
+            p.sub ? h("span", { class: "sub-tag" }, t("team.sub")) : null,
+            d.team && !p.isSelf ? h("button", { type: "button", class: "link-btn lf-with", onClick: () => openPlayer(d, p.id, ctx, redraw) }, t("trial.open")) : null),
           h("td", {}, p.matches),
           h("td", { title: t("common.ci", { lo: pct(p.wr.ci.lo), hi: pct(p.wr.ci.hi) }) }, p.wr.n ? pct(p.wr.rate) : "—"),
           h("td", {}, per(p.perMin.kills)), h("td", {}, per(p.perMin.assists)), h("td", {}, per(p.perMin.deaths)),
           h("td", {}, per(p.perMin.specials)), h("td", {}, per(p.perMin.paint, 0)),
           h("td", {}, h("span", { class: "icon-row" }, p.weapons.map((w) => weaponIcon(w.weaponImg, w.weaponName, 26))))))))),
-    h("p", { class: "dim", style: { fontSize: "12px", margin: 0 } }, t("team.perMinNote")));
+    h("p", { class: "dim", style: { fontSize: "12px", margin: 0 } }, t("team.perMinNote"))));
 }
 
 /** Your side's profile by map and mode in the scrims, with the results (1.3.8): never exact lineups. */
 function compsTab(d, redraw) {
-  const head = [ruleChips(d, redraw), h("p", { class: "muted set-help" }, t("team.compsHelp"))];
-  if (!d.comps.length) return h("section", { class: "card" }, ...head, h("p", { class: "muted" }, t("team.noComps")));
+  const head = [ruleChips(d, redraw), h("p", { class: "muted set-help" }, t("team.compsHelp"))], who = pairsCard(d);
+  if (!d.comps.length) return h("div", { class: "stack" }, h("section", { class: "card" }, ...head, h("p", { class: "muted" }, t("team.noComps"))), who);
   const { p, size, shown } = pageOf(d.comps, "teamComps", compsPage);
   compsPage = p;
-  return h("section", { class: "card" }, ...head,
+  return h("div", { class: "stack" }, who, h("section", { class: "card" }, ...head,
     h("div", { class: "table-wrap" }, h("table", { class: "data num" },
       h("thead", {}, h("tr", {}, [t("xp.map"), t("common.rule"), t("team.comp"), t("team.record"), t("analysis.wr")].map((c) => h("th", {}, c)))),
       h("tbody", {}, shown.map((c) =>
@@ -159,7 +161,7 @@ function compsTab(d, redraw) {
           h("td", {}, c.enough ? pct(c.wr.rate) : h("span", { class: "dim" }, t("comp.few", { n: c.wr.n })))))))),
     d.comps.length > 10
       ? pager({ list: "teamComps", page: compsPage, size, total: d.comps.length, onPage: (x) => { compsPage = x; redraw(); }, onSize: () => { compsPage = 0; redraw(); } })
-      : null);
+      : null));
 }
 
 function opponentsTab(d, ctx, redraw) {
@@ -188,7 +190,9 @@ function opponentsTab(d, ctx, redraw) {
 
 /** Create or edit a team: a name, the tournament or league, and its players (from your roster or a search). */
 function teamForm(d, ctx, done) {
-  const cur = editing === "new" ? null : editing;
+  const again = editing.again ?? null, cur = again ?? (editing === "new" ? null : editing);
+  // A new start (1.9.4): the same form, from a day. What was played before stays on the old page.
+  const from = h("input", { class: "input", type: "date", value: new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10), "aria-label": t("life.from") });
   const picked = new Map((cur?.members ?? []).map((m) => [m.id, m]));
   const subs = new Set((cur?.members ?? []).filter((m) => m.sub).map((m) => m.id));
   const name = h("input", { class: "input", value: cur?.name ?? "", placeholder: t("team.namePh"), maxlength: 40, "aria-label": t("team.name") });
@@ -250,14 +254,22 @@ function teamForm(d, ctx, done) {
       return;
     }
     const payload = { name: name.value, event: event.value, members: [...picked.keys()], subs: [...subs].filter((id) => picked.has(id)) };
+    if (again) {
+      const r = await ctx.api.post(`/api/teams/${again.id}/restart`, { ...payload, from: new Date(`${from.value}T00:00:00`).toISOString() }).catch(() => null);
+      if (!r) return void (msg.textContent = t("life.badDay"));
+      teamId = r.id;
+      editing = null;
+      return done();
+    }
     const res = cur ? await ctx.api.put(`/api/teams/${cur.id}`, payload) : await ctx.api.post("/api/teams", payload);
     teamId = cur ? cur.id : res.id;
     editing = null;
     done();
   };
   return h("section", { class: "card team-form" },
-    h("h2", {}, cur ? t("team.edit") : t("team.create")),
-    h("div", { class: "form-row" }, h("label", {}, t("team.name"), name), h("label", {}, t("team.event"), event)),
+    h("h2", {}, again ? t("life.restart") : cur ? t("team.edit") : t("team.create")),
+    again ? h("p", { class: "muted set-help" }, t("life.startX")) : null,
+    h("div", { class: "form-row" }, h("label", {}, t("team.name"), name), h("label", {}, t("team.event"), event), again ? h("label", {}, t("life.from"), from) : null),
     h("div", {}, h("strong", {}, t("team.members")), h("p", { class: "muted set-help" }, t("team.membersHelp"))),
     list,
     h("div", { class: "patch-row" }, search),
@@ -285,7 +297,8 @@ function teamBar(d, ctx, draw) {
       teamId == null ? "all" : String(teamId), (x) => { teamId = x === "all" ? null : Number(x); draw(); }, t("team.pick")),
     h("button", { type: "button", class: "btn-small", onClick: () => { editing = "new"; draw(); } }, `+ ${t("team.create")}`),
     d.team
-      ? [h("button", { type: "button", class: "btn-small", onClick: () => { editing = d.team; draw(); } }, t("team.edit")), del]
+      ? [h("button", { type: "button", class: "btn-small", onClick: () => { editing = d.team; draw(); } }, t("team.edit")),
+        d.team.until ? null : h("button", { type: "button", class: "btn-small", onClick: () => { editing = { again: d.team }; draw(); } }, t("life.restart")), del]
       : null);
 }
 
@@ -311,7 +324,8 @@ export async function render(root, ctx) {
     ctx.teamName = d.team?.name ?? null; // "Get ready for a set" keeps the same team
     let body;
     const heat = tab === "maps" || tab === "sets" ? await ctx.api.get(`/api/heatmap?group=private${d.team ? `&team=${d.team.id}` : ""}`) : null;
-    if (tab === "roster") body = rosterTab(d, draw);
+    const go = (id) => { teamId = id; editing = null; draw(); };
+    if (tab === "roster") body = rosterTab(d, draw, ctx);
     else if (tab === "comps") body = compsTab(d, draw);
     else if (tab === "opponents") body = opponentsTab(d, ctx, draw);
     else if (tab === "maps") {
@@ -333,7 +347,8 @@ export async function render(root, ctx) {
       d.team?.members.length
         ? h("p", { class: "muted", style: { margin: "0 0 12px" } }, `${t("team.members")} : `, d.team.members.map((m) => m.name).join(" · "))
         : null,
-      editing ? teamForm(d, ctx, draw) : null,
+      chainStrip(d, go),
+      editing ? teamForm(d, ctx, draw) : newsCard(d, ctx, draw, go),
       body);
   };
   await draw();

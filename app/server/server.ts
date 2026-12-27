@@ -8,7 +8,8 @@ import { overlayPayload } from "../share/overlay.ts";
 import { postTest, publicDiscord, readDiscord, saveDiscord } from "../share/discord_service.ts";
 import { matchesCsv } from "../backup/csv.ts";
 import { BackupError, backupName, MAX_BACKUP_BYTES } from "../backup/backup.ts";
-import { nameOpponent, opponentSheet, readTeam, setPayload, teamMatchKeys, teamPayload } from "../team/team_api.ts";
+import { forget, restart } from "../team/era_api.ts";
+import { answerNews, nameOpponent, opponentSheet, playerInTeam, readTeam, setTrial, setPayload, teamMatchKeys, teamPayload } from "../team/team_api.ts";
 import { analysisPayload, goalsPayload, saveGoals } from "../analyze/analysis_api.ts";
 import { type Patch, patchRange } from "../analyze/patches.ts";
 import { Localizer } from "../lexicon/localize.ts";
@@ -1024,6 +1025,23 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const d = teamPayload(app.repo, accountId, loc, tid ? Number(tid) || -1 : null, url.searchParams.get("rule"));
       return d ? json(d) : json({ code: "not_found" }, 404);
     }
+    // 1.9.4: a team found in the scrims, a new start, an arrival: the player's answer; or a new start of their own.
+    if (req.method === "POST" && p === "/api/team/news") {
+      const b = await body(req), r = answerNews(app.repo, accountId, { id: String(b?.id), yes: b?.yes === true, name: typeof b?.name === "string" ? b.name : undefined, event: typeof b?.event === "string" ? b.event : undefined });
+      return r ? json(r) : json({ code: "not_found" }, 404);
+    }
+    // 1.9.4: the team with a player and without them; on trial or not. Kept on this PC, never sent to Discord.
+    if (p === "/api/team/player" && (req.method === "GET" || req.method === "POST")) {
+      const b = req.method === "POST" ? await body(req) : null, tid = Number(b?.team ?? url.searchParams.get("team")), id = String(b?.id ?? url.searchParams.get("id"));
+      if (b && !setTrial(app.repo, accountId, tid, id, b.on === true)) return json({ code: "not_found" }, 404);
+      const d = playerInTeam(app.repo, accountId, tid, id);
+      return d ? json(d) : json({ code: "not_found" }, 404);
+    }
+    const again = /^\/api\/teams\/(\d+)\/restart$/.exec(p);
+    if (again && req.method === "POST") {
+      const b = await body(req), team = readTeam(app.repo, accountId, b), id = team ? restart(app.repo, accountId, Number(again[1]), team, String(b?.from ?? "")) : null;
+      return id == null ? json({ code: "bad_request" }, 400) : json({ id });
+    }
     const teamId = /^\/api\/teams(?:\/(\d+))?$/.exec(p);
     if (teamId && (req.method === "POST" || req.method === "PUT")) {
       const team = readTeam(app.repo, accountId, await body(req));
@@ -1032,6 +1050,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       return id == null ? json({ code: "not_found" }, 404) : json({ id });
     }
     if (teamId?.[1] && req.method === "DELETE") {
+      forget(app.repo, accountId, Number(teamId[1]));
       return app.repo.deleteTeam(accountId, Number(teamId[1])) ? json({ ok: true }) : json({ code: "not_found" }, 404);
     }
     const teamSet = /^\/api\/team\/sets\/([^/]+)$/.exec(p);

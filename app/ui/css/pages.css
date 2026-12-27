@@ -1040,3 +1040,26 @@ button.st-map:hover { outline: 2px solid var(--muted); outline-offset: 2px; } .s
   .op-touch { grid-template-columns: auto 1fr; padding: 14px; } .op-touch > .wicon { grid-row: 1 / 3; } .op-touch > .op-chip { grid-area: 1 / 2; justify-self: start; } .op-touch > div { grid-area: 2 / 2; }
   .op-v { font-size: 25px; } .op-l { font-size: 21px; }
 }
+
+/* A team's life (1.9.4): what its scrims suggest, its pages, a player on trial, who goes with whom. */
+.lf-small { margin: 0; color: var(--muted); font-size: 13.5px; font-weight: 600; line-height: 1.4; } .lf-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .lf-acts .input { flex: 1 1 200px; }
+.lf-news, .lf-found { margin-bottom: 16px; } .lf-news { border-left: 6px solid #B49CFF; } .lf-news h2 { font-size: 24px; font-weight: 900; letter-spacing: -.02em; }
+.lf-news ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; font-size: 16px; font-weight: 600; }
+.lf-found ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; } .lf-found li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 18px; align-items: center; padding: 12px 16px; border-radius: 18px; background: var(--surface-2); }
+.lf-found strong { display: block; font-size: 17px; font-weight: 900; overflow-wrap: anywhere; } .lf-score { font-size: 20px; font-weight: 900; text-align: center; white-space: nowrap; } .lf-score small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+.lf-chain { display: flex; gap: 10px; margin: 0 0 14px; padding-bottom: 4px; overflow-x: auto; scrollbar-width: thin; }
+.lf-chain button { flex: 1 0 190px; max-width: 320px; display: grid; gap: 2px; padding: 14px 18px; border: 2px solid transparent; border-radius: 20px; background: var(--surface); color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer; }
+.lf-chain strong { color: var(--text); font-size: 17px; font-weight: 900; overflow-wrap: anywhere; } .lf-chain button:hover { background: var(--surface-2); } .lf-chain [aria-current] { border-color: #B49CFF; color: var(--text); cursor: default; }
+.lf-tried { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; } .lf-chip { padding: 5px 12px; border-radius: 999px; background: #B49CFF; color: #111; font-size: 13px; font-weight: 800; }
+.lf-cmp { display: grid; gap: 10px; } .lf-cols { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px 14px; align-items: center; padding: 16px; border-radius: 18px; background: var(--surface-2); text-align: center; }
+.lf-cols span { color: var(--muted); font-size: 13.5px; font-weight: 700; } .lf-cols strong { font-size: 23px; font-weight: 900; letter-spacing: -.02em; white-space: nowrap; } .lf-cols .best { color: var(--win); }
+.lf-lean { margin: 0; font-size: 17px; font-weight: 900; line-height: 1.3; } .lf-with { display: block; min-height: 28px; font-size: 12.5px; }
+.lf-wide { overflow-x: auto; } .lf-pairs { width: 100%; max-width: 720px; border-collapse: separate; border-spacing: 5px; table-layout: fixed; }
+.lf-pairs th { overflow: hidden; color: var(--muted); font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; } .lf-pairs th[scope="row"] { width: 92px; text-align: right; padding-right: 6px; color: var(--text); }
+.lf-pairs tbody td { height: 46px; border-radius: 12px; font-size: 18px; font-weight: 900; text-align: center; } .lf-pairs .gone { visibility: hidden; }
+.lf-pairs .p5 { background: var(--win); color: #111; } .lf-pairs .p4 { background: color-mix(in srgb, var(--win) 52%, var(--surface-2)); color: #fff; } .lf-pairs .p3 { background: var(--border-strong); color: var(--text); } .lf-pairs .p2 { background: color-mix(in srgb, var(--loss) 52%, var(--surface-2)); color: #fff; } .lf-pairs .p1 { background: var(--loss); color: #111; }
+.lf-pairs .few { background: var(--surface-2); color: var(--muted); } .lf-pairs small { font-size: 12.5px; font-weight: 700; }
+.lf-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; } .lf-pair { display: grid; gap: 2px; padding: 14px 16px; border-left: 5px solid var(--win); border-radius: 16px; background: var(--surface-2); } .lf-pair.worst { border-color: var(--loss); } .lf-pair strong { font-size: 16px; font-weight: 900; }
+@media (max-width: 640px) {
+  .lf-found li { grid-template-columns: minmax(0, 1fr) auto; } .lf-found .lf-acts { grid-column: 1 / -1; } .lf-pairs { border-spacing: 3px; } .lf-pairs th[scope="row"] { width: 66px; } .lf-pairs th { font-size: 11.5px; } .lf-pairs tbody td { height: 40px; font-size: 15.5px; border-radius: 9px; }
+}
