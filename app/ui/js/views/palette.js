@@ -8,6 +8,7 @@ import { searchItems } from "../palette.js";
 import { SECTIONS, settingsHere } from "../settings_index.js";
 import { levelClass, sumWr } from "../reliability.js";
 import { applyColors, applyTheme, COLORS, THEMES } from "../theme.js";
+import { canMini, openMini } from "../mini.js";
 import { canAsk, isQuestion, micButton, talkBox } from "./ask.js";
 
 const ICONS = {
@@ -61,6 +62,7 @@ export async function openPalette(ctx, app) {
       const m = (await ctx.api.get("/api/matches?limit=1")).items[0];
       if (m) ctx.navigate(`#/match/${encodeURIComponent(m.key)}`);
     } },
+    canMini() ? { group: "actions", label: t("mini.title"), sub: t("mini.help"), lead: () => glyph("list"), run: () => openMini(ctx) } : null,
     { group: "actions", label: t("header.resync"), lead: () => glyph("sync"), run: () => app.resync() },
     ...THEMES.map((v) => ({ group: "actions", label: `${t("settings.theme")} : ${t(`settings.theme_${v}`)}`, lead: () => glyph("gear"), run: () => {
       applyTheme(v);
@@ -70,7 +72,7 @@ export async function openPalette(ctx, app) {
       applyColors(v);
       ctx.api.post("/api/settings", { colors: v }).catch(() => {});
     } })),
-  ];
+  ].filter(Boolean);
   let weapons = [], maps = [], players = [], shown = [], active = 0, seq = 0, timer = 0;
 
   const helper = canAsk(ctx.status), hint = t(helper ? "pal.placeholderAsk" : "pal.placeholder");

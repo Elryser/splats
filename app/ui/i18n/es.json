@@ -18,7 +18,8 @@
     "analysis": "Análisis",
     "team": "Equipo",
     "menu": "Menú",
-    "close": "Cerrar el menú"
+    "close": "Cerrar el menú",
+    "quick": "Acceso rápido"
   },
   "header": {
     "searchSoon": "Próximamente",
@@ -354,12 +355,12 @@
     "seePlayer": "Ver su ficha",
     "copyResult": "Copiar para el comentarista",
     "copyResultHelp": "Para el streamer que está de espectador en la sala: pega este texto en su Realización OBS.",
-    "older": "Partida anterior",
-    "newer": "Partida siguiente",
-    "around": "Partidas cercanas",
+    "older": "Combate anterior",
+    "newer": "Combate siguiente",
+    "around": "Combates cercanos",
     "place": "{n} de {total}",
     "inList": "En la lista de la que vienes",
-    "inAll": "Entre todas tus partidas"
+    "inAll": "Entre todos tus combates"
   },
   "search": {
     "meta": "{n} combates · con {w} · contra {a}",
@@ -4690,5 +4691,13 @@
     "copy": "Copiar el mensaje",
     "dayOne": "A tu ritmo, queda un día más o menos antes de que olvide alguna.",
     "row": "Mira si Nintendo responde y por qué faltan partidas."
+  },
+  "mini": {
+    "title": "Ventana pequeña",
+    "help": "Tu rotación, tu sesión y tu último combate, siempre por encima de las demás ventanas. Muévela con el ratón a donde quieras.",
+    "left": "quedan {n} min",
+    "session": "Sesión",
+    "lastSession": "Última sesión",
+    "size": "Cambiar el tamaño"
   }
 }

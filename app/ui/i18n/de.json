@@ -18,7 +18,8 @@
     "analysis": "Analyse",
     "team": "Team",
     "menu": "Menü",
-    "close": "Menü schließen"
+    "close": "Menü schließen",
+    "quick": "Schnellzugriff"
   },
   "header": {
     "searchSoon": "Bald verfügbar",
@@ -4690,5 +4691,13 @@
     "copy": "Nachricht kopieren",
     "dayOne": "Bei deinem Tempo bleibt etwa ein Tag, bevor es welche vergisst.",
     "row": "Sehen, ob Nintendo antwortet und warum Kämpfe fehlen."
+  },
+  "mini": {
+    "title": "Kleines Fenster",
+    "help": "Deine Rotation, deine Session und dein letzter Kampf, immer über den anderen Fenstern. Zieh es mit der Maus, wohin du willst.",
+    "left": "noch {n} Min.",
+    "session": "Session",
+    "lastSession": "Letzte Session",
+    "size": "Größe ändern"
   }
 }

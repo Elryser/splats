@@ -18,7 +18,8 @@
     "analysis": "Analysis",
     "team": "Team",
     "menu": "Menu",
-    "close": "Close the menu"
+    "close": "Close the menu",
+    "quick": "Quick access"
   },
   "header": {
     "searchSoon": "Coming soon",
@@ -4690,5 +4691,13 @@
     "copy": "Copy the message",
     "dayOne": "At your pace, about one day is left before it forgets any.",
     "row": "See whether Nintendo answers, and why matches are missing."
+  },
+  "mini": {
+    "title": "Small window",
+    "help": "Your rotation, your session and your last match, always above the other windows. Drag it wherever you like.",
+    "left": "{n} min left",
+    "session": "Session",
+    "lastSession": "Last session",
+    "size": "Change the size"
   }
 }

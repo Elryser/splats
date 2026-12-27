@@ -18,7 +18,8 @@
     "analysis": "Analyse",
     "team": "Team",
     "menu": "Menu",
-    "close": "Menu sluiten"
+    "close": "Menu sluiten",
+    "quick": "Snelle toegang"
   },
   "header": {
     "searchSoon": "Binnenkort",
@@ -354,12 +355,12 @@
     "seePlayer": "Spelerspagina openen",
     "copyResult": "Kopiëren voor de commentator",
     "copyResultHelp": "Voor de streamer die als toeschouwer in de kamer zit: hij plakt deze tekst in zijn OBS-regie.",
-    "older": "Vorige match",
-    "newer": "Volgende match",
-    "around": "Matches eromheen",
+    "older": "Vorig gevecht",
+    "newer": "Volgend gevecht",
+    "around": "Gevechten eromheen",
     "place": "{n} van {total}",
     "inList": "In de lijst waar je vandaan komt",
-    "inAll": "Tussen al je matches"
+    "inAll": "Tussen al je gevechten"
   },
   "search": {
     "meta": "{n} gevechten · met {w} · tegen {a}",
@@ -4690,5 +4691,13 @@
     "copy": "Bericht kopiëren",
     "dayOne": "In jouw tempo duurt het nog ongeveer een dag voordat het er vergeet.",
     "row": "Kijk of Nintendo antwoordt en waarom er potjes ontbreken."
+  },
+  "mini": {
+    "title": "Klein venster",
+    "help": "Je rotatie, je sessie en je laatste gevecht, altijd boven de andere vensters. Sleep het met de muis waarheen je wilt.",
+    "left": "nog {n} min",
+    "session": "Sessie",
+    "lastSession": "Laatste sessie",
+    "size": "Formaat wijzigen"
   }
 }

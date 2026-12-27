@@ -1,4 +1,5 @@
 import { lanAddresses, PHONE_PORT, PhoneServer, readPhone, savePhone } from "./phone.ts";
+import { miniPayload } from "../share/mini.ts";
 import { overlayPayload } from "../share/overlay.ts";
 import { postTest, publicDiscord, readDiscord, saveDiscord } from "../share/discord_service.ts";
 import { matchesCsv } from "../backup/csv.ts";
@@ -1069,6 +1070,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       app.studio.seen(req.headers.get("user-agent"), url.searchParams.get("v"));
       return json({ ...overlayPayload(app, accountId, loc, (x?.rule as Rule | undefined) ?? null), version: APP_VERSION });
     }
+    if (req.method === "GET" && p === "/api/mini") return json(miniPayload(app, accountId, loc));
     if (req.method === "GET" && p === "/api/discord") return json(publicDiscord(readDiscord(app.repo)));
     if (req.method === "POST" && p === "/api/discord") {
       const d = saveDiscord(app.repo, await body(req));

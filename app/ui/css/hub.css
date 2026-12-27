@@ -78,7 +78,7 @@
 .ds-btn { display: grid; place-items: center; min-height: 38px; border-radius: 10px; background: var(--surface-2); font-size: 14px; font-weight: 700; }
 
 /* 1.9.2: playing without the sound: the subtitles of what SPLATS says, and a light around the page for each alert (one rise, one fall: nothing blinks). */
-.cap { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); z-index: 95; width: max-content; max-width: min(1080px, calc(100vw - 40px)); padding: 0.55em 0.85em; border-radius: 22px; background: rgba(8, 8, 10, 0.94); color: #fff; border: 2px solid rgba(255, 255, 255, 0.16); font-weight: 800; line-height: 1.32; text-align: center; text-wrap: balance; opacity: 0; transform: translate(-50%, 14px); transition: opacity 0.18s, transform 0.18s; pointer-events: none; }
+.cap { position: fixed; left: 50%; bottom: calc(max(28px, env(safe-area-inset-bottom)) + var(--tabs, 0px)); z-index: 95; width: max-content; max-width: min(1080px, calc(100vw - 40px)); padding: 0.55em 0.85em; border-radius: 22px; background: rgba(8, 8, 10, 0.94); color: #fff; border: 2px solid rgba(255, 255, 255, 0.16); font-weight: 800; line-height: 1.32; text-align: center; text-wrap: balance; opacity: 0; transform: translate(-50%, 14px); transition: opacity 0.18s, transform 0.18s; pointer-events: none; }
 .cap.on { opacity: 1; transform: translate(-50%, 0); }
 .cap-float { margin: 0; min-height: 100vh; background: #08080a; display: grid; place-items: center; overflow: hidden; } .cap-float .cap { position: static; transform: none; border: 0; background: none; max-width: calc(100vw - 24px); padding: 8px; } .cap-float .cap:not(.on) { opacity: 0.35; }
 .glow { --glow: #ffffff; position: fixed; inset: 0; z-index: 94; pointer-events: none; box-shadow: inset 0 0 0 10px var(--glow), inset 0 0 90px 10px var(--glow); opacity: 0; animation: glow 4s ease-in-out both; }
@@ -96,3 +96,18 @@
 .mic-fold { border-bottom: 1px solid var(--border); } .mic-fold > summary { cursor: pointer; padding: 14px 0; font-weight: 800; list-style-position: inside; } .mic-fold[open] > div { padding-bottom: 18px; } .mic-missed { margin: 0; padding: 0 0 0 20px; display: grid; gap: 6px; }
 .ai-field input { width: 250px; max-width: 54vw; }
 .acc-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 8px 0; } .acc-kind { display: grid; gap: 6px; align-content: start; padding: 16px 18px; border: 2px solid var(--border-strong); border-radius: 18px; background: transparent; color: var(--text); text-align: left; cursor: pointer; font: inherit; } .acc-kind strong { font-size: 16px; } .acc-kind span { color: var(--muted); font-size: 13px; line-height: 1.4; } .acc-kind[aria-checked="true"] { border-color: var(--win); background: var(--surface-2); }
+
+/* 1.9.4: the small window above the others (mini.js). */
+.mi-body { margin: 0; min-height: 100vh; background: var(--bg); overflow: hidden; }
+.mi { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; box-sizing: border-box; height: 100vh; padding: 14px 18px; color: var(--text); font-family: var(--font); }
+.mi p { margin: 0; } .mi-score .win { color: var(--win); } .mi-score .loss { color: var(--loss); }
+.mi-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.mi-rot { color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; } .mi-rot strong { color: var(--text); font-weight: 800; }
+.mi-main { display: flex; align-items: baseline; gap: 10px; margin-top: 4px !important; white-space: nowrap; } .mi-what { font-size: 15px; font-weight: 700; color: var(--muted); }
+.mi-score { font-size: 34px; font-weight: 900; letter-spacing: -.03em; line-height: 1; } .mi-score b { font-weight: 900; }
+.mi-xp { font-size: 34px; font-weight: 900; letter-spacing: -.04em; line-height: 1; }
+.mi-pips { display: flex; gap: 6px; } .mi-pips i { flex: 1; max-width: 30px; height: 26px; border-radius: 7px; background: var(--dim-2); } .mi-pips .win { background: var(--win); } .mi-pips .loss { background: var(--loss); }
+.mi-last { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 0; border-radius: 16px; background: var(--surface); color: var(--text); font: 700 14px var(--font); text-align: left; cursor: pointer; }
+.mi-last > span:first-child { flex: 1; min-width: 0; } .mi-last strong, .mi-last small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mi-last strong { font-weight: 800; } .mi-last small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.mi-size { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 9px; background: var(--surface-2); color: var(--muted); cursor: pointer; opacity: 0; transition: opacity .15s; } .mi:hover .mi-size, .mi-size:focus-visible { opacity: 1; }
+.mi-line { flex-direction: row; align-items: center; gap: 16px; padding: 0 16px; } .mi-line .mi-gap { flex: 1; } .mi-line .mi-score, .mi-line .mi-xp { font-size: 23px; } .mi-line .mi-size { position: static; }

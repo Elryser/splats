@@ -8,6 +8,7 @@ import { goalBlock } from "./goal.js";
 import { fatigueCard } from "./fatigue.js";
 import { trialBlock } from "./trial.js";
 import { pronoCard } from "./prono.js";
+import { canMini, openMini } from "../mini.js";
 
 let page = 0;
 
@@ -111,7 +112,9 @@ export async function render(root, ctx, arg) {
   const lang = L();
   mount(root,
     h("div", { class: "between" }, h("h1", { class: "page-title" }, t("sessions.title")),
-      h("a", { class: "btn-small primary", href: "#/week/week-0" }, t("week.reviews"))),
+      h("div", { class: "head-side" },
+        canMini() ? h("button", { type: "button", class: "btn-small", title: t("mini.help"), onClick: () => openMini(ctx) }, t("mini.title")) : null,
+        h("a", { class: "btn-small primary", href: "#/week/week-0" }, t("week.reviews")))),
     pronoCard(prono),
     h("div", { class: "row sessions-layout" },
       h("div", { class: "grow stack" }, sessionsCard(ctx, day), fatigueCard(fat, lang)),

@@ -18,7 +18,8 @@
     "analysis": "Analyse",
     "team": "Équipe",
     "menu": "Menu",
-    "close": "Fermer le menu"
+    "close": "Fermer le menu",
+    "quick": "Accès rapide"
   },
   "header": {
     "searchSoon": "Bientôt disponible",
@@ -4690,5 +4691,13 @@
     "copy": "Copier le message",
     "dayOne": "À ton rythme, il reste environ un jour avant qu'il en oublie.",
     "row": "Voir si Nintendo répond, et pourquoi des matchs manquent."
+  },
+  "mini": {
+    "title": "Petite fenêtre",
+    "help": "Ta rotation, ta session et ton dernier match, toujours au-dessus des autres fenêtres. Déplace-la à la souris où tu veux.",
+    "left": "encore {n} min",
+    "session": "Session",
+    "lastSession": "Dernière session",
+    "size": "Changer de taille"
   }
 }

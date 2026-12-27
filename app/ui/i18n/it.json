@@ -18,7 +18,8 @@
     "analysis": "Analisi",
     "team": "Squadra",
     "menu": "Menu",
-    "close": "Chiudi il menu"
+    "close": "Chiudi il menu",
+    "quick": "Accesso rapido"
   },
   "header": {
     "searchSoon": "Presto disponibile",
@@ -4690,5 +4691,13 @@
     "copy": "Copia il messaggio",
     "dayOne": "Al tuo ritmo, resta circa un giorno prima che ne dimentichi.",
     "row": "Vedi se Nintendo risponde e perché mancano partite."
+  },
+  "mini": {
+    "title": "Finestrella",
+    "help": "La tua rotazione, la tua sessione e la tua ultima partita, sempre sopra le altre finestre. Spostala con il mouse dove vuoi.",
+    "left": "ancora {n} min",
+    "session": "Sessione",
+    "lastSession": "Ultima sessione",
+    "size": "Cambia dimensione"
   }
 }

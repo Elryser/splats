@@ -155,6 +155,8 @@ const shell = {
   banner: h("div"),
   main: h("main", { class: "page wrap", id: "main" }),
   footer: h("div"),
+  // 1.9.4: on a phone, the four pages one opens the most and the menu, at the bottom, under the thumb.
+  tabs: h("div", { class: "tabs-host" }),
 };
 
 function syncDot(s) {
@@ -383,10 +385,12 @@ let menuSheet = null;
 
 function closeMenu(focusBack = true) {
   if (!menuSheet) return;
-  const btn = document.querySelector(".burger");
+  const small = matchMedia("(max-width: 720px)").matches;
   menuSheet.remove();
   menuSheet = null;
   document.body.classList.remove("menu-open");
+  renderTabs(currentView);
+  const btn = document.querySelector(small ? ".tabs-menu" : ".burger");
   btn?.setAttribute("aria-expanded", "false");
   if (focusBack) btn?.focus();
 }
@@ -410,7 +414,22 @@ function openMenu(current) {
   document.body.append(menuSheet);
   document.body.classList.add("menu-open");
   document.querySelector(".burger")?.setAttribute("aria-expanded", "true");
-  menuSheet.querySelector("a[aria-current='page']")?.focus() ?? menuSheet.querySelector("a")?.focus();
+  renderTabs(current);
+  (menuSheet.querySelector("a[aria-current='page']") ?? menuSheet.querySelector("a"))?.focus();
+}
+
+/** The bar at the bottom of a phone (1.9.4). Its last button opens the menu, and closes it: the bar stays over it. */
+const TABS = {
+  home: ["M4 10.8L12 4l8 6.800V20H4z"], sessions: ["M4 5.500h16V20H4z", "M4 10.500h16", "M9.500 10.500V20"], analysis: ["M5 20v-7", "M12 20V5", "M19 20v-11"],
+  team: ["M9 11.200a3.600 3.600 0 1 0 0-7.200 3.600 3.600 0 0 0 0 7.200z", "M2.800 20c.3-3.900 2.700-6 6.200-6s5.900 2.100 6.200 6", "M16 4.300a3.500 3.500 0 0 1 0 6.700", "M17.600 14.300c2.200.6 3.400 2.500 3.600 5.700"],
+};
+function renderTabs(current) {
+  const here = NAV_OF[current] ?? current, on = !!menuSheet;
+  const icon = (d, more = {}) => h("svg", { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2.3, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", ...more }, d.map((x) => h("path", { d: x })));
+  const page = (v) => h("a", { href: `#/${v}`, "aria-current": v === here && !on ? "page" : null, onClick: () => { if (location.hash === `#/${v}`) { closeMenu(false); scrollTo({ top: 0, behavior: "smooth" }); } } }, icon(TABS[v]), h("span", {}, t(`nav.${v}`)));
+  mount(shell.tabs, h("nav", { class: "tabs", "aria-label": t("nav.quick") }, Object.keys(TABS).map(page),
+    h("button", { type: "button", class: ["tabs-menu", on ? "on" : null], "aria-expanded": on ? "true" : "false", "aria-controls": "menu-sheet", "aria-current": !on && !(here in TABS) ? "true" : null, onClick: () => menuSheet ? closeMenu() : openMenu(current) },
+      on ? icon(["M6 6l12 12", "M18 6L6 18"]) : icon(["M5 12h.01", "M12 12h.01", "M19 12h.01"], { "stroke-width": 4.600 }), h("span", {}, t(on ? "common.close" : "nav.menu")))));
 }
 
 function burgerButton(current) {
@@ -634,6 +653,7 @@ let currentView = "home";
 function renderChrome() {
   if (currentView === "welcome") return;
   renderHeader(currentView);
+  renderTabs(currentView);
   renderBanner();
   renderFooter();
   tellQuiet();
@@ -667,7 +687,7 @@ async function route() {
   // Every page starts in SPLATS' purple; a page that shows one mode tints it (views/common.js tintPage).
   shell.main.style.removeProperty("--page-c");
   delete shell.main.dataset.tint;
-  mount(root, shell.header, shell.ticker, shell.banner, shell.main, shell.footer);
+  mount(root, shell.header, shell.ticker, shell.banner, shell.main, shell.footer, dock ? null : shell.tabs);
   renderChrome();
   renderTicker();
   // From one match to the next, the page stays up until the other is there: nothing jumps under the eyes.
