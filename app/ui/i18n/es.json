@@ -263,7 +263,11 @@
     "pointsSetup": "Puntos: introdúcelos una vez para ver tu progreso →",
     "pointsMismatch": "SplatNet indica {rank}: tu valor no coincide, corrígelo →",
     "pointsStopped": "Cálculo en pausa desde el {date}: ver por qué →",
-    "next": "A continuación · {start} → {end}"
+    "next": "A continuación · {start} → {end}",
+    "share": "Terreno, de media",
+    "shareHelp": "Lo que entinta tu equipo, en tus derrotas y en tus victorias. Los dos equipos no suman 100 %: el resto no es de nadie.",
+    "shareBest": "Tu récord",
+    "shareClosest": "Victoria más ajustada"
   },
   "xp": {
     "title": "Combate X",

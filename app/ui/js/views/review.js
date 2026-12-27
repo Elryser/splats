@@ -4,7 +4,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { L, modeBadge, pct, replayChip, replayNote } from "./common.js";
+import { L, modeBadge, pct, replayChip, replayNote, scoreText } from "./common.js";
 import { emptyState, needGauge } from "./states.js";
 
 const CAUSES = ["place", "duel", "flank", "special", "outnumbered", "rush"];
@@ -47,7 +47,7 @@ export async function render(root, ctx, key) {
     mount(box,
       h("div", { class: "rv-top" }, h("a", { href: `#/match/${encodeURIComponent(d.key)}`, class: "rv-back", "aria-label": t("match.back") }, "←"),
         h("div", {}, h("strong", {}, d.stageName),
-          h("span", { class: "muted" }, [t(`rulesShort.${d.rule}`), t(`outcome.${d.outcome}Long`), d.myScore != null ? `${d.myScore} – ${d.theirScore ?? "?"}` : null].filter(Boolean).join(" · ")))),
+          h("span", { class: "muted" }, [t(`rulesShort.${d.rule}`), t(`outcome.${d.outcome}Long`), scoreText(d)].filter(Boolean).join(" · ")))),
       d.replayCode ? h("div", { class: "rv-code" }, h("span", { class: "muted" }, t("match.replayCode")), replayChip(d.replayCode, d.replay), replayNote(d.replay)) : null,
       !d.deaths
         ? h("h1", { class: "rv-title" }, t("rv.noDeath"))

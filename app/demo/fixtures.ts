@@ -302,6 +302,8 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
     };
     const scoreMine = ranked ? (ko ? (won ? 100 : int(0, 60)) : int(20, 99)) : null;
     const scoreTheirs = ranked ? (ko ? (won ? int(0, 60) : 100) : (won ? int(0, (scoreMine ?? 50) - 1) : int((scoreMine ?? 50) + 1, 99))) : null;
+    // The winner's share of the ground, then the other's: never 100 % together, now and then very close.
+    const ground = (first: boolean) => Math.round((first ? 0.46 + ((i * 37) % 97) / 700 : 0.46 - ((i * 53) % 89) / 900 - 0.002) * 10_000) / 10_000;
     const team = (order: number, players: VsPlayer[], mine: boolean, role: VsTeam["tricolorRole"], score: number | null): VsTeam => ({
       order,
       judgement: mine ? judgement : (won ? "LOSE" : "WIN"),
@@ -309,7 +311,7 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
       color: { a: 1, r: rnd(), g: rnd(), b: rnd() },
       tricolorRole: role,
       festTeamName: null,
-      result: { paintRatio: ranked ? null : (mine ? (won ? 0.55 : 0.45) : (won ? 0.45 : 0.55)), score, noroshi: null },
+      result: { paintRatio: ranked ? null : ground(mine === won), score, noroshi: null },
     });
     const isTri = slot.rule[0] === "TRI_COLOR";
     const mine = [mkPlayer(true, 0), mkPlayer(false, 1), mkPlayer(false, 2), mkPlayer(false, 3)];

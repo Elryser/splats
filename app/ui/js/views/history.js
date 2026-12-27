@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { delta, L, modeBadge, modeRule, num, pager, pageSize, replayChip, resultPill, tintPage, xpDelta } from "./common.js";
+import { delta, L, modeBadge, modeRule, num, pager, pageSize, replayChip, resultPill, scoreText, tintPage, xpDelta } from "./common.js";
 import { barQuery, filterBar, filterState, openAll, pageHead } from "./filterbar.js";
 import { noMatch } from "./states.js";
 import { img, weaponIcon } from "../img.js";
@@ -73,7 +73,7 @@ export async function render(root, ctx) {
                 h("td", {}, h("span", { class: "with-thumb" }, modeBadge(m.mode, 22), modeRule(m))),
                 h("td", {}, h("span", { class: "with-thumb" }, img(m.stageImg, "", "", "stage-thumb"), m.stageName)),
                 h("td", {}, resultPill(m)),
-                h("td", {}, m.myScore != null ? `${m.myScore} – ${m.theirScore ?? "?"}` : "—"),
+                h("td", {}, scoreText(m) ?? "—"),
                 h("td", {}, `${m.kills ?? "–"} / ${m.assists ?? "–"} / ${m.deaths ?? "–"}`),
                 h("td", {}, m.specials ?? "–"),
                 h("td", {}, num(m.paint)),

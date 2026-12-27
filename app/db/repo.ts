@@ -124,6 +124,8 @@ function toRow(r: Row): MatchRow {
     durationSec: r.duration_sec as number,
     myScore: (r.my_score as number) ?? null,
     theirScore: (r.their_score as number) ?? null,
+    myPaintRatio: (r.my_paint_ratio as number) ?? null,
+    theirPaintRatio: (r.their_paint_ratio as number) ?? null,
     weaponId: r.weapon_id as string,
     weaponName: r.weapon_name as string,
     kills: (r.kills as number) ?? null,
@@ -294,9 +296,9 @@ export class Repo {
   /** Rewrites a stored match's players (and its language) from a fresh normalization. */
   /** Fields added after a match was stored (reindex from the archive). */
   updateDerived(m: NormalizedMatch) {
-    this.db.prepare("UPDATE matches SET series_power = ?, set_json = ?, awards_json = ?, series_json = ? WHERE account_id = ? AND key = ?")
+    this.db.prepare("UPDATE matches SET series_power = ?, set_json = ?, awards_json = ?, series_json = ?, their_paint_ratio = ? WHERE account_id = ? AND key = ?")
       .run(m.seriesPower ?? null, m.set ? JSON.stringify(m.set) : null, JSON.stringify(m.awards ?? []),
-        m.seriesEnd ? JSON.stringify(m.seriesEnd) : null, m.accountId, m.key);
+        m.seriesEnd ? JSON.stringify(m.seriesEnd) : null, m.theirPaintRatio ?? null, m.accountId, m.key);
   }
 
   /** The game's weapon table (meta "weaponInfo"): range and family by weapon number; empty until downloaded. */
@@ -341,15 +343,15 @@ export class Repo {
         `INSERT OR IGNORE INTO matches (account_id, key, played_at, mode, rule, stage_id, stage_name, stage_image,
           judgement, outcome, knockout, duration_sec, my_score, their_score, my_paint_ratio, xp_before, anarchy_rank,
           anarchy_points_delta, anarchy_power, fest_power, replay_code, weapon_id, weapon_name, kills, assists, deaths,
-          specials, paint, lang, series_power, set_json, awards_json, series_json)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+          specials, paint, lang, series_power, set_json, awards_json, series_json, their_paint_ratio)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       ).run(
         m.accountId, m.key, m.playedAt, m.mode, m.rule, m.stageId, m.stageName, m.stageImage,
         m.judgement, m.outcome, m.knockout, m.durationSec, m.myScore, m.theirScore, m.myPaintRatio, m.xpBefore,
         m.anarchyRank, m.anarchyPointsDelta, m.anarchyPower, m.festPower, m.replayCode, m.self.weaponId,
         m.self.weaponName, m.self.kills, m.self.assists, m.self.deaths, m.self.specials, m.self.paint, m.lang,
         m.seriesPower ?? null, m.set ? JSON.stringify(m.set) : null, JSON.stringify(m.awards ?? []),
-        m.seriesEnd ? JSON.stringify(m.seriesEnd) : null,
+        m.seriesEnd ? JSON.stringify(m.seriesEnd) : null, m.theirPaintRatio ?? null,
       );
       if (Number(res.changes) === 0) return false;
       this.insertPlayers(m);
@@ -591,6 +593,7 @@ export class Repo {
       myScore: (r.my_score as number) ?? null,
       theirScore: (r.their_score as number) ?? null,
       myPaintRatio: (r.my_paint_ratio as number) ?? null,
+      theirPaintRatio: (r.their_paint_ratio as number) ?? null,
       xpBefore: (r.xp_before as number) ?? null,
       xpAfter: (r.xp_after as number) ?? null,
       anarchyRank: (r.anarchy_rank as string) ?? null,

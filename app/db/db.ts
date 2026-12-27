@@ -99,6 +99,10 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE players ADD COLUMN crown INTEGER;
   `,
+  // 12: the share of the ground of the other team in Turf War (1.9.4), filled from the archive by reindex.
+  `
+  ALTER TABLE matches ADD COLUMN their_paint_ratio REAL;
+  `,
 ];
 
 export function openDb(path: string): Db {

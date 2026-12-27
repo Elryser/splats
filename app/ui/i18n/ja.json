@@ -263,7 +263,11 @@
     "pointsSetup": "ポイント：一度入力すると進み具合が見られます →",
     "pointsMismatch": "SplatNetでは{rank}です。入力値と合わないので修正してください →",
     "pointsStopped": "{date}から計算を一時停止：理由を見る →",
-    "next": "次 · {start} → {end}"
+    "next": "次 · {start} → {end}",
+    "share": "平均の塗り率",
+    "shareHelp": "負けた試合と勝った試合で、チームが塗った割合。両チームを足しても100%にはなりません。残りは誰のものでもない場所です。",
+    "shareBest": "自己ベスト",
+    "shareClosest": "最も僅差の勝利"
   },
   "xp": {
     "title": "Xマッチ",

@@ -5,9 +5,9 @@ import { h, mount } from "../dom.js";
 import { buildsLink } from "./builds.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { casterButton, crownChip, delta, forCaster, L, medalIcon, num, replayChip, replayNote, xpDelta } from "./common.js";
+import { casterButton, crownChip, delta, forCaster, L, medalIcon, num, replayChip, replayNote, scoreText, xpDelta } from "./common.js";
 import { img, weaponIcon } from "../img.js";
-import { duelSides, METRICS, territory } from "../duel.js";
+import { duelSides, METRICS, scoresOf, territory } from "../duel.js";
 import { journalWidget } from "./journal.js";
 
 /** The figure compared, kept from one match to the next while SPLATS is open. */
@@ -25,18 +25,18 @@ function band(m) {
   const [mine] = territory(m);
   const cut = three ? (m.outcome === "win" ? 0.5 : 0.34) : mine;
   const end = m.knockout ? t("duel.koAt", { at: fmtDuration(m.durationSec) }) : t("duel.after", { at: fmtDuration(m.durationSec) });
-  const score = (v) => (v == null ? null : h("strong", { class: "num" }, num(v, Number.isInteger(v) ? 0 : 1)));
-  const won = m.outcome === "win", lost = m.outcome === "loss";
+  const [a, b] = scoresOf(m), score = (s) => (s == null ? null : h("strong", { class: ["num", s.unit ? "du-pct" : null] }, num(s.v, s.unit ? 1 : 0), s.unit ? h("small", {}, s.unit) : null));
+  const won = m.outcome === "win", lost = m.outcome === "loss", note = a?.unit ? null : end; // Turf War always goes to the end
   const side = (cls, label, value, mark) => h("div", { class: ["du-score", cls] }, h("span", { class: "du-team" }, label), h("div", { class: "du-num" }, value, mark ? h("span", { class: "du-how" }, mark) : null));
   const result = won ? t("outcome.winLong") : lost ? t("outcome.lossLong") : t("outcome.excludedLong");
-  return h("div", { class: ["du-band", m.outcome], role: "img", "aria-label": `${result} · ${m.myScore ?? "—"} – ${m.theirScore ?? "—"} · ${end}` },
+  return h("div", { class: ["du-band", m.outcome], role: "img", "aria-label": `${result} · ${scoreText(m) ?? "—"} · ${end}` },
     h("svg", { viewBox: "0 0 1000 150", preserveAspectRatio: "none", "aria-hidden": "true" },
       h("rect", { class: three ? "du-ink-3" : "du-ink-b", width: 1000, height: 150 }),
       three ? h("path", { class: "du-ink-b", d: edge(cut + (1 - cut) / 2) }) : null,
       h("path", { class: "du-ink-a", d: edge(cut) })),
     // How it ended goes with the winner's score; with no score (Turf War on SplatNet's short list), on the other side.
-    side("a", t("match.myTeam"), score(m.myScore) ?? h("strong", { class: "word" }, result), m.myScore != null && !lost ? end : null),
-    side("b", t("match.enemy"), score(m.theirScore), m.myScore == null || lost ? end : null));
+    side("a", t("match.myTeam"), score(a) ?? h("strong", { class: "word" }, result), a && !lost ? note : null),
+    side("b", t("match.enemy"), score(b), !a || lost ? note : null));
 }
 
 /** The match's mark, what happened, and what weighed, each figure against your usual. */

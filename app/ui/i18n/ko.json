@@ -263,7 +263,11 @@
     "pointsSetup": "포인트: 한 번 입력하면 진행 상황을 볼 수 있어요 →",
     "pointsMismatch": "SplatNet 표시: {rank}. 입력값이 맞지 않으니 수정하세요 →",
     "pointsStopped": "{date}부터 계산 일시 중지: 이유 보기 →",
-    "next": "다음 · {start} → {end}"
+    "next": "다음 · {start} → {end}",
+    "share": "평균 영역",
+    "shareHelp": "진 경기와 이긴 경기에서 팀이 칠한 비율입니다. 두 팀을 더해도 100%가 되지 않습니다. 나머지는 누구의 것도 아닙니다.",
+    "shareBest": "최고 기록",
+    "shareClosest": "가장 아슬아슬한 승리"
   },
   "xp": {
     "title": "X 매치",

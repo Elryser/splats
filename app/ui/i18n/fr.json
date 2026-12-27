@@ -263,7 +263,11 @@
     "pointsSetup": "Points : saisis-les une fois pour voir ta progression →",
     "pointsMismatch": "SplatNet te donne {rank} : ta saisie ne correspond pas, corrige-la →",
     "pointsStopped": "Calcul en pause depuis le {date} : voir pourquoi →",
-    "next": "À suivre · {start} → {end}"
+    "next": "À suivre · {start} → {end}",
+    "share": "Terrain, en moyenne",
+    "shareHelp": "Ce que ton équipe encre, dans tes défaites et dans tes victoires. Les deux équipes ne font pas 100 % : le reste n'est à personne.",
+    "shareBest": "Ton record",
+    "shareClosest": "Victoire la plus serrée"
   },
   "xp": {
     "title": "Match X",

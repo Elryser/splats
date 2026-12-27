@@ -263,7 +263,11 @@
     "pointsSetup": "Punten: voer ze één keer in om je voortgang te zien →",
     "pointsMismatch": "SplatNet geeft {rank}: je waarde klopt niet, pas hem aan →",
     "pointsStopped": "Telling gepauzeerd sinds {date}: bekijk waarom →",
-    "next": "Hierna · {start} → {end}"
+    "next": "Hierna · {start} → {end}",
+    "share": "Terrein, gemiddeld",
+    "shareHelp": "Wat je team inkt, bij verlies en bij winst. Samen komen de teams niet op 100%: de rest is van niemand.",
+    "shareBest": "Je record",
+    "shareClosest": "Krapste winst"
   },
   "xp": {
     "title": "X-gevecht",

@@ -263,7 +263,11 @@
     "pointsSetup": "Points: enter them once to see your progress →",
     "pointsMismatch": "SplatNet says {rank}: your value does not match, correct it →",
     "pointsStopped": "Count paused since {date}: see why →",
-    "next": "Next · {start} → {end}"
+    "next": "Next · {start} → {end}",
+    "share": "Ground, on average",
+    "shareHelp": "What your team inks, in your losses and in your wins. The two teams do not add up to 100%: the rest belongs to nobody.",
+    "shareBest": "Your best",
+    "shareClosest": "Closest win"
   },
   "xp": {
     "title": "X Battle",

@@ -213,10 +213,25 @@ function rankCard(s, p, pr = null) {
       h("a", { href: "#/series", style: { fontWeight: 800 } }, t("series.link"))));
 }
 
-/** Turf: turf inked in total, paint per match, this season's record. */
+/** Turf: the share of the ground this season (1.9.4), turf inked in total, paint per match, this season's record. */
 function turfCard(s) {
+  const g = s.share, p1 = (r) => `${num(r * 100, 1)} %`, open = (key) => `#/match/${encodeURIComponent(key)}`;
+  // The two averages on one line, on a scale that shows their gap: 30 to 70 % of the ground.
+  const at = (r) => `${Math.min(100, Math.max(0, ((r - 0.3) / 0.4) * 100))}%`;
   return h("section", { class: "card grow" },
     h("h2", {}, t("home.turfStats")),
+    g
+      ? h("div", { class: "turf-share" },
+        h("div", {}, h("span", { class: "stat-label" }, t("home.share")), h("strong", { class: "turf-big num" }, p1(g.avg))),
+        h("div", { class: "turf-line" },
+          h("div", { class: "turf-track", role: "img", "aria-label": [g.losses == null ? null : `${t("outcome.lossLong")} ${p1(g.losses)}`, g.wins == null ? null : `${t("outcome.winLong")} ${p1(g.wins)}`].filter(Boolean).join(", ") },
+            g.losses == null ? null : h("i", { class: "loss", style: { left: at(g.losses) } }, h("span", { class: "num" }, p1(g.losses))),
+            g.wins == null ? null : h("i", { class: "win", style: { left: at(g.wins) } }, h("span", { class: "num" }, p1(g.wins)))),
+          h("p", { class: "muted small-note" }, t("home.shareHelp"))),
+        h("div", { class: "turf-links" },
+          h("a", { href: open(g.best.key) }, h("span", { class: "stat-label" }, t("home.shareBest")), h("strong", { class: "num" }, p1(g.best.share))),
+          g.closest ? h("a", { href: open(g.closest.key) }, h("span", { class: "stat-label" }, t("home.shareClosest")), h("strong", { class: "num" }, `+${num(g.closest.gap * 100, 1)}`)) : null))
+      : null,
     h("div", { class: "stat-grid" },
       h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.paintTotal")), h("span", { class: "stat-value num" }, s.paintTotal == null ? "—" : num(s.paintTotal))),
       h("div", { class: "stat" }, h("span", { class: "stat-label" }, t("home.avgPaint")), h("span", { class: "stat-value num" }, s.avgPaint == null ? "—" : num(s.avgPaint))),

@@ -1,4 +1,5 @@
 import { img } from "../img.js";
+import { scoresOf } from "../duel.js";
 import { h } from "../dom.js";
 import { t, getLang } from "../i18n.js";
 import { fmtDateTime, fmtDelta, fmtNum, fmtPct, fmtReplay, fmtTime } from "../format.js";
@@ -26,6 +27,12 @@ export function resultPill(m) {
   const label = m.outcome === "win" ? t("outcome.win") : m.outcome === "loss" ? t("outcome.loss") : t("outcome.excluded");
   const ko = m.knockout ? ` · ${t("outcome.ko")}` : "";
   return h("span", { class: `pill ${m.outcome}` }, label + ko);
+}
+
+/** "72 – 18", or in Turf War "53,1 % – 41,3 %" (1.9.4); null when SplatNet gives no score. */
+export function scoreText(m) {
+  const [a, b] = scoresOf(m), one = (s) => (s == null ? "?" : s.unit ? `${num(s.v, 1)} %` : num(s.v));
+  return a ? `${one(a)} – ${one(b)}` : null;
 }
 
 export function resBox(m) {

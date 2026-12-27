@@ -263,7 +263,11 @@
     "pointsSetup": "Punti: inseriscili una volta per vedere i tuoi progressi →",
     "pointsMismatch": "SplatNet indica {rank}: il tuo valore non corrisponde, correggilo →",
     "pointsStopped": "Calcolo in pausa dal {date}: vedi perché →",
-    "next": "A seguire · {start} → {end}"
+    "next": "A seguire · {start} → {end}",
+    "share": "Terreno, in media",
+    "shareHelp": "Quanto inchiostra la tua squadra, nelle sconfitte e nelle vittorie. Le due squadre non fanno 100%: il resto non è di nessuno.",
+    "shareBest": "Il tuo record",
+    "shareClosest": "Vittoria più sofferta"
   },
   "xp": {
     "title": "Partita X",

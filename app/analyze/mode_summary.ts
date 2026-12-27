@@ -5,6 +5,7 @@ import type { MatchRow, Rule } from "../types.ts";
 import { RANKED_RULES } from "../types.ts";
 import { seasonOf } from "./seasons.ts";
 import { type WinRate, winRate } from "./stats.ts";
+import { type TurfShare, turfShare } from "./turf.ts";
 
 export type ModeGroupId = "x" | "anarchy" | "turf" | "private";
 
@@ -22,6 +23,8 @@ export type ModeSummary = {
   openWr?: WinRate;
   paintTotal?: number | null;
   avgPaint?: number | null;
+  /** Turf War: the share of the ground this season (1.9.4). */
+  share?: TurfShare | null;
   byRule?: { rule: Rule; wr: WinRate }[];
 };
 
@@ -59,6 +62,7 @@ export function buildModeSummary(repo: Repo, accountId: string, group: ModeGroup
       : null;
   } else if (group === "turf") {
     out.paintTotal = p?.paintPointTotal ?? null;
+    out.share = turfShare(season);
     out.avgPaint = all.length ? Math.round(all.reduce((a, m) => a + m.paint, 0) / all.length) : null;
   }
   // This season, per rule, in this mode.

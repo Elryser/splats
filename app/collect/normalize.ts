@@ -191,6 +191,7 @@ export function normalizeVs(
     myScore: d.myTeam?.result?.score ?? null,
     theirScore: d.otherTeams?.[0]?.result?.score ?? null,
     myPaintRatio: d.myTeam?.result?.paintRatio ?? null,
+    theirPaintRatio: d.otherTeams?.[0]?.result?.paintRatio ?? null,
     xpBefore: d.xMatch?.lastXPower ?? null,
     anarchyRank: info.listNode?.udemae ?? null,
     anarchyPointsDelta: d.bankaraMatch?.earnedUdemaePoint ?? null,

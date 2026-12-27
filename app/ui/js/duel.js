@@ -7,10 +7,17 @@ export const METRICS = ["ka", "deaths", "specials", "paint"];
 /** A side never gets thinner than this: its score has to fit. */
 const MIN_SIDE = 0.22;
 
-/** [mine, theirs], adding up to 1: the share of the score, or only who won when the match has none. */
-export function territory({ myScore, theirScore, outcome }) {
+/** The two scores as they are written: points, or in Turf War (1.9.4) the share of the ground with a decimal; null when SplatNet has none. */
+export function scoresOf({ myScore = null, theirScore = null, myPaintRatio = null, theirPaintRatio = null }) {
+  if (myScore != null || theirScore != null) return [myScore, theirScore].map((v) => (v == null ? null : { v, unit: "" }));
+  return [myPaintRatio, theirPaintRatio].map((v) => (v == null ? null : { v: Math.round(v * 1000) / 10, unit: "%" }));
+}
+
+/** [mine, theirs], adding up to 1: the share of the score or of the ground, or only who won when the match has none. */
+export function territory({ myScore, theirScore, myPaintRatio = null, theirPaintRatio = null, outcome }) {
+  const [a, b] = myScore == null ? [myPaintRatio, theirPaintRatio] : [myScore, theirScore];
   let mine = outcome === "win" ? 0.62 : outcome === "loss" ? 0.38 : 0.5;
-  if (myScore != null && theirScore != null && myScore + theirScore > 0) mine = myScore / (myScore + theirScore);
+  if (a != null && b != null && a + b > 0) mine = a / (a + b);
   mine = Math.round(Math.min(1 - MIN_SIDE, Math.max(MIN_SIDE, mine)) * 1000) / 1000;
   return [mine, Math.round((1 - mine) * 1000) / 1000];
 }

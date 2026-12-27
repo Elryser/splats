@@ -66,7 +66,9 @@ export type NormalizedMatch = {
   durationSec: number;
   myScore: number | null;
   theirScore: number | null;
+  /** Turf War: the share of the ground each team inked, 0 to 1 (they do not add up to 1). */
   myPaintRatio: number | null;
+  theirPaintRatio: number | null;
   xpBefore: number | null;
   anarchyRank: string | null;
   anarchyPointsDelta: number | null;
@@ -111,6 +113,8 @@ export type MatchRow = {
   durationSec: number;
   myScore: number | null;
   theirScore: number | null;
+  myPaintRatio: number | null;
+  theirPaintRatio: number | null;
   weaponId: string;
   weaponName: string;
   kills: number | null;

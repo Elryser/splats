@@ -263,7 +263,11 @@
     "pointsSetup": "分數：輸入一次即可查看進度 →",
     "pointsMismatch": "SplatNet顯示{rank}：你的輸入不一致，請修正 →",
     "pointsStopped": "自{date}起暫停計算：查看原因 →",
-    "next": "接下來 · {start} → {end}"
+    "next": "接下來 · {start} → {end}",
+    "share": "平均佔地率",
+    "shareHelp": "你的隊伍在敗場和勝場中的塗墨比例。兩隊相加不到 100%：其餘部分不屬於任何一方。",
+    "shareBest": "你的最佳",
+    "shareClosest": "最險勝的一場"
   },
   "xp": {
     "title": "X比賽",

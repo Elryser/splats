@@ -3,7 +3,7 @@ import { h, mount } from "../dom.js";
 import { buildsLink } from "./builds.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { backLink, casterButton, crownChip, forCaster, crownIcon, L, medalIcon, modal, num, replayChip, replayNote, resultPill, tintPage } from "./common.js";
+import { backLink, casterButton, crownChip, forCaster, crownIcon, L, medalIcon, modal, num, replayChip, replayNote, resultPill, scoreText, tintPage } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
@@ -187,7 +187,7 @@ function classicView(m, ctx) {
           h("div", { class: "muted" }, `${t(`modes.${m.mode}`)} · ${t(`rules.${m.rule}`)} · ${fmtDateTime(m.playedAt, L())}`)),
         h("div", { style: { fontSize: "20px" } }, resultPill(m))),
       h("div", { class: "stats-line num" },
-        h("span", {}, `${t("match.score")} `, h("strong", {}, m.myScore != null ? `${m.myScore} – ${m.theirScore ?? "?"}` : "—")),
+        h("span", {}, `${t("match.score")} `, h("strong", {}, scoreText(m) ?? "—")),
         h("span", {}, `${t("match.duration")} `, h("strong", {}, fmtDuration(m.durationSec))),
         m.xpBefore != null ? h("span", {}, "XP ", h("strong", {}, `${num(m.xpBefore, 1)} → ${num(m.xpAfter, 1)}`)) : null,
         m.anarchyRank ? h("span", {}, h("strong", {}, m.anarchyRank)) : null),
