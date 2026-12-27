@@ -5,6 +5,11 @@ import { fmtTime } from "../format.js";
 import { chips, L, pct } from "./common.js";
 import { mapWhy, stageBg } from "./home.js";
 import { relWordKey, sumWr } from "../reliability.js";
+import { weaponIcon } from "../img.js";
+import { notePen } from "./map_note.js";
+
+/** The modes one may write about. */
+const BOOK = new Set(["zones", "tower", "rainmaker", "clams", "turf"]);
 
 const MODES = ["x", "anarchy_series", "anarchy_open", "turf", "challenge", "fest"];
 let mode = sessionStorage.getItem("splats.rotMode");
@@ -19,9 +24,12 @@ function day(iso) {
   return d.toLocaleDateString(L(), { weekday: "long", day: "numeric", month: "short" });
 }
 
-function stageTile(st, i, rule) {
+function stageTile(ctx, st, i, rule, redraw) {
   return h("div", { class: `tile ${i ? "t2" : "t1"} rot-tile${st.img ? " has-img" : ""}` },
     st.img ? stageBg(st.img) : null,
+    // 1.9.5: the weapon chosen for this map, and the pen to write something about it.
+    st.pick ? h("span", { class: "rot-pick", title: t("wmap.yours", { weapon: st.pick.weaponName }) }, weaponIcon(st.pick.weaponImg, st.pick.weaponName, 34)) : null,
+    BOOK.has(rule) ? notePen(ctx, { stageId: st.id, stageName: st.name, rule }, redraw) : null,
     h("span", { class: "name" }, st.name),
     h("span", { class: "pct num", ...(st.n ? mapWhy(st, rule) : {}) }, st.n ? pct(st.rate) : "—"),
     h("span", { class: "sub num" }, st.n ? t("rotations.record", { w: st.w, l: st.l }) : t("home.notPlayed")));
@@ -42,7 +50,13 @@ function adviceLine(a, rule) {
     ` · ${t(relWordKey(sumWr([{ wins: a.w, losses: a.l }]), a.ruleRate))}`);
 }
 
-function slotCard(sl, now) {
+/** What the player wrote about the maps of a rotation, to read before playing there. */
+function slotNotes(sl) {
+  const l = sl.stages.filter((st) => st.notes?.length);
+  return l.length ? h("div", { class: "mn-words rot-notes" }, l.map((st) => h("p", {}, h("b", {}, st.name), st.notes.join("\n")))) : null;
+}
+
+function slotCard(ctx, sl, now, redraw) {
   const live = Date.parse(sl.start) <= now && now < Date.parse(sl.end);
   const label = sl.event?.name ?? (sl.variant ? t(`rotations.fest_${sl.variant}`) : null);
   return h("section", { class: `card rot-slot${live ? " live" : ""}${sl.advice?.verdict === "good" ? " good-slot" : ""}` },
@@ -54,7 +68,8 @@ function slotCard(sl, now) {
         adviceBadge(sl.advice),
         live ? h("span", { class: "badge live-badge" }, t("rotations.live")) : null)),
     sl.event?.desc ? h("p", { class: "muted", style: { margin: 0, fontSize: "13px" } }, sl.event.desc) : null,
-    h("div", { class: "tiles rot-tiles" }, sl.stages.map((st, i) => stageTile(st, i, sl.rule))),
+    h("div", { class: "tiles rot-tiles" }, sl.stages.map((st, i) => stageTile(ctx, st, i, sl.rule, redraw))),
+    slotNotes(sl),
     adviceLine(sl.advice, sl.rule));
 }
 
@@ -78,7 +93,7 @@ export async function render(root, ctx) {
         }, t("common.mode"))),
       h("p", { class: "muted", style: { margin: 0 } }, t("rotations.hint")),
       mine.length
-        ? h("div", { class: "rot-list" }, mine.map((sl) => slotCard(sl, now)))
+        ? h("div", { class: "rot-list" }, mine.map((sl) => slotCard(ctx, sl, now, draw)))
         : h("section", { class: "card" }, h("p", { class: "muted" }, present.length ? t("rotations.noneForMode") : t("rotations.unavailable"))));
   };
   await draw();

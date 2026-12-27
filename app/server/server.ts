@@ -67,6 +67,8 @@ import { dict } from "../i18n_server.ts";
 import { packResult, resultOf } from "../studio/result.ts";
 import { studioRoute } from "../studio/routes.ts";
 import { liveRoute } from "../film/live_api.ts";
+import { mapRoute } from "./map_api.ts";
+import { pageOf, readBook } from "../analyze/map_book.ts";
 import { filmRoute } from "../film/routes.ts";
 import { botRoute } from "../bot/routes.ts";
 import { seasonOf } from "../analyze/seasons.ts";
@@ -339,6 +341,12 @@ function schedulesPayload(app: App, now: Date) {
     const t = ruleRec.get(rule) ?? { w: 0, l: 0 };
     ruleRec.set(rule, { w: t.w + r.w, l: t.l + r.l });
   }
+  // 1.9.5: the weapon chosen for each map, and what the player wrote to read again there.
+  const book = app.accountId ? readBook(app.repo, app.accountId) : { plan: {}, notes: {} };
+  const own = (stageId: string, rule: string) => {
+    const { pick, notes } = pageOf(book, rule, stageId);
+    return { pick: pick ? { weaponId: pick, weaponName: loc.name("weapon", pick, ""), weaponImg: loc.img("weapon", pick) } : null, notes };
+  };
   const decorate = (sl: RotationSlot) => ({
     ...sl,
     event: sl.event ?? null,
@@ -349,7 +357,7 @@ function schedulesPayload(app: App, now: Date) {
     stages: sl.stages.map((st) => {
       const r = rec.get(`${st.id}|${sl.rule}`) ?? { w: 0, l: 0 };
       const n = r.w + r.l;
-      return { ...st, img: imgUrl(st.img), w: r.w, l: r.l, n, rate: n ? r.w / n : null };
+      return { ...st, img: imgUrl(st.img), w: r.w, l: r.l, n, rate: n ? r.w / n : null, ...own(st.id, sl.rule) };
     }),
   });
   const f = app.schedules.fest(now);
@@ -1091,6 +1099,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (/^\/api\/(videos|films?|watched)(\/|$)/.test(p)) {
       return await filmRoute(app, accountId, req, url, { remote: !!opts.readOnly, filters: () => parseFilters(url, accountId, patches) }, () => body(req)) ?? json({ code: "not_found" }, 404);
     }
+    if (p === "/api/weapon-map" || /^\/api\/map-book(\/|$)/.test(p)) return await mapRoute(app, accountId, req, url, () => parseFilters(url, accountId, app.settings().patches), () => body(req)) ?? json({ code: "not_found" }, 404);
     if (p === "/api/live" || p.startsWith("/api/live/")) return await liveRoute(app, accountId, req, url, !!opts.readOnly, () => body(req)) ?? json({ code: "not_found" }, 404);
     if (p === "/api/phone" && (req.method === "GET" || req.method === "POST")) {
       if (req.method === "POST") {

@@ -336,7 +336,8 @@
     "work": "To work on",
     "workHelp": "Below what you usually do in these modes.",
     "few": "Not played enough yet",
-    "fewText": "{map} is your most played map with these filters. SPLATS judges a map from {n} matches."
+    "fewText": "{map} is your most played map with these filters. SPLATS judges a map from {n} matches.",
+    "viewWeapons": "Weapons"
   },
   "history": {
     "title": "History",
@@ -5665,5 +5666,23 @@
     "here": "To work on, right here",
     "kept": "You have just watched a match that is not in your history.",
     "keep": "Keep it and read it"
+  },
+  "wmap": {
+    "help": "Touch a square to choose your weapon on that map. The Rotations page reminds you.",
+    "fill": "Fill in with my best weapons",
+    "clear": "Clear all",
+    "chosen": "your weapon here",
+    "best": "your best here",
+    "yours": "Your weapon here: {weapon}",
+    "none": "No {rule} match with these filters.",
+    "never": "{n} maps never played in this mode",
+    "neverOne": "{n} map never played in this mode"
+  },
+  "mapnote": {
+    "title": "{map}: to read before playing there",
+    "help": "A spot, a path, something to avoid. SPLATS brings it back when the rotation comes, on the Rotations page and with a notification if you are playing.",
+    "ph": "At the start, go left…",
+    "write": "Write a note about this map",
+    "here": "Write something about {map}"
   }
 }

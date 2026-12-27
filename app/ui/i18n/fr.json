@@ -336,7 +336,8 @@
     "work": "À travailler",
     "workHelp": "En dessous de ce que tu fais d'habitude dans ces modes.",
     "few": "Pas encore assez jouées",
-    "fewText": "{map} est ta map la plus jouée avec ces filtres. SPLATS juge une map à partir de {n} matchs."
+    "fewText": "{map} est ta map la plus jouée avec ces filtres. SPLATS juge une map à partir de {n} matchs.",
+    "viewWeapons": "Armes"
   },
   "history": {
     "title": "Historique",
@@ -5665,5 +5666,23 @@
     "here": "À travailler, c'est ici",
     "kept": "Tu viens de regarder un match qui n'est pas dans ton historique.",
     "keep": "Le garder et le lire"
+  },
+  "wmap": {
+    "help": "Touche une case pour choisir ton arme sur cette map. La page Rotations te la rappelle.",
+    "fill": "Remplir avec mes meilleures armes",
+    "clear": "Tout effacer",
+    "chosen": "ton arme ici",
+    "best": "ta meilleure ici",
+    "yours": "Ton arme ici : {weapon}",
+    "none": "Aucun match en {rule} avec ces filtres.",
+    "never": "{n} maps jamais jouées dans ce mode",
+    "neverOne": "{n} map jamais jouée dans ce mode"
+  },
+  "mapnote": {
+    "title": "{map} : à relire avant d'y jouer",
+    "help": "Un placement, un chemin, une chose à éviter. SPLATS te le rappelle quand la rotation arrive, dans Rotations et par une notification si tu joues.",
+    "ph": "Au départ, passer par la gauche…",
+    "write": "Écrire une note sur cette map",
+    "here": "Noter quelque chose sur {map}"
   }
 }

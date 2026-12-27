@@ -1089,3 +1089,58 @@ button.st-map:hover { outline: 2px solid var(--muted); outline-offset: 2px; } .s
 .mv { display: grid; gap: 12px; } .mv p { margin: 0; } .mv-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; } .mv-two > div { display: grid; align-content: start; gap: 8px; padding: 16px 18px; border-radius: 18px; background: var(--surface-2); } .mv-two h3 { margin: 0; font-size: 17px; font-weight: 900; }
 .mv-show { justify-self: start; padding: 12px 22px; border-radius: 18px; background: var(--win); color: #111; font-size: clamp(28px, 7vw, 42px); font-weight: 900; letter-spacing: .04em; user-select: all; } .mv-show.small { background: var(--surface-2); color: var(--text); font-size: 22px; } .mv-code { text-transform: uppercase; letter-spacing: .06em; font-weight: 800; }
 .wl-old { min-height: 44px; font-size: 15.5px; }
+
+/* Weapons on each map, and what is written about a map (1.9.5). */
+.wm { gap: 16px; }
+.wm-top { gap: 12px 20px; flex-wrap: wrap; margin-bottom: 14px; }
+.wm-top p { margin: 0; }
+.wm .ink-legend { margin-top: 16px; }
+.wm-rest { margin-top: 12px; }
+.wm-rest summary { cursor: pointer; font-weight: 700; color: var(--muted); padding: 6px 0; }
+.wm-rest[open] summary { margin-bottom: 8px; }
+.wm-do { display: flex; flex-wrap: wrap; gap: 8px; }
+.wm-grid { display: grid; gap: 6px; grid-template-columns: minmax(180px, 300px) repeat(var(--n), minmax(74px, 150px)); align-items: stretch; padding: 3px; margin: -3px; }
+.wm-hd { display: grid; justify-items: center; align-content: end; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.15; padding-bottom: 4px; }
+.wm-map { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; line-height: 1.2; min-width: 0; }
+.wm-map small { display: block; color: var(--muted); font-size: 11.5px; }
+.wm-cell { position: relative; min-height: 46px; border: 0; border-radius: 10px; display: grid; place-content: center; justify-items: center; font: inherit; line-height: 1.1; cursor: pointer; background: var(--surface-2); color: var(--text); }
+.wm-cell b { font-size: 15px; font-weight: 800; }
+.wm-cell small { font-size: 10.5px; opacity: .85; }
+.wm-cell.low { background: var(--surface); color: var(--muted); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.wm-cell.empty { background: transparent; color: var(--dim); box-shadow: inset 0 0 0 1px var(--border); }
+.wm-cell:hover { filter: brightness(1.14); }
+.wm-cell.best::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.wm-cell[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--bg), 0 0 0 2.5px var(--text); z-index: 1; }
+.wm-leg { display: inline-block; width: 16px; height: 12px; border-radius: 4px; background: var(--surface-2); position: relative; }
+.wm-leg.on { box-shadow: 0 0 0 2px var(--text); }
+.wm-leg.best::after { content: ""; position: absolute; top: 3px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--text); }
+@media (max-width: 720px) {
+  .view-switch:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+  .view-switch:has(> :nth-child(3):last-child) .mx-tab { padding: 0 8px; }
+  .wm { padding: 16px 12px; }
+  .wm-grid { min-width: 0; gap: 4px; grid-template-columns: minmax(0, 1.55fr) repeat(min(var(--n), 5), minmax(0, 1fr)); }
+  /* Five weapons fit: the least played ones stay on the PC. */
+  .wm-more, .wm-name, .wm-map .stage-thumb { display: none; }
+  .wm-map { font-size: 11.5px; }
+  .wm-cell { min-height: 44px; border-radius: 9px; }
+  .wm-cell b { font-size: 13px; }
+}
+.mn { display: grid; gap: 14px; }
+.mn h2, .mn p { margin: 0; }
+.mn h2 { padding-right: 54px; }
+.mn-text { font: inherit; width: 100%; min-height: 110px; resize: vertical; line-height: 1.45; padding: 12px 14px; }
+.mn-box { width: min(560px, calc(100vw - 32px)); }
+.mn-pen:not(.btn-small) { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.mn-pen:not(.btn-small):hover { background: var(--surface-2); color: var(--text); }
+.mn-words { display: grid; gap: 6px; font-size: 13.5px; line-height: 1.45; }
+.mn-words p { margin: 0; white-space: pre-line; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #ffd84a 14%, var(--surface)); }
+.mn-words b { margin-right: 8px; color: #ffd84a; }
+.rot-tile .mn-pen { position: absolute; bottom: 8px; right: 8px; color: #fff; background: rgba(0, 0, 0, .45); }
+.rot-tile .mn-pen:hover { background: rgba(0, 0, 0, .75); }
+.rot-tile:has(.rot-pick) .name { padding-right: 46px; }
+.rot-tile .rot-pick { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgba(0, 0, 0, .55); box-shadow: 0 0 0 2px #fff; }
+.map-head .mn-pen { margin-left: 4px; }
+@media (max-width: 720px) { .rot-tile .mn-pen { width: 28px; height: 28px; right: 6px; bottom: 6px; } }
+.mn-here { display: grid; gap: 10px; justify-items: start; }
+.mn-here:empty { display: none; }
+.mn-here .mn-pen { display: inline-flex; align-items: center; gap: 8px; }

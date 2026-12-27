@@ -15,7 +15,7 @@ const BLOCKED = ["/api/voice/live", "/api/micro", "/api/presence", "/api/backup"
  * What a phone may write: POST /api/deaths/<match>, a short list of known words; and, since 1.6, the show of the
  * studio, which the studio itself refuses unless the player allowed the phone as a remote.
  */
-export const phoneMayWrite = (method: string, path: string) => (method === "POST" && /^\/api\/deaths\/[\w-]+$/.test(path)) || phoneMayDrive(method, path);
+export const phoneMayWrite = (method: string, path: string) => (method === "POST" && /^\/api\/(deaths\/[\w-]+|map-book\/(pick|note))$/.test(path)) || phoneMayDrive(method, path);
 /** More than enough for 30 causes. */
 const MAX_WRITE = 2000;
 

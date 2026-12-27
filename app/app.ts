@@ -18,6 +18,7 @@ import { wantModeIcons } from "./images/mode_icons.ts";
 import { Notifier } from "./coach/notifier.ts";
 import { stopLossAlerts } from "./coach/stoploss.ts";
 import { bestMapAlerts, bestStages, dueRotationAlerts } from "./coach/rotation_alerts.ts";
+import { noteAlerts, noteLines, readBook } from "./analyze/map_book.ts";
 import { buildSessions } from "./analyze/sessions.ts";
 import { sessionForm, sessionGoals } from "./coach/coach_api.ts";
 import { buildFatigue, pauseGain } from "./analyze/fatigue.ts";
@@ -1421,7 +1422,8 @@ export async function createApp(
           log.warn("weekly review not made", e);
         }
       }
-      if (!id || (!st.rotationAlerts.length && !st.bestMapAlerts && !reminders(repo).length)) return;
+      const book = id ? readBook(repo, id) : null, words = !!book && Object.keys(book.notes).length > 0;
+      if (!id || (!st.rotationAlerts.length && !st.bestMapAlerts && !reminders(repo).length && !words)) return;
       const rec = repo.stageRuleRecords(id);
       const slots = schedules.all(new Date());
       const rate = (stage: string, rule: Rule) => {
@@ -1433,6 +1435,14 @@ export async function createApp(
       // 1.9.4: the rotation asked for once ("You're back"): said even with the other notifications off.
       for (const a of dueReminders(repo, slots, new Date(), rate, st.lang)) notifier.send(id, a, true).catch(() => {});
       if (st.bestMapAlerts) due.push(...bestMapAlerts(slots, bestStages(rec), new Date(), st.lang, st.rotationAlerts));
+      // 1.9.5: what the player wrote about the maps that are starting, with the rotation's own notice or alone.
+      if (book && words) {
+        for (const a of due) {
+          const slot = slots.find((s) => a.key === `rotation:${s.mode}:${s.rule}:${s.start}`), more = slot ? noteLines(book, slot) : "";
+          if (more) a.body = `${a.body}\n${more}`;
+        }
+        due.push(...noteAlerts(book, slots, repo.allMatches({ accountId: id }).at(-1) ?? null, new Date(), st.lang, due.map((a) => a.key)));
+      }
       for (const a of due) notifier.send(id, a, st.notify).catch(() => {});
     }, 60_000)
     : null;

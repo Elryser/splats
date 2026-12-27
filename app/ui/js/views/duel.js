@@ -9,6 +9,7 @@ import { casterButton, crownChip, delta, forCaster, L, medalIcon, num, replayChi
 import { img, weaponIcon } from "../img.js";
 import { duelSides, METRICS, scoresOf, territory } from "../duel.js";
 import { journalWidget } from "./journal.js";
+import { mapNoteHere } from "./map_note.js";
 
 /** The figure compared, kept from one match to the next while SPLATS is open. */
 let metric = "ka";
@@ -134,6 +135,6 @@ export function duelView(m, ctx, { story, gearCell, openSheet, film }) {
         h("div", { class: "du-replay" }, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, t("match.noReplayCode")), replayNote(m.replay)),
         reviewLink(m) || forCaster(m) ? h("div", { class: "match-links" }, reviewLink(m), forCaster(m) ? casterButton(ctx, [m.key]) : null) : null,
         self ? h("div", {}, buildsLink(ctx, self.weaponId, t("builds.matchLink"))) : null),
-      h("section", { class: "card" }, journalWidget(ctx, `match:${m.key}`, m.journal))),
+      h("section", { class: "card" }, journalWidget(ctx, `match:${m.key}`, m.journal), mapNoteHere(ctx, m))),
   ];
 }

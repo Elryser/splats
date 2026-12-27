@@ -11,11 +11,13 @@ import { isSure, levelClass, LEVELS, REL_MIN, relVerdict, relWordKey, sureCut } 
 import { fmtDateTimeShort } from "../format.js";
 import { why } from "./why.js";
 import { whyQuery } from "../why_rules.js";
+import { weaponMapCard } from "./weapon_map.js";
+import { notePen, notesOn, noteWords } from "./map_note.js";
 
 const filter = filterState();
 let source = "splats";
-/** Cards or the table, kept on this device (1.4). */
-const view = remembered("mapsView", ["cards", "table"], "cards");
+/** Cards, the table or the weapons (1.9.5), kept on this device (1.4). */
+const view = remembered("mapsView", ["cards", "table", "weapons"], "cards");
 
 export async function render(root, ctx) {
   const draw = () => (source === "nintendo" ? drawNintendo() : drawSplats());
@@ -43,16 +45,18 @@ export async function render(root, ctx) {
   };
   const drawSplats = async () => {
     // Every rule is on screen, side by side: the bar offers no rule.
-    const bar = await filterBar(ctx, filter, draw, { rule: false, extra: [sourceSel()] });
-    const base = barQuery(ctx, filter, { rule: false }), heat = await ctx.api.get(`/api/heatmap?${base}`);
+    const arms = view.get() === "weapons", bar = await filterBar(ctx, filter, draw, { rule: false, weapon: !arms, extra: arms ? [] : [sourceSel()] });
+    const base = barQuery(ctx, filter, { rule: false }), head = pageHead(t("maps.title"), viewSwitch([{ id: "cards", label: t("maps.viewCards") }, { id: "table", label: t("maps.viewTable") }, { id: "weapons", label: t("maps.viewWeapons") }], view.get(),
+      (v) => { view.set(v); draw(); }, t("maps.view")));
     tintPage(filter.group);
+    if (arms) return mount(root, head, bar, await weaponMapCard(ctx, filter.group, barQuery(ctx, filter, { rule: false, weapon: false })));
+    const [heat, book] = await Promise.all([ctx.api.get(`/api/heatmap?${base}`), ctx.api.get("/api/map-book").catch(() => ({ notes: {} }))]);
     mount(root,
-      pageHead(t("maps.title"), viewSwitch([{ id: "cards", label: t("maps.viewCards") }, { id: "table", label: t("maps.viewTable") }], view.get(),
-        (v) => { view.set(v); draw(); }, t("maps.view"))),
+      head,
       bar,
       !heat.rows.length
         ? h("section", { class: "card" }, noMatch(() => { openAll(ctx, filter); draw(); }))
-        : view.get() === "cards" ? cardsView(heat, base) : h("section", { class: "card" },
+        : view.get() === "cards" ? cardsView(ctx, heat, base, book.notes, draw) : h("section", { class: "card" },
           h("p", { class: "muted", style: { margin: 0, fontSize: "12px" } }, t("maps.legend")),
           heatGrid(heat, base)));
   };
@@ -76,12 +80,13 @@ export function inkLegend(refText) {
 const cellsCut = (cells, refs) => sureCut(cells.map((c) => [c.wr, refs[c.rule]]));
 
 /** One vial per rule: the ink is your win % there, the dashed line your win % in that rule over all the maps. */
-function mapCard(m, refs, cut, mapCut, base) {
+function mapCard(ctx, m, refs, cut, mapCut, base, notes, redraw) {
   return h("article", { class: "card map-card wave-on" },
     m.img ? h("div", { class: "map-pic" }, img(m.img, "", "", "map-img")) : null,
     h("div", { class: "map-head" },
       h("h3", {}, m.name),
-      h("strong", { class: ["num", levelClass(m.wr)], ...why(whyQuery(base, { stage: m.id }), m.name, m.wr.n), title: `${t("common.wins", { w: m.wr.wins, l: m.wr.losses })} · ${t(relWordKey(m.wr, m.ref, mapCut))}` }, pct(m.wr.rate))),
+      h("strong", { class: ["num", levelClass(m.wr)], ...why(whyQuery(base, { stage: m.id }), m.name, m.wr.n), title: `${t("common.wins", { w: m.wr.wins, l: m.wr.losses })} · ${t(relWordKey(m.wr, m.ref, mapCut))}` }, pct(m.wr.rate)), notePen(ctx, { stageId: m.id, stageName: m.name }, redraw)),
+    noteWords(notesOn(notes, m.id)),
     h("div", { class: "map-vials", style: { "--n": m.cells.length } }, m.cells.map((c) => {
       const ref = refs[c.rule];
       const tip = [`${m.name} · ${t(`rules.${c.rule}`)}`,
@@ -95,11 +100,11 @@ function mapCard(m, refs, cut, mapCut, base) {
     })));
 }
 
-function cardsView(heat, base) {
+function cardsView(ctx, heat, base, notes, redraw) {
   const g = mapCards(heat), cut = cellsCut(heat.rows.flatMap((r) => r.cells), g.refs), mapCut = sureCut([...g.good, ...g.work].map((m) => [m.wr, m.ref]));
   const group = (title, help, maps) => maps.length
     ? h("section", { class: "map-group" }, h("div", {}, h("h2", { class: "section-title" }, title), h("p", { class: "muted small-note" }, help)),
-      h("div", { class: "map-grid" }, maps.map((m) => mapCard(m, g.refs, cut, mapCut, base))))
+      h("div", { class: "map-grid" }, maps.map((m) => mapCard(ctx, m, g.refs, cut, mapCut, base, notes, redraw))))
     : null;
   const top = g.few[0];
   return h("div", { class: "stack map-cards" },
