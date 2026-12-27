@@ -353,7 +353,13 @@
     "equipment": "Uitrusting",
     "seePlayer": "Spelerspagina openen",
     "copyResult": "Kopiëren voor de commentator",
-    "copyResultHelp": "Voor de streamer die als toeschouwer in de kamer zit: hij plakt deze tekst in zijn OBS-regie."
+    "copyResultHelp": "Voor de streamer die als toeschouwer in de kamer zit: hij plakt deze tekst in zijn OBS-regie.",
+    "older": "Vorige match",
+    "newer": "Volgende match",
+    "around": "Matches eromheen",
+    "place": "{n} van {total}",
+    "inList": "In de lijst waar je vandaan komt",
+    "inAll": "Tussen al je matches"
   },
   "search": {
     "meta": "{n} gevechten · met {w} · tegen {a}",

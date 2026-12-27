@@ -3,7 +3,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { casterButton, copyText, L, num, replayChip, resultPill } from "./common.js";
+import { backLink, casterButton, copyText, L, num, replayChip, resultPill } from "./common.js";
 import { setText } from "../set_text.js";
 import { img, weaponIcon } from "../img.js";
 import { oppName } from "./team.js";
@@ -40,8 +40,9 @@ function discordButton(s) {
 
 export async function render(root, ctx, id) {
   const s = await ctx.api.get(`/api/team/sets/${encodeURIComponent(id ?? "")}`);
+  ctx.matchList({ items: s.matches });
   mount(root,
-    h("a", { href: "#/team", style: { fontWeight: 800 } }, `← ${t("team.title")}`),
+    backLink(ctx, "#/team"),
     h("div", { class: "between" },
       h("h1", { class: "page-title" }, t("team.setTitle", { opp: oppName(s.opponent) })),
       h("div", { class: "stats-line num" },

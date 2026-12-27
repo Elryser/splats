@@ -89,6 +89,7 @@ export async function render(root, ctx) {
     }
     const picker = await seasonPicker(ctx, draw);
     const sq = seasonQuery(ctx);
+    ctx.matchList({ query: `modes=x&rules=${rule}${sq}` });
     const [series, list, overview, goals, profile, sets, stakes, ghost] = await Promise.all([
       ctx.api.get(`/api/xp?rule=${rule}${sq}`),
       ctx.api.get(`/api/matches?modes=x&rules=${rule}&limit=100${sq}`),

@@ -353,7 +353,13 @@
     "equipment": "Equipamiento",
     "seePlayer": "Ver su ficha",
     "copyResult": "Copiar para el comentarista",
-    "copyResultHelp": "Para el streamer que está de espectador en la sala: pega este texto en su Realización OBS."
+    "copyResultHelp": "Para el streamer que está de espectador en la sala: pega este texto en su Realización OBS.",
+    "older": "Partida anterior",
+    "newer": "Partida siguiente",
+    "around": "Partidas cercanas",
+    "place": "{n} de {total}",
+    "inList": "En la lista de la que vienes",
+    "inAll": "Entre todas tus partidas"
   },
   "search": {
     "meta": "{n} combates · con {w} · contra {a}",

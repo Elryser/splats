@@ -153,6 +153,32 @@ main.page[data-tint]::after { --page-t: var(--page-c); transition: --page-t 0.6s
 .map-few-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .few-chip { padding: 7px 13px; border-radius: 999px; background: var(--surface-2); font-size: 12px; font-weight: 800; }
 
+/* Match: the one before, the one after (1.9.4) -------------------------------------------------------------- */
+.back-link { font-weight: 800; display: inline-flex; align-items: center; min-height: 36px; }
+.mn { display: flex; align-items: center; gap: 10px; }
+.mn-arrow { width: 40px; height: 36px; display: grid; place-items: center; flex: none; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--text); cursor: pointer; }
+.mn-arrow:hover:not(:disabled) { background: var(--border); }
+.mn-arrow:disabled { opacity: .35; cursor: default; }
+.mn-row { display: flex; align-items: center; gap: 6px; }
+.mn-pip { position: relative; width: 14px; height: 22px; border-radius: 5px; background: var(--dim-2); }
+.mn-pip.win { background: var(--win); }
+.mn-pip.loss { background: var(--loss); }
+.mn-pip:not(.on) { opacity: .5; }
+.mn-pip:not(.on):hover, .mn-pip:not(.on):focus-visible { opacity: 1; }
+.mn-pip.on { width: 34px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); margin: 0 4px; }
+a.mn-pip::after { content: ""; position: absolute; inset: -9px -3px; }
+.mn-place { color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
+@media (max-width: 720px) {
+  .du-top { flex-wrap: wrap; flex-direction: row; row-gap: 12px; }
+  .du-top .mx-tabs { order: 3; width: 100%; }
+  .mn { flex: 1; justify-content: flex-end; gap: 8px; }
+  .mn-arrow { width: 46px; height: 44px; }
+  .mn-row { gap: 5px; }
+  .mn-pip { width: 12px; }
+  .mn-pip.far { display: none; }
+  .mn-place { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
 /* Match: the duel ------------------------------------------------------------------------------------------ */
 .du-top .mx-tabs { margin: 0; }
 .du-top .mx-tab { min-height: 36px; padding: 0 14px; font-size: 13px; }

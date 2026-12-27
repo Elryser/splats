@@ -12,6 +12,12 @@ export const GROUPS = [
 ];
 
 export const L = () => getLang();
+const MENU = new Set(["home", "rotations", "sessions", "xp", "maps", "analysis", "team", "history"]);
+/** "← Sessions": back to the page this one was opened from (1.9.4), or to its usual parent when it was opened directly. */
+export function backLink(ctx, usual) {
+  const to = ctx.origin()?.hash ?? usual, view = to.match(/^#\/(\w+)/)?.[1];
+  return h("a", { class: "back-link", href: to }, MENU.has(view) ? `← ${t(`nav.${view}`)}` : t("match.back"));
+}
 export const pct = (r) => fmtPct(r, L());
 export const num = (v, d = 0) => fmtNum(v, d, L());
 export const delta = (v, d = 1) => fmtDelta(v, d, L());

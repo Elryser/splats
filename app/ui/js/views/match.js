@@ -3,12 +3,13 @@ import { h, mount } from "../dom.js";
 import { buildsLink } from "./builds.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { casterButton, crownChip, forCaster, crownIcon, L, medalIcon, modal, num, replayChip, replayNote, resultPill, tintPage } from "./common.js";
+import { backLink, casterButton, crownChip, forCaster, crownIcon, L, medalIcon, modal, num, replayChip, replayNote, resultPill, tintPage } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
 import { duelView } from "./duel.js";
 import { remembered, viewSwitch } from "./filterbar.js";
+import { followMoves, matchNav, neighbours } from "./matchnav.js";
 
 /** The duel, or the tables of before 1.4: Damien's choice is kept on the device. */
 const view = remembered("matchView", ["duel", "classic"], "duel");
@@ -159,17 +160,19 @@ function storyCard(m) {
 }
 
 export async function render(root, ctx, key) {
-  const m = await ctx.api.get(`/api/matches/${encodeURIComponent(key ?? "")}`);
+  const [m, near] = await Promise.all([ctx.api.get(`/api/matches/${encodeURIComponent(key ?? "")}`), neighbours(ctx, key ?? "")]);
   tintPage(m.mode);
   const draw = () => {
     const duel = view.get() === "duel";
     mount(root,
       h("div", { class: "between du-top" },
-        h("a", { href: "#/history", style: { fontWeight: 800 } }, t("match.back")),
+        backLink(ctx, "#/history"),
+        matchNav(ctx, near),
         viewSwitch([{ id: "duel", label: t("duel.viewDuel") }, { id: "classic", label: t("duel.viewClassic") }], view.get(), (v) => { view.set(v); draw(); }, t("maps.view"))),
       ...(duel ? duelView(m, ctx, { story: storyParts(m), gearCell, openSheet: (p) => playerSheet(p, ctx) }) : classicView(m, ctx)));
   };
   draw();
+  return followMoves(ctx, near, root);
 }
 
 /** The page as it was before 1.4: the match's card, why, and one table per team. */

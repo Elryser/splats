@@ -1222,6 +1222,13 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       }
       return json({ ok: true });
     }
+    // 1.9.4: the matches before and after this one, in the list it was opened from; among all of them when it is not in it.
+    const near = /^\/api\/matches\/([\w-]+)\/around$/.exec(p);
+    if (req.method === "GET" && near) {
+      const here = app.repo.around(parseFilters(url, accountId, app.settings().patches), near[1]), r = here ?? app.repo.around({ accountId }, near[1]);
+      if (!r) return json({ code: "not_found" }, 404);
+      return json({ ...r, listed: !!here, items: r.items.map((m) => ({ ...m, stageName: loc.name("stage", m.stageId, m.stageName) })) });
+    }
     const one = /^\/api\/matches\/([\w-]+)$/.exec(p);
     if (req.method === "GET" && one) {
       const m = app.repo.getMatch(accountId, one[1]);

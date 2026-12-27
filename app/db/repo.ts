@@ -182,6 +182,9 @@ function keeps(f: Filters): (r: { mode: string; rule: string; playedAt: string }
   return (r) => (!modes || modes.has(r.mode)) && (!rules || rules.has(r.rule)) && (!from || r.playedAt >= from) && (!to || r.playedAt < to);
 }
 
+/** What the page of a match needs to know of its neighbours. */
+export type Near = Pick<MatchRow, "key" | "playedAt" | "outcome" | "mode" | "rule" | "stageId" | "stageName">;
+
 /**
  * What was read, until a match changes (1.9.4): a page asks for the whole history several times. The database counts its own
  * changes, whoever makes them (a sync, a restored backup…). The rows are shared: nobody may change one.
@@ -367,6 +370,26 @@ export class Repo {
        WHERE ${w.sql} ORDER BY m.played_at DESC LIMIT ? OFFSET ?`,
     ).all(...w.args, page.limit, page.offset) as Row[];
     return rows.map(toRow);
+  }
+
+  /** A match among its neighbours in time, oldest first, in the list the filters keep (1.9.4): the one before, the one after. */
+  around(f: Filters, key: string, span = 4): { items: Near[]; at: number; pos: number; total: number } | null {
+    const w = where(f), cols = "m.key, m.played_at, m.outcome, m.mode, m.rule, m.stage_id, m.stage_name";
+    const me = this.db.prepare(`SELECT ${cols} FROM matches m WHERE ${w.sql} AND m.key = ?`).get(...w.args, key) as Row | undefined;
+    if (!me) return null;
+    const side = (op: "<" | ">", dir: "ASC" | "DESC") =>
+      this.db.prepare(`SELECT ${cols} FROM matches m WHERE ${w.sql} AND (m.played_at, m.key) ${op} (?, ?) ORDER BY m.played_at ${dir}, m.key ${dir} LIMIT ?`)
+        .all(...w.args, me.played_at as string, key, span) as Row[];
+    const before = side("<", "DESC").reverse(), after = side(">", "ASC");
+    const older = (this.db.prepare(`SELECT COUNT(*) AS n FROM matches m WHERE ${w.sql} AND (m.played_at, m.key) < (?, ?)`)
+      .get(...w.args, me.played_at as string, key) as { n: number }).n;
+    return {
+      items: [...before, me, ...after].map((r) => ({
+        key: r.key as string, playedAt: r.played_at as string, outcome: r.outcome as Near["outcome"], mode: r.mode as Near["mode"], rule: r.rule as Near["rule"],
+        stageId: r.stage_id as string, stageName: r.stage_name as string,
+      })),
+      at: before.length, pos: older + 1, total: this.countMatches(f),
+    };
   }
 
   /** Every match matching the filters, oldest first (analytics). */

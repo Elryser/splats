@@ -353,7 +353,13 @@
     "equipment": "Équipement",
     "seePlayer": "Voir sa fiche",
     "copyResult": "Copier pour le caster",
-    "copyResultHelp": "Pour le streamer qui regarde la room en spectateur : il colle ce texte dans sa Régie OBS."
+    "copyResultHelp": "Pour le streamer qui regarde la room en spectateur : il colle ce texte dans sa Régie OBS.",
+    "older": "Match d'avant",
+    "newer": "Match d'après",
+    "around": "Les matchs autour",
+    "place": "{n} sur {total}",
+    "inList": "Dans la liste d'où tu viens",
+    "inAll": "Parmi tous tes matchs"
   },
   "search": {
     "meta": "{n} matchs · avec {w} · contre {a}",

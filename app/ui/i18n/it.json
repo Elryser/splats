@@ -353,7 +353,13 @@
     "equipment": "Equipaggiamento",
     "seePlayer": "Apri la sua scheda",
     "copyResult": "Copia per il commentatore",
-    "copyResultHelp": "Per lo streamer che guarda la stanza da spettatore: incolla questo testo nella sua Regia OBS."
+    "copyResultHelp": "Per lo streamer che guarda la stanza da spettatore: incolla questo testo nella sua Regia OBS.",
+    "older": "Partita precedente",
+    "newer": "Partita successiva",
+    "around": "Partite vicine",
+    "place": "{n} di {total}",
+    "inList": "Nell'elenco da cui arrivi",
+    "inAll": "Tra tutte le tue partite"
   },
   "search": {
     "meta": "{n} partite · con {w} · contro {a}",

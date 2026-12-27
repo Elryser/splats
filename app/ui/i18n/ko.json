@@ -353,7 +353,13 @@
     "equipment": "장비",
     "seePlayer": "플레이어 페이지 열기",
     "copyResult": "해설용으로 복사",
-    "copyResultHelp": "방을 관전하는 스트리머용: 이 글을 OBS 방송실에 붙여 넣어요."
+    "copyResultHelp": "방을 관전하는 스트리머용: 이 글을 OBS 방송실에 붙여 넣어요.",
+    "older": "이전 경기",
+    "newer": "다음 경기",
+    "around": "앞뒤 경기",
+    "place": "{n} / {total}",
+    "inList": "열었던 목록에서",
+    "inAll": "모든 경기에서"
   },
   "search": {
     "meta": "{n}판 · 같은 팀 {w} · 상대 {a}",

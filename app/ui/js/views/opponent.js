@@ -2,7 +2,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { L, num, pct } from "./common.js";
+import { backLink, L, num, pct } from "./common.js";
 import { img, weaponIcon } from "../img.js";
 import { oppName } from "./team.js";
 import { rateClass } from "../reliability.js";
@@ -15,7 +15,7 @@ export async function render(root, ctx, id) {
   const per = (v) => (v == null ? "—" : num(v, 2));
   const best = o.maps.filter((m) => m.wr.n >= 2).sort((a, b) => (b.wr.rate ?? 0) - (a.wr.rate ?? 0));
   mount(root,
-    h("a", { href: "#/team", style: { fontWeight: 800 } }, `← ${t("team.title")}`),
+    backLink(ctx, "#/team"),
     h("div", { class: "between" },
       h("h1", { class: "page-title" }, t("opp.title", { opp: oppName(o) })),
       h("div", { class: "stats-line num" },

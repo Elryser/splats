@@ -353,7 +353,13 @@
     "equipment": "ギア",
     "seePlayer": "プレイヤーページを開く",
     "copyResult": "実況用にコピー",
-    "copyResultHelp": "部屋を観戦している配信者用です。OBS配信室に貼り付けてもらいます。"
+    "copyResultHelp": "部屋を観戦している配信者用です。OBS配信室に貼り付けてもらいます。",
+    "older": "前の試合",
+    "newer": "次の試合",
+    "around": "前後の試合",
+    "place": "{n} / {total}",
+    "inList": "開いた一覧の中で",
+    "inAll": "すべての試合の中で"
   },
   "search": {
     "meta": "{n}戦 · 味方{w} · 敵{a}",

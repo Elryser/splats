@@ -21,6 +21,7 @@ import { followVoice } from "./voice_live.js";
 import { followBubble } from "./bubble.js";
 import { tellAlerts, tellSaid } from "./captions.js";
 import { quietCard } from "./views/achievements.js";
+import { createTrail } from "./trail.js";
 
 earlyTheme();
 
@@ -76,6 +77,15 @@ const ctx = {
     } catch { /* storage unavailable */ }
   },
   navigate: (hash) => (location.hash = hash),
+  /** From a match to its neighbour (1.9.4): the page changes, the way back (link, browser, phone) stays where one came from. */
+  swap(hash) {
+    history.replaceState(history.state, "", hash);
+    lastHash = location.hash; // not a step of the trail
+    return route();
+  },
+  /** The matches the page shows, as filters ({ query }) or as they are ({ items }): a match opened from it moves among them. */
+  matchList: (list) => void (hereList = list),
+  origin: () => trail.origin(),
   async refreshStatus() {
     const prevAccount = ctx.status?.accountId;
     ctx.status = await api.get("/api/status");
@@ -630,9 +640,15 @@ function renderChrome() {
 }
 
 let cleanup = null;
+/** Where pages were opened from (1.9.4, trail.js), the page shown now, and the list of matches it declared. */
+const trail = createTrail();
+let lastHash = null, hereList = null;
 async function route() {
   closeMenu(false);
   blurBehind(false);
+  const hash = location.hash || "#/home", backAt = lastHash === null ? null : trail.moved(lastHash, hash, scrollY, hereList), was = currentView;
+  lastHash = hash;
+  hereList = null;
   const [, name = "home", arg] = location.hash.match(/^#\/(\w+)\/?([^/]*)?/) ?? [];
   let view = VIEWS[name] ? name : "home";
   if (!ctx.status) await ctx.refreshStatus();
@@ -654,13 +670,16 @@ async function route() {
   mount(root, shell.header, shell.ticker, shell.banner, shell.main, shell.footer);
   renderChrome();
   renderTicker();
-  mount(shell.main, loading());
+  // From one match to the next, the page stays up until the other is there: nothing jumps under the eyes.
+  const next = view === "match" && was === "match";
+  if (!next) mount(shell.main, loading());
   try {
     cleanup = await mod.render(shell.main, ctx, arg ? decodeURIComponent(arg) : undefined);
   } catch (e) {
     mount(shell.main, errorCard(e, route));
   }
-  window.scrollTo(0, 0);
+  if (lastHash !== hash) return; // another page was asked for meanwhile
+  if (!next) window.scrollTo(0, backAt ?? 0);
 }
 
 // 1.3.18: event themes (events.js): Christmas, New Year, Halloween, Lunar New Year, Valentine's Day for the PC's

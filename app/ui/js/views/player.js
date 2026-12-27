@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { crownChip, L, PAGE_SIZES, pager, pageSize, pct, resultPill } from "./common.js";
+import { backLink, crownChip, L, PAGE_SIZES, pager, pageSize, pct, resultPill } from "./common.js";
 import { nameplate } from "./nameplate.js";
 import { weaponIcon } from "../img.js";
 
@@ -13,12 +13,13 @@ export async function render(root, ctx, id) {
     mount(root, h("h1", { class: "page-title" }, t("player.notFound")), h("a", { href: "#/home" }, t("match.back")));
     return;
   }
+  ctx.matchList({ items: p.matches });
   const record = (label, wr) =>
     h("div", { class: "stat" }, h("span", { class: "stat-label" }, label),
       h("span", { class: "stat-value num" }, wr.n ? pct(wr.rate) : "—"),
       h("span", { class: "muted num" }, t("player.record", { w: wr.wins, l: wr.losses })));
   mount(root,
-    h("a", { href: "javascript:history.back()", class: "muted" }, t("match.back")),
+    backLink(ctx, "#/home"),
     h("section", { class: "card profile-head" },
       // 1.3.16: the plate's block has its own width (without it, the plate shrank to a sliver since 1.3.15).
       h("div", { class: "player-id" },

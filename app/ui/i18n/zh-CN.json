@@ -353,7 +353,13 @@
     "equipment": "装备",
     "seePlayer": "查看玩家页面",
     "copyResult": "复制给解说",
-    "copyResultHelp": "给在房间里观战的主播：把这段文本粘贴到他的 OBS 导播台。"
+    "copyResultHelp": "给在房间里观战的主播：把这段文本粘贴到他的 OBS 导播台。",
+    "older": "上一场",
+    "newer": "下一场",
+    "around": "前后的比赛",
+    "place": "{n} / {total}",
+    "inList": "在你打开的列表中",
+    "inAll": "在你的所有比赛中"
   },
   "search": {
     "meta": "{n} 场 · 同队 {w} · 对阵 {a}",

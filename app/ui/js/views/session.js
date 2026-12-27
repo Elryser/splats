@@ -2,7 +2,7 @@
 import { h, mount } from "../dom.js";
 import { t, fmtMinutes } from "../i18n.js";
 import { fmtDateTime, fmtTime } from "../format.js";
-import { anarchyPointsChip, delta, L, medalIcon, medalMarks, modeBadge, num, replayChip, replayNote, resultPill, xpDelta } from "./common.js";
+import { anarchyPointsChip, backLink, delta, L, medalIcon, medalMarks, modeBadge, num, replayChip, replayNote, resultPill, xpDelta } from "./common.js";
 import { journalWidget } from "./journal.js";
 import { img, weaponIcon } from "../img.js";
 import { recapButton } from "../recapimg.js";
@@ -44,6 +44,7 @@ export async function render(root, ctx, id) {
   let d;
   try {
     d = await ctx.api.get(`/api/sessions/${encodeURIComponent(id ?? "")}`);
+    ctx.matchList({ items: d.matches });
   } catch {
     mount(root, h("h1", { class: "page-title" }, t("sessions.notFound")), h("a", { href: "#/sessions" }, t("match.back")));
     return;
@@ -92,7 +93,7 @@ export async function render(root, ctx, id) {
   const counts = [countedLine(d.matches), luckLine(d.luck, d.held), trialLine(ctx, newBuild, "builds.sessionNew"), ...trialNote(trials, d.matches), medalsLine(d.medals)].filter(Boolean);
   const weaponNames = [...new Set(d.matches.map((m) => m.weaponName))];
   mount(root,
-    h("div", { class: "between" }, h("a", { href: "#/sessions", style: { fontWeight: 800 } }, t("match.back")), share.button),
+    h("div", { class: "between" }, backLink(ctx, "#/sessions"), share.button),
     share.box,
     h("div", { class: "se-head" },
       h("div", {},

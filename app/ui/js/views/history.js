@@ -34,7 +34,9 @@ export async function render(root, ctx) {
     const bar = await filterBar(ctx, filter, again, {
       extra: [h("button", { type: "button", class: "btn-small", "aria-pressed": replayOnly ? "true" : "false", onClick: () => { replayOnly = !replayOnly; again(); } }, t("history.withReplay"))],
     });
-    const list = await ctx.api.get(`/api/matches?${[barQuery(ctx, filter), replayOnly ? "replay=1" : null, `limit=${size}`, `offset=${page * size}`].filter(Boolean).join("&")}`);
+    const query = [barQuery(ctx, filter), replayOnly ? "replay=1" : null].filter(Boolean).join("&");
+    ctx.matchList({ query });
+    const list = await ctx.api.get(`/api/matches?${[query, `limit=${size}`, `offset=${page * size}`].filter(Boolean).join("&")}`);
     const missed = (await ctx.api.get("/api/missed").catch(() => ({ items: [] }))).items;
     tintPage(filter.group);
     mount(root,

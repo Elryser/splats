@@ -353,7 +353,13 @@
     "equipment": "Gear",
     "seePlayer": "Open their page",
     "copyResult": "Copy for the caster",
-    "copyResultHelp": "For the streamer who watches the room as a spectator: they paste this text in their OBS studio."
+    "copyResultHelp": "For the streamer who watches the room as a spectator: they paste this text in their OBS studio.",
+    "older": "Previous match",
+    "newer": "Next match",
+    "around": "Matches around this one",
+    "place": "{n} of {total}",
+    "inList": "In the list you came from",
+    "inAll": "Among all your matches"
   },
   "search": {
     "meta": "{n} matches · with {w} · against {a}",

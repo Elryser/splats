@@ -353,7 +353,13 @@
     "equipment": "Ausrüstung",
     "seePlayer": "Spielerseite öffnen",
     "copyResult": "Für den Kommentator kopieren",
-    "copyResultHelp": "Für den Streamer, der im Raum zuschaut: Er fügt diesen Text in seine OBS-Regie ein."
+    "copyResultHelp": "Für den Streamer, der im Raum zuschaut: Er fügt diesen Text in seine OBS-Regie ein.",
+    "older": "Vorheriger Kampf",
+    "newer": "Nächster Kampf",
+    "around": "Kämpfe davor und danach",
+    "place": "{n} von {total}",
+    "inList": "In der Liste, aus der du kommst",
+    "inAll": "Unter all deinen Kämpfen"
   },
   "search": {
     "meta": "{n} Kämpfe · mit {w} · gegen {a}",

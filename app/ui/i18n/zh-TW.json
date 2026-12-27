@@ -353,7 +353,13 @@
     "equipment": "裝備",
     "seePlayer": "查看玩家頁面",
     "copyResult": "複製給解說",
-    "copyResultHelp": "給在房間裡觀戰的實況主：把這段文字貼到他的 OBS 導播台。"
+    "copyResultHelp": "給在房間裡觀戰的實況主：把這段文字貼到他的 OBS 導播台。",
+    "older": "上一場",
+    "newer": "下一場",
+    "around": "前後的比賽",
+    "place": "{n} / {total}",
+    "inList": "在你開啟的清單中",
+    "inAll": "在你的所有比賽中"
   },
   "search": {
     "meta": "{n} 場 · 同隊 {w} · 對陣 {a}",
