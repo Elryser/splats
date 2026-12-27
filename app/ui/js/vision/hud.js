@@ -1,0 +1,192 @@
+// Reading the strip at the top of the game's picture (1.9.5): who is alive, whose special is ready, the clock and the two
+// counters. Pure arithmetic on pixels, the same for a video played in the page and for a picture given by OBS; nothing is kept
+// of the picture. Measured on real footage: the eight icons sit on both sides of the clock, and the side with the upper hand has
+// the larger ones; the two spacings always add up to the same.
+import { digitLogs, GX, GY } from "./digits.js";
+
+/** The strip read, in a 1280 x 720 picture. */
+export const STRIP = { x: 240, y: 0, w: 800, h: 140 };
+const W = STRIP.w, H = STRIP.h, MID = 400;
+/** From the clock to the nearest icon, and the two spacings together. */
+const FIRST = 84, BOTH = 115, HALF = 0.37;
+const S0 = 48, S1 = 67, STEP = 0.5, NS = Math.round((S1 - S0) / STEP);
+export const SPACINGS = Array.from({ length: NS }, (_, j) => S0 + j * STEP);
+
+/** The centre of an icon: 0 to 3 are your side, from the edge to the clock; 4 to 7 theirs, from the clock to the edge. */
+export function iconAt(slot, s) {
+  return slot < 4 ? { x: MID - (FIRST + (3 - slot) * s), s } : { x: MID + FIRST + (slot - 4) * (BOTH - s), s: BOTH - s };
+}
+
+const lin = (a, x) => {
+  const i = Math.floor(x), f = x - i;
+  return i < 0 || i >= a.length - 1 ? 0 : a[i] * (1 - f) + a[i + 1] * f;
+};
+
+/** How well each spacing fits: the sides of the eight icons are upright edges, all at once in the right place. */
+export function spacingScores(px) {
+  const c = new Float32Array(W * 3), y0 = 61, n = 9;
+  for (let y = y0; y < y0 + n; y++) {
+    for (let x = 0, p = y * W * 4, q = 0; x < W; x++, p += 4, q += 3) {
+      c[q] += px[p];
+      c[q + 1] += px[p + 1];
+      c[q + 2] += px[p + 2];
+    }
+  }
+  const g = new Float32Array(W), m = new Float32Array(W);
+  for (let x = 2; x < W - 2; x++) {
+    const a = (x + 2) * 3, b = (x - 2) * 3;
+    g[x] = Math.min((Math.abs(c[a] - c[b]) + Math.abs(c[a + 1] - c[b + 1]) + Math.abs(c[a + 2] - c[b + 2])) / n, 260);
+  }
+  for (let x = 1; x < W - 1; x++) m[x] = Math.max(g[x - 1], g[x], g[x + 1]);
+  const out = new Float32Array(NS);
+  for (let j = 0; j < NS; j++) {
+    let e = 0;
+    for (let k = 0; k < 8; k++) {
+      const { x, s } = iconAt(k, SPACINGS[j]);
+      e += lin(m, x - HALF * s) + lin(m, x + HALF * s);
+    }
+    out[j] = e / 16;
+  }
+  return out;
+}
+
+const median = (list) => {
+  const a = [...list].sort((x, y) => x - y);
+  return a.length ? a[a.length >> 1] : 0;
+};
+
+/**
+ * The body of an icon, under the weapon: black and grey once splatted, the team's ink otherwise, paler while the special is ready.
+ * `dead` from -1.5 (certainly alive) to 1 (certainly not); `ink` the middle colour of the body.
+ */
+export function readIcon(px, slot, spacing) {
+  const { x, s } = iconAt(slot, spacing), w = 0.3 * s, k = s / 64;
+  const x0 = Math.round(x - w), x1 = Math.round(x + w), y0 = Math.round(66 - 7 * k), y1 = Math.round(66 + 6 * k);
+  let n = 0, grey = 0, vivid = 0, white = 0;
+  const r = [], g = [], b = [];
+  for (let y = y0; y < y1; y++) {
+    for (let q = x0; q < x1; q++) {
+      const p = (y * W + q) * 4, R = px[p], G = px[p + 1], B = px[p + 2], hi = Math.max(R, G, B), c = hi - Math.min(R, G, B);
+      n++;
+      if (c < 34 && hi < 175) grey++;
+      if (c > 80 && hi > 95) vivid++;
+      if (hi > 185) white++;
+      r.push(R);
+      g.push(G);
+      b.push(B);
+    }
+  }
+  return { dead: (grey - vivid - white * 0.5) / n, ink: [median(r), median(g), median(b)] };
+}
+
+/** How full each of the 5 x 7 zones of a rectangle is, slightly turned (`rot`), on a map of 0 to 1. */
+export function zones(map, mw, mh, x0, y0, w, h, rot = 0) {
+  const out = new Array(GX * GY).fill(0), SS = 3, nx = GX * SS, ny = GY * SS, co = Math.cos(rot), si = Math.sin(rot);
+  for (let j = 0; j < ny; j++) {
+    const v = ((j + 0.5) / ny - 0.5) * h;
+    for (let i = 0; i < nx; i++) {
+      const u = ((i + 0.5) / nx - 0.5) * w, x = x0 + w / 2 + u * co - v * si - 0.5, y = y0 + h / 2 + u * si + v * co - 0.5;
+      const xi = Math.min(Math.max(Math.floor(x), 0), mw - 2), yi = Math.min(Math.max(Math.floor(y), 0), mh - 2);
+      const fx = Math.min(Math.max(x - xi, 0), 1), fy = Math.min(Math.max(y - yi, 0), 1), p = yi * mw + xi;
+      out[Math.floor(j / SS) * GX + Math.floor(i / SS)] += (map[p] * (1 - fx) + map[p + 1] * fx) * (1 - fy) + (map[p + mw] * (1 - fx) + map[p + mw + 1] * fx) * fy;
+    }
+  }
+  for (let i = 0; i < out.length; i++) out[i] /= SS * SS;
+  return out;
+}
+
+/** The map between its darkest and brightest parts, 0 to 1. */
+function stretch(map) {
+  const a = Float32Array.from(map).sort(), lo = a[Math.floor(a.length * 0.08)], hi = a[Math.floor(a.length * 0.97)], d = Math.max(hi - lo, 40);
+  for (let i = 0; i < map.length; i++) map[i] = Math.min(Math.max((map[i] - lo) / d, 0), 1);
+  return { map, lo, hi };
+}
+
+const CLOCK = { x: 362, y: 34, w: 74, h: 32 }, CELLS = [371, 397, 412];
+/**
+ * The clock: minutes and seconds with how sure each is, or null when there is no black box with bright digits there (the map is
+ * open, a loading screen, another picture).
+ */
+export function readClock(px) {
+  const m = new Float32Array(CLOCK.w * CLOCK.h);
+  let dark = 0;
+  for (let y = 0, i = 0; y < CLOCK.h; y++) {
+    for (let x = 0, p = ((CLOCK.y + y) * W + CLOCK.x) * 4; x < CLOCK.w; x++, p += 4, i++) {
+      const hi = Math.max(px[p], px[p + 1], px[p + 2]);
+      m[i] = hi;
+      if (hi < 100) dark++;
+    }
+  }
+  const { lo, hi } = stretch(m);
+  if (dark / m.length < 0.42 || hi - lo < 90) return null;
+  const logs = CELLS.map((x) => digitLogs(zones(m, CLOCK.w, CLOCK.h, x - CLOCK.x, 4, 15, 23)));
+  const best = (l, max = 9) => l.slice(0, max + 1).reduce((a, v, i, all) => (v > all[a] ? i : a), 0);
+  const d = [best(logs[0], 5), best(logs[1], 5), best(logs[2])];
+  return { sec: d[0] * 60 + d[1] * 10 + d[2], sure: Math.exp((logs[0][d[0]] + logs[1][d[1]] + logs[2][d[2]]) / 3), logs };
+}
+
+const BOX = { w: 61, h: 36, y: 102 }, SIDES = [{ x: 325, rot: 0.05 }, { x: 475, rot: -0.05 }], PITCH = 17.7, DW = 17, DH = 26.5;
+/**
+ * One of the two counters under the clock: what is left to the side, 100 to 0. Coloured digits on black, or white digits on the
+ * team's ink while that side scores (`hold`). null when no number is there.
+ */
+export function readCount(px, side) {
+  const c = SIDES[side], x0 = c.x - 30, at = (x, y) => ((BOX.y + y) * W + x0 + x) * 4;
+  const r = [], g = [], b = [];
+  for (let y = 4; y < 28; y++) {
+    for (const x of [2, 3, 4, 5, 6, BOX.w - 7, BOX.w - 6, BOX.w - 5, BOX.w - 4, BOX.w - 3]) {
+      const p = at(x, y);
+      r.push(px[p]);
+      g.push(px[p + 1]);
+      b.push(px[p + 2]);
+    }
+  }
+  const bg = [median(r), median(g), median(b)], m = new Float32Array(BOX.w * BOX.h);
+  for (let y = 0, i = 0; y < BOX.h; y++) {
+    for (let x = 0, p = at(0, y); x < BOX.w; x++, p += 4, i++) m[i] = Math.abs(px[p] - bg[0]) + Math.abs(px[p + 1] - bg[1]) + Math.abs(px[p + 2] - bg[2]);
+  }
+  const { lo, hi } = stretch(m);
+  if (hi - lo < 90) return null;
+  // Where the number starts and ends says how many digits it has.
+  let a = -1, z = -1;
+  for (let x = 7; x < BOX.w - 7; x++) {
+    let v = 0;
+    for (let y = 6; y < 31; y++) v += m[y * BOX.w + x];
+    if (v / 25 > 0.16) {
+      if (a < 0) a = x;
+      z = x + 1;
+    }
+  }
+  const wide = z - a;
+  if (a < 0 || wide < 6 || wide > 56) return null;
+  const n = wide < 21 ? 1 : wide < 40 ? 2 : 3;
+  let best = null;
+  for (const y0 of [4.5, 5.5, 6.5]) {
+    for (const dx of [-2.4, -1.2, 0, 1.2, 2.4]) {
+      const mid = (a + z) / 2 + dx;
+      let v = 0, s = 0;
+      for (let j = 0; j < n; j++) {
+        const l = digitLogs(zones(m, BOX.w, BOX.h, mid - DW / 2 + (j - (n - 1) / 2) * PITCH, y0, DW, DH, c.rot));
+        let k = 0;
+        for (let q = 1; q < 10; q++) if (l[q] > l[k]) k = q;
+        v = v * 10 + k;
+        s += l[k] / n;
+      }
+      if ((n > 1 && v < 10 ** (n - 1)) || v > 100) s -= 4;
+      if (!best || s > best.s) best = { v, s };
+    }
+  }
+  if (best.s < -2) return null;
+  return { n: best.v, sure: Math.exp(best.s), hold: Math.max(...bg) > 100 };
+}
+
+/** One picture. `spacing`: the one the reader follows, else the best of this picture alone. */
+export function readHud(px, spacing) {
+  const clock = readClock(px);
+  if (!clock) return null;
+  if (spacing === undefined) {
+    const e = spacingScores(px);
+    spacing = SPACINGS[e.indexOf(Math.max(...e))];
+  }
+  return { clock, spacing, icons: Array.from({ length: 8 }, (_, k) => readIcon(px, k, spacing)), counts: [readCount(px, 0), readCount(px, 1)] };
+}

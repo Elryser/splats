@@ -1,0 +1,86 @@
+// From what the pictures show to a film that can be trusted (1.9.5). SplatNet tells, for each of the eight players, how many times
+// they were splatted and which weapon they held: it says who is who on the strip, and whether the pictures were read right. What
+// does not agree is told, never hidden. Times become seconds from the start of the match.
+
+/** The clock starts at three minutes in Turf War, at five in the ranked modes. */
+export const lengthOf = (rule) => (rule === "turf" ? 180 : 300);
+const r1 = (x) => Math.round(x * 10) / 10;
+
+function* orders(n) {
+  const a = Array.from({ length: n }, (_, i) => i);
+  yield [...a];
+  const c = new Array(n).fill(0);
+  for (let i = 0; i < n;) {
+    if (c[i] < i) {
+      const k = i % 2 ? c[i] : 0;
+      [a[k], a[i]] = [a[i], a[k]];
+      yield [...a];
+      c[i]++;
+      i = 0;
+    } else c[i++] = 0;
+  }
+}
+
+/**
+ * The places of one side given to its players. `sure` is false when another order would fit as well.
+ * @param {number[]} seen deaths read per place
+ * @param {{ deaths: number | null }[]} players
+ * @param {((place: number, player: number) => number | null) | null} [like] how much the icon looks like the player's weapon, 0 to 1
+ */
+export function givePlaces(seen, players, like) {
+  const n = Math.max(seen.length, players.length);
+  const cost = (k, p) => {
+    if (!players[p]) return seen[k] ? 3 : 0;
+    const l = like?.(k, p);
+    return 1.1 * Math.min(Math.abs((seen[k] ?? 0) - (players[p].deaths ?? 0)), 4) - (l == null ? 0 : 6 * l);
+  };
+  let best = null, second = Infinity;
+  for (const o of orders(n)) {
+    let c = 0;
+    for (let k = 0; k < n; k++) c += cost(k, o[k]);
+    // Two players with the same weapon and the same deaths: their order changes nothing that can be checked.
+    if (!best || c < best.c) {
+      second = best ? best.c : Infinity;
+      best = { c, o };
+    } else if (c < second) second = c;
+  }
+  return { who: best.o.map((p) => (players[p] ? p : null)), sure: second - best.c > 0.25 };
+}
+
+/**
+ * @param {any} raw what the tracker gives; times count from the clock's 0:00
+ * @param {{ rule: string, duration: number, players: { ord: number, team: string, deaths: number | null, isSelf?: boolean }[] }} match
+ * @param {((place: number, player: any) => number | null) | null} like how much the icon at a place (0 to 7) looks like the player's weapon, 0 to 1
+ */
+export function settle(raw, match, like = null) {
+  const L = lengthOf(match.rule), len = match.duration, us = match.players.filter((p) => p.team === "us"), them = match.players.filter((p) => p.team === "them");
+  if (us.length > 4 || them.length > 4 || !us.length) return null;
+  const T = (t) => r1(Math.min(Math.max(t + L, 0), len)), inside = (l) => l.filter(([a, b]) => a + L < len - 0.2 && b + L > 0.2).map(([a, b]) => [T(a), T(b)]);
+  const down = raw.down.map(inside), ready = raw.ready.map(inside);
+  const seenFrom = Math.max(raw.from + L, 0), seenTo = Math.min(raw.to + L, len), holes = inside(raw.blind).filter(([a, b]) => b - a > 1.5);
+  const covered = Math.max(0, seenTo - seenFrom - holes.reduce((n, [a, b]) => n + b - a, 0)) / Math.max(len, 1);
+  const side = (from, list) => givePlaces([0, 1, 2, 3].map((k) => down[from + k].length), list, like && ((k, p) => like(from + k, list[p])));
+  const a = side(0, us), b = side(4, them);
+  const who = [...a.who.map((p) => (p === null ? null : us[p].ord)), ...b.who.map((p) => (p === null ? null : them[p].ord))];
+  const real = who.map((o) => match.players.find((p) => p.ord === o)?.deaths ?? null);
+  let of = 0, off = 0, seen = 0;
+  real.forEach((d, k) => {
+    if (d === null) return;
+    of += d;
+    seen += Math.min(d, down[k].length);
+    off += Math.abs(d - down[k].length);
+  });
+  const step = (c) => {
+    if (!c) return null;
+    const out = c.map(([t, n]) => [T(t), n]).filter(([t], i, all) => i === all.length - 1 || all[i + 1][0] !== t);
+    return out.length > 1 || (out[0] && out[0][1] < 100) ? out : null;
+  };
+  const counts = raw.counts.map(step);
+  return {
+    v: 1, len, who, sure: [a.sure, b.sure], down, ready, counts: counts[0] || counts[1] ? counts : null, hold: raw.hold.map(inside), blind: holes, ink: raw.ink,
+    check: { seen, of, off, covered: Math.round(covered * 100) / 100 },
+  };
+}
+
+/** Good enough to talk about: nearly all the match seen, and nearly every death where SplatNet says it is. */
+export const trusted = (film) => film.check.covered >= 0.85 && film.check.off <= Math.max(2, film.check.of * 0.12);

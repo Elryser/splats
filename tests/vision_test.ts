@@ -1,0 +1,112 @@
+import { assert_, assertEquals } from "./_assert.ts";
+import { readClock, readHud } from "../app/ui/js/vision/hud.js";
+import { descent, Tracker } from "../app/ui/js/vision/track.js";
+import { givePlaces, settle, trusted } from "../app/ui/js/vision/settle.js";
+import { draw, type Place } from "./vision_draw.ts";
+
+const UP: Place[] = Array(8).fill("up");
+
+Deno.test("the strip: who is down, whose special is ready, the clock and the counters, for every spacing", () => {
+  const inks: [number, number, number][][] = [[[225, 107, 54], [62, 64, 196]], [[189, 65, 109], [51, 188, 169]], [[201, 200, 40], [110, 28, 178]], [[185, 51, 174], [166, 199, 71]]];
+  let n = 0;
+  for (const [i, pair] of inks.entries()) {
+    for (const spacing of [49.5, 53, 57.5, 61, 65]) {
+      const places = UP.map((_, k) => (["up", "down", "ready", "up"] as Place[])[(k * 3 + i + n) % 4]), sec = (n * 37 + 11) % 300, counts: [number, number] = [(n * 29) % 101, 100 - ((n * 17) % 100)];
+      const r = readHud(draw({ sec, places, spacing, inks: pair as [[number, number, number], [number, number, number]], counts, hold: n % 3 === 2 ? null : (n % 3) as 0 | 1, seed: n + 1 }));
+      assert_(r !== null, `${n}`);
+      assertEquals(r.icons.map((x: { dead: number }) => x.dead > 0.45), places.map((p) => p === "down"), `icons ${n} ${spacing}`);
+      assertEquals(r.clock.sec, sec, `clock ${n}`);
+      assertEquals(r.counts.map((c: { n: number } | null) => c?.n), counts, `counters ${n}`);
+      assertEquals(r.counts.map((c: { hold: boolean } | null) => c?.hold), [0, 1].map((k) => n % 3 === k), `held ${n}`);
+      n++;
+    }
+  }
+});
+
+Deno.test("another picture is not a strip", () => {
+  for (let seed = 1; seed < 30; seed++) {
+    const c = readClock(draw({ sec: 120, places: UP, seed, map: true }));
+    assert_(!c || c.sure < 0.75, `${seed}`);
+  }
+  assertEquals(readClock(new Uint8ClampedArray(800 * 140 * 4)), null);
+  assertEquals(readClock(new Uint8ClampedArray(800 * 140 * 4).fill(255)), null);
+});
+
+/** A match drawn picture by picture: `down[k]` when each place is down, `ready[k]` when its special is ready. */
+type Script = { len: number; down: [number, number][][]; ready?: [number, number][][]; counts?: (t: number) => [number, number]; map?: [number, number][]; spacing?: (t: number) => number };
+const inside = (l: [number, number][] | undefined, t: number) => !!l?.some(([a, b]) => t >= a && t < b);
+function play(tr: Tracker, s: Script, at: number, fps = 4) {
+  for (let i = 0; i <= (s.len + 5) * fps; i++) {
+    const t = i / fps - 4; // four seconds with the clock standing still
+    if (t > s.len) {
+      tr.add(at + t, draw({ sec: 0, places: UP, map: true, seed: i + 1 }));
+      continue;
+    }
+    const m = Math.max(0, t), places = UP.map((_, k) => (inside(s.down[k], m) ? "down" : inside(s.ready?.[k], m) ? "ready" : "up") as Place);
+    tr.add(at + t, draw({ sec: Math.max(0, Math.floor(300 - m)), places, counts: s.counts?.(m) ?? null, spacing: s.spacing?.(m) ?? 58, seed: i + 1, map: inside(s.map, m) }));
+  }
+}
+const near = (got: number[][], want: number[][], by: number, what: string) => {
+  assertEquals(got.length, want.length, `${what}: ${JSON.stringify(got)}`);
+  got.forEach((g, i) => g.forEach((v, j) => assert_(Math.abs(v - want[i][j]) <= by, `${what}: ${JSON.stringify(got)} for ${JSON.stringify(want)}`)));
+};
+
+const SCRIPT: Script = {
+  len: 96,
+  down: [[[12, 20], [51, 58.5]], [], [[14, 22]], [[70, 78]], [[13, 19]], [[30, 38], [52, 60]], [[31, 36]], [[90, 96]]],
+  ready: [[[40, 51]], [[60, 75]], [], [], [], [[45, 52]], [], []],
+  counts: (t) => [Math.round(100 - Math.max(0, Math.min(t - 32, 30)) * 1.2), Math.round(100 - Math.max(0, t - 60) * 0.8)],
+  map: [[25, 28]],
+  spacing: (t) => (t < 30 ? 57.5 : t < 34 ? 57.5 + (t - 30) * 1.7 : 64.3),
+};
+
+Deno.test("a whole match: deaths, specials, counters and what was not seen, two matches in a row", () => {
+  const films: ReturnType<Tracker["end"]>[] = [], tr = new Tracker({ onMatch: (f: ReturnType<Tracker["end"]>) => films.push(f) });
+  play(tr, SCRIPT, 1000);
+  play(tr, { len: 70, down: [[[10, 18]], [], [], [], [], [], [], [[20, 27]]] }, 1200);
+  tr.end();
+  assertEquals(films.length, 2);
+  const f = films[0]!;
+  assert_(Math.abs(f.zero - 1300) < 1, `${f.zero}`);
+  SCRIPT.down.forEach((d, k) => near(f.down[k].map((x: number[]) => x.map((t) => t + 300)), d, 0.8, `down ${k}`));
+  SCRIPT.ready!.forEach((d, k) => near(f.ready[k].map((x: number[]) => x.map((t) => t + 300)), d, 0.8, `ready ${k}`));
+  assertEquals([f.counts[0]!.at(-1)![1], f.counts[1]!.at(-1)![1]], [64, 71]);
+  near(f.blind.map((x: number[]) => x.map((t) => t + 300)), [[25, 28]], 0.8, "not seen");
+  near(films[1]!.down[7].map((x: number[]) => x.map((t) => t + 300)), [[20, 27]], 0.8, "second match");
+});
+
+Deno.test("a counter only goes down: a number read wrong for a while is left out", () => {
+  const pts = Array.from({ length: 80 }, (_, i) => ({ t: i / 4, n: i < 20 ? 60 : Math.max(41, 60 - Math.floor((i - 20) / 2)), sure: 0.98 }));
+  for (const i of [5, 6, 33, 50, 71]) pts[i].n = [6, 0, 14, 90, 11][[5, 6, 33, 50, 71].indexOf(i)];
+  const d = descent(pts)!;
+  assertEquals([d[0][1], d.at(-1)![1]], [60, 41]);
+  assert_(d.every(([, n], i) => !i || n < d[i - 1][1]));
+  assertEquals(descent(Array.from({ length: 60 }, (_, i) => ({ t: i, n: (i * 37) % 101, sure: 0.9 }))), null, "noise is no counter");
+});
+
+const P = (ord: number, team: "us" | "them", deaths: number, isSelf = false) => ({ ord, team, deaths, isSelf });
+Deno.test("the places of the strip given to the players SplatNet names, and the check against its numbers", () => {
+  const films: ReturnType<Tracker["end"]>[] = [], tr = new Tracker({ onMatch: (f: ReturnType<Tracker["end"]>) => films.push(f) });
+  play(tr, SCRIPT, 0);
+  tr.end();
+  const m = { rule: "area", duration: 96, players: [P(0, "us", 1, true), P(1, "us", 2), P(2, "us", 0), P(3, "us", 1), P(4, "them", 1), P(5, "them", 2), P(6, "them", 1), P(7, "them", 1)] };
+  const film = settle(films[0]!, m)!;
+  assertEquals([film.who[0], film.who[1]], [1, 2]);
+  assertEquals(film.who[5], 5);
+  assertEquals(film.sure, [false, false], "places 2 and 3 died as often: the numbers alone cannot tell them apart");
+  assertEquals([film.check.seen, film.check.of, film.check.off], [9, 9, 0]);
+  assert_(trusted(film));
+  // The icons decide: the third place looks like the player's own weapon.
+  const like = (k: number, p: { ord: number }) => (k === 2 ? (p.ord === 0 ? 0.85 : 0.2) : k === 3 ? (p.ord === 3 ? 0.8 : 0.3) : null);
+  const told = settle(films[0]!, m, like)!;
+  assertEquals(told.who.slice(0, 4), [1, 2, 0, 3]);
+  assertEquals(told.sure[0], true);
+  // Numbers that do not agree are told.
+  const wrong = settle(films[0]!, { ...m, players: m.players.map((p) => ({ ...p, deaths: p.deaths + 3 })) })!;
+  assert_(!trusted(wrong));
+});
+
+Deno.test("places: a side of three, and a tie that changes nothing", () => {
+  assertEquals(givePlaces([2, 0, 5, 0], [{ deaths: 5 }, { deaths: 2 }, { deaths: 0 }], null).who.slice(0, 3), [1, 2, 0].map((x, i) => (i === 1 ? givePlaces([2, 0, 5, 0], [{ deaths: 5 }, { deaths: 2 }, { deaths: 0 }], null).who[1] : x)));
+  assertEquals(givePlaces([3, 1, 4, 2], [{ deaths: 1 }, { deaths: 2 }, { deaths: 3 }, { deaths: 4 }], null), { who: [2, 0, 3, 1], sure: true });
+});
