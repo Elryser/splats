@@ -2262,7 +2262,19 @@
     "left": "还差 {n} 场",
     "leftOne": "还差 1 场",
     "sessions": "约 {n} 个时段",
-    "sessionsOne": "约 1 个时段"
+    "sessionsOne": "约 1 个时段",
+    "solid": "稳",
+    "watch": "留意",
+    "try": "可以试试",
+    "solidTitle": "{name}：表现稳定",
+    "blocks": "每 {n} 场一组，从旧到新。",
+    "watchTitle": "{name}：在慢慢下滑",
+    "steps": "把最近的对战分成三段，每段 {n} 场。还不能确定。",
+    "tryWeapon": "{rule}用{weapon}",
+    "tryRule": "{rule}，多打一点",
+    "tryVs": "（{n} 场），用{weapon}时为 {rate}。",
+    "tryFew": "在这些筛选条件下只有 {n} 场。",
+    "tryNeed": "再打 {n} 场才知道值不值。"
   },
   "fbar": {
     "label": "筛选",

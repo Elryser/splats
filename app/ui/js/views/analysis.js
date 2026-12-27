@@ -525,7 +525,7 @@ export async function render(root, ctx, arg) {
       body = retenirTab((await insightsP) ?? { n: 0, findings: [], soon: [] }, (x) => {
         setTab(x);
         draw();
-      });
+      }, q);
     } else if (tab === "review") {
       body = reviewTab(await ctx.api.get(`/api/deaths?${q}`), ctx);
     } else if (own) {

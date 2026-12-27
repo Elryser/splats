@@ -2262,7 +2262,19 @@
     "left": "ancora {n} partite",
     "leftOne": "ancora 1 partita",
     "sessions": "circa {n} sessioni",
-    "sessionsOne": "circa 1 sessione"
+    "sessionsOne": "circa 1 sessione",
+    "solid": "Solido",
+    "watch": "Da tenere d'occhio",
+    "try": "Da provare",
+    "solidTitle": "{name} tiene bene",
+    "blocks": "A gruppi di {n} partite, dalla più vecchia alla più recente.",
+    "watchTitle": "{name} cala piano piano",
+    "steps": "Le tue partite recenti in tre parti, {n} ciascuna. Ancora nulla di certo.",
+    "tryWeapon": "{weapon} in {rule}",
+    "tryRule": "{rule}, un po' più spesso",
+    "tryVs": "in {n} partite, contro il {rate} con {weapon}.",
+    "tryFew": "Solo {n} partite con questi filtri.",
+    "tryNeed": "Ancora {n} partite per sapere quanto vale."
   },
   "fbar": {
     "label": "Filtri",

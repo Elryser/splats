@@ -2262,7 +2262,19 @@
     "left": "あと{n}戦",
     "leftOne": "あと1戦",
     "sessions": "約{n}セッション",
-    "sessionsOne": "約1セッション"
+    "sessionsOne": "約1セッション",
+    "solid": "安定",
+    "watch": "要注意",
+    "try": "試してみよう",
+    "solidTitle": "{name}は安定しています",
+    "blocks": "{n}戦ごと、古い順。",
+    "watchTitle": "{name}が少しずつ下がっています",
+    "steps": "最近の試合を{n}戦ずつ3つに分けた数字です。まだ確実ではありません。",
+    "tryWeapon": "{rule}で{weapon}",
+    "tryRule": "{rule}をもう少し多めに",
+    "tryVs": "（{n}戦）。{weapon}では{rate}です。",
+    "tryFew": "このフィルターでは{n}戦だけです。",
+    "tryNeed": "どれほどのものか分かるまであと{n}戦。"
   },
   "fbar": {
     "label": "フィルター",

@@ -2262,7 +2262,19 @@
     "left": "{n}판 남음",
     "leftOne": "1판 남음",
     "sessions": "약 {n}세션",
-    "sessionsOne": "약 1세션"
+    "sessionsOne": "약 1세션",
+    "solid": "든든함",
+    "watch": "지켜볼 점",
+    "try": "시도해 볼 것",
+    "solidTitle": "{name}: 안정적입니다",
+    "blocks": "{n}판씩, 오래된 순.",
+    "watchTitle": "{name}: 조금씩 내려가고 있습니다",
+    "steps": "최근 경기를 {n}판씩 셋으로 나눈 수치입니다. 아직 확실하지 않습니다.",
+    "tryWeapon": "{rule}에서 {weapon}",
+    "tryRule": "{rule}, 조금 더 자주",
+    "tryVs": "({n}판). {weapon}(으)로는 {rate}입니다.",
+    "tryFew": "이 필터로는 {n}판뿐입니다.",
+    "tryNeed": "얼마나 좋은지 알려면 {n}판이 더 필요합니다."
   },
   "fbar": {
     "label": "필터",

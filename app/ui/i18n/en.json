@@ -2262,7 +2262,19 @@
     "left": "{n} more matches",
     "leftOne": "1 more match",
     "sessions": "about {n} sessions",
-    "sessionsOne": "about 1 session"
+    "sessionsOne": "about 1 session",
+    "solid": "Solid",
+    "watch": "Keep an eye on it",
+    "try": "Something to try",
+    "solidTitle": "{name} holds up",
+    "blocks": "In groups of {n} matches, oldest to latest.",
+    "watchTitle": "{name} is slowly going down",
+    "steps": "Your recent matches in three parts, {n} each. Nothing sure yet.",
+    "tryWeapon": "{weapon} in {rule}",
+    "tryRule": "{rule}, a bit more often",
+    "tryVs": "in {n} matches, against {rate} with {weapon}.",
+    "tryFew": "Only {n} matches with these filters.",
+    "tryNeed": "{n} more matches to know what it's worth."
   },
   "fbar": {
     "label": "Filters",

@@ -2262,7 +2262,19 @@
     "left": "還差 {n} 場",
     "leftOne": "還差 1 場",
     "sessions": "約 {n} 個時段",
-    "sessionsOne": "約 1 個時段"
+    "sessionsOne": "約 1 個時段",
+    "solid": "穩",
+    "watch": "留意",
+    "try": "可以試試",
+    "solidTitle": "{name}：表現穩定",
+    "blocks": "每 {n} 場一組，從舊到新。",
+    "watchTitle": "{name}：在慢慢下滑",
+    "steps": "把最近的對戰分成三段，每段 {n} 場。還不能確定。",
+    "tryWeapon": "{rule}用{weapon}",
+    "tryRule": "{rule}，多打一點",
+    "tryVs": "（{n} 場），用{weapon}時為 {rate}。",
+    "tryFew": "在這些篩選條件下只有 {n} 場。",
+    "tryNeed": "再打 {n} 場才知道值不值。"
   },
   "fbar": {
     "label": "篩選",

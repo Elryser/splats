@@ -2262,7 +2262,19 @@
     "left": "encore {n} matchs",
     "leftOne": "encore 1 match",
     "sessions": "environ {n} sessions",
-    "sessionsOne": "environ 1 session"
+    "sessionsOne": "environ 1 session",
+    "solid": "Solide",
+    "watch": "À surveiller",
+    "try": "À essayer",
+    "solidTitle": "{name} tient bon",
+    "blocks": "Par paquets de {n} matchs, du plus ancien au plus récent.",
+    "watchTitle": "{name} baisse doucement",
+    "steps": "Tes matchs récents coupés en trois, {n} à chaque fois. Rien de sûr encore.",
+    "tryWeapon": "{weapon} en {rule}",
+    "tryRule": "{rule}, un peu plus souvent",
+    "tryVs": "en {n} matchs, contre {rate} avec {weapon}.",
+    "tryFew": "{n} matchs seulement avec ces filtres.",
+    "tryNeed": "Encore {n} matchs pour savoir ce que ça vaut."
   },
   "fbar": {
     "label": "Filtres",

@@ -4,8 +4,11 @@
 import { h } from "../dom.js";
 import { t } from "../i18n.js";
 import { pct } from "./common.js";
+import { why } from "./why.js";
+import { whyQuery } from "../why_rules.js";
+import { levelClass } from "../reliability.js";
 import { emptyState } from "./states.js";
-import { img } from "../img.js";
+import { img, weaponIcon } from "../img.js";
 
 const SEEN = "splats.retenirSeen", HELP = "splats.retenirHelp";
 const store = {
@@ -79,8 +82,35 @@ function soonCard(list) {
 
 const howList = () => h("ul", { class: "ar-how" }, ["how1", "how2", "how3"].map((k) => h("li", {}, t(`retenir.${k}`))));
 
-/** The tab's content. onTab(id) opens another Analysis tab. */
-export function retenirTab(d, onTab) {
+/** 1.9.4: nothing stands out: what holds, what goes down, one thing to try. Each figure opens the matches behind it. */
+function calmList(s, q) {
+  const name = (x) => (x.kind === "rule" ? t(`rules.${x.id}`) : x.name), here = (x) => (x.kind === "rule" ? { rule: x.id } : { stage: x.id });
+  const fig = (wr, more, label) => h("strong", { class: ["num", levelClass(wr)], ...why(whyQuery(q, more), label, wr.n) }, pct(wr.rate));
+  const card = (kind, ...body) => h("section", { class: `card calm calm-${kind}` }, h("span", { class: "calm-k" }, t(`retenir.${kind}`)), body);
+  const { solid, watch, tryIt: tr } = s;
+  return [
+    solid
+      ? card("solid", h("h3", {}, t("retenir.solidTitle", { name: name(solid) })),
+        h("p", {}, fig(solid.wr, here(solid), name(solid)), " ", h("span", { class: "muted" }, t("common.matches", { n: solid.wr.n }))),
+        solid.blocks.length > 1 ? [h("div", { class: "calm-blocks num" }, solid.blocks.map((b) => h("span", { class: b.rate >= 0.5 ? "up" : null }, pct(b.rate)))), h("p", { class: "dim small-note" }, t("retenir.blocks", { n: solid.blocks[0].n }))] : null)
+      : null,
+    watch
+      ? card("watch", h("h3", {}, t("retenir.watchTitle", { name: name(watch) })),
+        h("p", { class: "calm-steps num" }, watch.steps.map((b, i) => [i ? h("span", { class: "dim", "aria-hidden": "true" }, "→") : null, h("strong", {}, pct(b.rate))])),
+        h("p", { class: "dim small-note" }, t("retenir.steps", { n: watch.steps[2].n })))
+      : null,
+    tr
+      ? card("try", h("h3", { class: "calm-try-t" }, tr.weaponId ? weaponIcon(tr.weaponImg, tr.weaponName, 40) : null, tr.weaponId ? t("retenir.tryWeapon", { weapon: tr.weaponName, rule: t(`rules.${tr.rule}`) }) : t("retenir.tryRule", { rule: t(`rules.${tr.rule}`) })),
+        h("p", {}, tr.usual
+          ? [fig(tr.wr, { rule: tr.rule, weapon: tr.weaponId }, `${tr.weaponName} · ${t(`rules.${tr.rule}`)}`), " ", h("span", { class: "muted" }, t("retenir.tryVs", { n: tr.wr.n, rate: pct(tr.usual.wr.rate), weapon: tr.usual.weaponName }))]
+          : h("span", { class: "muted" }, t("retenir.tryFew", { n: tr.wr.n }))),
+        h("p", { class: "calm-need" }, t("retenir.tryNeed", { n: tr.need })))
+      : null,
+  ];
+}
+
+/** The tab's content. onTab(id) opens another Analysis tab; q: the page's filters, for the figures that open. */
+export function retenirTab(d, onTab, q = "") {
   markSeen(d);
   let helpOpen = store.get(HELP) === "1";
   const help = h("div", { class: "ar-help", hidden: !helpOpen }, howList());
@@ -91,15 +121,16 @@ export function retenirTab(d, onTab) {
     toggle.setAttribute("aria-expanded", String(helpOpen));
     store.set(HELP, helpOpen ? "1" : "0");
   });
-  const few = d.n < 20, empty = few || !d.findings.length;
+  const few = d.n < 20, empty = few || !d.findings.length, calm = !few && d.steady && (d.steady.solid || d.steady.watch || d.steady.tryIt) ? calmList(d.steady, q) : null;
   return h("div", { class: "ar-grid" },
-    h("section", { class: "card ar-main" },
+    h("div", { class: "ar-side" }, h("section", { class: "card ar-main" },
       h("div", { class: "ar-head" },
         h("div", {}, h("h2", {}, t("retenir.title")), h("p", { class: "muted ar-lead" }, t("retenir.lead"))),
         toggle),
       help,
       few ? emptyState({ title: t("state.more", { n: 20 - d.n }), have: d.n, need: 20, text: t("retenir.fewMatches") }) : empty ? h("p", { class: "muted" }, t("retenir.none")) : h("div", { class: "ar-list" }, d.findings.map((f) => item(f, onTab))),
       empty ? null : h("p", { class: "ar-note" }, t("retenir.note"))),
+      calm ? h("div", { class: "calm-list" }, calm) : null),
     h("div", { class: "ar-side" },
       soonCard(d.soon),
       h("section", { class: "card ar-howcard" }, h("h2", { class: "ar-side-title" }, t("retenir.howTitle")), howList())));

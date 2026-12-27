@@ -2262,7 +2262,19 @@
     "left": "noch {n} Kämpfe",
     "leftOne": "noch 1 Kampf",
     "sessions": "etwa {n} Sessions",
-    "sessionsOne": "etwa 1 Session"
+    "sessionsOne": "etwa 1 Session",
+    "solid": "Stabil",
+    "watch": "Im Auge behalten",
+    "try": "Zum Ausprobieren",
+    "solidTitle": "{name} läuft stabil",
+    "blocks": "In Gruppen von {n} Kämpfen, vom ältesten zum neuesten.",
+    "watchTitle": "{name} lässt langsam nach",
+    "steps": "Deine letzten Kämpfe in drei Teilen zu je {n}. Noch nichts Sicheres.",
+    "tryWeapon": "{weapon} in {rule}",
+    "tryRule": "{rule}, etwas öfter",
+    "tryVs": "in {n} Kämpfen, gegenüber {rate} mit {weapon}.",
+    "tryFew": "Nur {n} Kämpfe mit diesen Filtern.",
+    "tryNeed": "Noch {n} Kämpfe, um zu wissen, was es taugt."
   },
   "fbar": {
     "label": "Filter",

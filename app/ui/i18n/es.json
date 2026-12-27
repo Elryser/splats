@@ -2262,7 +2262,19 @@
     "left": "faltan {n} combates",
     "leftOne": "falta 1 combate",
     "sessions": "unas {n} sesiones",
-    "sessionsOne": "1 sesión aprox."
+    "sessionsOne": "1 sesión aprox.",
+    "solid": "Sólido",
+    "watch": "A vigilar",
+    "try": "Para probar",
+    "solidTitle": "{name} aguanta bien",
+    "blocks": "En grupos de {n} combates, del más antiguo al más reciente.",
+    "watchTitle": "{name} baja poco a poco",
+    "steps": "Tus combates recientes en tres partes, de {n} cada una. Nada seguro aún.",
+    "tryWeapon": "{weapon} en {rule}",
+    "tryRule": "{rule}, un poco más a menudo",
+    "tryVs": "en {n} combates, frente al {rate} con {weapon}.",
+    "tryFew": "Solo {n} combates con estos filtros.",
+    "tryNeed": "{n} combates más para saber lo que vale."
   },
   "fbar": {
     "label": "Filtros",

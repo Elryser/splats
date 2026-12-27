@@ -2262,7 +2262,19 @@
     "left": "nog {n} gevechten",
     "leftOne": "nog 1 gevecht",
     "sessions": "ongeveer {n} sessies",
-    "sessionsOne": "ongeveer 1 sessie"
+    "sessionsOne": "ongeveer 1 sessie",
+    "solid": "Stabiel",
+    "watch": "Om in de gaten te houden",
+    "try": "Om te proberen",
+    "solidTitle": "{name} houdt stand",
+    "blocks": "In groepjes van {n} gevechten, van oud naar nieuw.",
+    "watchTitle": "{name} zakt langzaam",
+    "steps": "Je recente gevechten in drie delen van {n}. Nog niets zeker.",
+    "tryWeapon": "{weapon} in {rule}",
+    "tryRule": "{rule}, wat vaker",
+    "tryVs": "in {n} gevechten, tegen {rate} met {weapon}.",
+    "tryFew": "Maar {n} gevechten met deze filters.",
+    "tryNeed": "Nog {n} gevechten om te weten wat het waard is."
   },
   "fbar": {
     "label": "Filters",

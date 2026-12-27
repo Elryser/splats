@@ -10,6 +10,7 @@ import { buildSessions } from "./sessions.ts";
 import { byMatch } from "./performance.ts";
 import { candidates, pick, soonList } from "./insights.ts";
 import { trialNow } from "./builds_api.ts";
+import { steady } from "./steady.ts";
 
 /** Sessions your pace is taken from (all modes: how long you play is a habit, not a filter). */
 const PACE_SESSIONS = 10;
@@ -36,5 +37,12 @@ export function insightsPayload(repo: Repo, f: Filters, loc: Localizer, gapMin: 
   const perSession = recent.length ? recent.reduce((a, s) => a + s.keys.length, 0) / recent.length : null;
   // The win factors' count: decided matches under these filters (factors.ts).
   const factorsN = byMatch(team).filter((x) => x.self.outcome === "win" || x.self.outcome === "loss").length;
-  return { n: m.overall.n, findings, soon: soonList({ factorsN, trial, perSession }) };
+  // 1.9.4: when nothing stands out, what holds, what goes down and what to try, so the page is never empty.
+  const calm = !findings.length && m.overall.n >= 20 ? steady(matches) : null;
+  const named = <T extends { kind: "rule" | "map"; id: string; name: string }>(x: T | null) => x && x.kind === "map" ? { ...x, name: loc.name("stage", x.id, x.name) } : x;
+  const weapon = <T extends { weaponId: string | null; weaponName: string | null }>(x: T) => x.weaponId ? { ...x, weaponName: loc.name("weapon", x.weaponId, x.weaponName ?? ""), weaponImg: loc.img("weapon", x.weaponId) } : x;
+  return {
+    n: m.overall.n, findings, soon: soonList({ factorsN, trial, perSession }),
+    steady: calm && { solid: named(calm.solid), watch: named(calm.watch), tryIt: calm.tryIt && { ...weapon(calm.tryIt), usual: calm.tryIt.usual && weapon(calm.tryIt.usual) } },
+  };
 }
