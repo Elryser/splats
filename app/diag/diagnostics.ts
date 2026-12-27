@@ -142,7 +142,9 @@ export async function buildDiagnostics(opts: {
       counts[m] = repo.countMatches({ accountId, modes: [m] });
     }
     const newest = repo.listMatches({ accountId }, { limit: 1, offset: 0 })[0];
-    if (newest) sample = anonymize(await archive.read(accountId, newest.key));
+    const raw = newest ? await archive.read(accountId, newest.key) : null;
+    // A match from stat.ink (1.9.4) is not one of SplatNet's: it says nothing here, and its names stay home.
+    if (raw && (raw as { type?: string }).type !== "statink") sample = anonymize(raw);
   }
   const info = {
     version: opts.version,

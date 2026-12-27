@@ -22,6 +22,8 @@ export async function reindex(
   for await (const key of archive.keys(accountId)) {
     const raw = (await archive.read(accountId, key)) as VsInfo | null;
     if (!raw) continue;
+    // From stat.ink (1.9.4, import/): what was read then, there is no more in it.
+    if ((raw as { type: string }).type === "statink") continue;
     try {
       const m = normalizeVs(raw, accountId, undefined, lang);
       if (repo.hasMatch(accountId, m.key)) {

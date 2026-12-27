@@ -1139,6 +1139,20 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const r = await app.copyBackupNow();
       return json({ ...r, ...app.backupCopy() }, r.ok ? 200 : 500);
     }
+    // 1.9.4: an old history from another program: a file at a time, then kept or not, and taken back if need be.
+    if (p === "/api/import" && req.method === "GET") return json(app.importer.state(accountId));
+    if (p === "/api/import" && req.method === "POST") {
+      if (Number(req.headers.get("content-length") ?? 0) > MAX_BACKUP_BYTES) return json({ code: "too_big" }, 413);
+      const bytes = new Uint8Array(await req.arrayBuffer());
+      if (bytes.length > MAX_BACKUP_BYTES) return json({ code: "too_big" }, 413);
+      return json(await app.importer.add(accountId, { name: (url.searchParams.get("name") ?? "?").slice(0, 120), bytes }));
+    }
+    if (p === "/api/import/clear" && req.method === "POST") {
+      app.importer.clear();
+      return json({ ok: true });
+    }
+    if (p === "/api/import/keep" && req.method === "POST") return json(await app.importer.keep(accountId));
+    if (p === "/api/import/undo" && req.method === "POST") return json(await app.importer.undo(accountId));
     if (req.method === "GET" && p === "/api/backup") {
       return new Response(await app.backup() as Uint8Array<ArrayBuffer>, {
         headers: {

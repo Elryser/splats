@@ -3,7 +3,7 @@ import { checkNewPatch } from "./coach/patch_watch.ts";
 import { Localizer } from "./lexicon/localize.ts";
 import { postDueRecaps } from "./share/discord_service.ts";
 import { autoBackup, checkCopyDir, copyBackup, type CopyDirError, makeBackup, restoreBackup, writeLocalBackup } from "./backup/backup.ts";
-import { refreshDatamine, refreshTitles } from "./lexicon/datamine.ts";
+import { englishNames, refreshDatamine, refreshTitles } from "./lexicon/datamine.ts";
 import { LOCALES, type AppLang, appLangOf, isAppLang } from "./lang.ts";
 import { goalAlerts } from "./coach/goal_alerts.ts";
 import { cueKey } from "./analyze/deaths.ts";
@@ -36,6 +36,8 @@ import type { Vault } from "./vault.ts";
 import { isLoggedIn, sealStates, STATE_FILE } from "./collect/state_file.ts";
 import { Repo } from "./db/repo.ts";
 import { Archive } from "./collect/archive.ts";
+import { Importer } from "./import/importer.ts";
+import { type Names, plainName } from "./import/statink.ts";
 import { SyncService } from "./collect/sync.ts";
 import { FakeSource } from "./collect/fake_source.ts";
 import { demoBadgeTable, demoBadgeText } from "./demo/badges.ts";
@@ -210,6 +212,9 @@ export type App = {
   log: Logger;
   repo: Repo;
   archive: Archive;
+  /** 1.9.4: an old history brought in from another program, and the names it is read with. */
+  importer: Importer;
+  importNames(accountId: string): Promise<Names>;
   schedules: Schedules;
   images: ImageCache;
   /** The active account's sync service and id; every data endpoint reads this account. */
@@ -688,6 +693,22 @@ export async function createApp(
   let crownJob: Promise<void> | null = null;
   let friendCache: { accountId: string; at: string; friends: RawFriend[] } | null = null;
   const pastCutJobs = new Set<string>();
+  /** 1.9.4: American names to the game's ids (stat.ink's words), and back to the player's language. Without the Internet, its numbers do. */
+  async function importNames(id: string): Promise<Names> {
+    const loc = new Localizer(repo.lexicon(), settings().lang), kits = repo.kits(id), weapon = new Map<string, string>(), stage = new Map<string, string>(), num = (k: string) => Number(atob(k).split("-").at(-1));
+    const [w, s] = demo ? [[], null] : await Promise.all([englishNames(fetchJsonWithUA).catch(() => []), fetchJsonWithUA("https://splatoon3.ink/data/locale/en-US.json").catch(() => null)]);
+    // The copies of the story mode carry the same name: the lowest number is the weapon itself.
+    for (const x of w.filter((x) => x.kind === "weapon").sort((a, b) => num(a.key) - num(b.key))) if (!weapon.has(plainName(x.name))) weapon.set(plainName(x.name), x.key);
+    for (const [k, v] of Object.entries((s as { stages?: Record<string, { name?: string }> } | null)?.stages ?? {})) if (v?.name) stage.set(plainName(v.name), k);
+    return {
+      weapon, stage, stageName: (k) => loc.name("stage", k, ""), weaponName: (k) => loc.name("weapon", k, ""),
+      kit: (k) => {
+        const kit = kits.get(k);
+        return { subId: kit?.subId ?? null, subName: loc.name("sub", kit?.subId ?? null, ""), specialId: kit?.specialId ?? null, specialName: kit?.specialId ? loc.name("special", kit.specialId, "") : null };
+      },
+    };
+  }
+
   const app: App = {
     refreshNames: () => {},
     version: APP_VERSION,
@@ -696,6 +717,8 @@ export async function createApp(
     log,
     repo,
     archive,
+    importer: new Importer({ repo, archive, log, names: (id) => app.importNames(id), done: (id) => app.checkAchievements(id) }),
+    importNames,
     schedules,
     images,
     sync: null,

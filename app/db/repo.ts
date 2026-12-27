@@ -369,6 +369,30 @@ export class Repo {
     });
   }
 
+  /** When each match began, for an import (1.9.4): two matches at the same second are one. */
+  startTimes(accountId: string): number[] {
+    return (this.db.prepare("SELECT played_at FROM matches WHERE account_id = ?").all(accountId) as Row[]).map((r) => Date.parse(r.played_at as string));
+  }
+
+  /** The player's own id at SplatNet, in their last match; null before the first. */
+  selfUid(accountId: string): string | null {
+    const r = this.db.prepare("SELECT uid FROM players WHERE account_id = ? AND is_self = 1 AND uid IS NOT NULL ORDER BY match_key DESC LIMIT 1").get(accountId) as Row | undefined;
+    return (r?.uid as string) ?? null;
+  }
+
+  /** Matches taken back (an import undone), with all that hangs on them. */
+  deleteMatches(accountId: string, keys: string[]): number {
+    let n = 0;
+    this.tx(() => {
+      const st = ["players", "mmr_entries", "reviews"].map((t) => this.db.prepare(`DELETE FROM ${t} WHERE account_id = ? AND match_key = ?`)), m = this.db.prepare("DELETE FROM matches WHERE account_id = ? AND key = ?");
+      for (const k of keys) {
+        for (const s of st) s.run(accountId, k);
+        n += Number(m.run(accountId, k).changes);
+      }
+    });
+    return n;
+  }
+
   countMatches(f: Filters): number {
     const w = where(f);
     return (this.db.prepare(`SELECT COUNT(*) AS n FROM matches m WHERE ${w.sql}`).get(...w.args) as { n: number }).n;

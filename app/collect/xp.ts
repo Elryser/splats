@@ -11,6 +11,8 @@ export async function recomputeXp(repo: Repo, archive: Archive, accountId: strin
   for (const rule of RANKED_RULES) {
     const rows = repo.xMatchesByRule(accountId, rule);
     for (let i = 0; i < rows.length; i++) {
+      // Settled long ago: its file is not opened again (1.9.4: thousands of matches can come in at once).
+      if (rows[i].xpAfter != null && rows[i + 1]?.xpBefore === rows[i].xpAfter) continue;
       const raw = (await archive.read(accountId, rows[i].key)) as VsInfo | null;
       const m = raw?.groupInfo?.xMatchMeasurement ?? null;
       let after: number | null = null;

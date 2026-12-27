@@ -94,3 +94,20 @@ export async function extractZip(bytes: Uint8Array<ArrayBuffer>, dest: string, k
   }
   return n;
 }
+
+/** The files of a zip one after the other, in memory (1.9.4: an import); one that opens larger than `max` is left out. */
+export async function* readZip(bytes: Uint8Array<ArrayBuffer>, max: number): AsyncIterable<{ path: string; bytes: Uint8Array }> {
+  for (const e of readEntries(bytes)) {
+    if (e.dir || e.size > max) continue;
+    const data = bytes.subarray(e.start, e.start + e.compSize);
+    if (e.method !== 8) {
+      yield { path: e.path, bytes: data };
+      continue;
+    }
+    // The size written in the zip may lie: what comes out is counted.
+    const parts: Uint8Array<ArrayBuffer>[] = [];
+    let n = 0;
+    for await (const c of new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))) if ((n += c.length) > max) break; else parts.push(c as Uint8Array<ArrayBuffer>);
+    if (n <= max) yield { path: e.path, bytes: new Uint8Array(await new Blob(parts).arrayBuffer()) };
+  }
+}

@@ -38,6 +38,12 @@ export class Archive {
     await Deno.rename(tmp, target);
   }
 
+  async remove(accountId: string, key: string): Promise<void> {
+    await Deno.remove(this.file(accountId, key)).catch((e) => {
+      if (!(e instanceof Deno.errors.NotFound)) throw e;
+    });
+  }
+
   async read(accountId: string, key: string): Promise<unknown | null> {
     try {
       return JSON.parse(await gunzip(await Deno.readFile(this.file(accountId, key))));
