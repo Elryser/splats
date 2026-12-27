@@ -1087,7 +1087,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       return await studioRoute(app, accountId, req, url, { port, remote: !!opts.readOnly }, () => body(req)) ?? json({ code: "not_found" }, 404);
     }
     // 1.9.5: the player's recordings and what was read on them.
-    if (/^\/api\/(videos|films?)(\/|$)/.test(p)) {
+    if (/^\/api\/(videos|films?|watched)(\/|$)/.test(p)) {
       return await filmRoute(app, accountId, req, url, { remote: !!opts.readOnly, filters: () => parseFilters(url, accountId, patches) }, () => body(req)) ?? json({ code: "not_found" }, 404);
     }
     if (p === "/api/phone" && (req.method === "GET" || req.method === "POST")) {

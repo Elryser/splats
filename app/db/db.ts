@@ -105,6 +105,7 @@ export const MIGRATIONS: string[] = [
   `,
   // 13: what was read on the game's picture during a match (1.9.5), and the same in a few numbers. The player's own notes and
   // drawings are apart, as are the other views of the match (a teammate's recording, the game's replay): reading it again leaves them.
+  // Matches that are not in the history (somebody else's, watched in a recording or through OBS) are kept whole, on their own.
   `
   CREATE TABLE films (account_id TEXT NOT NULL, match_key TEXT NOT NULL, at TEXT NOT NULL, via TEXT NOT NULL, film TEXT NOT NULL,
     digest TEXT NOT NULL, PRIMARY KEY (account_id, match_key),
@@ -113,6 +114,8 @@ export const MIGRATIONS: string[] = [
     FOREIGN KEY (account_id, match_key) REFERENCES matches(account_id, key) ON DELETE CASCADE);
   CREATE TABLE film_notes (account_id TEXT NOT NULL, match_key TEXT NOT NULL, notes TEXT NOT NULL, PRIMARY KEY (account_id, match_key),
     FOREIGN KEY (account_id, match_key) REFERENCES matches(account_id, key) ON DELETE CASCADE);
+  CREATE TABLE watched (account_id TEXT NOT NULL, id TEXT NOT NULL, at TEXT NOT NULL, info TEXT NOT NULL, via TEXT NOT NULL, film TEXT NOT NULL,
+    digest TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '[]', views TEXT NOT NULL DEFAULT '[]', PRIMARY KEY (account_id, id));
   `,
 ];
 

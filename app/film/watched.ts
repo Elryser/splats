@@ -1,0 +1,55 @@
+// The matches watched (1.9.5): somebody else's, in a recording or through OBS. They have the same film, notes and views as a match of
+// the history; what SplatNet tells of the others is read on the picture here: the weapons from the icons, the mode from the counters.
+import type { App } from "../app.ts";
+import type { Repo, Seat } from "../db/repo.ts";
+import type { MatchRow, Rule } from "../types.ts";
+import { type Film, left } from "../ui/js/vision/facts.js";
+import { type Role, ROLES } from "../analyze/roles.ts";
+import { weaponNumber } from "../analyze/weapon_class.ts";
+
+export type Watched = { title: string; rule: Rule; outcome: "win" | "loss" | "draw"; duration: number; weapons: (string | null)[]; names: string[]; who: number; roles: (Role | null)[]; video: { id: string; start: number } | null };
+/** What the rest of the film's code asks of a match, whether it is in the history or not. */
+export type Subject = Pick<MatchRow, "key" | "rule" | "outcome" | "durationSec" | "playedAt" | "stageId" | "stageName"> & { own: boolean; watched: Watched | null };
+
+const RULES: Rule[] = ["turf", "zones", "tower", "rainmaker", "clams"];
+export const isWatched = (key: string) => key.startsWith("w-");
+/** The mode the counters point at; the line is the same in two modes, and Tower Control is the one said first. */
+export const ruleOf = (kind: unknown, turf: boolean): Rule => (turf ? "turf" : kind === "rail" ? "tower" : kind === "clams" ? "clams" : "zones");
+
+const word = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max) : "");
+/** What a page or the live reading says of a match watched, in its bounds; null when it is not one. */
+export function cleanWatched(raw: unknown): Watched | null {
+  const r = raw as Record<string, unknown> | null, v = r?.video as Record<string, unknown> | null | undefined;
+  if (!r || typeof r.duration !== "number" || !(r.duration >= 20 && r.duration <= 900) || !Array.isArray(r.weapons) || r.weapons.length !== 8) return null;
+  return {
+    title: word(r.title, 80), rule: RULES.includes(r.rule as Rule) ? r.rule as Rule : "zones", outcome: r.outcome === "win" || r.outcome === "loss" ? r.outcome : "draw", duration: Math.round(r.duration * 10) / 10,
+    weapons: r.weapons.map((w) => (typeof w === "string" && weaponNumber(w) !== null ? w : null)), names: Array.from({ length: 8 }, (_, k) => word((r.names as unknown[] | undefined)?.[k], 24)),
+    roles: Array.from({ length: 8 }, (_, k) => (ROLES.includes((r.roles as Role[] | undefined)?.[k] as Role) ? (r.roles as Role[])[k] : null)),
+    who: Number.isInteger(r.who) && (r.who as number) >= 0 && (r.who as number) < 8 ? r.who as number : 0,
+    video: v && typeof v.id === "string" && /^[0-9a-f]{18}$/.test(v.id) && typeof v.start === "number" && Number.isFinite(v.start) ? { id: v.id, start: Math.round(v.start * 100) / 100 } : null,
+  };
+}
+/** Who won, from the counters: nobody says it otherwise. */
+export function outcomeOf(film: Film): "win" | "loss" | "draw" {
+  const a = left(film, 0, film.len), b = left(film, 1, film.len);
+  return a === null || b === null || a === b ? "draw" : a < b ? "win" : "loss";
+}
+
+/** The eight of a match watched: the four on the left are "yours" for the page, and the one followed is the one it speaks to. */
+export function watchedSeats(w: Watched, film: Film | null): Seat[] {
+  return Array.from({ length: 8 }, (_, k) => ({
+    ord: k, team: k < 4 ? "mine" : "other1", isSelf: k === w.who, uid: null, name: w.names[k], weaponId: w.weapons[k] ?? "", weaponName: "", specialId: null, specialName: null,
+    kills: null, assists: null, deaths: film ? film.down[k].length : null, specials: film ? film.ready[k].length : null,
+  }));
+}
+
+/** A match of the history, or one that was watched. */
+export function subject(app: App, acc: string, key: string): Subject | null {
+  if (!isWatched(key)) {
+    const m = app.repo.getMatch(acc, key);
+    return m ? { key: m.key, rule: m.rule, outcome: m.outcome, durationSec: m.durationSec, playedAt: m.playedAt, stageId: m.stageId, stageName: m.stageName, own: true, watched: null } : null;
+  }
+  const r = app.repo.watched(acc, key)[0], w = r && cleanWatched(r.info);
+  return w ? { key, rule: w.rule, outcome: w.outcome as MatchRow["outcome"], durationSec: w.duration, playedAt: r.at, stageId: "", stageName: w.title, own: false, watched: w } : null;
+}
+export const seatsOf = (repo: Repo, acc: string, s: Subject): Seat[] => (s.watched ? watchedSeats(s.watched, repo.film(acc, s.key)?.film as Film | null) : repo.seats(acc, s.key));

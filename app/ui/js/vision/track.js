@@ -1,7 +1,8 @@
 // Following a match picture after picture (1.9.5). The clock is the backbone: what it shows plus the time that passes always gives
 // the same sum, so a picture that does not fit (the map is open, a loading screen, something over the strip) is simply not used.
 // Times are in seconds from the moment the clock shows 0:00: -300 at the start of a ranked match, above 0 in overtime.
-import { iconAt, readHud, SPACINGS, spacingScores, STRIP } from "./hud.js";
+import { CLAMS, iconAt, readClock, readCount, readIcons, SPACINGS, spacingScores, STRIP } from "./hud.js";
+import { hasRail, readFlag } from "./rail.js";
 
 /** A clock read less surely than this is not a clock. */
 const SURE = 0.75;
@@ -11,6 +12,10 @@ const MIN_DOWN = 2, MIN_UP = 1;
 const PALE = 0.12;
 /** Without the strip for this long, the match is over. */
 const LOST = 12;
+/** Pictures before the two inks are known, and how often they are looked at again. */
+const INKS = 24, AGAIN = 120;
+/** The kinds of counter: two boxes, the same a little higher, the line with its two flags, none. */
+export const KINDS = { zones: "box", clams: "clams", tower: "rail", rainmaker: "rail", turf: "none" };
 export const ICON = 32;
 
 const median = (list) => {
@@ -20,25 +25,53 @@ const median = (list) => {
 const r1 = (x) => Math.round(x * 10) / 10;
 
 export class Tracker {
-  constructor({ onMatch } = {}) {
+  /** `rule`: the mode when it is known; the counters say which kind it is otherwise. @param {{ onMatch?: (film: any, m?: any) => void, rule?: string | null }} [o] */
+  constructor({ onMatch, rule = null } = {}) {
     this.onMatch = onMatch ?? (() => {});
+    this.kind = KINDS[rule] ?? null;
     this.ema = new Float32Array(SPACINGS.length);
     this.cur = null;
     this.odd = [];
     this.now = null;
   }
 
-  /** One picture of the strip (RGBA, 800 x 140) at time `t`, in seconds. Returns what it shows, or null. */
-  add(t, px) {
+  /** The two counters, each with what is left, how sure it is and whether that side scores. */
+  counts(px, rail, icons, m) {
+    const kind = this.kind ?? null, votes = m?.votes ?? {};
+    if (kind === "none") return [null, null];
+    if (rail && (kind === "rail" || (kind === null && hasRail(rail)))) {
+      if (!hasRail(rail)) return [null, null];
+      votes.rail = (votes.rail ?? 0) + 1;
+      return [0, 1].map((s) => {
+        const ink = m?.inks?.[s] ?? frameInk(icons, s), f = ink && readFlag(rail, s, ink);
+        return f ? { n: f.n, sure: f.sure, hold: null } : null;
+      });
+    }
+    const at = (up) => [readCount(px, 0, up), readCount(px, 1, up)], sure = (l) => l.reduce((n, c) => n + (c?.sure ?? 0), 0);
+    if (kind) return at(kind === "clams" ? CLAMS : 0);
+    // Which of the two heights: what most pictures say so far.
+    const low = at(0), high = at(CLAMS), a = sure(low), b = sure(high);
+    if (Math.max(a, b) > 1.75) votes[a >= b ? "box" : "clams"] = (votes[a >= b ? "box" : "clams"] ?? 0) + 1;
+    return (votes.clams ?? 0) > (votes.box ?? 0) ? high : low;
+  }
+
+  /**
+   * One picture of the strip (RGBA, 800 x 140) at time `t`, in seconds, and the part under it (rail.js) for the modes with a line.
+   * Returns what it shows, or null. @param {number} t @param {ArrayLike<number>} px @param {ArrayLike<number> | null} [rail]
+   */
+  add(t, px, rail = null) {
     const scores = spacingScores(px);
     for (let j = 0; j < scores.length; j++) this.ema[j] = this.ema[j] * 0.72 + scores[j];
     const spacing = SPACINGS[this.ema.indexOf(Math.max(...this.ema))];
-    const hud = readHud(px, spacing);
-    if (!hud || hud.clock.sure < SURE) {
+    const clock = readClock(px), icons = readIcons(px, spacing);
+    if (!clock || clock.sure < SURE) {
+      // In overtime a word takes the place of the clock, and the end of a match may hide it: the eight icons are enough then.
+      if (this.cur?.running && t - this.cur.last < 4 && t > this.cur.zero - 45 && this.same(icons, this.cur)) return this.keep(t, px, rail, icons, spacing, null);
       if (this.cur && t - this.cur.last > LOST) this.end();
       this.now = null;
       return null;
     }
+    const hud = { clock };
     const zero = t + hud.clock.sec + 0.5, m = this.cur;
     // 0:00 stays on screen in overtime: the sum moves on, and it is still the same match.
     const over = m && hud.clock.sec === 0 && t > m.zero - 1.5 && t - m.last < LOST;
@@ -52,17 +85,40 @@ export class Tracker {
       }
     }
     this.odd = [];
-    const cur = this.cur ??= { zero, zeros: [], first: t, last: t, top: hud.clock.sec, running: false, rows: [], art: Array.from({ length: 8 }, () => ({ n: 0, at: -9, sum: new Float32Array(ICON * ICON * 3) })) };
+    const cur = this.cur ??= { zero, zeros: [], first: t, last: t, top: hud.clock.sec, running: false, rows: [], inks: null, votes: {}, art: Array.from({ length: 8 }, () => ({ n: 0, at: -9, sum: new Float32Array(ICON * ICON * 3) })) };
     if (hud.clock.sec < cur.top) cur.running = true;
     if (cur.running && !over && cur.zeros.length < 400) {
       cur.zeros.push(zero);
       if (cur.zeros.length % 10 === 1 || cur.zeros.length < 12) cur.zero = median(cur.zeros);
     }
+    return this.keep(t, px, rail, icons, spacing, over ? null : hud.clock.sec);
+  }
+
+  /** The eight icons are those of this match: each one grey, or in its team's ink, or paler. */
+  same(icons, m) {
+    if (!m.inks?.[0] || !m.inks[1]) return false;
+    let fit = 0, up = 0;
+    icons.forEach((i, k) => {
+      const ink = m.inks[k < 4 ? 0 : 1], d = ink.map((v) => 255 - v), dd = d.reduce((x, v) => x + v * v, 1);
+      if (i.dead > 0.45) return void fit++;
+      const p = i.ink.reduce((x, v, q) => x + (v - ink[q]) * d[q], 0) / dd, off = Math.hypot(...i.ink.map((v, q) => v - ink[q] - p * d[q]));
+      if (p > -0.2 && p < 0.9 && off < 46) {
+        fit++;
+        up++;
+      }
+    });
+    return fit >= 7 && up >= 1;
+  }
+
+  /** A picture that belongs to the match: what it shows is written down. `sec`: the clock, null in overtime. */
+  keep(t, px, rail, icons, spacing, sec) {
+    const cur = this.cur, counts = this.counts(px, rail, icons, cur), over = sec === null;
     cur.last = t;
-    const row = { t, dead: hud.icons.map((i) => i.dead), ink: hud.icons.map((i) => i.ink), n: hud.counts.map((c) => (c && c.sure > 0.5 ? c.n : -1)), sure: hud.counts.map((c) => c?.sure ?? 0), hold: hud.counts.map((c) => (c ? c.hold : null)) };
+    const row = { t, dead: icons.map((i) => i.dead), ink: icons.map((i) => i.ink), n: counts.map((c) => (c && c.sure > 0.5 ? c.n : -1)), sure: counts.map((c) => c?.sure ?? 0), hold: counts.map((c) => (c ? c.hold : null)) };
     cur.rows.push(row);
+    if (cur.rows.length === INKS || cur.rows.length % AGAIN === 0) cur.inks = [inkOf(cur.rows, [0, 1, 2, 3]), inkOf(cur.rows, [4, 5, 6, 7])];
     for (let k = 0; k < 8; k++) if (row.dead[k] < -0.5 && t - cur.art[k].at > 0.45 && cur.art[k].n < 60) addArt(cur.art[k], px, k, spacing, t);
-    this.now = { t, sec: hud.clock.sec, zero: cur.zero, over: !!over, running: cur.running, down: row.dead.map((v) => v > 0.45), counts: row.n, hold: row.hold };
+    this.now = { t, sec: sec ?? Math.max(0, Math.round(cur.zero - t - 0.5)), zero: cur.zero, over: over && t > cur.zero - 1.5, running: cur.running, down: row.dead.map((v) => v > 0.45), counts: row.n, hold: row.hold };
     return this.now;
   }
 
@@ -94,6 +150,12 @@ function addArt(a, px, slot, spacing, t) {
   }
   a.n++;
   a.at = t;
+}
+
+/** A side's ink on one picture: the least pale of those alive. */
+function frameInk(icons, side) {
+  const pale = (c) => Math.min(...c) / Math.max(...c, 1), l = icons.slice(side * 4, side * 4 + 4).filter((i) => i.dead < -0.1).map((i) => i.ink);
+  return l.length ? l.reduce((a, b) => (pale(b) < pale(a) ? b : a)) : null;
 }
 
 /** Stretches of time where `on` holds, from the pictures: short holes are filled, short stretches dropped. */
@@ -192,7 +254,7 @@ export function finish(m) {
   const hold = [0, 1].map((q) => (counts[q] ? stretches(rows, (r) => r.hold[q] === true, { hole: 1, least: 0.6 }).map(([a, b]) => at([a, Math.min(b + pace, end)])) : []));
   const blind = rows.slice(1).flatMap((r, i) => (r.t - rows[i].t > Math.max(1.5, pace * 4) ? [at([rows[i].t, r.t])] : []));
   return {
-    zero: z, from: r1(rows[0].t - z), to: r1(end - z), top: m.top, down, ready, counts, hold, blind, ink: inks,
+    zero: z, from: r1(rows[0].t - z), to: r1(end - z), top: m.top, down, ready, counts, hold, blind, ink: inks, kind: Object.entries(m.votes ?? {}).filter(([, n]) => n >= rows.length * 0.2).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
     art: m.art.map((a) => (a.n >= 3 ? { n: a.n, px: Uint8ClampedArray.from(a.sum, (v) => v / a.n) } : null)),
   };
 }

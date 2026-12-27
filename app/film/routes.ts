@@ -1,13 +1,15 @@
 // The addresses of the films and of the recordings (1.9.5). A phone may watch and read them, and change nothing.
 import type { App } from "../app.ts";
 import type { Seat } from "../db/repo.ts";
-import type { Filters } from "../types.ts";
+import type { Filters, Outcome } from "../types.ts";
 import { Localizer } from "../lexicon/localize.ts";
-import { chooseRole, type Role, ROLES } from "../analyze/roles.ts";
-import { cleanFilm, cleanNotes, cleanViews, countAgain, type Digest, type FilmView, keepFilm, pastOf, readShifts, saveShift, sidesOf, teamOf } from "./store.ts";
+import { chooseRole, type Role, ROLES, weaponRole } from "../analyze/roles.ts";
+import { cleanFilm, cleanNotes, cleanViews, countAgain, digest as count, type Digest, type FilmView, keepFilm, pastOf, readShifts, saveShift, sidesOf, teamOf } from "./store.ts";
 import { cleanFolders, readVideos, serveVideo, usualFolders, VideoShelf, VIDEOS_KEY } from "./videos.ts";
 import { filmSummary } from "./summary.ts";
 import { twins } from "./twins.ts";
+import { type Known, recognise, type Seen } from "./recognise.ts";
+import { cleanWatched, outcomeOf, ruleOf, seatsOf, subject, watchedSeats } from "./watched.ts";
 import type { Film } from "../ui/js/vision/facts.js";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -37,6 +39,35 @@ async function videoFor(app: App, playedAt: string, sec: number, shifts = readSh
   if (!v) return null;
   const shift = shifts[v.id]?.s, base = Math.round((from - v.from) / 100) / 10;
   return { id: v.id, name: v.name, plays: v.plays, base, at: Math.round((base + (shift ?? 0)) * 100) / 100, found: shift !== undefined, by: v.by, ends: v.to };
+}
+
+/** The recording a match watched was read in, when it is still there. */
+async function watchedVideo(app: App, v: { id: string; start: number } | null) {
+  const pref = readVideos(app.repo), file = v && pref.on ? (await app.shelf.list(pref.folders)).find((x) => x.id === v.id) : null;
+  return v && file ? { id: v.id, name: file.name, plays: file.plays, base: v.start, at: v.start, found: true, by: "name" as const, ends: file.to } : null;
+}
+
+/** Every match of the history with its eight weapons, to find the one a picture shows. */
+export function knownMatches(app: App, acc: string): Known[] {
+  const by = new Map<string, Known>(), no = new Set<string>();
+  for (const r of app.repo.teamRows({ accountId: acc })) {
+    if (r.team === "other2") no.add(r.key);
+    const m = by.get(r.key) ?? { key: r.key, rule: r.rule, durationSec: r.durationSec, playedAt: r.playedAt, players: [] };
+    m.players.push({ ord: m.players.length, team: r.team === "mine" ? "us" : "them", weaponId: r.weaponId, deaths: r.deaths });
+    by.set(r.key, m);
+  }
+  return [...by.values()].filter((m) => !no.has(m.key));
+}
+
+/** What a page or the live reading saw on the strip, in its bounds. */
+export function cleanSeen(raw: Record<string, unknown>): Seen | null {
+  if (!Array.isArray(raw.like) || raw.like.length !== 8) return null;
+  const like = raw.like.map((l) => (l && typeof l === "object" ? Object.fromEntries(Object.entries(l).slice(0, 400).filter(([, v]) => typeof v === "number" && v >= -1 && v <= 1)) as Record<string, number> : null));
+  const n = (v: unknown, hi: number) => (typeof v === "number" && v >= 0 && v <= hi ? v : null);
+  return {
+    like, deaths: Array.isArray(raw.deaths) && raw.deaths.length === 8 && raw.deaths.every((v) => n(v, 60) !== null) ? raw.deaths as number[] : null,
+    len: n(raw.len, 900), turf: typeof raw.turf === "boolean" ? raw.turf : null, at: n(raw.at, 1e14),
+  };
 }
 
 export async function filmRoute(app: App, acc: string, req: Request, url: URL, o: { remote: boolean; filters: () => Filters }, body: () => Promise<Record<string, unknown>>): Promise<Response | null> {
@@ -71,9 +102,50 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     const out = await Promise.all(rows.map(async (m) => ({ key: m.key, len: m.durationSec, digest: digests.get(m.key) as Digest ?? null, video: await videoFor(app, m.playedAt, m.durationSec, shifts) })));
     return json({ items: out, videos: readVideos(app.repo).on, summary: filmSummary(rows, digests) });
   }
+  // What a picture is compared with: every weapon whose picture is on this PC, then every match of the history.
+  if (p === "/api/films/weapons" && get) {
+    const loc = new Localizer(app.repo.lexicon(), app.settings().lang), info = app.repo.weaponInfo();
+    return json({ weapons: loc.known("weapon").flatMap((id) => (loc.img("weapon", id) ? [{ weaponId: id, weaponName: loc.name("weapon", id, ""), weaponImg: loc.img("weapon", id), role: weaponRole(id, info) }] : [])) });
+  }
+  if (p === "/api/films/recognise" && req.method === "POST") {
+    const seen = cleanSeen(await body());
+    if (!seen) return json({ code: "bad_request" }, 400);
+    const r = recognise(seen, knownMatches(app, acc)), loc = new Localizer(app.repo.lexicon(), app.settings().lang), by = new Map(app.repo.matchRows(acc, r.found.map((x) => x.key)).map((m) => [m.key, m]));
+    return json({ sure: r.sure, found: r.found.map((x) => {
+      const m = by.get(x.key)!;
+      return { ...x, playedAt: m.playedAt, rule: m.rule, stage: loc.name("stage", m.stageId, m.stageName), outcome: m.outcome, duration: m.durationSec };
+    }) });
+  }
+  const seenOne = /^\/api\/watched(?:\/(w-[\w-]{1,60}))?$/.exec(p);
+  if (seenOne) {
+    const id = seenOne[1];
+    if (get && !id) {
+      const loc = new Localizer(app.repo.lexicon(), app.settings().lang);
+      return json({ items: app.repo.watched(acc).flatMap((r) => {
+        const w = cleanWatched(r.info);
+        return w ? [{ key: r.id, at: r.at, title: w.title, rule: w.rule, outcome: w.outcome, duration: w.duration, who: w.who, weapons: w.weapons.map((x) => (x ? { img: loc.img("weapon", x), name: loc.name("weapon", x, "") } : null)) }] : [];
+      }) });
+    }
+    if (req.method === "DELETE" && id) return json({ ok: app.repo.dropWatched(acc, id) });
+    if (req.method !== "POST") return null;
+    const b = await body(), old = id ? cleanWatched(app.repo.watched(acc, id)[0]?.info) : null;
+    if (id && !old) return json({ code: "not_found" }, 404);
+    // A new one comes with its film; an old one has its title, its mode, its winner or its names changed.
+    const raw = { ...(old ?? {}), ...b, ...(old ? { weapons: old.weapons, duration: old.duration, video: old.video } : { rule: b.rule ?? ruleOf(b.kind, b.turf === true) }) }, w = cleanWatched(raw);
+    if (!w) return json({ code: "bad_request" }, 400);
+    const film = old ? app.repo.film(acc, id!)!.film as Film : cleanFilm(b.film, watchedSeats(w, null), w.duration);
+    if (!film) return json({ code: "bad_request" }, 400);
+    if (!old && b.outcome === undefined) w.outcome = outcomeOf(film);
+    const key = id ?? `w-${crypto.randomUUID()}`, seats = watchedSeats(w, film), d = count(film, w.who, w.outcome, seats, teamOf(app.repo, acc, w.rule, seats, w.roles));
+    if (old) {
+      app.repo.saveWatched(acc, key, w);
+      app.repo.saveFilm(acc, key, app.repo.film(acc, key)!.via, film, d, "");
+    } else app.repo.saveWatched(acc, key, w, { at: new Date().toISOString(), via: b.via === "obs" ? "obs" : "file", film, digest: d });
+    return json({ key });
+  }
   const one = /^\/api\/film\/([\w-]{1,80})(?:\/(notes|views|role|twins))?$/.exec(p);
   if (!one) return null;
-  const m = app.repo.getMatch(acc, one[1]);
+  const m = subject(app, acc, one[1]), watched = m?.watched ?? null;
   if (!m) return json({ code: "not_found" }, 404);
   if (one[2] === "twins") {
     const film = app.repo.film(acc, m.key)?.film as Film | undefined, at = Number(url.searchParams.get("t"));
@@ -95,15 +167,20 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     if (req.method !== "POST") return null;
     const what = one[2] as "notes" | "views" | "role", b = await body();
     if (what === "role") {
-      const s = app.repo.seats(acc, m.key).find((x) => x.ord === b.who);
+      const s = seatsOf(app.repo, acc, m).find((x) => x.ord === b.who);
       if (!s || !ROLES.includes(b.role as Role)) return json({ code: "bad_request" }, 400);
-      chooseRole(app.repo, s, b.role as Role);
-      countAgain(app.repo, acc);
+      if (watched) {
+        watched.roles[s.ord] = b.role as Role;
+        app.repo.saveWatched(acc, m.key, watched);
+      } else {
+        chooseRole(app.repo, s, b.role as Role);
+        countAgain(app.repo, acc);
+      }
     }
     if (what !== "role") app.repo.saveFilmExtra(acc, m.key, what, what === "notes" ? cleanNotes(b.notes, m.durationSec) : cleanViews(b.views, m.durationSec));
     if (what === "notes") return json({ notes: app.repo.filmExtra(acc, m.key, "notes") });
   }
-  const seats = app.repo.seats(acc, m.key), sides = sidesOf(seats), loc = new Localizer(app.repo.lexicon(), app.settings().lang);
+  const seats = seatsOf(app.repo, acc, m), sides = sidesOf(seats), loc = new Localizer(app.repo.lexicon(), app.settings().lang);
   if (req.method === "POST" && !one[2]) {
     const b = await body(), film = sides && cleanFilm(b.film, seats, m.durationSec);
     if (!film) return json({ code: "bad_request" }, 400);
@@ -111,26 +188,26 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     if (typeof v?.id === "string" && /^[0-9a-f]{18}$/.test(v.id) && typeof v.shift === "number" && Math.abs(v.shift) < 50_000) {
       saveShift(app.repo, v.id, v.shift, typeof v.length === "number" && v.length > 0 && v.length < 200_000 ? v.length : null);
     }
-    keepFilm(app.repo, acc, m, "file", film);
-  } else if (req.method === "DELETE") app.repo.dropFilm(acc, m.key);
+    keepFilm(app.repo, acc, { ...m, outcome: m.outcome as Outcome }, "file", film, new Date(), seats, watched?.roles);
+  } else if (req.method === "DELETE" && !watched) app.repo.dropFilm(acc, m.key);
   else if (!get && !one[2]) return null;
-  const kept = app.repo.film(acc, m.key), pref = readVideos(app.repo), video = await videoFor(app, m.playedAt, m.durationSec), t0 = Date.parse(m.playedAt);
+  const kept = app.repo.film(acc, m.key), pref = readVideos(app.repo), video = watched ? await watchedVideo(app, watched.video) : await videoFor(app, m.playedAt, m.durationSec), t0 = Date.parse(m.playedAt);
   // The other matches of the evening: when the recording's clock is far off, their rhythm says which one is which.
-  const near = !video || video.found || o.remote ? [] : app.repo.allMatches({ accountId: acc, from: new Date(t0 - 6 * 3600_000).toISOString(), to: new Date(t0 + 6 * 3600_000).toISOString() })
+  const near = watched || !video || video.found || o.remote ? [] : app.repo.allMatches({ accountId: acc, from: new Date(t0 - 6 * 3600_000).toISOString(), to: new Date(t0 + 6 * 3600_000).toISOString() })
     .filter((x) => x.key !== m.key).slice(0, 80).map((x) => ({ at: Math.round((Date.parse(x.playedAt) - t0) / 1000), rule: x.rule }));
   // The other recordings of the match: those already placed on it, and those of the same evening that may show it as well.
   const all = pref.on ? await app.shelf.list(pref.folders) : [], views = (app.repo.filmExtra(acc, m.key, "views") as FilmView[]).flatMap((x) => {
     const file = all.find((y) => y.id === x.id);
     return file?.plays ? [{ ...x, name: file.name }] : [];
   });
-  const others = o.remote ? [] : VideoShelf.allHolding(all, t0, t0 + m.durationSec * 1000, readShifts(app.repo)).filter((x) => x.plays && x.by !== "end" && x.id !== video?.id && !views.some((y) => y.id === x.id)).slice(0, 8).map((x) => ({ id: x.id, name: x.name }));
-  const team = sides ? teamOf(app.repo, acc, m.rule, seats) : null, role = new Map(team?.players?.map((x) => [x.ord, x.role]));
+  const others = o.remote || watched ? [] : VideoShelf.allHolding(all, t0, t0 + m.durationSec * 1000, readShifts(app.repo)).filter((x) => x.plays && x.by !== "end" && x.id !== video?.id && !views.some((y) => y.id === x.id)).slice(0, 8).map((x) => ({ id: x.id, name: x.name }));
+  const team = sides ? teamOf(app.repo, acc, m.rule, seats, watched?.roles) : null, role = new Map(team?.players?.map((x) => [x.ord, x.role]));
   const player = (s: Seat) => ({
     ord: s.ord, team: s.team === "mine" ? "us" : "them", isSelf: s.isSelf, name: s.name, weaponId: s.weaponId, weaponName: loc.name("weapon", s.weaponId, s.weaponName), weaponImg: loc.img("weapon", s.weaponId),
     kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials, role: role.get(s.ord) ?? null,
   });
   return json({
-    key: m.key, rule: m.rule, duration: m.durationSec, outcome: m.outcome, playedAt: m.playedAt, readable: !!sides, players: sides ? seats.map(player) : [],
-    film: kept?.film ?? null, via: kept?.via ?? null, digest: kept?.digest ?? null, norms: team?.norms ?? null, past: pastOf(app.repo, acc, m.playedAt), notes: app.repo.filmExtra(acc, m.key, "notes"), video, views, others, near, videos: pref.on, asked: pref.on || pref.folders.length > 0,
+    key: m.key, own: m.own, title: watched?.title ?? null, rule: m.rule, duration: m.durationSec, outcome: m.outcome, playedAt: m.playedAt, readable: !!sides, players: sides ? seats.map(player) : [],
+    film: kept?.film ?? null, via: kept?.via ?? null, digest: kept?.digest ?? null, norms: team?.norms ?? null, past: watched ? { n: 0, found: {} } : pastOf(app.repo, acc, m.playedAt), notes: app.repo.filmExtra(acc, m.key, "notes"), video, views, others, near, videos: pref.on, asked: pref.on || pref.folders.length > 0,
   });
 }

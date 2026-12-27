@@ -2,7 +2,8 @@ import { assert_, assertEquals } from "./_assert.ts";
 import { readClock, readHud } from "../app/ui/js/vision/hud.js";
 import { descent, Tracker } from "../app/ui/js/vision/track.js";
 import { givePlaces, settle, trusted } from "../app/ui/js/vision/settle.js";
-import { draw, type Place } from "./vision_draw.ts";
+import { readFlag, hasRail } from "../app/ui/js/vision/rail.js";
+import { draw, drawRail, type Place } from "./vision_draw.ts";
 
 const UP: Place[] = Array(8).fill("up");
 
@@ -21,6 +22,24 @@ Deno.test("the strip: who is down, whose special is ready, the clock and the cou
       n++;
     }
   }
+});
+
+Deno.test("the larger digits of the last seconds", () => {
+  for (const sec of [0, 7, 14, 20, 23, 36, 48, 59]) {
+    const c = readClock(draw({ sec, places: UP, late: true, seed: sec + 3 }))!;
+    assertEquals([c.sec, c.sure > 0.75], [sec, true], `${sec}`);
+  }
+});
+
+Deno.test("the line of Tower Control and Rainmaker: what is left to each side", () => {
+  const mine: [number, number, number] = [225, 107, 54], theirs: [number, number, number] = [62, 64, 196];
+  for (const [i, left] of ([[100, 100], [84, 100], [100, 32], [57, 16], [14, 63], [1, 9], [48, 70], [22, 35], [90, 81], [79, 26]] as [number, number][]).entries()) {
+    const px = drawRail(left, { seed: i + 1 });
+    // The background may hold the same ink: then nothing is said for sure, never another number.
+    const got = [readFlag(px, 0, mine)!, readFlag(px, 1, theirs)!];
+    got.forEach((g, s) => assert_(g.n === left[s] || (left[s] === 100 && g.sure < 0.5), `${left}: ${JSON.stringify(g)}`));
+  }
+  for (let seed = 1; seed < 20; seed++) assertEquals(hasRail(drawRail(null, { seed })), false);
 });
 
 Deno.test("another picture is not a strip", () => {
@@ -73,6 +92,38 @@ Deno.test("a whole match: deaths, specials, counters and what was not seen, two 
   assertEquals([f.counts[0]!.at(-1)![1], f.counts[1]!.at(-1)![1]], [64, 71]);
   near(f.blind.map((x: number[]) => x.map((t) => t + 300)), [[25, 28]], 0.8, "not seen");
   near(films[1]!.down[7].map((x: number[]) => x.map((t) => t + 300)), [[20, 27]], 0.8, "second match");
+});
+
+Deno.test("overtime: a word instead of the clock, and the deaths that decide the match", () => {
+  const films: ReturnType<Tracker["end"]>[] = [], tr = new Tracker({ onMatch: (f: ReturnType<Tracker["end"]>) => films.push(f), rule: "tower" });
+  // From 0:40 on: eighteen seconds of overtime, two deaths in it, then the strip goes away.
+  const down: [number, number][][] = [[[270, 278]], [], [[308, 316]], [], [[306, 314.5]], [], [], []];
+  for (let i = 0; i < 90 * 4; i++) {
+    const t = 260 + i / 4, places = UP.map((_, k) => (inside(down[k], t) ? "down" : "up") as Place), sec = Math.max(0, Math.floor(300 - t));
+    if (t < 318) tr.add(t, draw({ sec, places, late: sec < 30, over: t >= 300 ? 0.3 + 0.7 * ((t - 300) / 18) : undefined, seed: i + 1 }), drawRail([Math.max(20, Math.round(60 - (t - 260) * 0.7)), 40], { seed: i + 1 }));
+    else tr.add(t, draw({ sec: 0, places: UP, map: true, seed: i + 1 }), drawRail(null, { seed: i + 1 }));
+  }
+  tr.end();
+  assertEquals(films.length, 1);
+  const f = films[0]!;
+  assert_(Math.abs(f.zero - 300) < 1 && f.to > 16.5 && f.to < 19.5, `${f.zero} ${f.to}`);
+  near(f.down[2], [[8, 16]], 0.8, "in overtime, yours");
+  near(f.down[4], [[6, 14.5]], 0.8, "in overtime, theirs");
+  assertEquals([f.counts[0]!.at(-1)![1], f.counts[1]!.at(-1)![1], f.kind, f.blind], [20, 40, "rail", []]);
+});
+
+Deno.test("the kind of counter, when nobody says which mode it is", () => {
+  const film = (o: { counts?: (t: number) => [number, number]; higher?: number; rail?: boolean }) => {
+    const tr = new Tracker({});
+    for (let i = 0; i < 30 * 4; i++) {
+      const t = i / 4;
+      tr.add(t, draw({ sec: 200 - Math.floor(t), places: UP, counts: o.counts?.(t) ?? null, higher: o.higher, seed: i + 1 }), drawRail(o.rail ? [90, 80] : null, { seed: i + 1 }));
+    }
+    return tr.end()!;
+  };
+  const down = (t: number): [number, number] => [Math.round(90 - t), 74], kinds = [film({ counts: down }), film({ counts: down, higher: 3 }), film({ rail: true }), film({})];
+  assertEquals(kinds.map((f) => f.kind), ["box", "clams", "rail", null]);
+  assertEquals([kinds[0].counts[0]!.at(-1)![1], kinds[1].counts[0]!.at(-1)![1]], [60, 60]);
 });
 
 Deno.test("a counter only goes down: a number read wrong for a while is left out", () => {

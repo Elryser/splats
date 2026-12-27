@@ -2,14 +2,14 @@
 // cleaned here before it is written. A film weighs one or two thousand characters; no picture is ever kept.
 import type { Repo, Seat } from "../db/repo.ts";
 import type { MatchRow, Rule } from "../types.ts";
-import { roleNorms, rolesOf } from "../analyze/roles.ts";
+import { type Role, roleNorms, rolesOf, weaponRole } from "../analyze/roles.ts";
 import { digest as inFacts, type Film, uses } from "../ui/js/vision/facts.js";
 import { findings, phases } from "../ui/js/vision/coach.js";
 
 const SHIFT_KEY = "videoShift", MAX_SHIFTS = 300;
 export type Team = NonNullable<Parameters<typeof findings>[3]>;
 /** One match in a few numbers, with what a coach would point at. */
-const digest = (film: Film, me: number, outcome: string, seats: Seat[], team?: Team) => ({
+export const digest = (film: Film, me: number, outcome: string, seats: Seat[], team?: Team) => ({
   ...inFacts(film, me, outcome), found: findings(film, me, outcome, team).map((f) => ({ id: f.id, good: f.good, w: f.weight, you: f.who === "you" })), phases: phases(film), together: together(film, seats),
 });
 /** Your team's specials as they were used: alone, or two within a few seconds, and what became of the fight. */
@@ -28,9 +28,9 @@ export function together(film: Film, seats: Seat[]): [string, string | null, "wo
 }
 export type Digest = ReturnType<typeof digest>;
 
-/** The eight with their part in the team, and what each part usually does. */
-export function teamOf(repo: Repo, acc: string, rule: Rule, seats: Seat[]): Team {
-  const role = rolesOf(repo);
+/** The eight with their part in the team, and what each part usually does. `given`: the parts of a match watched, by place. */
+export function teamOf(repo: Repo, acc: string, rule: Rule, seats: Seat[], given?: (Role | null)[]): Team {
+  const known = rolesOf(repo), info = repo.weaponInfo(), role = (s: Seat) => (given ? given[s.ord] ?? weaponRole(s.weaponId, info) : known(s));
   return { players: seats.map((s) => ({ ord: s.ord, role: role(s), kills: s.kills, deaths: s.deaths, specials: s.specials })), norms: roleNorms(repo, acc, rule) };
 }
 
@@ -83,10 +83,10 @@ export function cleanFilm(raw: unknown, seats: Seat[], len: number): Film | null
   };
 }
 
-export function keepFilm(repo: Repo, acc: string, m: Pick<MatchRow, "key" | "outcome" | "rule">, via: "file" | "obs", film: Film, at = new Date()): Digest | null {
-  const seats = repo.seats(acc, m.key), me = seats.find((s) => s.isSelf)?.ord;
+export function keepFilm(repo: Repo, acc: string, m: Pick<MatchRow, "key" | "outcome" | "rule">, via: "file" | "obs", film: Film, at = new Date(), seats = repo.seats(acc, m.key), roles?: (Role | null)[]): Digest | null {
+  const me = seats.find((s) => s.isSelf)?.ord;
   if (me === undefined) return null;
-  const d = digest(film, me, m.outcome, seats, teamOf(repo, acc, m.rule, seats));
+  const d = digest(film, me, m.outcome, seats, teamOf(repo, acc, m.rule, seats, roles));
   repo.saveFilm(acc, m.key, via, film, d, at.toISOString());
   return d;
 }

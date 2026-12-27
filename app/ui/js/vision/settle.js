@@ -88,7 +88,9 @@ export function settle(raw, match, like = null, anySide = false) {
   const step = (c) => {
     if (!c) return null;
     const out = c.map(([t, n]) => [T(t), n]).filter(([t], i, all) => i === all.length - 1 || all[i + 1][0] !== t);
-    return out.length > 1 || (out[0] && out[0][1] < 100) ? out : null;
+    if (!(out.length > 1 || (out[0] && out[0][1] < 100))) return null;
+    // Every counter starts at 100, even when the first number read came later.
+    return out[0][1] < 100 && raw.from + L < 10 ? [[0, 100], ...out.map(([t, n]) => [Math.max(t, 0.1), n])] : out;
   };
   const counts = raw.counts.map(step);
   function eyesOf() {

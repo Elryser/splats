@@ -3,6 +3,7 @@
 import { iconAt, STRIP } from "../app/ui/js/vision/hud.js";
 import { GAUGE } from "../app/ui/js/vision/gauge.js";
 import { FEED } from "../app/ui/js/vision/feed.js";
+import { RAIL } from "../app/ui/js/vision/rail.js";
 
 const DIGITS = [
   "1e0.7f8.ffc.1ffc.3f3e.3e1e.3c1f.3c1f.7c1f.7c1f.7c1f.7c1f.7c1f.7c1f.7c1f.3c1f.3c1f.3e1e.3e3e.1ffc.ffc.7f8.3e0",
@@ -18,7 +19,7 @@ const DIGITS = [
 ].map((s) => s.split(".").map((v) => parseInt(v, 16)));
 type C = [number, number, number];
 export type Place = "up" | "down" | "ready";
-export type Look = { sec: number; places: Place[]; spacing?: number; inks?: [C, C]; counts?: [number, number] | null; hold?: 0 | 1 | null; seed?: number; map?: boolean };
+export type Look = { sec: number; places: Place[]; spacing?: number; inks?: [C, C]; counts?: [number, number] | null; hold?: 0 | 1 | null; seed?: number; map?: boolean; /** larger digits, as in the last seconds */ late?: boolean; /** a word instead of the clock, on a box filled that much */ over?: number; /** the counters that much higher */ higher?: number };
 
 /** One strip, RGBA, on a moving background. */
 export function draw(o: Look): Uint8ClampedArray {
@@ -53,14 +54,22 @@ export function draw(o: Look): Uint8ClampedArray {
   }
   rect(357, 30, 440, 70, [24, 24, 28]);
   const m = Math.floor(o.sec / 60), q = String(o.sec % 60).padStart(2, "0");
-  number(String(m), 371, 38, 1, 15, [250, 250, 250]);
-  number(q, 397, 38, 1, 15, [250, 250, 250]);
-  rect(390, 44, 394, 48, [250, 250, 250]);
-  rect(390, 54, 394, 58, [250, 250, 250]);
+  if (o.over !== undefined) {
+    // Strokes of our own for the word, on a box that fills with the ink of the side still playing for it.
+    rect(357, 70 - 40 * o.over, 440, 70, inks[0]);
+    for (let i = 0; i < 9; i++) rect(362 + i * 8.4, 40 + (i * 5) % 7, 366 + i * 8.4, 60, [255, 170, 40]);
+  } else {
+    const k = o.late ? 1.17 : 1, at = (x: number, y: number): [number, number] => [399.2 + (x - 399.2) * k, 49.6 + (y - 49.6) * k], c: C = o.late ? [250, 250, 170] : [250, 250, 250];
+    number(String(m), ...at(371, 38), k, 15 * k, c);
+    number(q, ...at(397, 38), k, 15 * k, c);
+    rect(...at(390, 44), ...at(394, 48), c);
+    rect(...at(390, 54), ...at(394, 58), c);
+  }
   o.counts?.forEach((n, i) => {
     const cx = i ? 475 : 325, on = o.hold === i, text = String(n), ink = inks[i].map((v) => v + (255 - v) * 0.3) as C;
-    rect(cx - 36, 86, cx + 36, 139, on ? inks[i].map((v) => v + (255 - v) * 0.2) as C : [14, 14, 16]);
-    number(text, cx - (text.length * 17.7) / 2 + 0.4, 107.5, 17 / 15, 17.7, on ? [252, 252, 252] : ink);
+    const up = o.higher ?? 0;
+    rect(cx - 36, 86 - up, cx + 36, 139 - up, on ? inks[i].map((v) => v + (255 - v) * 0.2) as C : [14, 14, 16]);
+    number(text, cx - (text.length * 17.7) / 2 + 0.4, 107.5 - up, 17 / 15, 17.7, on ? [252, 252, 252] : ink);
   });
   return px;
 }
@@ -110,5 +119,33 @@ export function drawFeed(rows: [string | null, string | null], o: { seed?: numbe
     });
   });
   if (o.over) for (let y = 40; y < 84; y++) for (let x = 90; x < 300; x++) put(x, y, x % 9 < 3 ? [240, 240, 240] : [8, 8, 8]);
+  return px;
+}
+
+/** The line of Tower Control and Rainmaker: what is left to each side, 100 for a side without a flag; null for no line at all. */
+export function drawRail(left: [number, number] | null, o: { seed?: number; inks?: [C, C]; tower?: number } = {}): Uint8ClampedArray {
+  const { px, put } = board(RAIL.w, RAIL.h, o.seed ?? 5), inks = o.inks ?? [[225, 107, 54], [62, 64, 196]];
+  if (!left) return px;
+  const disc = (cx: number, cy: number, rx: number, ry: number, c: C, hole = 0) => {
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+      const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
+      if (d <= 1 && d >= hole) put(x, y, c);
+    }
+  };
+  for (let x = 28; x < 592; x += 9) disc(x, 18.6, 2.4, 2.4, [12, 12, 14]);
+  [12.6, 606.4].forEach((x, i) => {
+    disc(x, 18.6, 14, 14, [14, 14, 16]);
+    disc(x, 18.6, 7, 7, inks[i]);
+  });
+  disc(310 + (o.tower ?? 0) * 297, 18.6, 12, 12, [250, 250, 250]);
+  left.forEach((n, side) => {
+    if (n >= 100) return;
+    const cx = 310 + (side ? -1 : 1) * ((100 - n) / 100) * 297, text = String(n);
+    disc(cx, 70, 29, 20, inks[side]);
+    [...text].forEach((ch, i) => {
+      const g = DIGITS[Number(ch)], k = 0.92, x0 = cx - (text.length * 14.4) / 2 + i * 14.4;
+      for (let v = 0; v < 23 * k; v++) for (let u = 0; u < 15 * k; u++) if ((g[Math.floor(v / k)] >> (14 - Math.floor(u / k))) & 1) put(x0 + u, 64.5 + v, [252, 252, 252]);
+    });
+  });
   return px;
 }

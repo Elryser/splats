@@ -674,12 +674,14 @@ export class Repo {
         specialId: r.special_id as string | null, specialName: r.special_name as string | null, kills: r.kills as number | null, assists: r.assists as number | null, deaths: r.deaths as number | null, specials: r.specials as number | null,
       }));
   }
-  /** What was read on the game's picture during a match (1.9.5): the film, and the same in a few numbers. */
+  /** What was read on the game's picture during a match (1.9.5): the film, and the same in a few numbers. A key that starts with "w-" is
+   * a match watched, which is not in the history. */
   saveFilm(accountId: string, key: string, via: string, film: unknown, digest: unknown, at: string) {
+    if (key.startsWith("w-")) return void this.db.prepare("UPDATE watched SET via = ?, film = ?, digest = ? WHERE account_id = ? AND id = ?").run(via, JSON.stringify(film), JSON.stringify(digest), accountId, key);
     this.db.prepare("INSERT OR REPLACE INTO films (account_id, match_key, at, via, film, digest) VALUES (?, ?, ?, ?, ?, ?)").run(accountId, key, at, via, JSON.stringify(film), JSON.stringify(digest));
   }
   film(accountId: string, key: string): { at: string; via: string; film: unknown; digest: unknown } | null {
-    const r = this.db.prepare("SELECT at, via, film, digest FROM films WHERE account_id = ? AND match_key = ?").get(accountId, key) as Row | undefined;
+    const r = this.db.prepare(key.startsWith("w-") ? "SELECT at, via, film, digest FROM watched WHERE account_id = ? AND id = ?" : "SELECT at, via, film, digest FROM films WHERE account_id = ? AND match_key = ?").get(accountId, key) as Row | undefined;
     return r ? { at: r.at as string, via: r.via as string, film: JSON.parse(r.film as string), digest: JSON.parse(r.digest as string) } : null;
   }
   /** Every film but one, to look for the same situation elsewhere. */
@@ -691,12 +693,26 @@ export class Repo {
   }
   /** What the player put on a film: their notes, in the order of the match, and the other recordings that show it. */
   filmExtra(accountId: string, key: string, what: "notes" | "views"): unknown[] {
-    const r = this.db.prepare(`SELECT ${what} AS v FROM film_${what} WHERE account_id = ? AND match_key = ?`).get(accountId, key) as Row | undefined;
+    const r = this.db.prepare(key.startsWith("w-") ? `SELECT ${what} AS v FROM watched WHERE account_id = ? AND id = ?` : `SELECT ${what} AS v FROM film_${what} WHERE account_id = ? AND match_key = ?`).get(accountId, key) as Row | undefined;
     return r ? JSON.parse(r.v as string) : [];
   }
   saveFilmExtra(accountId: string, key: string, what: "notes" | "views", list: unknown[]) {
+    if (key.startsWith("w-")) return void this.db.prepare(`UPDATE watched SET ${what} = ? WHERE account_id = ? AND id = ?`).run(JSON.stringify(list), accountId, key);
     if (list.length) this.db.prepare(`INSERT OR REPLACE INTO film_${what} (account_id, match_key, ${what}) VALUES (?, ?, ?)`).run(accountId, key, JSON.stringify(list));
     else this.db.prepare(`DELETE FROM film_${what} WHERE account_id = ? AND match_key = ?`).run(accountId, key);
+  }
+  /** The matches watched, the latest first: what is known of each. */
+  watched(accountId: string, id?: string): { id: string; at: string; info: unknown }[] {
+    const rows = id ? this.db.prepare("SELECT id, at, info FROM watched WHERE account_id = ? AND id = ?").all(accountId, id) : this.db.prepare("SELECT id, at, info FROM watched WHERE account_id = ? ORDER BY at DESC").all(accountId);
+    return (rows as Row[]).map((r) => ({ id: r.id as string, at: r.at as string, info: JSON.parse(r.info as string) }));
+  }
+  /** Keeps a match watched, or changes what is known of it. `film`: with the digest, for a new one. */
+  saveWatched(accountId: string, id: string, info: unknown, made?: { at: string; via: string; film: unknown; digest: unknown }) {
+    if (made) this.db.prepare("INSERT OR REPLACE INTO watched (account_id, id, at, info, via, film, digest) VALUES (?, ?, ?, ?, ?, ?, ?)").run(accountId, id, made.at, JSON.stringify(info), made.via, JSON.stringify(made.film), JSON.stringify(made.digest));
+    else this.db.prepare("UPDATE watched SET info = ? WHERE account_id = ? AND id = ?").run(JSON.stringify(info), accountId, id);
+  }
+  dropWatched(accountId: string, id: string): boolean {
+    return Number(this.db.prepare("DELETE FROM watched WHERE account_id = ? AND id = ?").run(accountId, id).changes) > 0;
   }
   /** The digests of every film, by match. */
   digests(accountId: string): Map<string, unknown> {

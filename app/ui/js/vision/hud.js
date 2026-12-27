@@ -103,6 +103,8 @@ function stretch(map) {
 }
 
 const CLOCK = { x: 362, y: 34, w: 74, h: 32 }, CELLS = [371, 397, 412];
+/** In the last seconds the digits are larger, around the same middle: from this height on. */
+const LATE = { k: 1.17, x: 399.2, y: 49.6, h: 25.5 };
 /**
  * The clock: minutes and seconds with how sure each is, or null when there is no black box with bright digits there (the map is
  * open, a loading screen, another picture).
@@ -119,19 +121,34 @@ export function readClock(px) {
   }
   const { lo, hi } = stretch(m);
   if (dark / m.length < 0.42 || hi - lo < 90) return null;
-  const logs = CELLS.map((x) => digitLogs(zones(m, CLOCK.w, CLOCK.h, x - CLOCK.x, 4, 15, 23)));
   const best = (l, max = 9) => l.slice(0, max + 1).reduce((a, v, i, all) => (v > all[a] ? i : a), 0);
-  const d = [best(logs[0], 5), best(logs[1], 5), best(logs[2])];
-  return { sec: d[0] * 60 + d[1] * 10 + d[2], sure: Math.exp((logs[0][d[0]] + logs[1][d[1]] + logs[2][d[2]]) / 3), logs };
+  const read = (k) => {
+    const w = 15 * k, h = 23 * k, y = k === 1 ? 4 : LATE.y - CLOCK.y - h / 2;
+    const logs = CELLS.map((x) => digitLogs(zones(m, CLOCK.w, CLOCK.h, k === 1 ? x - CLOCK.x : LATE.x + (x + 7.5 - LATE.x) * k - w / 2 - CLOCK.x, y, w, h)));
+    const d = [best(logs[0], 5), best(logs[1], 5), best(logs[2])];
+    return { sec: d[0] * 60 + d[1] * 10 + d[2], sure: Math.exp((logs[0][d[0]] + logs[1][d[1]] + logs[2][d[2]]) / 3), logs };
+  };
+  let top = -1, end = -1;
+  for (let y = 0; y < CLOCK.h; y++) {
+    let n = 0;
+    for (let x = 5; x < CLOCK.w - 5; x++) if (m[y * CLOCK.w + x] > 0.5) n++;
+    if (n < 5) continue;
+    if (top < 0) top = y;
+    end = y + 1;
+  }
+  const late = end - top > LATE.h, a = read(late ? LATE.k : 1);
+  if (a.sure > 0.9) return a;
+  const b = read(late ? 1 : LATE.k);
+  return b.sure > a.sure && (late || b.sec < 60) ? b : a;
 }
 
 const BOX = { w: 61, h: 36, y: 102 }, SIDES = [{ x: 325, rot: 0.05 }, { x: 475, rot: -0.05 }], PITCH = 17.7, DW = 17, DH = 26.5;
 /**
  * One of the two counters under the clock: what is left to the side, 100 to 0. Coloured digits on black, or white digits on the
- * team's ink while that side scores (`hold`). null when no number is there.
+ * team's ink while that side scores (`hold`). null when no number is there. `higher`: Clam Blitz has them a little higher.
  */
-export function readCount(px, side) {
-  const c = SIDES[side], x0 = c.x - 30, at = (x, y) => ((BOX.y + y) * W + x0 + x) * 4;
+export function readCount(px, side, higher = 0) {
+  const c = SIDES[side], x0 = c.x - 30, at = (x, y) => ((BOX.y - higher + y) * W + x0 + x) * 4;
   const r = [], g = [], b = [];
   for (let y = 4; y < 28; y++) {
     for (const x of [2, 3, 4, 5, 6, BOX.w - 7, BOX.w - 6, BOX.w - 5, BOX.w - 4, BOX.w - 3]) {
@@ -180,6 +197,8 @@ export function readCount(px, side) {
   return { n: best.v, sure: Math.exp(best.s), hold: Math.max(...bg) > 100 };
 }
 
+/** The eight icons. */
+export const readIcons = (px, spacing) => Array.from({ length: 8 }, (_, k) => readIcon(px, k, spacing));
 /** One picture. `spacing`: the one the reader follows, else the best of this picture alone. */
 export function readHud(px, spacing) {
   const clock = readClock(px);
@@ -188,5 +207,7 @@ export function readHud(px, spacing) {
     const e = spacingScores(px);
     spacing = SPACINGS[e.indexOf(Math.max(...e))];
   }
-  return { clock, spacing, icons: Array.from({ length: 8 }, (_, k) => readIcon(px, k, spacing)), counts: [readCount(px, 0), readCount(px, 1)] };
+  return { clock, spacing, icons: readIcons(px, spacing), counts: [readCount(px, 0), readCount(px, 1)] };
 }
+/** How far the Clam Blitz counters are above those of Splat Zones. */
+export const CLAMS = 3;
