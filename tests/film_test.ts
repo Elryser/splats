@@ -1,0 +1,137 @@
+import { assert_, assertEquals } from "./_assert.ts";
+import { join } from "node:path";
+import { createApp } from "../app/app.ts";
+import { handle } from "../app/server/server.ts";
+import { cleanFolders, serveVideo, spanOf, timeInName, VideoShelf } from "../app/film/videos.ts";
+import { cleanFilm, readShifts } from "../app/film/store.ts";
+import { filmSummary, gap } from "../app/film/summary.ts";
+
+const at = (y: number, mo: number, d: number, h: number, mi: number, s = 0) => new Date(y, mo - 1, d, h, mi, s).getTime();
+
+Deno.test("recordings: the time in the name of a file, whoever wrote it", () => {
+  const t = at(2026, 12, 27, 21, 8, 14);
+  for (const n of ["2026-12-27 21-08-14.mkv", "Replay 2026-12-27 21-08-14.mp4", "SPLATS_2026-12-27_21-08-14.mp4", "Splatoon 3 2026-12-27 21-08-14.mp4", "20261227_210814.mp4", "2026.12.27 - 21.08.14.02.mp4", "vod 2026-12-27T21:08:14.mov"]) {
+    assertEquals(timeInName(n), { at: t, end: false }, n);
+  }
+  assertEquals(timeInName("2026122721081400-1234567890ABCDEF1234567890ABCDEF.mp4"), { at: t, end: true });
+  for (const n of ["scrim.mp4", "2026-13-45 99-08-14.mkv", "best of 2026.mp4", "1000026010.mp4"]) assertEquals(timeInName(n), null, n);
+});
+
+Deno.test("recordings: when they start and end", () => {
+  const start = at(2026, 12, 27, 20, 0), end = at(2026, 12, 27, 22, 30);
+  assertEquals(spanOf("2026-12-27 20-00-00.mkv", { mtime: end, birth: start }), { from: start, to: end, by: "name" });
+  assertEquals(spanOf("scrim.mkv", { mtime: end, birth: start }), { from: start, to: end, by: "birth" });
+  // Copied to another disk: born after its last change. Only the end is known.
+  assertEquals(spanOf("scrim.mkv", { mtime: end, birth: end + 86_400_000 }).by, "end");
+  // A name whose time is after the last change is not the time of the recording.
+  assertEquals(spanOf("2026-12-28 20-00-00.mkv", { mtime: end, birth: start }).by, "birth");
+});
+
+Deno.test("recordings: the one that holds a match", () => {
+  const v = (id: string, from: number, to: number, more = {}) => ({ id, path: id, name: id, size: 1, from, to, by: "name" as const, plays: true, ...more });
+  const a = v("a", at(2026, 12, 27, 20, 0), at(2026, 12, 27, 21, 0)), b = v("b", at(2026, 12, 27, 21, 5), at(2026, 12, 27, 23, 0)), flv = { ...v("flv", a.from, a.to), plays: false };
+  const pick = (h: number, m: number, list = [flv, a, b]) => VideoShelf.holding(list, at(2026, 12, 27, h, m), at(2026, 12, 27, h, m) + 300_000)?.id ?? null;
+  assertEquals([pick(20, 30), pick(21, 30), pick(23, 30), pick(20, 59), pick(20, 30, [flv])], ["a", "b", null, "a", "flv"]);
+});
+
+Deno.test("recordings: folders as they are typed", () => {
+  const f = Deno.build.os === "windows" ? "C:\\Users\\me\\Videos" : "/home/me/Videos";
+  assertEquals(cleanFolders([` "${f}" `, f, `${f}/`, "Videos", 3, ""]), [f]);
+  assertEquals(cleanFolders("x"), []);
+});
+
+Deno.test("recordings: a part of the file, as a player asks for it", async () => {
+  const dir = await Deno.makeTempDir(), path = join(dir, "a.mp4"), bytes = Uint8Array.from({ length: 700_000 }, (_, i) => i % 251);
+  await Deno.writeFile(path, bytes);
+  const v = { id: "x", path, name: "a.mp4", size: bytes.length, from: 0, to: 1, by: "name" as const, plays: true };
+  const ask = async (range: string | null) => {
+    const r = await serveVideo(v, range);
+    return { status: r.status, range: r.headers.get("content-range"), len: r.headers.get("content-length"), body: new Uint8Array(await r.arrayBuffer()) };
+  };
+  const all = await ask(null);
+  assertEquals([all.status, all.body.length, all.body[699_999]], [200, 700_000, 699_999 % 251]);
+  const part = await ask("bytes=300000-600000");
+  assertEquals([part.status, part.range, part.body.length, part.body[0]], [206, "bytes 300000-600000/700000", 300_001, 300_000 % 251]);
+  assertEquals((await ask("bytes=-10")).body.length, 10);
+  assertEquals([(await ask("bytes=699990-")).body.length, (await ask("bytes=800000-")).status], [10, 416]);
+  await Deno.remove(path);
+  assertEquals((await serveVideo(v, null)).status, 404);
+  await Deno.remove(dir, { recursive: true });
+});
+
+const PORT = 47322;
+async function open() {
+  const dataDir = await Deno.makeTempDir(), app = await createApp({ dataDir, demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  const call = async (path: string, o: { method?: string; body?: unknown; readOnly?: boolean } = {}) => {
+    const r = await handle(new Request(`http://127.0.0.1:${PORT}${path}`, { method: o.method ?? "GET", headers: { host: `127.0.0.1:${PORT}`, "x-splats": "1", "content-type": "application/json" }, body: o.body === undefined ? undefined : JSON.stringify(o.body) }), app, PORT, { readOnly: o.readOnly });
+    return { status: r.status, body: r.headers.get("content-type")?.includes("json") ? await r.json() : await r.arrayBuffer() };
+  };
+  return { app, call, dataDir };
+}
+
+Deno.test("a match, its recording and its film", async () => {
+  const { app, call } = await open(), dir = await Deno.makeTempDir();
+  const m = app.repo.allMatches({ accountId: app.accountId! }).findLast((x) => x.mode === "x")!, start = new Date(Date.parse(m.playedAt) - 20 * 60_000), two = (n: number) => String(n).padStart(2, "0");
+  const name = `${start.getFullYear()}-${two(start.getMonth() + 1)}-${two(start.getDate())} ${two(start.getHours())}-${two(start.getMinutes())}-${two(start.getSeconds())}.mkv`;
+  await Deno.mkdir(join(dir, "soir"));
+  await Deno.writeFile(join(dir, "soir", name), new Uint8Array(5000));
+  await Deno.utime(join(dir, "soir", name), new Date(start.getTime() + 3600_000), new Date(start.getTime() + 3600_000));
+  await Deno.writeTextFile(join(dir, "notes.txt"), "not a video");
+
+  const before = (await call(`/api/film/${m.key}`)).body;
+  assertEquals([before.video, before.film, before.videos, before.readable, before.players.length], [null, null, false, true, 8]);
+  const set = (await call("/api/videos", { method: "POST", body: { on: true, folders: [dir] } })).body;
+  assertEquals([set.on, set.files, set.folders], [true, 1, [{ path: dir, n: 1 }]]);
+  const f = (await call(`/api/film/${m.key}`)).body;
+  assertEquals([f.video.name, Math.abs(f.video.at - 1200) < 2, f.video.found], [name, true, false]);
+  assertEquals((await call(`/api/videos/${f.video.id}`)).status, 200);
+  assertEquals((await call("/api/videos/0123456789abcdef01")).status, 404, "only the files found there");
+
+  const seats = f.players as { ord: number; team: string; isSelf: boolean }[], us = seats.filter((s) => s.team === "us").map((s) => s.ord), them = seats.filter((s) => s.team === "them").map((s) => s.ord), me = seats.find((s) => s.isSelf)!.ord;
+  const film = {
+    v: 1, len: 9999, who: [...us, ...them], sure: [true, true], down: Array.from({ length: 8 }, (_, k) => (us[k] === me ? [[10, 18]] : k === 5 ? [[12, 20], [-4, 7], ["x", 3]] : [])), ready: Array(8).fill([]),
+    counts: null, hold: [[], []], blind: [], ink: [[1, 2, 3], [4, 5, 6]], check: { seen: 2, of: 2, off: 0, covered: 1 }, extra: "no",
+  };
+  const kept = await call(`/api/film/${m.key}`, { method: "POST", body: { film, video: { id: f.video.id, shift: 3.24 } } });
+  assertEquals(kept.status, 200);
+  assertEquals([kept.body.film.len, kept.body.film.down[5], "extra" in kept.body.film, kept.body.digest.deaths, kept.body.via], [m.durationSec, [[12, 20]], false, 1, "file"]);
+  assertEquals(readShifts(app.repo), { [f.video.id]: 3.2 });
+  assertEquals([kept.body.video.found, Math.abs(kept.body.video.at - 1203.2) < 2], [true, true]);
+
+  const list = (await call(`/api/films?keys=${m.key},nope`)).body;
+  assertEquals([list.items.length, list.items[0].digest.deaths, list.items[0].video.id], [1, 1, f.video.id]);
+  assertEquals((await call("/api/films?group=x")).body.matches, 1);
+  // A phone reads, and changes nothing.
+  assertEquals([(await call(`/api/film/${m.key}`, { readOnly: true })).status, (await call(`/api/film/${m.key}`, { method: "DELETE", readOnly: true })).status], [200, 403]);
+  assertEquals((await call("/api/videos", { readOnly: true })).body, { on: true }, "nor sees the folders of the PC");
+  assertEquals((await call(`/api/film/${m.key}`, { method: "POST", body: { film: { v: 1, who: [1] } } })).status, 400);
+  assertEquals((await call(`/api/film/${m.key}`, { method: "DELETE" })).body.film, null);
+  await Deno.remove(dir, { recursive: true });
+});
+
+Deno.test("a film goes with its match", async () => {
+  const { app } = await open(), acc = app.accountId!, m = app.repo.allMatches({ accountId: acc })[0];
+  app.repo.saveFilm(acc, m.key, "file", { v: 1 }, {}, "2026-12-27T00:00:00.000Z");
+  assertEquals(app.repo.digests(acc).size, 1);
+  app.repo.deleteMatches(acc, [m.key]);
+  assertEquals(app.repo.digests(acc).size, 0);
+});
+
+Deno.test("a film whose players are not those of the match is refused, or keeps only the places known", () => {
+  const seat = (ord: number, team: string) => ({ ord, team, isSelf: ord === 0, uid: null, name: "", weaponId: "", weaponName: "", kills: 0, assists: 0, deaths: 0, specials: 0 });
+  const seats = [0, 1, 2, 3].map((o) => seat(o, "mine")).concat([4, 5, 6, 7].map((o) => seat(o, "other1"))), ok = { v: 1, who: [0, 0, 2, 9, 4, 5, 6, 7] };
+  assertEquals(cleanFilm(ok, seats, 100)!.who, [0, null, 2, null, 4, 5, 6, 7]);
+  assertEquals([cleanFilm(null, seats, 100), cleanFilm({ v: 2, who: ok.who }, seats, 100), cleanFilm({ v: 1, who: [9, 9, 9, 9, 4, 5, 6, 7] }, seats, 100)], [null, null, null]);
+});
+
+Deno.test("many films: sums, and what chance cannot explain", () => {
+  const d = (over = {}) => ({ deaths: 5, out: 3, even: 1, up: 1, first: 2, group: 4, traded: 1, lost: 1, held: 10, specials: 4, fights: [3, 4, 1], opened: [[4, 1], [4, 3]], balance: [60, 100, 80], wipes: [1, 0], ...over });
+  const rows = Array.from({ length: 12 }, (_, i) => ({ key: `k${i}`, outcome: i % 2 ? "win" as const : "loss" as const })), all = new Map<string, unknown>(rows.slice(0, 10).map((r) => [r.key, d(r.outcome === "win" ? { out: 1 } : { out: 5 })]));
+  const s = filmSummary(rows, all);
+  assertEquals([s.matches, s.deaths, s.out, s.win.out, s.loss.out, s.need, s.held], [10, 50, 30, 5, 25, 0, 10]);
+  assertEquals(s.sure, { opened: true, out: true });
+  assertEquals(gap([1, 3], [2, 9]), null);
+  assert_(Math.abs(gap([5, 10], [5, 10])!) < 1e-9);
+  assertEquals(filmSummary(rows, new Map()).need, 8);
+});

@@ -62,6 +62,7 @@ import { forecast } from "./analyze/forecast.ts";
 import { SET_GAP_MIN } from "./team/sets.ts";
 import type { Speaker } from "./news/deepcut.ts";
 import { Studio } from "./studio/service.ts";
+import { VideoShelf } from "./film/videos.ts";
 import { knownNames } from "./studio/studio_api.ts";
 import { Bot } from "./bot/bot.ts";
 import { demoBot } from "./demo/bot.ts";
@@ -240,6 +241,8 @@ export type App = {
   refreshNames(): void;
   /** 1.6: the studio (OBS, the set on air, the caster's page). */
   studio: Studio;
+  /** The player's own recordings (1.9.5), where they said they are. */
+  shelf: VideoShelf;
   /** The phone server (set by startServer). */
   phone?: { apply(): Promise<void>; stop(): Promise<void>; readonly running: boolean };
   /** A .splats file with the database and the raw archive (no Nintendo tokens). */
@@ -731,6 +734,7 @@ export async function createApp(
     updater,
     exitForUpdate: null,
     studio: null as unknown as Studio, // just below: they need the app
+    shelf: new VideoShelf(),
     micro: null as unknown as Micro,
     bot: null as unknown as Bot,
     updatedFrom: () => repo.getMeta("updatedFrom"),

@@ -103,6 +103,12 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE matches ADD COLUMN their_paint_ratio REAL;
   `,
+  // 13: what was read on the game's picture during a match (1.9.5), and the same in a few numbers.
+  `
+  CREATE TABLE films (account_id TEXT NOT NULL, match_key TEXT NOT NULL, at TEXT NOT NULL, via TEXT NOT NULL, film TEXT NOT NULL,
+    digest TEXT NOT NULL, PRIMARY KEY (account_id, match_key),
+    FOREIGN KEY (account_id, match_key) REFERENCES matches(account_id, key) ON DELETE CASCADE);
+  `,
 ];
 
 export function openDb(path: string): Db {

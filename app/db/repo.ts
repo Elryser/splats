@@ -18,6 +18,12 @@ export type UserTeam = {
   members: { id: string; name: string; nameId: string | null; sub: boolean }[];
 };
 
+/** A player of a match, with their place in SplatNet's list (1.9.5). */
+export type Seat = {
+  ord: number; team: string; isSelf: boolean; uid: string | null; name: string; weaponId: string; weaponName: string;
+  kills: number | null; assists: number | null; deaths: number | null; specials: number | null;
+};
+
 type Row = Record<string, unknown>;
 /** v0.1 stored gear as ability names (main first); v0.2 stores GearPiece objects. */
 export function parseGear(json: string): NormalizedPlayer["gear"] {
@@ -384,7 +390,7 @@ export class Repo {
   deleteMatches(accountId: string, keys: string[]): number {
     let n = 0;
     this.tx(() => {
-      const st = ["players", "mmr_entries", "reviews"].map((t) => this.db.prepare(`DELETE FROM ${t} WHERE account_id = ? AND match_key = ?`)), m = this.db.prepare("DELETE FROM matches WHERE account_id = ? AND key = ?");
+      const st = ["players", "mmr_entries", "reviews", "films"].map((t) => this.db.prepare(`DELETE FROM ${t} WHERE account_id = ? AND match_key = ?`)), m = this.db.prepare("DELETE FROM matches WHERE account_id = ? AND key = ?");
       for (const k of keys) {
         for (const s of st) s.run(accountId, k);
         n += Number(m.run(accountId, k).changes);
@@ -658,6 +664,30 @@ export class Repo {
       self: players.find((p) => p.isSelf)!,
       players,
     };
+  }
+
+  /** The players of a match with their place in SplatNet's list, which a film refers to (1.9.5). */
+  seats(accountId: string, key: string): Seat[] {
+    return (this.db.prepare("SELECT ord, team, is_self, uid, name, weapon_id, weapon_name, kills, assists, deaths, specials FROM players WHERE account_id = ? AND match_key = ? ORDER BY ord").all(accountId, key) as Row[])
+      .map((r) => ({
+        ord: Number(r.ord), team: r.team as string, isSelf: r.is_self === 1, uid: r.uid as string | null, name: r.name as string, weaponId: r.weapon_id as string, weaponName: r.weapon_name as string,
+        kills: r.kills as number | null, assists: r.assists as number | null, deaths: r.deaths as number | null, specials: r.specials as number | null,
+      }));
+  }
+  /** What was read on the game's picture during a match (1.9.5): the film, and the same in a few numbers. */
+  saveFilm(accountId: string, key: string, via: string, film: unknown, digest: unknown, at: string) {
+    this.db.prepare("INSERT OR REPLACE INTO films (account_id, match_key, at, via, film, digest) VALUES (?, ?, ?, ?, ?, ?)").run(accountId, key, at, via, JSON.stringify(film), JSON.stringify(digest));
+  }
+  film(accountId: string, key: string): { at: string; via: string; film: unknown; digest: unknown } | null {
+    const r = this.db.prepare("SELECT at, via, film, digest FROM films WHERE account_id = ? AND match_key = ?").get(accountId, key) as Row | undefined;
+    return r ? { at: r.at as string, via: r.via as string, film: JSON.parse(r.film as string), digest: JSON.parse(r.digest as string) } : null;
+  }
+  dropFilm(accountId: string, key: string): boolean {
+    return Number(this.db.prepare("DELETE FROM films WHERE account_id = ? AND match_key = ?").run(accountId, key).changes) > 0;
+  }
+  /** The digests of every film, by match. */
+  digests(accountId: string): Map<string, unknown> {
+    return new Map((this.db.prepare("SELECT match_key, digest FROM films WHERE account_id = ?").all(accountId) as Row[]).map((r) => [r.match_key as string, JSON.parse(r.digest as string)]));
   }
 
   playerCount(): number {

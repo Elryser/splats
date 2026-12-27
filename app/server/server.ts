@@ -66,6 +66,7 @@ import { phoneMayWrite } from "./phone.ts";
 import { dict } from "../i18n_server.ts";
 import { packResult, resultOf } from "../studio/result.ts";
 import { studioRoute } from "../studio/routes.ts";
+import { filmRoute } from "../film/routes.ts";
 import { botRoute } from "../bot/routes.ts";
 import { seasonOf } from "../analyze/seasons.ts";
 
@@ -1084,6 +1085,10 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     // 1.6: the studio: OBS, the set on air, the caster's page.
     if (p === "/api/studio" || p.startsWith("/api/studio/")) {
       return await studioRoute(app, accountId, req, url, { port, remote: !!opts.readOnly }, () => body(req)) ?? json({ code: "not_found" }, 404);
+    }
+    // 1.9.5: the player's recordings and what was read on them.
+    if (/^\/api\/(videos|films?)(\/|$)/.test(p)) {
+      return await filmRoute(app, accountId, req, url, { remote: !!opts.readOnly, filters: () => parseFilters(url, accountId, patches) }, () => body(req)) ?? json({ code: "not_found" }, 404);
     }
     if (p === "/api/phone" && (req.method === "GET" || req.method === "POST")) {
       if (req.method === "POST") {
