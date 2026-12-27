@@ -4901,5 +4901,82 @@
     "lost": "{name} gewinnt das Duell.",
     "tie": "Unentschieden: Keiner von euch hat sich abgesetzt.",
     "stop": "Duell abbrechen"
+  },
+  "oops": {
+    "title": "Stimmt was nicht?",
+    "ph": "Schreib einfach drauflos",
+    "missing": "Da fehlt was",
+    "unclear": "Unklar",
+    "bug": "Ein Fehler",
+    "with": "Dazu kommen: die Seite, die SPLATS-Version, die Fenstergröße und bei einem Fehler die letzte Meldung der App. Nie dein Name, deine Kämpfe oder dein Konto.",
+    "copy": "Kopieren und auf Discord einfügen",
+    "copied": "Kopiert. Füge es auf dem SPLATS-Discord ein.",
+    "failed": "Kopieren hat nicht geklappt: Markiere den Text und kopiere ihn von Hand."
+  },
+  "import": {
+    "title": "Alten Verlauf übernehmen",
+    "help": "Hast du deine Kämpfe mit einer anderen App verfolgt? Gib SPLATS ihre Dateien: Es findet deine Kämpfe und überspringt bekannte. Dateien .json, .jsonl, .gz oder .zip von stat.ink, s3s, s3si.ts, nxapi oder ikaWidget. Alles bleibt auf deinem PC und lässt sich rückgängig machen.",
+    "pick": "Dateien wählen",
+    "reading": "{file} wird gelesen…",
+    "fresh": "Kämpfe gefunden",
+    "nothingNew": "Nichts Neues: SPLATS kennt schon alles aus diesen Dateien.",
+    "nothing": "In diesen Dateien wurde kein Kampf erkannt.",
+    "splatnet": "Kämpfe im SplatNet-Format",
+    "statink": "Kämpfe von stat.ink",
+    "already": "Schon in SPLATS, übersprungen",
+    "others": "Von einem anderen Konto, übersprungen",
+    "unplaced": "Unvollständig, übersprungen",
+    "owners": "Unter dem Namen: {names}. Prüfe, ob du das bist.",
+    "unread": "Nicht lesbar: {files}",
+    "keep": "Diese Kämpfe behalten",
+    "keeping": "Wird einsortiert: {done} von {total}",
+    "kept": "Fertig. Hinzugefügte Kämpfe: {n}.",
+    "failed": "Das hat nicht geklappt. Nichts ist verloren: Versuch es noch einmal.",
+    "last": "Letzte Übernahme: {n} Kämpfe, am {d}, vom {a} bis {b}.",
+    "undo": "Übernahme rückgängig machen",
+    "undoSure": "Ja, diese {n} Kämpfe entfernen",
+    "undone": "Entfernte Kämpfe: {n}."
+  },
+  "move": {
+    "title": "Auf einen anderen PC umziehen",
+    "help": "Der neue PC zeigt einen Code, der alte schickt ihm alles: Kämpfe, Teams, Erfolge, Einstellungen. Es läuft verschlüsselt über dein Heimnetz, nichts verlässt dein Zuhause. Nur das Nintendo-Konto muss neu verbunden werden, ebenso die Schlüssel für Discord, OBS und die KI.",
+    "new": "Dies ist der neue PC",
+    "newHelp": "Er wartet 10 Minuten auf den anderen.",
+    "receive": "Code anzeigen",
+    "replace": "Dieser PC hat schon Kämpfe ({n}): Sie werden durch die des anderen ersetzt.",
+    "sure": "Ja, ersetzen",
+    "old": "Dies ist der alte PC",
+    "oldHelp": "Gib hier den Code vom neuen PC ein. Auf diesem wird nichts gelöscht.",
+    "code": "Code des neuen PCs",
+    "send": "Alles senden",
+    "type": "Öffne auf dem alten PC Einstellungen, Sicherung, und gib diesen Code ein:",
+    "others": "Der erste klappt nicht? Dieser PC ist in zwei Netzen: Probier den anderen Code.",
+    "wall": "Wenn Windows fragt, ob SPLATS ins Netzwerk darf, erlaube es für private Netzwerke. Beide PCs müssen im selben Heimnetz sein.",
+    "step": {
+      "packing": "Wird vorbereitet…",
+      "moving": {
+        "from": "Wird an den neuen PC gesendet…",
+        "to": "Der alte PC sendet alles…"
+      },
+      "restoring": "Wird eingeräumt…"
+    },
+    "done": {
+      "to": "Alles ist da. Angekommene Kämpfe: {n}. Jetzt nur noch dein Nintendo-Konto verbinden.",
+      "from": "Fertig. Gesendete Kämpfe: {n}. Beende SPLATS hier, damit nicht zwei auf demselben Konto laufen."
+    },
+    "again": "Von vorn",
+    "fromOld": "Alles von meinem alten PC übernehmen",
+    "err": {
+      "bad_code": "Dieser Code ist nicht vollständig: 10 Buchstaben und Ziffern, wie auf dem anderen PC.",
+      "wrong_code": "Das ist nicht der richtige Code. Schau noch einmal auf den neuen PC.",
+      "not_found": "Der neue PC antwortet nicht. Prüfe, ob beide im selben Heimnetz sind und Windows SPLATS durchlässt. Sonst nimm eine Sicherung auf einem USB-Stick.",
+      "update_first": "Der neue PC hat ein älteres SPLATS: Aktualisiere es und fang dann von vorn an.",
+      "too_many": "Zu viele Versuche mit falschem Code. Zeig einen neuen Code an.",
+      "too_big": "Dein Verlauf ist zu groß dafür. Nimm eine Sicherung auf einem USB-Stick.",
+      "port_in_use": "Ein anderes Programm belegt den Port 47323. Schließ es und versuch es erneut.",
+      "no_network": "Kein Netzwerk gefunden: Ist dieser PC mit dem Heimnetz verbunden?",
+      "closed": "Der neue PC wartet nicht mehr. Zeig einen neuen Code an.",
+      "failed": "Die Übertragung wurde unterbrochen. Auf dem alten PC ist nichts verloren: Fang von vorn an."
+    }
   }
 }

@@ -4901,5 +4901,82 @@
     "lost": "{name} gagne le défi.",
     "tie": "Égalité : aucun de vous deux n'a creusé l'écart.",
     "stop": "Arrêter le défi"
+  },
+  "oops": {
+    "title": "Un truc cloche ?",
+    "ph": "Dis-le comme ça vient",
+    "missing": "Il manque un truc",
+    "unclear": "Pas clair",
+    "bug": "Ça bugue",
+    "with": "Joint au message : la page, la version de SPLATS, la taille de la fenêtre et, pour un bug, la dernière erreur de l'appli. Jamais ton pseudo, tes matchs ou ton compte.",
+    "copy": "Copier, à coller sur le Discord",
+    "copied": "Copié. Colle-le sur le Discord de SPLATS.",
+    "failed": "La copie n'a pas marché : sélectionne le texte et copie-le à la main."
+  },
+  "import": {
+    "title": "Rapatrier un ancien historique",
+    "help": "Tu suivais tes matchs avec une autre appli ? Donne ses fichiers à SPLATS : il y retrouve tes matchs et ignore ceux qu'il a déjà. Fichiers .json, .jsonl, .gz ou .zip de stat.ink, s3s, s3si.ts, nxapi ou ikaWidget. Tout se passe sur ton PC, et tu peux revenir en arrière.",
+    "pick": "Choisir des fichiers",
+    "reading": "Lecture de {file}…",
+    "fresh": "matchs retrouvés",
+    "nothingNew": "Rien de nouveau : SPLATS a déjà tout ce qu'il y a dans ces fichiers.",
+    "nothing": "Aucun match reconnu dans ces fichiers.",
+    "splatnet": "Matchs au format de SplatNet",
+    "statink": "Matchs de stat.ink",
+    "already": "Déjà dans SPLATS, ignorés",
+    "others": "D'un autre compte, ignorés",
+    "unplaced": "Incomplets, ignorés",
+    "owners": "Au nom de : {names}. Vérifie que c'est bien toi.",
+    "unread": "Illisibles : {files}",
+    "keep": "Garder ces matchs",
+    "keeping": "Rangement : {done} sur {total}",
+    "kept": "C'est fait. Matchs ajoutés : {n}.",
+    "failed": "Ça n'a pas marché. Rien n'est perdu : réessaie.",
+    "last": "Dernier rapatriement : {n} matchs, le {d}, du {a} au {b}.",
+    "undo": "Annuler ce rapatriement",
+    "undoSure": "Oui, retirer ces {n} matchs",
+    "undone": "Matchs retirés : {n}."
+  },
+  "move": {
+    "title": "Changer de PC",
+    "help": "Le nouveau PC affiche un code, l'ancien lui envoie tout : matchs, équipes, succès, réglages. Tout passe par ta box, chiffré, et rien ne sort de chez toi. Seul le compte Nintendo est à reconnecter, comme les clés de Discord, d'OBS et de l'IA.",
+    "new": "Ce PC est le nouveau",
+    "newHelp": "Il attend l'autre pendant 10 minutes.",
+    "receive": "Afficher un code",
+    "replace": "Ce PC a déjà des matchs ({n}) : ils seront remplacés par ceux de l'autre.",
+    "sure": "Oui, remplacer",
+    "old": "Ce PC est l'ancien",
+    "oldHelp": "Écris ici le code affiché sur le nouveau. Rien n'est effacé sur celui-ci.",
+    "code": "Code du nouveau PC",
+    "send": "Tout envoyer",
+    "type": "Sur l'ancien PC, ouvre Réglages, Sauvegarde, et écris ce code :",
+    "others": "Le premier ne marche pas ? Ce PC est sur deux réseaux : essaie l'autre code.",
+    "wall": "Si Windows demande d'autoriser SPLATS sur le réseau, accepte pour les réseaux privés. Les deux PC doivent être sur la même box.",
+    "step": {
+      "packing": "Préparation…",
+      "moving": {
+        "from": "Envoi vers le nouveau PC…",
+        "to": "L'ancien PC envoie tout…"
+      },
+      "restoring": "Rangement sur ce PC…"
+    },
+    "done": {
+      "to": "Tout est là. Matchs arrivés : {n}. Il reste à connecter ton compte Nintendo.",
+      "from": "C'est fait. Matchs envoyés : {n}. Pour éviter deux SPLATS sur le même compte, quitte celui-ci."
+    },
+    "again": "Recommencer",
+    "fromOld": "Tout reprendre de mon ancien PC",
+    "err": {
+      "bad_code": "Ce code n'est pas complet : 10 lettres et chiffres, comme sur l'autre PC.",
+      "wrong_code": "Ce n'est pas le bon code. Regarde encore l'écran du nouveau PC.",
+      "not_found": "Le nouveau PC ne répond pas. Vérifie que les deux sont sur la même box, et que Windows laisse passer SPLATS. Sinon, passe par une sauvegarde sur une clé USB.",
+      "update_first": "Le nouveau PC a une version plus ancienne de SPLATS : mets-la à jour, puis recommence.",
+      "too_many": "Trop d'essais avec un mauvais code. Affiche un nouveau code.",
+      "too_big": "Ton historique est trop gros pour passer par là. Prends une sauvegarde sur une clé USB.",
+      "port_in_use": "Un autre programme occupe la place (port 47323). Ferme-le, puis recommence.",
+      "no_network": "Aucun réseau trouvé : ce PC est-il relié à la box ?",
+      "closed": "Le nouveau PC n'attend plus. Affiche un nouveau code.",
+      "failed": "Le passage a été coupé. Rien n'est perdu sur l'ancien PC : recommence."
+    }
   }
 }

@@ -4901,5 +4901,82 @@
     "lost": "{name} wint het duel.",
     "tie": "Gelijkspel: geen van jullie liep uit.",
     "stop": "Duel stoppen"
+  },
+  "oops": {
+    "title": "Klopt er iets niet?",
+    "ph": "Zeg het zoals het komt",
+    "missing": "Er ontbreekt iets",
+    "unclear": "Onduidelijk",
+    "bug": "Een bug",
+    "with": "Bij het bericht: de pagina, de versie van SPLATS, de grootte van het venster en bij een bug de laatste fout van de app. Nooit je naam, je gevechten of je account.",
+    "copy": "Kopiëren, om op Discord te plakken",
+    "copied": "Gekopieerd. Plak het op de Discord van SPLATS.",
+    "failed": "Kopiëren lukte niet: selecteer de tekst en kopieer hem zelf."
+  },
+  "import": {
+    "title": "Oude geschiedenis binnenhalen",
+    "help": "Volgde je je gevechten met een andere app? Geef de bestanden aan SPLATS: het vindt je gevechten en slaat over wat het al heeft. Bestanden .json, .jsonl, .gz of .zip van stat.ink, s3s, s3si.ts, nxapi of ikaWidget. Alles blijft op je pc en je kunt het ongedaan maken.",
+    "pick": "Bestanden kiezen",
+    "reading": "{file} wordt gelezen…",
+    "fresh": "gevechten gevonden",
+    "nothingNew": "Niets nieuws: SPLATS heeft alles uit deze bestanden al.",
+    "nothing": "Geen gevecht herkend in deze bestanden.",
+    "splatnet": "Gevechten in het formaat van SplatNet",
+    "statink": "Gevechten van stat.ink",
+    "already": "Al in SPLATS, overgeslagen",
+    "others": "Van een ander account, overgeslagen",
+    "unplaced": "Onvolledig, overgeslagen",
+    "owners": "Op naam van: {names}. Controleer of jij dat bent.",
+    "unread": "Onleesbaar: {files}",
+    "keep": "Deze gevechten bewaren",
+    "keeping": "Opslaan: {done} van {total}",
+    "kept": "Klaar. Toegevoegde gevechten: {n}.",
+    "failed": "Dat lukte niet. Er is niets kwijt: probeer het opnieuw.",
+    "last": "Laatste import: {n} gevechten, op {d}, van {a} tot {b}.",
+    "undo": "Deze import ongedaan maken",
+    "undoSure": "Ja, deze {n} gevechten verwijderen",
+    "undone": "Verwijderde gevechten: {n}."
+  },
+  "move": {
+    "title": "Naar een andere pc",
+    "help": "De nieuwe pc toont een code en de oude stuurt alles: gevechten, teams, prestaties, instellingen. Het gaat versleuteld via je thuisnetwerk en niets verlaat je huis. Alleen het Nintendo-account moet opnieuw worden gekoppeld, net als de sleutels van Discord, OBS en de AI.",
+    "new": "Dit is de nieuwe pc",
+    "newHelp": "Hij wacht 10 minuten op de andere.",
+    "receive": "Code tonen",
+    "replace": "Deze pc heeft al gevechten ({n}): ze worden vervangen door die van de andere.",
+    "sure": "Ja, vervangen",
+    "old": "Dit is de oude pc",
+    "oldHelp": "Typ hier de code van de nieuwe. Op deze wordt niets gewist.",
+    "code": "Code van de nieuwe pc",
+    "send": "Alles versturen",
+    "type": "Open op de oude pc Instellingen, Back-up, en typ deze code:",
+    "others": "Werkt de eerste niet? Deze pc zit op twee netwerken: probeer de andere code.",
+    "wall": "Vraagt Windows of SPLATS op het netwerk mag, sta het toe voor privénetwerken. Beide pc's moeten op hetzelfde thuisnetwerk zitten.",
+    "step": {
+      "packing": "Voorbereiden…",
+      "moving": {
+        "from": "Versturen naar de nieuwe pc…",
+        "to": "De oude pc stuurt alles…"
+      },
+      "restoring": "Alles wordt opgeborgen…"
+    },
+    "done": {
+      "to": "Alles is er. Ontvangen gevechten: {n}. Koppel nu je Nintendo-account.",
+      "from": "Klaar. Verstuurde gevechten: {n}. Sluit SPLATS hier af, zodat er geen twee op hetzelfde account draaien."
+    },
+    "again": "Opnieuw",
+    "fromOld": "Alles van mijn oude pc overnemen",
+    "err": {
+      "bad_code": "Deze code is niet compleet: 10 letters en cijfers, zoals op de andere pc.",
+      "wrong_code": "Dat is niet de juiste code. Kijk nog eens op de nieuwe pc.",
+      "not_found": "De nieuwe pc antwoordt niet. Controleer of beide op hetzelfde thuisnetwerk zitten en of Windows SPLATS doorlaat. Gebruik anders een back-up op een usb-stick.",
+      "update_first": "De nieuwe pc heeft een oudere SPLATS: werk die bij en begin opnieuw.",
+      "too_many": "Te veel pogingen met een foute code. Toon een nieuwe code.",
+      "too_big": "Je geschiedenis is hiervoor te groot. Gebruik een back-up op een usb-stick.",
+      "port_in_use": "Een ander programma gebruikt poort 47323. Sluit het en begin opnieuw.",
+      "no_network": "Geen netwerk gevonden: is deze pc met je thuisnetwerk verbonden?",
+      "closed": "De nieuwe pc wacht niet meer. Toon een nieuwe code.",
+      "failed": "De overdracht is afgebroken. Op de oude pc is niets kwijt: begin opnieuw."
+    }
   }
 }

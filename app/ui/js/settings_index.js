@@ -46,6 +46,8 @@ export const SETTINGS = [
   { section: "rotations", key: "settings.bestMapAlerts", help: "settings.bestMapAlertsHelp" },
   { section: "backup", key: "backup.title", help: "backup.help" },
   { section: "backup", key: "backup.copyTitle" },
+  { section: "backup", key: "move.title", help: "move.help" },
+  { section: "backup", key: "import.title", help: "import.help" },
   { section: "phone", key: "phone.title", help: "phone.help" },
   { section: "share", key: "dstatus.title", help: "dstatus.help" },
   { section: "share", key: "discord.title", help: "discord.help" },

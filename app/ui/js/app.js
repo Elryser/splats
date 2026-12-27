@@ -20,6 +20,7 @@ import { achPill } from "./ach_badge.js";
 import { followVoice } from "./voice_live.js";
 import { followBubble } from "./bubble.js";
 import { tellAlerts, tellSaid } from "./captions.js";
+import { keepErrors } from "./oops.js";
 import { quietCard } from "./views/achievements.js";
 import { createTrail } from "./trail.js";
 import { followWhy } from "./views/why.js";
@@ -787,6 +788,7 @@ try {
 } catch { /* storage unavailable */ }
 
 async function start() {
+  keepErrors();
   let lang = defaultLang();
   try {
     const s = await api.get("/api/status");

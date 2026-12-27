@@ -87,9 +87,20 @@ export async function render(root, ctx, arg) {
       h("div", { style: { display: "flex", flexDirection: "column", gap: "14px", maxWidth: "520px", marginTop: "18px" } },
         h("button", { type: "button", class: "btn-glow", onClick: () => go(0) }, t("welcome.connect")),
         restoreButton(ctx, () => restoredNote.replaceChildren(t("backup.restoredLogin")), "btn-glow"),
+        oldPc(),
         restoredNote),
       h("div", { style: { marginTop: "auto" } }, stepper(-1)),
       h("div", { class: "between dim", style: { fontSize: "12px", fontWeight: 600 } }, h("span", {}, t("app.notAffiliated")), ctx.status?.demo ? h("span", { class: "badge" }, t("app.demoBadge")) : null));
+  }
+
+  /** 1.9.4: this PC is the new one: a code to type on the old one, and everything comes across. */
+  function oldPc() {
+    const box = h("div", {}), go = h("button", { type: "button", class: "link-btn wl-old", onClick: async () => {
+      const { movePart } = await import("./bringin.js");
+      box.replaceChildren(movePart(ctx, { only: "to", onDone: () => restoredNote.replaceChildren(t("backup.restoredLogin")) }));
+    } }, t("move.fromOld"));
+    box.append(go);
+    return box;
   }
 
   function langStep() {

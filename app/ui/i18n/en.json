@@ -4901,5 +4901,82 @@
     "lost": "{name} wins the duel.",
     "tie": "A tie: neither of you pulled ahead.",
     "stop": "Stop the duel"
+  },
+  "oops": {
+    "title": "Something off?",
+    "ph": "Say it as it comes",
+    "missing": "Something is missing",
+    "unclear": "Not clear",
+    "bug": "It's a bug",
+    "with": "Added to the message: the page, SPLATS' version, the size of the window and, for a bug, the app's last error. Never your name, your matches or your account.",
+    "copy": "Copy, to paste on Discord",
+    "copied": "Copied. Paste it on SPLATS' Discord.",
+    "failed": "The copy did not work: select the text and copy it by hand."
+  },
+  "import": {
+    "title": "Bring in an old history",
+    "help": "Did you follow your matches with another app? Give its files to SPLATS: it finds your matches and skips those it has. .json, .jsonl, .gz or .zip files from stat.ink, s3s, s3si.ts, nxapi or ikaWidget. All of it stays on your PC, and you can undo it.",
+    "pick": "Choose files",
+    "reading": "Reading {file}…",
+    "fresh": "matches found",
+    "nothingNew": "Nothing new: SPLATS already has everything in these files.",
+    "nothing": "No match recognised in these files.",
+    "splatnet": "Matches in SplatNet's format",
+    "statink": "Matches from stat.ink",
+    "already": "Already in SPLATS, skipped",
+    "others": "From another account, skipped",
+    "unplaced": "Incomplete, skipped",
+    "owners": "Under the name: {names}. Check that it is you.",
+    "unread": "Could not be read: {files}",
+    "keep": "Keep these matches",
+    "keeping": "Filing: {done} of {total}",
+    "kept": "Done. Matches added: {n}.",
+    "failed": "That did not work. Nothing is lost: try again.",
+    "last": "Last import: {n} matches, on {d}, from {a} to {b}.",
+    "undo": "Undo this import",
+    "undoSure": "Yes, remove these {n} matches",
+    "undone": "Matches removed: {n}."
+  },
+  "move": {
+    "title": "Moving to another PC",
+    "help": "The new PC shows a code, the old one sends it everything: matches, teams, achievements, settings. It goes through your home network, encrypted, and nothing leaves your home. Only the Nintendo account has to be connected again, and the keys of Discord, OBS and the AI.",
+    "new": "This is the new PC",
+    "newHelp": "It waits for the other one for 10 minutes.",
+    "receive": "Show a code",
+    "replace": "This PC already has matches ({n}): they will be replaced by the other one's.",
+    "sure": "Yes, replace",
+    "old": "This is the old PC",
+    "oldHelp": "Type the code shown on the new one here. Nothing is deleted on this one.",
+    "code": "Code of the new PC",
+    "send": "Send everything",
+    "type": "On the old PC, open Settings, Backup, and type this code:",
+    "others": "The first one does not work? This PC is on two networks: try the other code.",
+    "wall": "If Windows asks to allow SPLATS on the network, accept for private networks. Both PCs must be on the same home network.",
+    "step": {
+      "packing": "Getting ready…",
+      "moving": {
+        "from": "Sending to the new PC…",
+        "to": "The old PC is sending everything…"
+      },
+      "restoring": "Putting everything in place…"
+    },
+    "done": {
+      "to": "Everything is here. Matches received: {n}. Now connect your Nintendo account.",
+      "from": "Done. Matches sent: {n}. To avoid two SPLATS on the same account, quit this one."
+    },
+    "again": "Start again",
+    "fromOld": "Take everything from my old PC",
+    "err": {
+      "bad_code": "This code is not complete: 10 letters and digits, as on the other PC.",
+      "wrong_code": "That is not the right code. Look at the new PC's screen again.",
+      "not_found": "The new PC does not answer. Check that both are on the same home network, and that Windows lets SPLATS through. Otherwise, use a backup on a USB key.",
+      "update_first": "The new PC has an older SPLATS: update it, then start again.",
+      "too_many": "Too many tries with a wrong code. Show a new code.",
+      "too_big": "Your history is too large for this. Use a backup on a USB key.",
+      "port_in_use": "Another program is in the way (port 47323). Close it, then start again.",
+      "no_network": "No network found: is this PC connected to your home network?",
+      "closed": "The new PC is no longer waiting. Show a new code.",
+      "failed": "The transfer was cut. Nothing is lost on the old PC: start again."
+    }
   }
 }

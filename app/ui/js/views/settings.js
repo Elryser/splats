@@ -1,6 +1,7 @@
 // Settings: language, sync, updates, sessions and stop-loss, notifications, rotation alerts.
 import { h, mount } from "../dom.js";
 import { restoreButton } from "./backupui.js";
+import { importCard, moveCard } from "./bringin.js";
 import { getLang, t, langSelect } from "../i18n.js";
 import { updateCard } from "../update.js";
 import { fmtDateTime } from "../format.js";
@@ -186,7 +187,7 @@ export async function render(root, ctx, arg) {
     sessions: () => [sessions, pausePreview(ctx, () => s.stopLoss.lossStreak)],
     voice: () => [voiceCard(ctx, s, { row, check, save }), microCard(ctx, s, { row, check, save })],
     rotations: () => alerts,
-    backup: () => backupCard(ctx),
+    backup: () => [backupCard(ctx), ctx.status?.readOnly ? null : [moveCard(ctx), importCard(ctx)]],
     phone: () => phoneCard(ctx),
     share: async () => [await statusCard(ctx, s, { row, check, save }), await discordCard(ctx), overlayCard()],
     patches: () => patchesCard(s, save, msg),

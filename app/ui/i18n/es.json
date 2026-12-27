@@ -4901,5 +4901,82 @@
     "lost": "{name} gana el duelo.",
     "tie": "Empate: ninguno de los dos se ha despegado.",
     "stop": "Terminar el duelo"
+  },
+  "oops": {
+    "title": "¿Algo va mal?",
+    "ph": "Cuéntalo tal cual",
+    "missing": "Falta algo",
+    "unclear": "No está claro",
+    "bug": "Falla",
+    "with": "Se añade al mensaje: la página, la versión de SPLATS, el tamaño de la ventana y, si es un fallo, el último error de la app. Nunca tu nombre, tus combates ni tu cuenta.",
+    "copy": "Copiar y pegar en Discord",
+    "copied": "Copiado. Pégalo en el Discord de SPLATS.",
+    "failed": "No se pudo copiar: selecciona el texto y cópialo a mano."
+  },
+  "import": {
+    "title": "Traer un historial antiguo",
+    "help": "¿Seguías tus combates con otra app? Dale sus archivos a SPLATS: encuentra tus combates e ignora los que ya tiene. Archivos .json, .jsonl, .gz o .zip de stat.ink, s3s, s3si.ts, nxapi o ikaWidget. Todo se hace en tu PC y puedes deshacerlo.",
+    "pick": "Elegir archivos",
+    "reading": "Leyendo {file}…",
+    "fresh": "combates encontrados",
+    "nothingNew": "Nada nuevo: SPLATS ya tiene todo lo que hay en estos archivos.",
+    "nothing": "No se ha reconocido ningún combate en estos archivos.",
+    "splatnet": "Combates en el formato de SplatNet",
+    "statink": "Combates de stat.ink",
+    "already": "Ya en SPLATS, ignorados",
+    "others": "De otra cuenta, ignorados",
+    "unplaced": "Incompletos, ignorados",
+    "owners": "A nombre de: {names}. Comprueba que seas tú.",
+    "unread": "No se han podido leer: {files}",
+    "keep": "Guardar estos combates",
+    "keeping": "Guardando: {done} de {total}",
+    "kept": "Listo. Combates añadidos: {n}.",
+    "failed": "No ha funcionado. No se ha perdido nada: inténtalo de nuevo.",
+    "last": "Última importación: {n} combates, el {d}, del {a} al {b}.",
+    "undo": "Deshacer esta importación",
+    "undoSure": "Sí, quitar estos {n} combates",
+    "undone": "Combates quitados: {n}."
+  },
+  "move": {
+    "title": "Cambiar de PC",
+    "help": "El PC nuevo muestra un código y el antiguo le envía todo: combates, equipos, logros y ajustes. Va por la red de tu casa, cifrado, y nada sale de ella. Solo hay que volver a conectar la cuenta de Nintendo y las claves de Discord, OBS y la IA.",
+    "new": "Este es el PC nuevo",
+    "newHelp": "Espera al otro durante 10 minutos.",
+    "receive": "Mostrar un código",
+    "replace": "Este PC ya tiene combates ({n}): se sustituirán por los del otro.",
+    "sure": "Sí, sustituir",
+    "old": "Este es el PC antiguo",
+    "oldHelp": "Escribe aquí el código que muestra el nuevo. En este no se borra nada.",
+    "code": "Código del PC nuevo",
+    "send": "Enviarlo todo",
+    "type": "En el PC antiguo, abre Ajustes, Copia de seguridad, y escribe este código:",
+    "others": "¿El primero no funciona? Este PC está en dos redes: prueba el otro código.",
+    "wall": "Si Windows pide permiso para SPLATS en la red, acepta para redes privadas. Los dos PC deben estar en la misma red de casa.",
+    "step": {
+      "packing": "Preparando…",
+      "moving": {
+        "from": "Enviando al PC nuevo…",
+        "to": "El PC antiguo lo está enviando todo…"
+      },
+      "restoring": "Colocándolo todo en este PC…"
+    },
+    "done": {
+      "to": "Ya está todo. Combates recibidos: {n}. Falta conectar tu cuenta de Nintendo.",
+      "from": "Listo. Combates enviados: {n}. Para no tener dos SPLATS en la misma cuenta, cierra este."
+    },
+    "again": "Empezar de nuevo",
+    "fromOld": "Traerlo todo de mi PC antiguo",
+    "err": {
+      "bad_code": "El código no está completo: 10 letras y cifras, como en el otro PC.",
+      "wrong_code": "No es el código correcto. Mira otra vez la pantalla del PC nuevo.",
+      "not_found": "El PC nuevo no responde. Comprueba que los dos estén en la misma red y que Windows deje pasar a SPLATS. Si no, usa una copia de seguridad en un USB.",
+      "update_first": "El PC nuevo tiene un SPLATS más antiguo: actualízalo y vuelve a empezar.",
+      "too_many": "Demasiados intentos con un código incorrecto. Muestra un código nuevo.",
+      "too_big": "Tu historial es demasiado grande. Usa una copia de seguridad en un USB.",
+      "port_in_use": "Otro programa ocupa el puerto 47323. Ciérralo y vuelve a empezar.",
+      "no_network": "No se encuentra ninguna red: ¿está este PC conectado a la red de casa?",
+      "closed": "El PC nuevo ya no espera. Muestra un código nuevo.",
+      "failed": "Se cortó el envío. No se ha perdido nada en el PC antiguo: vuelve a empezar."
+    }
   }
 }

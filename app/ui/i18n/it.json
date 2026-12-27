@@ -4901,5 +4901,82 @@
     "lost": "{name} vince la sfida.",
     "tie": "Pareggio: nessuno dei due ha preso il largo.",
     "stop": "Ferma la sfida"
+  },
+  "oops": {
+    "title": "Qualcosa non va?",
+    "ph": "Dillo come ti viene",
+    "missing": "Manca qualcosa",
+    "unclear": "Poco chiaro",
+    "bug": "È un bug",
+    "with": "Si aggiunge al messaggio: la pagina, la versione di SPLATS, la dimensione della finestra e, per un bug, l'ultimo errore dell'app. Mai il tuo nome, le tue partite o il tuo account.",
+    "copy": "Copia e incolla su Discord",
+    "copied": "Copiato. Incollalo sul Discord di SPLATS.",
+    "failed": "La copia non è riuscita: seleziona il testo e copialo a mano."
+  },
+  "import": {
+    "title": "Riporta un vecchio storico",
+    "help": "Seguivi le tue partite con un'altra app? Dai i suoi file a SPLATS: ritrova le tue partite e ignora quelle che ha già. File .json, .jsonl, .gz o .zip di stat.ink, s3s, s3si.ts, nxapi o ikaWidget. Tutto resta sul tuo PC e puoi annullare.",
+    "pick": "Scegli i file",
+    "reading": "Lettura di {file}…",
+    "fresh": "partite ritrovate",
+    "nothingNew": "Niente di nuovo: SPLATS ha già tutto quello che c'è in questi file.",
+    "nothing": "Nessuna partita riconosciuta in questi file.",
+    "splatnet": "Partite nel formato di SplatNet",
+    "statink": "Partite di stat.ink",
+    "already": "Già in SPLATS, ignorate",
+    "others": "Di un altro account, ignorate",
+    "unplaced": "Incomplete, ignorate",
+    "owners": "A nome di: {names}. Controlla che sia tu.",
+    "unread": "Illeggibili: {files}",
+    "keep": "Tieni queste partite",
+    "keeping": "Archiviazione: {done} di {total}",
+    "kept": "Fatto. Partite aggiunte: {n}.",
+    "failed": "Non ha funzionato. Niente è perso: riprova.",
+    "last": "Ultimo recupero: {n} partite, il {d}, dal {a} al {b}.",
+    "undo": "Annulla questo recupero",
+    "undoSure": "Sì, togli queste {n} partite",
+    "undone": "Partite tolte: {n}."
+  },
+  "move": {
+    "title": "Cambiare PC",
+    "help": "Il nuovo PC mostra un codice e il vecchio gli manda tutto: partite, squadre, obiettivi, impostazioni. Passa dalla rete di casa, cifrato, e niente esce da casa tua. Solo l'account Nintendo va ricollegato, come le chiavi di Discord, OBS e dell'IA.",
+    "new": "Questo è il nuovo PC",
+    "newHelp": "Aspetta l'altro per 10 minuti.",
+    "receive": "Mostra un codice",
+    "replace": "Questo PC ha già delle partite ({n}): saranno sostituite da quelle dell'altro.",
+    "sure": "Sì, sostituisci",
+    "old": "Questo è il vecchio PC",
+    "oldHelp": "Scrivi qui il codice mostrato sul nuovo. Su questo non si cancella niente.",
+    "code": "Codice del nuovo PC",
+    "send": "Invia tutto",
+    "type": "Sul vecchio PC, apri Impostazioni, Backup, e scrivi questo codice:",
+    "others": "Il primo non funziona? Questo PC è su due reti: prova l'altro codice.",
+    "wall": "Se Windows chiede di autorizzare SPLATS sulla rete, accetta per le reti private. I due PC devono essere sulla stessa rete di casa.",
+    "step": {
+      "packing": "Preparazione…",
+      "moving": {
+        "from": "Invio al nuovo PC…",
+        "to": "Il vecchio PC sta inviando tutto…"
+      },
+      "restoring": "Sistemazione su questo PC…"
+    },
+    "done": {
+      "to": "C'è tutto. Partite arrivate: {n}. Resta da collegare il tuo account Nintendo.",
+      "from": "Fatto. Partite inviate: {n}. Per non avere due SPLATS sullo stesso account, chiudi questo."
+    },
+    "again": "Ricomincia",
+    "fromOld": "Riprendi tutto dal mio vecchio PC",
+    "err": {
+      "bad_code": "Il codice non è completo: 10 lettere e cifre, come sull'altro PC.",
+      "wrong_code": "Non è il codice giusto. Guarda di nuovo lo schermo del nuovo PC.",
+      "not_found": "Il nuovo PC non risponde. Controlla che siano sulla stessa rete e che Windows lasci passare SPLATS. Altrimenti, usa un backup su una chiavetta USB.",
+      "update_first": "Il nuovo PC ha uno SPLATS più vecchio: aggiornalo e ricomincia.",
+      "too_many": "Troppi tentativi con un codice sbagliato. Mostra un nuovo codice.",
+      "too_big": "Il tuo storico è troppo grande. Usa un backup su una chiavetta USB.",
+      "port_in_use": "Un altro programma occupa la porta 47323. Chiudilo e ricomincia.",
+      "no_network": "Nessuna rete trovata: questo PC è collegato alla rete di casa?",
+      "closed": "Il nuovo PC non aspetta più. Mostra un nuovo codice.",
+      "failed": "Il passaggio si è interrotto. Sul vecchio PC non è perso niente: ricomincia."
+    }
   }
 }

@@ -6,6 +6,7 @@ import { t } from "./i18n.js";
 import { lines as mdLines } from "./discord_md.js";
 import { levelClass, rateClass } from "./reliability.js";
 import { micButton } from "./views/ask.js";
+import { oopsPanel } from "./oops.js";
 
 const SEE = "splats.bubble.see", PRIVATE = /^(settings|discord|studio|welcome)/, NEAR = 90;
 const P = { fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" };
@@ -88,7 +89,7 @@ export function followBubble(ctx, env) {
 
 function build(ctx, env) {
   const { api } = ctx;
-  let open = false, said = [], ai = null, steps = [], waiting = null, models = null, menu = false, all = false, stop = null, news = false, drawnPage = "";
+  let open = false, said = [], ai = null, steps = [], waiting = null, models = null, menu = false, all = false, stop = null, news = false, drawnPage = "", oops = false;
   const log = h("div", { class: "bub-log", role: "log", "aria-live": "polite" }), sees = h("div", { class: "bub-sees" }), modelBox = h("div", { class: "bub-model" });
   const field = h("textarea", { class: "bub-field", rows: 1, maxlength: 2000, placeholder: t("bubble.write"), "aria-label": t("bubble.write") }), go = h("button", { type: "submit", class: "bub-go" });
   const form = h("form", { class: "bub-form", onSubmit: (e) => {
@@ -135,7 +136,8 @@ function build(ctx, env) {
   async function fresh() {
     stop?.abort();
     const r = await api.del("/api/micro/chat").catch(() => null);
-    said = [], ai = r?.ai ?? ai;
+    said = [], ai = r?.ai ?? ai, oops = false;
+    mount(log);
     draw(true);
     field.focus();
   }
@@ -144,6 +146,7 @@ function build(ctx, env) {
 
   async function ask(q) {
     if (waiting) return;
+    if (oops) oops = false, mount(log);
     field.value = "";
     grow();
     steps = [], waiting = q, stop = new AbortController();
@@ -203,6 +206,8 @@ function build(ctx, env) {
   /** `down`: at its end whatever was being read; else only when the player was there already. */
   function draw(down = false) {
     if (!open) return;
+    // 1.9.4: a word about SPLATS itself takes the place of the conversation, which is still there behind it.
+    if (oops) return void (log.querySelector(".bub-oops") || mount(log, oopsPanel({ page: pageNow(), version: ctx.status?.version ?? "", draft: field.value.trim(), done: () => (oops = false, draw(true)) })));
     const near = down || log.scrollHeight - log.scrollTop - log.clientHeight < NEAR;
     mount(log, !said.length && !waiting ? hello() : null, said.map((x, i) => [h("p", { class: "bub-me" }, x.q), answer(x, i === said.length - 1 && !waiting)]), waiting ? [h("p", { class: "bub-me" }, waiting), wait()] : null);
     // A long answer is read from its beginning.
@@ -220,6 +225,7 @@ function build(ctx, env) {
       } catch { /* storage unavailable */ }
       drawFoot();
     } }, svg(on && !closed ? ICON.eye : ICON.blind, 16), h("span", {}, !on ? t("bubble.seesNot") : closed ? t("bubble.private") : t("bubble.sees", { page: titleNow() }))),
+      h("button", { type: "button", class: "bub-off", onClick: () => (oops = !oops, oops || mount(log), draw(true)) }, t("oops.title")),
       ai ? h("span", {}, ai.cap ? t("bubble.used", { n: ai.used, max: ai.cap }) : t("bubble.usedFree", { n: ai.used })) : null);
     go.classList.toggle("stop", !!waiting);
     go.setAttribute("aria-label", t(waiting ? "bubble.stop" : "bubble.send"));
