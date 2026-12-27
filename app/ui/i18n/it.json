@@ -4703,5 +4703,22 @@
     "session": "Sessione",
     "lastSession": "Ultima sessione",
     "size": "Cambia dimensione"
+  },
+  "why": {
+    "open": "Vedi le partite dietro questo numero",
+    "behind": "{n} partite dietro",
+    "behindOne": "{n} partita dietro",
+    "latest": "Sono mostrate le ultime {n}.",
+    "excluded": "Senza risultato, quindi non contate: {n}.",
+    "between": "Il tuo vero livello è probabilmente tra il {lo} e il {hi}%.",
+    "none": "Ancora nessuna partita.",
+    "few": "Troppo poche per giudicare.",
+    "weak": "Ancora fragile.",
+    "solid": "Solido.",
+    "need": "Ancora {n} partite per vederci chiaro.",
+    "needOne": "Ancora {n} partita per vederci chiaro.",
+    "enough": "Abbastanza partite per fidarsi.",
+    "see": "Vedi le partite",
+    "ok": "Va bene"
   }
 }

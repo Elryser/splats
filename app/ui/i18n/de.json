@@ -4703,5 +4703,22 @@
     "session": "Session",
     "lastSession": "Letzte Session",
     "size": "Größe ändern"
+  },
+  "why": {
+    "open": "Die Kämpfe hinter dieser Zahl ansehen",
+    "behind": "{n} Kämpfe dahinter",
+    "behindOne": "{n} Kampf dahinter",
+    "latest": "Gezeigt werden die letzten {n}.",
+    "excluded": "Ohne Ergebnis, daher nicht gezählt: {n}.",
+    "between": "Dein wahres Niveau liegt wohl zwischen {lo} und {hi} %.",
+    "none": "Noch kein Kampf.",
+    "few": "Zu wenige für ein Urteil.",
+    "weak": "Noch wacklig.",
+    "solid": "Belastbar.",
+    "need": "Noch {n} Kämpfe, dann wird es klar.",
+    "needOne": "Noch {n} Kampf, dann wird es klar.",
+    "enough": "Genug Kämpfe, um sich darauf zu verlassen.",
+    "see": "Kämpfe ansehen",
+    "ok": "Verstanden"
   }
 }

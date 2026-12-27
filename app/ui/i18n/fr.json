@@ -4703,5 +4703,22 @@
     "session": "Session",
     "lastSession": "Dernière session",
     "size": "Changer de taille"
+  },
+  "why": {
+    "open": "Voir les matchs derrière ce chiffre",
+    "behind": "{n} matchs derrière",
+    "behindOne": "{n} match derrière",
+    "latest": "Les {n} plus récents sont montrés.",
+    "excluded": "Sans résultat, donc pas comptés : {n}.",
+    "between": "Ton vrai niveau est sans doute entre {lo} et {hi} %.",
+    "none": "Pas encore de match.",
+    "few": "Trop peu pour juger.",
+    "weak": "Encore fragile.",
+    "solid": "Solide.",
+    "need": "Encore {n} matchs pour y voir clair.",
+    "needOne": "Encore {n} match pour y voir clair.",
+    "enough": "Assez de matchs pour s'y fier.",
+    "see": "Voir les matchs",
+    "ok": "D'accord"
   }
 }

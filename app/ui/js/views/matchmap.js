@@ -7,6 +7,8 @@ import { weaponIcon } from "../img.js";
 import { layout, matchMap } from "../matchmap.js";
 import { isSure, levelClass, rateClass, REL_MIN, relVerdict, relWordKey, sureCut } from "../reliability.js";
 import { viewSwitch } from "./filterbar.js";
+import { why } from "./why.js";
+import { whyQuery } from "../why_rules.js";
 import { emptyState } from "./states.js";
 import { toneClass, vial } from "./vial.js";
 
@@ -30,7 +32,7 @@ async function detail(box, ctx, q, e, avg, cut) {
   const head = [
     h("div", { class: "mm-who" }, weaponIcon(e.weaponImg, e.weaponName, 48),
       h("div", {}, h("h3", {}, e.weaponName), h("span", { class: "muted small-note num" }, `${t("common.matches", { n: e.n })} · ${t("common.wins", { w: e.wr.wins, l: e.wr.losses })}`)),
-      h("strong", { class: ["mm-big", "num", levelClass(e.wr)] }, pct(e.wr.rate))),
+      h("strong", { class: ["mm-big", "num", levelClass(e.wr)], ...why(whyQuery(q, { [side === "allies" ? "ally" : "enemy"]: e.weaponId }), `${t(side === "allies" ? "mm.with" : "mm.against")} · ${e.weaponName}`) }, pct(e.wr.rate))),
     h("div", { class: "mm-verdict" }, h("span", { class: ["tag-pill", sure ? "sure" : null] }, t(word)),
       word !== "rel.usual" && Math.abs(wins) >= 1 ? h("strong", { class: "num" }, t(wins > 0 ? "mm.more" : "mm.less", { n: Math.abs(wins) })) : null),
   ];
@@ -43,7 +45,7 @@ async function detail(box, ctx, q, e, avg, cut) {
     h("div", { class: "map-vials", style: { "--n": Math.max(4, d.rules.length) } }, d.rules.map((r) =>
       h("div", { class: "map-vial", title: `${t(`rules.${r.rule}`)} · ${t("common.wins", { w: r.wr.wins, l: r.wr.losses })}${r.ref == null ? "" : ` · ${t("rel.vsRef", { rate: pct(r.ref) })}`}` },
         h("div", { class: "vial-box" }, vial({ w: 60, h: 80, rate: r.wr.rate, ref: r.ref, cls: toneClass(r.wr, r.ref, inRule) })),
-        h("strong", { class: ["num", levelClass(r.wr)] }, pct(r.wr.rate)),
+        h("strong", { class: ["num", levelClass(r.wr)], ...why(whyQuery(q, { [side === "allies" ? "ally" : "enemy"]: e.weaponId, rule: r.rule }), `${t(side === "allies" ? "mm.with" : "mm.against")} · ${e.weaponName} · ${t(`rules.${r.rule}`)}`) }, pct(r.wr.rate)),
         h("span", { class: "mv-rule" }, t(`rulesShort.${r.rule}`)),
         h("span", { class: "mv-n num" }, t("common.n", { n: r.wr.n }))))),
     maps.length ? h("div", { class: "mm-maps" }, h("strong", {}, t(bad ? "mm.hurts" : "mm.helps")),

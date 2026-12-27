@@ -947,7 +947,8 @@ body.menu-open { overflow: hidden; }
   :root:not(.dock) { --tabs: calc(66px + env(safe-area-inset-bottom)); }
   body { padding-bottom: var(--tabs, 0px); }
   .tabs-host { display: block; }
-  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 62; display: grid; grid-template-columns: repeat(5, 1fr); height: 66px; padding: 0 6px env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--border-strong); }
+  body.menu-open .tabs { z-index: 62; }
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 47; display: grid; grid-template-columns: repeat(5, 1fr); height: 66px; padding: 0 6px env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--border-strong); }
   .tabs > * { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--muted); font-family: var(--font); font-size: 11px; font-weight: 700; }
   .tabs span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tabs [aria-current], .tabs .on { color: var(--text); }

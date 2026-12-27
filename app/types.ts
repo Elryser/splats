@@ -18,6 +18,10 @@ export type Filters = {
   weaponId?: string;
   /** Only the matches with a replay code (1.3.7). */
   replayOnly?: boolean;
+  /** One number of a page (1.9.4): its map, a weapon met in front, a weapon on one's side. */
+  stageId?: string;
+  enemyWeaponId?: string;
+  allyWeaponId?: string;
 };
 
 export type Power = { key: string | null; name: string };

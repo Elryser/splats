@@ -8,6 +8,8 @@ import { t, fmtMinutes } from "../i18n.js";
 import { fmtTime } from "../format.js";
 import { anarchyPointsChip, delta, GROUPS, L, modeBadge, num, pct, projectionText, RANKED, resBox, tintPage, when, xpDelta } from "./common.js";
 import { nextRotations } from "../nextrot.js";
+import { why } from "./why.js";
+import { PUBLIC, whyQuery } from "../why_rules.js";
 import { xpChart } from "./xpchart.js";
 
 let homeRule = "zones";
@@ -30,14 +32,16 @@ export function stageBg(src) {
   return layer;
 }
 
-const tile = (cls, kicker, name, st, sub, src) =>
+const tile = (cls, kicker, name, st, sub, src, rule) =>
   h("div", { class: `tile ${cls}${src ? " has-img" : ""}` },
     src ? stageBg(src) : null,
     h("span", { class: "kicker" }, kicker),
     h("span", { class: "name" }, name),
-    h("span", { class: "pct num" }, st && st.n ? pct(st.rate) : "—"),
+    h("span", { class: "pct num", ...(st?.n ? mapWhy(st, rule) : {}) }, st && st.n ? pct(st.rate) : "—"),
     h("span", { class: "sub num" }, sub));
 
+/** A map of a rotation: your matches there in this rule, in every mode but private battles. */
+export const mapWhy = (st, rule) => why(whyQuery("", { modes: PUBLIC, rule, stage: st.id }), `${t(`rules.${rule}`)} · ${st.name}`, st.n);
 const stageSub = (st) => (st && st.n ? `${t("common.matches", { n: st.n })}${st.n < 10 ? ` · ${t("common.lowSample")}` : ""}` : t("home.notPlayed"));
 
 function progressFoot(slot) {
@@ -69,7 +73,7 @@ function rotationCard(sch, group) {
     const tiles = [];
     for (const [sl, label, cls] of [[series, t("modes.anarchy_series"), ["t1", "t2"]], [open, t("modes.anarchy_open"), ["t3", "t4"]]]) {
       if (!sl) continue;
-      sl.stages.slice(0, 2).forEach((st, i) => tiles.push(tile(cls[i], `${label} · ${t(`rulesShort.${sl.rule}`)}`, st.name, st, stageSub(st), st.img)));
+      sl.stages.slice(0, 2).forEach((st, i) => tiles.push(tile(cls[i], `${label} · ${t(`rulesShort.${sl.rule}`)}`, st.name, st, stageSub(st), st.img, sl.rule)));
     }
     return h("section", { class: "card rotation grow" },
       h("div", { class: "rotation-head" },
@@ -85,7 +89,7 @@ function rotationCard(sch, group) {
   if (!slot) return noRotation();
   // The current rotation only (1.3.9): what comes next is on the Rotations page.
   const now = `${t("home.now")} · ${t(`rulesShort.${slot.rule}`)}`;
-  const tiles = slot.stages.slice(0, 2).map((st, i) => tile(i ? "t2" : "t1", now, st.name, st, stageSub(st), st.img));
+  const tiles = slot.stages.slice(0, 2).map((st, i) => tile(i ? "t2" : "t1", now, st.name, st, stageSub(st), st.img, slot.rule));
   return h("section", { class: "card rotation grow" },
     h("div", { class: "rotation-head" },
       h("div", { class: "led num" }, t(mode === "x" ? "home.rotationNow" : "home.turfNow", { start: fmtTime(slot.start, L()), end: fmtTime(slot.end, L()) })),
@@ -147,7 +151,8 @@ function rulesCard(overview) {
 }
 
 /** Anarchy, Turf, Private: this season's record per rule in that mode. */
-function seasonCard(overview, summary) {
+function seasonCard(overview, summary, ctx) {
+  const base = `modes=${{ anarchy: "anarchy_open,anarchy_series" }[summary.group] ?? summary.group}&season=${encodeURIComponent(ctx.currentSeason ?? "")}`;
   return h("section", { class: "card side" },
     h("div", { class: "between" }, h("h2", {}, seasonTitle(overview)),
       h("span", { class: "muted num", style: { fontSize: "12px" } },
@@ -155,7 +160,7 @@ function seasonCard(overview, summary) {
     summary.byRule.length
       ? summary.byRule.map((r) => h("div", { class: "between", style: { padding: "10px 0", borderTop: "1px solid var(--border)" } },
         h("strong", {}, t(`rules.${r.rule}`)),
-        h("span", { class: "num", style: { textAlign: "right" } }, h("strong", { style: { fontSize: "18px" } }, pct(r.wr.rate)),
+        h("span", { class: "num", style: { textAlign: "right" } }, h("strong", { style: { fontSize: "18px" }, ...why(whyQuery(base, { rule: r.rule }), `${t(`modes.${summary.group}`)} · ${t(`rules.${r.rule}`)}`, r.wr.n) }, pct(r.wr.rate)),
           h("span", { class: "muted", style: { fontSize: "12px", display: "block" } }, `${r.wr.wins} – ${r.wr.losses}`))))
       : h("p", { class: "muted" }, t("home.noMatchSeason")));
 }
@@ -460,7 +465,7 @@ export async function render(root, ctx) {
     const focusNote = focus
       ? h("section", { class: "card side focus-note" }, h("h2", {}, t("focus.title")), h("p", { class: "muted" }, t("focus.hidden")))
       : null;
-    const top = h("div", { class: "row" }, rotationCard(sch, g), focus ? focusNote : g === "x" ? rulesCard(overview) : seasonCard(overview, summary));
+    const top = h("div", { class: "row" }, rotationCard(sch, g), focus ? focusNote : g === "x" ? rulesCard(overview) : seasonCard(overview, summary, ctx));
     const anarchy = !focus && g === "anarchy" ? await ctx.api.get("/api/anarchy?limit=1").catch(() => null) : null;
     const below = focus ? null : g === "x" ? await xpCard(ctx) : g === "anarchy" ? rankCard(summary, anarchy?.progress ?? null, anarchy?.projection ?? null) : g === "turf" ? turfCard(summary) : null;
     const toggleFocus = async () => {

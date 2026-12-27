@@ -14,6 +14,8 @@ import { matchMapBlock } from "./matchmap.js";
 import { perfTiles } from "./perf.js";
 import { marksTile } from "./marks.js";
 import { reviewTab } from "./review.js";
+import { why } from "./why.js";
+import { whyQuery } from "../why_rules.js";
 
 const MIN_N = 10;
 const TABS = [["retenir", "analysis.tabRetenir"], ["perf", "analysis.tabPerf"], ["matchups", "analysis.tabMatchups"], ["builds", "analysis.tabBuilds"], ["review", "analysis.tabReview"]];
@@ -141,19 +143,19 @@ function sortedWeapons(list, sort) {
 }
 
 /** One weapon: its win % in the colour of its level, how many matches, and "sure" when the gap with your overall win % is. */
-function matchupRow(e, overall, cut) {
+function matchupRow(e, overall, cut, side, q) {
   const tip = [t("common.wins", { w: e.wr.wins, l: e.wr.losses }), t("common.ci", { lo: pct(e.wr.ci.lo), hi: pct(e.wr.ci.hi) }),
     t(relWordKey(e.wr, overall, cut))].join(" · ");
   return h("li", { title: tip },
     weaponIcon(e.weaponImg, e.weaponName, 30),
     h("span", { class: "grow-text" }, e.weaponName),
     h("span", { class: ["mu-cell", "num", e.n < MIN_N ? "low" : null] },
-      h("strong", { class: levelClass(e.wr) }, pct(e.wr.rate)),
+      h("strong", { class: levelClass(e.wr), ...(q == null ? {} : why(whyQuery(q, { [side === "allies" ? "ally" : "enemy"]: e.weaponId }), `${t(side === "allies" ? "mm.with" : "mm.against")} · ${e.weaponName}`)) }, pct(e.wr.rate)),
       h("span", { class: "dim" }, t("common.matches", { n: e.n }), isSure(relVerdict(e.wr, overall, cut)) ? h("b", { class: "sure-w" }, ` · ${t("rel.sure")}`) : null)));
 }
 
 /** "Against these weapons" or "With these weapons": sorted, paged, with what the numbers mean. */
-function matchupCard(side, m) {
+function matchupCard(side, m, q = null) {
   const box = h("section", { class: "card" });
   const overall = m.overall?.rate ?? null, cut = cutOf(m[side].map((e) => e.wr), overall);
   const draw = () => {
@@ -169,7 +171,7 @@ function matchupCard(side, m) {
       h("p", { class: "muted set-help" }, t(`analysis.${side}Help`, { rate: pct(overall) }),
         sort === "most" ? "" : ` ${t("analysis.minNote", { n: MIN_N })}`),
       shown.length
-        ? h("ul", { class: "weapon-list mu-list" }, shown.map((e) => matchupRow(e, overall, cut)))
+        ? h("ul", { class: "weapon-list mu-list" }, shown.map((e) => matchupRow(e, overall, cut, side, q)))
         : h("p", { class: "muted" }, t("analysis.noneYet")),
       items.length > PAGE_SIZES[0]
         ? pager({ list: "matchups", page: matchPage[side], size, total: items.length,
@@ -269,7 +271,7 @@ const openTopic = remembered("matchupsOpen", TOPICS, "");
  * What the page holds besides the map (1.5: folded, the page was six screens high): one line each, with the figure
  * that stands out, so it is worth opening or not.
  */
-function matchupTopics(a) {
+function matchupTopics(a, q) {
   const m = a.matchups, avg = m.overall?.rate ?? null;
   const fig = (wr) => (wr?.n ? h("strong", { class: ["num", levelClass(wr)] }, pct(wr.rate)) : null);
   const top = (side) => {
@@ -282,8 +284,8 @@ function matchupTopics(a) {
   const rising = a.rising?.list ?? [];
   const player = (p, wr) => (p ? { hint: p.name, fig: fig(wr) } : null);
   return [
-    { id: "enemies", title: t("analysis.enemies"), ...top("enemies"), draw: () => matchupCard("enemies", m) },
-    { id: "allies", title: t("analysis.allies"), ...top("allies"), draw: () => matchupCard("allies", m) },
+    { id: "enemies", title: t("analysis.enemies"), ...top("enemies"), draw: () => matchupCard("enemies", m, q) },
+    { id: "allies", title: t("analysis.allies"), ...top("allies"), draw: () => matchupCard("allies", m, q) },
     { id: "rising", title: t("mu.rising"), hint: rising.length ? rising.slice(0, 3).map((w) => w.weaponName).join(", ") : t("mu.nothing"), draw: () => risingCard(a.rising, avg) },
     { id: "comps", title: t("comp.title"), ...(gap ? { hint: t(`mu.gap.${gap.label}`), fig: fig(gap.wr) } : { hint: t("rel.fewShort") }), draw: () => compsCard(a.comps) },
     { id: "crowns", title: t("crowns.title"), ...(crown ? { hint: `${t("crowns.against")} : ${t(`crowns.bucket.${crown.id}`)}`, fig: fig(crown) } : { hint: t("mu.nothing") }), draw: () => crownsCard(a.crowns) },

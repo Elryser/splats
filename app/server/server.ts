@@ -1,4 +1,5 @@
 import { lanAddresses, PHONE_PORT, PhoneServer, readPhone, savePhone } from "./phone.ts";
+import { behind } from "../analyze/behind.ts";
 import { miniPayload } from "../share/mini.ts";
 import { overlayPayload } from "../share/overlay.ts";
 import { postTest, publicDiscord, readDiscord, saveDiscord } from "../share/discord_service.ts";
@@ -147,6 +148,10 @@ export function parseFilters(url: URL, accountId: string, patches: Patch[] = [])
   const w = url.searchParams.get("weaponId");
   if (w) f.weaponId = w;
   if (url.searchParams.get("replay") === "1") f.replayOnly = true;
+  const one = (k: string) => url.searchParams.get(k) || undefined;
+  if (one("stage")) f.stageId = one("stage");
+  if (one("enemy")) f.enemyWeaponId = one("enemy");
+  if (one("ally")) f.allyWeaponId = one("ally");
   return f;
 }
 
@@ -1194,6 +1199,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         })),
       });
     }
+    if (req.method === "GET" && p === "/api/why") return json(behind(app.repo, parseFilters(url, accountId, app.settings().patches)));
     if (req.method === "GET" && p === "/api/matches") {
       const f = parseFilters(url, accountId, app.settings().patches);
       const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit") ?? 50) || 50));

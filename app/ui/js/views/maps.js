@@ -9,6 +9,8 @@ import { img } from "../img.js";
 import { mapCards, ruleRefs } from "../map_cards.js";
 import { isSure, levelClass, LEVELS, REL_MIN, relVerdict, relWordKey, sureCut } from "../reliability.js";
 import { fmtDateTimeShort } from "../format.js";
+import { why } from "./why.js";
+import { whyQuery } from "../why_rules.js";
 
 const filter = filterState();
 let source = "splats";
@@ -42,7 +44,7 @@ export async function render(root, ctx) {
   const drawSplats = async () => {
     // Every rule is on screen, side by side: the bar offers no rule.
     const bar = await filterBar(ctx, filter, draw, { rule: false, extra: [sourceSel()] });
-    const heat = await ctx.api.get(`/api/heatmap?${barQuery(ctx, filter, { rule: false })}`);
+    const base = barQuery(ctx, filter, { rule: false }), heat = await ctx.api.get(`/api/heatmap?${base}`);
     tintPage(filter.group);
     mount(root,
       pageHead(t("maps.title"), viewSwitch([{ id: "cards", label: t("maps.viewCards") }, { id: "table", label: t("maps.viewTable") }], view.get(),
@@ -50,9 +52,9 @@ export async function render(root, ctx) {
       bar,
       !heat.rows.length
         ? h("section", { class: "card" }, noMatch(() => { openAll(ctx, filter); draw(); }))
-        : view.get() === "cards" ? cardsView(heat) : h("section", { class: "card" },
+        : view.get() === "cards" ? cardsView(heat, base) : h("section", { class: "card" },
           h("p", { class: "muted", style: { margin: 0, fontSize: "12px" } }, t("maps.legend")),
-          heatGrid(heat)));
+          heatGrid(heat, base)));
   };
   await draw();
 }
@@ -74,12 +76,12 @@ export function inkLegend(refText) {
 const cellsCut = (cells, refs) => sureCut(cells.map((c) => [c.wr, refs[c.rule]]));
 
 /** One vial per rule: the ink is your win % there, the dashed line your win % in that rule over all the maps. */
-function mapCard(m, refs, cut, mapCut) {
+function mapCard(m, refs, cut, mapCut, base) {
   return h("article", { class: "card map-card wave-on" },
     m.img ? h("div", { class: "map-pic" }, img(m.img, "", "", "map-img")) : null,
     h("div", { class: "map-head" },
       h("h3", {}, m.name),
-      h("strong", { class: ["num", levelClass(m.wr)], title: `${t("common.wins", { w: m.wr.wins, l: m.wr.losses })} · ${t(relWordKey(m.wr, m.ref, mapCut))}` }, pct(m.wr.rate))),
+      h("strong", { class: ["num", levelClass(m.wr)], ...why(whyQuery(base, { stage: m.id }), m.name, m.wr.n), title: `${t("common.wins", { w: m.wr.wins, l: m.wr.losses })} · ${t(relWordKey(m.wr, m.ref, mapCut))}` }, pct(m.wr.rate))),
     h("div", { class: "map-vials", style: { "--n": m.cells.length } }, m.cells.map((c) => {
       const ref = refs[c.rule];
       const tip = [`${m.name} · ${t(`rules.${c.rule}`)}`,
@@ -87,17 +89,17 @@ function mapCard(m, refs, cut, mapCut) {
         .filter(Boolean).join(" · ");
       return h("div", { class: "map-vial", role: "img", title: tip, "aria-label": tip },
         h("div", { class: "vial-box" }, vial({ w: Math.max(60, 250 / m.cells.length), h: 80, rate: c.wr.n ? c.wr.rate : null, ref: c.wr.n ? ref : null, cls: toneClass(c.wr, ref, cut) })),
-        h("strong", { class: ["num", levelClass(c.wr)] }, c.wr.n ? pct(c.wr.rate) : "—"),
+        h("strong", { class: ["num", levelClass(c.wr)], ...why(whyQuery(base, { rule: c.rule, stage: m.id }), `${m.name} · ${t(`rules.${c.rule}`)}`, c.wr.n) }, c.wr.n ? pct(c.wr.rate) : "—"),
         h("span", { class: "mv-rule" }, t(`rulesShort.${c.rule}`)),
         h("span", { class: "mv-n num" }, t("common.n", { n: c.wr.n })));
     })));
 }
 
-function cardsView(heat) {
+function cardsView(heat, base) {
   const g = mapCards(heat), cut = cellsCut(heat.rows.flatMap((r) => r.cells), g.refs), mapCut = sureCut([...g.good, ...g.work].map((m) => [m.wr, m.ref]));
   const group = (title, help, maps) => maps.length
     ? h("section", { class: "map-group" }, h("div", {}, h("h2", { class: "section-title" }, title), h("p", { class: "muted small-note" }, help)),
-      h("div", { class: "map-grid" }, maps.map((m) => mapCard(m, g.refs, cut, mapCut))))
+      h("div", { class: "map-grid" }, maps.map((m) => mapCard(m, g.refs, cut, mapCut, base))))
     : null;
   const top = g.few[0];
   return h("div", { class: "stack map-cards" },
@@ -140,7 +142,7 @@ const heatColumns = (n) => `grid-template-columns: minmax(170px, 1.5fr) repeat($
  * Win % per map (rows) and rule (columns), small samples dashed, and a ring when the gap with your win % in the
  * rule (all maps) is sure (1.3.25). Also used by the Team page.
  */
-export function heatGrid(heat) {
+export function heatGrid(heat, base = null) {
   const refs = ruleRefs(heat), cut = cellsCut(heat.rows.flatMap((r) => r.cells), refs);
   return heat.rows.length
     ? h("div", { class: "table-wrap" },
@@ -156,7 +158,7 @@ export function heatGrid(heat) {
             const tip = [`${row.stageName} · ${t(`rules.${c.rule}`)}`, t("common.wins", { w: c.wr.wins, l: c.wr.losses }),
               t("common.ci", { lo: pct(c.wr.ci.lo), hi: pct(c.wr.ci.hi) }), ref != null ? t("rel.vsRef", { rate: pct(ref) }) : null,
               t(relWordKey(c.wr, ref, cut))].filter(Boolean).join(" · ");
-            return h("div", { class: ["cell", "num", c.low ? "low" : null, sure ? "sure" : null], title: tip, "aria-label": tip, style: { background: col.bg, color: col.fg } },
+            return h("div", { class: ["cell", "num", c.low ? "low" : null, sure ? "sure" : null], ...(base == null ? {} : why(whyQuery(base, { rule: c.rule, stage: row.stageId }), `${row.stageName} · ${t(`rules.${c.rule}`)}`)), title: tip, "aria-label": tip, style: { background: col.bg, color: col.fg } },
               h("span", { class: "p" }, pct(c.wr.rate)),
               h("span", { class: "n" }, t("common.n", { n: c.wr.n })));
           }),

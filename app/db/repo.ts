@@ -1,6 +1,6 @@
 import { isSealed, SECRET_META, type Vault } from "../vault.ts";
 import type { Db } from "./db.ts";
-import type { Award, Filters, GearPiece, MatchRow, Nameplate, NormalizedMatch, NormalizedPlayer, Rule, SeriesEnd, SetPosition } from "../types.ts";
+import type { Award, Filters, GearPiece, MatchRow, Nameplate, NormalizedMatch, NormalizedPlayer, Outcome, Rule, SeriesEnd, SetPosition } from "../types.ts";
 
 import { type AppLang, appLangOf, isAppLang } from "../lang.ts";
 import type { TitleTable } from "../lexicon/titles.ts";
@@ -107,6 +107,16 @@ function where(f: Filters): { sql: string; args: (string | number)[] } {
     parts.push("m.weapon_id = ?");
     args.push(f.weaponId);
   }
+  if (f.stageId) {
+    parts.push("m.stage_id = ?");
+    args.push(f.stageId);
+  }
+  const met = (side: string, id: string) => {
+    parts.push(`EXISTS (SELECT 1 FROM players q WHERE q.account_id = m.account_id AND q.match_key = m.key AND ${side} AND q.weapon_id = ?)`);
+    args.push(id);
+  };
+  if (f.enemyWeaponId) met("q.team <> 'mine'", f.enemyWeaponId);
+  if (f.allyWeaponId) met("q.team = 'mine' AND q.is_self = 0", f.allyWeaponId);
   return { sql: parts.join(" AND "), args };
 }
 
@@ -374,6 +384,13 @@ export class Repo {
     return rows.map(toRow);
   }
 
+  /** The results of the matches the filters keep, oldest first. */
+  results(f: Filters): { key: string; playedAt: string; outcome: Outcome; stageName: string }[] {
+    const w = where(f);
+    return (this.db.prepare(`SELECT m.key, m.played_at, m.outcome, m.stage_name FROM matches m WHERE ${w.sql} ORDER BY m.played_at, m.key`).all(...w.args) as Row[])
+      .map((r) => ({ key: r.key as string, playedAt: r.played_at as string, outcome: r.outcome as Outcome, stageName: r.stage_name as string }));
+  }
+
   /** A match among its neighbours in time, oldest first, in the list the filters keep (1.9.4): the one before, the one after. */
   around(f: Filters, key: string, span = 4): { items: Near[]; at: number; pos: number; total: number } | null {
     const w = where(f), cols = "m.key, m.played_at, m.outcome, m.mode, m.rule, m.stage_id, m.stage_name";
@@ -398,10 +415,11 @@ export class Repo {
   /** The 8 players of every match matching the filters, with the match outcome and length. */
   teamRows(f: Filters): TeamRow[] {
     // Eight rows per match: kept only as long as the memory is not needed elsewhere.
-    const r = this.fresh(), key = JSON.stringify([f.accountId, f.modes, f.rules, f.from, f.to, f.weaponId, f.replayOnly]), whole = JSON.stringify([f.accountId, null, null, null, null, null, null]);
+    const r = this.fresh(), narrow = f.weaponId || f.replayOnly || f.stageId || f.enemyWeaponId || f.allyWeaponId;
+    const key = JSON.stringify([f.accountId, f.modes, f.rules, f.from, f.to, f.weaponId, f.replayOnly, f.stageId, f.enemyWeaponId, f.allyWeaponId]), whole = JSON.stringify([f.accountId, ...Array(9).fill(null)]);
     const had = r.team.get(key)?.deref();
     if (had) return had.slice();
-    const all = f.weaponId || f.replayOnly ? undefined : r.team.get(whole)?.deref();
+    const all = narrow ? undefined : r.team.get(whole)?.deref();
     const l = all ? all.filter(keeps(f)) : shared(this.readTeam(f));
     r.team.set(key, new WeakRef(l));
     return l.slice();

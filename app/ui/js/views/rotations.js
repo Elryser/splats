@@ -3,7 +3,7 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtTime } from "../format.js";
 import { chips, L, pct } from "./common.js";
-import { stageBg } from "./home.js";
+import { mapWhy, stageBg } from "./home.js";
 import { relWordKey, sumWr } from "../reliability.js";
 
 const MODES = ["x", "anarchy_series", "anarchy_open", "turf", "challenge", "fest"];
@@ -19,11 +19,11 @@ function day(iso) {
   return d.toLocaleDateString(L(), { weekday: "long", day: "numeric", month: "short" });
 }
 
-function stageTile(st, i) {
+function stageTile(st, i, rule) {
   return h("div", { class: `tile ${i ? "t2" : "t1"} rot-tile${st.img ? " has-img" : ""}` },
     st.img ? stageBg(st.img) : null,
     h("span", { class: "name" }, st.name),
-    h("span", { class: "pct num" }, st.n ? pct(st.rate) : "—"),
+    h("span", { class: "pct num", ...(st.n ? mapWhy(st, rule) : {}) }, st.n ? pct(st.rate) : "—"),
     h("span", { class: "sub num" }, st.n ? t("rotations.record", { w: st.w, l: st.l }) : t("home.notPlayed")));
 }
 
@@ -54,7 +54,7 @@ function slotCard(sl, now) {
         adviceBadge(sl.advice),
         live ? h("span", { class: "badge live-badge" }, t("rotations.live")) : null)),
     sl.event?.desc ? h("p", { class: "muted", style: { margin: 0, fontSize: "13px" } }, sl.event.desc) : null,
-    h("div", { class: "tiles rot-tiles" }, sl.stages.map(stageTile)),
+    h("div", { class: "tiles rot-tiles" }, sl.stages.map((st, i) => stageTile(st, i, sl.rule))),
     adviceLine(sl.advice, sl.rule));
 }
 

@@ -4703,5 +4703,22 @@
     "session": "Sesión",
     "lastSession": "Última sesión",
     "size": "Cambiar el tamaño"
+  },
+  "why": {
+    "open": "Ver los combates detrás de este número",
+    "behind": "{n} combates detrás",
+    "behindOne": "{n} combate detrás",
+    "latest": "Se muestran los {n} más recientes.",
+    "excluded": "Sin resultado, así que no cuentan: {n}.",
+    "between": "Tu nivel real está probablemente entre el {lo} y el {hi} %.",
+    "none": "Aún no hay combates.",
+    "few": "Muy pocos para juzgar.",
+    "weak": "Aún frágil.",
+    "solid": "Sólido.",
+    "need": "{n} combates más para verlo claro.",
+    "needOne": "{n} combate más para verlo claro.",
+    "enough": "Suficientes combates para fiarse.",
+    "see": "Ver los combates",
+    "ok": "Entendido"
   }
 }

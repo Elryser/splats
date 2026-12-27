@@ -4703,5 +4703,22 @@
     "session": "Session",
     "lastSession": "Last session",
     "size": "Change the size"
+  },
+  "why": {
+    "open": "See the matches behind this number",
+    "behind": "{n} matches behind it",
+    "behindOne": "{n} match behind it",
+    "latest": "The latest {n} are shown.",
+    "excluded": "Without a result, so not counted: {n}.",
+    "between": "Your real level is probably between {lo} and {hi}%.",
+    "none": "No match yet.",
+    "few": "Too few to judge.",
+    "weak": "Still shaky.",
+    "solid": "Solid.",
+    "need": "{n} more matches to see clearly.",
+    "needOne": "{n} more match to see clearly.",
+    "enough": "Enough matches to rely on it.",
+    "see": "See the matches",
+    "ok": "Got it"
   }
 }

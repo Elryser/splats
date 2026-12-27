@@ -153,6 +153,23 @@ main.page[data-tint]::after { --page-t: var(--page-c); transition: --page-t 0.6s
 .map-few-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .few-chip { padding: 7px 13px; border-radius: 999px; background: var(--surface-2); font-size: 12px; font-weight: 800; }
 
+/* What makes a number (1.9.4, views/why.js) ------------------------------------------------------------------ */
+[data-why] { cursor: pointer; border-radius: 8px; }
+:is(strong, .pct)[data-why] { text-decoration: underline dotted 2px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: .16em; }
+[data-why]:hover { text-decoration-color: currentColor; } .cell[data-why]:hover { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .55); }
+.modal-why { width: min(520px, 100%); }
+.why { display: flex; flex-direction: column; gap: 14px; } .why p { margin: 0; } .why h2 { margin: 4px 0 0; font-size: 19px; }
+.why-l { padding-right: 44px; color: var(--muted); font-size: 15px; font-weight: 700; }
+.why-top { display: flex; align-items: baseline; gap: 16px; } .why-big { font-size: 68px; font-weight: 900; letter-spacing: -.045em; line-height: 1; }
+.why-sq { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 6px; }
+.why-sq button { aspect-ratio: 1; padding: 0; border: 0; border-radius: 7px; background: var(--dim-2); cursor: pointer; } .why-sq .win { background: var(--win); } .why-sq .loss { background: var(--loss); } .why-sq button:hover { filter: brightness(1.2); }
+.why-range { padding: 16px 18px; border-radius: 18px; background: var(--surface-2); font-weight: 700; }
+.why-track { position: relative; height: 14px; margin: 16px 0 8px; border-radius: 7px; background: var(--border-strong); }
+.why-track i { position: absolute; } .why-track .band { top: 0; bottom: 0; border-radius: 7px; background: var(--mmr); } .why-track .mid { left: 50%; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--dim); } .why-track .here { top: -7px; bottom: -7px; width: 8px; margin-left: -4px; border-radius: 4px; background: var(--text); }
+.why-scale { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+.why-trust { font-weight: 600; } .why-trust.few strong, .why-trust.none strong { color: var(--low); } .why-trust.weak strong { color: var(--mid); } .why-trust.solid strong { color: var(--win); }
+.why-go { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+
 /* Match: the one before, the one after (1.9.4) -------------------------------------------------------------- */
 .back-link { font-weight: 800; display: inline-flex; align-items: center; min-height: 36px; }
 .mn { display: flex; align-items: center; gap: 10px; }

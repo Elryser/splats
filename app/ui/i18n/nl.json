@@ -4703,5 +4703,22 @@
     "session": "Sessie",
     "lastSession": "Laatste sessie",
     "size": "Formaat wijzigen"
+  },
+  "why": {
+    "open": "Bekijk de gevechten achter dit cijfer",
+    "behind": "{n} gevechten erachter",
+    "behindOne": "{n} gevecht erachter",
+    "latest": "De laatste {n} worden getoond.",
+    "excluded": "Zonder uitslag, dus niet meegeteld: {n}.",
+    "between": "Je echte niveau ligt waarschijnlijk tussen {lo} en {hi}%.",
+    "none": "Nog geen gevecht.",
+    "few": "Te weinig om te oordelen.",
+    "weak": "Nog wankel.",
+    "solid": "Stevig.",
+    "need": "Nog {n} gevechten voor een duidelijk beeld.",
+    "needOne": "Nog {n} gevecht voor een duidelijk beeld.",
+    "enough": "Genoeg gevechten om erop te vertrouwen.",
+    "see": "Gevechten bekijken",
+    "ok": "Begrepen"
   }
 }

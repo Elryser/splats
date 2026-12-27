@@ -22,6 +22,7 @@ import { followBubble } from "./bubble.js";
 import { tellAlerts, tellSaid } from "./captions.js";
 import { quietCard } from "./views/achievements.js";
 import { createTrail } from "./trail.js";
+import { followWhy } from "./views/why.js";
 
 earlyTheme();
 
@@ -782,6 +783,7 @@ async function start() {
   } catch { /* engine starting */ }
   await setLang(lang);
   window.addEventListener("hashchange", route);
+  followWhy(ctx);
   await route();
   followBubble(ctx, driven);
   pollAlerts(); // a break already running shows at once, not at the first refresh
