@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { createApp } from "../app/app.ts";
 import { handle } from "../app/server/server.ts";
 import { cleanFolders, serveVideo, spanOf, timeInName, VideoShelf } from "../app/film/videos.ts";
-import { cleanFilm, readShifts } from "../app/film/store.ts";
+import { cleanFilm, cleanNotes, cleanViews, readShifts } from "../app/film/store.ts";
 import { filmSummary, gap } from "../app/film/summary.ts";
 
 const at = (y: number, mo: number, d: number, h: number, mi: number, s = 0) => new Date(y, mo - 1, d, h, mi, s).getTime();
@@ -32,6 +32,9 @@ Deno.test("recordings: the one that holds a match", () => {
   const a = v("a", at(2026, 12, 27, 20, 0), at(2026, 12, 27, 21, 0)), b = v("b", at(2026, 12, 27, 21, 5), at(2026, 12, 27, 23, 0)), flv = { ...v("flv", a.from, a.to), plays: false };
   const pick = (h: number, m: number, list = [flv, a, b]) => VideoShelf.holding(list, at(2026, 12, 27, h, m), at(2026, 12, 27, h, m) + 300_000)?.id ?? null;
   assertEquals([pick(20, 30), pick(21, 30), pick(23, 30), pick(20, 59), pick(20, 30, [flv])], ["a", "b", null, "a", "flv"]);
+  // Only its end is known: it may hold any match of the four hours before, until its length is learnt.
+  const late = { ...v("late", at(2026, 12, 27, 18, 0), at(2026, 12, 27, 22, 0)), by: "end" as const }, hold = (h: number, known = {}) => VideoShelf.holding([late], at(2026, 12, 27, h, 0), at(2026, 12, 27, h, 5), known)?.id ?? null;
+  assertEquals([hold(19), hold(21), hold(19, { late: { l: 5400 } }), hold(21, { late: { l: 5400 } })], ["late", "late", null, "late"]);
 });
 
 Deno.test("recordings: folders as they are typed", () => {
@@ -93,15 +96,31 @@ Deno.test("a match, its recording and its film", async () => {
     v: 1, len: 9999, who: [...us, ...them], sure: [true, true], down: Array.from({ length: 8 }, (_, k) => (us[k] === me ? [[10, 18]] : k === 5 ? [[12, 20], [-4, 7], ["x", 3]] : [])), ready: Array(8).fill([]),
     counts: null, hold: [[], []], blind: [], ink: [[1, 2, 3], [4, 5, 6]], check: { seen: 2, of: 2, off: 0, covered: 1 }, extra: "no",
   };
-  const kept = await call(`/api/film/${m.key}`, { method: "POST", body: { film, video: { id: f.video.id, shift: 3.24 } } });
+  const kept = await call(`/api/film/${m.key}`, { method: "POST", body: { film, video: { id: f.video.id, shift: 3.24, length: 3600.4 } } });
   assertEquals(kept.status, 200);
   assertEquals([kept.body.film.len, kept.body.film.down[5], "extra" in kept.body.film, kept.body.digest.deaths, kept.body.via], [m.durationSec, [[12, 20]], false, 1, "file"]);
-  assertEquals(readShifts(app.repo), { [f.video.id]: 3.2 });
+  assertEquals(readShifts(app.repo), { [f.video.id]: { s: 3.24, l: 3600 } });
   assertEquals([kept.body.video.found, Math.abs(kept.body.video.at - 1203.2) < 2], [true, true]);
 
   const list = (await call(`/api/films?keys=${m.key},nope`)).body;
   assertEquals([list.items.length, list.items[0].digest.deaths, list.items[0].video.id], [1, 1, f.video.id]);
   assertEquals((await call("/api/films?group=x")).body.matches, 1);
+  assertEquals([list.items[0].len, list.items[0].digest.list], [m.durationSec, [[10, 4, 4, 4]]]);
+  // The player's notes stay when the match is read again, and go with the film's match alone.
+  const notes = [{ t: 30, text: "  too  far ", draw: [], who: 2 }, { t: 12.34, text: "", draw: [{ k: "arrow", c: "win", p: [0, 10, 500, 1000] }, { k: "arrow", c: "red", p: [1, 2] }] }, { t: 40, text: " ", draw: [] }];
+  assertEquals((await call(`/api/film/${m.key}/notes`, { method: "POST", body: { notes } })).body.notes, [{ t: 12.3, text: "", draw: [{ k: "arrow", c: "win", p: [0, 10, 500, 1000] }], who: null }, { t: 30, text: "too far", draw: [], who: 2 }]);
+  assertEquals((await call(`/api/film/${m.key}/notes`, { method: "POST", body: { notes: [] }, readOnly: true })).status, 403);
+  await call(`/api/film/${m.key}`, { method: "POST", body: { film } });
+  assertEquals((await call(`/api/film/${m.key}`)).body.notes.length, 2);
+  // Another recording of the same match, from a teammate: proposed, then placed on it.
+  const mate = `kaze ${name}`;
+  await Deno.writeFile(join(dir, mate), new Uint8Array(4000));
+  await Deno.utime(join(dir, mate), new Date(start.getTime() + 3600_000), new Date(start.getTime() + 3600_000));
+  const files = (await call("/api/videos/list")).body.files as { id: string; name: string }[], other = files.find((x) => x.name === mate)!;
+  assertEquals([files.length, (await call(`/api/film/${m.key}`)).body.others.map((x: { name: string }) => x.name)], [2, [mate]]);
+  const placed = await call(`/api/film/${m.key}/views`, { method: "POST", body: { views: [{ id: other.id, who: 1, segs: [[12.004, 80, 0], [90, 90.5, 70]] }, { id: other.id, who: 12, segs: [[0, 5, 0]] }] } });
+  assertEquals([placed.body.views, placed.body.others, placed.body.film !== null], [[{ id: other.id, who: 1, segs: [[12, 80, 0]], eyes: null, name: mate }], [], true]);
+  assertEquals((await call("/api/videos/list", { readOnly: true })).status, 403);
   // A phone reads, and changes nothing.
   assertEquals([(await call(`/api/film/${m.key}`, { readOnly: true })).status, (await call(`/api/film/${m.key}`, { method: "DELETE", readOnly: true })).status], [200, 403]);
   assertEquals((await call("/api/videos", { readOnly: true })).body, { on: true }, "nor sees the folders of the PC");
@@ -123,6 +142,19 @@ Deno.test("a film whose players are not those of the match is refused, or keeps 
   const seats = [0, 1, 2, 3].map((o) => seat(o, "mine")).concat([4, 5, 6, 7].map((o) => seat(o, "other1"))), ok = { v: 1, who: [0, 0, 2, 9, 4, 5, 6, 7] };
   assertEquals(cleanFilm(ok, seats, 100)!.who, [0, null, 2, null, 4, 5, 6, 7]);
   assertEquals([cleanFilm(null, seats, 100), cleanFilm({ v: 2, who: ok.who }, seats, 100), cleanFilm({ v: 1, who: [9, 9, 9, 9, 4, 5, 6, 7] }, seats, 100)], [null, null, null]);
+});
+
+Deno.test("notes on a film: only what the page can draw is kept", () => {
+  const pen = (n: number) => ({ k: "pen", c: "white", p: Array(n).fill(5) });
+  assertEquals(cleanNotes("x", 100), []);
+  assertEquals(cleanNotes([{ t: 101, text: "late" }, { t: 5, text: 3 }, { t: 5, draw: [pen(3), pen(2000), { k: "pen", c: "white", p: [1001, 2] }] }, null], 100), []);
+  assertEquals(cleanNotes([{ t: 5, text: "x".repeat(400), draw: Array(90).fill(pen(4)) }], 100).map((n) => [n.text.length, n.draw.length]), [[240, 40]]);
+});
+
+Deno.test("other views of a match: one per player, and only stretches that hold", () => {
+  const id = "0123456789abcdef01", seg = [10, 20, 0];
+  assertEquals(cleanViews([{ id, who: "top", segs: [seg], eyes: { gauge: [[1, 50.4], ["x", 3]], kills: [[5, 4], [6, null], [900, 1]] } }, { id, who: 3, segs: [[20, 10, 0], [1, 2, 500]] }, { id: "x", who: 3, segs: [seg] }, { id, who: "top", segs: [seg] }], 100), [{ id, who: "top", segs: [[10, 20, 0]], eyes: { gauge: [[1, 50]], kills: [[5, 4], [6, null]] } }]);
+  assertEquals(cleanViews(null, 100), []);
 });
 
 Deno.test("many films: sums, and what chance cannot explain", () => {

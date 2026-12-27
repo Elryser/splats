@@ -103,10 +103,15 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE matches ADD COLUMN their_paint_ratio REAL;
   `,
-  // 13: what was read on the game's picture during a match (1.9.5), and the same in a few numbers.
+  // 13: what was read on the game's picture during a match (1.9.5), and the same in a few numbers. The player's own notes and
+  // drawings are apart, as are the other views of the match (a teammate's recording, the game's replay): reading it again leaves them.
   `
   CREATE TABLE films (account_id TEXT NOT NULL, match_key TEXT NOT NULL, at TEXT NOT NULL, via TEXT NOT NULL, film TEXT NOT NULL,
     digest TEXT NOT NULL, PRIMARY KEY (account_id, match_key),
+    FOREIGN KEY (account_id, match_key) REFERENCES matches(account_id, key) ON DELETE CASCADE);
+  CREATE TABLE film_views (account_id TEXT NOT NULL, match_key TEXT NOT NULL, views TEXT NOT NULL, PRIMARY KEY (account_id, match_key),
+    FOREIGN KEY (account_id, match_key) REFERENCES matches(account_id, key) ON DELETE CASCADE);
+  CREATE TABLE film_notes (account_id TEXT NOT NULL, match_key TEXT NOT NULL, notes TEXT NOT NULL, PRIMARY KEY (account_id, match_key),
     FOREIGN KEY (account_id, match_key) REFERENCES matches(account_id, key) ON DELETE CASCADE);
   `,
 ];

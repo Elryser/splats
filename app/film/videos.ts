@@ -99,11 +99,17 @@ export class VideoShelf {
   }
 
   /** The recording that holds a match: one that plays, whose times are the best known, then the one that holds the most of it. */
-  static holding(list: Video[], from: number, to: number): Video | null {
-    const held = (v: Video) => Math.min(v.to + LOOSE_SEC * 1000, to) - Math.max(v.from - LOOSE_SEC * 1000, from);
+  static holding(list: Video[], from: number, to: number, known: Record<string, { l: number | null }> = {}): Video | null {
+    return VideoShelf.allHolding(list, from, to, known)[0] ?? null;
+  }
+  /** All of them, the best first: the player's own, and those teammates gave. */
+  static allHolding(list: Video[], from: number, to: number, known: Record<string, { l: number | null }> = {}): Video[] {
+    // Only its end is written on the file: once it was read, its length says when it began.
+    const begins = (v: Video) => (v.by === "end" && known[v.id]?.l ? v.to - known[v.id].l! * 1000 : v.from);
+    const held = (v: Video) => Math.min(v.to + LOOSE_SEC * 1000, to) - Math.max(begins(v) - LOOSE_SEC * 1000, from);
     const trust = { name: 2, birth: 1, end: 0 };
     return list.filter((v) => held(v) >= Math.min(20_000, (to - from) * 0.5))
-      .sort((a, b) => Number(b.plays) - Number(a.plays) || trust[b.by] - trust[a.by] || held(b) - held(a) || b.size - a.size)[0] ?? null;
+      .sort((a, b) => Number(b.plays) - Number(a.plays) || trust[b.by] - trust[a.by] || held(b) - held(a) || b.size - a.size);
   }
 }
 

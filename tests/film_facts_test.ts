@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { alive, aliveSteps, balance, digest, fights, left, myDeaths, specials, turning, wipes } from "../app/ui/js/vision/facts.js";
+import { alive, aliveSteps, balance, battles, deathsOf, digest, fights, left, lessons, myDeaths, specials, teamwork, turning, uses, wipes } from "../app/ui/js/vision/facts.js";
 
 /** You are in the second place. */
 const film: Parameters<typeof alive>[0] = {
@@ -50,4 +50,47 @@ Deno.test("film: a match in a few numbers", () => {
   const d = digest(film, 0, "loss");
   assertEquals([d.deaths, d.out, d.even, d.up, d.first, d.group, d.lost, d.fights, d.wipes], [3, 2, 0, 1, 0, 2, 1, [1, 2, 1], [1, 0]]);
   assertEquals(d.opened, [[2, 0], [2, 1]]);
+});
+
+Deno.test("film: any of the eight, from their own side", () => {
+  assertEquals(deathsOf(film, 0), myDeaths(film, 0));
+  // The first of theirs: 4 of them against 2 of yours when they go down.
+  assertEquals(deathsOf(film, 4).map((x) => [x.t, x.us, x.them, x.traded]), [[22, 4, 2, true]]);
+  assertEquals(myDeaths(film, 4), [], "one of theirs is not you");
+  assertEquals(deathsOf(film, 9), []);
+});
+
+Deno.test("film: what a fight was worth, and how long to be complete again", () => {
+  const b = battles(film);
+  assertEquals(b.map((f) => [f.before, f.after, f.gain]), [[[4, 4], [2, 3], [10, 0]], [[4, 4], [0, 4], [0, 45]], [[4, 4], [4, 3], [0, 0]], [[4, 4], [3, 3], [0, 0]]]);
+  assertEquals(b.map((f) => f.regroup), [{ side: 0, sec: 7, more: 0 }, { side: 0, sec: 8, more: 0 }, { side: 1, sec: 8, more: 0 }, null]);
+  assertEquals(b.map((f) => [f.ready, f.opener]), [[[1, 0], 0], [[0, 1], 0], [[0, 0], 5], [[1, 0], 7]]);
+});
+
+Deno.test("film: specials used, alone or together", () => {
+  assertEquals(uses(film).map((u) => [u.t, u.k, u.held, u.mates, u.fight]), [[52, 1, 12, 0, "lost"], [61, 6, 6, 0, "won"], [118, 1, 28, 0, null]]);
+  const both = { ...film, ready: [[[40, 50]], [[10, 21], [40, 52], [90, 118]], [], [], [], [], [[55, 61]], []] as [number, number][][] };
+  assertEquals(uses(both).map((u) => u.mates), [1, 1, 0, 0]);
+  const [us, them] = teamwork(film);
+  assertEquals([us.adv, us.regroup, us.more, us.solo, us.duo, us.lost, us.late], [[0, 0], [15, 2], 0, [2, 0], [0, 0], [1, 3], [4, 7]]);
+  assertEquals([them.adv, them.regroup, them.solo, them.lost, them.late], [[1, 1], [8, 1], [1, 1], [0, 1], [0, 3]]);
+});
+
+Deno.test("film: what the team could work on, with the moments that show it", () => {
+  // Three fights won by two players, and nothing gained; specials lost again and again.
+  const f: Parameters<typeof lessons>[0] = {
+    ...film, len: 300, down: [[[200, 208], [250, 258]], [[230, 238]], [], [], [[20, 28], [60, 68], [100, 108]], [[21, 29], [61, 69], [101, 109]], [], []],
+    ready: [[[190, 200], [240, 250]], [[220, 230]], [], [], [], [], [], []], counts: [[[0, 100], [150, 90]], [[0, 100]]],
+  };
+  const l = lessons(f);
+  assertEquals(l.map((x) => [x.id, x.v]), [["wasted", { n: 3, of: 3 }], ["lost", { n: 3, them: 0 }]]);
+  assertEquals(l[0].parts, [{ from: 17, to: 31 }, { from: 57, to: 71 }, { from: 97, to: 111 }]);
+  assertEquals(lessons({ ...film, len: 60, down: Array(8).fill([]), ready: Array(8).fill([]) }), [], "nothing plain, nothing said");
+});
+
+Deno.test("film: the eight in the digest", () => {
+  const d = digest(film, 0, "loss");
+  assertEquals(d.list, [[21, 3, 4, 2 | 4], [64, 1, 4, 0], [100, 4, 3, 2 | 4]]);
+  assertEquals(d.seats.map((s) => s.ord), [1, 0, 2, 3, 4, 5, 6, 7]);
+  assertEquals([d.seats[1].deaths, d.seats[1].lost, d.seats[1].specials, d.seats[1].held], [3, 1, 3, 40]);
 });

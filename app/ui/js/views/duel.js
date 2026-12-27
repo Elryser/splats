@@ -105,10 +105,10 @@ function allGear(m, gearCell) {
 }
 
 /**
- * @param {{ story: object | null, gearCell: (p: object) => Node, openSheet: (p: object) => void }} parts
+ * @param {{ story: object | null, gearCell: (p: object) => Node, openSheet: (p: object) => void, film: Node }} parts
  * from views/match.js, so both versions of the page tell the same story.
  */
-export function duelView(m, ctx, { story, gearCell, openSheet }) {
+export function duelView(m, ctx, { story, gearCell, openSheet, film }) {
   const d = xpDelta(m);
   const self = m.players.find((p) => p.isSelf);
   return [
@@ -122,6 +122,7 @@ export function duelView(m, ctx, { story, gearCell, openSheet }) {
         : m.anarchyRank ? h("div", { class: "du-xp num" }, h("strong", {}, m.anarchyRank)) : null),
     band(m),
     verdict(m, story),
+    film,
     faceOff(m, openSheet),
     allGear(m, gearCell),
     h("div", { class: "du-foot" },

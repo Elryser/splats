@@ -11,6 +11,7 @@ import { countedLine, threadCard } from "./thread.js";
 import { trialLine } from "./builds.js";
 import { reviewLink } from "./review.js";
 import { trialNote } from "./trial.js";
+import { sessionFilm } from "./film_session.js";
 
 const HELD = { ka: "form.heldKa", deaths: "form.heldDeaths", specials: "form.heldSpecials", paint: "form.heldPaint" };
 
@@ -91,7 +92,7 @@ export async function render(root, ctx, id) {
     };
   }, `SPLATS-session-${s.id}.png`);
   const counts = [countedLine(d.matches), luckLine(d.luck, d.held), trialLine(ctx, newBuild, "builds.sessionNew"), ...trialNote(trials, d.matches), medalsLine(d.medals)].filter(Boolean);
-  const weaponNames = [...new Set(d.matches.map((m) => m.weaponName))];
+  const weaponNames = [...new Set(d.matches.map((m) => m.weaponName))], film = sessionFilm(ctx, d.matches);
   mount(root,
     h("div", { class: "between" }, backLink(ctx, "#/sessions"), share.button),
     share.box,
@@ -104,6 +105,7 @@ export async function render(root, ctx, id) {
         anarchyPointsChip(s.anarchyPoints),
         h("div", { class: "session-score num" }, h("span", { class: "pos" }, s.wins), " – ", h("span", { class: "neg" }, s.losses)))),
     threadCard(d.matches),
+    film.el,
     h("div", { class: "se-cards" },
       h("div", { class: "stack" },
         counts.length ? h("section", { class: "card" }, h("h2", {}, t("thread.counted")), counts) : null,
@@ -130,4 +132,5 @@ export async function render(root, ctx, id) {
               h("td", {}, h("span", { class: "with-thumb" }, resultPill(m), medalMarks(m.medals))),
               h("td", { class: dx == null ? "dim" : dx >= 0 ? "pos" : "neg" }, dx == null ? "—" : delta(dx)));
           }))))));
+  return film.stop;
 }

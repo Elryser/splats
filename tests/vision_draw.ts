@@ -1,6 +1,8 @@
 // A strip drawn by the tests (1.9.5): the same layout as the game's, with shapes of our own. No picture of the game is kept in
 // this repository. The digits are those of DejaVu Sans Condensed Bold, 15 x 23 dots, one hexadecimal number per line.
 import { iconAt, STRIP } from "../app/ui/js/vision/hud.js";
+import { GAUGE } from "../app/ui/js/vision/gauge.js";
+import { FEED } from "../app/ui/js/vision/feed.js";
 
 const DIGITS = [
   "1e0.7f8.ffc.1ffc.3f3e.3e1e.3c1f.3c1f.7c1f.7c1f.7c1f.7c1f.7c1f.7c1f.7c1f.3c1f.3c1f.3e1e.3e3e.1ffc.ffc.7f8.3e0",
@@ -60,5 +62,53 @@ export function draw(o: Look): Uint8ClampedArray {
     rect(cx - 36, 86, cx + 36, 139, on ? inks[i].map((v) => v + (255 - v) * 0.2) as C : [14, 14, 16]);
     number(text, cx - (text.length * 17.7) / 2 + 0.4, 107.5, 17 / 15, 17.7, on ? [252, 252, 252] : ink);
   });
+  return px;
+}
+
+/** A picture of `w` x `h` with a moving background, and a way to write on it. */
+function board(w: number, h: number, seed: number) {
+  const px = new Uint8ClampedArray(w * h * 4);
+  let r = seed * 7919 % 2147483647;
+  const rnd = () => (r = r * 48271 % 2147483647) / 2147483647, base: C[] = Array.from({ length: 7 }, () => [90 + rnd() * 160, 60 + rnd() * 190, 60 + rnd() * 190]);
+  const put = (x: number, y: number, c: C) => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    const p = (Math.floor(y) * w + Math.floor(x)) * 4;
+    px[p] = c[0], px[p + 1] = c[1], px[p + 2] = c[2], px[p + 3] = 255;
+  };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(x, y, base[(Math.floor(x / 60) + Math.floor(y / 40) * 3 + seed) % 7]);
+  return { px, put };
+}
+
+/** The gauge: a black dial and its bars up to `fill`, white once it is ready. */
+export function drawGauge(fill: number, o: { ready?: boolean; seed?: number; none?: boolean } = {}): Uint8ClampedArray {
+  const { px, put } = board(GAUGE.w, GAUGE.h, o.seed ?? 3);
+  if (o.none) return px;
+  for (let y = 0; y < GAUGE.h; y++) for (let x = 0; x < GAUGE.w; x++) {
+    const dx = x - 64.5, dy = y - 65, r = Math.hypot(dx, dy), a = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
+    if (r > 58) continue;
+    const bar = r > 36 && r < 49 && a > 4 && a < 4 + 280 * fill && a % 10 < 7.4;
+    put(x, y, bar ? (o.ready ? [240, 225, 245] : [246, 170, 40]) : Math.hypot(dx, dy + 2) < 12 ? [225, 107, 54] : [22, 22, 26]);
+  }
+  return px;
+}
+
+/** The bars of the splats: a word for each row, the upper one then the lower one; null for no bar. */
+export function drawFeed(rows: [string | null, string | null], o: { seed?: number; slide?: number; over?: boolean } = {}): Uint8ClampedArray {
+  const { px, put } = board(FEED.w, FEED.h, o.seed ?? 5);
+  rows.forEach((word, i) => {
+    if (word === null) return;
+    const top = i ? 54 : 11, dx = i ? -(o.slide ?? 0) : 0;
+    for (let y = top; y < top + 36; y++) for (let x = 28; x < 370; x++) put(x + dx, y, [20, 20, 24]);
+    for (let y = top + 9; y < top + 27; y++) for (let x = 44; x < 62; x++) put(x + dx, y, [245, 245, 245]);
+    for (let y = top + 9; y < top + 27; y++) for (let x = 66; x < 82; x++) put(x + dx, y, [225, 107, 54]);
+    // Letters of our own: upright strokes whose places depend on the word, after the part common to all.
+    const text = `########${word}`, w = text.length * 13;
+    [...text].forEach((ch, n) => {
+      const code = ch.charCodeAt(0), x0 = 226 - w / 2 + n * 13;
+      for (let b = 0; b < 4; b++) if ((code >> b) & 1 || b === 0) for (let y = top + 10 + (code % 5); y < top + 28; y++) for (let x = 0; x < 2.6; x++) put(x0 + b * 2.8 + x + dx, y, [250, 250, 250]);
+      for (let x = 0; x < 10; x++) for (let y = 0; y < 3; y++) put(x0 + x + dx, top + 10 + ((code * 7) % 14) + y, [250, 250, 250]);
+    });
+  });
+  if (o.over) for (let y = 40; y < 84; y++) for (let x = 90; x < 300; x++) put(x, y, x % 9 < 3 ? [240, 240, 240] : [8, 8, 8]);
   return px;
 }

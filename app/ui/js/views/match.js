@@ -10,6 +10,7 @@ import { journalWidget } from "./journal.js";
 import { duelView } from "./duel.js";
 import { remembered, viewSwitch } from "./filterbar.js";
 import { followMoves, matchNav, neighbours } from "./matchnav.js";
+import { filmBlock } from "./film.js";
 
 /** The duel, or the tables of before 1.4: Damien's choice is kept on the device. */
 const view = remembered("matchView", ["duel", "classic"], "duel");
@@ -162,6 +163,7 @@ function storyCard(m) {
 export async function render(root, ctx, key) {
   const [m, near] = await Promise.all([ctx.api.get(`/api/matches/${encodeURIComponent(key ?? "")}`), neighbours(ctx, key ?? "")]);
   tintPage(m.mode);
+  const film = filmBlock(ctx, m);
   const draw = () => {
     const duel = view.get() === "duel";
     mount(root,
@@ -169,14 +171,18 @@ export async function render(root, ctx, key) {
         backLink(ctx, "#/history"),
         matchNav(ctx, near),
         viewSwitch([{ id: "duel", label: t("duel.viewDuel") }, { id: "classic", label: t("duel.viewClassic") }], view.get(), (v) => { view.set(v); draw(); }, t("maps.view"))),
-      ...(duel ? duelView(m, ctx, { story: storyParts(m), gearCell, openSheet: (p) => playerSheet(p, ctx) }) : classicView(m, ctx)));
+      ...(duel ? duelView(m, ctx, { story: storyParts(m), gearCell, openSheet: (p) => playerSheet(p, ctx), film: film.el }) : classicView(m, ctx, film.el)));
   };
   draw();
-  return followMoves(ctx, near, root);
+  const leave = followMoves(ctx, near, root);
+  return () => {
+    film.stop();
+    leave?.();
+  };
 }
 
 /** The page as it was before 1.4: the match's card, why, and one table per team. */
-function classicView(m, ctx) {
+function classicView(m, ctx, film) {
   const teams = [["mine", t("match.myTeam")], ["other1", t("match.enemy")], ["other2", t("match.enemy2")]];
   return [
     h("section", { class: "card" },
@@ -200,6 +206,7 @@ function classicView(m, ctx) {
         h("span", {}, `${t("match.replayCode")} : `, replayChip(m.replayCode, m.replay) ?? h("span", { class: "dim" }, t("match.noReplayCode")), " ", replayNote(m.replay)), h("span", { class: "match-links" }, forCaster(m) ? casterButton(ctx, [m.key]) : null, reviewLink(m))),
       journalWidget(ctx, `match:${m.key}`, m.journal)),
     storyCard(m),
+    film,
     teams.map(([id, title]) => {
       const ps = m.players.filter((p) => p.team === id);
       return ps.length ? teamTable(title, ps, ctx) : null;

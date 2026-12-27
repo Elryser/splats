@@ -2,6 +2,8 @@
 // they were splatted and which weapon they held: it says who is who on the strip, and whether the pictures were read right. What
 // does not agree is told, never hidden. Times become seconds from the start of the match.
 
+import { victims, whoseEyes } from "./eyes.js";
+
 /** The clock starts at three minutes in Turf War, at five in the ranked modes. */
 export const lengthOf = (rule) => (rule === "turf" ? 180 : 300);
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -49,7 +51,7 @@ export function givePlaces(seen, players, like) {
 
 /**
  * @param {any} raw what the tracker gives; times count from the clock's 0:00
- * @param {{ rule: string, duration: number, players: { ord: number, team: string, deaths: number | null, isSelf?: boolean }[] }} match
+ * @param {{ rule: string, duration: number, players: { ord: number, team: string, deaths: number | null, kills?: number | null, isSelf?: boolean }[] }} match
  * @param {((place: number, player: any) => number | null) | null} like how much the icon at a place (0 to 7) looks like the player's weapon, 0 to 1
  */
 export function settle(raw, match, like = null) {
@@ -60,7 +62,13 @@ export function settle(raw, match, like = null) {
   const seenFrom = Math.max(raw.from + L, 0), seenTo = Math.min(raw.to + L, len), holes = inside(raw.blind).filter(([a, b]) => b - a > 1.5);
   const covered = Math.max(0, seenTo - seenFrom - holes.reduce((n, [a, b]) => n + b - a, 0)) / Math.max(len, 1);
   const side = (from, list) => givePlaces([0, 1, 2, 3].map((k) => down[from + k].length), list, like && ((k, p) => like(from + k, list[p])));
-  const a = side(0, us), b = side(4, them);
+  const a = side(0, us), b = side(4, them), eyes = eyesOf();
+  // The gauge says which icon is the player's: it settles two teammates with the same weapon and as many deaths.
+  const mine = us.findIndex((p) => p.isSelf), seenAt = a.who.indexOf(mine), told = eyes ? whoseEyes(ready, eyes.ready) : null;
+  if (mine >= 0 && told !== null && told < 4 && told !== seenAt && Math.abs(down[told].length - (us[mine].deaths ?? 0)) <= Math.abs(down[seenAt].length - (us[mine].deaths ?? 0))) {
+    [a.who[told], a.who[seenAt]] = [a.who[seenAt], a.who[told]];
+  }
+  if (told !== null && a.who[told] === mine) a.sure = true;
   const who = [...a.who.map((p) => (p === null ? null : us[p].ord)), ...b.who.map((p) => (p === null ? null : them[p].ord))];
   const real = who.map((o) => match.players.find((p) => p.ord === o)?.deaths ?? null);
   let of = 0, off = 0, seen = 0;
@@ -76,9 +84,14 @@ export function settle(raw, match, like = null) {
     return out.length > 1 || (out[0] && out[0][1] < 100) ? out : null;
   };
   const counts = raw.counts.map(step);
+  function eyesOf() {
+    const e = raw.eyes;
+    return e && (e.gauge.length || e.kills.length) ? { gauge: e.gauge.map(([t, v]) => [T(t), v]).filter(([t], i, l) => i === l.length - 1 || l[i + 1][0] !== t), ready: inside(e.ready), kills: e.kills.filter((t) => t + L > -0.5 && t + L < len + 1.5).map(T) } : null;
+  }
+  const kills = eyes ? victims(eyes.kills, down, 0) : [], me = eyes ? us[mine]?.kills ?? null : null;
   return {
-    v: 1, len, who, sure: [a.sure, b.sure], down, ready, counts: counts[0] || counts[1] ? counts : null, hold: raw.hold.map(inside), blind: holes, ink: raw.ink,
-    check: { seen, of, off, covered: Math.round(covered * 100) / 100 },
+    eyes: eyes ? { gauge: eyes.gauge, kills } : null, v: 1, len, who, sure: [a.sure, b.sure], down, ready, counts: counts[0] || counts[1] ? counts : null, hold: raw.hold.map(inside), blind: holes, ink: raw.ink,
+    check: { seen, of, off, covered: Math.round(covered * 100) / 100, ...(me !== null ? { kills: [kills.length, me] } : {}) },
   };
 }
 

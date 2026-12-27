@@ -1,11 +1,14 @@
 // The match review (1.5). The replay plays in the game, on the console: SPLATS never sees it. At each death the
 // player touches what killed them; the page counts, and Analysis > Review says what comes back. Made for the phone
-// lying next to the console, and it works on the PC too.
+// lying next to the console, and it works on the PC too. 1.9.5: when the match was recorded and read, each death plays by
+// itself next to the question, in a loop until it is answered; without the picture, its time says where to go in the replay.
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
-import { fmtDateTime } from "../format.js";
+import { fmtDateTime, fmtDuration } from "../format.js";
 import { L, modeBadge, pct, replayChip, replayNote, scoreText } from "./common.js";
 import { emptyState, needGauge } from "./states.js";
+import { createPlayer } from "../film_player.js";
+import { figures, moments, seen } from "./film_parts.js";
 
 const CAUSES = ["place", "duel", "flank", "special", "outnumbered", "rush"];
 const DRAW = {
@@ -31,7 +34,9 @@ export async function render(root, ctx, key) {
     mount(root, h("section", { class: "card" }, emptyState({ title: t("rv.gone"), action: h("a", { class: "btn-small primary", href: "#/analysis/review" }, t("rv.back")) })));
     return;
   }
-  let causes = d.causes, sending = Promise.resolve();
+  const film = await ctx.api.get(`/api/film/${encodeURIComponent(key)}`).catch(() => null), falls = film?.film ? moments(film.film, film.players.find((p) => p.isSelf)?.ord, film.outcome).filter((x) => x.kind === "death") : [];
+  const player = falls.length && film.video?.plays ? createPlayer() : null;
+  let causes = d.causes, sending = Promise.resolve(), shown = -1;
   const note = h("p", { class: "error rv-error", role: "alert" });
   // Saved at each touch, one after the other, so a review stopped halfway is kept.
   const save = (next) => {
@@ -39,9 +44,16 @@ export async function render(root, ctx, key) {
     draw();
     sending = sending.then(() => ctx.api.post(`/api/deaths/${encodeURIComponent(d.key)}`, { causes: next })).then(() => mount(note, ""), () => mount(note, t("rv.notSaved")));
   };
-  const box = h("div", { class: "rv" });
+  const box = h("div", { class: "rv" }), page = player ? h("div", { class: "rv-film" }, h("div", { class: "card" }, player), box) : box;
+  /** The death in question, over and over. */
+  const play = (k) => {
+    if (!player || shown === k) return;
+    shown = k;
+    if (falls[k]) player.run([seen(falls[k])], { again: true });
+    else player.leave() ?? player.pause();
+  };
   const draw = () => {
-    const k = causes.length, done = k >= d.deaths;
+    const k = causes.length, done = k >= d.deaths, fall = done ? null : falls[k];
     const n = (id) => causes.filter((c) => c === id).length;
     const best = [...CAUSES].sort((a, b) => n(b) - n(a))[0];
     mount(box,
@@ -54,11 +66,12 @@ export async function render(root, ctx, key) {
         : [
           h("h1", { class: "rv-title num", "aria-live": "polite" }, done ? t("rv.done") : t("rv.death", { n: k + 1, of: d.deaths })),
           h("div", { class: "rv-segs", "aria-hidden": "true" }, Array.from({ length: d.deaths }, (_, i) => h("i", { class: i < k ? "on" : i === k ? "now" : null }))),
+          fall ? h("p", { class: "rv-fall" }, h("b", { class: "num" }, fmtDuration(fall.t)), h("span", {}, fall.text), fall.tags.map(([c, w]) => h("span", { class: c || null }, w))) : null,
           h("p", { class: "rv-help" }, done
             ? n(best) > 1 ? t("rv.here", { cause: t(`rv.c.${best}`), n: n(best) }) : t("rv.hereNone")
-            : t(k ? "rv.touch" : "rv.how")),
+            : t(player ? "rv.watch" : k ? "rv.touch" : falls.length ? "rv.howAt" : "rv.how")),
           h("div", { class: "rv-grid" }, CAUSES.map((id) =>
-            h("button", { type: "button", class: ["rv-cause", n(id) ? "on" : null], disabled: done, onClick: () => save([...causes, id]) },
+            h("button", { type: "button", class: ["rv-cause", n(id) ? "on" : null, id === "outnumbered" && fall?.bad ? "seen" : null], disabled: done, onClick: () => save([...causes, id]) },
               h("span", {}, causeIcon(id), n(id) ? h("b", { class: "num" }, n(id)) : null), h("strong", {}, t(`rv.c.${id}`))))),
         ],
       note,
@@ -68,9 +81,15 @@ export async function render(root, ctx, key) {
           ? d.next ? h("a", { class: "btn-small primary", href: `#/review/${encodeURIComponent(d.next)}` }, t("rv.next")) : null
           : h("button", { type: "button", class: "btn-small", onClick: () => save([...causes, "unknown"]) }, t("rv.c.unknown"))),
       h("a", { class: "rv-sum", href: "#/analysis/review" }, t("rv.back")));
+    play(done ? falls.length : k);
   };
+  mount(root, page);
+  if (player) {
+    player.load({ id: film.video.id, start: film.video.at, len: film.duration, marks: falls.map((x) => ({ t: x.t, kind: x.kind })) });
+    player.keysFrom(page);
+  }
   draw();
-  mount(root, box);
+  return () => player?.stop();
 }
 
 /** "What to keep in mind next session", in the player's words; SPLATS shows it again at the first match. */

@@ -44,13 +44,15 @@ export function cleanFilm(raw: unknown, seats: Seat[], len: number): Film | null
   };
   const counts = Array.isArray(r.counts) ? [count(r.counts[0]), count(r.counts[1])] : null, c = (r.check ?? {}) as Record<string, unknown>;
   return {
-    v: 1, len, who, sure: [0, 1].map((k) => (r.sure as unknown[])?.[k] === true), down: eight(r.down), ready: eight(r.ready),
+    eyes: cleanEyes(r.eyes, len), v: 1, len, who, sure: [0, 1].map((k) => (r.sure as unknown[])?.[k] === true), down: eight(r.down), ready: eight(r.ready),
     counts: counts?.some((x) => x) ? counts : null, hold: [0, 1].map((k) => spans((r.hold as unknown[])?.[k], len)), blind: spans(r.blind, len),
     ink: [0, 1].map((k) => {
       const i = (r.ink as unknown[])?.[k];
       return Array.isArray(i) && i.length === 3 && i.every((x) => num(x, 0, 255) !== null) ? i.map((x) => Math.round(x as number)) : null;
     }),
-    check: { seen: num(c.seen, 0, 999) ?? 0, of: num(c.of, 0, 999) ?? 0, off: num(c.off, 0, 999) ?? 999, covered: num((c.covered as number) * 10, 0, 10) === null ? 0 : Math.round((c.covered as number) * 100) / 100 },
+    check: { seen: num(c.seen, 0, 999) ?? 0, of: num(c.of, 0, 999) ?? 0, off: num(c.off, 0, 999) ?? 999, covered: num((c.covered as number) * 10, 0, 10) === null ? 0 : Math.round((c.covered as number) * 100) / 100,
+      ...(Array.isArray(c.kills) && c.kills.length === 2 && c.kills.every((x) => num(x, 0, 99) !== null) ? { kills: c.kills as number[] } : {}),
+    },
   };
 }
 
@@ -62,8 +64,58 @@ export function keepFilm(repo: Repo, acc: string, m: Pick<MatchRow, "key" | "out
   return d;
 }
 
-/** How far a recording's clock is from SplatNet's, learnt on the first match found in it: the others are then opened right on time. */
-export function readShifts(repo: Repo): Record<string, number> {
+/** A note put on a moment by the player: a few words, a drawing on the picture, or both, for one of the eight or for everybody. The
+ * drawing is points from 0 to 1000. */
+export type FilmNote = { t: number; text: string; draw: { k: string; c: string; p: number[] }[]; who: number | null };
+const NOTES = 60, STROKES = 40, POINTS = 1000;
+export function cleanNotes(raw: unknown, len: number): FilmNote[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, NOTES).flatMap((x) => {
+    const t = num(x?.t, 0, len), text = typeof x?.text === "string" ? x.text.replace(/\s+/g, " ").trim().slice(0, 240) : "";
+    const draw = (Array.isArray(x?.draw) ? x.draw.slice(0, STROKES) : []).flatMap((s: Record<string, unknown>) => {
+      const p = Array.isArray(s?.p) && s.p.length % 2 === 0 && s.p.length >= 2 && s.p.length <= POINTS && s.p.every((v) => num(v, 0, 1000) !== null) ? s.p.map((v) => Math.round(v as number)) : null;
+      return p && ["pen", "arrow", "ring"].includes(s.k as string) && ["win", "loss", "white", "yellow"].includes(s.c as string) ? [{ k: s.k as string, c: s.c as string, p }] : [];
+    });
+    return t === null || (!text && !draw.length) ? [] : [{ t: Math.round(t * 10) / 10, text, draw, who: Number.isInteger(x?.who) && x.who >= 0 && x.who < 8 ? x.who : null }];
+  }).sort((a, b) => a.t - b.t);
+}
+
+/**
+ * The match seen by somebody else: a teammate's recording, or the game's replay filmed later. `who`: their place in SplatNet's list,
+ * "top" from above. `segs`: stretches of the file, from and to in seconds, and the time of the match where each begins; a replay is
+ * paused and wound, so there may be several.
+ */
+export type FilmView = { id: string; who: number | "top"; segs: [number, number, number][]; eyes: Eyes | null };
+/** What a view tells of the player whose eyes it shows: their special gauge, in percent, and each of their splats with who went down. */
+export type Eyes = { gauge: [number, number][]; kills: [number, number | null][] };
+function cleanEyes(raw: unknown, len: number): Eyes | null {
+  const e = raw as Record<string, unknown> | null | undefined;
+  if (!e || typeof e !== "object") return null;
+  const own = (v: unknown, hi: number, max: number) => (Array.isArray(v) ? v.slice(0, max) : []).flatMap((x) => {
+    const t = num(x?.[0], 0, len), n = num(x?.[1], 0, hi);
+    return t === null || (n === null && x?.[1] !== null) ? [] : [[t, n === null ? null : Math.round(n)] as [number, number | null]];
+  });
+  return { gauge: own(e.gauge, 100, 600).filter((x): x is [number, number] => x[1] !== null), kills: own(e.kills, 7, 80) };
+}
+export function cleanViews(raw: unknown, len: number): FilmView[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  return raw.slice(0, 16).flatMap((x) => {
+    const who = x?.who === "top" ? "top" as const : Number.isInteger(x?.who) && x.who >= 0 && x.who < 8 ? x.who as number : null;
+    const segs = (Array.isArray(x?.segs) ? x.segs.slice(0, 60) : []).flatMap((s: unknown[]) => {
+      const [a, b, m] = [num(s?.[0], 0, 400_000), num(s?.[1], 0, 400_000), num(s?.[2], -30, len + 30)];
+      return a !== null && b !== null && m !== null && b - a >= 1 ? [[a, b, m].map((v) => Math.round(v * 100) / 100) as [number, number, number]] : [];
+    });
+    if (typeof x?.id !== "string" || !/^[0-9a-f]{18}$/.test(x.id) || who === null || !segs.length || seen.has(`${who}`)) return [];
+    seen.add(`${who}`);
+    return [{ id: x.id, who, segs, eyes: cleanEyes(x.eyes, len) }];
+  });
+}
+
+/** How far a recording's clock is from SplatNet's, learnt on the first match found in it: the others are then opened right on time.
+ * `l`: how long the recording is, for a file whose end alone is known. */
+export type Shift = { s: number; l: number | null };
+export function readShifts(repo: Repo): Record<string, Shift> {
   try {
     const v = JSON.parse(repo.getMeta(SHIFT_KEY) ?? "{}");
     return v && typeof v === "object" ? v : {};
@@ -71,9 +123,9 @@ export function readShifts(repo: Repo): Record<string, number> {
     return {};
   }
 }
-export function saveShift(repo: Repo, id: string, sec: number) {
-  const all = { ...readShifts(repo) };
+export function saveShift(repo: Repo, id: string, sec: number, length: number | null = null) {
+  const all = { ...readShifts(repo) }, l = length ?? all[id]?.l ?? null;
   delete all[id];
-  all[id] = Math.round(sec * 10) / 10;
+  all[id] = { s: Math.round(sec * 100) / 100, l: l === null ? null : Math.round(l) };
   repo.setMeta(SHIFT_KEY, JSON.stringify(Object.fromEntries(Object.entries(all).slice(-MAX_SHIFTS))));
 }

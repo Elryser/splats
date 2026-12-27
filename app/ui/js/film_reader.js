@@ -3,8 +3,12 @@
 // its times, then the game's own clock says exactly where the match begins in it.
 import { prepare, likeness } from "./vision/icons.js";
 import { locate } from "./vision/locate.js";
-import { readClock, STRIP } from "./vision/hud.js";
+import { readClock, readHud, STRIP } from "./vision/hud.js";
 import { Tracker } from "./vision/track.js";
+import { Eyes, victims, whoseEyes } from "./vision/eyes.js";
+import { placeMatch, stretches } from "./vision/place.js";
+import { GAUGE } from "./vision/gauge.js";
+import { FEED } from "./vision/feed.js";
 import { lengthOf, settle, trusted } from "./vision/settle.js";
 
 /** Pictures wanted per second of match, and how fast the video goes for it. */
@@ -49,13 +53,14 @@ export function closeVideo(v) {
   v.load();
 }
 
-const strip = canvas(STRIP.w, STRIP.h);
-/** The strip of what the video shows, for a game placed at `rect` in it. */
-export function stripOf(v, rect, g = strip) {
-  const W = v.videoWidth, H = v.videoHeight, k = (rect.w * W) / 1280, kv = (rect.w * H) / 720;
-  g.drawImage(v, rect.x * W + STRIP.x * k, rect.y * H + STRIP.y * kv, STRIP.w * k, STRIP.h * kv, 0, 0, STRIP.w, STRIP.h);
-  return g.getImageData(0, 0, STRIP.w, STRIP.h).data;
+const boards = new Map([STRIP, GAUGE, FEED].map((a) => [a, canvas(a.w, a.h)]));
+/** A part of what the video shows (the strip, the gauge, the bars), for a game placed at `rect` in it. */
+export function partOf(v, rect, a) {
+  const W = v.videoWidth, H = v.videoHeight, k = (rect.w * W) / 1280, kv = (rect.w * H) / 720, g = boards.get(a);
+  g.drawImage(v, rect.x * W + a.x * k, rect.y * H + a.y * kv, a.w * k, a.h * kv, 0, 0, a.w, a.h);
+  return g.getImageData(0, 0, a.w, a.h).data;
 }
+export const stripOf = (v, rect) => partOf(v, rect, STRIP);
 
 async function seek(v, t) {
   const to = Math.min(Math.max(t, 0), Math.max(0, v.duration - 0.05));
@@ -151,7 +156,7 @@ async function pictures(players) {
   return out;
 }
 
-/** Plays from `from` to `to` as fast as the PC follows, giving the strip to `see` about four times per second of the video. */
+/** Plays from `from` to `to` as fast as the PC follows, calling `see` about four times per second of the video. */
 async function watch(v, rect, from, to, see, check) {
   await seek(v, from);
   let last = -1, rate = FAST, slow = 0;
@@ -160,7 +165,7 @@ async function watch(v, rect, from, to, see, check) {
     if (t - last < EVERY * 0.9) return;
     if (last >= 0 && t - last > 0.6) slow++;
     last = t;
-    see(t, stripOf(v, rect));
+    see(t);
     // The PC does not follow: slower, so that enough pictures are seen.
     if (slow >= 4 && rate > SLOW) {
       slow = 0;
@@ -233,14 +238,16 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
     }
     keepRect(hit.rect);
     const start = hit.zero - L, shift = start - m.video.base, films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) });
-    const art = pictures(m.players), end = start + m.duration;
-    await watch(v, hit.rect, Math.max(0, start - 1.5), Math.min(end + 2.5, v.duration - 0.1), (t, px) => {
-      tracker.add(t, px);
+    const art = pictures(m.players), end = start + m.duration, eyes = new Eyes();
+    await watch(v, hit.rect, Math.max(0, start - 1.5), Math.min(end + 2.5, v.duration - 0.1), (t) => {
+      tracker.add(t, stripOf(v, hit.rect));
+      eyes.add(t, partOf(v, hit.rect, GAUGE), partOf(v, hit.rect, FEED));
       onProgress?.({ step: "read", part: Math.min(1, Math.max(0, (t - start) / m.duration)) });
     }, check);
     tracker.end();
     const raw = films.sort((a, b) => b.to - b.from - (a.to - a.from))[0];
     if (!raw) throw new ReadError("not_seen");
+    raw.eyes = eyes.between(raw.zero, raw.from, raw.to);
     const lib = await art, seen = new Map();
     const like = (k, p) => {
       const id = `${k}|${p.weaponId}`;
@@ -249,7 +256,76 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
     };
     const film = settle(raw, m, like);
     if (!film) throw new ReadError("not_seen");
-    return { film, shift: Math.round(shift * 10) / 10, start, trusted: trusted(film) };
+    // The clock seen all along the match places it to a few hundredths of a second.
+    const exact = Math.abs(raw.zero - L - start) < 2 ? raw.zero - L : start;
+    return { film, shift: Math.round((exact - m.video.base) * 100) / 100, start: exact, length: Number.isFinite(v.duration) ? Math.round(v.duration) : null, trusted: trusted(film) };
+  } finally {
+    closeVideo(v);
+  }
+}
+
+/** Seconds between two looks at a recording nobody knows, and how many of them at most. */
+const LOOK = 4.1, LOOKS = 900;
+
+/**
+ * A match in another recording: a teammate's, or the game's replay filmed later through one player's eyes, then another's.
+ * @param {string} src @param {{ rule: string, duration: number, film: any, players: any[] }} m what /api/film/<match> gives
+ * @param {{ onProgress?: (p: { step: "search" | "read", part: number }) => void, signal?: AbortSignal, around?: number | null }} [o] `around`: where the
+ *   times of the file put the match, in seconds, when they tell
+ * @returns {Promise<{ who: number | null, segs: [number, number, number][], eyes: { gauge: any[], kills: any[] }, agree: number }[]>} one per pair of
+ *   eyes; `who`: their place in SplatNet's list, null when nothing tells
+ */
+export async function readView(src, m, { onProgress, signal, around = null } = {}) {
+  const check = () => {
+    if (signal?.aborted) throw new ReadError("stopped");
+  };
+  const v = await openVideo(src), L = lengthOf(m.rule), D = v.duration;
+  try {
+    const a = around === null ? 0 : Math.max(0, around - 600), b = around === null ? D : Math.min(D, around + m.duration + 600), step = Math.max(LOOK, (b - a) / LOOKS);
+    onProgress?.({ step: "search", part: 0 });
+    let rect = null;
+    for (const f of around === null ? [0.5, 0.3, 0.7, 0.15, 0.85, 0.05] : [0.5, 0.62, 0.38, 0.75, 0.25]) {
+      rect = (await clockAround(v, Math.max(0, a + (b - a) * f - 10), check))?.rect ?? null;
+      if (rect) break;
+    }
+    if (!rect) throw new ReadError("no_match");
+    const looks = [];
+    for (let t = a + 0.5; t < b; t += step) {
+      check();
+      await seek(v, t);
+      const px = stripOf(v, rect), c = readClock(px);
+      onProgress?.({ step: "search", part: (t - a) / (b - a) });
+      if (c && c.sure > 0.75) looks.push({ t: v.currentTime, sec: c.sec, dead: readHud(px).icons.map((i) => i.dead > 0.45) });
+    }
+    const film = m.film ?? null, found = placeMatch(stretches(looks), film, { L, len: m.duration, step, end: D });
+    if (!found) throw new ReadError("no_match");
+    // Then each stretch as it is played, for the gauge and the splats of whoever is followed.
+    const total = found.segs.reduce((n, [x, y]) => n + y - x, 0), out = [];
+    let before = 0;
+    for (const seg of found.segs) {
+      const [x, y, m0] = seg, eyes = new Eyes();
+      await watch(v, rect, x, y, (t) => {
+        eyes.add(t, partOf(v, rect, GAUGE), partOf(v, rect, FEED));
+        onProgress?.({ step: "read", part: Math.min(1, (before + t - x) / total) });
+      }, check);
+      before += y - x;
+      const e = eyes.between(x - m0, Math.max(0, m0), Math.min(m.duration, m0 + y - x)), place = film ? whoseEyes(film.ready, e.ready) : null;
+      out.push({ place, segs: [seg], e });
+    }
+    // The stretches through the same eyes are one view; those nothing tells apart stay with the one before.
+    const views = [];
+    for (const o of out) {
+      const same = views.find((w) => w.place === o.place) ?? (o.place === null ? views.at(-1) : null);
+      if (same) {
+        same.segs.push(...o.segs);
+        const last = same.e.gauge.at(-1)?.[0] ?? -1;
+        same.e = { gauge: [...same.e.gauge, ...o.e.gauge.filter(([t]) => t > last)], kills: [...new Set([...same.e.kills, ...o.e.kills.filter((t) => !same.e.kills.some((k) => Math.abs(k - t) < 1))])].sort((p, q) => p - q) };
+      } else views.push(o);
+    }
+    return views.map((w) => {
+      const side = w.place === null ? Number(found.swapped) : w.place < 4 ? 0 : 1;
+      return { who: w.place === null ? null : film.who[w.place], segs: w.segs, eyes: { gauge: w.e.gauge, kills: film ? victims(w.e.kills, film.down, side) : w.e.kills.map((t) => [t, null]) }, agree: found.agree };
+    });
   } finally {
     closeVideo(v);
   }

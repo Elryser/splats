@@ -390,7 +390,7 @@ export class Repo {
   deleteMatches(accountId: string, keys: string[]): number {
     let n = 0;
     this.tx(() => {
-      const st = ["players", "mmr_entries", "reviews", "films"].map((t) => this.db.prepare(`DELETE FROM ${t} WHERE account_id = ? AND match_key = ?`)), m = this.db.prepare("DELETE FROM matches WHERE account_id = ? AND key = ?");
+      const st = ["players", "mmr_entries", "reviews", "films", "film_notes", "film_views"].map((t) => this.db.prepare(`DELETE FROM ${t} WHERE account_id = ? AND match_key = ?`)), m = this.db.prepare("DELETE FROM matches WHERE account_id = ? AND key = ?");
       for (const k of keys) {
         for (const s of st) s.run(accountId, k);
         n += Number(m.run(accountId, k).changes);
@@ -684,6 +684,15 @@ export class Repo {
   }
   dropFilm(accountId: string, key: string): boolean {
     return Number(this.db.prepare("DELETE FROM films WHERE account_id = ? AND match_key = ?").run(accountId, key).changes) > 0;
+  }
+  /** What the player put on a film: their notes, in the order of the match, and the other recordings that show it. */
+  filmExtra(accountId: string, key: string, what: "notes" | "views"): unknown[] {
+    const r = this.db.prepare(`SELECT ${what} AS v FROM film_${what} WHERE account_id = ? AND match_key = ?`).get(accountId, key) as Row | undefined;
+    return r ? JSON.parse(r.v as string) : [];
+  }
+  saveFilmExtra(accountId: string, key: string, what: "notes" | "views", list: unknown[]) {
+    if (list.length) this.db.prepare(`INSERT OR REPLACE INTO film_${what} (account_id, match_key, ${what}) VALUES (?, ?, ?)`).run(accountId, key, JSON.stringify(list));
+    else this.db.prepare(`DELETE FROM film_${what} WHERE account_id = ? AND match_key = ?`).run(accountId, key);
   }
   /** The digests of every film, by match. */
   digests(accountId: string): Map<string, unknown> {
