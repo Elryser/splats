@@ -3,13 +3,29 @@
 import type { Repo, Seat } from "../db/repo.ts";
 import type { MatchRow, Rule } from "../types.ts";
 import { roleNorms, rolesOf } from "../analyze/roles.ts";
-import { digest as inFacts, type Film } from "../ui/js/vision/facts.js";
-import { findings } from "../ui/js/vision/coach.js";
+import { digest as inFacts, type Film, uses } from "../ui/js/vision/facts.js";
+import { findings, phases } from "../ui/js/vision/coach.js";
 
 const SHIFT_KEY = "videoShift", MAX_SHIFTS = 300;
 export type Team = NonNullable<Parameters<typeof findings>[3]>;
 /** One match in a few numbers, with what a coach would point at. */
-const digest = (film: Film, me: number, outcome: string, team?: Team) => ({ ...inFacts(film, me, outcome), found: findings(film, me, outcome, team).map((f) => ({ id: f.id, good: f.good, w: f.weight })) });
+const digest = (film: Film, me: number, outcome: string, seats: Seat[], team?: Team) => ({
+  ...inFacts(film, me, outcome), found: findings(film, me, outcome, team).map((f) => ({ id: f.id, good: f.good, w: f.weight, you: f.who === "you" })), phases: phases(film), together: together(film, seats),
+});
+/** Your team's specials as they were used: alone, or two within a few seconds, and what became of the fight. */
+export function together(film: Film, seats: Seat[]): [string, string | null, "won" | "lost" | "even" | null][] {
+  const id = (k: number) => seats.find((s) => s.ord === film.who[k])?.specialId ?? null, own = uses(film).filter((u) => !u.side);
+  return own.flatMap((u, i) => {
+    const a = id(u.k), next = own.slice(i + 1).filter((x) => x.k !== u.k && x.t - u.t <= 4), out: [string, string | null, "won" | "lost" | "even" | null][] = [];
+    if (!a) return out;
+    if (!u.mates) out.push([a, null, u.fight]);
+    for (const x of next) {
+      const b = id(x.k);
+      if (b) out.push([...[a, b].sort() as [string, string], u.fight ?? x.fight]);
+    }
+    return out;
+  });
+}
 export type Digest = ReturnType<typeof digest>;
 
 /** The eight with their part in the team, and what each part usually does. */
@@ -70,7 +86,7 @@ export function cleanFilm(raw: unknown, seats: Seat[], len: number): Film | null
 export function keepFilm(repo: Repo, acc: string, m: Pick<MatchRow, "key" | "outcome" | "rule">, via: "file" | "obs", film: Film, at = new Date()): Digest | null {
   const seats = repo.seats(acc, m.key), me = seats.find((s) => s.isSelf)?.ord;
   if (me === undefined) return null;
-  const d = digest(film, me, m.outcome, teamOf(repo, acc, m.rule, seats));
+  const d = digest(film, me, m.outcome, seats, teamOf(repo, acc, m.rule, seats));
   repo.saveFilm(acc, m.key, via, film, d, at.toISOString());
   return d;
 }

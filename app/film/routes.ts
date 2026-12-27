@@ -7,6 +7,8 @@ import { chooseRole, type Role, ROLES } from "../analyze/roles.ts";
 import { cleanFilm, cleanNotes, cleanViews, countAgain, type Digest, type FilmView, keepFilm, pastOf, readShifts, saveShift, sidesOf, teamOf } from "./store.ts";
 import { cleanFolders, readVideos, serveVideo, usualFolders, VideoShelf, VIDEOS_KEY } from "./videos.ts";
 import { filmSummary } from "./summary.ts";
+import { twins } from "./twins.ts";
+import type { Film } from "../ui/js/vision/facts.js";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const KEY = /^[\w-]{1,80}$/;
@@ -69,10 +71,26 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     const out = await Promise.all(rows.map(async (m) => ({ key: m.key, len: m.durationSec, digest: digests.get(m.key) as Digest ?? null, video: await videoFor(app, m.playedAt, m.durationSec, shifts) })));
     return json({ items: out, videos: readVideos(app.repo).on, summary: filmSummary(rows, digests) });
   }
-  const one = /^\/api\/film\/([\w-]{1,80})(?:\/(notes|views|role))?$/.exec(p);
+  const one = /^\/api\/film\/([\w-]{1,80})(?:\/(notes|views|role|twins))?$/.exec(p);
   if (!one) return null;
   const m = app.repo.getMatch(acc, one[1]);
   if (!m) return json({ code: "not_found" }, 404);
+  if (one[2] === "twins") {
+    const film = app.repo.film(acc, m.key)?.film as Film | undefined, at = Number(url.searchParams.get("t"));
+    if (!get || !film || !Number.isFinite(at)) return json({ code: "bad_request" }, 400);
+    // The same mode first, then the same map.
+    const films = app.repo.films(acc, m.key), rows = new Map(app.repo.matchRows(acc, films.map((x) => x.key)).map((x) => [x.key, x])), loc = new Localizer(app.repo.lexicon(), app.settings().lang);
+    const found = twins(film, at, films.flatMap((x) => {
+      const r = rows.get(x.key);
+      return r ? [{ key: x.key, film: x.film as Film, same: (r.rule === m.rule ? 0 : 0.5) + (r.stageId === m.stageId ? 0 : 0.2) }] : [];
+    }));
+    if (!found) return json({ code: "bad_request" }, 400);
+    const shifts = readShifts(app.repo), list = await Promise.all(found.list.map(async (x) => {
+      const r = rows.get(x.key)!, video = await videoFor(app, r.playedAt, r.durationSec, shifts);
+      return { ...x, playedAt: r.playedAt, rule: r.rule, stage: loc.name("stage", r.stageId, r.stageName), outcome: r.outcome, len: r.durationSec, video: video?.plays ? { id: video.id, at: video.at } : null };
+    }));
+    return json({ ...found, list, films: films.length });
+  }
   if (one[2]) {
     if (req.method !== "POST") return null;
     const what = one[2] as "notes" | "views" | "role", b = await body();

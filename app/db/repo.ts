@@ -21,7 +21,7 @@ export type UserTeam = {
 /** A player of a match, with their place in SplatNet's list (1.9.5). */
 export type Seat = {
   ord: number; team: string; isSelf: boolean; uid: string | null; name: string; weaponId: string; weaponName: string;
-  kills: number | null; assists: number | null; deaths: number | null; specials: number | null;
+  specialId: string | null; specialName: string | null; kills: number | null; assists: number | null; deaths: number | null; specials: number | null;
 };
 
 type Row = Record<string, unknown>;
@@ -668,10 +668,10 @@ export class Repo {
 
   /** The players of a match with their place in SplatNet's list, which a film refers to (1.9.5). */
   seats(accountId: string, key: string): Seat[] {
-    return (this.db.prepare("SELECT ord, team, is_self, uid, name, weapon_id, weapon_name, kills, assists, deaths, specials FROM players WHERE account_id = ? AND match_key = ? ORDER BY ord").all(accountId, key) as Row[])
+    return (this.db.prepare("SELECT ord, team, is_self, uid, name, weapon_id, weapon_name, special_id, special_name, kills, assists, deaths, specials FROM players WHERE account_id = ? AND match_key = ? ORDER BY ord").all(accountId, key) as Row[])
       .map((r) => ({
         ord: Number(r.ord), team: r.team as string, isSelf: r.is_self === 1, uid: r.uid as string | null, name: r.name as string, weaponId: r.weapon_id as string, weaponName: r.weapon_name as string,
-        kills: r.kills as number | null, assists: r.assists as number | null, deaths: r.deaths as number | null, specials: r.specials as number | null,
+        specialId: r.special_id as string | null, specialName: r.special_name as string | null, kills: r.kills as number | null, assists: r.assists as number | null, deaths: r.deaths as number | null, specials: r.specials as number | null,
       }));
   }
   /** What was read on the game's picture during a match (1.9.5): the film, and the same in a few numbers. */
@@ -681,6 +681,10 @@ export class Repo {
   film(accountId: string, key: string): { at: string; via: string; film: unknown; digest: unknown } | null {
     const r = this.db.prepare("SELECT at, via, film, digest FROM films WHERE account_id = ? AND match_key = ?").get(accountId, key) as Row | undefined;
     return r ? { at: r.at as string, via: r.via as string, film: JSON.parse(r.film as string), digest: JSON.parse(r.digest as string) } : null;
+  }
+  /** Every film but one, to look for the same situation elsewhere. */
+  films(accountId: string, but: string): { key: string; film: unknown }[] {
+    return (this.db.prepare("SELECT match_key, film FROM films WHERE account_id = ? AND match_key <> ?").all(accountId, but) as Row[]).map((r) => ({ key: r.match_key as string, film: JSON.parse(r.film as string) }));
   }
   dropFilm(accountId: string, key: string): boolean {
     return Number(this.db.prepare("DELETE FROM films WHERE account_id = ? AND match_key = ?").run(accountId, key).changes) > 0;

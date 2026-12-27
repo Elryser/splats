@@ -3,7 +3,7 @@
 // points, stay alive while the counter runs, look at the match from where the counter moved. Each one is counted on this very match,
 // says nothing when it is not plain, and comes with the moments that show it. What it is worth depends on the part each player has in
 // the team (analyze/roles.ts): whoever opens may fall first, whoever holds from afar should be the last one standing.
-import { alive, balance, battles, deaths, deathsOf, gaugeAt, left, placeOf, specials, streaks, teamwork, uses, wipes } from "./facts.js";
+import { alive, balance, battles, deaths, deathsOf, fights, gaugeAt, left, placeOf, specials, streaks, teamwork, uses, wipes } from "./facts.js";
 
 /**
  * @typedef {{ from: number, to: number }} Part
@@ -260,6 +260,35 @@ const seenAt = (eyes, t) => !eyes.cover || eyes.cover.some(([a, b]) => t >= a &&
 function fewer(film, side, t) {
   const b = Math.max(0, t - 0.15);
   return alive(film, side, b) < alive(film, 1 - side, b);
+}
+
+/** The same film from the other side: their faults are then found the way yours are. @param {import("./facts.js").Film} film @returns {import("./facts.js").Film} */
+export function flip(film) {
+  const turn = (l) => [...l.slice(4), ...l.slice(0, 4)], swap = (l) => (l ? [l[1], l[0]] : l);
+  return { ...film, who: turn(film.who), sure: swap(film.sure), down: turn(film.down), ready: turn(film.ready), counts: swap(film.counts), hold: swap(film.hold), ink: swap(film.ink), eyes: null };
+}
+/** What makes one of theirs the player to look for first. */
+const TARGET = { picked: 1, again: 1, normDeaths: 1, alone: 0.9, hitYou: 0.9 };
+/** What to make use of on the other side: how they play together, and whom to look for. @param {import("./facts.js").Film} film @param {string} outcome @param {Parameters<typeof findings>[3]} [team] */
+export function against(film, outcome, team) {
+  const f = flip(film), theirs = outcome === "win" ? "loss" : outcome === "loss" ? "win" : outcome;
+  const all = findings(f, -1, theirs, team).filter((x) => !x.good && x.id !== "run");
+  const who = f.who.slice(0, 4).flatMap((ord) => (ord === null ? [] : findings(f, ord, theirs, team).filter((x) => x.who === "you" && TARGET[x.id]).slice(0, 1).map((x) => ({ ...x, ord, weight: x.weight * TARGET[x.id] }))));
+  return { ...pick(all), who: who.sort((a, b) => b.weight - a.weight)[0] ?? null };
+}
+
+/**
+ * The fights by who held the objective when they began: theirs to stop (retake), nobody's (even), yours to keep (hold), each as won, lost,
+ * even; and the takes of each side: how many, their points, their seconds. null without both counters. @param {import("./facts.js").Film} film
+ */
+export function phases(film) {
+  if (!film.counts?.[0] || !film.counts?.[1]) return null;
+  const r = [runs(film, 0), runs(film, 1)], on = (s, t) => r[s].some((x) => t >= x.from - 1 && t <= x.to + 1), out = { retake: [0, 0, 0], even: [0, 0, 0], hold: [0, 0, 0] };
+  for (const f of fights(film)) {
+    if (f.us + f.them < 2) continue;
+    out[on(0, f.from) ? "hold" : on(1, f.from) ? "retake" : "even"][f.result === "won" ? 0 : f.result === "lost" ? 1 : 2]++;
+  }
+  return { ...out, takes: r.map((l) => [l.length, sum(l, (x) => x.points), Math.round(sum(l, (x) => x.to - x.from + 1))]) };
 }
 
 /** The few worth saying: never two on the same theme, what to work on first, then what went well. @param {Finding[]} all */

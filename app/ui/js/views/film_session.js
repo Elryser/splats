@@ -6,27 +6,39 @@ import { fmtTime } from "../format.js";
 import { L } from "./common.js";
 import { createPlayer } from "../film_player.js";
 import { failure, followReading, readFilms, reading, stopReading } from "../film_queue.js";
-import { figures, momentList, seen } from "./film_parts.js";
+import { at, clipMaker, figures, momentList, phaseRows, seen } from "./film_parts.js";
+import { glyph } from "../glyphs.js";
 
 /** What is written beside a death in a digest (vision/facts.js). */
 const FIRST = 1, LOST = 2, TRADED = 4;
-const KINDS = { all: () => true, out: (d) => d[1] < d[2], lost: (d) => d[3] & LOST, first: (d) => d[3] & FIRST };
+const KINDS = { all: (x) => x.kind === "death", out: (x) => x.kind === "death" && x.raw[1] < x.raw[2], lost: (x) => x.kind === "death" && x.raw[3] & LOST, first: (x) => x.kind === "death" && x.raw[3] & FIRST, kills: (x) => x.kind === "kill", row: (x) => x.kind === "kill" && x.end > x.t };
+/** Splats this close to each other are one moment. */
+const ROW = 6;
 
 /** @param {{ key: string, playedAt: string, stageName: string, rule: string, outcome: string }[]} matches the session's, as its page has them */
 export function sessionFilm(ctx, matches) {
   const pc = !ctx.status?.readOnly, info = new Map(matches.map((m) => [m.key, m]));
   const head = h("div", { class: "between fm-head" }), ask = h("div", { class: "fm-ask" }), side = h("div", { class: "fm-side" }), where = h("p", { class: "fm-now muted" }), sums = h("div", { class: "fm-more" });
   const body = h("div", { class: "fm-body" }, side), box = h("section", { class: "card fm", hidden: true }, head, ask, body, sums);
+  const clips = matches.length ? clipMaker(new Date(matches[0].playedAt).toISOString().slice(0, 10)) : null;
   let d = null, player = null, kind = "all", gone = false;
 
   const name = (m) => `${fmtTime(m.playedAt, L())} · ${m.stageName} · ${t(`rulesShort.${m.rule}`)}`;
   /** Each death of the evening, with the recording that holds it. */
-  const all = () => d.items.map((x) => ({ x, m: info.get(x.key) })).filter(({ x, m }) => m && x.digest?.list?.length && x.video?.plays).sort((a, b) => a.m.playedAt.localeCompare(b.m.playedAt)).flatMap(({ x, m }) => {
+  const all = () => d.items.map((x) => ({ x, m: info.get(x.key) })).filter(({ x, m }) => m && x.digest && x.video?.plays).sort((a, b) => a.m.playedAt.localeCompare(b.m.playedAt)).flatMap(({ x, m }) => {
     const clip = { id: x.video.id, start: x.video.at, len: x.len, key: m.key, marks: x.digest.list.map((q) => ({ t: q[0], kind: "death" })) };
-    return x.digest.list.map((q) => ({
+    const rows = [];
+    for (const [s] of x.digest.kills ?? []) {
+      const r = rows.at(-1);
+      if (r && s - r.to <= ROW) {
+        r.to = s;
+        r.n++;
+      } else rows.push({ t: s, to: s, n: 1 });
+    }
+    return [...rows.map((r) => ({ clip, m, t: r.t, end: r.to, kind: "kill", text: t(r.n > 1 ? "film.streak" : "film.killOne", { n: r.n }), where: name(m), tags: [] })), ...x.digest.list.map((q) => ({
       raw: q, clip, m, t: q[0], kind: "death", bad: q[1] < q[2], text: t("film.death", { us: q[1], them: q[2] }), where: name(m),
       tags: [q[3] & FIRST ? ["bad", t("film.first")] : null, q[3] & LOST ? ["bad", t("film.lost")] : null, q[3] & TRADED ? ["good", t("film.traded")] : null].filter(Boolean),
-    }));
+    }))].sort((a, b) => a.t - b.t);
   });
 
   function draw() {
@@ -35,7 +47,7 @@ export function sessionFilm(ctx, matches) {
     box.hidden = false;
     mount(head, h("h2", {}, t("film.evening")), h("span", { class: "muted num" }, t("film.eveningOf", { n: read, of: matches.length })));
     drawAsk(todo);
-    const moments = all(), list = moments.filter((x) => KINDS[kind](x.raw));
+    const moments = all(), list = moments.filter(KINDS[kind]);
     body.className = `fm-body${moments.length ? " video" : ""}`;
     if (moments.length) {
       if (!player) {
@@ -51,7 +63,7 @@ export function sessionFilm(ctx, matches) {
       }
       mount(side,
         h("div", { class: "fm-kinds", role: "group", "aria-label": t("film.kinds") }, Object.keys(KINDS).map((k) => {
-          const n = moments.filter((x) => KINDS[k](x.raw)).length;
+          const n = moments.filter(KINDS[k]).length;
           return n || k === "all" ? h("button", { type: "button", class: "btn-small", "aria-pressed": String(k === kind), onClick: () => {
             player.leave();
             kind = k;
@@ -59,11 +71,12 @@ export function sessionFilm(ctx, matches) {
           } }, t(`film.kind.${k}`), " ", h("b", { class: "num" }, n)) : null;
         })),
         h("button", { type: "button", class: "btn-small primary fm-reel", "aria-pressed": "false", onClick: () => (player.running() ? player.leave() : player.run(list.map((x) => ({ ...seen(x), clip: x.clip })))) }, t("film.reelAll")),
-        momentList(list, { player }));
+        clips && list.length ? h("button", { type: "button", class: "btn-small fm-reel", onClick: () => clips.make(list.map((x) => ({ ...seen(x), clip: x.clip })), t(`film.kind.${kind}`)) }, glyph("clip", 16), t("film.clipAll")) : null, clips?.el,
+        momentList(list, { player, onClip: clips ? (x) => clips.make([{ ...seen(x), clip: x.clip }], `${x.m.stageName} ${at(x.t).replace(":", "-")}`) : null }));
       side.addEventListener("click", () => setTimeout(here, 60));
       here();
     } else mount(side);
-    mount(sums, d.summary.matches ? figures(d.summary) : null);
+    mount(sums, d.summary.matches ? [figures(d.summary), phaseRows(d.summary.phases)] : null);
   }
   /** Which match is on the picture, and the way to its page. */
   function here() {
@@ -107,6 +120,7 @@ export function sessionFilm(ctx, matches) {
   return { el: box, stop() {
     gone = true;
     leave();
+    clips?.stop();
     player?.stop();
   } };
 }

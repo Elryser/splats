@@ -4,7 +4,10 @@ import { createApp } from "../app/app.ts";
 import { handle } from "../app/server/server.ts";
 import { cleanFolders, serveVideo, spanOf, timeInName, VideoShelf } from "../app/film/videos.ts";
 import { cleanFilm, cleanNotes, cleanViews, readShifts } from "../app/film/store.ts";
-import { filmSummary, gap } from "../app/film/summary.ts";
+import { comesBack, filmSummary, gap, specialPairs } from "../app/film/summary.ts";
+import { together } from "../app/film/store.ts";
+import { distance, NEAR, stateOf, twins } from "../app/film/twins.ts";
+import { battles, type Film } from "../app/ui/js/vision/facts.js";
 
 const at = (y: number, mo: number, d: number, h: number, mi: number, s = 0) => new Date(y, mo - 1, d, h, mi, s).getTime();
 
@@ -138,7 +141,7 @@ Deno.test("a film goes with its match", async () => {
 });
 
 Deno.test("a film whose players are not those of the match is refused, or keeps only the places known", () => {
-  const seat = (ord: number, team: string) => ({ ord, team, isSelf: ord === 0, uid: null, name: "", weaponId: "", weaponName: "", kills: 0, assists: 0, deaths: 0, specials: 0 });
+  const seat = (ord: number, team: string) => ({ ord, team, isSelf: ord === 0, uid: null, name: "", weaponId: "", weaponName: "", specialId: null, specialName: null, kills: 0, assists: 0, deaths: 0, specials: 0 });
   const seats = [0, 1, 2, 3].map((o) => seat(o, "mine")).concat([4, 5, 6, 7].map((o) => seat(o, "other1"))), ok = { v: 1, who: [0, 0, 2, 9, 4, 5, 6, 7] };
   assertEquals(cleanFilm(ok, seats, 100)!.who, [0, null, 2, null, 4, 5, 6, 7]);
   assertEquals([cleanFilm(null, seats, 100), cleanFilm({ v: 2, who: ok.who }, seats, 100), cleanFilm({ v: 1, who: [9, 9, 9, 9, 4, 5, 6, 7] }, seats, 100)], [null, null, null]);
@@ -166,4 +169,38 @@ Deno.test("many films: sums, and what chance cannot explain", () => {
   assertEquals(gap([1, 3], [2, 9]), null);
   assert_(Math.abs(gap([5, 10], [5, 10])!) < 1e-9);
   assertEquals(filmSummary(rows, new Map()).need, 8);
+});
+
+type S = [number, number][];
+const film = (over: Partial<Film> = {}): Film => ({
+  v: 1, len: 300, who: [0, 1, 2, 3, 4, 5, 6, 7], sure: [true, true], down: Array.from({ length: 8 }, () => [] as S), ready: Array.from({ length: 8 }, () => [] as S), counts: null, hold: [[], []], blind: [], ink: [null, null],
+  check: { seen: 0, of: 0, off: 0, covered: 1 }, eyes: null, ...over,
+});
+const dn = (...t: number[]): S => t.map((x) => [x, x + 8]);
+
+Deno.test("films: the specials that go well together, over several matches", () => {
+  const seats = Array.from({ length: 8 }, (_, ord) => ({ ord, team: ord < 4 ? "mine" : "other1", isSelf: !ord, uid: null, name: "", weaponId: "", weaponName: "", specialId: ["Zooka", "Wave", "Zooka", "Rain"][ord] ?? "X", specialName: null, kills: 0, assists: 0, deaths: 0, specials: 0 }));
+  // Two together before a fight won, then one alone before a fight lost; theirs do not count.
+  const f = film({ down: [dn(103), dn(104), [], [], dn(53), dn(54), [], []], ready: [[[40, 50]], [[45, 51]], [], [[90, 100]], [[90, 100]], [], [], []] });
+  assertEquals(together(f, seats), [["Wave", "Zooka", "won"], ["Rain", null, "lost"]]);
+  const one = { together: together(f, seats) }, table = specialPairs([one, one, one]);
+  assertEquals(table.map((x) => [x.a, x.b, x.won, x.lost]), [["Wave", "Zooka", 3, 0], ["Rain", null, 0, 3]]);
+  assertEquals(specialPairs([one, one]), []);
+});
+
+Deno.test("films: what comes back from one to the next", () => {
+  const d = (outcome: string, ...ids: string[]) => ({ outcome, found: ids.map((id) => ({ id, good: id === "duo", w: 1, you: id === "again" })) });
+  const l = comesBack([d("loss", "again", "solo"), d("win", "duo"), d("loss", "again"), d("loss", "again", "duo"), d("win", "late")]);
+  assertEquals(l.map((x) => [x.id, x.n, x.win, x.loss, x.good, x.you]), [["again", 3, 0, 3, false, true], ["duo", 2, 1, 1, true, false]]);
+});
+
+Deno.test("films: the same situation in another match, the other outcome first", () => {
+  // Four against four, two specials ready each time; lost here.
+  const ready = [[[40, 60]], [[40, 60]], [], [], [], [], [], []] as S[], lost = film({ down: [dn(50), dn(51), [], [], [], [], [], []], ready });
+  const won = film({ down: [[], [], [], [], dn(50), dn(52), [], []], ready }), later = film({ down: [dn(45), dn(44), [], [], dn(53), dn(54), [], []], ready });
+  const t = twins(lost, 50, [{ key: "same", film: lost, same: 0 }, { key: "won", film: won, same: 0.5 }, { key: "both", film: later, same: 0.2 }])!;
+  assertEquals([t.result, t.state.us, t.state.ready, t.list.map((x) => [x.key, x.result]), t.seen], ["lost", 4, [2, 0], [["won", "won"], ["same", "lost"], ["both", "lost"]], [1, 2, 0]]);
+  assertEquals(twins(lost, 200, []), null);
+  const at = (f: Film) => stateOf(f, battles(f)[0]);
+  assert_(distance(at(lost), at(won)) === 0 && distance(at(lost), { ...at(lost), us: 2 }) > NEAR);
 });

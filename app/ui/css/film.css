@@ -1,5 +1,6 @@
 /* The film of a match (1.9.5): a strip of time, the moments, and the recording when there is one. */
 .fm { display: grid; gap: 18px; }
+.fm > div:empty { display: none; }
 .fm-head h2 { margin: 0; }
 .fm-warn { margin: 0; color: var(--loss); font-weight: 600; }
 .fm-ask { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
@@ -44,7 +45,8 @@
 .fm-tags { display: flex; flex-wrap: wrap; gap: 1px 12px; margin: 2px 0 0 44px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
 .fm-tags .bad { color: var(--loss); }
 .fm-tags .good { color: var(--win); }
-.fm-edit { position: absolute; right: 6px; top: 6px; display: flex; gap: 2px; opacity: 0; }
+.fm-edit { position: absolute; right: 6px; top: 6px; display: flex; gap: 2px; opacity: 0; background: var(--surface-2); border-radius: 12px; }
+.fm-edit:empty { display: none; }
 .fm-moments li:hover .fm-edit, .fm-moments li:focus-within .fm-edit { opacity: 1; }
 
 .fm-time { --lab: 128px; }
@@ -162,23 +164,33 @@
 .fm-add-body:empty { display: none; }
 .fm-found { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: 100%; }
 .fm-found li { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
-.fm-coach { display: grid; gap: 12px; }
+.fm-coach { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.fm-coach > div { display: grid; gap: 14px; }
+.fm-coach > div:empty { display: none; }
+.fm-coach > div:first-child:last-child, .fm-coach > div:first-child:has(+ div:empty) { grid-column: 1 / -1; }
 .fm-work { background: var(--surface-2); border-radius: 18px; padding: 18px 20px; }
-.fm-work ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
-.fm-work li { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 6px 16px; align-items: start; }
-.fm-work li > div { max-width: 78ch; }
+.fm-work ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 18px; }
+.fm-work li { display: grid; gap: 9px; justify-items: start; }
 .fm-work strong { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.4; }
 .fm-work p { margin: 3px 0 0; font-size: 14px; line-height: 1.45; }
-.fm-who1 { font-size: 13px; font-weight: 800; color: var(--loss); padding-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fm-work.good .fm-who1 { color: var(--win); }
-.fm-work.good ul { gap: 8px; }
-.fm-work.good li { align-items: center; }
+.fm-who1 { display: block; font-size: 12.5px; font-weight: 800; color: var(--loss); margin-bottom: 2px; }
 .fm-work li.good .fm-who1 { color: var(--win); }
+.fm-work li.good { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 14px; }
 .fm-work .fm-past { color: var(--loss); font-weight: 700; }
 .fm-rest summary { cursor: pointer; font-weight: 700; padding: 4px 2px; }
 .fm-rest .fm-work { margin-top: 8px; }
 .fm-rest .fm-work ul { margin-top: 0; }
 .fm-role { min-height: 0; height: 32px; padding: 0 30px 0 12px; font-size: 13.5px; font-weight: 700; width: auto; }
+.fm-work.them .fm-who1 { color: var(--text); }
+.fm-clipping { font-size: 14px; }
+.fm-phases { background: var(--surface-2); border-radius: 16px; padding: 14px 18px; display: grid; gap: 10px; }
+.fm-phase { display: grid; grid-template-columns: 285px minmax(80px, 1fr) minmax(190px, auto); gap: 6px 18px; align-items: center; font-size: 14px; }
+.fm-phase strong { margin-right: 8px; }
+.fm-phase .fm-share { height: 10px; margin: 0; }
+.fm-phases p { margin: 0; font-size: 14px; }
+.fm-twins li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+.fm-twins .won strong { color: var(--win); }
+.fm-twins .lost strong { color: var(--loss); }
 .fm [hidden], .vp [hidden], .rv-film [hidden] { display: none !important; }
 
 /* ---- the player */
@@ -262,6 +274,12 @@
   .fm-body.video { grid-template-columns: minmax(0, 1fr); grid-template-areas: "video" "time" "side"; }
   .fm-body.video .fm-moments { flex: none; max-height: 420px; }
 }
+@media (max-width: 980px) { .fm-coach { grid-template-columns: minmax(0, 1fr); } }
+/* No pointer to hover with: the buttons of a moment stay in sight, on its right. */
+@media (hover: none) {
+  .fm-edit { opacity: 1; flex-direction: column; top: 0; bottom: 0; justify-content: center; background: none; }
+  .fm-moments li:has(.fm-edit > *) > button { padding-right: 56px; }
+}
 @media (max-width: 720px) {
   .fm-time { --lab: 30px; }
   .fm-row .fm-label { padding: 0; }
@@ -272,8 +290,13 @@
   .fm-moments { grid-template-columns: 1fr; }
   .fm-body.video .fm-moments { max-height: none; overflow: visible; padding: 0; }
   .fm-work { padding: 16px; }
-  .fm-work li { grid-template-columns: minmax(0, 1fr); }
-  .fm-work li .btn-small { justify-self: start; }
+  .fm-work li.good { grid-template-columns: minmax(0, 1fr); }
+  .fm-tip .fm-tip-more { display: none; }
+  .fm-phase { grid-template-columns: 1fr auto; }
+  .fm-phase .fm-share { grid-column: 1 / -1; order: 3; }
+  .fm-phase .muted { display: block; font-size: 12.5px; }
+  .fm-twins li { grid-template-columns: 1fr auto; }
+  .fm-twins li > div { grid-column: 1 / -1; }
   .fm-figs { grid-template-columns: 1fr 1fr; gap: 8px; }
   .fm-fig { padding: 12px; }
   .fm-fig strong { font-size: 20px; }

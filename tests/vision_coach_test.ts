@@ -1,5 +1,5 @@
 import { assert_, assertEquals } from "./_assert.ts";
-import { findings, pick, runs, short, wording } from "../app/ui/js/vision/coach.js";
+import { against, findings, flip, phases, pick, runs, short, wording } from "../app/ui/js/vision/coach.js";
 
 type Film = Parameters<typeof findings>[0];
 type S = [number, number][];
@@ -8,7 +8,7 @@ const quiet = (over: Partial<Film> = {}): Film => ({
   v: 1, len: 300, who: [0, 1, 2, 3, 4, 5, 6, 7], sure: [true, true], down: Array.from({ length: 8 }, () => [] as S), ready: Array.from({ length: 8 }, () => [] as S), counts: null, hold: [[], []], blind: [], ink: [null, null],
   check: { seen: 0, of: 0, off: 0, covered: 1 }, eyes: null, ...over,
 });
-const at = (...t: number[]): S => t.map((x) => [x, x + 8]);
+const at = (...t: number[]): S => t.map((x) => [x, x + 8]), dead = at;
 const ids = (f: Film, outcome = "loss") => findings(f, 0, outcome).map((x) => x.id);
 const one = (f: Film, id: string, outcome = "loss") => findings(f, 0, outcome).find((x) => x.id === id);
 
@@ -81,6 +81,23 @@ Deno.test("the coach judges each player by their part in the team", () => {
   // Staying alive is not a fault for the one behind.
   const hidden = quiet({ down: [at(30, 90), at(10, 40, 70, 100, 130, 160, 190, 220), at(20, 50, 80, 110, 140, 170, 200, 230), at(25, 55, 85, 115, 145, 175, 205, 235), [], [], [], []] });
   assertEquals([found(hidden, 0).some((x) => x.id === "front"), found(hidden, 0, ["back", ...all.slice(1)]).some((x) => x.id === "front")], [true, false]);
+});
+
+Deno.test("the coach: the other side, seen the way yours is", () => {
+  const f = quiet({ down: [dead(20), [], [], [], at(50, 90, 130), at(43, 83, 123), [], dead(60, 150, 210)], ready: [[], [], [], [], [[30, 40]], [], [], []], counts: [Array.from({ length: 80 }, (_, i) => [45 + i * 1.2, 99 - i] as [number, number]), [[1, 99]]] });
+  assertEquals([flip(flip(f)), flip(f).who], [{ ...f, eyes: null }, [4, 5, 6, 7, 0, 1, 2, 3]]);
+  // They come one short, and one of them gets caught alone.
+  const a = against(f, "win", {});
+  assertEquals([[...a.work, ...a.rest].find((x) => x.id === "trickle")!.v, a.who!.ord, a.who!.id], [{ n: 3, of: 6 }, 4, "picked"]);
+  assert_([...a.work, ...a.rest].every((x) => !x.good && x.who === "team"));
+});
+
+Deno.test("the coach: the fights by who holds the objective", () => {
+  // Yours runs from 45 to 60, theirs from 100 to 115.
+  const count = (from: number): S => [[0, 100], ...Array.from({ length: 15 }, (_, i) => [from + i, 99 - i] as [number, number])];
+  const f = quiet({ counts: [count(45), count(100)], down: [at(20, 108), at(21), [], [], at(50, 105), at(51), [], []] });
+  assertEquals(phases(f), { retake: [0, 0, 1], even: [0, 1, 0], hold: [1, 0, 0], takes: [[1, 15, 15], [1, 15, 15]] });
+  assertEquals(phases(quiet()), null);
 });
 
 Deno.test("the coach never says the same thing twice", () => {

@@ -7,10 +7,12 @@ import { t } from "../i18n.js";
 import { copyText } from "./common.js";
 import { placeOf } from "../vision/facts.js";
 import { trusted } from "../vision/settle.js";
+import { glyph } from "../glyphs.js";
 import { createPlayer } from "../film_player.js";
 import { failure, followReading, readFilms, reading, stopReading } from "../film_queue.js";
-import { at, cast, deathItems, eight, fightItems, figures, killItems, momentList, moments, runItems, seen, specialItems, timeline, workOn } from "./film_parts.js";
+import { at, cast, clipMaker, deathItems, eight, fightItems, figures, killItems, momentList, moments, phaseRows, runItems, seen, specialItems, timeline, workOn } from "./film_parts.js";
 import { eyesBar, viewPanel } from "./film_views.js";
+import { twinPanel } from "./film_twins.js";
 
 const LISTS = ["all", "deaths", "kills", "fights", "runs", "specials", "notes"];
 
@@ -19,7 +21,8 @@ export function filmBlock(ctx, m) {
   const path = `/api/film/${encodeURIComponent(m.key)}`, pc = !ctx.status?.readOnly;
   const head = h("div", { class: "between fm-head" }), warn = h("p", { class: "fm-warn", hidden: true }), eyes = h("div", {}), extra = h("div", {}), side = h("div", { class: "fm-side" }), time = h("div", { class: "fm-under-video" }), more = h("div", { class: "fm-more" });
   const body = h("div", { class: "fm-body" }, side, time), box = h("section", { class: "card fm", id: "film", hidden: true }, head, warn, eyes, extra, body, more);
-  let d = null, player = null, line = null, panel = null, gone = false, who = null, what = "all", wall = false, shown = null, noteWho = null;
+  const clips = clipMaker([m.stageName, t(`rulesShort.${m.rule}`)].join(" "));
+  let d = null, player = null, line = null, panel = null, twin = null, gone = false, who = null, what = "all", wall = false, shown = null, noteWho = null;
 
   const keep = async (notes) => {
     const r = await ctx.api.post(`${path}/notes`, { notes }).catch(() => null);
@@ -49,7 +52,7 @@ export function filmBlock(ctx, m) {
       const r = await ctx.api.post(`${path}/role`, { who: ord, role }).catch(() => null);
       if (r) draw(r);
     } : null }) : null);
-    mount(extra, panel?.el);
+    mount(extra, panel?.el, twin?.el);
     line = film ? timeline(d, who, { notes, onWho: look, onPick: all.length ? (s) => player.go(s) : null }) : null;
 
     const lists = film ? { all: moments(d, who), deaths: deathItems(d, who), kills: killItems(d, who), fights: fightItems(d), runs: runItems(d), specials: specialItems(d, who) } : { all: [] };
@@ -63,7 +66,7 @@ export function filmBlock(ctx, m) {
     mount(more, film ? [workOn(d, who, player ? (parts) => {
       player.run(parts);
       player.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    } : null), figures(who === c.me ? d.digest : seatFigures(d, who)), eight(d, who, look)] : null, film && film.sure[0] === false && placeOf(film, c.me) !== null ? whoAmI() : null,
+    } : null), figures(who === c.me ? d.digest : seatFigures(d, who)), phaseRows(d.digest.phases), eight(d, who, look)] : null, film && film.sure[0] === false && placeOf(film, c.me) !== null ? whoAmI() : null,
       film && d.video?.plays && pc ? h("p", { class: "fm-again" }, h("button", { type: "button", class: "btn-small", onClick: () => readFilms([m.key]) }, t("film.readAgain")), progress()) : null);
   }
 
@@ -127,10 +130,28 @@ export function filmBlock(ctx, m) {
         const button = e.target;
         button.textContent = t(await copyText(notesText()) ? "studio.copied" : "studio.notCopied");
       } }, t("film.copyNotes")) : null,
+      // The same list as one video, to send: the splats of a match, or the moments to talk about.
+      clips && player && now.length && what !== "all" ? h("button", { type: "button", class: "btn-small fm-reel", onClick: () => toClip(now, t(`film.l.${what}`), lists) }, glyph("clip", 16), t("film.clipAll")) : null,
+      clips?.el,
       now.length ? momentList(clip ? now.map((x) => ({ ...x, clip: { ...at1(x.t), marks: lists.all.map((y) => ({ t: y.t, kind: y.kind, text: y.note?.text, draw: y.note?.draw })) } })) : now, {
         player, line, onEdit: pc && player ? (n) => player.go(n.t, false).then(() => player.write(true, n)) : null, onDrop: (n) => keep((d.notes ?? []).filter((x) => !same(x, n))),
+        onClip: clips && player ? (x) => toClip([x], at(x.t).replace(":", "-"), lists) : null, onTwin: (x) => {
+          twin = twinPanel(ctx, path, x, { onPlay: (part) => {
+            player.run([part]);
+            player.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }, onClose: () => {
+            twin = null;
+            draw(d);
+          } });
+          mount(extra, panel?.el, twin.el);
+          extra.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        },
       }) : null,
       film || !d.video ? null : unread());
+  }
+  function toClip(list, name, lists) {
+    const marks = lists.notes.map((y) => ({ t: y.t, kind: y.kind, draw: y.note?.draw }));
+    clips.make(list.map((x) => ({ ...(x.kind === "note" ? { from: Math.max(0, x.t - 3), to: x.t + 4 } : seen(x)), clip: { ...at1(x.t), marks } })), name);
   }
   /** The notes as a message: the match, then a line per note, with who it is for. */
   function notesText() {
@@ -196,7 +217,7 @@ export function filmBlock(ctx, m) {
     if (s.now === m.key && !d.film && side.querySelector(".fm-ask .primary")) return draw(d);
     box.querySelectorAll(".fm-reading").forEach((e) => e.follow?.(s));
   });
-  ctx.api.get(path).then((x) => !gone && draw(x)).catch(() => {});
+  ctx.api.get(path).then((x) => !gone && draw(x), () => {});
   return { el: box,
     /** From the page: one more recording of this match. */
     add: () => {
@@ -207,6 +228,7 @@ export function filmBlock(ctx, m) {
       gone = true;
       leave();
       panel?.stop();
+      clips?.stop();
       player?.stop();
     } };
 }

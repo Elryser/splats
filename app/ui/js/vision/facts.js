@@ -266,6 +266,8 @@ export function digest(film, me, outcome) {
   return {
     // Each death: when, how many stood on each side, and what came with it (1 first to fall, 2 special lost, 4 traded).
     list: d.map((x) => [x.t, x.us, x.them, (x.first ? 1 : 0) | (x.special ? 2 : 0) | (x.traded ? 4 : 0)]),
+    // Each splat of the player, when their eyes were seen: when, and whose.
+    kills: (film.eyes?.kills ?? []).map(([t, p]) => [t, p === null ? null : film.who[p]]),
     deaths: d.length, out: d.filter((x) => x.us < x.them).length, even: d.filter((x) => x.us === x.them).length, up: d.filter((x) => x.us > x.them).length,
     first: d.filter((x) => x.first).length, group: mine.filter((f) => f.us > 1).length, traded: d.filter((x) => x.traded).length,
     lost: sp?.lost ?? null, held: sp?.avg ?? null, specials: sp?.n ?? null,

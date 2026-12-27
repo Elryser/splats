@@ -5,7 +5,8 @@ import { t } from "../i18n.js";
 import { fmtDuration } from "../format.js";
 import { weaponIcon } from "../img.js";
 import { aliveSteps, battles, deathsOf, fights, gaugeAt, left, placeOf, specials, streaks, turning, uses, wipes } from "../vision/facts.js";
-import { findings, pick, runs, wording } from "../vision/coach.js";
+import { against, findings, pick, runs, wording } from "../vision/coach.js";
+import { clipType, fileName, joined, recordClip, save } from "../film_clip.js";
 import { num } from "./common.js";
 import { AFTER, BEFORE } from "../film_player.js";
 import { glyph } from "../glyphs.js";
@@ -64,7 +65,7 @@ export function timeline(d, who, { onPick, onWho, notes = [] } = {}) {
   const say = (s) => {
     const u = steps.findLast(([x]) => x <= s) ?? steps[0], a = left(film, 0, s), b = left(film, 1, s);
     return [h("b", {}, at(s)), h("span", {}, t("film.vs", { us: u[1], them: u[2] })), a === null && b === null ? null : h("span", { class: "muted" }, `${a ?? "–"} | ${b ?? "–"}`),
-      h("span", { class: "muted" }, t("film.readyVs", { us: readyAt(0, s), them: readyAt(1, s) }))];
+      h("span", { class: "muted fm-tip-more" }, t("film.readyVs", { us: readyAt(0, s), them: readyAt(1, s) }))];
   };
   const show = (s, soft) => {
     line.hidden = false;
@@ -160,7 +161,7 @@ export function killItems(d, who) {
 export function fightItems(d) {
   const c = cast(d);
   return battles(d.film).filter((f) => f.us + f.them > 1).map((f) => ({
-    t: f.from, end: f.to, kind: f.result === "won" ? "turn-us" : f.result === "lost" ? "turn-them" : "even", bad: f.result === "lost",
+    t: f.from, end: f.to, battle: true, kind: f.result === "won" ? "turn-us" : f.result === "lost" ? "turn-them" : "even", bad: f.result === "lost",
     text: f.result === "even" ? t("film.fightEven", { n: f.us }) : t(f.result === "won" ? "film.fightWon" : "film.fightLost", { us: f.them, them: f.us }),
     tags: [
       ["", t("film.openedBy", { name: c.name(d.film.who[f.opener]) })], f.ready[0] || f.ready[1] ? ["", t("film.readyVs", { us: f.ready[0], them: f.ready[1] })] : null,
@@ -205,27 +206,72 @@ export const found = (d, who) => findings({ ...d.film, eyes: cast(d).eyes(who) }
 export function workOn(d, who, play) {
   const c = cast(d), { work, well, rest } = pick(found(d, who));
   if (!work.length && !well.length) return null;
+  const show = (parts) => (!parts.length ? null : play ? h("button", { type: "button", class: "btn-small", onClick: () => play(parts) }, glyph("play", 14), t("film.workShow", { n: parts.length })) : h("span", { class: "muted num" }, parts.map((p) => at(p.from)).join(" · ")));
+  const item = (who1, fact, tip, parts, o = {}) => h("li", { class: o.good ? "good" : null }, h("div", {}, h("span", { class: "fm-who1" }, who1), h("strong", {}, fact), tip ? h("p", { class: "muted" }, tip) : null, o.often ? h("p", { class: "fm-past" }, o.often) : null), show(parts));
   const line = (x) => {
     const { fact, advice } = told(x, d.key, c.name), n = d.past?.found[x.id] ?? 0, often = !x.good && (x.who === "team" || who === c.me) && d.past.n >= 5 && n >= 3 && n / d.past.n >= 0.4;
-    return h("li", {}, h("span", { class: "fm-who1" }, x.who === "team" ? t("film.team") : c.name(who)),
-      h("div", {}, h("strong", {}, fact), advice ? h("p", { class: "muted" }, advice) : null, often ? h("p", { class: "fm-past" }, t("film.past", { n, of: d.past.n })) : null),
-      !x.parts.length ? null : play ? h("button", { type: "button", class: "btn-small", onClick: () => play(x.parts) }, glyph("play", 14), t("film.workShow", { n: x.parts.length })) : h("span", { class: "muted num" }, x.parts.map((p) => at(p.from)).join(" · ")));
+    return item(x.who === "team" ? t("film.team") : c.name(who), fact, advice, x.parts, { good: x.good, often: often ? t("film.past", { n, of: d.past.n }) : null });
   };
-  const more = [...rest.filter((x) => !x.good), ...rest.filter((x) => x.good)];
+  const more = [...rest.filter((x) => !x.good), ...rest.filter((x) => x.good)], theirs = against(d.film, d.outcome, { players: d.players, norms: d.norms });
+  const them = [...(theirs.who ? [item(c.name(theirs.who.ord), told(theirs.who, d.key, c.name).fact, t(`film.aim.${theirs.who.id}`), theirs.who.parts)] : []), ...theirs.work.map((x) => {
+    const id = x.id === "wipe" && x.v.n === 0 ? "wipe0" : x.id;
+    return item(t("film.them"), t(`film.their.${id}`, { ...x.v, name: x.v.ord === undefined ? "" : c.name(x.v.ord) }), t(`film.use.${x.id}`), x.parts);
+  })];
   return h("div", { class: "fm-coach" },
-    work.length ? h("section", { class: "fm-work" }, h("h3", {}, t("film.work")), h("ul", {}, work.map(line))) : null,
-    well.length ? h("section", { class: "fm-work good" }, h("h3", {}, t("film.well")), h("ul", {}, well.map(line))) : null,
-    more.length ? h("details", { class: "fm-rest" }, h("summary", {}, t("film.rest", { n: more.length })), h("div", { class: "fm-work" }, h("ul", {}, more.map((x) => {
-      const li = line(x);
-      if (x.good) li.classList.add("good");
-      return li;
-    })))) : null);
+    h("div", {}, work.length ? h("section", { class: "fm-work" }, h("h3", {}, t("film.work")), h("ul", {}, work.map(line))) : null,
+      well.length ? h("section", { class: "fm-work" }, h("h3", {}, t("film.well")), h("ul", {}, well.map(line))) : null),
+    h("div", {}, them.length ? h("section", { class: "fm-work them" }, h("h3", {}, t("film.against")), h("ul", {}, them)) : null,
+      more.length ? h("details", { class: "fm-rest" }, h("summary", {}, t("film.rest", { n: more.length })), h("div", { class: "fm-work" }, h("ul", {}, more.map(line)))) : null));
 }
 
 const share = (parts) => {
   const all = parts.reduce((n, p) => n + p.v, 0) || 1;
   return h("div", { class: "fm-share", "aria-hidden": "true" }, parts.map((p) => (p.v ? h("i", { class: p.c, style: { width: pc(p.v, all) } }) : null)));
 };
+
+/** The fights by who held the objective: what you do when they score, when nobody does, when you do. One match, or many summed. */
+export function phaseRows(p) {
+  if (!p) return null;
+  const per = ([n, points]) => (n ? Math.round(points / n) : 0);
+  return h("div", { class: "fm-phases" }, ["retake", "even", "hold"].map((k) => {
+    const [w, l, e] = p[k];
+    return h("div", { class: "fm-phase" }, h("div", {}, h("strong", {}, t(`film.phase.${k}`)), h("span", { class: "muted" }, t(`film.phase.${k}Help`))), share([{ v: w, c: "us" }, { v: e, c: "even" }, { v: l, c: "them" }]), h("span", { class: "num" }, w + l + e ? t("film.wonOf", { n: w, of: w + l + e }) : "–"));
+  }), p.takes[0][0] || p.takes[1][0] ? h("p", { class: "muted" }, t("film.takes", { us: per(p.takes[0]), them: per(p.takes[1]) })) : null);
+}
+
+/**
+ * Makes a video of moments and hands it to the downloads. `el` says how far it is. null when this browser cannot.
+ * @param {string} name of the match, for the file
+ */
+export function clipMaker(name) {
+  if (!clipType()) return null;
+  const word = h("span", { role: "status" }), bar = h("i", {}), cancel = h("button", { type: "button", class: "btn-small", onClick: () => job?.abort() }, t("common.cancel"));
+  const el = h("div", { class: "fm-reading fm-clipping", hidden: true }, h("div", { class: "between" }, word, cancel), h("div", { class: "fm-bar" }, bar));
+  let job = null;
+  return { el, async make(parts, what) {
+    if (job) return;
+    const len = joined(parts).reduce((n, p) => n + p.to - p.from, 0);
+    job = new AbortController();
+    el.hidden = cancel.hidden = false;
+    el.lastChild.hidden = false;
+    bar.style.width = "0";
+    const said = (p) => (word.textContent = `${t("film.clipping", { p: Math.round(p * 100) })} · ${t("film.clipHelp", { len: at(len) })}`);
+    said(0);
+    try {
+      const r = await recordClip(parts, { signal: job.signal, onProgress: (p) => {
+        said(p);
+        bar.style.width = `${p * 100}%`;
+      } });
+      if (r) save(r.blob, `${fileName(`${name} ${what}`)}.${r.ext}`);
+      word.textContent = r ? t("film.clipDone") : "";
+      el.hidden = !r;
+    } catch {
+      word.textContent = t("film.clipFail");
+    }
+    job = null;
+    cancel.hidden = el.lastChild.hidden = true;
+  }, stop: () => job?.abort() };
+}
 
 /** One match or many in a few figures: the fights, the time spent more or fewer, who falls first, your specials. `d`: a digest or a sum of them. */
 export function figures(d) {
@@ -259,7 +305,7 @@ export function eight(d, who, onWho) {
 export const seen = (x) => ({ from: Math.max(-2, x.t - (x.kind === "kill" ? BEFORE / 2 : BEFORE)), to: (x.end ?? x.t) + AFTER });
 
 /** The moments as a list. With a recording: a picture of each, and one touch goes there. */
-export function momentList(list, { player, line, onEdit, onDrop }) {
+export function momentList(list, { player, line, onEdit, onDrop, onClip, onTwin }) {
   return h("ol", { class: "fm-moments" }, list.map((x) => {
     const shot = player ? h("canvas", { width: 128, height: 72, "aria-hidden": "true" }) : null;
     if (shot) player.thumbs.later(`/api/videos/${x.clip.id}`, player.fileTime(x.clip, Math.max(0, x.t - (x.kind === "note" ? 0 : 0.8))) ?? 0, shot);
@@ -272,9 +318,11 @@ export function momentList(list, { player, line, onEdit, onDrop }) {
         player.go(x.kind === "note" ? x.t : seen(x).from, x.kind !== "note");
         if (e.detail) player.focus({ preventScroll: true });
       }, ...here }, body) : h("div", here, body),
-      x.note && onEdit ? h("span", { class: "fm-edit" },
-        h("button", { type: "button", class: "vp-b", "aria-label": t("film.noteEdit"), title: t("film.noteEdit"), onClick: () => onEdit(x.note) }, glyph("pen", 17)),
-        h("button", { type: "button", class: "vp-b", "aria-label": t("film.noteDrop"), title: t("film.noteDrop"), onClick: () => onDrop(x.note) }, "×")) : null);
+      h("span", { class: "fm-edit" },
+        x.battle && onTwin ? h("button", { type: "button", class: "vp-b", "aria-label": t("film.twins"), title: t("film.twins"), onClick: () => onTwin(x) }, glyph("twin", 17)) : null,
+        onClip && x.clip ? h("button", { type: "button", class: "vp-b", "aria-label": t("film.clip"), title: t("film.clip"), onClick: () => onClip(x) }, glyph("clip", 17)) : null,
+        x.note && onEdit ? [h("button", { type: "button", class: "vp-b", "aria-label": t("film.noteEdit"), title: t("film.noteEdit"), onClick: () => onEdit(x.note) }, glyph("pen", 17)),
+          h("button", { type: "button", class: "vp-b", "aria-label": t("film.noteDrop"), title: t("film.noteDrop"), onClick: () => onDrop(x.note) }, "×")] : null));
   }));
 }
 
