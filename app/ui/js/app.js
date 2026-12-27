@@ -7,6 +7,7 @@ import { createTicker } from "./ticker.js";
 import { updateBanner } from "./update.js";
 import { friendsMenu } from "./friends_menu.js";
 import { keepFresh } from "./fresh.js";
+import { glyph } from "./glyphs.js";
 import { blurBehind } from "./backdrop.js";
 import { chatById, pickChat } from "./deepcut_chats.js";
 import { applyColors, applyTheme, earlyTheme } from "./theme.js";
@@ -226,21 +227,21 @@ function accountMenu(acc) {
       route();
     };
     mount(menu,
-      item(t("account.profile"), () => {
+      item([glyph("profile", 24), t("account.profile")], () => {
         close();
         ctx.navigate("#/profile");
       }, { class: "menu-item me" }),
-      item(t("account.settings"), () => {
+      item([glyph("settings"), t("account.settings")], () => {
         close();
         ctx.navigate("#/settings");
       }),
       // 1.9.3: the player's own Discord bot; the PC's alone.
-      ctx.status.readOnly ? null : item(t("discord.title"), () => {
+      ctx.status.readOnly ? null : item([glyph("discord"), t("discord.title")], () => {
         close();
         ctx.navigate("#/discord");
       }),
       // 1.6: the OBS studio, just under the settings; a mark while it is on air.
-      item([t("studio.title"), ctx.status.onAir ? h("span", { class: "menu-air" }, t("studio.onAir")) : null], () => {
+      item([glyph("studio"), t("studio.title"), ctx.status.onAir ? h("span", { class: "menu-air" }, t("studio.onAir")) : null], () => {
         close();
         ctx.navigate("#/studio");
       }),
@@ -253,12 +254,12 @@ function accountMenu(acc) {
           () => (a.active ? close() : switchTo(a.id)),
           { "aria-checked": a.active ? "true" : "false", role: "menuitemradio" },
         )),
-      item(t("account.add"), () => {
+      item([glyph("add"), t("account.add")], () => {
         close();
         ctx.navigate("#/welcome/add");
       }),
       h("div", { class: "menu-sep", role: "separator" }),
-      item(t("account.logout"), async () => {
+      item([glyph("logout"), t("account.logout")], async () => {
         close();
         if (!window.confirm(t("account.logoutConfirm", { name: acc.name }))) return;
         await api.post("/api/accounts/logout", { id: ctx.status.accountId });
@@ -411,7 +412,8 @@ function openMenu(current) {
   h("button", { type: "button", class: "menu-search", onClick: openSearch }, t("pal.open")),
   h("nav", { class: "menu-big", "aria-label": t("nav.main") }, NAV.map((v) => link(v, t(`nav.${v}`)))),
   ctx.status?.account
-    ? h("div", { class: "menu-small" }, link("profile", t("account.profile"), "me"), link("settings", t("account.settings")), ctx.status.readOnly ? null : link("discord", t("discord.title")), link("studio", t("studio.title")))
+    ? h("div", { class: "menu-small" }, [["profile", "account.profile"], ["settings", "account.settings"], ctx.status.readOnly ? null : ["discord", "discord.title"], ["studio", "studio.title"]].filter(Boolean)
+      .map(([v, key]) => link(v, [glyph(v, v === "profile" ? 27 : 23), t(key)], v === "profile" ? "me" : null)))
     : null);
   document.body.append(menuSheet);
   document.body.classList.add("menu-open");
