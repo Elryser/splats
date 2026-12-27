@@ -98,7 +98,7 @@
 .acc-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 8px 0; } .acc-kind { display: grid; gap: 6px; align-content: start; padding: 16px 18px; border: 2px solid var(--border-strong); border-radius: 18px; background: transparent; color: var(--text); text-align: left; cursor: pointer; font: inherit; } .acc-kind strong { font-size: 16px; } .acc-kind span { color: var(--muted); font-size: 13px; line-height: 1.4; } .acc-kind[aria-checked="true"] { border-color: var(--win); background: var(--surface-2); }
 
 /* 1.9.4: the small window above the others (mini.js). */
-.mi-body { margin: 0; min-height: 100vh; background: var(--bg); overflow: hidden; }
+.mi-body { margin: 0; padding: 0; min-height: 100vh; background: var(--bg); overflow: hidden; }
 .mi { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; box-sizing: border-box; height: 100vh; padding: 14px 18px; color: var(--text); font-family: var(--font); }
 .mi p { margin: 0; } .mi-score .win { color: var(--win); } .mi-score .loss { color: var(--loss); }
 .mi-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
