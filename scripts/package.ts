@@ -153,7 +153,8 @@ NOUVEAU DANS LA 1.9.5
   autres. Quand c'est un de tes matchs, son code replay s'affiche à côté.
 - Un stream : ouvre un tournoi, une ligue ou un streamer dans ton navigateur et montre sa fenêtre à SPLATS. Il suit les deux équipes,
   tient le score du set et dit ce qui se joue, même quand la caméra change. Pas besoin d'OBS, rien n'est enregistré. Garde un bout de la
-  fenêtre du stream visible : entièrement cachée, le navigateur arrête son image.
+  fenêtre du stream visible (entièrement cachée, le navigateur arrête son image), ou sers-toi de la petite fenêtre : les deux équipes
+  restent au-dessus du stream, même avec un seul écran.
 - Joueurs et équipes : choisis « Un joueur » pour suivre un pro d'un match à l'autre. Compare qui tu veux : un pro, un coéquipier, toi,
   ou deux équipes. SPLATS dit les plus gros écarts, et lequel des deux regarder.
 - En direct avec OBS : pendant que tu regardes une rediffusion, le film avance avec l'image. Pendant que tu joues, tout se tait, sur le PC

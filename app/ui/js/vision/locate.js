@@ -11,9 +11,10 @@ const SMALLER = [0.46, 0.43, 0.4, 0.37, 0.34];
 /**
  * @param {Uint8ClampedArray} px a small version of the picture, RGBA
  * @returns {{ x: number, y: number, w: number, score: number }[]} where the game could be, as parts of the picture's width (x, w) and
- * height (y); the best first. A game keeps the shape of the picture (16:9). `sizes`: the ones tried, as parts of the width
+ * height (y); the best first. A game keeps the shape of the picture (16:9). `sizes`: the ones tried, as parts of the width; `cut`: a video whose
+ * bottom or sides go out of the window is looked for too, as long as the clock and the eight icons are in it
  */
-export function candidates(px, w, h, sizes = SIZES) {
+export function candidates(px, w, h, sizes = SIZES, cut = false) {
   // Sums of the dark and of the bright points above and left of each point: any rectangle is then four look-ups.
   const dark = new Int32Array((w + 1) * (h + 1)), bright = new Int32Array((w + 1) * (h + 1));
   for (let y = 0; y < h; y++) {
@@ -32,10 +33,11 @@ export function candidates(px, w, h, sizes = SIZES) {
   for (const z of sizes) {
     const k = k0 * z, gw = w * z, gh = h * z, step = 1;
     const fx = (STRIP.x + FRAME.x) * k, fy = FRAME.y * k, fw = FRAME.w * k, fh = FRAME.h * k, dx = (STRIP.x + DIGITS.x) * k, dy = DIGITS.y * k, dw = DIGITS.w * k, dh = DIGITS.h * k;
-    for (let y = 0; y <= h - gh + 0.5; y += step) {
-      for (let x = 0; x <= w - gw + 0.5; x += step) {
+    const [x0, x1, y0, y1] = cut ? [-0.14 * gw, w - 0.84 * gw, -0.01 * gh, h - 0.2 * gh] : [0, w - gw, 0, h - gh];
+    for (let y = Math.ceil(y0); y <= y1 + 0.5; y += step) {
+      for (let x = Math.ceil(x0); x <= x1 + 0.5; x += step) {
         const X0 = Math.round(x + fx), Y0 = Math.round(y + fy), X1 = Math.round(x + fx + fw), Y1 = Math.round(y + fy + fh), U0 = Math.round(x + dx), V0 = Math.round(y + dy), U1 = Math.round(x + dx + dw), V1 = Math.round(y + dy + dh);
-        if (X1 > w || Y1 > h) continue;
+        if (X0 < 0 || Y0 < 0 || X1 > w || Y1 > h) continue;
         const inner = (U1 - U0) * (V1 - V0), ring = (X1 - X0) * (Y1 - Y0) - inner;
         const lit = sum(bright, U0, V0, U1, V1) / inner;
         if (lit < 0.16 || lit > 0.62) continue;
@@ -49,7 +51,7 @@ export function candidates(px, w, h, sizes = SIZES) {
   out.sort((a, b) => b.score - a.score);
   const kept = [];
   for (const c of out) {
-    if (kept.length >= 40) break;
+    if (kept.length >= (cut ? 60 : 40)) break;
     if (!kept.some((q) => Math.abs(q.w - c.w) < 0.03 && Math.abs(q.x - c.x) < 0.012 && Math.abs(q.y - c.y) < 0.02)) kept.push(c);
   }
   return kept;
@@ -151,7 +153,7 @@ export async function locate(frames, w, h, { first = null, rest = null, live = f
   // The likely clocks of each picture; the real one comes back in most of them, at the same place.
   const groups = [];
   frames.forEach((f, i) => {
-    for (const c of candidates(f.small, w, h, sizes)) {
+    for (const c of candidates(f.small, w, h, sizes, live)) {
       const g = groups.find((x) => near(x, c));
       if (g) {
         if (!g.in.has(i)) g.sum += c.score;

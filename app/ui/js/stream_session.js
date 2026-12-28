@@ -55,7 +55,7 @@ export function followStream(fn) {
 }
 
 export async function startStream() {
-  const reader = new StreamReader({ onMatch: (raw, i) => later(() => keep(raw, i)), onBetter: (raw, i) => later(() => keep(raw, i)), onEnd: ended });
+  const reader = new StreamReader({ onLook: beat, onMatch: (raw, i) => later(() => keep(raw, i)), onBetter: (raw, i) => later(() => keep(raw, i)), onEnd: ended });
   // The window is asked for first: the browser wants the player's touch for it.
   if (!await reader.start()) return false;
   session.reader?.stop(true);
@@ -67,7 +67,8 @@ export async function startStream() {
   session.which = [];
   if (session.follow.kind === "player") session.report = await playerSoFar();
   for (const t of timers) clearInterval(t);
-  timers = [setInterval(follow, FILM), setInterval(plays, PLAYS)];
+  timers = [setInterval(beat, FILM)];
+  asked = performance.now();
   await plays();
   tell();
   return true;
@@ -139,6 +140,21 @@ async function plays() {
   if (quiet === session.quiet) return;
   session.quiet = quiet;
   tell();
+}
+
+let told = 0, asked = 0;
+/** Each picture sets the pace, or a clock when none comes: the browser may let the timers of a hidden page run once a minute only. */
+function beat() {
+  // The first pictures come before the set is known.
+  if (!timers.length) return;
+  const now = performance.now();
+  if (now - asked >= PLAYS) {
+    asked = now;
+    plays();
+  }
+  if (now - told < FILM * 0.9) return;
+  told = now;
+  follow();
 }
 
 /** The film of the match so far, once per second. */

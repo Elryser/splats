@@ -41,6 +41,15 @@ export function miniBody(d, size, { onSize, onMatch } = {}) {
     pick);
 }
 
+/** The page's own look, in a window that has none yet. @param {Window} w @param {string} cls */
+export function dress(w, cls) {
+  for (const s of document.querySelectorAll('link[rel="stylesheet"],style')) w.document.head.append(s.cloneNode(true));
+  Object.assign(w.document.documentElement.dataset, { ...document.documentElement.dataset });
+  w.document.documentElement.lang = document.documentElement.lang;
+  w.document.body.className = cls;
+  w.document.title = "SPLATS";
+}
+
 let win = null;
 /** Opens it: straight from a click, as browsers ask. False: this browser has no such window. */
 export async function openMini(ctx) {
@@ -48,10 +57,7 @@ export async function openMini(ctx) {
   if (win) return true;
   let size = savedSize(), data = null;
   const w = win = await documentPictureInPicture.requestWindow({ width: SIZES[size][0], height: SIZES[size][1] });
-  for (const s of document.querySelectorAll('link[rel="stylesheet"],style')) w.document.head.append(s.cloneNode(true));
-  Object.assign(w.document.documentElement.dataset, { ...document.documentElement.dataset });
-  w.document.body.className = "mi-body";
-  w.document.title = "SPLATS";
+  dress(w, "mi-body");
   const draw = () => data && mount(w.document.body, miniBody(data, size, {
     onSize(next) {
       size = next;

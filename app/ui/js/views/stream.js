@@ -11,11 +11,12 @@ import { glyph } from "../glyphs.js";
 import { armoury } from "../film_scan.js";
 import { canWatch } from "../stream_reader.js";
 import { followStream, followWhom, freshSet, nameTeams, notPlaying, startStream, stopStream, streamNow, swapSides, thisOne } from "../stream_session.js";
-import { left } from "../vision/facts.js";
 import { flip } from "../vision/coach.js";
-import { PLAIN } from "../vision/situations.js";
+import { canMini } from "../mini.js";
+import { openStreamMini } from "../stream_mini.js";
 import { timeline } from "./film_parts.js";
 import { weakList } from "./prep.js";
+import { board, inks, modeOf, sayings } from "./stream_board.js";
 import { videoTabs } from "./video_tabs.js";
 
 /** Between two drawings of the board, and of the strip of time, in milliseconds. */
@@ -24,16 +25,6 @@ const DRAW = 200, STRIP = 2500;
 const LINES = 9;
 /** How many of your own matches, recognised on the way, are listed. */
 const OWNS = 6;
-/** An ink of the game, as light as it takes to be read on a dark page. @param {number[] | null | undefined} ink @param {string} other */
-export function onDark(ink, other) {
-  if (!ink) return other;
-  const light = (c) => c.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
-  let c = ink;
-  while (light(c) < 0.24) c = c.map((v) => v + (255 - v) * 0.12);
-  return `rgb(${c.map(Math.round).join(" ")})`;
-}
-const inks = (film) => ({ "--win": onDark(film?.ink?.[0], "var(--text)"), "--loss": onDark(film?.ink?.[1], "var(--muted)") });
-
 export async function render(root, ctx, id) {
   if (id) return await one(root, ctx, id);
   const box = h("div", { class: "sm" }), past = h("div", {}), pc = !ctx.status?.readOnly;
@@ -56,7 +47,6 @@ function watching(ctx, box, again) {
   armoury().then((x) => (guns = new Map(x.weapons.map((w) => [w.weaponId, w])))).catch(() => {});
   const preview = h("canvas", { width: 640, height: 360, class: "sm-preview", "aria-label": t("stream.preview") });
 
-  const mode = (s) => (!s.reader ? "off" : s.quiet && s.reader.state === "read" ? "quiet" : s.cur ? "read" : s.reader.stopped ? "still" : s.reader.state === "search" ? "search" : "wait");
   async function begin() {
     if (asking) return;
     asking = true;
@@ -65,7 +55,7 @@ function watching(ctx, box, again) {
     if (ok) again();
   }
   function draw() {
-    const s = streamNow(), next = mode(s), key = `${next}|${s.set?.id ?? ""}|${s.follow.kind}|${s.which.length}`;
+    const s = streamNow(), next = modeOf(s), key = `${next}|${s.set?.id ?? ""}|${s.follow.kind}|${s.which.length}`;
     if (s.reader && s.reader.preview !== preview) s.reader.preview = preview;
     if (key !== kind || s.report !== report) {
       kind = key;
@@ -107,6 +97,7 @@ function watching(ctx, box, again) {
       now.state(streamNow());
     } }), t("stream.all"));
     const side = h("aside", { class: "sm-side" }, h("section", { class: "card" }, preview, tip, h("div", { class: "sm-do" },
+      canMini() ? h("button", { type: "button", class: "btn-small primary sm-out", title: t("stream.miniHelp"), onClick: () => openStreamMini() }, glyph("small", 16), t("mini.title")) : null,
       h("button", { type: "button", class: "btn-small", onClick: begin }, t("stream.change")), h("button", { type: "button", class: "btn-small", onClick: () => streamNow().reader?.retry() }, t("stream.again")),
       solo ? null : h("button", { type: "button", class: "btn-small", onClick: () => freshSet().then(again) }, t("stream.fresh")), h("button", { type: "button", class: "btn-small", onClick: () => {
         stopStream();
@@ -137,11 +128,11 @@ function watching(ctx, box, again) {
         rule.textContent = c.rule ? t(`rulesShort.${c.rule}`) : "…";
         b.guns(c.weapons, c.flip, guns);
         const team = (i) => (solo ? (i ? t("film.theirTeam") : x.follow.name ? t("pro.teamOf", { name: x.follow.name }) : t("stream.teamA")) : x.set[i ? "b" : "a"] || t(i ? "stream.teamB" : "stream.teamA")), gun = (k) => guns.get(c.weapons[k])?.weaponName ?? t("stream.someone");
-        const lines = c.list.filter((y) => all || y.weight >= PLAIN).sort((p, q) => q.known - p.known || q.weight - p.weight).slice(0, LINES), key = JSON.stringify([lines.map((y) => [y.id, y.t, y.v]), x.set.a, x.set.b, c.flip]);
+        const lines = sayings(c, all, LINES), key = JSON.stringify([lines.map(({ y }) => [y.id, y.t, y.v]), x.set.a, x.set.b, c.flip]);
         if (key !== shown) {
           shown = key;
-          mount(feed, lines.length ? lines.map((y) => {
-            const id = `${y.id}${y.side}${y.t}`, i = y.side === null ? null : c.flip ? 1 - y.side : y.side;
+          mount(feed, lines.length ? lines.map(({ y, side: i }) => {
+            const id = `${y.id}${y.side}${y.t}`;
             if (!first.has(id)) first.set(id, performance.now());
             return h("li", { class: [i === null ? "both" : i ? "them" : "us", y.good ? "good" : "bad", y.weight >= 0.7 ? "big" : null, performance.now() - first.get(id) < 2500 ? "new" : null] },
               h("b", { class: "num" }, fmtDuration(Math.min(y.known, f.len))), h("span", { class: "sm-who" }, i === null ? "" : team(i)), h("strong", {}, t(`sit.${y.id}`, { ...y.v, name: y.k === null ? "" : gun(y.k) })));
@@ -178,52 +169,6 @@ export function asMatch(film, weapons, guns, outcome = "draw") {
     const w = guns.get(weapons[ord]);
     return { ord, team: film.who.indexOf(ord) < 4 ? "us" : "them", isSelf: false, name: "", weaponId: weapons[ord] ?? "", weaponName: w?.weaponName ?? "?", weaponImg: w?.weaponImg ?? null };
   }) };
-}
-
-/** The eight of both teams: who is down, who has a special ready and how far the others are; the counters, and where the objective is. */
-function board() {
-  const ones = Array.from({ length: 8 }, () => h("span", { class: "sm-one" })), n = [0, 1].map((x) => h("b", { class: ["num", x ? "them" : "us"] })), up = [0, 1].map((x) => h("span", { class: x ? "them" : "us" }));
-  const mark = h("i", {}), line = h("div", { class: "sm-line", hidden: true }, mark), side = (x) => h("div", { class: ["sm-four", x ? "them" : "us"] }, ones.slice(x * 4, x * 4 + 4));
-  const el = h("div", { class: "sm-board" }, side(0), h("div", { class: "sm-mid" }, h("div", { class: "sm-up num" }, up[0], h("em", {}, t("stream.vs")), up[1]), h("div", { class: "sm-left" }, n)), side(1), line);
-  let was = "";
-  return {
-    el,
-    /** @param {(string | null)[]} list @param {boolean} turned @param {Map<string, any>} guns */
-    guns(list, turned, guns) {
-      const key = `${list.join()}|${turned}|${guns.size}`;
-      if (key === was) return;
-      was = key;
-      ones.forEach((e, i) => {
-        const w = guns.get(list[turned ? (i + 4) % 8 : i]);
-        mount(e, weaponIcon(w?.weaponImg ?? null, w?.weaponName ?? "?", 46));
-      });
-    },
-    /** @param {any} c the film so far @param {any} w what the last picture showed @param {any} m the match being followed */
-    set(c, w, m, sec, fine) {
-      const at = (i) => (c.flip ? (i + 4) % 8 : i), film = c.film, count = [0, 1].map((i) => {
-        const v = w?.counts[c.flip ? 1 - i : i] ?? -1;
-        return v >= 0 ? v : left(film, c.flip ? 1 - i : i, sec);
-      });
-      const live = !!w?.running, alive = [0, 0];
-      ones.forEach((e, i) => {
-        const k = at(i), down = live ? w.down[k] : film.down[k].some(([a, b]) => sec >= a && sec < b), ready = !down && film.ready[k].some(([a, b]) => sec >= a - 1 && sec < b + 1 && b >= film.len - 1.6), g = fine ? m?.gauges?.[k] : null, bear = live && w.bear === k;
-        if (!down) alive[i < 4 ? 0 : 1]++;
-        e.className = `sm-one${down ? " down" : ready ? " ready" : ""}${bear ? " bear" : ""}`;
-        e.style.setProperty("--g", `${ready ? 100 : down || !g?.ok || (w && w.t - g.t > 3) ? 0 : g.n}%`);
-      });
-      up.forEach((e, i) => (e.textContent = String(alive[i])));
-      n.forEach((e, i) => {
-        e.textContent = count[i] === null ? "" : String(count[i]);
-        e.classList.toggle("hold", live && w.hold?.[c.flip ? 1 - i : i] === true);
-      });
-      const pos = live && w.at !== null && w.at !== undefined ? w.at * (c.flip ? -1 : 1) : null;
-      line.hidden = pos === null && !film.line;
-      if (pos !== null) {
-        mark.style.left = `${50 + pos / 2}%`;
-        mark.className = pos > 3 ? "us" : pos < -3 ? "them" : "";
-      }
-    },
-  };
 }
 
 /** The page of a player or of a team. @param {"p" | "t"} kind */
