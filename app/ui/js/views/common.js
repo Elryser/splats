@@ -264,6 +264,9 @@ export function replayChip(code, status = null) {
   return btn;
 }
 
+/** The code of a match recognised in a video, in a stream or in OBS, and until when it works (1.9.5); null when it has none. */
+export const replayLine = (m) => (m.replayCode ? h("span", { class: "replay-line" }, replayChip(m.replayCode, m.replay), replayNote(m.replay)) : null);
+
 /** 1.3.11: "≈ 3 Series won or 25 Open wins for S+5", from the projection the server gives, or null. */
 export function projectionText(pr) {
   if (!pr) return null;

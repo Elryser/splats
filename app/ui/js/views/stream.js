@@ -4,7 +4,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { L, num } from "./common.js";
+import { L, num, replayLine } from "./common.js";
 import { emptyState } from "./states.js";
 import { weaponIcon } from "../img.js";
 import { glyph } from "../glyphs.js";
@@ -22,6 +22,8 @@ import { videoTabs } from "./video_tabs.js";
 const DRAW = 200, STRIP = 2500;
 /** How many lines of what is happening are shown at once. */
 const LINES = 9;
+/** How many of your own matches, recognised on the way, are listed. */
+const OWNS = 6;
 /** An ink of the game, as light as it takes to be read on a dark page. @param {number[] | null | undefined} ink @param {string} other */
 export function onDark(ink, other) {
   if (!ink) return other;
@@ -110,7 +112,7 @@ function watching(ctx, box, again) {
         stopStream();
         again();
       } }, t("stream.stop")))));
-    const said = h("p", { class: "muted small-note", role: "status" });
+    const said = h("div", { class: "sm-owns", role: "status" });
     mount(box, h("div", { class: "sm-grid" }, h("div", { class: "sm-main" }, box1, m === "read" ? h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("stream.feed")), show), feed) : null,
       solo ? (s.report ? h("section", { class: "card" }, h("h2", {}, t("stream.playerMatches")), playedList(s.report.list.slice(0, 8))) : null)
         : s.report?.matches?.length ? h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("stream.matches")), h("a", { class: "btn-small", href: `#/stream/${s.set.id}` }, t("stream.report"))), matchRows(s.report)) : null, said), side));
@@ -120,7 +122,12 @@ function watching(ctx, box, again) {
         const r = x.reader, c = x.cur, small = r && r.rect && !r.fine && r.state === "read";
         tip.hidden = !small;
         if (small) tip.textContent = t("stream.small");
-        mount(said, x.own.length ? h("a", { href: `#/match/${encodeURIComponent(x.own.at(-1).key)}` }, t("stream.own")) : x.short ? t("stream.short") : null);
+        // Your own matches met on the way: their film went to them. Drawn once, or a code just copied would not say so.
+        const met = `${x.own.length}|${x.short}`;
+        if (said.dataset.met !== met) {
+          said.dataset.met = met;
+          mount(said, x.own.slice(-OWNS).reverse().map((m) => h("div", { class: "sm-own" }, h("span", { class: "tag-pill win" }, t("live.yours")), h("a", { href: `#/match/${encodeURIComponent(m.key)}`, title: t("stream.own") }, [t(`rulesShort.${m.rule}`), m.stage, fmtDateTime(m.playedAt, L())].join(" · ")), replayLine(m))), x.short ? h("p", { class: "muted small-note" }, t("stream.short")) : null);
+        }
         if (!b || !c) return;
         const f = c.flip && !solo ? flip(c.film) : c.film;
         for (const [k, v] of Object.entries(inks(f))) box.style.setProperty(k, v);

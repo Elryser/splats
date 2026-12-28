@@ -10,7 +10,7 @@ import { cleanFolders, readVideos, serveVideo, usualFolders, VideoShelf, VIDEOS_
 import { filmSummary } from "./summary.ts";
 import { twins } from "./twins.ts";
 import { type Known, recognise, type Seen } from "./recognise.ts";
-import { cleanWatched, outcomeOf, ruleOf, seatsOf, subject, watchedSeats } from "./watched.ts";
+import { cleanWatched, outcomeOf, recognised, ruleOf, seatsOf, subject, watchedSeats } from "./watched.ts";
 import { changeSet, plainName, setReport, watchedSets } from "./watched_sets.ts";
 import type { Film } from "../ui/js/vision/facts.js";
 
@@ -117,10 +117,7 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     const seen = cleanSeen(await body());
     if (!seen) return json({ code: "bad_request" }, 400);
     const r = recognise(seen, knownMatches(app, acc)), loc = new Localizer(app.repo.lexicon(), app.settings().lang), by = new Map(app.repo.matchRows(acc, r.found.map((x) => x.key)).map((m) => [m.key, m]));
-    return json({ sure: r.sure, found: r.found.map((x) => {
-      const m = by.get(x.key)!;
-      return { ...x, playedAt: m.playedAt, rule: m.rule, stage: loc.name("stage", m.stageId, m.stageName), outcome: m.outcome, duration: m.durationSec };
-    }) });
+    return json({ sure: r.sure, found: r.found.map((x) => ({ ...x, ...recognised(app, by.get(x.key)!, loc) })) });
   }
   const setOne = /^\/api\/watched\/sets\/([\w-]{8,40})$/.exec(p);
   if (setOne) {

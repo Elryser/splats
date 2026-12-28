@@ -3,7 +3,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { L } from "./common.js";
+import { L, replayLine } from "./common.js";
 import { emptyState } from "./states.js";
 import { weaponIcon } from "../img.js";
 import { glyph } from "../glyphs.js";
@@ -84,6 +84,8 @@ function scanBox(ctx, box, set, again) {
           // Played in a row by the same eight, and still not told apart: the player says which one it is.
           if (!key && chosen === null && r.found.length && r.found[0].score > 0.72) return void ask(r.found) ?? true;
           if (key) {
+            const hit = r.found.find((x) => x.key === key);
+            if (hit) told(hit);
             const d = await ctx.api.get(`/api/film/${encodeURIComponent(key)}`), k = asKnown(r, d, file.id);
             if (k?.film) await ctx.api.post(`/api/film/${encodeURIComponent(key)}`, { film: k.film });
             const keep = async (who) => {
@@ -111,7 +113,10 @@ function scanBox(ctx, box, set, again) {
       };
       const ask = (l) => mount(act, h("p", { class: "muted" }, t("watch.which")), l.slice(0, 4).map((x) => h("button", { type: "button", class: "btn-small", onClick: () => read(x.key) }, name(x))), h("button", { type: "button", class: "btn-small", onClick: () => read("") }, t("watch.none")));
       const name = (x) => [t(`rulesShort.${x.rule}`), x.stage, fmtDateTime(x.playedAt, L())].join(" · ");
-      mount(what, names(m.weapons), m.sure ? h("strong", {}, name(m.found[0])) : h("span", { class: "muted" }, t(m.found.length && m.found[0].score > 0.72 ? "watch.maybe" : "watch.unknown")));
+      /** One of yours: which one, and its replay code when it has one. */
+      const told = (x) => mount(what, names(m.weapons), h("strong", {}, name(x)), replayLine(x));
+      if (m.sure) told(m.found[0]);
+      else mount(what, names(m.weapons), h("span", { class: "muted" }, t(m.found.length && m.found[0].score > 0.72 ? "watch.maybe" : "watch.unknown")));
       mount(act, m.sure ? h("a", { class: "btn-small", href: `#/match/${encodeURIComponent(m.found[0].key)}` }, t("film.openMatch")) : null, h("button", { type: "button", class: "btn-small primary", onClick: () => read() }, t(m.sure ? "watch.addTo" : "watch.read")));
       li.read = read;
       return li;

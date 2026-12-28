@@ -75,6 +75,12 @@ Deno.test("a match watched: its film, its notes and its roles, apart from the hi
   const m = app.repo.allMatches({ accountId: acc })[7], seats = app.repo.seats(acc, m.key), like = seats.map((x) => ({ [x.weaponId]: 0.85 })), deaths = seats.map((x) => x.deaths);
   const r = (await call("/api/films/recognise", { body: { like, deaths, len: m.durationSec, turf: m.rule === "turf" } })).body;
   assertEquals([r.found[0].key, r.found[0].rule], [m.key, m.rule]);
+  // Its replay code comes with it, and how long it still works; none when the match has none.
+  const coded = app.repo.allMatches({ accountId: acc }).filter((x) => x.replayCode).at(-1)!, bare = app.repo.allMatches({ accountId: acc }).filter((x) => !x.replayCode).at(-1)!;
+  for (const x of [coded, bare]) {
+    const eight = app.repo.seats(acc, x.key), f = (await call("/api/films/recognise", { body: { like: eight.map((y) => ({ [y.weaponId]: 0.85 })), deaths: eight.map((y) => y.deaths), len: x.durationSec, turf: x.rule === "turf" } })).body.found.find((y: { key: string }) => y.key === x.key);
+    assertEquals([f.replayCode, f.replay?.state ?? null], [x.replayCode, x.replayCode ? "ok" : null]);
+  }
   assert_((await call("/api/films/weapons")).body.weapons.every((w: { weaponImg: string }) => w.weaponImg));
 });
 

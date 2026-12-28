@@ -7,6 +7,8 @@ import { type Film, left } from "../ui/js/vision/facts.js";
 import { type Role, ROLES } from "../analyze/roles.ts";
 import { weaponNumber } from "../analyze/weapon_class.ts";
 import { stageNo } from "../ui/js/plans.js";
+import { withReplay } from "../analyze/replay_status.ts";
+import type { Localizer } from "../lexicon/localize.ts";
 
 /** The set a match watched belongs to: two teams, always in the same order; `flip` when the first one is on the right in this film. */
 export type SetOf = { id: string; a: string; b: string; flip: boolean };
@@ -61,5 +63,10 @@ export function subject(app: App, acc: string, key: string): Subject | null {
   }
   const r = app.repo.watched(acc, key)[0], w = r && cleanWatched(r.info);
   return w ? { key, rule: w.rule, outcome: w.outcome as MatchRow["outcome"], durationSec: w.duration, playedAt: r.at, stageId: w.stage ?? "", stageName: w.title, own: false, watched: w } : null;
+}
+/** A match of the history as it is named where it is recognised, with its replay code when it has one. */
+export function recognised(app: App, m: MatchRow, loc: Localizer) {
+  const { replayCode, replay } = withReplay(m, app.settings().patches);
+  return { key: m.key, playedAt: m.playedAt, rule: m.rule, stage: loc.name("stage", m.stageId, m.stageName), outcome: m.outcome, duration: m.durationSec, replayCode, replay };
 }
 export const seatsOf = (repo: Repo, acc: string, s: Subject): Seat[] => (s.watched ? watchedSeats(s.watched, repo.film(acc, s.key)?.film as Film | null) : repo.seats(acc, s.key));

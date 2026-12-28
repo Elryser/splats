@@ -54,7 +54,7 @@ const session = {
   /** @type {{ id: string, a: string, b: string, at: number } | null} */ set: null,
   /** The match on the picture: its film so far. @type {any} */ cur: null,
   /** What the engine says of the set: its score, its matches, both teams. @type {any} */ report: null,
-  /** The player's own matches met on the way. @type {{ key: string }[]} */ own: [],
+  /** The player's own matches met on the way, with their replay codes. @type {any[]} */ own: [],
   /** A match seen for too short a time to be kept. */ short: false,
   quiet: false,
 };
@@ -188,7 +188,7 @@ async function keep(raw, i) {
   if (told.sure) {
     const key = told.found[0].key, d = await api.get(`/api/film/${encodeURIComponent(key)}`).catch(() => null), own = d && !d.film ? settle({ ...raw, eyes: null }, d, (k, p) => like[k]?.[p.weaponId] ?? null, true) : null;
     if (own) await api.post(`/api/film/${encodeURIComponent(key)}`, { film: own }).catch(() => {});
-    if (!session.own.some((x) => x.key === key)) session.own.push({ key });
+    if (!session.own.some((x) => x.key === key)) session.own.push(told.found[0]);
     return tell();
   }
   if (session.follow.kind === "player") {

@@ -4,7 +4,7 @@ import { Localizer } from "../lexicon/localize.ts";
 import { cleanLive, type LiveState, type Raw } from "./live.ts";
 import { settle } from "../ui/js/vision/settle.js";
 import type { Film } from "../ui/js/vision/facts.js";
-import { outcomeOf, ruleOf, watchedSeats, type Watched } from "./watched.ts";
+import { outcomeOf, recognised, ruleOf, watchedSeats, type Watched } from "./watched.ts";
 import { digest, teamOf } from "./store.ts";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -18,7 +18,7 @@ export function livePayload(app: App, acc: string, remote: boolean) {
   if (v.mode !== "watch") return { ...base, ...v };
   const loc = new Localizer(app.repo.lexicon(), app.settings().lang), row = (key: string) => {
     const m = app.repo.matchRows(acc, [key])[0];
-    return m && { key, playedAt: m.playedAt, rule: m.rule, stage: loc.name("stage", m.stageId, m.stageName), outcome: m.outcome, duration: m.durationSec };
+    return m && recognised(app, m, loc);
   };
   return { ...base, ...v, match: v.key ? row(v.key) ?? null : null, guesses: v.key ? [] : v.guesses.map((g) => row(g.key)).filter(Boolean), weapons: v.weapons.map((id) => (id ? { name: loc.name("weapon", id, ""), img: loc.img("weapon", id) } : null)) };
 }

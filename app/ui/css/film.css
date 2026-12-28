@@ -208,6 +208,10 @@
 .wt-what { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
 .wt-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
 .wt-act p { margin: 0; width: 100%; }
+.replay-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13.5px; }
+.lw-watch .replay-line { margin-top: 9px; }
+.sm-owns { display: grid; gap: 8px; } .sm-owns:empty { display: none; } .sm-owns p { margin: 0; }
+.sm-own { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 18px; border-radius: 18px; background: var(--surface); } .sm-own a { color: var(--text); font-weight: 800; }
 .wt-act .fm-reading { min-width: 260px; }
 .wt-weapons { display: flex; gap: 12px; }
 .wt-weapons > span { display: flex; gap: 3px; }

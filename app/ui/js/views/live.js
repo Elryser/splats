@@ -4,7 +4,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { L } from "./common.js";
+import { L, replayLine } from "./common.js";
 import { weaponIcon } from "../img.js";
 import { glyph } from "../glyphs.js";
 import { left, placeOf } from "../vision/facts.js";
@@ -91,7 +91,7 @@ const clockOf = (s, still) => [h("span", { class: "num" }, fmtDuration(Math.max(
 /** One of the player's matches: its film runs with the picture. */
 function known(ctx, body, first, time, pc) {
   const m = first.match, path = `/api/film/${encodeURIComponent(m.key)}`, box = h("section", { class: "card lw-watch" });
-  const clock = h("span", { class: "lw-clock" }), head = h("div", { class: "between" }, h("div", {}, h("span", { class: "tag-pill win" }, t("live.yours")), h("h2", {}, h("a", { href: `#/match/${encodeURIComponent(m.key)}` }, [t(`rulesShort.${m.rule}`), m.stage, fmtDateTime(m.playedAt, L())].join(" · ")))), clock);
+  const clock = h("span", { class: "lw-clock" }), head = h("div", { class: "between" }, h("div", {}, h("span", { class: "tag-pill win" }, t("live.yours")), h("h2", {}, h("a", { href: `#/match/${encodeURIComponent(m.key)}` }, [t(`rulesShort.${m.rule}`), m.stage, fmtDateTime(m.playedAt, L())].join(" · "))), replayLine(m)), clock);
   const eyes = h("div", {}), here = h("div", {}), line = h("div", {}), nextBox = h("div", { class: "lw-next" });
   mount(body, box);
   mount(box, head);
