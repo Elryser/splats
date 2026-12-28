@@ -701,6 +701,21 @@ export class Repo {
     if (list.length) this.db.prepare(`INSERT OR REPLACE INTO film_${what} (account_id, match_key, ${what}) VALUES (?, ?, ?)`).run(accountId, key, JSON.stringify(list));
     else this.db.prepare(`DELETE FROM film_${what} WHERE account_id = ? AND match_key = ?`).run(accountId, key);
   }
+  /** The boards drawn on the plans, the latest first. */
+  boards(accountId: string): { id: string; at: string; board: unknown }[] {
+    return (this.db.prepare("SELECT id, at, board FROM boards WHERE account_id = ? ORDER BY at DESC").all(accountId) as Row[]).map((r) => ({ id: r.id as string, at: r.at as string, board: JSON.parse(r.board as string) }));
+  }
+  board(accountId: string, id: string): unknown {
+    const r = this.db.prepare("SELECT board FROM boards WHERE account_id = ? AND id = ?").get(accountId, id) as Row | undefined;
+    return r ? JSON.parse(r.board as string) : null;
+  }
+  saveBoard(accountId: string, id: string, at: string, board: unknown) {
+    this.db.prepare("INSERT OR REPLACE INTO boards (account_id, id, at, board) VALUES (?, ?, ?, ?)").run(accountId, id, at, JSON.stringify(board));
+  }
+  dropBoard(accountId: string, id: string): boolean {
+    return Number(this.db.prepare("DELETE FROM boards WHERE account_id = ? AND id = ?").run(accountId, id).changes) > 0;
+  }
+
   /** The matches watched, the latest first: what is known of each. */
   watched(accountId: string, id?: string): { id: string; at: string; info: unknown }[] {
     const rows = id ? this.db.prepare("SELECT id, at, info FROM watched WHERE account_id = ? AND id = ?").all(accountId, id) : this.db.prepare("SELECT id, at, info FROM watched WHERE account_id = ? ORDER BY at DESC").all(accountId);

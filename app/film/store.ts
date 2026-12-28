@@ -133,14 +133,18 @@ export function pastOf(repo: Repo, acc: string, playedAt: string, last = 10): { 
  * drawing is points from 0 to 1000. */
 export type FilmNote = { t: number; text: string; draw: { k: string; c: string; p: number[] }[]; who: number | null };
 const NOTES = 60, STROKES = 40, POINTS = 1000;
+/** Lines, arrows and circles, as points from 0 to 1000 of what they are drawn on. */
+export function cleanStrokes(raw: unknown): FilmNote["draw"] {
+  return (Array.isArray(raw) ? raw.slice(0, STROKES) : []).flatMap((s: Record<string, unknown>) => {
+    const p = Array.isArray(s?.p) && s.p.length % 2 === 0 && s.p.length >= 2 && s.p.length <= POINTS && s.p.every((v) => num(v, 0, 1000) !== null) ? s.p.map((v) => Math.round(v as number)) : null;
+    return p && ["pen", "arrow", "ring"].includes(s.k as string) && ["win", "loss", "white", "yellow"].includes(s.c as string) ? [{ k: s.k as string, c: s.c as string, p }] : [];
+  });
+}
 export function cleanNotes(raw: unknown, len: number): FilmNote[] {
   if (!Array.isArray(raw)) return [];
   return raw.slice(0, NOTES).flatMap((x) => {
     const t = num(x?.t, 0, len), text = typeof x?.text === "string" ? x.text.replace(/\s+/g, " ").trim().slice(0, 240) : "";
-    const draw = (Array.isArray(x?.draw) ? x.draw.slice(0, STROKES) : []).flatMap((s: Record<string, unknown>) => {
-      const p = Array.isArray(s?.p) && s.p.length % 2 === 0 && s.p.length >= 2 && s.p.length <= POINTS && s.p.every((v) => num(v, 0, 1000) !== null) ? s.p.map((v) => Math.round(v as number)) : null;
-      return p && ["pen", "arrow", "ring"].includes(s.k as string) && ["win", "loss", "white", "yellow"].includes(s.c as string) ? [{ k: s.k as string, c: s.c as string, p }] : [];
-    });
+    const draw = cleanStrokes(x?.draw);
     return t === null || (!text && !draw.length) ? [] : [{ t: Math.round(t * 10) / 10, text, draw, who: Number.isInteger(x?.who) && x.who >= 0 && x.who < 8 ? x.who : null }];
   }).sort((a, b) => a.t - b.t);
 }

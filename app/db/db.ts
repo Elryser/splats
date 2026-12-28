@@ -117,6 +117,8 @@ export const MIGRATIONS: string[] = [
   CREATE TABLE watched (account_id TEXT NOT NULL, id TEXT NOT NULL, at TEXT NOT NULL, info TEXT NOT NULL, via TEXT NOT NULL, film TEXT NOT NULL,
     digest TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '[]', views TEXT NOT NULL DEFAULT '[]', PRIMARY KEY (account_id, id));
   `,
+  // What the player draws and places on the plans of the maps (1.9.5).
+  `CREATE TABLE boards (account_id TEXT NOT NULL, id TEXT NOT NULL, at TEXT NOT NULL, board TEXT NOT NULL, PRIMARY KEY (account_id, id));`,
 ];
 
 export function openDb(path: string): Db {

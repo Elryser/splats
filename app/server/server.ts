@@ -67,6 +67,7 @@ import { dict } from "../i18n_server.ts";
 import { packResult, resultOf } from "../studio/result.ts";
 import { studioRoute } from "../studio/routes.ts";
 import { liveRoute } from "../film/live_api.ts";
+import { boardRoute } from "../film/boards.ts";
 import { mapRoute } from "./map_api.ts";
 import { pageOf, readBook } from "../analyze/map_book.ts";
 import { filmRoute } from "../film/routes.ts";
@@ -1100,6 +1101,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       return await filmRoute(app, accountId, req, url, { remote: !!opts.readOnly, filters: () => parseFilters(url, accountId, patches) }, () => body(req)) ?? json({ code: "not_found" }, 404);
     }
     if (p === "/api/weapon-map" || /^\/api\/map-book(\/|$)/.test(p)) return await mapRoute(app, accountId, req, url, () => parseFilters(url, accountId, app.settings().patches), () => body(req)) ?? json({ code: "not_found" }, 404);
+    if (p === "/api/boards" || p.startsWith("/api/boards/")) return await boardRoute(app, accountId, req, url, !!opts.readOnly, () => body(req)) ?? json({ code: "not_found" }, 404);
     if (p === "/api/live" || p.startsWith("/api/live/")) return await liveRoute(app, accountId, req, url, !!opts.readOnly, () => body(req)) ?? json({ code: "not_found" }, 404);
     if (p === "/api/phone" && (req.method === "GET" || req.method === "POST")) {
       if (req.method === "POST") {
