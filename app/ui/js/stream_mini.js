@@ -44,10 +44,12 @@ export async function openStreamMini() {
     b.guns(c.weapons, c.flip, guns);
     // A picture that has stopped comes first: nothing else is new.
     const [last] = s.reader.stopped ? [] : sayings(c, false, 1), text = s.reader.stopped ? t("stream.stillHelp") : last ? t(`sit.${last.y.id}`, { ...last.y.v, name: last.y.k === null ? "" : guns.get(c.weapons[last.y.k])?.weaponName ?? t("stream.someone") }) : "";
-    if (text !== line) {
-      line = text;
+    // With its time: what was true a moment ago may not be any more.
+    const when = last ? fmtDuration(Math.min(last.y.known, c.film.len)) : "";
+    if (text + when !== line) {
+      line = text + when;
       said.className = s.reader.stopped ? "warn" : !last || last.side === null ? "" : last.side ? "them" : "us";
-      said.textContent = text;
+      mount(said, when ? h("small", { class: "num" }, when) : null, text);
     }
   }
   function tick() {
