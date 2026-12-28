@@ -111,13 +111,26 @@ export function teamsWatched(repo: Repo, acc: string): { name: string; matches: 
   }
   return [...by.values()].sort((a, b) => b.matches - a.matches || a.name.localeCompare(b.name));
 }
+/** The matches of a team, which may be the first in one set and the second in another: everything is brought to the first place. The latest last. */
+function ofTeam(repo: Repo, acc: string, name: string) {
+  const k = plainName(name);
+  return !k ? [] : rows(repo, acc).filter((x) => plainName(x.w.set!.a) === k || plainName(x.w.set!.b) === k).map((x) => (plainName(x.w.set!.a) === k ? x : { ...x, w: { ...x.w, set: { ...x.w.set!, a: x.w.set!.b, b: x.w.set!.a, flip: !x.w.set!.flip } } }));
+}
+/** Every set of a team at once, next to all its opponents together; null when it was never watched. */
+export function teamPage(app: App, acc: string, name: string, loc: Localizer) {
+  const l = ofTeam(app.repo, acc, name), list = filmed(app.repo, acc, l);
+  if (!l.length) return null;
+  const all = l.map((x) => ({ ...line(loc, x, list.find((f) => f.key === x.key)?.film), against: x.w.set!.b, set: x.w.set!.id })).reverse();
+  return { name: l.at(-1)!.w.set!.a, score: [0, 1].map((s) => all.filter((m) => m.won === s).length), sets: new Set(all.map((m) => m.set)).size, matches: all, teams: ([0, 1] as const).map((t) => {
+    const r = teamReport(app.repo, acc, list, t);
+    return { ...r, weapons: r.weapons.map((g) => ({ ...g, ...img(loc, g.id)! })) };
+  }) };
+}
 /** What the films of a team seen elsewhere show, to prepare a match against it; null when it was never watched. */
 export function watchedTeam(repo: Repo, acc: string, name: string): (TeamReport & { rules: { rule: string; n: number; wins: number }[] }) | null {
-  const k = plainName(name), all = k ? rows(repo, acc).filter((x) => plainName(x.w.set!.a) === k || plainName(x.w.set!.b) === k) : [], list = filmed(repo, acc, all);
-  if (!list.length) return null;
-  const side = (x: One): 0 | 1 => (plainName(x.w.set!.a) === k ? 0 : 1), parts = ([0, 1] as const).map((t) => list.filter((x) => side(x) === t));
-  // The team may be the first in one set and the second in another: everything is brought to the first place.
-  const turned = parts[1].map((x) => ({ ...x, w: { ...x.w, set: { ...x.w.set!, a: x.w.set!.b, b: x.w.set!.a, flip: !x.w.set!.flip } } })), own = [...parts[0], ...turned], rules = new Map<string, { rule: string; n: number; wins: number }>();
+  const own = filmed(repo, acc, ofTeam(repo, acc, name));
+  if (!own.length) return null;
+  const rules = new Map<string, { rule: string; n: number; wins: number }>();
   for (const x of own) {
     const r = rules.get(x.w.rule) ?? { rule: x.w.rule, n: 0, wins: 0 };
     r.n++;

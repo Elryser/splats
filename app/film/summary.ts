@@ -1,6 +1,5 @@
 // What all the films say together (1.9.5): how you go down, who opens the fights, what becomes of the specials, how you do when the
 // objective is theirs, nobody's or yours, and what keeps coming back. Counts, and for each finding whether chance would explain it as well.
-import type { MatchRow } from "../types.ts";
 import type { Digest } from "./store.ts";
 
 /** Films before SPLATS says what comes back. */
@@ -75,7 +74,7 @@ export function killers(l: Pick<Digest, "by" | "faced">[]) {
   return { of: all, matches: told.length, other: sum(told, (d) => d.by!.filter((x) => x === null).length), list: [...by.values()].filter((e) => e.n && (e.met >= MET_MIN || told.length < 4)).sort((a, b) => b.n / b.met - a.n / a.met || b.n - a.n).slice(0, 8) };
 }
 
-export function filmSummary(rows: Pick<MatchRow, "key" | "outcome">[], digests: Map<string, unknown>) {
+export function filmSummary(rows: { key: string; outcome: string }[], digests: Map<string, unknown>) {
   const l = rows.flatMap((r) => (digests.has(r.key) ? [{ ...(digests.get(r.key) as Digest), outcome: r.outcome as string }] : []));
   const all = block(l), win = block(l.filter((d) => d.outcome === "win")), loss = block(l.filter((d) => d.outcome === "loss"));
   return {

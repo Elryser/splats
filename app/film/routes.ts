@@ -11,7 +11,7 @@ import { filmSummary } from "./summary.ts";
 import { twins } from "./twins.ts";
 import { type Known, recognise, type Seen } from "./recognise.ts";
 import { cleanWatched, outcomeOf, ruleOf, seatsOf, subject, watchedSeats } from "./watched.ts";
-import { changeSet, setReport, watchedSets } from "./watched_sets.ts";
+import { changeSet, plainName, setReport, watchedSets } from "./watched_sets.ts";
 import type { Film } from "../ui/js/vision/facts.js";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -135,7 +135,8 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
       const loc = new Localizer(app.repo.lexicon(), app.settings().lang);
       return json({ sets: watchedSets(app, acc, loc), items: app.repo.watched(acc).flatMap((r) => {
         const w = cleanWatched(r.info);
-        return w && !w.set ? [{ key: r.id, at: r.at, title: w.title, rule: w.rule, outcome: w.outcome, duration: w.duration, who: w.who, weapons: w.weapons.map((x) => (x ? { img: loc.img("weapon", x), name: loc.name("weapon", x, "") } : null)) }] : [];
+        // A player with a name has a page of their own.
+        return w && !w.set && !plainName(w.names[w.who]) ? [{ key: r.id, at: r.at, title: w.title, rule: w.rule, outcome: w.outcome, duration: w.duration, who: w.who, weapons: w.weapons.map((x) => (x ? { img: loc.img("weapon", x), name: loc.name("weapon", x, "") } : null)) }] : [];
       }) });
     }
     if (req.method === "DELETE" && id) return json({ ok: app.repo.dropWatched(acc, id) });
@@ -145,6 +146,8 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     // A new one comes with its film; an old one has its title, its mode, its winner or its names changed.
     const raw = { ...(old ?? {}), ...b, ...(old ? { weapons: old.weapons, duration: old.duration, video: old.video } : { rule: b.rule ?? ruleOf(b.kind, b.turf === true) }) }, w = cleanWatched(raw);
     if (!w) return json({ code: "bad_request" }, 400);
+    // Another place for the player followed: their name goes with them.
+    if (old && b.who !== undefined && b.names === undefined && w.who !== old.who && old.names[old.who] && !old.names[w.who]) [w.names[old.who], w.names[w.who]] = ["", old.names[old.who]];
     const film = old ? app.repo.film(acc, id!)!.film as Film : cleanFilm(b.film, watchedSeats(w, null), w.duration);
     if (!film) return json({ code: "bad_request" }, 400);
     if (!old && b.outcome === undefined) w.outcome = outcomeOf(film);

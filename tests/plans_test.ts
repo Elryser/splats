@@ -8,6 +8,10 @@ import { handle } from "../app/server/server.ts";
 
 const near = (a: number[] | undefined, b: number[], by = 0.05) => assert(!!a && Math.hypot(a[0] - b[0], a[1] - b[1]) <= by, `${JSON.stringify(a)} instead of ${JSON.stringify(b)}`);
 
+type XY = [number, number];
+type Mode = { states: string[]; base: XY[]; zones?: XY[][]; path?: XY[][]; stops?: [number, number, number][]; start?: XY; gates?: [number, number, number][]; goals?: XY[]; baskets?: XY[] };
+type Entry = { line: number; box: [number, number, number, number]; rules: Record<string, Mode> };
+
 Deno.test("a stage's number is read from the game's id, and back", () => {
   assertEquals(stageNo(btoa("VsStage-14")), 14);
   assertEquals(stageNo(stageIdOf(26)), 26);
@@ -65,12 +69,12 @@ Deno.test("every plan the index speaks of is there, with the shapes and the obje
   const dir = new URL("../app/ui/plans/", import.meta.url), index = JSON.parse(await Deno.readTextFile(new URL("index.json", dir)));
   assertEquals(Object.keys(index).map(Number).sort((a, b) => a - b), [...Array(24).keys()].map((i) => i + 1).concat(26));
   let n = 0;
-  for (const [no, e] of Object.entries(index) as [string, any][]) {
+  for (const [no, e] of Object.entries(index) as [string, Entry][]) {
     assert(e.line > 14 && e.line < 30, `scale of ${no}`);
     const [x, y, w, h] = e.box, inside = ([a, b]: number[], by = 2) => a >= x - by && a <= x + w + by && b >= y - by && b <= y + h + by;
     assertEquals(Object.keys(e.rules).sort(), ["clams", "rainmaker", "tower", "turf", "zones"]);
-    for (const [rule, r] of Object.entries(e.rules) as [string, any][]) {
-      assert(r.states.length >= 1 && r.base.length === 2 && r.base.every((q: number[]) => inside(q)), `starts of ${no} ${rule}`);
+    for (const [rule, r] of Object.entries(e.rules)) {
+      assert(r.states.length >= 1 && r.base.length === 2 && r.base.every((q) => inside(q)), `starts of ${no} ${rule}`);
       assert(r.base[0][0] < r.base[1][0], `the first start of ${no} ${rule} is the one on the left`);
       for (const s of r.states) {
         const d = JSON.parse(await Deno.readTextFile(new URL(`${no}-${rule}${s ? `-${s}` : ""}.json`, dir)));
@@ -79,13 +83,13 @@ Deno.test("every plan the index speaks of is there, with the shapes and the obje
         n++;
       }
     }
-    assert(e.rules.zones.zones.length >= 1 && e.rules.zones.zones.flat().every((q: number[]) => inside(q)), `zones of ${no}`);
-    const t = e.rules.tower;
+    const zones = e.rules.zones.zones!, t = { path: e.rules.tower.path!, stops: e.rules.tower.stops! }, fish = e.rules.rainmaker, clams = e.rules.clams.baskets!;
+    assert(zones.length >= 1 && zones.flat().every((q) => inside(q)), `zones of ${no}`);
     for (const side of [0, 1]) for (const left of [100, 70, 40, 10, 0]) assert(inside(towerAt(t, side, left)), `tower of ${no}`);
     assert(towerAt(t, 0, 0)[0] > towerAt(t, 1, 0)[0] || no === "24", `the first way of the tower of ${no} goes to the right`);
-    assert(t.stops.every(([i, a, b]: number[], j: number) => i < t.path[0].length && a > b && (!j || a < t.stops[j - 1][2])), `checkpoints of ${no}`);
-    assert(e.rules.rainmaker.goals.length === 2 && e.rules.rainmaker.gates.length >= 2 && inside(e.rules.rainmaker.start), `gates of ${no}`);
-    assert(e.rules.clams.baskets.length === 2 && e.rules.clams.baskets.every((q: number[]) => inside(q)), `baskets of ${no}`);
+    assert(t.stops.every(([i, a, b], j) => i < t.path[0].length && a > b && (!j || a < t.stops[j - 1][2])), `checkpoints of ${no}`);
+    assert(fish.goals?.length === 2 && fish.gates!.length >= 2 && inside(fish.start!), `gates of ${no}`);
+    assert(clams.length === 2 && clams.every((q) => inside(q)), `baskets of ${no}`);
   }
   const files = [...Deno.readDirSync(dir)].map((f) => f.name);
   assertEquals(files.filter((f) => f.endsWith(".json") && f !== "index.json").length, n, "no plan that nothing shows");
