@@ -5611,7 +5611,12 @@
     "dropSure": "Supprimer pour de bon ?",
     "player": "Nom de ce joueur",
     "tab": "Enregistrements",
-    "noMap": "À choisir"
+    "noMap": "À choisir",
+    "of": "C'est la vidéo de",
+    "ofPh": "Nom du joueur, si tu veux le suivre",
+    "all": "Tout lire",
+    "kept1": "Rangé",
+    "see": "Voir le match"
   },
   "videos": {
     "title": "Vidéos",
@@ -5857,7 +5862,7 @@
     "c": {
       "fights": "Combats gagnés",
       "opened": "Première élimination du combat",
-      "more": "Temps en surnombre",
+      "more": "Temps en surnombre par match",
       "takes": "Points par prise de l'objectif",
       "adv": "Avantages qui rapportent",
       "regroup": "Retour à quatre après un combat perdu",
@@ -5868,7 +5873,13 @@
     "first": "Premier à tomber dans {n} combats perdus sur {of}",
     "seenOn": "Vus en stream, {n} matchs",
     "seenOnOne": "Vus en stream, {n} match",
-    "seenWins": "{n} gagnés sur {of}"
+    "seenWins": "{n} gagnés sur {of}",
+    "two": "Deux équipes",
+    "solo": "Un joueur",
+    "twoHelp": "Un tournoi, une ligue, un scrim : SPLATS tient le score du set et compare les deux équipes.",
+    "soloHelp": "La vidéo d'un pro, un streamer : SPLATS suit le joueur dont on voit l'écran, range ses matchs ensemble et les met à côté des tiens.",
+    "player": "Nom du joueur",
+    "playerMatches": "Ses matchs lus"
   },
   "plan": {
     "title": "Plans des maps",
@@ -5931,5 +5942,135 @@
     "replay": "Rejouer ce moment",
     "replayHelp": "Un tableau part de ces positions : à toi de dessiner la suite.",
     "which": "Sur quelle map ?"
+  },
+  "pro": {
+    "tab": "Joueurs et équipes",
+    "lead": "Les joueurs et les équipes dont tu regardes les matchs : vidéos de pros, tournois, streams.",
+    "players": "Joueurs",
+    "teams": "Équipes",
+    "none": "Personne pour l'instant",
+    "noneHelp": "Ouvre la vidéo d'un pro sur YouTube ou Twitch, choisis « Un joueur » et écris son nom : tous ses matchs se rangent ici.",
+    "go": "Regarder un joueur",
+    "back": "Tous les joueurs et équipes",
+    "gone": "Aucun match regardé sous ce nom.",
+    "name": "Nom",
+    "wl": "{w} V – {l} D",
+    "you": "Toi",
+    "both": "{name} et toi",
+    "on": {
+      "weapon": "{who} : {n} matchs avec {weapon}",
+      "role": "{who} : {n} matchs au même poste",
+      "all": "{who} : {n} matchs classés, toutes armes",
+      "watched": "{who} : {n} matchs regardés",
+      "watchedOne": "{who} : {n} match regardé"
+    },
+    "onFilms": "dont {n} lus en vidéo",
+    "noFilms": "Les tirets se remplissent avec des matchs lus en vidéo.",
+    "per": "Morts, éliminations et spéciaux sont ramenés à cinq minutes de jeu.",
+    "c": {
+      "deaths": "Morts",
+      "kills": "Éliminations",
+      "specials": "Spéciaux lancés",
+      "life": "Temps en vie entre deux morts",
+      "held": "Attente avant de lancer le spécial",
+      "lost": "Spéciaux perdus en tombant",
+      "first": "Premier à tomber dans un combat",
+      "traded": "Morts échangées",
+      "out": "Morts à moins nombreux",
+      "paid": "Mort juste après une élimination",
+      "opens": "Ouvre le combat par une élimination"
+    },
+    "gaps": "Les plus gros écarts",
+    "gapsNone": "Presque aucun écart sur ce que SPLATS mesure.",
+    "gapsFew": "Il faut encore un ou deux matchs lus en vidéo pour comparer.",
+    "g": {
+      "deaths": {
+        "up": "{name} tombe plus souvent : {a} morts contre {b}",
+        "down": "{name} tombe moins souvent : {a} morts contre {b}"
+      },
+      "kills": {
+        "up": "{name} élimine plus : {a} contre {b}",
+        "down": "{name} élimine moins : {a} contre {b}"
+      },
+      "specials": {
+        "up": "{name} lance plus de spéciaux : {a} contre {b}",
+        "down": "{name} lance moins de spéciaux : {a} contre {b}"
+      },
+      "life": {
+        "up": "{name} reste en vie plus longtemps : {a} d'affilée contre {b}",
+        "down": "{name} reste en vie moins longtemps : {a} d'affilée contre {b}"
+      },
+      "held": {
+        "up": "{name} attend davantage avant de lancer son spécial : {a} contre {b}",
+        "down": "{name} lance son spécial plus vite : après {a} contre {b}"
+      },
+      "lost": {
+        "up": "{name} perd plus de spéciaux en tombant : {a} contre {b}",
+        "down": "{name} perd moins de spéciaux en tombant : {a} contre {b}"
+      },
+      "first": {
+        "up": "{name} tombe plus souvent en premier : {a} des combats contre {b}",
+        "down": "{name} tombe moins souvent en premier : {a} des combats contre {b}"
+      },
+      "traded": {
+        "up": "Les morts de {name} rapportent plus souvent un échange : {a} contre {b}",
+        "down": "Les morts de {name} rapportent moins souvent un échange : {a} contre {b}"
+      },
+      "out": {
+        "up": "{name} tombe plus souvent à moins nombreux : {a} de ses morts contre {b}",
+        "down": "{name} évite de tomber à moins nombreux : {a} de ses morts contre {b}"
+      },
+      "paid": {
+        "up": "{name} tombe plus souvent juste après une élimination : {a} contre {b}",
+        "down": "{name} reste en vie après une élimination : une mort juste derrière {a} du temps contre {b}"
+      },
+      "opens": {
+        "up": "{name} ouvre plus souvent le combat : {a} contre {b}",
+        "down": "{name} ouvre moins souvent le combat : {a} contre {b}"
+      }
+    },
+    "w": {
+      "deaths": "À regarder : le moment où {name} recule, et jusqu'où.",
+      "kills": "À regarder : d'où {name} tire, et qui occupe l'adversaire à ce moment-là.",
+      "specials": "À regarder : ce que {name} encre entre deux combats.",
+      "life": "À regarder : par où {name} repart quand ça tourne mal.",
+      "held": "À regarder : ce qui se passe juste avant que {name} lance son spécial.",
+      "lost": "À regarder : ce que fait {name} quand son spécial est prêt et qu'un duel arrive.",
+      "first": "À regarder : qui est à côté de {name} quand un combat commence.",
+      "traded": "À regarder : la distance entre {name} et ses coéquipiers quand il faut avancer.",
+      "out": "À regarder : ce que fait {name} dès qu'une icône de son équipe s'éteint.",
+      "paid": "À regarder : où va {name} dans la seconde qui suit une élimination.",
+      "opens": "À regarder : le chemin que prend {name} avant le premier contact."
+    },
+    "habits": "Ce qui revient chez {name}",
+    "strong": "Ce qui marche",
+    "weak": "Ce qui lui coûte",
+    "plays": "Armes et modes",
+    "list": "Ses matchs regardés",
+    "kds": "{k} élim., {d} morts, {s} spéciaux",
+    "ds": "{d} morts, {s} spéciaux",
+    "opponents": "Ses adversaires",
+    "sets": "{n} sets regardés",
+    "setsOne": "{n} set regardé",
+    "which": "Lequel est {name} ?",
+    "page": "Voir sa page",
+    "killers": "Les armes qui l'ont le plus éliminé",
+    "killersHelp": "Lu sur l'écran de mort, {n} morts.",
+    "killersHelpOne": "Lu sur l'écran de mort, {n} mort.",
+    "teamOf": "Équipe de {name}",
+    "phase": {
+      "retake": "quand l'équipe d'en face marque",
+      "even": "quand personne ne marque",
+      "hold": "quand son équipe marque"
+    },
+    "takes": "Une prise rapporte {us} points en moyenne à son équipe, {them} à celle d'en face.",
+    "compare": "Comparer",
+    "compareTwo": "Comparer deux joueurs",
+    "compareHelp": "Un pro, un coéquipier ou toi : choisis les deux.",
+    "left": "À gauche",
+    "right": "À droite",
+    "often": "Souvent avec toi",
+    "myTeams": "Tes équipes",
+    "weapons": "Armes"
   }
 }

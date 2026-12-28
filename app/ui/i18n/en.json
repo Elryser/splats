@@ -5611,7 +5611,12 @@
     "dropSure": "Delete for good?",
     "player": "This player's name",
     "tab": "Recordings",
-    "noMap": "To choose"
+    "noMap": "To choose",
+    "of": "This is the video of",
+    "ofPh": "Name of the player, if you want to follow them",
+    "all": "Read all",
+    "kept1": "Kept",
+    "see": "See the match"
   },
   "videos": {
     "title": "Videos",
@@ -5857,7 +5862,7 @@
     "c": {
       "fights": "Fights won",
       "opened": "First splat of the fight",
-      "more": "Time with more players",
+      "more": "Time with more players per match",
       "takes": "Points each time they take the objective",
       "adv": "Advantages that bring points",
       "regroup": "Back to four after a lost fight",
@@ -5868,7 +5873,13 @@
     "first": "First to fall in {n} of {of} lost fights",
     "seenOn": "Seen on a stream, {n} matches",
     "seenOnOne": "Seen on a stream, {n} match",
-    "seenWins": "{n} won of {of}"
+    "seenWins": "{n} won of {of}",
+    "two": "Two teams",
+    "solo": "One player",
+    "twoHelp": "A tournament, a league, a scrim: SPLATS keeps the score of the set and compares the two teams.",
+    "soloHelp": "A pro's video, a streamer: SPLATS follows the player whose screen is shown, keeps their matches together and puts them next to yours.",
+    "player": "Name of the player",
+    "playerMatches": "Their matches read"
   },
   "plan": {
     "title": "Map plans",
@@ -5931,5 +5942,135 @@
     "replay": "Replay this moment",
     "replayHelp": "A board starts from these places: what comes next is yours to draw.",
     "which": "On which map?"
+  },
+  "pro": {
+    "tab": "Players and teams",
+    "lead": "The players and the teams whose matches you watch: videos of pros, tournaments, streams.",
+    "players": "Players",
+    "teams": "Teams",
+    "none": "Nobody yet",
+    "noneHelp": "Open a pro's video on YouTube or Twitch, choose “One player” and write their name: all their matches are kept here.",
+    "go": "Watch a player",
+    "back": "All players and teams",
+    "gone": "No match watched under this name.",
+    "name": "Name",
+    "wl": "{w} W – {l} L",
+    "you": "You",
+    "both": "{name} and you",
+    "on": {
+      "weapon": "{who}: {n} matches with {weapon}",
+      "role": "{who}: {n} matches in the same role",
+      "all": "{who}: {n} ranked matches, every weapon",
+      "watched": "{who}: {n} matches watched",
+      "watchedOne": "{who}: {n} match watched"
+    },
+    "onFilms": "{n} of them read on video",
+    "noFilms": "The dashes fill in with matches read on video.",
+    "per": "Deaths, splats and specials are for five minutes of play.",
+    "c": {
+      "deaths": "Deaths",
+      "kills": "Splats",
+      "specials": "Specials used",
+      "life": "Time alive between two deaths",
+      "held": "Wait before using the special",
+      "lost": "Specials lost by going down",
+      "first": "First to go down in a fight",
+      "traded": "Deaths traded",
+      "out": "Deaths while outnumbered",
+      "paid": "Down right after a splat",
+      "opens": "Opens the fight with a splat"
+    },
+    "gaps": "The widest gaps",
+    "gapsNone": "Almost no gap on what SPLATS measures.",
+    "gapsFew": "It takes one or two more matches read on video to compare.",
+    "g": {
+      "deaths": {
+        "up": "{name} goes down more often: {a} deaths to {b}",
+        "down": "{name} goes down less often: {a} deaths to {b}"
+      },
+      "kills": {
+        "up": "{name} splats more: {a} to {b}",
+        "down": "{name} splats less: {a} to {b}"
+      },
+      "specials": {
+        "up": "{name} uses more specials: {a} to {b}",
+        "down": "{name} uses fewer specials: {a} to {b}"
+      },
+      "life": {
+        "up": "{name} stays alive longer: {a} in a row to {b}",
+        "down": "{name} stays alive for less time: {a} in a row to {b}"
+      },
+      "held": {
+        "up": "{name} waits longer before using the special: {a} to {b}",
+        "down": "{name} uses the special sooner: after {a} to {b}"
+      },
+      "lost": {
+        "up": "{name} loses more specials by going down: {a} to {b}",
+        "down": "{name} loses fewer specials by going down: {a} to {b}"
+      },
+      "first": {
+        "up": "{name} is first to go down more often: {a} of the fights to {b}",
+        "down": "{name} is first to go down less often: {a} of the fights to {b}"
+      },
+      "traded": {
+        "up": "The deaths of {name} are traded more often: {a} to {b}",
+        "down": "The deaths of {name} are traded less often: {a} to {b}"
+      },
+      "out": {
+        "up": "{name} goes down more often while outnumbered: {a} of their deaths to {b}",
+        "down": "{name} avoids going down while outnumbered: {a} of their deaths to {b}"
+      },
+      "paid": {
+        "up": "{name} goes down more often right after a splat: {a} to {b}",
+        "down": "{name} survives a splat: down right after it {a} of the time to {b}"
+      },
+      "opens": {
+        "up": "{name} opens the fight more often: {a} to {b}",
+        "down": "{name} opens the fight less often: {a} to {b}"
+      }
+    },
+    "w": {
+      "deaths": "Look at: when {name} backs off, and how far.",
+      "kills": "Look at: where {name} shoots from, and who keeps the opponent busy.",
+      "specials": "Look at: what {name} inks between two fights.",
+      "life": "Look at: which way {name} leaves when it goes wrong.",
+      "held": "Look at: what happens right before {name} uses the special.",
+      "lost": "Look at: what {name} does when the special is ready and a duel comes.",
+      "first": "Look at: who is next to {name} when a fight starts.",
+      "traded": "Look at: how far {name} is from their teammates when it is time to go in.",
+      "out": "Look at: what {name} does as soon as an icon of their team goes out.",
+      "paid": "Look at: where {name} goes in the second after a splat.",
+      "opens": "Look at: the way {name} takes before the first contact."
+    },
+    "habits": "What keeps coming back with {name}",
+    "strong": "What works",
+    "weak": "What costs them",
+    "plays": "Weapons and modes",
+    "list": "Their matches watched",
+    "kds": "{k} splats, {d} deaths, {s} specials",
+    "ds": "{d} deaths, {s} specials",
+    "opponents": "Their opponents",
+    "sets": "{n} sets watched",
+    "setsOne": "{n} set watched",
+    "which": "Which one is {name}?",
+    "page": "See their page",
+    "killers": "The weapons that splat them the most",
+    "killersHelp": "Read on the death screen, {n} deaths.",
+    "killersHelpOne": "Read on the death screen, {n} death.",
+    "teamOf": "Team of {name}",
+    "phase": {
+      "retake": "while the other team scores",
+      "even": "while nobody scores",
+      "hold": "while their team scores"
+    },
+    "takes": "A take brings {us} points on average to their team, {them} to the other one.",
+    "compare": "Compare",
+    "compareTwo": "Compare two players",
+    "compareHelp": "A pro, a teammate or you: choose both.",
+    "left": "On the left",
+    "right": "On the right",
+    "often": "Often with you",
+    "myTeams": "Your teams",
+    "weapons": "Weapons"
   }
 }

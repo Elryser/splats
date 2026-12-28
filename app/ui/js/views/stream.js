@@ -10,7 +10,7 @@ import { weaponIcon } from "../img.js";
 import { glyph } from "../glyphs.js";
 import { armoury } from "../film_scan.js";
 import { canWatch } from "../stream_reader.js";
-import { followStream, freshSet, nameTeams, notPlaying, startStream, stopStream, streamNow, swapSides } from "../stream_session.js";
+import { followStream, followWhom, freshSet, nameTeams, notPlaying, startStream, stopStream, streamNow, swapSides, thisOne } from "../stream_session.js";
 import { left } from "../vision/facts.js";
 import { flip } from "../vision/coach.js";
 import { PLAIN } from "../vision/situations.js";
@@ -63,7 +63,7 @@ function watching(ctx, box, again) {
     if (ok) again();
   }
   function draw() {
-    const s = streamNow(), next = mode(s), key = `${next}|${s.set?.id ?? ""}`;
+    const s = streamNow(), next = mode(s), key = `${next}|${s.set?.id ?? ""}|${s.follow.kind}|${s.which.length}`;
     if (s.reader && s.reader.preview !== preview) s.reader.preview = preview;
     if (key !== kind || s.report !== report) {
       kind = key;
@@ -73,8 +73,17 @@ function watching(ctx, box, again) {
     now?.state?.(s);
   }
 
+  /** The name of the player followed, those already known proposed. */
+  function whom() {
+    const known = h("datalist", { id: "pros" }), field = h("input", { class: "input sm-name", value: streamNow().follow.name, maxlength: "24", list: "pros", placeholder: t("stream.player"), "aria-label": t("stream.player"), autocomplete: "off", onChange: () => followWhom("player", field.value.trim()) });
+    ctx.api.get("/api/pros").then((r) => known.append(...r.players.map((p) => h("option", { value: p.name })))).catch(() => {});
+    return [field, known];
+  }
   function start() {
+    const f = streamNow().follow, two = f.kind === "set";
+    const choice = (kind, name, help) => h("button", { type: "button", "aria-pressed": String(f.kind === kind), onClick: () => followWhom(kind) }, h("strong", {}, t(name)), h("span", {}, t(help)));
     mount(box, h("section", { class: "card sm-start" }, h("div", {}, h("h2", {}, t("stream.title")), h("p", { class: "muted" }, t("stream.help")),
+      h("div", { class: "sm-mode", role: "group", "aria-label": t("film.followed") }, choice("set", "stream.two", "stream.twoHelp"), choice("player", "stream.solo", "stream.soloHelp")), two ? null : h("div", { class: "sm-solo" }, whom()),
       h("ol", { class: "sm-steps" }, [1, 2, 3].map((n) => h("li", {}, h("b", { class: "num" }, n), h("span", {}, t(`stream.s${n}`))))),
       h("button", { type: "button", class: "btn-glow sm-go", onClick: begin }, t("stream.start")), h("p", { class: "muted small-note" }, t("stream.privacy"))), picture()));
     return null;
@@ -83,10 +92,13 @@ function watching(ctx, box, again) {
   function page(s, m) {
     const b = m === "read" ? board() : null, feed = h("ol", { class: "sm-feed" }), time = h("div", { class: "sm-time" }), rule = h("span", { class: "tag-pill" }), clock = h("span", { class: "sm-clock num" }), tip = h("p", { class: "sm-tip", hidden: true });
     const name = (i) => h("input", { class: "input sm-name", value: s.set[i ? "b" : "a"], maxlength: "40", placeholder: t(i ? "stream.teamB" : "stream.teamA"), "aria-label": t(i ? "stream.teamB" : "stream.teamA"), onChange: () => nameTeams(names[0].value.trim(), names[1].value.trim()) }), names = [name(0), name(1)];
-    const score = s.report?.score ?? [0, 0], box1 = h("section", { class: "card sm-live" });
+    const solo = s.follow.kind === "player", score = s.report?.score ?? [0, 0], box1 = h("section", { class: "card sm-live" });
+    const ask = s.which[0], title = !solo ? h("div", { class: "sm-teams" }, names[0], h("strong", { class: "sm-score num", "aria-label": t("stream.score") }, `${score[0]} – ${score[1]}`), names[1])
+      : [h("div", { class: "sm-solo" }, whom(), s.report ? [h("strong", { class: "sm-score num" }, t("pro.wl", { w: s.report.wins, l: s.report.losses })), h("a", { class: "btn-small", href: proLink("p", s.report.name) }, t("pro.page"))] : null),
+        ask ? h("div", { class: "sm-which" }, h("strong", {}, t("pro.which", { name: s.follow.name || t("stream.someone") })), h("div", {}, ask.weapons.map((id, k) => h("button", { type: "button", "aria-label": guns.get(id)?.weaponName ?? String(k + 1), onClick: () => thisOne(ask.key, k) }, weaponIcon(guns.get(id)?.weaponImg ?? null, guns.get(id)?.weaponName ?? "?", 40))))) : null];
     const plain = { search: ["zoom", "search"], wait: ["play", "wait"], quiet: ["pause", "quiet"] }[m];
-    mount(box1, h("div", { class: "sm-teams" }, names[0], h("strong", { class: "sm-score num", "aria-label": t("stream.score") }, `${score[0]} – ${score[1]}`), names[1]),
-      b ? [b.el, h("div", { class: "sm-under" }, rule, clock, h("button", { type: "button", class: "btn-small", onClick: swapSides }, t("stream.swap")))] : h("div", { class: "sm-plain", role: "status" }, h("span", { class: "lw-sign", "aria-hidden": "true" }, glyph(plain[0], 34)), h("div", {}, h("h2", {}, t(`stream.${plain[1]}`)), h("p", { class: "muted" }, t(`stream.${plain[1]}Help`)), m === "quiet" ? h("button", { type: "button", class: "btn-small", onClick: notPlaying }, t("stream.notMe")) : null)),
+    mount(box1, title,
+      b ? [b.el, h("div", { class: "sm-under" }, rule, clock, solo ? null : h("button", { type: "button", class: "btn-small", onClick: swapSides }, t("stream.swap")))] : h("div", { class: "sm-plain", role: "status" }, h("span", { class: "lw-sign", "aria-hidden": "true" }, glyph(plain[0], 34)), h("div", {}, h("h2", {}, t(`stream.${plain[1]}`)), h("p", { class: "muted" }, t(`stream.${plain[1]}Help`)), m === "quiet" ? h("button", { type: "button", class: "btn-small", onClick: notPlaying }, t("stream.notMe")) : null)),
       time);
     const show = h("label", { class: "sm-all" }, h("input", { type: "checkbox", checked: all, onChange: (e) => {
       all = e.target.checked;
@@ -94,13 +106,14 @@ function watching(ctx, box, again) {
     } }), t("stream.all"));
     const side = h("aside", { class: "sm-side" }, h("section", { class: "card" }, preview, tip, h("div", { class: "sm-do" },
       h("button", { type: "button", class: "btn-small", onClick: begin }, t("stream.change")), h("button", { type: "button", class: "btn-small", onClick: () => streamNow().reader?.retry() }, t("stream.again")),
-      h("button", { type: "button", class: "btn-small", onClick: () => freshSet().then(again) }, t("stream.fresh")), h("button", { type: "button", class: "btn-small", onClick: () => {
+      solo ? null : h("button", { type: "button", class: "btn-small", onClick: () => freshSet().then(again) }, t("stream.fresh")), h("button", { type: "button", class: "btn-small", onClick: () => {
         stopStream();
         again();
       } }, t("stream.stop")))));
     const said = h("p", { class: "muted small-note", role: "status" });
     mount(box, h("div", { class: "sm-grid" }, h("div", { class: "sm-main" }, box1, m === "read" ? h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("stream.feed")), show), feed) : null,
-      s.report?.matches.length ? h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("stream.matches")), h("a", { class: "btn-small", href: `#/stream/${s.set.id}` }, t("stream.report"))), matchRows(s.report)) : null, said), side));
+      solo ? (s.report ? h("section", { class: "card" }, h("h2", {}, t("stream.playerMatches")), playedList(s.report.list.slice(0, 8))) : null)
+        : s.report?.matches?.length ? h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("stream.matches")), h("a", { class: "btn-small", href: `#/stream/${s.set.id}` }, t("stream.report"))), matchRows(s.report)) : null, said), side));
     let drawn = 0, shown = "", first = new Map();
     return {
       state(x) {
@@ -109,11 +122,11 @@ function watching(ctx, box, again) {
         if (small) tip.textContent = t("stream.small");
         mount(said, x.own.length ? h("a", { href: `#/match/${encodeURIComponent(x.own.at(-1).key)}` }, t("stream.own")) : x.short ? t("stream.short") : null);
         if (!b || !c) return;
-        const f = c.flip ? flip(c.film) : c.film;
+        const f = c.flip && !solo ? flip(c.film) : c.film;
         for (const [k, v] of Object.entries(inks(f))) box.style.setProperty(k, v);
         rule.textContent = c.rule ? t(`rulesShort.${c.rule}`) : "…";
         b.guns(c.weapons, c.flip, guns);
-        const team = (i) => x.set[i ? "b" : "a"] || t(i ? "stream.teamB" : "stream.teamA"), gun = (k) => guns.get(c.weapons[k])?.weaponName ?? t("stream.someone");
+        const team = (i) => (solo ? (i ? t("film.theirTeam") : x.follow.name ? t("pro.teamOf", { name: x.follow.name }) : t("stream.teamA")) : x.set[i ? "b" : "a"] || t(i ? "stream.teamB" : "stream.teamA")), gun = (k) => guns.get(c.weapons[k])?.weaponName ?? t("stream.someone");
         const lines = c.list.filter((y) => all || y.weight >= PLAIN).sort((p, q) => q.known - p.known || q.weight - p.weight).slice(0, LINES), key = JSON.stringify([lines.map((y) => [y.id, y.t, y.v]), x.set.a, x.set.b, c.flip]);
         if (key !== shown) {
           shown = key;
@@ -203,12 +216,17 @@ function board() {
   };
 }
 
-/** The matches of a set, the first team on the left. */
-function matchRows(s) {
+/** The page of a player or of a team. @param {"p" | "t"} kind */
+export const proLink = (kind, name) => `#/pro/${encodeURIComponent(`${kind}:${name}`)}`;
+/** The matches of a player watched, each with what they did in it. */
+export const playedList = (list) => h("ol", { class: "pr-matches" }, list.map((m) => h("li", { class: m.outcome }, h("a", { href: `#/watch/${m.key}` }, weaponIcon(m.weapon?.img ?? null, m.weapon?.name ?? "?", 34),
+  h("strong", {}, [t(`rulesShort.${m.rule}`), m.stage].filter(Boolean).join(" · ")), h("span", { class: "num" }, m.deaths === null ? "" : t(m.kills === null ? "pro.ds" : "pro.kds", { k: m.kills ?? 0, d: m.deaths, s: m.specials })), h("span", { class: "muted num" }, [fmtDuration(m.duration), fmtDateTime(m.at, L())].join(" · "))))));
+/** The matches of a set, the first team on the left; `against`: the other one, when it changes from one match to the next. */
+export function matchRows(s) {
   const four = (l) => h("span", {}, l.map((w) => weaponIcon(w?.img, w?.name ?? "?", 28)));
   return h("ol", { class: "sm-matches" }, s.matches.map((m, i) => h("li", {}, h("a", { href: `#/watch/${m.key}` }, h("b", { class: "num" }, i + 1), h("span", { class: "sm-rule" }, t(`rulesShort.${m.rule}`)),
     h("div", { class: ["wt-weapons", "sm-duel"] }, four(m.weapons.slice(0, 4)), h("strong", { class: "num" }, m.left[0] === null && m.left[1] === null ? "–" : `${m.left[0] ?? "–"} | ${m.left[1] ?? "–"}`), four(m.weapons.slice(4))),
-    h("span", { class: "sm-won" }, m.won === null ? "–" : t("stream.wonBy", { name: (m.won ? s.b : s.a) || t(m.won ? "stream.teamB" : "stream.teamA") })), h("span", { class: "muted num" }, fmtDuration(m.duration))))));
+    h("span", { class: "sm-won" }, m.won === null ? "–" : t("stream.wonBy", { name: (m.won ? m.against || s.b : s.a) || t(m.won ? "stream.teamB" : "stream.teamA") })), h("span", { class: "muted num" }, fmtDuration(m.duration))))));
 }
 /** The sets already read. */
 function setList(el, sets) {
@@ -235,12 +253,12 @@ async function one(root, ctx, id) {
 
 const share = ([n, of]) => (of ? n / of : null);
 /** Both teams on the same figures, one line each: the better one stands out. */
-function faceToFace(a, b) {
+export function faceToFace(a, b) {
   const of = (p) => (p[1] ? t("stream.of", { n: p[0], of: p[1] }) : "–"), sec = (v) => (v === null ? "–" : t("film.sec", { n: v })), fights = (x) => [x.fights[0], x.fights[0] + x.fights[1] + x.fights[2]];
   // Each line: how to read it for a team, and whether more is better.
   const rows = [
     ["fights", (x) => share(fights(x)), (x) => of(fights(x)), 1], ["opened", (x) => share([x.opened[0][0], x.opened[0][0] + x.opened[1][0]]), (x) => of([x.opened[0][0], x.opened[0][0] + x.opened[1][0]]), 1],
-    ["more", (x) => x.more, (x) => fmtDuration(x.more), 1], ["takes", (x) => (x.takes[0] ? x.takes[1] / x.takes[0] : null), (x) => (x.takes[0] ? num(x.takes[1] / x.takes[0], 0) : "–"), 1],
+    ["more", (x) => (x.films ? x.more / x.films : null), (x) => (x.films ? fmtDuration(x.more / x.films) : "–"), 1], ["takes", (x) => (x.takes[0] ? x.takes[1] / x.takes[0] : null), (x) => (x.takes[0] ? num(x.takes[1] / x.takes[0], 0) : "–"), 1],
     ["adv", (x) => share([x.adv[1], x.adv[0]]), (x) => of([x.adv[1], x.adv[0]]), 1], ["regroup", (x) => x.regroup, (x) => sec(x.regroup), -1],
     ["duo", (x) => share([x.duo[0], x.duo[0] + x.solo[0]]), (x) => of([x.duo[0], x.duo[0] + x.solo[0]]), 1], ["lost", (x) => share(x.lost), (x) => of(x.lost), -1],
   ];
@@ -252,7 +270,7 @@ function faceToFace(a, b) {
 }
 
 /** One of the two teams: its weapons with who falls first, what works, what gives way and what to do about it. */
-function teamCard(x, name) {
+export function teamCard(x, name) {
   return h("section", { class: "card sm-team" }, h("h2", {}, name), h("ul", { class: "sm-guns" }, x.weapons.map((w) => h("li", {}, weaponIcon(w.img, w.name, 40), h("div", {}, h("strong", {}, w.name), h("span", { class: "muted" }, [w.role ? t(`role.${w.role}`) : null, t("common.matches", { n: w.n }), t("stream.perMatch", { d: num(w.deaths / w.n, w.n > 1 ? 1 : 0), s: num(w.specials / w.n, w.n > 1 ? 1 : 0) })].filter(Boolean).join(" · ")),
     w.group >= 3 && w.first / w.group >= 0.4 ? h("span", { class: "sm-first" }, t("stream.first", { n: w.first, of: w.group })) : null)))),
   x.good.length ? h("div", { class: "fm-work" }, h("h3", {}, t("film.well")), h("ul", { class: "pp-weak" }, x.good.map((f) => h("li", {}, h("strong", {}, t(`film.n.${f.id}`)), x.films > 1 ? h("span", { class: "muted num" }, t("report.of", { n: f.n, of: x.films })) : null)))) : null,

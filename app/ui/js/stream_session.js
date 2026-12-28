@@ -24,7 +24,32 @@ const common = (a, b) => a.filter((w) => w && b.includes(w)).length;
 /** Whether the set's first team is on the right this time: the weapons tell. @param {(string | null)[]} guns the eight @param {[(string | null)[], (string | null)[]] | null} last those of the two teams in the match before */
 export const crossed = (guns, last) => !!last && common(guns.slice(0, 4), last[1]) + common(guns.slice(4), last[0]) > common(guns.slice(0, 4), last[0]) + common(guns.slice(4), last[1]);
 
+/** The one of the eight who holds this weapon, whatever its kit: on the side of the camera first; null when nobody does, or several. @param {(string | null)[]} guns @param {string | null | undefined} gun */
+export function holds(guns, gun) {
+  const base = (id) => {
+    try {
+      return Math.floor(Number(/^Weapon-(\d+)$/.exec(atob(id))[1]) / 10);
+    } catch {
+      return null;
+    }
+  };
+  const b = gun ? base(gun) : null, all = b === null ? [] : guns.flatMap((g, k) => (g && base(g) === b ? [k] : [])), near = all.filter((k) => k < 4);
+  return near.length === 1 ? near[0] : !near.length && all.length === 1 ? all[0] : null;
+}
+
+const FOLLOW = "splats.follow";
+/** What is followed, as the last time: the set of two teams, or one player from match to match. @returns {{ kind: "set" | "player", name: string }} */
+function lastFollowed() {
+  try {
+    const v = JSON.parse(localStorage.getItem(FOLLOW) ?? "null");
+    if (v?.kind === "player") return { kind: "player", name: String(v.name ?? "").slice(0, 24) };
+  } catch { /* private window */ }
+  return { kind: "set", name: "" };
+}
+
 const session = {
+  follow: lastFollowed(),
+  /** The matches where nothing says which of the eight is the player followed. @type {{ key: string, weapons: (string | null)[] }[]} */ which: [],
   /** @type {StreamReader | null} */ reader: null,
   /** @type {{ id: string, a: string, b: string, at: number } | null} */ set: null,
   /** The match on the picture: its film so far. @type {any} */ cur: null,
@@ -54,6 +79,8 @@ export async function startStream() {
   session.short = false;
   art ??= armoury().then((x) => x, () => (art = null));
   if (!session.set || Date.now() - session.set.at > SET_MS) await freshSet(true);
+  session.which = [];
+  if (session.follow.kind === "player") session.report = await playerSoFar();
   for (const t of timers) clearInterval(t);
   timers = [setInterval(follow, FILM), setInterval(plays, PLAYS)];
   await plays();
@@ -74,10 +101,31 @@ function ended() {
 export async function freshSet(again = false) {
   const old = again ? (await api.get("/api/watched").catch(() => null))?.sets?.[0] : null, on = old && Date.now() - Date.parse(old.matches.at(-1).at) < SET_MS;
   session.set = on ? { id: old.id, a: old.a, b: old.b, at: Date.parse(old.matches.at(-1).at) } : { id: `s-${crypto.randomUUID().slice(0, 13)}`, a: "", b: "", at: Date.now() };
-  session.report = on ? await api.get(`/api/watched/sets/${old.id}`).catch(() => null) : null;
+  session.report = session.follow.kind === "player" ? await playerSoFar() : on ? await api.get(`/api/watched/sets/${old.id}`).catch(() => null) : null;
   last = null;
   swapped = null;
   session.own = [];
+  tell();
+}
+const playerSoFar = () => (session.follow.name ? api.get(`/api/pros/player?name=${encodeURIComponent(session.follow.name)}`).catch(() => null) : Promise.resolve(null));
+/** Whom to follow from now on: the two teams, or one player. @param {"set" | "player"} kind @param {string} [name] */
+export async function followWhom(kind, name = session.follow.name) {
+  session.follow = { kind, name };
+  try {
+    localStorage.setItem(FOLLOW, JSON.stringify(session.follow));
+  } catch { /* private window */ }
+  // Matches read before the name was written.
+  if (kind === "player" && name) for (const x of kept) if (x?.solo && x.place !== null) await api.post(`/api/watched/${x.key}`, { names: Array.from({ length: 8 }, (_, k) => (k === x.place ? name : "")) }).catch(() => {});
+  session.report = kind === "player" ? await playerSoFar() : session.set ? await api.get(`/api/watched/sets/${session.set.id}`).catch(() => null) : null;
+  tell();
+}
+/** The player says which of the eight they are watching. */
+export async function thisOne(key, place) {
+  await api.post(`/api/watched/${key}`, { who: place, names: Array.from({ length: 8 }, (_, k) => (k === place ? session.follow.name : "")) }).catch(() => {});
+  const x = kept.find((y) => y?.key === key);
+  if (x) x.place = place;
+  session.which = session.which.filter((y) => y.key !== key);
+  session.report = await playerSoFar();
   tell();
 }
 /** The names of the two teams. */
@@ -141,6 +189,17 @@ async function keep(raw, i) {
     const key = told.found[0].key, d = await api.get(`/api/film/${encodeURIComponent(key)}`).catch(() => null), own = d && !d.film ? settle({ ...raw, eyes: null }, d, (k, p) => like[k]?.[p.weaponId] ?? null, true) : null;
     if (own) await api.post(`/api/film/${encodeURIComponent(key)}`, { film: own }).catch(() => {});
     if (!session.own.some((x) => x.key === key)) session.own.push({ key });
+    return tell();
+  }
+  if (session.follow.kind === "player") {
+    // Whose screen it is: the special gauge tells, else the weapon they always play, else whoever watches.
+    const place = old?.place ?? (raw.turns ? null : who) ?? holds(list, session.report?.weapons?.[0]?.id), name = session.follow.name;
+    if (old) await api.del(`/api/watched/${old.key}`).catch(() => {});
+    const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: place ?? 0, names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")), film, via: "stream" }).catch(() => null);
+    if (!r) return;
+    kept[i] = { key: r.key, place, solo: true };
+    session.which = [...session.which.filter((x) => x.key !== old?.key), ...(place === null ? [{ key: r.key, weapons: list }] : [])];
+    session.report = await playerSoFar();
     return tell();
   }
   const flip = old?.flip ?? swapped ?? crossed(list, last), { id, a, b } = session.set;

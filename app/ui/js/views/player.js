@@ -19,7 +19,8 @@ export async function render(root, ctx, id) {
       h("span", { class: "stat-value num" }, wr.n ? pct(wr.rate) : "—"),
       h("span", { class: "muted num" }, t("player.record", { w: wr.wins, l: wr.losses })));
   mount(root,
-    backLink(ctx, "#/home"),
+    // 1.9.5: put next to you, a teammate or a player watched.
+    h("div", { class: "between" }, backLink(ctx, "#/home"), h("a", { class: "btn-small", href: `#/pro/${encodeURIComponent(`m:${p.id}`)}` }, t("pro.compare"))),
     h("section", { class: "card profile-head" },
       // 1.3.16: the plate's block has its own width (without it, the plate shrank to a sliver since 1.3.15).
       h("div", { class: "player-id" },

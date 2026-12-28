@@ -22,7 +22,7 @@ main.page[data-tint]::after { --page-t: var(--page-c); transition: --page-t 0.6s
 .head-side { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 /* A title and the ways of the same page next to it (1.9.5). */
 .head-two { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
-a.mx-tab { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+a.mx-tab { display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; text-decoration: none; }
 a.mx-tab[aria-current="page"] { background: var(--text); color: var(--bg); }
 @media (max-width: 720px) { .head-two { width: 100%; } }
 .mx-tab[aria-pressed="true"] { background: var(--text); color: var(--bg); }

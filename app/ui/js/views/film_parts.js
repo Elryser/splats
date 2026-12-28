@@ -270,13 +270,13 @@ const share = (parts) => {
 };
 
 /** The fights by who held the objective: what you do when they score, when nobody does, when you do. One match, or many summed. */
-export function phaseRows(p) {
+export function phaseRows(p, theirs = false) {
   if (!p) return null;
   const per = ([n, points]) => (n ? Math.round(points / n) : 0);
   return h("div", { class: "fm-phases" }, ["retake", "even", "hold"].map((k) => {
     const [w, l, e] = p[k];
-    return h("div", { class: "fm-phase" }, h("div", {}, h("strong", {}, t(`film.phase.${k}`)), h("span", { class: "muted" }, t(`film.phase.${k}Help`))), share([{ v: w, c: "us" }, { v: e, c: "even" }, { v: l, c: "them" }]), h("span", { class: "num" }, w + l + e ? t("film.wonOf", { n: w, of: w + l + e }) : "–"));
-  }), p.takes[0][0] || p.takes[1][0] ? h("p", { class: "muted" }, t("film.takes", { us: per(p.takes[0]), them: per(p.takes[1]) })) : null);
+    return h("div", { class: "fm-phase" }, h("div", {}, h("strong", {}, t(`film.phase.${k}`)), h("span", { class: "muted" }, t(theirs ? `pro.phase.${k}` : `film.phase.${k}Help`))), share([{ v: w, c: "us" }, { v: e, c: "even" }, { v: l, c: "them" }]), h("span", { class: "num" }, w + l + e ? t("film.wonOf", { n: w, of: w + l + e }) : "–"));
+  }), p.takes[0][0] || p.takes[1][0] ? h("p", { class: "muted" }, t(theirs ? "pro.takes" : "film.takes", { us: per(p.takes[0]), them: per(p.takes[1]) })) : null);
 }
 
 /**
