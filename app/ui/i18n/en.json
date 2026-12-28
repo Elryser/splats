@@ -5952,7 +5952,6 @@
     "back": "All players and teams",
     "gone": "No match watched under this name.",
     "name": "Name",
-    "wl": "{w} W – {l} L",
     "you": "You",
     "on": {
       "weapon": "{who}: {n} matches with {weapon}",

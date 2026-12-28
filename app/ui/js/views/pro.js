@@ -13,7 +13,7 @@ import { faceToFace, matchRows, playedList, proLink, teamCard } from "./stream.j
 import { videoTabs } from "./video_tabs.js";
 
 const SHOWN = 3;
-const wl = (w, l) => t("pro.wl", { w, l });
+const wl = (w, l) => t("player.record", { w, l });
 
 /** The page of two sides next to each other. A name never holds a line break. */
 const link = (who, next) => `#/pro/${encodeURIComponent(next ? `${who}\n${next}` : who)}`;
