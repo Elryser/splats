@@ -5,13 +5,15 @@ import { readClock, spacingScores, STRIP } from "./hud.js";
 /** The clock's box in a 1280 x 720 game: the dark frame around the digits, and the digits. */
 const FRAME = { x: 360, y: 32, w: 77, h: 36 }, DIGITS = { x: 371, y: 39, w: 56, h: 21 };
 const SIZES = [1, 0.94, 0.89, 0.84, 0.8, 0.75, 0.71, 2 / 3, 0.62, 0.58, 0.54, 0.5];
+/** In a window with a stream among other things it may be smaller still. */
+const SMALLER = [0.46, 0.43, 0.4, 0.37, 0.34];
 
 /**
  * @param {Uint8ClampedArray} px a small version of the picture, RGBA
  * @returns {{ x: number, y: number, w: number, score: number }[]} where the game could be, as parts of the picture's width (x, w) and
- * height (y); the best first. A game keeps the shape of the picture (16:9).
+ * height (y); the best first. A game keeps the shape of the picture (16:9). `sizes`: the ones tried, as parts of the width
  */
-export function candidates(px, w, h) {
+export function candidates(px, w, h, sizes = SIZES) {
   // Sums of the dark and of the bright points above and left of each point: any rectangle is then four look-ups.
   const dark = new Int32Array((w + 1) * (h + 1)), bright = new Int32Array((w + 1) * (h + 1));
   for (let y = 0; y < h; y++) {
@@ -27,7 +29,7 @@ export function candidates(px, w, h) {
   }
   const sum = (m, x0, y0, x1, y1) => m[y1 * (w + 1) + x1] - m[y0 * (w + 1) + x1] - m[y1 * (w + 1) + x0] + m[y0 * (w + 1) + x0];
   const out = [], k0 = w / 1280;
-  for (const z of SIZES) {
+  for (const z of sizes) {
     const k = k0 * z, gw = w * z, gh = h * z, step = 1;
     const fx = (STRIP.x + FRAME.x) * k, fy = FRAME.y * k, fw = FRAME.w * k, fh = FRAME.h * k, dx = (STRIP.x + DIGITS.x) * k, dy = DIGITS.y * k, dw = DIGITS.w * k, dh = DIGITS.h * k;
     for (let y = 0; y <= h - gh + 0.5; y += step) {
@@ -82,6 +84,11 @@ const FULL = { x: 0, y: 0, w: 1 };
 const CLOCK_Y = 50 / 720;
 const near = (a, b, k = 1) => Math.abs(a.w - b.w) < 0.035 * k && Math.abs(a.x + a.w / 2 - b.x - b.w / 2) < 0.012 * k && Math.abs(a.y - b.y) < 0.014 * k;
 
+/** The clocks read at several moments could be those of a video being watched, whatever its speed: they go down, and not faster than one can watch. */
+export function runs(reads) {
+  const l = reads.filter((r) => r.sec !== null).sort((a, b) => a.t - b.t), ok = l.slice(1).filter((r, i) => l[i].sec >= r.sec && l[i].sec - r.sec <= (r.t - l[i].t) * 3.2 + 1).length;
+  return l.length >= 3 && l.length >= reads.length * 0.6 && ok === l.length - 1 && l[0].sec > l.at(-1).sec ? l.at(-1).t + l.at(-1).sec + 0.5 : null;
+}
 /** The clocks read at several moments agree: what each shows plus its time gives the same sum. */
 export function agree(reads) {
   const z = reads.filter((r) => r.sec !== null).map((r) => r.t + r.sec).sort((a, b) => a - b), mid = z[z.length >> 1];
@@ -92,14 +99,15 @@ export function agree(reads) {
  * The game's place in the pictures of one match, taken a few seconds apart: it does not move, so what holds in all of them is right.
  * @param {{ t: number, small: Uint8ClampedArray, strip: (rect: { x: number, y: number, w: number }) => Uint8ClampedArray }[]} frames
  * `strip` gives the strip of the full picture for a rectangle: x and w as parts of the width, y of the height
- * @param {{ first?: { x: number, y: number, w: number } | null, rest?: () => Promise<void> }} [o] `first`: where it was last time; `rest`: lets the page
- * breathe between two tries
+ * @param {{ first?: { x: number, y: number, w: number } | null, rest?: (() => Promise<void>) | null, live?: boolean, tell?: (reads: { t: number, sec: number | null }[]) => number | null }} [o] `first`: where it was
+ * last time; `rest`: lets the page breathe between two tries; `live`: a stream in a window, where the game may be smaller and the video at any speed
  * @returns {Promise<{ rect: { x: number, y: number, w: number }, zero: number } | null>} `zero`: when the clock shows 0:00
  */
-export async function locate(frames, w, h, { first = null, rest = null } = {}) {
+export async function locate(frames, w, h, { first = null, rest = null, live = false, tell = live ? runs : agree } = {}) {
+  const sizes = live ? [...SIZES, ...SMALLER] : SIZES, least = live ? 0.3 : 0.42;
   const test = (rect) => {
     const reads = frames.map((f) => ({ t: f.t, r: trial(f.strip(rect)) }));
-    return { rect, score: reads.reduce((a, x) => a + (x.r?.score ?? 0), 0) / frames.length, zero: agree(reads.map((x) => ({ t: x.t, sec: x.r?.sec ?? null }))) };
+    return { rect, score: reads.reduce((a, x) => a + (x.r?.score ?? 0), 0) / frames.length, zero: tell(reads.map((x) => ({ t: x.t, sec: x.r?.sec ?? null }))) };
   };
   for (const rect of [first, FULL]) {
     const r = rect && test(rect);
@@ -108,7 +116,7 @@ export async function locate(frames, w, h, { first = null, rest = null } = {}) {
   // The likely clocks of each picture; the real one comes back in most of them, at the same place.
   const groups = [];
   frames.forEach((f, i) => {
-    for (const c of candidates(f.small, w, h)) {
+    for (const c of candidates(f.small, w, h, sizes)) {
       const g = groups.find((x) => near(x, c));
       if (g) {
         if (!g.in.has(i)) g.sum += c.score;
@@ -127,7 +135,7 @@ export async function locate(frames, w, h, { first = null, rest = null } = {}) {
     // The clock's centre is known; its size is only roughly: every size around that centre, then small steps.
     const cx = c.rect.x + c.rect.w / 2, cy = c.rect.y + c.rect.w * CLOCK_Y;
     let b = c;
-    for (let z = Math.max(0.42, c.rect.w * 0.74); z <= Math.min(1.02, c.rect.w * 1.36); z += 0.012) {
+    for (let z = Math.max(least, c.rect.w * 0.74); z <= Math.min(1.02, c.rect.w * 1.36); z += 0.012) {
       for (const d of [-0.002, 0.001]) {
         const r = test({ x: cx + d - z / 2, y: cy - z * CLOCK_Y, w: z });
         if (r.score > b.score) b = r;
@@ -150,5 +158,35 @@ export async function locate(frames, w, h, { first = null, rest = null } = {}) {
     }
     if (b.zero !== null && (!out || b.score > out.score)) out = b;
   }
-  return out && { rect: out.rect, zero: out.zero };
+  return out && { rect: live ? await sharpen(out.rect, frames, rest) : out.rect, zero: out.zero };
+}
+
+/**
+ * Small in a window, the game's size is only roughly told by its clock: the sixteen sides of the eight icons, far on both sides of it, tell it to a
+ * hundredth. @param {{ x: number, y: number, w: number }} rect @param {{ strip: (rect: { x: number, y: number, w: number }) => Uint8ClampedArray }[]} frames
+ */
+async function sharpen(rect, frames, rest) {
+  const some = frames.slice(0, 4), sum = (r, f) => some.reduce((n, x) => n + f(x.strip(r)), 0), edges = (r) => sum(r, (px) => Math.max(...spacingScores(px)));
+  // Around the middle of the clock, wider or narrower, a little to each side, then a little up or down.
+  const move = (r, z, dx, dy) => {
+    const w = r.w * z;
+    return { x: r.x + (r.w - w) / 2 + (dx * r.w) / 1280, y: r.y + (r.w - w) * CLOCK_Y + (dy * r.w) / 720, w };
+  };
+  let best = { r: rect, v: edges(rect) };
+  for (const [wide, step, side, by] of [[0.05, 0.005, 8, 2], [0.004, 0.001, 1.5, 0.5]]) {
+    const from = best.r;
+    for (let z = 1 - wide; z <= 1 + wide + 1e-9; z += step) {
+      for (let dx = -side; dx <= side; dx += by) {
+        const r = move(from, z, dx, 0), v = edges(r);
+        if (v > best.v) best = { r, v };
+      }
+      await rest?.();
+    }
+  }
+  let tall = { r: best.r, v: sum(best.r, box) };
+  for (let dy = -4; dy <= 4; dy++) {
+    const r = move(best.r, 1, 0, dy), v = sum(r, box);
+    if (v > tall.v + 0.05) tall = { r, v };
+  }
+  return tall.r;
 }
