@@ -6,6 +6,7 @@ import { fmtDuration } from "../format.js";
 import { weaponIcon } from "../img.js";
 import { aliveSteps, battles, deathsOf, fights, gaugeAt, left, placeOf, specials, streaks, turning, uses, wipes } from "../vision/facts.js";
 import { against, findings, pick, runs, wording } from "../vision/coach.js";
+import { PLAIN, situations } from "../vision/situations.js";
 import { clipType, fileName, joined, recordClip, save } from "../film_clip.js";
 import { num } from "./common.js";
 import { AFTER, BEFORE } from "../film_player.js";
@@ -53,6 +54,12 @@ const stairs = (steps, len, y) => {
   return `${d}H${len * 10}`;
 };
 
+/** The ground taken with the tower or the Rainmaker, on one side of the middle (`s`: 1 towards them, -1 towards us), in a band 40 high. */
+function ground(line, len, s) {
+  const y = (v) => Math.round((20 - Math.max(0, v * s) * s * 0.19) * 10) / 10;
+  return `M0 20${line.map(([x, v], i) => `${i && x - line[i - 1][0] > 3 ? `H${x * 10}` : ""}L${x * 10} ${y(v)}`).join("")}H${len * 10}V20Z`;
+}
+
 /**
  * The match as a strip of time: a line for each of the eight, who has more players, the counters. `onPick(sec)` when a moment is
  * chosen, `onWho(ord)` when a player is; the element has `.cursor(sec)` to follow a video.
@@ -83,6 +90,8 @@ export function timeline(d, who, { onPick, onWho, notes = [] } = {}) {
   /** One of the eight. In full: the gauge when it was seen, the splats, the deaths, the notes. */
   const player = (k) => {
     const ord = film.who[k], p = c.player(ord), full = k === k0, eyes = full ? c.eyes(ord) : null, name = c.name(ord), gauge = eyes?.gauge?.length ? eyes.gauge : null;
+    // The gauges a spectator sees, and whoever has the Rainmaker or the power clam.
+    const charge = gauge ? null : film.charge?.[k], has = (film.carry ?? []).filter((x) => x[2] === k);
     const label = h("button", { type: "button", class: "fm-name", "aria-pressed": String(full), title: name, onClick: (e) => {
       e.stopPropagation();
       onWho?.(ord);
@@ -94,7 +103,9 @@ export function timeline(d, who, { onPick, onWho, notes = [] } = {}) {
           const l = gauge.filter(([x]) => x > a && x < b), start = gauge.findLast(([x]) => x <= a)?.[1] ?? l[0]?.[1] ?? 0;
           return `M${a * 10} 20V${20 - start * 0.2}${l.map(([x, v]) => `H${x * 10}V${20 - v * 0.2}`).join("")}H${b * 10}V20Z`;
         }).join("") }) : null,
-        h("path", { class: "fm-ready", d: boxes(film.ready[k], 0, 20) }), gauge ? h("path", { class: "fm-hole", d: boxes(film.down[k], 0, 20) }) : null),
+        charge?.length ? h("path", { class: "fm-gauge", d: `M${charge[0][0] * 10} 20${charge.map(([x, v]) => `H${x * 10}V${20 - v * 0.2}`).join("")}H${W}V20Z` }) : null,
+        h("path", { class: "fm-ready", d: boxes(film.ready[k], 0, 20) }), gauge || charge?.length ? h("path", { class: "fm-hole", d: boxes(film.down[k], 0, 20) }) : null,
+        has.length ? h("path", { class: "fm-carry", d: boxes(has, 14, 6) }) : null),
       full ? film.down[k].map(([s]) => h("i", { class: "fm-x", style: { left: pc(s, len) } }, "×")) : null,
       full ? eyes?.kills?.map(([s]) => h("i", { class: "fm-kill", style: { left: pc(s, len) } })) : null,
       full ? notes.map((n) => h("i", { class: "fm-flag", style: { left: pc(n.t, len) }, title: n.text || null })) : null);
@@ -110,8 +121,9 @@ export function timeline(d, who, { onPick, onWho, notes = [] } = {}) {
     h("div", { class: "fm-side4" }, seats(0).map(player)),
     row(t("film.more"), "more", svg(6, h("path", { class: "fm-us", d: more(1) }), h("path", { class: "fm-them", d: more(-1) }))),
     h("div", { class: "fm-side4" }, seats(1).map(player)),
-    counts ? row(t("film.counter"), "count", svg(54, [1, 0].map((s) => counts[s] ? h("path", { class: s ? "fm-line them" : "fm-line us", d: stairs([[0, 100], ...counts[s]], len, (n) => 4 + n * 0.46) }) : null)),
+    counts ? row(t("film.counter"), "count", svg(54, [1, 0].map((s) => counts[s] ? h("path", { class: s ? "fm-line them" : "fm-line us", d: stairs(counts[s][0][0] > 10 ? counts[s] : [[0, 100], ...counts[s]], len, (n) => 4 + n * 0.46) }) : null)),
       [0, 1].map((s) => (counts[s] ? h("b", { class: ["fm-end num", s ? "them" : "us", under(s) ? "under" : null], style: { top: `${7 + left(film, s, len) * 0.85}%` } }, left(film, s, len)) : null))) : null,
+    film.line?.length > 1 && ["tower", "rainmaker"].includes(d.rule) ? row(t(`rulesShort.${d.rule}`), "goal", svg(40, h("path", { class: "fm-mid", d: `M0 20H${W}` }), [1, -1].map((s) => h("path", { class: s > 0 ? "fm-us" : "fm-them", d: ground(film.line, len, s) })))) : null,
     h("div", { class: "fm-over" }, film.blind.map(([a, b]) => h("i", { class: "fm-blind", style: { left: pc(a, len), width: pc(b - a, len) } })), line, tip));
   const secAt = (e) => {
     const r = lanes.querySelector(".fm-lane").getBoundingClientRect();
@@ -123,7 +135,7 @@ export function timeline(d, who, { onPick, onWho, notes = [] } = {}) {
   const eyes = c.eyes(who);
   const el = h("div", { class: ["fm-time", onPick ? "fm-pick" : null] }, lanes,
     h("div", { class: "fm-axis num", "aria-hidden": "true" }, [0, ...marks, len].map((s) => h("span", { class: s < len && len - s < len * 0.16 ? "late" : null, style: { left: pc(s, len) } }, at(s)))),
-    h("div", { class: "fm-legend" }, [["up", "film.up"], ["ready", "film.ready"], ["gone", "film.down"], ...(eyes?.gauge?.length ? [["gauge", "film.gauge"]] : []), ...(eyes?.kills?.length ? [["kill", "film.kill"]] : []), ...(film.blind.length ? [["blind", "film.blind"]] : [])]
+    h("div", { class: "fm-legend" }, [["up", "film.up"], ["ready", "film.ready"], ["gone", "film.down"], ...(eyes?.gauge?.length ? [["gauge", "film.gauge"]] : []), ...(eyes?.kills?.length ? [["kill", "film.kill"]] : []), ...(film.carry?.length ? [["carry", "film.carries"]] : []), ...(film.blind.length ? [["blind", "film.blind"]] : [])]
       .map(([cls, key]) => h("span", {}, h("i", { class: cls }), t(key)))));
   el.cursor = (s) => (s === null || s < 0 || s > len ? (line.hidden = true) : show(s, true));
   return el;
@@ -193,6 +205,14 @@ export function runItems(d) {
     t: r.from, kind: side ? "turn-them" : "turn-us", bad: !!side, text: t(side ? "film.runThem" : "film.runUs", { n: r.points }),
     tags: [["", t("film.vs", { us: r.us, them: r.them })], ["", t("film.sec", { n: Math.max(1, Math.round(r.to - r.from)) })]],
   }))).sort((a, b) => a.t - b.t);
+}
+/** What happens in the match for one team or the other, as whoever comments it would say. */
+export function sitItems(d) {
+  const c = cast(d), own = d.own !== false, set = d.set, team = own ? [t("film.yourTeam"), t("film.theirTeam")] : set ? (set.flip ? [set.b, set.a] : [set.a, set.b]) : [t("watch.left"), t("watch.right")];
+  return situations(d.film, { rule: d.rule }).filter((x) => x.weight >= PLAIN).map((x) => {
+    const ours = x.side === null ? null : (x.side === 0) === x.good;
+    return { t: x.t, end: x.to, kind: ours === null ? "even" : ours ? "turn-us" : "turn-them", bad: ours === false, text: t(`sit.${x.id}`, { ...x.v, name: x.k === null ? "" : c.name(d.film.who[x.k]) }), tags: x.side === null ? [] : [[x.side ? "them" : "us", team[x.side]]] };
+  }).sort((a, b) => a.t - b.t);
 }
 /** The specials of one of the eight: used alone or with others, for which fight, or lost. */
 export function specialItems(d, who) {

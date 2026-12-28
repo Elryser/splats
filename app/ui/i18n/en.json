@@ -5169,7 +5169,8 @@
       "fights": "Fights",
       "specials": "Specials",
       "notes": "Notes",
-      "runs": "Counter"
+      "runs": "Counter",
+      "sits": "Situations"
     },
     "work": "To work on",
     "workShow": "See the {n} moments",
@@ -5572,7 +5573,8 @@
     "killersMetOne": "met in {n} match",
     "killersPer": "Deaths per match",
     "killersOther": "And {n} times by a bomb, a special, or a weapon two opponents had.",
-    "killersOtherOne": "And {n} time by a bomb, a special, or a weapon two opponents had."
+    "killersOtherOne": "And {n} time by a bomb, a special, or a weapon two opponents had.",
+    "carries": "carries the objective"
   },
   "role": {
     "aggro": "Frontline",

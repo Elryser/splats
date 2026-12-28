@@ -12,7 +12,7 @@ import { createPlayer } from "../film_player.js";
 import { footage } from "../footage.js";
 import { videoSetup } from "./video_setup.js";
 import { failure, followReading, readFilms, reading, stopReading } from "../film_queue.js";
-import { at, cast, clipMaker, deathItems, eight, fightItems, figures, killItems, momentList, moments, phaseRows, runItems, seen, specialItems, timeline, workOn } from "./film_parts.js";
+import { at, cast, clipMaker, deathItems, eight, fightItems, figures, killItems, momentList, moments, phaseRows, runItems, seen, sitItems, specialItems, timeline, workOn } from "./film_parts.js";
 import { eyesBar, viewPanel } from "./film_views.js";
 import { twinPanel } from "./film_twins.js";
 import { filmPlan, hasPlan, stagesWithPlan } from "./film_plan.js";
@@ -30,7 +30,7 @@ const decline = () => {
     localStorage.setItem(NO_KEY, "1");
   } catch { /* private window: it asks again */ }
 };
-const LISTS = ["all", "deaths", "kills", "fights", "runs", "specials", "notes"];
+const LISTS = ["all", "sits", "deaths", "kills", "fights", "runs", "specials", "notes"];
 
 /** The whole block of the match's page. Empty when there is neither a recording nor a film. */
 export function filmBlock(ctx, m) {
@@ -72,7 +72,7 @@ export function filmBlock(ctx, m) {
     mount(extra, panel?.el, twin?.el);
     line = film ? timeline(d, who, { notes, onWho: look, onPick: all.length ? pickTime : null }) : null;
 
-    const lists = film ? { all: moments(d, who), deaths: deathItems(d, who), kills: killItems(d, who), fights: fightItems(d), runs: runItems(d), specials: specialItems(d, who) } : { all: [] };
+    const lists = film ? { all: moments(d, who), sits: sitItems(d), deaths: deathItems(d, who), kills: killItems(d, who), fights: fightItems(d), runs: runItems(d), specials: specialItems(d, who) } : { all: [] };
     lists.notes = notes.map((n) => ({ t: n.t, kind: "note", text: n.text || t("film.drawing"), tags: [["", (n.who ?? null) === null ? t("film.forAll") : c.name(n.who)]], note: n }));
     lists.all = [...lists.all, ...lists.notes].sort((a, b) => a.t - b.t);
     if (!lists[what]?.length) what = "all";

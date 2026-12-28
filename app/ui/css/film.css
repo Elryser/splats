@@ -67,13 +67,17 @@
 .fm-row.full .fm-label { font-weight: 800; }
 .fm-row.more svg { height: 6px; }
 .fm-row.count svg { height: 58px; }
+.fm-row.goal svg { height: 46px; }
+.fm-mid { stroke: var(--border-strong); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.fm-carry { fill: #ffd84a; }
+.fm-legend i.carry { background: #ffd84a; }
 .fm-gone { fill: color-mix(in srgb, var(--text) 9%, transparent); }
 .fm-row.one { --side: var(--win); }
 .fm-row.one.them { --side: var(--loss); }
 .fm-up { fill: var(--side); }
 .fm-ready { fill: color-mix(in srgb, var(--side) 25%, #fff); }
 /* With the gauge: how full it is, from the bottom, over a dimmed line. */
-.fm-row.full:has(.fm-gauge) .fm-up { fill: color-mix(in srgb, var(--side) 42%, var(--surface)); }
+.fm-row.one:has(.fm-gauge) .fm-up { fill: color-mix(in srgb, var(--side) 42%, var(--surface)); }
 .fm-gauge { fill: var(--side); }
 .fm-hole { fill: color-mix(in srgb, var(--text) 13%, var(--surface)); }
 .fm-us { fill: var(--win); }
@@ -326,7 +330,7 @@
   .fm-time { --lab: 30px; }
   .fm-row .fm-label { padding: 0; }
   .fm-name span:last-child, .fm-short { display: none; }
-  .fm-row.more .fm-label, .fm-row.count .fm-label { font-size: 0; }
+  .fm-row.more .fm-label, .fm-row.count .fm-label, .fm-row.goal .fm-label { font-size: 0; }
   .fm-legend { margin-left: 0; }
   .fm-axis .late { display: none; }
   .fm-moments { grid-template-columns: 1fr; }
@@ -534,6 +538,8 @@
   .sm-matches a { grid-template-columns: 18px minmax(0, 1fr) auto; }
   .sm-matches .sm-duel { grid-column: 1 / -1; order: 1; justify-content: space-between; gap: 6px; }
   .sm-matches .sm-won { grid-column: 1 / -1; order: 2; }
+  .sm-matches .sm-duel .wicon { width: 24px !important; height: 24px !important; }
+  .sm-matches a { padding: 10px 12px; }
   .sm-row { grid-template-columns: 1fr 1fr; gap: 6px 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
   .sm-row > span { grid-column: 1 / -1; order: -1; text-align: left; }
   .sm-half, .sm-half.b { grid-template-columns: 1fr; gap: 5px; }

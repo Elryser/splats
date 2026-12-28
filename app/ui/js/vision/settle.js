@@ -4,6 +4,8 @@
 
 import { victims, whoseEyes } from "./eyes.js";
 
+/** Seconds at either end of a match that may be missing without a word. */
+const LATE = 4;
 /** The clock starts at three minutes in Turf War, at five in the ranked modes. */
 export const lengthOf = (rule) => (rule === "turf" ? 180 : 300);
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -69,6 +71,9 @@ export function settle(raw, match, like = null, anySide = false) {
   const down = raw.down.map(inside), ready = raw.ready.map(inside);
   const seenFrom = Math.max(raw.from + L, 0), seenTo = Math.min(raw.to + L, len), holes = inside(raw.blind).filter(([a, b]) => b - a > 1.5);
   const covered = Math.max(0, seenTo - seenFrom - holes.reduce((n, [a, b]) => n + b - a, 0)) / Math.max(len, 1);
+  // Before the first picture and after the last one, nobody saw anything either.
+  if (seenFrom > LATE) holes.unshift([0, r1(seenFrom)]);
+  if (len - seenTo > LATE) holes.push([r1(seenTo), len]);
   const side = (from, list) => givePlaces([0, 1, 2, 3].map((k) => down[from + k].length), list, like && ((k, p) => like(from + k, list[p])));
   const a = side(0, us), b = side(4, them), eyes = eyesOf();
   // The gauge says which icon is the player's: it settles two teammates with the same weapon and as many deaths.

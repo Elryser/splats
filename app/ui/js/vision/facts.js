@@ -17,6 +17,8 @@
  */
 /** @type {(list: Span[], t: number) => boolean} */
 const inside = (list, t) => list.some(([a, b]) => t >= a && t < b);
+/** Seconds between `a` and `b` that nobody saw. @param {Film} film @param {number} a @param {number} b */
+export const unseen = (film, a, b) => (film.blind ?? []).reduce((n, [x, y]) => n + Math.max(0, Math.min(b, y) - Math.max(a, x)), 0);
 /** Players of a side alive at `t` (0: yours, 1: theirs). @param {Film} film @param {number} side @param {number} t */
 export function alive(film, side, t) {
   let n = 0;

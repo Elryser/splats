@@ -5169,7 +5169,8 @@
       "fights": "Combats",
       "specials": "Spéciaux",
       "notes": "Notes",
-      "runs": "Compteur"
+      "runs": "Compteur",
+      "sits": "Situations"
     },
     "work": "À travailler",
     "workShow": "Voir les {n} moments",
@@ -5572,7 +5573,8 @@
     "killersMetOne": "croisée dans {n} match",
     "killersPer": "Morts par match",
     "killersOther": "Et {n} fois par une bombe, un spécial, ou une arme que deux adversaires avaient.",
-    "killersOtherOne": "Et {n} fois par une bombe, un spécial, ou une arme que deux adversaires avaient."
+    "killersOtherOne": "Et {n} fois par une bombe, un spécial, ou une arme que deux adversaires avaient.",
+    "carries": "porte l'objectif"
   },
   "role": {
     "aggro": "Aggro",

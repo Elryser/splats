@@ -1,5 +1,7 @@
 import { assert_, assertEquals } from "./_assert.ts";
 import { situations, SITUATIONS } from "../app/ui/js/vision/situations.js";
+import { settle } from "../app/ui/js/vision/settle.js";
+import { runs } from "../app/ui/js/vision/coach.js";
 import type { Film, Span } from "../app/ui/js/vision/facts.js";
 
 const none = (): Span[][] => Array.from({ length: 8 }, () => []);
@@ -68,4 +70,25 @@ Deno.test("each situation has its words in French and in English", async () => {
     const t = JSON.parse(await Deno.readTextFile(new URL(`../app/ui/i18n/${l}.json`, import.meta.url))).sit ?? {};
     for (const id of seen) assert_(typeof t[id] === "string", `${l} ${id}`);
   }
+});
+
+Deno.test("a match joined on the way: what was there on arriving is no news, and nothing is said of what was not seen", () => {
+  // Seen from 127 s on: two of theirs already down, 44 and 59 on the counters. Then a fight, and points.
+  const f = film({ blind: [[0, 127]], down: down([6, 127, 131], [7, 127, 133], [5, 127.4, 135], [4, 160, 168], [5, 161, 169]), counts: [[[127, 44], [164, 43], [165, 42], [166, 41], [167, 40], [168, 39]], [[127.4, 59]]] }), got = ids(f);
+  for (const no of ["long0", "long1", "run1", "burst1", "wipe1", "grip0", "start0", "stopped1"]) assert_(!got.includes(no), `${no} in ${got}`);
+  assertEquals(situations(f).filter((s) => s.t < 150).map((s) => s.id), []);
+  for (const yes of ["won0", "conv0"]) assert_(got.includes(yes), `${yes} in ${got}`);
+  // A hole in the middle: nobody knows that the counters stood still during it.
+  assertEquals(situations(film({ blind: [[60, 110]], counts: [[[0, 100], [55, 90]], [[0, 100], [112, 80]]] })).filter((s) => s.id === "quiet").map((s) => s.t), [0, 112]);
+});
+
+Deno.test("before the first picture and after the last one, the film says that nobody saw anything", () => {
+  const players = Array.from({ length: 8 }, (_, ord) => ({ ord, team: ord < 4 ? "us" : "them", deaths: null }));
+  const raw = (from: number, to: number) => ({ from, to, down: none(), ready: none(), counts: [[[from, 44], [from + 20, 40]], [[from, 59]]], hold: [[], []], blind: [], ink: [null, null] });
+  const late = settle(raw(-173, -20), { rule: "zones", duration: 300, players })!;
+  assertEquals(late.blind, [[0, 127], [280, 300]]);
+  assertEquals(late.check.covered, 0.51);
+  assertEquals(runs(late, 0).map((r) => [r.from, r.points]), [[147, 4]]);
+  // A second or two at the start is nothing.
+  assertEquals(settle(raw(-298, 0), { rule: "zones", duration: 300, players })!.blind, []);
 });

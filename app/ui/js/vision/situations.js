@@ -1,7 +1,7 @@
 // What happens in a match, as whoever comments it would say (1.9.5): a side down at once, a fight turned around, an advantage that brings
 // nothing, specials kept for one push, the objective stopped and taken back. For both teams alike, since one often watches a match where one
 // has no side. Only counts and seconds read on the picture; while the match is on, nothing is said before it is certain.
-import { AFTERMATH, alive, aliveSteps, battles, FIGHT_GAP, left, uses, wipes } from "./facts.js";
+import { AFTERMATH, alive, aliveSteps, battles, FIGHT_GAP, left, unseen, uses, wipes } from "./facts.js";
 import { runs } from "./coach.js";
 
 /**
@@ -14,6 +14,8 @@ const ALONE = 7, GRIP = 25, QUIET = 45, STANDS = 2.5;
 const BURST = 4;
 /** Seconds between two specials that go together, and after an opening for it to have been taken. */
 const TOGETHER = 4, TAKEN = 12;
+/** Seconds without a picture that a situation can hold; and those that are true as soon as the picture is back, where the others need to be seen happening. */
+const HIDDEN = 2, STANDING = new Set(["armed", "window", "close", "final", "overtime", "ko"]);
 const r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100, sec = (x) => Math.max(1, Math.round(x));
 
 /** Stretches of consecutive steps where `on` holds. @template T @param {[number, ...any[]][]} steps @param {number} len @param {(s: any[]) => T | null} on @returns {{ from: number, to: number, all: T[] }[]} */
@@ -43,6 +45,7 @@ export function situations(film, { live = false, rule = null } = {}) {
   const len = film.len, L = rule === "turf" ? 180 : 300, both = !!(film.counts?.[0] && film.counts?.[1]), fs = battles(film), steps = aliveSteps(film);
   /** @type {(id: string, side: 0 | 1 | null, t: number, weight: number, v?: Record<string, number>, o?: { to?: number, known?: number, good?: boolean, k?: number | null }) => void} */
   const say = (id, side, t, weight, v = {}, { to = t, known = to, good = true, k = null } = {}) => {
+    if (unseen(film, t, to) > HIDDEN || (!STANDING.has(id) && (film.blind ?? []).some(([a, b]) => t >= a - 0.1 && t <= b + 0.6))) return;
     if (!live || known <= len + 0.01) out.push({ id, side, good, t: r1(Math.max(0, t)), to: r1(Math.min(len, to)), known: r1(known), weight: r2(Math.min(1, weight)), v, k });
   };
   const S = (x) => /** @type {0 | 1} */ (x), up = (s, t) => alive(film, s, t), over = (t) => len - t < 8;

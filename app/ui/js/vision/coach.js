@@ -3,7 +3,7 @@
 // points, stay alive while the counter runs, look at the match from where the counter moved. Each one is counted on this very match,
 // says nothing when it is not plain, and comes with the moments that show it. What it is worth depends on the part each player has in
 // the team (analyze/roles.ts): whoever opens may fall first, whoever holds from afar should be the last one standing.
-import { alive, balance, battles, deaths, deathsOf, fights, gaugeAt, left, placeOf, specials, streaks, teamwork, uses, wipes } from "./facts.js";
+import { alive, balance, battles, deaths, deathsOf, fights, gaugeAt, left, placeOf, specials, streaks, teamwork, unseen, uses, wipes } from "./facts.js";
 
 /**
  * @typedef {{ from: number, to: number }} Part
@@ -29,7 +29,8 @@ export function runs(film, side) {
   const out = [];
   const c = film.counts?.[side] ?? [];
   c.forEach(([t, n], i) => {
-    const prev = c[i - 1]?.[1] ?? 100, r = out.at(-1);
+    // The first number seen says where the counter was, not that it moved.
+    const prev = c[i - 1]?.[1] ?? n, r = out.at(-1);
     if (n >= prev) return;
     if (r && t - r.to <= 4) {
       r.to = t;
@@ -150,7 +151,7 @@ export function findings(film, who, outcome, team = {}) {
     if (mineRuns.length >= 3 && theirRuns.length >= 2 && pt - pu >= 8) say("brief", "objective", 0.25 + (pt - pu) / 40, { us: pu, them: pt }, cut(mineRuns.filter((r) => r.points <= pu), 2, 6));
     if (theirRuns.length >= 3 && mineRuns.length >= 2 && pu - pt >= 8) say("solid", "objective", 0.25 + (pu - pt) / 40, { us: pu, them: pt }, [], { good: true });
     const stops = [0, ...mineRuns.map((r) => r.to)].map((x, i) => [x, mineRuns[i]?.from ?? len]), dryest = stops.sort((x, y) => y[1] - y[0] - (x[1] - x[0]))[0];
-    if (dryest[1] - dryest[0] >= 120) say("drought", "objective", 0.1 + (dryest[1] - dryest[0]) / 260, { sec: Math.round(dryest[1] - dryest[0]) }, cut(lost.filter((f) => f.from >= dryest[0] && f.to <= dryest[1] && f.us > 1).slice(0, 5), 7, 3));
+    if (dryest[1] - dryest[0] >= 120 && unseen(film, dryest[0], dryest[1]) < 10) say("drought", "objective", 0.1 + (dryest[1] - dryest[0]) / 260, { sec: Math.round(dryest[1] - dryest[0]) }, cut(lost.filter((f) => f.from >= dryest[0] && f.to <= dryest[1] && f.us > 1).slice(0, 5), 7, 3));
     const times = [...new Set([0, ...film.counts.flat().map(([x]) => x), len])].filter((x) => x <= len).sort((x, y) => x - y);
     const front = sum(times.slice(1).map((x, i) => ((left(film, 0, times[i]) ?? 100) < (left(film, 1, times[i]) ?? 100) ? x - times[i] : 0))) / len;
     if (outcome === "loss" && front >= 0.5) say("led", "objective", 0.3 + front / 2, { p: Math.round(front * 100) }, []);
