@@ -1,12 +1,13 @@
 // Any recording (1.9.5): the matches it holds, found by the game's clock; which ones are in the player's history, told by the eight
 // weapons on the strip; and the others read all the same, somebody else's match or a tournament. Everything happens in this page.
 import { api } from "./api.js";
-import { clockAround, closeVideo, keepRect, lastRect, openVideo, partOf, pictures, ReadError, seek, stripOf, watch } from "./film_reader.js";
+import { clockAround, closeVideo, keepRect, lastRect, lookFor, openVideo, partOf, pictures, ReadError, seek, stripOf, watch } from "./film_reader.js";
 import { likeness } from "./vision/icons.js";
 import { readClock } from "./vision/hud.js";
 import { RAIL } from "./vision/rail.js";
 import { GAUGE } from "./vision/gauge.js";
 import { FEED } from "./vision/feed.js";
+import { blame, CAUSE, Causes } from "./vision/cause.js";
 import { Tracker } from "./vision/track.js";
 import { Eyes, victims, whoseEyes } from "./vision/eyes.js";
 import { settle } from "./vision/settle.js";
@@ -106,10 +107,11 @@ export async function readAny(src, m, rect, { onProgress, signal, at = null, len
   };
   const v = await openVideo(src, length);
   try {
-    const { art } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), from = Math.max(0, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
+    const { art } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), causes = new Causes(), from = Math.max(0, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
     await watch(v, rect, from, to, (t) => {
-      tracker.add(t, stripOf(v, rect), partOf(v, rect, RAIL));
+      const now = tracker.add(t, stripOf(v, rect), partOf(v, rect, RAIL));
       eyes.add(t, partOf(v, rect, GAUGE), partOf(v, rect, FEED));
+      if (lookFor(now)) causes.add(t, partOf(v, rect, CAUSE));
       onProgress?.(Math.min(1, (t - from) / Math.max(30, m.to - from)));
       return !films.length;
     }, check);
@@ -123,6 +125,8 @@ export async function readAny(src, m, rect, { onProgress, signal, at = null, len
     if (!film) throw new ReadError("not_seen");
     film.check = { ...film.check, seen: 0, of: 0, off: 0 };
     delete film.check.kills;
+    const guns = weaponsOf(like), by = blame(causes.all().map((c) => ({ ...c, t: c.t - raw.zero + L })), film, (k) => art.get(guns[k]));
+    if (by.length) film.by = by;
     const T = ([a, b]) => [Math.max(0, a + L), b + L], who = whoseEyes({ ready: film.ready, down: film.down }, { gauge: film.eyes?.gauge ?? [], ready: (raw.eyes?.ready ?? []).map(T) }, [[0, len]]);
     // Whose eyes it was could not be told before now: the splats go to the other side of whoever is followed.
     if (film.eyes && who !== null) film.eyes.kills = victims((raw.eyes?.kills ?? []).map((t) => t + L), film.down, who < 4 ? 0 : 1);

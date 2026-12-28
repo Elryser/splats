@@ -5564,7 +5564,15 @@
     "inviteHelp": "SPLATS finds the video of each one, and reads it for you.",
     "inviteNo": "No thanks",
     "by": "by {name}, {weapon}",
-    "byMe": "by you"
+    "byMe": "by you",
+    "byOther": "by a bomb or a special",
+    "killers": "What puts you down the most",
+    "killersHelp": "Read on the death screen: {n} deaths in {matches} matches. On the right, how many deaths per match against that weapon.",
+    "killersMet": "met in {n} matches",
+    "killersMetOne": "met in {n} match",
+    "killersPer": "Deaths per match",
+    "killersOther": "And {n} times by a bomb, a special, or a weapon two opponents had.",
+    "killersOtherOne": "And {n} time by a bomb, a special, or a weapon two opponents had."
   },
   "role": {
     "aggro": "Frontline",

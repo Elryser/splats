@@ -10,8 +10,14 @@ const SHIFT_KEY = "videoShift", MAX_SHIFTS = 300;
 export type Team = NonNullable<Parameters<typeof findings>[3]>;
 /** One match in a few numbers, with what a coach would point at. */
 export const digest = (film: Film, me: number, outcome: string, seats: Seat[], team?: Team) => ({
-  ...inFacts(film, me, outcome), found: findings(film, me, outcome, team).map((f) => ({ id: f.id, good: f.good, w: f.weight, you: f.who === "you" })), phases: phases(film), together: together(film, seats),
+  ...inFacts(film, me, outcome), found: findings(film, me, outcome, team).map((f) => ({ id: f.id, good: f.good, w: f.weight, you: f.who === "you" })), phases: phases(film), together: together(film, seats), ...putDown(film, me, seats),
 });
+/** What put the player down, each time the game was seen saying it: the weapon, or null for a bomb, a special, or two of the same; and the weapons that were in front. */
+function putDown(film: Film, me: number, seats: Seat[]): { by?: (string | null)[]; faced?: string[] } {
+  const k = film.who.indexOf(me), gun = (p: number) => seats.find((s) => s.ord === film.who[p])?.weaponId || null, by = (film.by ?? []).filter((x) => x[1] === k).map((x) => (x[2] === null ? null : gun(x[2])));
+  const front = [0, 1, 2, 3].map((i) => (k > 3 ? i : i + 4)).flatMap((p) => gun(p) ?? []);
+  return by.length ? { by, faced: [...new Set(front)] } : {};
+}
 /** Your team's specials as they were used: alone, or two within a few seconds, and what became of the fight. */
 export function together(film: Film, seats: Seat[]): [string, string | null, "won" | "lost" | "even" | null][] {
   const id = (k: number) => seats.find((s) => s.ord === film.who[k])?.specialId ?? null, own = uses(film).filter((u) => !u.side);
@@ -79,11 +85,16 @@ export function cleanFilm(raw: unknown, seats: Seat[], len: number): Film | null
     const k = x?.[2];
     return Number.isInteger(k) && k >= 0 && k < 8 ? spans([x], len).map(([a, b]) => [a, b, k] as [number, number, number]) : [];
   });
+  const place = (k: unknown) => (Number.isInteger(k) && (k as number) >= 0 && (k as number) < 8 ? k as number : null);
+  const by = (Array.isArray(r.by) ? r.by.slice(0, 80) : []).flatMap((x) => {
+    const t = num(x?.[0], 0, len), a = place(x?.[1]);
+    return t === null || a === null ? [] : [[t, a, place(x?.[2])] as [number, number, number | null]];
+  });
   const counts = Array.isArray(r.counts) ? [count(r.counts[0]), count(r.counts[1])] : null, c = (r.check ?? {}) as Record<string, unknown>;
   return {
     eyes: cleanEyes(r.eyes, len), v: 1, len, who, sure: [0, 1].map((k) => (r.sure as unknown[])?.[k] === true), down: eight(r.down), ready: eight(r.ready),
     counts: counts?.some((x) => x) ? counts : null, hold: [0, 1].map((k) => spans((r.hold as unknown[])?.[k], len)), blind: spans(r.blind, len),
-    ...(line.length ? { line } : {}), ...(carry.length ? { carry } : {}), ...(charge.some((l) => l.length) ? { charge } : {}),
+    ...(by.length ? { by } : {}), ...(line.length ? { line } : {}), ...(carry.length ? { carry } : {}), ...(charge.some((l) => l.length) ? { charge } : {}),
     ink: [0, 1].map((k) => {
       const i = (r.ink as unknown[])?.[k];
       return Array.isArray(i) && i.length === 3 && i.every((x) => num(x, 0, 255) !== null) ? i.map((x) => Math.round(x as number)) : null;

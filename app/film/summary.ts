@@ -58,11 +58,28 @@ export function comesBack(l: { found?: Digest["found"]; outcome: string }[]) {
   return [...by.values()].filter((e) => e.n >= 2).sort((a, b) => b.n - a.n || a.id.localeCompare(b.id));
 }
 
+/** Matches a weapon was met in before it is said how often it puts the player down. */
+const MET_MIN = 2;
+/** What puts the player down, from the films that say it: each weapon with its falls and the matches it was met in, the most per match first. */
+export function killers(l: Pick<Digest, "by" | "faced">[]) {
+  const told = l.filter((d) => d.by?.length), by = new Map<string, { id: string; n: number; met: number }>();
+  for (const d of told) {
+    for (const id of d.faced ?? []) {
+      const e = by.get(id) ?? { id, n: 0, met: 0 };
+      e.met++;
+      e.n += d.by!.filter((x) => x === id).length;
+      by.set(id, e);
+    }
+  }
+  const all = sum(told, (d) => d.by!.length);
+  return { of: all, matches: told.length, other: sum(told, (d) => d.by!.filter((x) => x === null).length), list: [...by.values()].filter((e) => e.n && (e.met >= MET_MIN || told.length < 4)).sort((a, b) => b.n / b.met - a.n / a.met || b.n - a.n).slice(0, 8) };
+}
+
 export function filmSummary(rows: Pick<MatchRow, "key" | "outcome">[], digests: Map<string, unknown>) {
   const l = rows.flatMap((r) => (digests.has(r.key) ? [{ ...(digests.get(r.key) as Digest), outcome: r.outcome as string }] : []));
   const all = block(l), win = block(l.filter((d) => d.outcome === "win")), loss = block(l.filter((d) => d.outcome === "loss"));
   return {
-    ...all, win, loss, min: FILMS_MIN, need: Math.max(0, FILMS_MIN - l.length), pairs: specialPairs(l), found: comesBack(l),
+    ...all, win, loss, min: FILMS_MIN, need: Math.max(0, FILMS_MIN - l.length), pairs: specialPairs(l), found: comesBack(l), killers: killers(l),
     // Whoever falls first: how the fight ends, on each side. How often you die outnumbered, in losses and in wins.
     sure: {
       opened: (gap([all.opened[1][1], all.opened[1][0]], [all.opened[0][1], all.opened[0][0]]) ?? 0) >= 1.96,

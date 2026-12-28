@@ -10,6 +10,7 @@ import { readClock, STRIP } from "../ui/js/vision/hud.js";
 import { RAIL } from "../ui/js/vision/rail.js";
 import { GAUGE } from "../ui/js/vision/gauge.js";
 import { FEED } from "../ui/js/vision/feed.js";
+import { blame, CAUSE, Causes } from "../ui/js/vision/cause.js";
 import { finish, Tracker } from "../ui/js/vision/track.js";
 import { Eyes, whoseEyes } from "../ui/js/vision/eyes.js";
 import { Pace } from "../ui/js/vision/pace.js";
@@ -53,6 +54,8 @@ export type Source = { name: string; kind: string };
 type Span = [number, number];
 export type Raw = {
   zero: number; from: number; to: number; top: number; down: Span[][]; ready: Span[][]; counts: (Span[] | null)[]; hold: Span[][]; blind: Span[]; ink: (number[] | null)[]; kind: string | null;
+  /** The bubbles that say who did it, in seconds from the clock's 0:00. */
+  causes?: ReturnType<Causes["all"]>;
   line?: Span[]; carry?: [number, number, number][]; charge?: Span[][] | null;
   art: ({ n: number; px: Uint8ClampedArray } | null)[]; eyes?: { gauge: Span[]; ready: Span[]; kills: number[] };
 };
@@ -98,6 +101,7 @@ export class Live {
   private lastPicture = -1e9;
   private tracker = this.fresh();
   private eyes = new Eyes();
+  private causes = new Causes();
   private pace = new Pace();
   /** A replay: known from the clock, from the source, or because the player says so. */
   private watching = false;
@@ -156,6 +160,7 @@ export class Live {
   private clear() {
     this.tracker = this.fresh();
     this.eyes = new Eyes();
+    this.causes = new Causes();
     this.pace.clear();
     this.watching = this.said = false;
     this.key = this.L = this.place = null;
@@ -227,6 +232,7 @@ export class Live {
     const strip = crop(STRIP), clock = readClock(strip), replay = this.pace.add(t, clock && clock.sure > SURE ? clock.sec : null), now = this.tracker.add(t, strip, crop(RAIL));
     if (now) {
       this.eyes.add(t, crop(GAUGE), crop(FEED));
+      if (now.down.some((d: boolean, k: number) => d && k > 3 === now.turned)) this.causes.add(t, crop(CAUSE));
       this.lastSeen = t;
       this.found = src;
       if (replay || VIDEO.test(src.kind)) this.watching = true;
@@ -316,10 +322,11 @@ export class Live {
   // ---------------------------------------------------------------- once a match is over
 
   private ended(film: Raw) {
-    const eyes = this.eyes.between(film.zero, film.from, film.to), raw: Raw = { ...film, eyes }, watched = this.watching;
+    const eyes = this.eyes.between(film.zero, film.from, film.to), causes = this.causes.all().map((c) => ({ ...c, t: c.t - film.zero })), raw: Raw = { ...film, eyes, causes }, watched = this.watching;
     // Still on the picture: the clock has jumped, and it is the same replay.
     const jump = this.now() - this.lastSeen < JUMP_S;
     this.eyes = new Eyes();
+    this.causes = new Causes();
     this.kills = this.downs = 0;
     this.place = null;
     if (jump) return;
@@ -394,8 +401,11 @@ const best = (l: Record<string, number> | null) => {
   return b && b[1] >= 0.5 ? b[0] : null;
 };
 
-/** A reading put aside, as the film of the match SplatNet gave. */
-export function filmOf(a: Aside, m: Pick<MatchRow, "durationSec"> & { rule: Rule }, seats: Seat[], like: (Record<string, number> | null)[]): Film | null {
+/** A reading put aside, as the film of the match SplatNet gave. `art`: the pictures of the weapons, to know who put the player down. */
+export function filmOf(a: Aside, m: Pick<MatchRow, "durationSec"> & { rule: Rule }, seats: Seat[], like: (Record<string, number> | null)[], art?: Map<string, Float32Array>): Film | null {
   const players = seats.map((s) => ({ ord: s.ord, team: s.team === "mine" ? "us" : "them", deaths: s.deaths, kills: s.kills, isSelf: s.isSelf, weaponId: s.weaponId }));
-  return settle(a.raw, { rule: m.rule, duration: m.durationSec, players }, (k: number, p: { weaponId: string }) => like[k]?.[p.weaponId] ?? null) as Film | null;
+  const film = settle(a.raw, { rule: m.rule, duration: m.durationSec, players }, (k: number, p: { weaponId: string }) => like[k]?.[p.weaponId] ?? null) as Film | null;
+  if (!film || !art || !a.raw.causes?.length) return film;
+  const by = blame(a.raw.causes.map((c) => ({ ...c, t: c.t + lengthOf(m.rule) })), film, (k) => art.get(seats.find((s) => s.ord === film.who[k])?.weaponId ?? ""));
+  return by.length ? { ...film, by } : film;
 }

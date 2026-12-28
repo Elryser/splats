@@ -4,7 +4,7 @@ import { createApp } from "../app/app.ts";
 import { handle } from "../app/server/server.ts";
 import { cleanFolders, serveVideo, spanOf, timeInName, VideoShelf } from "../app/film/videos.ts";
 import { cleanFilm, cleanNotes, cleanViews, readShifts } from "../app/film/store.ts";
-import { comesBack, filmSummary, gap, specialPairs } from "../app/film/summary.ts";
+import { comesBack, filmSummary, killers, gap, specialPairs } from "../app/film/summary.ts";
 import { together } from "../app/film/store.ts";
 import { distance, NEAR, stateOf, twins } from "../app/film/twins.ts";
 import { battles, type Film } from "../app/ui/js/vision/facts.js";
@@ -223,4 +223,11 @@ Deno.test("films: the same situation in another match, the other outcome first",
   assertEquals(twins(lost, 200, []), null);
   const at = (f: Film) => stateOf(f, battles(f)[0]);
   assert_(distance(at(lost), at(won)) === 0 && distance(at(lost), { ...at(lost), us: 2 }) > NEAR);
+});
+
+Deno.test("films: what puts the player down, per match against it", () => {
+  const l = [{ by: ["40", "40", null], faced: ["40", "50", "60", "70"] }, { by: ["50"], faced: ["40", "50"] }, { by: ["40"], faced: ["40", "90"] }, {}, { by: ["90"], faced: ["90", "50"] }] as Parameters<typeof killers>[0], k = killers(l);
+  assertEquals([k.of, k.matches, k.other], [6, 4, 1]);
+  assertEquals(k.list.map((x) => [x.id, x.n, x.met]), [["40", 3, 3], ["90", 1, 2], ["50", 1, 3]]);
+  assertEquals(killers([{}, {}]), { of: 0, matches: 0, other: 0, list: [] });
 });

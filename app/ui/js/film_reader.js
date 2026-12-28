@@ -10,6 +10,7 @@ import { placeMatch, stretches } from "./vision/place.js";
 import { GAUGE } from "./vision/gauge.js";
 import { FEED } from "./vision/feed.js";
 import { RAIL } from "./vision/rail.js";
+import { blame, CAUSE, Causes } from "./vision/cause.js";
 import { lengthOf, settle, trusted } from "./vision/settle.js";
 
 /** Pictures wanted per second of match, and how fast the video goes for it. */
@@ -60,7 +61,7 @@ export function closeVideo(v) {
   v.load();
 }
 
-const boards = new Map([STRIP, GAUGE, FEED, RAIL].map((a) => [a, canvas(a.w, a.h)]));
+const boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE].map((a) => [a, canvas(a.w, a.h)]));
 /** A part of what the video shows (the strip, the gauge, the bars), for a game placed at `rect` in it. */
 export function partOf(v, rect, a) {
   const W = v.videoWidth, H = v.videoHeight, k = (rect.w * W) / 1280, kv = (rect.w * H) / 720, g = boards.get(a);
@@ -70,6 +71,8 @@ export function partOf(v, rect, a) {
 export const stripOf = (v, rect) => partOf(v, rect, STRIP);
 /** The modes whose counters are on a line under the strip, or a mode nobody told. */
 const LINE = new Set(["tower", "rainmaker", undefined, null]);
+/** The bubble that says who did it is only looked for while somebody is down on the side of the camera. @param {any} now what the tracker has just seen */
+export const lookFor = (now) => !!now && now.down.some((d, k) => d && k > 3 === !!now.turned);
 
 export async function seek(v, t) {
   const to = Math.min(Math.max(t, 0), Math.max(0, v.total - 0.05));
@@ -250,10 +253,11 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
     }
     keepRect(hit.rect);
     const start = hit.zero - L, shift = start - m.video.base, films = [], tracker = new Tracker({ onMatch: (f) => films.push(f), rule: m.rule }), line = LINE.has(m.rule);
-    const art = pictures(m.players), end = start + m.duration, eyes = new Eyes();
+    const art = pictures(m.players), end = start + m.duration, eyes = new Eyes(), causes = new Causes();
     await watch(v, hit.rect, Math.max(0, start - 1.5), Math.min(end + 2.5, v.total - 0.1), (t) => {
-      tracker.add(t, stripOf(v, hit.rect), line ? partOf(v, hit.rect, RAIL) : null);
+      const now = tracker.add(t, stripOf(v, hit.rect), line ? partOf(v, hit.rect, RAIL) : null);
       eyes.add(t, partOf(v, hit.rect, GAUGE), partOf(v, hit.rect, FEED));
+      if (lookFor(now)) causes.add(t, partOf(v, hit.rect, CAUSE));
       onProgress?.({ step: "read", part: Math.min(1, Math.max(0, (t - start) / m.duration)) });
     }, check);
     tracker.end();
@@ -268,6 +272,8 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
     };
     const film = settle(raw, m, like, replay);
     if (!film) throw new ReadError("not_seen");
+    const by = blame(causes.all().map((c) => ({ ...c, t: c.t - raw.zero + L })), film, (k) => lib.get(m.players.find((p) => p.ord === film.who[k])?.weaponId));
+    if (by.length) film.by = by;
     // The clock seen all along the match places it to a few hundredths of a second.
     const exact = Math.abs(raw.zero - L - start) < 2 ? raw.zero - L : start;
     return { film, shift: Math.round((exact - m.video.base) * 100) / 100, start: exact, length: Number.isFinite(v.duration) ? Math.round(v.duration) : null, trusted: trusted(film) };

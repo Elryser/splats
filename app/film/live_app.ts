@@ -125,7 +125,7 @@ export class LiveApp {
     for (const m of this.app.repo.matchRows(acc, keys)) {
       const seats = this.app.repo.seats(acc, m.key), a = sidesOf(seats) && this.live.take(m);
       if (!a) continue;
-      const had = this.app.repo.film(acc, m.key), film = filmOf(a, m, seats, await this.live.likes(a.raw));
+      const had = this.app.repo.film(acc, m.key), film = filmOf(a, m, seats, await this.live.likes(a.raw), await this.pictures());
       if (film && !had && film.check.covered >= 0.6) {
         keepFilm(this.app.repo, acc, m, "obs", film);
         done.push(m.key);
@@ -139,7 +139,7 @@ export class LiveApp {
   private async watched(key: string, raw: Raw) {
     const acc = this.app.accountId, m = acc && this.app.repo.matchRows(acc, [key])[0];
     if (!acc || !m || this.app.repo.film(acc, key)) return;
-    const film = filmOf({ raw: { ...raw, eyes: undefined }, zeroAt: 0, clips: [] }, m, this.app.repo.seats(acc, key), await this.live.likes(raw));
+    const film = filmOf({ raw: { ...raw, eyes: undefined }, zeroAt: 0, clips: [] }, m, this.app.repo.seats(acc, key), await this.live.likes(raw), await this.pictures());
     if (film && film.check.covered >= 0.8) keepFilm(this.app.repo, acc, m, "obs", film);
   }
 

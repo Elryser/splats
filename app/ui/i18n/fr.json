@@ -5564,7 +5564,15 @@
     "inviteHelp": "SPLATS retrouve la vidéo de chacun, et la lit pour toi.",
     "inviteNo": "Non merci",
     "by": "par {name}, {weapon}",
-    "byMe": "par toi"
+    "byMe": "par toi",
+    "byOther": "par une bombe ou un spécial",
+    "killers": "Ce qui te tue le plus",
+    "killersHelp": "Lu sur l'écran de mort : {n} morts dans {matches} matchs. À droite, le nombre de morts par match contre cette arme.",
+    "killersMet": "croisée dans {n} matchs",
+    "killersMetOne": "croisée dans {n} match",
+    "killersPer": "Morts par match",
+    "killersOther": "Et {n} fois par une bombe, un spécial, ou une arme que deux adversaires avaient.",
+    "killersOtherOne": "Et {n} fois par une bombe, un spécial, ou une arme que deux adversaires avaient."
   },
   "role": {
     "aggro": "Aggro",

@@ -98,7 +98,8 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     const keys = url.searchParams.get("keys")?.split(",").filter((k) => KEY.test(k)).slice(0, 200), digests = app.repo.digests(acc);
     if (!keys) {
       const s = filmSummary(app.repo.allMatches(o.filters()), digests), loc = new Localizer(app.repo.lexicon(), app.settings().lang), sp = (id: string | null) => (id ? { name: loc.name("special", id, ""), img: loc.img("special", id) } : null);
-      return json({ ...s, pairs: s.pairs.map((x) => ({ ...x, aName: sp(x.a)!.name, aImg: sp(x.a)!.img, bName: sp(x.b)?.name ?? null, bImg: sp(x.b)?.img ?? null })), videos: readVideos(app.repo).on });
+      const gun = (id: string) => ({ name: loc.name("weapon", id, ""), img: loc.img("weapon", id) });
+      return json({ ...s, killers: { ...s.killers, list: s.killers.list.map((x) => ({ ...x, ...gun(x.id) })) }, pairs: s.pairs.map((x) => ({ ...x, aName: sp(x.a)!.name, aImg: sp(x.a)!.img, bName: sp(x.b)?.name ?? null, bImg: sp(x.b)?.img ?? null })), videos: readVideos(app.repo).on });
     }
     // One line per match: its film in a few numbers, and the recording that holds it.
     const shifts = readShifts(app.repo), rows = app.repo.matchRows(acc, keys);

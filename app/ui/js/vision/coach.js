@@ -266,7 +266,8 @@ function fewer(film, side, t) {
 export function flip(film) {
   const turn = (l) => [...l.slice(4), ...l.slice(0, 4)], swap = (l) => (l ? [l[1], l[0]] : l);
   return { ...film, who: turn(film.who), sure: swap(film.sure), down: turn(film.down), ready: turn(film.ready), counts: swap(film.counts), hold: swap(film.hold), ink: swap(film.ink), eyes: null,
-    ...(film.line ? { line: film.line.map(([t, v]) => /** @type {[number, number]} */ ([t, -v])) } : {}), ...(film.carry ? { carry: film.carry.map(([a, b, k]) => /** @type {[number, number, number]} */ ([a, b, (k + 4) % 8])) } : {}), ...(film.charge ? { charge: turn(film.charge) } : {}) };
+    ...(film.line ? { line: film.line.map(([t, v]) => /** @type {[number, number]} */ ([t, -v])) } : {}), ...(film.carry ? { carry: film.carry.map(([a, b, k]) => /** @type {[number, number, number]} */ ([a, b, (k + 4) % 8])) } : {}), ...(film.charge ? { charge: turn(film.charge) } : {}),
+    ...(film.by ? { by: film.by.map(([t, a, b]) => /** @type {[number, number, number | null]} */ ([t, (a + 4) % 8, b === null ? null : (b + 4) % 8])) } : {}) };
 }
 /** What makes one of theirs the player to look for first. */
 const TARGET = { picked: 1, again: 1, normDeaths: 1, alone: 0.9, hitYou: 0.9 };
