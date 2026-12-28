@@ -54,12 +54,18 @@ export function lookup(d, key, vars) {
   return typeof one === "string" ? one : get(key);
 }
 
+/** The spaces a line must not break at: a number keeps its sign, and French its double punctuation (1.9.5). @param {string} s @param {string} l the language */
+export const tied = (s, l) => {
+  s = s.replace(/(\d) %/g, "$1\u00a0%");
+  return l.startsWith("fr") ? s.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0") : s;
+};
+
 /** t(key, vars) → string; falls back to the key so a missing string is visible, not blank. */
 export function t(key, vars) {
   let s = lookup(dict, key, vars);
   if (typeof s !== "string") return key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
-  return s.replace(/(\d) %/g, "$1\u00a0%"); // a number keeps its sign when the line breaks
+  return tied(s, lang);
 }
 
 /** The language picker used by Settings and the welcome screen. */

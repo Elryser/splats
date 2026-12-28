@@ -419,6 +419,7 @@
 }
 .fm.asks { padding: 12px 18px; }
 .fm.asks p { margin: 0; }
+.fm-body:not(:has(> :not(:empty))) { display: none; }
 .fm-invite { display: flex; gap: 8px; }
 /* Reading a stream (1.9.5). Both teams wear the ink of the match on the picture: --win for the one on the left, --loss for the other. */
 .sm { --win: var(--text); --loss: var(--muted); }

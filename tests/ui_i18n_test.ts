@@ -1,4 +1,5 @@
 import { assertEquals } from "./_assert.ts";
+import { tied } from "../app/ui/js/i18n.js";
 
 const load = (l: string) => JSON.parse(Deno.readTextFileSync(new URL(`../app/ui/i18n/${l}.json`, import.meta.url)));
 const keys = (o: Record<string, unknown>, p = ""): string[] =>
@@ -41,4 +42,9 @@ Deno.test("every t() key used in the UI exists", () => {
     for (const m of src.matchAll(/\bt\("([\w.]+)"/g)) used.add(m[1]);
   }
   assertEquals([...used].filter((k) => !fr.includes(k)), []);
+});
+
+Deno.test("a line never begins with a colon in French, and a number keeps its sign everywhere", () => {
+  assertEquals(tied("Le film : 50 % de « prises » ! Et toi ?", "fr-FR"), "Le film\u00a0: 50\u00a0% de «\u00a0prises\u00a0»\u00a0! Et toi\u00a0?");
+  assertEquals(tied("Win rate : 50 %", "en-US"), "Win rate : 50\u00a0%");
 });
