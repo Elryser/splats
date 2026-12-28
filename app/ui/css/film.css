@@ -447,7 +447,8 @@
 /* The special gauge is the ring around each weapon: it fills with the ink, and turns white when it is ready. */
 .sm-one { --c: var(--win); display: grid; place-items: center; width: 64px; aspect-ratio: 1; flex: 0 1 64px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 30%, var(--surface)) 82%, transparent 84%), conic-gradient(var(--c) var(--g, 0%), var(--border-strong) 0); transition: opacity .15s; }
 .sm-four.them .sm-one { --c: var(--loss); }
-.sm-one .wicon { max-width: 74%; background: none; }
+.sm-one { min-width: 0; }
+.sm-one .wicon { width: 74% !important; height: 74% !important; background: none; }
 .sm-one.down { opacity: .3; filter: grayscale(1); }
 .sm-one.ready { background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 55%, var(--surface)) 82%, transparent 84%), #fff; box-shadow: 0 0 18px color-mix(in srgb, var(--c) 60%, transparent); }
 .sm-one.bear { outline: 3px dashed #ffd84a; outline-offset: 3px; }
@@ -540,6 +541,8 @@
   .sm-matches .sm-won { grid-column: 1 / -1; order: 2; }
   .sm-matches .sm-duel .wicon { width: 24px !important; height: 24px !important; }
   .sm-matches a { padding: 10px 12px; }
+  .sm-board { padding: 16px 10px; gap: 14px 8px; }
+  .sm-four { gap: 4px; }
   .sm-row { grid-template-columns: 1fr 1fr; gap: 6px 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
   .sm-row > span { grid-column: 1 / -1; order: -1; text-align: left; }
   .sm-half, .sm-half.b { grid-template-columns: 1fr; gap: 5px; }
