@@ -1,6 +1,12 @@
 // What to show after an update (1.5): one picture per change, real captures of SPLATS (app/ui/news), the newest
 // version first. `before`: there is a picture of how it was. Pure (tests/ui_news_test.ts).
 export const NEWS = [
+  { v: "1.9.5", id: "film", ground: "#D6F53D", link: "#/watch" },
+  { v: "1.9.5", id: "stream", ground: "#5CB8FF", link: "#/stream" },
+  { v: "1.9.5", id: "pros", ground: "#B49CFF", link: "#/pro" },
+  { v: "1.9.5", id: "plans", ground: "#22E0B0", link: "#/plan" },
+  { v: "1.9.5", id: "wmap", ground: "#F5C83F", link: "#/maps" },
+  { v: "1.9.5", id: "scrim", ground: "#FF8A4C", link: "#/prep" },
   { v: "1.9.4", id: "strip", ground: "#D6F53D", link: "#/history" },
   { v: "1.9.4", id: "why", ground: "#22E0B0", link: "#/maps" },
   { v: "1.9.4", id: "newstart", ground: "#B49CFF", link: "#/team" },

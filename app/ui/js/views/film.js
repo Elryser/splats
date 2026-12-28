@@ -55,7 +55,7 @@ export function filmBlock(ctx, m) {
     box.classList.remove("asks");
     who ??= c.me;
     const ok = film && trusted(film);
-    mount(head, h("h2", {}, t("film.title")), film && d.own !== false ? h("span", { class: ["tag-pill", ok ? "win" : "loss"], title: t("film.checkHelp") }, t("film.check", { n: film.check.seen, of: film.check.of }), film.check.kills ? ` · ${t("film.checkKills", { n: Math.min(...film.check.kills), of: film.check.kills[1] })}` : null) : null);
+    mount(head, h("h2", {}, t("film.title")), film && d.own !== false ? h("span", { class: ["tag-pill", ok ? "win" : "loss"], title: t("film.checkHelp") }, t("film.check", { n: film.check.seen, of: film.check.of }), film.check.kills?.[1] ? ` · ${t("film.checkKills", { n: Math.min(...film.check.kills), of: film.check.kills[1] })}` : null) : null);
     warn.hidden = !film || ok;
     warn.textContent = t("film.unsure");
     mount(eyes, film || long.length > 1 || panel ? eyesBar(d, who, { onWho: look, wall: long.length > 1 ? wall : null, onWall: () => {

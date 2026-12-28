@@ -23,14 +23,16 @@ const FALLS_FIRST = { aggro: 0.36, mid: 0.26, support: 0.2, back: 0.13 };
 const round = (x) => Math.round(x * 10) / 10;
 const sum = (l, f = (x) => x) => l.reduce((n, x) => n + f(x), 0);
 
+/** From this number on, a counter first read a little late had not gone far. */
+const NEAR = 95;
 /** The stretches where a side scores without stopping for more than four seconds, with how many stood at its start. @param {import("./facts.js").Film} film @param {number} side */
 export function runs(film, side) {
   /** @type {{ from: number, to: number, n0: number, n1: number, us: number, them: number }[]} */
   const out = [];
   const c = film.counts?.[side] ?? [];
   c.forEach(([t, n], i) => {
-    // The first number seen says where the counter was, not that it moved.
-    const prev = c[i - 1]?.[1] ?? n, r = out.at(-1);
+    // The first number seen says where the counter was, not that it moved: except a few points down on a match seen from its start.
+    const prev = c[i - 1]?.[1] ?? (n >= NEAR && unseen(film, 0, t) <= 1 ? 100 : n), r = out.at(-1);
     if (n >= prev) return;
     if (r && t - r.to <= 4) {
       r.to = t;

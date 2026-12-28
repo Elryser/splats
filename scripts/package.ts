@@ -133,10 +133,38 @@ CE QUE FAIT SPLATS
 - Best Nine et son historique, X en solo ou en duo, amis en ligne, médailles (premier KO, objectif).
 - Page Match X : top 500 et méta des deux divisions, place théorique, meilleur joueur par arme.
 - Un assistant à qui écrire ou parler : il répond sur toutes les pages, coache et pilote SPLATS (à installer si tu en veux).
+- Vidéos : tes enregistrements, un stream ou un tournoi, lus à l'image : qui est en vie, les spéciaux, le compteur, ce qu'il y a à
+  travailler. Suivre un pro ou une équipe, et comparer qui tu veux.
+- Les plans des 25 maps pour chaque mode (dessinés par Sunfish), avec un tableau pour placer les joueurs et dessiner.
 - Jouer sans le son : sous-titres, alertes en couleur et vibrations, pour les joueurs sourds ou malentendants.
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.9.5
+- Tes vidéos : montre à SPLATS le dossier où OBS (ou ta carte d'acquisition) enregistre, dans Réglages, Vidéos. Chaque match retrouve
+  la sienne à son heure. Rien n'est copié, rien n'est envoyé.
+- Le film du match : SPLATS lit le haut de l'image et compare avec Nintendo. Qui est en vie, qui a son spécial, le compteur, qui porte
+  l'objectif, ce qui t'a tué. Tu passes d'un moment à l'autre, tu dessines, tu notes, tu en fais une vidéo.
+- À travailler : ce qui a coûté dans le match, avec un conseil selon ton poste (aggro, midline, soutien, back), ce qui a marché, et les
+  failles d'en face. D'un match à l'autre, ce qui revient se voit dans Analyse.
+- Les autres joueurs : ajoute la vidéo d'un coéquipier, ou le replay du jeu filmé avec OBS. SPLATS la cale sur le même chrono, et tu
+  passes d'un regard à l'autre, ou plusieurs côte à côte.
+- N'importe quelle vidéo (Analyse, Vidéos) : SPLATS y cherche les matchs, reconnaît les tiens à leurs huit armes, et lit aussi ceux des
+  autres. Quand c'est un de tes matchs, son code replay s'affiche à côté.
+- Un stream : ouvre un tournoi, une ligue ou un streamer dans ton navigateur et montre sa fenêtre à SPLATS. Il suit les deux équipes,
+  tient le score du set et dit ce qui se joue, même quand la caméra change. Pas besoin d'OBS, rien n'est enregistré.
+- Joueurs et équipes : choisis « Un joueur » pour suivre un pro d'un match à l'autre. Compare qui tu veux : un pro, un coéquipier, toi,
+  ou deux équipes. SPLATS dit les plus gros écarts, et lequel des deux regarder.
+- En direct avec OBS : pendant que tu regardes une rediffusion, le film avance avec l'image. Pendant que tu joues, tout se tait, sur le PC
+  comme sur le téléphone. OBS peut garder tes éliminations et tes morts (tampon de rediffusion) : effacées au bout d'un jour, 500 Mo au plus.
+- Les plans des 25 maps, pour chaque mode, dessinés par Sunfish (まんぼう), licence CC BY-NC-SA 4.0. Place les huit joueurs, dessine,
+  enchaîne les étapes, envoie l'image. À côté d'une vidéo, le plan suit le match, et un moment devient un tableau.
+- Maps & modes, Armes : tes résultats par arme et par map dans un tableau. Choisis ton arme pour chaque map, écris une note : SPLATS te les
+  rappelle quand la rotation commence.
+- Équipe, Préparer un set : SPLATS tire les maps, les coche quand elles sont jouées, et classe celles qui restent. Après le scrim, un
+  rapport en image pour le coach, où l'adversaire n'est jamais nommé. Et vos résultats selon la compo d'en face.
+- Une seule page Matchs : l'historique et le Match X ensemble. L'image d'un match à envoyer, sans le nom des autres.
+- Menu du profil : une icône devant chaque ligne.
 NOUVEAU DANS LA 1.9.4
 - D'un match à l'autre : dans la page d'un match, les flèches (ou ←/→, ou un glissement du doigt) passent au précédent et au suivant,
   dans la liste d'où tu viens. Le retour te ramène à cette page, à la même hauteur, et plus toujours dans l'Historique.
