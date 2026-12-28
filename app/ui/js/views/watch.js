@@ -14,7 +14,7 @@ import { asKnown, readAny, scanVideo } from "../film_scan.js";
 import { videoSetup } from "./video_setup.js";
 import { videoTabs } from "./video_tabs.js";
 import { stagesWithPlan } from "./film_plan.js";
-import { holds } from "../stream_session.js";
+import { holds } from "../vision/teams.js";
 import { proLink } from "./stream.js";
 
 const RULES = ["turf", "zones", "tower", "rainmaker", "clams"];

@@ -26,7 +26,7 @@
 .fm-moments { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; align-content: start; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
 /* The list is as high as the picture and scrolls inside. */
 .fm-body.video .fm-side { position: relative; }
-.fm-body.video .fm-moments { grid-template-columns: 1fr; overflow-y: auto; scrollbar-width: thin; padding-right: 4px; flex: 1 1 0; min-height: 0; }
+.fm-body.video .fm-moments { grid-template-columns: minmax(0, 1fr); overflow-y: auto; scrollbar-width: thin; padding-right: 4px; flex: 1 1 0; min-height: 0; }
 .fm-moments li { position: relative; }
 .fm-moments li > button, .fm-moments li > div { width: 100%; height: 100%; display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 14px; border-radius: 14px; background: var(--surface-2); color: var(--text); border: 0; font: inherit; }
 .fm-moments li.shot > button { padding: 6px 12px 6px 6px; }
@@ -198,11 +198,11 @@
 .fr-sp { display: flex; gap: 4px; }
 .btn-small:has(> .glyph) { display: inline-flex; align-items: center; gap: 7px; }
 /* Any recording: its matches in a list, those watched, and the page of one of them. */
-.wt { display: grid; gap: 14px; }
+.wt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .wt h2, .wt p { margin: 0; }
-.wt-found { display: grid; gap: 12px; }
+.wt-found { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .wt-found:empty { display: none; }
-.wt-rows, .wt-kept { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wt-rows, .wt-kept { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .wt-rows li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; background: var(--surface-2); border-radius: 16px; padding: 12px 16px; }
 .wt-rows li > b { font-size: 16px; }
 .wt-what { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
@@ -228,7 +228,7 @@
 .vs-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; background: var(--surface-2); border-radius: 14px; padding: 10px 14px; }
 .vs-list strong { overflow-wrap: anywhere; }
 .vs-usual { display: flex; flex-wrap: wrap; gap: 8px; }
-.vs-row { grid-template-columns: 1fr; display: grid; }
+.vs-row { grid-template-columns: minmax(0, 1fr); display: grid; }
 .fm-namer { width: 170px; padding-right: 12px; }
 .fm-role { min-height: 0; height: 32px; padding: 0 30px 0 12px; font-size: 13.5px; font-weight: 700; width: auto; }
 .fm-work.them .fm-who1 { color: var(--text); }
@@ -337,11 +337,11 @@
   .fm-row.more .fm-label, .fm-row.count .fm-label, .fm-row.goal .fm-label { font-size: 0; }
   .fm-legend { margin-left: 0; }
   .fm-axis .late { display: none; }
-  .fm-moments { grid-template-columns: 1fr; }
+  .fm-moments { grid-template-columns: minmax(0, 1fr); }
   .fm-body.video .fm-moments { max-height: none; overflow: visible; padding: 0; }
-  .wt-rows li { grid-template-columns: 1fr; }
+  .wt-rows li { grid-template-columns: minmax(0, 1fr); }
   .wt-act { justify-content: flex-start; }
-  .wt-kept { grid-template-columns: 1fr; }
+  .wt-kept { grid-template-columns: minmax(0, 1fr); }
   .vs-list li { grid-template-columns: minmax(0, 1fr) auto; }
   .vs-list strong { grid-column: 1 / -1; }
   .fm-work { padding: 16px; }
@@ -410,7 +410,7 @@
 .lw-ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .lw-ask:empty, .lw-watch > div:empty { display: none; }
 @media (max-width: 720px) {
-  .lw-board { grid-template-columns: 1fr; padding: 14px 10px; gap: 12px; }
+  .lw-board { grid-template-columns: minmax(0, 1fr); padding: 14px 10px; gap: 12px; }
   .lw-four, .lw-four.us { justify-content: center; }
   .lw-one { width: 62px; height: 62px; }
   .lw-next li { gap: 10px; padding: 11px 12px; }
@@ -528,7 +528,7 @@
   .sm-side .card { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: start; }
 }
 @media (max-width: 760px) {
-  .sm-start { grid-template-columns: 1fr; padding: 22px; }
+  .sm-start { grid-template-columns: minmax(0, 1fr); padding: 22px; }
   .sm-start h2 { font-size: 25px; }
   .sm-picture { order: -1; }
   .sm-board { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px 10px; }
@@ -539,7 +539,7 @@
   .sm-score { font-size: 25px; }
   .sm-feed li { grid-template-columns: 40px minmax(0, 1fr); gap: 2px 10px; }
   .sm-feed strong, .sm-feed .both strong { grid-column: 2; }
-  .sm-side .card { grid-template-columns: 1fr; }
+  .sm-side .card { grid-template-columns: minmax(0, 1fr); }
   .sm-matches a { grid-template-columns: 18px minmax(0, 1fr) auto; }
   .sm-matches .sm-duel { grid-column: 1 / -1; order: 1; justify-content: space-between; gap: 6px; }
   .sm-matches .sm-won { grid-column: 1 / -1; order: 2; }
@@ -549,10 +549,10 @@
   .sm-four { gap: 4px; }
   .sm-row { grid-template-columns: 1fr 1fr; gap: 6px 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
   .sm-row > span { grid-column: 1 / -1; order: -1; text-align: left; }
-  .sm-half, .sm-half.b { grid-template-columns: 1fr; gap: 5px; }
+  .sm-half, .sm-half.b { grid-template-columns: minmax(0, 1fr); gap: 5px; }
   .sm-half.a b { order: 0; text-align: left; }
   .sm-half.a i { justify-self: start; }
-  .sm-both { grid-template-columns: 1fr; }
+  .sm-both { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* The players and the teams watched. */
@@ -604,9 +604,9 @@
 @media (max-width: 620px) {
   .pr-name { font-size: 24px; width: 100%; }
   .pr-matches a { grid-template-columns: 34px minmax(0, 1fr); } .pr-matches a > :nth-child(n + 3) { grid-column: 2; }
-  .sm-mode { grid-template-columns: 1fr; }
-  .pr-grid .sm-row { grid-template-columns: 1fr 1fr; } .pr-grid .sm-half, .pr-grid .sm-half.b { grid-template-columns: 1fr; gap: 5px; } .pr-guns.a { justify-content: flex-start; }
+  .sm-mode { grid-template-columns: minmax(0, 1fr); }
+  .pr-grid .sm-row { grid-template-columns: 1fr 1fr; } .pr-grid .sm-half, .pr-grid .sm-half.b { grid-template-columns: minmax(0, 1fr); gap: 5px; } .pr-guns.a { justify-content: flex-start; }
   .pr-versus { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; } .pr-versus > span { display: none; } .card.pr-two { grid-template-columns: minmax(0, 1fr); }
 }
 .wt-of { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 14px; }
-.wt-of .input { flex: 0 1 340px; }
+.wt-of .input { flex: 0 1 340px; min-width: 0; }
