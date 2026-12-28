@@ -21,7 +21,11 @@ Deno.test("three matches of a stream make a set: each team's score, faults and w
   };
   const set = (flip: boolean) => ({ id: "s-12345678", a: "Équipe Rouge", b: "Les Autres", flip }), save = (left: "win" | "loss", flip: boolean) => call("/api/watched", { title: "Coupe", duration: 300, weapons: flip ? [...B, ...A] : [...A, ...B], who: 0, kind: "box", via: "stream", set: set(flip), film: film(left) });
   // The first team wins on the left, then on the right, then loses.
-  for (const [l, f] of [["win", false], ["loss", true], ["loss", false]] as const) assertEquals((await save(l, f)).status, 200);
+  for (const [l, f] of [["win", false], ["loss", true], ["loss", false]] as const) {
+    assertEquals((await save(l, f)).status, 200);
+    // The next match knows the two teams by these weapons, the first team's first, even after the page was closed.
+    assertEquals((await call("/api/watched")).body.sets[0].guns, [...A, ...B]);
+  }
 
   const list = (await call("/api/watched")).body;
   assertEquals([list.items.length, list.sets.length, list.sets[0].score, list.sets[0].matches.map((m: { won: number }) => m.won)], [0, 1, [2, 1], [0, 0, 1]]);

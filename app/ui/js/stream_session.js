@@ -7,6 +7,7 @@ import { StreamReader } from "./stream_reader.js";
 import { filmOfAny, isTurf } from "./vision/watcher.js";
 import { situations } from "./vision/situations.js";
 import { settle } from "./vision/settle.js";
+import { crossed, holds, teamsOf } from "./vision/teams.js";
 
 const RULE = { box: "zones", clams: "clams", rail: "tower", rainmaker: "rainmaker" };
 /** Between two writings of the film so far, and two looks at whether the player is playing, in milliseconds. */
@@ -20,22 +21,6 @@ const SET_MS = 45 * 60_000;
 
 /** The mode told by the counters; null while they say nothing. @param {any} raw */
 export const ruleSeen = (raw) => (isTurf(raw) ? "turf" : RULE[raw.kind] ?? null);
-const common = (a, b) => a.filter((w) => w && b.includes(w)).length;
-/** Whether the set's first team is on the right this time: the weapons tell. @param {(string | null)[]} guns the eight @param {[(string | null)[], (string | null)[]] | null} last those of the two teams in the match before */
-export const crossed = (guns, last) => !!last && common(guns.slice(0, 4), last[1]) + common(guns.slice(4), last[0]) > common(guns.slice(0, 4), last[0]) + common(guns.slice(4), last[1]);
-
-/** The one of the eight who holds this weapon, whatever its kit: on the side of the camera first; null when nobody does, or several. @param {(string | null)[]} guns @param {string | null | undefined} gun */
-export function holds(guns, gun) {
-  const base = (id) => {
-    try {
-      return Math.floor(Number(/^Weapon-(\d+)$/.exec(atob(id))[1]) / 10);
-    } catch {
-      return null;
-    }
-  };
-  const b = gun ? base(gun) : null, all = b === null ? [] : guns.flatMap((g, k) => (g && base(g) === b ? [k] : [])), near = all.filter((k) => k < 4);
-  return near.length === 1 ? near[0] : !near.length && all.length === 1 ? all[0] : null;
-}
 
 const FOLLOW = "splats.follow";
 /** What is followed, as the last time: the set of two teams, or one player from match to match. @returns {{ kind: "set" | "player", name: string }} */
@@ -102,7 +87,8 @@ export async function freshSet(again = false) {
   const old = again ? (await api.get("/api/watched").catch(() => null))?.sets?.[0] : null, on = old && Date.now() - Date.parse(old.matches.at(-1).at) < SET_MS;
   session.set = on ? { id: old.id, a: old.a, b: old.b, at: Date.parse(old.matches.at(-1).at) } : { id: `s-${crypto.randomUUID().slice(0, 13)}`, a: "", b: "", at: Date.now() };
   session.report = session.follow.kind === "player" ? await playerSoFar() : on ? await api.get(`/api/watched/sets/${old.id}`).catch(() => null) : null;
-  last = null;
+  // A set that goes on: its teams are known by the weapons of its last match.
+  last = on ? teamsOf(old.guns) : null;
   swapped = null;
   session.own = [];
   tell();
@@ -208,7 +194,7 @@ async function keep(raw, i) {
   if (!r) return;
   kept[i] = { key: r.key, flip };
   if (!old) {
-    last = flip ? [list.slice(4), list.slice(0, 4)] : [list.slice(0, 4), list.slice(4)];
+    last = teamsOf(flip ? [...list.slice(4), ...list.slice(0, 4)] : list);
     swapped = null;
   }
   session.set.at = Date.now();

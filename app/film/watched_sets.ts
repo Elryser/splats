@@ -66,11 +66,13 @@ export function teamReport(repo: Repo, acc: string, list: One[], team: 0 | 1) {
 }
 export type TeamReport = ReturnType<typeof teamReport>;
 
+/** The eight of a match with the set's first team first. */
+const turned = <T>(w: Watched, l: T[]) => (w.set!.flip ? [...l.slice(4), ...l.slice(0, 4)] : l);
 const img = (loc: Localizer, id: string | null) => (id ? { name: loc.name("weapon", id, ""), img: loc.img("weapon", id) } : null);
 /** One match of a set, the first team on the left whatever the film says. */
 function line(loc: Localizer, x: { key: string; at: string; w: Watched }, film: Film | undefined) {
-  const { w } = x, turn = <T>(l: T[]) => (w.set!.flip ? [...l.slice(4), ...l.slice(0, 4)] : l), left = [0, 1].map((s) => film?.counts?.[w.set!.flip ? 1 - s : s]?.at(-1)?.[1] ?? null);
-  return { key: x.key, at: x.at, title: w.title, rule: w.rule, duration: w.duration, left, won: w.outcome === "draw" ? null : (w.outcome === "win") !== w.set!.flip ? 0 : 1, weapons: turn(w.weapons).map((id) => img(loc, id)) };
+  const { w } = x, left = [0, 1].map((s) => film?.counts?.[w.set!.flip ? 1 - s : s]?.at(-1)?.[1] ?? null);
+  return { key: x.key, at: x.at, title: w.title, rule: w.rule, duration: w.duration, left, won: w.outcome === "draw" ? null : (w.outcome === "win") !== w.set!.flip ? 0 : 1, weapons: turned(w, w.weapons).map((id) => img(loc, id)) };
 }
 
 /** Every set watched, the latest first: its teams, its score and its matches. */
@@ -79,7 +81,7 @@ export function watchedSets(app: App, acc: string, loc: Localizer) {
   for (const x of rows(app.repo, acc)) by.set(x.w.set!.id, [...(by.get(x.w.set!.id) ?? []), x]);
   return [...by].map(([id, l]) => {
     const all = l.map((x) => line(loc, x, app.repo.film(acc, x.key)?.film as Film | undefined));
-    return { id, a: l.at(-1)!.w.set!.a, b: l.at(-1)!.w.set!.b, at: l[0].at, score: [0, 1].map((s) => all.filter((m) => m.won === s).length), matches: all };
+    return { id, a: l.at(-1)!.w.set!.a, b: l.at(-1)!.w.set!.b, at: l[0].at, score: [0, 1].map((s) => all.filter((m) => m.won === s).length), guns: turned(l.at(-1)!.w, l.at(-1)!.w.weapons), matches: all };
   }).sort((a, b) => b.at.localeCompare(a.at));
 }
 
