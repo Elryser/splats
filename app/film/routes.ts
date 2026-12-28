@@ -10,6 +10,7 @@ import { filmSummary } from "./summary.ts";
 import { twins } from "./twins.ts";
 import { type Known, recognise, type Seen } from "./recognise.ts";
 import { cleanWatched, outcomeOf, ruleOf, seatsOf, subject, watchedSeats } from "./watched.ts";
+import { changeSet, setReport, watchedSets } from "./watched_sets.ts";
 import type { Film } from "../ui/js/vision/facts.js";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -120,14 +121,20 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
       return { ...x, playedAt: m.playedAt, rule: m.rule, stage: loc.name("stage", m.stageId, m.stageName), outcome: m.outcome, duration: m.durationSec };
     }) });
   }
+  const setOne = /^\/api\/watched\/sets\/([\w-]{8,40})$/.exec(p);
+  if (setOne) {
+    if (req.method === "POST" && !changeSet(app.repo, acc, setOne[1], await body())) return json({ code: "not_found" }, 404);
+    const r = get || req.method === "POST" ? setReport(app, acc, setOne[1], new Localizer(app.repo.lexicon(), app.settings().lang)) : null;
+    return r ? json(r) : json({ code: "not_found" }, 404);
+  }
   const seenOne = /^\/api\/watched(?:\/(w-[\w-]{1,60}))?$/.exec(p);
   if (seenOne) {
     const id = seenOne[1];
     if (get && !id) {
       const loc = new Localizer(app.repo.lexicon(), app.settings().lang);
-      return json({ items: app.repo.watched(acc).flatMap((r) => {
+      return json({ sets: watchedSets(app, acc, loc), items: app.repo.watched(acc).flatMap((r) => {
         const w = cleanWatched(r.info);
-        return w ? [{ key: r.id, at: r.at, title: w.title, rule: w.rule, outcome: w.outcome, duration: w.duration, who: w.who, weapons: w.weapons.map((x) => (x ? { img: loc.img("weapon", x), name: loc.name("weapon", x, "") } : null)) }] : [];
+        return w && !w.set ? [{ key: r.id, at: r.at, title: w.title, rule: w.rule, outcome: w.outcome, duration: w.duration, who: w.who, weapons: w.weapons.map((x) => (x ? { img: loc.img("weapon", x), name: loc.name("weapon", x, "") } : null)) }] : [];
       }) });
     }
     if (req.method === "DELETE" && id) return json({ ok: app.repo.dropWatched(acc, id) });
@@ -144,7 +151,7 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     if (old) {
       app.repo.saveWatched(acc, key, w);
       app.repo.saveFilm(acc, key, app.repo.film(acc, key)!.via, film, d, "");
-    } else app.repo.saveWatched(acc, key, w, { at: new Date().toISOString(), via: b.via === "obs" ? "obs" : "file", film, digest: d });
+    } else app.repo.saveWatched(acc, key, w, { at: new Date().toISOString(), via: b.via === "obs" || b.via === "stream" ? b.via : "file", film, digest: d });
     return json({ key });
   }
   const one = /^\/api\/film\/([\w-]{1,80})(?:\/(notes|views|role|twins))?$/.exec(p);
@@ -211,7 +218,7 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials, role: role.get(s.ord) ?? null,
   });
   return json({
-    key: m.key, own: m.own, title: watched?.title ?? null, rule: m.rule, duration: m.durationSec, outcome: m.outcome, playedAt: m.playedAt, readable: !!sides, players: sides ? seats.map(player) : [],
+    key: m.key, own: m.own, title: watched?.title ?? null, set: watched?.set ?? null, rule: m.rule, duration: m.durationSec, outcome: m.outcome, playedAt: m.playedAt, readable: !!sides, players: sides ? seats.map(player) : [],
     film: kept?.film ?? null, via: kept?.via ?? null, digest: kept?.digest ?? null, norms: team?.norms ?? null, past: watched ? { n: 0, found: {} } : pastOf(app.repo, acc, m.playedAt), notes: app.repo.filmExtra(acc, m.key, "notes"), video, views, others, near, videos: pref.on, asked: pref.on || pref.folders.length > 0,
   });
 }

@@ -1,5 +1,5 @@
 import { assert_, assertEquals } from "./_assert.ts";
-import { draw, drawFeed, drawGauge, drawRail, type Place } from "./vision_draw.ts";
+import { draw, drawRail, type Place } from "./vision_draw.ts";
 import { STRIP } from "../app/ui/js/vision/hud.js";
 import { RAIL } from "../app/ui/js/vision/rail.js";
 import { GAUGE } from "../app/ui/js/vision/gauge.js";

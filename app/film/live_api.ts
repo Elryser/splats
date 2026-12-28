@@ -28,7 +28,7 @@ export function keepLast(app: App, acc: string): string | null {
   const film = settle(raw, { rule, duration, players: Array.from({ length: 8 }, (_, ord) => ({ ord, team: ord < 4 ? "us" : "them", deaths: null })) }) as Film | null;
   if (!film) return null;
   film.check = { seen: 0, of: 0, off: 0, covered: film.check.covered };
-  const w: Watched = { title: "", rule, outcome: outcomeOf(film), duration, weapons: last.weapons, names: Array(8).fill(""), who: 0, roles: Array(8).fill(null), video: null };
+  const w: Watched = { title: "", rule, outcome: outcomeOf(film), duration, weapons: last.weapons, names: Array(8).fill(""), who: 0, roles: Array(8).fill(null), video: null, set: null };
   const key = `w-${crypto.randomUUID()}`, seats = watchedSeats(w, film);
   app.repo.saveWatched(acc, key, w, { at: new Date().toISOString(), via: "obs", film, digest: digest(film, w.who, w.outcome, seats, teamOf(app.repo, acc, rule, seats, w.roles)) });
   app.live.live.last = null;

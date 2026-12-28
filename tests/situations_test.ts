@@ -1,0 +1,71 @@
+import { assert_, assertEquals } from "./_assert.ts";
+import { situations, SITUATIONS } from "../app/ui/js/vision/situations.js";
+import type { Film, Span } from "../app/ui/js/vision/facts.js";
+
+const none = (): Span[][] => Array.from({ length: 8 }, () => []);
+const film = (o: Partial<Film> & { down?: Span[][]; ready?: Span[][] }): Film => ({ v: 1, len: 300, who: [0, 1, 2, 3, 4, 5, 6, 7], sure: [true, true], down: none(), ready: none(), counts: null, hold: [[], []], blind: [], ink: [null, null], check: { seen: 0, of: 0, off: 0, covered: 1 }, ...o });
+const ids = (f: Film, o = {}) => situations(f, o).map((s) => `${s.id}${s.side ?? ""}`);
+const down = (...l: [number, number, number][]) => {
+  const d = none();
+  for (const [k, a, b] of l) d[k].push([a, b]);
+  return d;
+};
+
+Deno.test("a side swept away, the advantage that brings points, and the lead that changes", () => {
+  const f = film({
+    down: down([4, 60, 69], [5, 61, 70], [6, 62, 71], [7, 63, 72]),
+    counts: [[[0, 100], ...Array.from({ length: 30 }, (_, i) => [66 + i, 99 - i] as [number, number])], [[0, 100], ...Array.from({ length: 20 }, (_, i) => [20 + i, 99 - i] as [number, number])]],
+  }), all = situations(f), of = (id: string) => all.find((s) => s.id === id)!;
+  assert_(of("wipe").side === 1 && !of("wipe").good && of("wipe").t === 63);
+  assert_(!all.some((s) => s.id === "burst" || s.id === "won"), "the wipe says it all");
+  assertEquals([of("conv").side, of("conv").v.n], [0, 13]);
+  assertEquals([of("lead").side, of("lead").v, of("lead").t], [0, { a: 79, b: 80 }, 86]);
+  assertEquals([of("long").side, of("long").v.n], [0, 30]);
+});
+
+Deno.test("a fight turned while fewer, an advantage that brings nothing, and coming back one by one", () => {
+  const f = film({
+    down: down([0, 50, 58], [4, 54, 62], [5, 55, 63], [6, 56, 64], /* then theirs fall again on the way back */ [4, 63.5, 71], [5, 70, 78], [7, 74, 82]),
+    counts: [[[0, 100], [200, 99]], [[0, 100], [210, 99]]],
+  }), all = situations(f), of = (id: string) => all.find((s) => s.id === id);
+  assertEquals([of("turned")?.side, of("turned")?.v], [0, { us: 3, them: 4 }]);
+  assertEquals([of("wasted")?.side, of("wasted")?.good], [0, false]);
+  assert_(of("trickle")?.side === 1 && of("trickle")!.v.n >= 2, JSON.stringify(of("trickle")));
+  assert_(of("quiet")?.v.sec === 200);
+});
+
+Deno.test("specials: enough for a push, several at once, lost together; the opening that nobody takes", () => {
+  const ready = none();
+  ready[0] = [[30, 52]], ready[1] = [[35, 53]], ready[2] = [[36, 80]];
+  ready[4] = [[100, 110]], ready[5] = [[90, 112]];
+  const f = film({ ready, down: down([4, 55, 63], [5, 56, 64], [4, 110, 118], [5, 112, 120], [6, 140, 149], [7, 141, 150]), counts: [[[0, 100], [250, 99]], [[0, 100], [260, 99]]] });
+  ready[0].push([130, 170]), ready[3] = [[131, 171]];
+  const got = ids(f);
+  for (const id of ["armed0", "comboWon0", "lost21", "missed0"]) assert_(got.includes(id), `${id} in ${got}`);
+});
+
+Deno.test("alone against three, and who it is; the carrier who gets far and falls", () => {
+  const f = film({ down: down([0, 80, 95], [1, 81, 96], [2, 82, 97], [5, 210, 218]), carry: [[200, 210, 5]], line: [[0, 0], [200, 5], [205, -20], [209, -62]] });
+  const all = situations(f, { rule: "rainmaker" }), last = all.find((s) => s.id === "last")!, push = all.find((s) => s.id === "push")!;
+  assertEquals([last.side, last.k, last.v], [0, 3, { n: 4, sec: 13 }]);
+  assertEquals([push.side, push.k, push.v.n], [1, 5, 67]);
+  assert_(all.some((s) => s.id === "dropped" && s.k === 5));
+});
+
+Deno.test("while the match is on, only what is certain is said, and it does not change afterwards", () => {
+  const whole = film({ down: down([4, 60, 69], [5, 61, 70], [6, 66, 75], [0, 120, 128], [1, 121, 129], [2, 122, 130]), counts: [[[0, 100], [68, 99], [69, 98], [70, 97], [71, 96], [72, 95], [73, 94]], [[0, 100], [140, 99]]] });
+  const upTo = (t: number): Film => ({ ...whole, len: t, down: whole.down.map((l) => l.filter(([a]) => a < t).map(([a, b]) => [a, Math.min(b, t)] as Span)), counts: whole.counts!.map((c) => c!.filter(([a]) => a < t)) });
+  // Ten seconds after the fight it is not known yet whether it paid off.
+  assert_(!situations(upTo(75), { live: true }).some((s) => s.id === "conv" || s.id === "wasted"));
+  const said = new Map<string, number>(), end = situations(whole).filter((s) => ["start", "won", "conv", "wasted", "burst", "wipe", "turned"].includes(s.id)).map((s) => `${s.id}${s.side}@${s.t}`);
+  for (let t = 40; t <= 300; t += 1) for (const s of situations(upTo(t), { live: true })) if (["start", "won", "conv", "wasted", "burst", "wipe", "turned"].includes(s.id)) said.set(`${s.id}${s.side}@${s.t}`, said.get(`${s.id}${s.side}@${s.t}`) ?? t);
+  assertEquals([...said.keys()].sort(), end.sort());
+});
+
+Deno.test("each situation has its words in French and in English", async () => {
+  const seen = new Set(SITUATIONS);
+  for (const l of ["fr", "en"]) {
+    const t = JSON.parse(await Deno.readTextFile(new URL(`../app/ui/i18n/${l}.json`, import.meta.url))).sit ?? {};
+    for (const id of seen) assert_(typeof t[id] === "string", `${l} ${id}`);
+  }
+});

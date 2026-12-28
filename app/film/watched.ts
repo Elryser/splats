@@ -7,7 +7,9 @@ import { type Film, left } from "../ui/js/vision/facts.js";
 import { type Role, ROLES } from "../analyze/roles.ts";
 import { weaponNumber } from "../analyze/weapon_class.ts";
 
-export type Watched = { title: string; rule: Rule; outcome: "win" | "loss" | "draw"; duration: number; weapons: (string | null)[]; names: string[]; who: number; roles: (Role | null)[]; video: { id: string; start: number } | null };
+/** The set a match watched belongs to: two teams, always in the same order; `flip` when the first one is on the right in this film. */
+export type SetOf = { id: string; a: string; b: string; flip: boolean };
+export type Watched = { title: string; rule: Rule; outcome: "win" | "loss" | "draw"; duration: number; weapons: (string | null)[]; names: string[]; who: number; roles: (Role | null)[]; video: { id: string; start: number } | null; set: SetOf | null };
 /** What the rest of the film's code asks of a match, whether it is in the history or not. */
 export type Subject = Pick<MatchRow, "key" | "rule" | "outcome" | "durationSec" | "playedAt" | "stageId" | "stageName"> & { own: boolean; watched: Watched | null };
 
@@ -16,7 +18,12 @@ export const isWatched = (key: string) => key.startsWith("w-");
 /** The mode the counters point at; the line is the same in two modes, and Tower Control is the one said unless a goal or a carrier was seen. */
 export const ruleOf = (kind: unknown, turf: boolean): Rule => (turf ? "turf" : kind === "rail" ? "tower" : kind === "rainmaker" ? "rainmaker" : kind === "clams" ? "clams" : "zones");
 
-const word = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\p{Cc}/gu, " ").trim().slice(0, max) : "");
+export const word = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\p{Cc}/gu, " ").trim().slice(0, max) : "");
+export const SET_ID = /^[\w-]{8,40}$/;
+function cleanSet(raw: unknown): SetOf | null {
+  const r = raw as Record<string, unknown> | null;
+  return r && typeof r === "object" && typeof r.id === "string" && SET_ID.test(r.id) ? { id: r.id, a: word(r.a, 40), b: word(r.b, 40), flip: r.flip === true } : null;
+}
 /** What a page or the live reading says of a match watched, in its bounds; null when it is not one. */
 export function cleanWatched(raw: unknown): Watched | null {
   const r = raw as Record<string, unknown> | null, v = r?.video as Record<string, unknown> | null | undefined;
@@ -27,6 +34,7 @@ export function cleanWatched(raw: unknown): Watched | null {
     roles: Array.from({ length: 8 }, (_, k) => (ROLES.includes((r.roles as Role[] | undefined)?.[k] as Role) ? (r.roles as Role[])[k] : null)),
     who: Number.isInteger(r.who) && (r.who as number) >= 0 && (r.who as number) < 8 ? r.who as number : 0,
     video: v && typeof v.id === "string" && /^[0-9a-f]{18}$/.test(v.id) && typeof v.start === "number" && Number.isFinite(v.start) ? { id: v.id, start: Math.round(v.start * 100) / 100 } : null,
+    set: cleanSet(r.set),
   };
 }
 /** Who won, from the counters: nobody says it otherwise. */

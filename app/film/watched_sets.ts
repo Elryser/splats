@@ -1,0 +1,128 @@
+// Several matches watched in a row between the same two teams are one set (1.9.5): a tournament's cast, a league match, a scrim of others.
+// The films say for each team what they do well, what gives way, who falls first; a team met later is prepared with it.
+import type { App } from "../app.ts";
+import type { Repo } from "../db/repo.ts";
+import type { Localizer } from "../lexicon/localize.ts";
+import { battles, digest, type Film } from "../ui/js/vision/facts.js";
+import { findings, flip, runs } from "../ui/js/vision/coach.js";
+import { type Role, weaponRole } from "../analyze/roles.ts";
+import { shows } from "../team/scrim_report.ts";
+import { teamOf } from "./store.ts";
+import { cleanWatched, type Watched, watchedSeats } from "./watched.ts";
+
+type One = { key: string; at: string; w: Watched; film: Film };
+/** How the name of a team is compared: neither its case nor its accents, spaces or signs. */
+export const plainName = (s: string) => s.normalize("NFKD").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+
+function rows(repo: Repo, acc: string): { key: string; at: string; w: Watched }[] {
+  return repo.watched(acc).flatMap((r) => {
+    const w = cleanWatched(r.info);
+    return w?.set ? [{ key: r.id, at: r.at, w }] : [];
+  }).reverse();
+}
+const filmed = (repo: Repo, acc: string, l: { key: string; at: string; w: Watched }[]): One[] => l.flatMap((x) => {
+  const film = repo.film(acc, x.key)?.film as Film | undefined;
+  return film ? [{ ...x, film }] : [];
+});
+
+/** The match from the side of the set's first team (0) or of the second (1), always on the left: its film, and how it ended for that team. */
+function sideOf(x: One, team: 0 | 1): { film: Film; outcome: Watched["outcome"] } {
+  const left = (team === 0) !== x.w.set!.flip, o = x.w.outcome;
+  return { film: left ? x.film : flip(x.film), outcome: left || o === "draw" ? o : o === "win" ? "loss" : "win" };
+}
+
+const sum = <T>(l: T[], f: (x: T) => number) => l.reduce((n, x) => n + f(x), 0);
+/** What a team's films show over some matches, in counts; the weapons by their number. */
+export function teamReport(repo: Repo, acc: string, list: One[], team: 0 | 1) {
+  const guns = new Map<string, { id: string; role: Role | null; n: number; sec: number; deaths: number; specials: number; first: number; group: number }>(), info = repo.weaponInfo(), seen = list.map((x) => {
+    const { film, outcome } = sideOf(x, team), seats = watchedSeats(x.w, x.film), d = digest(film, -1, outcome), b = battles(film);
+    film.who.slice(0, 4).forEach((ord, k) => {
+      const id = ord === null ? null : x.w.weapons[ord];
+      if (!id) return;
+      const g = guns.get(id) ?? { id, role: x.w.roles[ord!] ?? weaponRole(id, info), n: 0, sec: 0, deaths: 0, specials: 0, first: 0, group: 0 }, lost = b.filter((f) => f.us > 1 && f.result === "lost");
+      g.n++;
+      g.sec += film.len;
+      g.deaths += film.down[k].length;
+      g.specials += film.ready[k].filter(([, e]) => e < film.len - 0.5).length;
+      g.first += lost.filter((f) => f.list.find((y) => !y.side)?.k === k).length;
+      g.group += lost.length;
+      guns.set(id, g);
+    });
+    const found = findings(film, -1, outcome, teamOf(repo, acc, x.w.rule, seats, x.w.roles)).filter((f) => f.who === "team");
+    return { film, outcome, d, found, takes: runs(film, 0).filter((r) => r.points >= 3), ko: film.counts?.[0]?.at(-1)?.[1] === 0 };
+  });
+  const t = seen.map((s) => s.d.team[0]), pair = (f: (x: typeof t[number]) => number[]) => [sum(t, (x) => f(x)[0]), sum(t, (x) => f(x)[1])], takes = seen.flatMap((s) => s.takes);
+  const back = pair((x) => x.regroup);
+  return {
+    wins: seen.filter((s) => s.outcome === "win").length, kos: seen.filter((s) => s.ko && s.outcome === "win").length, films: seen.length,
+    fights: [0, 1, 2].map((i) => sum(seen, (s) => s.d.fights[i])), opened: [0, 1].map((side) => [sum(seen, (s) => s.d.opened[side ? 0 : 1][0]), sum(seen, (s) => s.d.opened[side ? 0 : 1][1])]),
+    more: sum(seen, (s) => s.d.balance[0]), fewer: sum(seen, (s) => s.d.balance[2]), takes: [takes.length, sum(takes, (r) => r.points)],
+    adv: pair((x) => x.adv), regroup: back[1] ? Math.round(back[0] / back[1]) : null, duo: pair((x) => x.duo), solo: pair((x) => x.solo), lost: pair((x) => x.lost),
+    weak: shows(seen.map((s) => s.found.filter((f) => !f.good).map((f) => ({ id: f.id, w: f.weight }))), 4), good: shows(seen.map((s) => s.found.filter((f) => f.good).map((f) => ({ id: f.id, w: f.weight }))), 3),
+    weapons: [...guns.values()].sort((a, b) => b.n - a.n || b.sec - a.sec).slice(0, 8),
+  };
+}
+export type TeamReport = ReturnType<typeof teamReport>;
+
+const img = (loc: Localizer, id: string | null) => (id ? { name: loc.name("weapon", id, ""), img: loc.img("weapon", id) } : null);
+/** One match of a set, the first team on the left whatever the film says. */
+function line(loc: Localizer, x: { key: string; at: string; w: Watched }, film: Film | undefined) {
+  const { w } = x, turn = <T>(l: T[]) => (w.set!.flip ? [...l.slice(4), ...l.slice(0, 4)] : l), left = [0, 1].map((s) => film?.counts?.[w.set!.flip ? 1 - s : s]?.at(-1)?.[1] ?? null);
+  return { key: x.key, at: x.at, title: w.title, rule: w.rule, duration: w.duration, left, won: w.outcome === "draw" ? null : (w.outcome === "win") !== w.set!.flip ? 0 : 1, weapons: turn(w.weapons).map((id) => img(loc, id)) };
+}
+
+/** Every set watched, the latest first: its teams, its score and its matches. */
+export function watchedSets(app: App, acc: string, loc: Localizer) {
+  const by = new Map<string, ReturnType<typeof rows>>();
+  for (const x of rows(app.repo, acc)) by.set(x.w.set!.id, [...(by.get(x.w.set!.id) ?? []), x]);
+  return [...by].map(([id, l]) => {
+    const all = l.map((x) => line(loc, x, app.repo.film(acc, x.key)?.film as Film | undefined));
+    return { id, a: l.at(-1)!.w.set!.a, b: l.at(-1)!.w.set!.b, at: l[0].at, score: [0, 1].map((s) => all.filter((m) => m.won === s).length), matches: all };
+  }).sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/** One set with the report of both teams; null when nothing was kept of it. */
+export function setReport(app: App, acc: string, id: string, loc: Localizer) {
+  const s = watchedSets(app, acc, loc).find((x) => x.id === id);
+  if (!s) return null;
+  const list = filmed(app.repo, acc, rows(app.repo, acc).filter((x) => x.w.set!.id === id));
+  return { ...s, teams: ([0, 1] as const).map((t) => {
+    const r = teamReport(app.repo, acc, list, t);
+    return { ...r, weapons: r.weapons.map((g) => ({ ...g, ...img(loc, g.id)! })) };
+  }) };
+}
+
+/** The names of a set's teams changed on every match of it, or which of the two is on the left in one of them; false when it is not there. */
+export function changeSet(repo: Repo, acc: string, id: string, o: { a?: unknown; b?: unknown }): boolean {
+  const l = rows(repo, acc).filter((x) => x.w.set!.id === id);
+  for (const x of l) repo.saveWatched(acc, x.key, cleanWatched({ ...x.w, set: { ...x.w.set, ...(typeof o.a === "string" ? { a: o.a } : {}), ...(typeof o.b === "string" ? { b: o.b } : {}) } }));
+  return l.length > 0;
+}
+
+/** The teams seen in the sets watched, by name, and in how many matches. */
+export function teamsWatched(repo: Repo, acc: string): { name: string; matches: number }[] {
+  const by = new Map<string, { name: string; matches: number }>();
+  for (const x of rows(repo, acc)) for (const name of [x.w.set!.a, x.w.set!.b]) {
+    const k = plainName(name);
+    if (!k) continue;
+    const e = by.get(k) ?? { name, matches: 0 };
+    e.matches++;
+    by.set(k, { ...e, name });
+  }
+  return [...by.values()].sort((a, b) => b.matches - a.matches || a.name.localeCompare(b.name));
+}
+/** What the films of a team seen elsewhere show, to prepare a match against it; null when it was never watched. */
+export function watchedTeam(repo: Repo, acc: string, name: string): (TeamReport & { rules: { rule: string; n: number; wins: number }[] }) | null {
+  const k = plainName(name), all = k ? rows(repo, acc).filter((x) => plainName(x.w.set!.a) === k || plainName(x.w.set!.b) === k) : [], list = filmed(repo, acc, all);
+  if (!list.length) return null;
+  const side = (x: One): 0 | 1 => (plainName(x.w.set!.a) === k ? 0 : 1), parts = ([0, 1] as const).map((t) => list.filter((x) => side(x) === t));
+  // The team may be the first in one set and the second in another: everything is brought to the first place.
+  const turned = parts[1].map((x) => ({ ...x, w: { ...x.w, set: { ...x.w.set!, a: x.w.set!.b, b: x.w.set!.a, flip: !x.w.set!.flip } } })), own = [...parts[0], ...turned], rules = new Map<string, { rule: string; n: number; wins: number }>();
+  for (const x of own) {
+    const r = rules.get(x.w.rule) ?? { rule: x.w.rule, n: 0, wins: 0 };
+    r.n++;
+    if (sideOf(x, 0).outcome === "win") r.wins++;
+    rules.set(x.w.rule, r);
+  }
+  return { ...teamReport(repo, acc, own, 0), rules: [...rules.values()].sort((a, b) => b.n - a.n) };
+}

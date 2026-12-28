@@ -8,6 +8,7 @@ import { winRate } from "../analyze/stats.ts";
 import type { Rule } from "../types.ts";
 import { opponentsNamed, teamMatchKeys } from "./team_api.ts";
 import { weakPoints } from "./scrim_report.ts";
+import { plainName, teamsWatched, watchedTeam } from "../film/watched_sets.ts";
 
 const RULES: Rule[] = ["zones", "tower", "rainmaker", "clams"];
 const BEST_OF = [3, 5, 7, 9];
@@ -61,6 +62,10 @@ export function prepPayload(repo: Repo, accountId: string, loc: Localizer, o: { 
   const mine = keys ? ranked.filter((m) => keys.has(m.key)) : ranked;
   const { list, rowsOf } = opponentsNamed(repo, accountId);
   const opp = list.find((x) => x.id === o.opponent) ?? null;
+  // Teams met on a stream only (1.9.5): their films say as much, without a match against them. Yours are not among them.
+  const own = new Set([...repo.teams(accountId).map((x) => x.name), ...list.map((x) => x.name ?? "")].map(plainName)), elsewhere = teamsWatched(repo, accountId).filter((x) => !own.has(plainName(x.name))).map((x) => ({ id: `w:${plainName(x.name)}`, name: x.name, lead: x.name, matches: 0, seen: x.matches }));
+  const other = opp ? null : elsewhere.find((x) => x.id === o.opponent) ?? null, name = opp?.name ?? other?.name, seenOn = name ? watchedTeam(repo, accountId, name) : null;
+  const watched = seenOn && { films: seenOn.films, wins: seenOn.wins, weak: seenOn.weak, good: seenOn.good, rules: seenOn.rules, weapons: seenOn.weapons.slice(0, 6).map((w) => ({ weaponId: w.id, weaponName: loc.name("weapon", w.id, ""), weaponImg: loc.img("weapon", w.id), n: w.n })) };
   const theirs = opp ? rowsOf(opp.id) : [];
   const vsKeys = new Set(theirs.map((r) => r.key));
   const vs = ranked.filter((m) => vsKeys.has(m.key));
@@ -85,15 +90,15 @@ export function prepPayload(repo: Repo, accountId: string, loc: Localizer, o: { 
   return {
     maps, bo, bestOf: BEST_OF, rules: RULES, avg: winRate(mine), cells, run: run && { ...run, played },
     stages: all.map((s) => stage(s.id)),
-    opponents: list.map(({ id, name, lead, matches }) => ({ id, name, lead, matches })),
+    opponents: [...list.map(({ id, name, lead, matches }) => ({ id, name, lead, matches })), ...elsewhere],
     opponent: opp
       ? {
         id: opp.id, name: opp.name, lead: opp.lead, matches: vsKeys.size, wins: winRate(vs).wins, losses: winRate(vs).losses,
         weapons: [...seen.values()].map((w) => ({ weaponId: w.weaponId, weaponName: loc.name("weapon", w.weaponId, w.weaponName), weaponImg: loc.img("weapon", w.weaponId), n: w.matches.size }))
           .sort((a, b) => b.n - a.n || a.weaponName.localeCompare(b.weaponName)).slice(0, 6),
         /** 1.9.5: what the films of the matches against them showed, to make use of. */
-        weak: weakPoints(repo, accountId, vs),
+        weak: weakPoints(repo, accountId, vs), watched,
       }
-      : null,
+      : other ? { id: other.id, name: other.name, lead: other.lead, matches: 0, wins: 0, losses: 0, weapons: [], weak: { films: 0, found: [] }, watched } : null,
   };
 }

@@ -45,12 +45,15 @@ function sheetCard(d, steps, toAir) {
       : h("p", { class: "muted" }, t("prep.sheetNone")));
 }
 
+const guns = (list, of) => h("div", { class: "pp-weapons" }, list.map((w) => h("div", {}, weaponIcon(w.weaponImg, w.weaponName, 38), h("strong", {}, w.weaponName), h("span", { class: "num" }, t("state.of", { have: w.n, need: of })))));
+/** What films showed of a team, to make use of (1.9.5). */
+export const weakList = (found, films) => h("ul", { class: "pp-weak" }, found.map((f) => h("li", {}, h("strong", {}, t(`film.n.${f.id}`)), films > 1 ? h("span", { class: "muted num" }, t("report.of", { n: f.n, of: films })) : null, h("p", { class: "muted" }, t(`film.use.${f.id}`)))));
 function theirCard(o) {
-  return h("section", { class: "card" }, h("h2", {}, t("prep.play")), h("p", { class: "muted set-help" }, t("prep.playHelp", { n: o.matches })),
-    h("div", { class: "pp-weapons" }, o.weapons.map((w) => h("div", {}, weaponIcon(w.weaponImg, w.weaponName, 38), h("strong", {}, w.weaponName),
-      h("span", { class: "num" }, t("state.of", { have: w.n, need: o.matches }))))),
-    // 1.9.5: what the films of your matches against them showed.
-    o.weak?.found.length ? [h("h3", { class: "pp-weak-h" }, t("report.theirs")), h("ul", { class: "pp-weak" }, o.weak.found.map((f) => h("li", {}, h("strong", {}, t(`film.n.${f.id}`)), o.weak.films > 1 ? h("span", { class: "muted num" }, t("report.of", { n: f.n, of: o.weak.films })) : null, h("p", { class: "muted" }, t(`film.use.${f.id}`)))))] : null);
+  const w = o.watched;
+  return h("section", { class: "card" }, h("h2", {}, t("prep.play")), o.matches ? [h("p", { class: "muted set-help" }, t("prep.playHelp", { n: o.matches })), guns(o.weapons, o.matches)] : null,
+    o.weak?.found.length ? [h("h3", { class: "pp-weak-h" }, t("report.theirs")), weakList(o.weak.found, o.weak.films)] : null,
+    // The same, seen on a stream: their matches against others.
+    w ? [h("h3", { class: "pp-weak-h" }, t("stream.seenOn", { n: w.films })), h("p", { class: "muted set-help" }, [t("stream.seenWins", { n: w.wins, of: w.films }), w.rules.map((r) => `${t(`rulesShort.${r.rule}`)} ${r.wins}/${r.n}`).join(" · ")].join(" · ")), guns(w.weapons, w.films), w.weak.length ? weakList(w.weak, w.films) : null] : null);
 }
 
 /** The maps of the tournament: a box per map and rule. */
