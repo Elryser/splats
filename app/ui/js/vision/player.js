@@ -50,12 +50,14 @@ const SPREAD = { deaths: 1.6, kills: 2.2, specials: 1, life: 13, held: 4, lost: 
 /** The order in which the pages show them; how high is good for the player, where it can be said. */
 export const MEASURES = /** @type {(keyof Rates)[]} */ (["deaths", "kills", "specials", "life", "held", "lost", "first", "traded", "out", "paid", "opens"]);
 export const SHARES = new Set(["lost", "first", "traded", "out", "paid", "opens"]);
+/** Which way is better, where it can be said whatever the weapon: whom of the two to look at. */
+const BETTER = { deaths: -1, kills: 1, specials: 1, life: 1, lost: -1, traded: 1, out: -1, paid: -1, opens: 1 };
 /** From this many spreads on, a gap is worth a sentence. */
 const WIDE = 0.8;
-/** Where two players differ, the widest first. @param {Rates} him @param {Rates} you @returns {{ id: keyof Rates, a: number, b: number, up: boolean }[]} `up`: the first one has more of it */
+/** Where two players differ, the widest first. @param {Rates} him @param {Rates} you @returns {{ id: keyof Rates, a: number, b: number, up: boolean, best: 0 | 1 | null }[]} `up`: the first one has more of it; `best`: who does better, null when nobody can say */
 export function gaps(him, you) {
   return MEASURES.flatMap((id) => {
     const a = him[id], b = you[id];
-    return a === null || b === null || Math.abs(a - b) / SPREAD[id] < WIDE ? [] : [{ id, a, b, up: a > b, w: Math.abs(a - b) / SPREAD[id] }];
+    return a === null || b === null || Math.abs(a - b) / SPREAD[id] < WIDE ? [] : [{ id, a, b, up: a > b, best: BETTER[id] ? /** @type {0 | 1} */ ((a - b) * BETTER[id] > 0 ? 0 : 1) : null, w: Math.abs(a - b) / SPREAD[id] }];
   }).sort((x, y) => y.w - x.w).map(({ w: _, ...x }) => x);
 }

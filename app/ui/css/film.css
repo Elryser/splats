@@ -596,12 +596,12 @@
 .sm-which > div { display: flex; flex-wrap: wrap; gap: 8px; } .sm-which button:nth-child(5) { margin-left: 16px; }
 .sm-which button { padding: 6px; border: 2px solid var(--border-strong); border-radius: 14px; background: var(--bg-deep); cursor: pointer; }
 .sm-which button:hover, .sm-which button:focus-visible { border-color: var(--win); }
-@media (max-width: 1000px) { .pr-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1000px) { .pr-grid { grid-template-columns: minmax(0, 1fr); } .pr-grid > div { display: contents; } .pr-face { order: -2; } .pr-gaps { order: -1; } }
 @media (max-width: 620px) {
   .pr-name { font-size: 24px; width: 100%; }
   .pr-matches a { grid-template-columns: 34px minmax(0, 1fr); } .pr-matches a > :nth-child(n + 3) { grid-column: 2; }
   .sm-mode { grid-template-columns: 1fr; }
-  .pr-grid .sm-row { grid-template-columns: 1fr 1fr; } .pr-guns.a { justify-content: flex-start; }
+  .pr-grid .sm-row { grid-template-columns: 1fr 1fr; } .pr-grid .sm-half, .pr-grid .sm-half.b { grid-template-columns: 1fr; gap: 5px; } .pr-guns.a { justify-content: flex-start; }
   .pr-versus { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; } .pr-versus > span { display: none; } .card.pr-two { grid-template-columns: minmax(0, 1fr); }
 }
 .wt-of { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 14px; }

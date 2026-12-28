@@ -79,25 +79,27 @@ async function player(root, ctx, ref, next) {
   if (!d) return gone(root);
   const o = d.other, right = o?.ref ?? "me", met = ref.startsWith("m:"), list = people(all), go = (a, b) => ctx.swap(link(a, b));
   const wide = d.gaps.slice(0, SHOWN), strong = d.found.filter((x) => x.good).slice(0, 5), weak = d.found.filter((x) => !x.good).slice(0, 5), most = Math.max(1, ...d.found.map((x) => x.n)), who = { name: d.name };
+  // Whom to look at: the one who does it better; nothing to look at when it is you.
+  const look = (g) => (g.best === 1 && right === "me" ? null : h("p", { class: "muted" }, t(`pro.w.${g.id}`, { name: g.best === 1 ? o.name : d.name })));
   const line = (x) => h("div", { class: ["fr-line", x.good ? "good" : null] }, h("span", {}, t(`film.n.${x.id}`)), h("i", { style: { width: `${(x.n / most) * 100}%` } }), h("b", { class: "num" }, t("film.of", { n: x.n, of: d.films })));
   const plays = h("section", { class: "card" }, h("h2", {}, t("pro.plays")), h("ul", { class: "pr-plays" }, d.weapons.map((w) => h("li", {}, weaponIcon(w.img, w.name, 34), h("strong", {}, w.name || "?"), h("span", { class: "muted num" }, wl(w.wins, w.n - w.wins)))), d.rules.map((r) => h("li", {}, h("span", { class: "pr-dot" }), h("strong", {}, t(`rulesShort.${r.id}`)), h("span", { class: "muted num" }, wl(r.wins, r.n - r.wins))))));
-  const killers = d.killers.list.length ? h("section", { class: "card" }, h("h2", {}, t("pro.killers")), h("p", { class: "muted small-note" }, t("pro.killersHelp", { n: d.killers.of })), h("ul", { class: "pr-plays two" }, d.killers.list.slice(0, 6).map((w) => h("li", {}, weaponIcon(w.img, w.name, 34), h("strong", {}, w.name || "?"), h("b", { class: "num" }, w.n))))) : null;
+  const killers = d.killers.list.length ? h("section", { class: "card" }, h("h2", {}, t("pro.killers")), h("p", { class: "muted small-note" }, t("pro.killersHelp", { n: d.killers.of })), h("ul", { class: "pr-plays two" }, [...d.killers.list].sort((x, y) => y.n - x.n).slice(0, 6).map((w) => h("li", {}, weaponIcon(w.img, w.name, 34), h("strong", {}, w.name || "?"), h("b", { class: "num" }, w.n))))) : null;
   mount(root, h("div", { class: "page-head" }, nameField(ctx, met ? "met" : "player", d.name), h("div", { class: "pr-head" }, d.weapons.slice(0, 3).map((w) => weaponIcon(w.img, w.name, 44)), h("strong", { class: "num" }, wl(d.wins, d.losses)), h("span", { class: "muted" }, [t("common.matches", { n: d.matches }), d.role ? t(`role.${d.role}`) : null].filter(Boolean).join(" · ")), met ? h("a", { class: "btn-small", href: `#/player/${encodeURIComponent(ref.slice(2))}` }, t("pro.page")) : null)),
     h("div", { class: "pr-grid" },
-      h("div", {}, h("section", { class: "card" }, h("h2", {}, t("pro.compare")),
+      h("div", {}, h("section", { class: "card pr-face" }, h("h2", {}, t("pro.compare")),
         // Taking on the left the one who is on the right exchanges them, unless it is you: your side is the right one.
         heads(pick(list, d.ref, t("pro.left"), (v) => go(v, v === right ? d.ref : right)), pick([you(), ...list.map(([n, l]) => [n, l.filter((x) => refOf(x) !== d.ref)])], right, t("pro.right"), (v) => go(d.ref, v))),
         measures(d), h("p", { class: "muted small-note" }, o ? [[t(`pro.on.${o.kind}`, { who: o.name || t("pro.you"), n: o.matches, weapon: o.gun?.name ?? "" }), o.kind !== "watched" && o.films ? t("pro.onFilms", { n: o.films }) : null].filter(Boolean).join(", "), ". "] : null, t("pro.per"), o && o.kind !== "watched" && !o.films ? ` ${t("pro.noFilms")}` : null)), killers),
-      h("div", {}, h("section", { class: "card pr-gaps" }, h("h2", {}, t("pro.gaps")), wide.length ? h("ol", {}, wide.map((g) => h("li", {}, h("strong", {}, t(`pro.g.${g.id}.${g.up ? "up" : "down"}`, { ...who, a: told(g.id, g.a), b: told(g.id, g.b) })), h("p", { class: "muted" }, t(`pro.w.${g.id}`, who))))) : h("p", { class: "muted" }, t(d.films > 1 && (o?.films ?? 0) > 1 ? "pro.gapsNone" : "pro.gapsFew"))), plays)),
+      h("div", {}, h("section", { class: "card pr-gaps" }, h("h2", {}, t("pro.gaps")), wide.length ? h("ol", {}, wide.map((g) => h("li", {}, h("strong", {}, t(`pro.g.${g.id}.${g.up ? "up" : "down"}`, { ...who, a: told(g.id, g.a), b: told(g.id, g.b) })), look(g)))) : h("p", { class: "muted" }, t(d.films > 1 && (o?.films ?? 0) > 1 ? "pro.gapsNone" : "pro.gapsFew"))), plays)),
     strong.length || weak.length ? h("section", { class: "card fr" }, h("h2", {}, t("pro.habits", who)), h("div", { class: "fm-coach" },
       h("div", {}, strong.length ? h("section", { class: "fm-work" }, h("h3", {}, t("pro.strong")), h("div", { class: "fr-lines" }, strong.map(line))) : null),
       h("div", {}, weak.length ? h("section", { class: "fm-work" }, h("h3", {}, t("pro.weak")), h("div", { class: "fr-lines" }, weak.map(line))) : null)), phaseRows(d.phases, true)) : null,
     d.list.length ? h("section", { class: "card" }, h("h2", {}, t("pro.list")), playedList(d.list)) : null);
 }
 
-/** The same figures for both, one line each; the widest gaps stand out. */
+/** The same figures for both, one line each; the wide gaps stand out. */
 function measures(d) {
-  const strong = new Set(d.gaps.slice(0, SHOWN).map((g) => g.id)), of = d.other?.rates ?? {};
+  const strong = new Set(d.gaps.map((g) => g.id)), of = d.other?.rates ?? {};
   const guns = (l, side) => h("div", { class: ["pr-guns", side] }, (l ?? []).slice(0, 3).map((w) => weaponIcon(w.img, w.name, 34)));
   return h("div", { class: "sm-face" }, h("div", { class: "sm-row" }, guns(d.weapons, "a"), h("span", {}, t("pro.weapons")), guns(d.other?.weapons, "b")), MEASURES.filter((id) => d.rates[id] !== null || (of[id] ?? null) !== null).map((id) => {
     const x = d.rates[id], y = of[id] ?? null, max = Math.max(x ?? 0, y ?? 0) || 1;

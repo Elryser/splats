@@ -39,5 +39,8 @@ Deno.test("the widest gaps come first, and small ones are left out", () => {
   const g = gaps(him, you);
   assertEquals(g.map((x) => x.id).slice(0, 3).sort(), ["deaths", "lost", "paid"].sort());
   assert_(!g.some((x) => ["kills", "specials", "first", "traded", "out", "opens"].includes(x.id)));
-  assertEquals(g.find((x) => x.id === "deaths"), { id: "deaths", a: 3, b: 7, up: false });
+  assertEquals(g.find((x) => x.id === "deaths"), { id: "deaths", a: 3, b: 7, up: false, best: 0 });
+  // Whom to look at: the one who loses fewer specials; how long one is kept says nothing of itself.
+  assertEquals(gaps(you, him).find((x) => x.id === "lost")!.best, 1);
+  assertEquals(g.find((x) => x.id === "held")!.best, null);
 });
