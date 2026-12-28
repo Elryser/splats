@@ -637,7 +637,7 @@ button.sg-cell { background: var(--ink); cursor: pointer; }
 
 /* Team: sets as rows of squares, the map pool --------------------------------------------------------------- */
 .ts { display: flex; flex-direction: column; }
-.ts-row { display: grid; grid-template-columns: 190px 76px minmax(0, 1fr) 74px; align-items: center; gap: 16px; padding: 12px 8px; margin: 0 -8px; border-top: 1px solid var(--border); color: var(--text); }
+.ts-row { display: grid; grid-template-columns: 190px 118px minmax(0, 1fr) 84px; align-items: center; gap: 16px; padding: 12px 8px; margin: 0 -8px; border-top: 1px solid var(--border); color: var(--text); }
 .ts-row:hover { color: var(--text); background: var(--surface-2); border-radius: 12px; }
 .ts-who { display: flex; flex-direction: column; min-width: 0; font-size: 12px; } .ts-who strong { font-size: 15px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ts-row .tag-pill { justify-self: start; white-space: nowrap; }
