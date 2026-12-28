@@ -4,6 +4,7 @@ Tracker de stats Splatoon 3 pour PC (Windows) : XP, win% par map et par mode, se
 Les matchs sont récupérés automatiquement depuis SplatNet 3 et restent sur le PC du joueur.
 
 Application non affiliée à Nintendo. Licence GPL-3.0 (elle embarque [s3si.ts](https://github.com/spacemeowx2/s3si.ts), GPL-3.0, et qrcode-generator de Kazuhiko Arase, MIT, dans `app/ui/js/vendor/`).
+Les plans des maps (`app/ui/plans/`) sont de [Sunfish (まんぼう)](https://note.com/sunfish3), sous licence CC BY-NC-SA 4.0 : son nom reste sous chaque plan et sur chaque image partagée (`app/ui/plans/LICENSE.txt`).
 
 Si quelque chose casse, ou pour reprendre le projet : [SECOURS.md](SECOURS.md).
 

@@ -4,13 +4,16 @@ import type { App } from "../app.ts";
 import { weaponNumber } from "../analyze/weapon_class.ts";
 import type { Rule } from "../types.ts";
 import { cleanStrokes } from "./store.ts";
+import { Localizer } from "../lexicon/localize.ts";
+import { stageList } from "../lexicon/stages.ts";
 
 const RULES: Rule[] = ["turf", "zones", "tower", "rainmaker", "clams"], STEPS = 24, PUTS = 900, MAX = 400;
 /** The board of a match is named after it; the others have a name of their own. */
 export const BOARD_ID = /^(?:b-[\w-]{6,60}|m-[\w-]{1,80})$/;
 export type Spot = [number, number] | null;
 export type Step = { sec: number; pos: Spot[]; draw: ReturnType<typeof cleanStrokes>; text: string };
-export type Board = { stage: number; rule: Rule; state: string; turn: boolean; name: string; weapons: (string | null)[]; steps: Step[]; puts: [number, number, number, number][] };
+/** `turn`: how the map is turned, in quarters; `ours`: the end where the first four are at home. */
+export type Board = { stage: number; rule: Rule; state: string; turn: number; ours: 0 | 1; name: string; weapons: (string | null)[]; steps: Step[]; puts: [number, number, number, number][] };
 
 const word = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\p{Cc}/gu, " ").trim().slice(0, max) : "");
 const num = (v: unknown, lo: number, hi: number) => (typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10) / 10 : null);
@@ -24,7 +27,7 @@ export function cleanBoard(raw: unknown): Board | null {
   if (!r || !Number.isInteger(stage) || stage < 1 || stage > 99 || !RULES.includes(r.rule as Rule)) return null;
   const list = (v: unknown, max: number) => (Array.isArray(v) ? v.slice(0, max) : []);
   return {
-    stage, rule: r.rule as Rule, state: /^[a-z]{1,8}$/.test(String(r.state ?? "")) ? String(r.state) : "", turn: r.turn === true, name: word(r.name, 60),
+    stage, rule: r.rule as Rule, state: /^[a-z]{1,8}$/.test(String(r.state ?? "")) ? String(r.state) : "", turn: [1, 2, 3].includes(r.turn as number) ? r.turn as number : 0, ours: r.ours === 1 ? 1 : 0, name: word(r.name, 60),
     weapons: Array.from({ length: 8 }, (_, k) => {
       const w = list(r.weapons, 8)[k];
       return typeof w === "string" && weaponNumber(w) !== null ? w : null;
@@ -44,7 +47,8 @@ export async function boardRoute(app: App, acc: string, req: Request, url: URL, 
   if (!get && remote) return json({ code: "read_only" }, 403);
   if (get && !m[1]) {
     // The plays, the latest first; the boards of the matches are found from their match.
-    return json({ boards: app.repo.boards(acc).flatMap(({ id, at, board }) => {
+    const loc = new Localizer(app.repo.lexicon(), app.settings().lang);
+    return json({ stages: stageList(app.repo, acc, loc).map((s) => ({ id: s.id, name: s.name, img: loc.img("stage", s.id) })), boards: app.repo.boards(acc).flatMap(({ id, at, board }) => {
       const b = id.startsWith("b-") ? cleanBoard(board) : null;
       return b ? [{ id, at, name: b.name, stage: b.stage, rule: b.rule, steps: b.steps.length }] : [];
     }) });

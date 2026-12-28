@@ -4,6 +4,7 @@ import type { Seat } from "../db/repo.ts";
 import type { Filters, Outcome } from "../types.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { chooseRole, type Role, ROLES, weaponRole } from "../analyze/roles.ts";
+import { weaponNumber } from "../analyze/weapon_class.ts";
 import { cleanFilm, cleanNotes, cleanViews, countAgain, digest as count, type Digest, type FilmView, keepFilm, pastOf, readShifts, saveShift, sidesOf, teamOf } from "./store.ts";
 import { cleanFolders, readVideos, serveVideo, usualFolders, VideoShelf, VIDEOS_KEY } from "./videos.ts";
 import { filmSummary } from "./summary.ts";
@@ -110,7 +111,7 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
   // What a picture is compared with: every weapon whose picture is on this PC, then every match of the history.
   if (p === "/api/films/weapons" && get) {
     const loc = new Localizer(app.repo.lexicon(), app.settings().lang), info = app.repo.weaponInfo();
-    return json({ weapons: loc.known("weapon").flatMap((id) => (loc.img("weapon", id) ? [{ weaponId: id, weaponName: loc.name("weapon", id, ""), weaponImg: loc.img("weapon", id), role: weaponRole(id, info) }] : [])) });
+    return json({ weapons: loc.known("weapon").flatMap((id) => (loc.img("weapon", id) ? [{ weaponId: id, weaponName: loc.name("weapon", id, ""), weaponImg: loc.img("weapon", id), role: weaponRole(id, info), range: info.get(weaponNumber(id) ?? -1)?.range ?? null }] : [])) });
   }
   if (p === "/api/films/recognise" && req.method === "POST") {
     const seen = cleanSeen(await body());

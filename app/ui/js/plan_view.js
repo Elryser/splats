@@ -25,10 +25,10 @@ export function turned([x, y], [cx, cy], a) {
  * a mark was let go somewhere; a mark or the map was touched; something was drawn. The places are those of the plan, however it is turned
  */
 export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
-  const base = h("g", {}), goal = h("g", {}), top = h("g", {}), ink = h("g", { class: "pl-ink" }), signs = h("g", { class: "pl-signs" }), marks = h("g", {}), ranges = h("g", { class: "pl-ranges" });
+  const base = h("g", {}), goal = h("g", {}), top = h("g", {}), ink = h("g", { class: "pm-ink" }), signs = h("g", { class: "pm-signs" }), marks = h("g", {}), ranges = h("g", { class: "pm-ranges" });
   const el = h("svg", { class: "plan", role: "group", "aria-label": label }, base, goal, top, ranges, ink, signs, marks);
   /** @type {any} */
-  let p = null, ones = new Map(), state = {}, strokes = [], pen = null, now = null, hold = null, unit = 1;
+  let p = null, ones = new Map(), state = {}, strokes = [], ways = [], pen = null, now = null, hold = null, unit = 1;
   const centre = () => [p.info.box[0] + p.info.box[2] / 2, p.info.box[1] + p.info.box[3] / 2], view = (q) => turned(q, centre(), p.turn), plan = (q) => turned(q, centre(), -p.turn);
   const at = (e) => {
     const m = el.getScreenCTM()?.inverse();
@@ -65,11 +65,11 @@ export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
   /** The objective: the zones, the way of the tower, the gates of the Rainmaker, the baskets; and where each team starts. */
   function goalNow() {
     const g = p.goal ?? {}, held = state.hold ?? null;
-    mount(goal, (g.zones ?? []).map((z) => h("path", { class: ["pl-zone", colour(held)], d: poly(z) })),
-      g.path ? g.path.map((w, i) => h("path", { class: ["pl-way", colour(teamAt(1 - i))], d: way(w) })) : null,
-      g.gates ? [h("path", { class: "pl-star", d: star(g.start, 9) }), g.gates.map(([, x, y]) => h("circle", { class: "pl-gate", cx: x, cy: y, r: 7.5 })), g.goals.map((q, i) => h("circle", { class: ["pl-goal", colour(teamAt(1 - i))], cx: q[0], cy: q[1], r: 9 }))] : null,
-      g.baskets ? g.baskets.map((q, i) => h("circle", { class: ["pl-goal", colour(teamAt(i))], cx: q[0], cy: q[1], r: 9 })) : null,
-      p.info.base.map((q, i) => h("circle", { class: ["pl-base", colour(teamAt(i))], cx: q[0], cy: q[1], r: 13 })));
+    mount(goal, (g.zones ?? []).map((z) => h("path", { class: ["pm-zone", colour(held)], d: poly(z) })),
+      g.path ? g.path.map((w, i) => h("path", { class: ["pm-way", colour(teamAt(1 - i))], d: way(w) })) : null,
+      g.gates ? [h("path", { class: "pm-star", d: star(g.start, 9) }), g.gates.map(([, x, y]) => h("circle", { class: "pm-gate", cx: x, cy: y, r: 7.5 })), g.goals.map((q, i) => h("circle", { class: ["pm-goal", colour(teamAt(1 - i))], cx: q[0], cy: q[1], r: 9 }))] : null,
+      g.baskets ? g.baskets.map((q, i) => h("circle", { class: ["pm-goal", colour(teamAt(i))], cx: q[0], cy: q[1], r: 9 })) : null,
+      p.info.base.map((q, i) => h("circle", { class: ["pm-base", colour(teamAt(i))], cx: q[0], cy: q[1], r: 13 })));
     signsNow();
   }
   function signsNow() {
@@ -80,9 +80,9 @@ export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
     };
     const tower = state.tower && g.path ? towerAt(g, state.tower.side === p.ours ? 0 : 1, state.tower.left) : null;
     mount(signs, g.path ? g.path.flatMap((w) => g.stops.map(([i], n) => [stop(view(w[i])), word(w[i], n + 1)])) : null, g.gates?.map(([n, x, y]) => word([x, y], n)),
-      tower || (g.path && state.tower === undefined) ? h("rect", { class: ["pl-tower", state.tower ? colour(state.tower.side) : null], x: -11, y: -11, width: 22, height: 22, rx: 6, transform: `translate(${view(tower ?? g.path[0][0]).join(" ")}) scale(${unit})` }) : null);
+      tower || (g.path && state.tower === undefined) ? h("rect", { class: ["pm-tower", state.tower ? colour(state.tower.side) : null], x: -11, y: -11, width: 22, height: 22, rx: 6, transform: `translate(${view(tower ?? g.path[0][0]).join(" ")}) scale(${unit})` }) : null);
   }
-  const stop = ([x, y]) => h("circle", { class: "pl-stop", r: 10, transform: `translate(${x} ${y}) scale(${unit})` });
+  const stop = ([x, y]) => h("circle", { class: "pm-stop", r: 10, transform: `translate(${x} ${y}) scale(${unit})` });
 
   const strokesNow = () => mount(ink, [...strokes, ...(now ? [now] : [])].map((s) => {
     const d = outline(s, p.info.box[2], p.info.box[3]);
@@ -133,9 +133,9 @@ export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
       now = { k: pen.k, c: pen.c, p: spot(e) };
       return strokesNow();
     }
-    const one = e.target.closest?.(".pl-one");
+    const one = e.target.closest?.(".pm-one");
     if (one) grab(Number(one.dataset.k), e, one);
-    else hold = { k: null };
+    else hold = { k: null, x: e.clientX, y: e.clientY };
   });
   el.addEventListener("pointermove", (e) => {
     if (!now) return;
@@ -151,8 +151,9 @@ export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
       if (s.k === "pen" || (s.p.length > 2 && Math.hypot(s.p[2] - s.p[0], s.p[3] - s.p[1]) > 12)) onDraw?.([...strokes, s].slice(-40));
       else strokesNow();
     } else if (hold?.k === null) {
+      const still = Math.hypot(e.clientX - hold.x, e.clientY - hold.y) < 9;
       hold = null;
-      onTap?.(null, ...at(e));
+      if (still) onTap?.(null, ...at(e));
     }
   });
   el.addEventListener("pointercancel", () => {
@@ -162,8 +163,8 @@ export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
 
   /** One of the eight. @param {any} o */
   function add(o) {
-    const body = h("g", { class: "pl-one", "data-k": o.k, tabindex: "0", role: "button", "aria-label": o.name ?? "?" }, h("title", {}, o.name ?? "?"), h("circle", { class: "pl-dot", r: MARK }),
-      o.img ? h("image", { href: o.img, x: -14, y: -14, width: 28, height: 28 }) : h("text", { "text-anchor": "middle", dy: "0.36em" }, String((o.k % 4) + 1)), h("path", { class: "pl-cross", d: "M-9-9 9 9M9-9-9 9" }));
+    const body = h("g", { class: "pm-one", "data-k": o.k, tabindex: "0", role: "button", "aria-label": o.name ?? "?" }, h("title", {}, o.name ?? "?"), h("circle", { class: "pm-dot", r: MARK }),
+      o.img ? h("image", { href: o.img, x: -14, y: -14, width: 28, height: 28 }) : h("text", { "text-anchor": "middle", dy: "0.36em" }, String((o.k % 4) + 1)), h("path", { class: "pm-cross", d: "M-9-9 9 9M9-9-9 9" }));
     body.addEventListener("keydown", (e) => {
       const step = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key];
       if (!step && e.key !== "Enter") return;
@@ -184,9 +185,11 @@ export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
     el, grab, view: (q) => view(q),
     /** @param {{ info: any, shapes: any, rule: string, turn?: number, ours?: number }} o `turn` in quarter turns; `ours`: 0 when the four on the left start at the left end */
     load(o) {
-      p = { turn: 0, ours: 0, ...o, goal: o.info.rules[o.rule] };
-      mount(base, UNDER.map(([k, c]) => (o.shapes[k] ? h("path", { class: `pl-${c}`, d: o.shapes[k] }) : null)));
-      mount(top, OVER.map(([k, c]) => (o.shapes[k] ? h("path", { class: `pl-${c}`, d: o.shapes[k] }) : null)));
+      // Each mode has its own starts on some maps.
+      const goal = o.info.rules[o.rule];
+      p = { turn: 0, ours: 0, ...o, goal, info: { ...o.info, base: goal.base } };
+      mount(base, UNDER.map(([k, c]) => (o.shapes[k] ? h("path", { class: `pm-${c}`, d: o.shapes[k] }) : null)));
+      mount(top, OVER.map(([k, c]) => (o.shapes[k] ? h("path", { class: `pm-${c}`, d: o.shapes[k] }) : null)));
       layout();
       goalNow();
       strokesNow();
@@ -215,15 +218,16 @@ export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
         const had = ones.get(o.k), one = had && had.img === o.img ? had : (had?.el.remove(), add(o));
         if (hold?.k !== o.k || !hold.moved) Object.assign(one, { x: o.x, y: o.y });
         Object.assign(one, { range: o.range, team: o.team });
-        one.el.setAttribute("class", ["pl-one", o.team ? "them" : "us", o.cls].filter(Boolean).join(" "));
+        one.el.setAttribute("class", ["pm-one", o.team ? "them" : "us", o.cls].filter(Boolean).join(" "));
         set(one);
       }
       mount(ranges, list.filter((o) => o.range).map((o) => h("circle", { class: o.team ? "them" : "us", cx: view([o.x, o.y])[0], cy: view([o.x, o.y])[1], r: o.range })));
     },
     /** Ways walked, under the marks. @param {{ team: number, d: number[][] }[]} list */
     trails(list) {
-      for (const e of ranges.parentNode.querySelectorAll(".pl-trail")) e.remove();
-      for (const l of list) ranges.before(h("path", { class: ["pl-trail", l.team ? "them" : "us"], d: way(l.d.map(view)) }));
+      ways = list;
+      for (const e of ranges.parentNode.querySelectorAll(".pm-trail")) e.remove();
+      for (const l of list) ranges.before(h("path", { class: ["pm-trail", l.team ? "them" : "us"], d: way(l.d.map(view)) }));
     },
     strokes(list) {
       strokes = list ?? [];
@@ -235,7 +239,7 @@ export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
       el.classList.toggle("draws", !!v);
     },
     /** What is on the map, for the picture that is shared. */
-    snapshot: () => ({ ...p, state, strokes, ones: [...ones.values()].map(({ el: _, ...o }) => o) }),
+    snapshot: () => ({ ...p, state, strokes, ways, ones: [...ones.values()].map(({ el: _, ...o }) => o) }),
     stop: () => watch?.disconnect(),
   };
 }
@@ -301,6 +305,7 @@ export async function paintPlan(g, s, r, el) {
   }
   goal.baskets?.forEach((q, i) => ring(q, 9, { fill: "#131316", stroke: team(at(i)), w: 3 }));
   for (const o of s.ones) if (o.range) ring([o.x, o.y], o.range, { fill: team(o.team), a: 0.12 }), ring([o.x, o.y], o.range, { stroke: team(o.team), w: 1.2, a: 0.8 });
+  for (const l of s.ways) draw(way(l.d), { stroke: team(l.team), w: 2.4, dash: [1, 6], a: 0.85 });
   // What was drawn.
   g.setLineDash([]);
   g.translate(bx, by);
@@ -340,6 +345,6 @@ export async function paintPlan(g, s, r, el) {
 }
 
 /** The line under every plan: who drew it, and under which terms. */
-export const credit = () => h("p", { class: "pl-credit" }, t("plan.by", { name: AUTHOR, licence: LICENCE }));
+export const credit = () => h("p", { class: "pm-credit" }, t("plan.by", { name: AUTHOR, licence: LICENCE }));
 /** What each kind of line means. */
-export const legend = () => h("ul", { class: "pl-legend" }, ["solid", "water", "slope", "grate", "base"].map((k) => h("li", {}, h("i", { class: k }), t(`plan.l.${k}`))));
+export const legend = () => h("ul", { class: "pm-legend" }, ["solid", "water", "slope", "grate", "base"].map((k) => h("li", {}, h("i", { class: k }), t(`plan.l.${k}`))));

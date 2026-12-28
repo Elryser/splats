@@ -57,12 +57,13 @@ const VIEWS = {
   watch: () => import("./views/watch.js"),
   live: () => import("./views/live.js"),
   stream: () => import("./views/stream.js"),
+  plan: () => import("./views/plan.js"),
 };
 const NAV = ["home", "rotations", "sessions", "history", "maps", "analysis", "team"];
 /** The matches and the X Battles share one entry (1.9.5): it opens the page looked at last. */
 const navTo = (v) => (v === "history" ? matchesDoor() : `#/${v}`), navName = (v) => t(v === "history" ? "nav.matches" : `nav.${v}`);
 /** Pages reached from a nav entry keep that entry lit. */
-const NAV_OF = { set: "team", opponent: "team", match: "history", xp: "history", session: "sessions", week: "sessions", series: "home", achievements: "profile", review: "analysis", watch: "analysis", live: "analysis", stream: "analysis", prep: "team" };
+const NAV_OF = { set: "team", opponent: "team", match: "history", xp: "history", session: "sessions", week: "sessions", series: "home", achievements: "profile", review: "analysis", watch: "analysis", live: "analysis", stream: "analysis", plan: "maps", prep: "team" };
 
 const root = document.getElementById("app");
 const ctx = {
@@ -669,7 +670,7 @@ async function openerWindow() {
 function renderFooter() {
   mount(shell.footer, h("footer", { class: "footer" },
     h("div", { class: "wrap" },
-      h("span", {}, `${t("app.notAffiliated")} · ${t("app.version", { v: ctx.status?.version ?? "" })} · `,
+      h("span", {}, `${t("app.notAffiliated")} · ${t("plan.footer", { name: "Sunfish (まんぼう)" })} · ${t("app.version", { v: ctx.status?.version ?? "" })} · `,
         h("a", { href: "/api/diagnostics", download: "SPLATS-diagnostic.zip" }, t("app.diagnostics"))),
       h("a", { class: "go", href: "https://lp1.nso.nintendo.net/", target: "_blank", rel: "noopener" }, icon.chevron(), t("app.goSplatnet")))));
 }

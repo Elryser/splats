@@ -51,7 +51,7 @@ function along(path, share) {
     if (left <= l[i]) return between(path[i], path[i + 1], l[i] ? left / l[i] : 0);
     left -= l[i];
   }
-  return path.at(-1);
+  return path[path.length - 1];
 }
 /**
  * Where the tower is when the counter of the side it goes for would show `left`: it waits at each checkpoint while the counter goes on.

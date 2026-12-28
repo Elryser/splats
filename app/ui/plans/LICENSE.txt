@@ -1,0 +1,15 @@
+The plans of the Splatoon 3 stages in this folder are the work of Sunfish (まんぼう).
+
+  Author    Sunfish (まんぼう), X: @Sunfish_Drawing, https://note.com/sunfish3
+  Source    the PDF drawings of 2 July 2025, one per stage and per mode, from https://note.com/sunfish3/n/nc029f8edb031
+  Licence   Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+            https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+What SPLATS changed: the drawings were turned into paths (one .json per stage, mode and state of the stage), the text and the frame were
+taken out, and the colours are those of SPLATS. The scale, the starts, the zones, the way of the tower, the gates of the Rainmaker and the
+baskets in index.json were read from the same drawings.
+
+These files keep the licence of the drawings, CC BY-NC-SA 4.0; the rest of SPLATS is under the GPL-3.0. Whoever passes them on keeps this
+note with them, names Sunfish (まんぼう), does not sell them, and shares what is made of them under the same terms.
+
+Splatoon is a trademark of Nintendo. Neither SPLATS nor these drawings are affiliated with Nintendo.
