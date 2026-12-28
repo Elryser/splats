@@ -21,6 +21,10 @@
 .pm-signs .pm-stop { fill: var(--bg-deep); stroke: #fff; stroke-width: 1.6; }
 .pm-signs .pm-tower { fill: var(--t, #fff); stroke: var(--bg-deep); stroke-width: 3; transition: transform .3s linear; }
 .pm-ranges circle { fill: color-mix(in srgb, var(--t) 13%, transparent); stroke: var(--t); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.plan .pm-look { fill: color-mix(in srgb, var(--t) 26%, transparent); stroke: none; }
+.plan .pm-trail.all { stroke-dasharray: none; stroke-width: 2.2; opacity: .5; }
+.plan .pm-trail.fell { stroke-dasharray: none; stroke-width: 3.4; opacity: 1; }
+.pm-signs .pm-wait { fill: var(--t); font-size: 13px; }
 .plan .pm-trail { stroke: var(--t); stroke-width: 3; stroke-dasharray: 2 8; opacity: .85; vector-effect: non-scaling-stroke; }
 .pm-ink path { stroke-width: 4.5; vector-effect: non-scaling-stroke; }
 .pm-ink .under { stroke: rgb(0 0 0 / .55); stroke-width: 8; }
@@ -150,3 +154,6 @@
   .pm-bench .pm-one-box { grid-column: 1 / -1; grid-row: 1; }
   .pm-bench .search-results { top: auto; bottom: calc(100% + 6px); }
 }
+
+/* Beside a recording the whole map stays in sight, whatever the width. */
+.fp .plan { max-height: min(62vh, 700px); }

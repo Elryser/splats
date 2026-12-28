@@ -119,6 +119,8 @@ export const MIGRATIONS: string[] = [
   `,
   // What the player draws and places on the plans of the maps (1.9.5).
   `CREATE TABLE boards (account_id TEXT NOT NULL, id TEXT NOT NULL, at TEXT NOT NULL, board TEXT NOT NULL, PRIMARY KEY (account_id, id));`,
+  // The way of a player on the plan, for each pair of eyes a match was filmed through (1.9.6).
+  `CREATE TABLE film_trails (account_id TEXT NOT NULL, match_key TEXT NOT NULL, trails TEXT NOT NULL, PRIMARY KEY (account_id, match_key));`,
 ];
 
 export function openDb(path: string): Db {

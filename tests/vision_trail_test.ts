@@ -46,11 +46,14 @@ Deno.test("a place read on the opened map sets the way right, before and after",
   assert(with_ < 12, `${with_.toFixed(0)} units off next to a known place`);
 });
 
-Deno.test("a jump over the map breaks the thread: nobody is shown where they are not known to be", () => {
-  const a = walk(ROUTE.slice(0, 5), 0), t1 = a.steps.at(-1)!.t, sky: Step[] = Array.from({ length: 20 }, (_, i) => ({ t: t1 + (i + 1) / 10, dt: 0.1, turn: 0, right: 0, ahead: 2, from: 1, tilt: 1, sure: 0.9, ways: null })), b = walk([[600, 280], [560, 300], [520, 300]], t1 + 2);
+Deno.test("a jump chosen on the open map breaks the thread: nobody is shown where they are not known to be", () => {
+  const a = walk(ROUTE.slice(0, 5), 0), t1 = a.steps.at(-1)!.t, sky: Step[] = Array.from({ length: 20 }, (_, i) => ({ t: t1 + 1 + (i + 1) / 10, dt: 0.1, turn: 0, right: 0, ahead: 0.4, from: 0.2, tilt: 0.2, sure: i > 5 && i < 14 ? 0.1 : 0.8, ways: null })), b = walk([[600, 280], [560, 300], [520, 300]], t1 + 3);
   const trail = packed(trailOf({ ground: g, base, centre, lives: [[0, 60]], steps: [...a.steps, ...sky, ...b.steps] }));
-  assertEquals([onTrail(trail, t1 + 1), onTrail(trail, t1 + 3)], [null, null]);
+  assertEquals([onTrail(trail, t1 + 2), onTrail(trail, t1 + 4)], [null, null]);
   assert(onTrail(trail, t1 - 1));
+  // The map was only looked at: the way goes on.
+  const look = walk([[300, 262], [352, 250], [380, 300]], t1 + 0.8), on = packed(trailOf({ ground: g, base, centre, lives: [[0, 60]], steps: [...a.steps, ...look.steps] }));
+  assert(onTrail(on, t1 + 3));
 });
 
 Deno.test("each return begins at the base again, and the look goes with the lines of the plan", () => {

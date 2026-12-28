@@ -5958,7 +5958,7 @@
     "gun": "La sua arma…",
     "onPlan": "Sulla pianta",
     "isDown": "{who} è a terra in quel momento.",
-    "filmHelp": "Trascina le armi sullo scenario in qualche momento della partita. Tra un punto e l'altro SPLATS traccia il percorso, e chi rientra riparte dalla partenza.",
+    "filmHelp": "Trascina un'arma sullo scenario per piazzare qualcuno. Tra due momenti SPLATS traccia il percorso, e chi rientra riparte dalla partenza.",
     "before": "Posizione precedente",
     "after": "Posizione successiva",
     "places": "{n} momenti",
@@ -5966,7 +5966,12 @@
     "offHere": "Togli da qui",
     "replay": "Rigioca questo momento",
     "replayHelp": "Una lavagna parte da queste posizioni: a te disegnare il seguito.",
-    "which": "Su quale scenario?"
+    "which": "Su quale scenario?",
+    "follow": "Segui sulla pianta chi registra",
+    "following": "Percorso ricavato dall'immagine: {p}%",
+    "followed": "Percorso letto nell'immagine, a mappa chiusa: {who}. È preciso a circa una linea del poligono. Chi viene eliminato compare dove cade. Aggiungi il video di un'altra persona per seguire anche lei.",
+    "noFollow": "In questo video non è stato possibile seguire il percorso.",
+    "whole": "Tutto il percorso"
   },
   "pro": {
     "tab": "Giocatori e squadre",

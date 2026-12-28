@@ -5958,7 +5958,7 @@
     "gun": "Su arma…",
     "onPlan": "En el plano",
     "isDown": "{who} está caído en ese momento.",
-    "filmHelp": "Arrastra las armas al mapa en algunos momentos del combate. Entre dos, SPLATS traza el camino, y cada uno vuelve a empezar en la salida cuando regresa.",
+    "filmHelp": "Arrastra un arma al mapa para colocar a alguien. Entre dos momentos, SPLATS traza el camino, y cada uno vuelve a empezar en la salida cuando regresa.",
     "before": "Colocación anterior",
     "after": "Colocación siguiente",
     "places": "{n} momentos",
@@ -5966,7 +5966,12 @@
     "offHere": "Quitar de aquí",
     "replay": "Rejugar este momento",
     "replayHelp": "Una pizarra parte de estas posiciones: dibuja tú lo que sigue.",
-    "which": "¿En qué mapa?"
+    "which": "¿En qué mapa?",
+    "follow": "Seguir en el plano a quien graba",
+    "following": "Siguiendo el recorrido por la imagen: {p} %",
+    "followed": "Recorrido leído en la imagen, con el mapa cerrado: {who}. Es exacto a una línea del campo de tiro. Los eliminados aparecen donde caen. Añade el vídeo de otra persona para seguirla también.",
+    "noFollow": "No se pudo seguir el recorrido en este vídeo.",
+    "whole": "Todo el recorrido"
   },
   "pro": {
     "tab": "Jugadores y equipos",

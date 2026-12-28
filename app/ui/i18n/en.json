@@ -5958,7 +5958,7 @@
     "gun": "Their weapon…",
     "onPlan": "On the plan",
     "isDown": "{who} is down at that moment.",
-    "filmHelp": "Drag the weapons onto the map, at a few moments of the match. In between, SPLATS draws the way, and everybody starts again from their start when they come back.",
+    "filmHelp": "Drag a weapon onto the map to place somebody. Between two moments SPLATS draws the way, and everybody starts again from their start when they come back.",
     "before": "Place before",
     "after": "Place after",
     "places": "{n} moments",
@@ -5966,7 +5966,12 @@
     "offHere": "Take off here",
     "replay": "Replay this moment",
     "replayHelp": "A board starts from these places: what comes next is yours to draw.",
-    "which": "On which map?"
+    "which": "On which map?",
+    "follow": "Follow whoever films on the plan",
+    "following": "Following the way from the picture: {p}%",
+    "followed": "Way read in the picture, with the map closed: {who}. It is right to within a line of the practice range. Splatted players appear where they fall. Add another player's video to follow them too.",
+    "noFollow": "The way could not be followed in this video.",
+    "whole": "The whole way"
   },
   "pro": {
     "tab": "Players and teams",

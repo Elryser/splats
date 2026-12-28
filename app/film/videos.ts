@@ -1,6 +1,6 @@
 // The player's own recordings (1.9.5): SPLATS looks where the player says they are, finds which one holds each match from the times,
 // and hands the file to the page as it is. Nothing is copied, moved or changed, and only files found in those folders are served.
-import { extname, isAbsolute, join, normalize } from "node:path";
+import { basename, extname, isAbsolute, join, normalize } from "node:path";
 import type { Repo } from "../db/repo.ts";
 
 /** What Chrome and Edge can play. FLV is found too, only to say it has to be converted. */
@@ -9,22 +9,23 @@ const TYPES: Record<string, string> = {
 };
 export const VIDEOS_KEY = "videos";
 /** Folders inside a folder are read too (OBS and the Xbox bar make some), two levels down and no more. */
-const DEPTH = 2, MAX_FILES = 1500, MAX_FOLDERS = 6;
+const DEPTH = 2, MAX_FILES = 1500, MAX_FOLDERS = 6, MAX_CHOSEN = 200;
 const FRESH_MS = 60_000;
 /** A match may begin a little before the file says it does: names and clocks are not exact. */
 const LOOSE_SEC = 150;
 /** A recording begun less than this long ago may still be going: Windows only writes its time of change once it is closed. */
 const MAY_GO_ON_MS = 16 * 3600_000, GROWS_MS = 900;
 
-export type VideoPrefs = { on: boolean; folders: string[] };
+/** `files`: the ones chosen one by one (1.9.6), wherever they are. */
+export type VideoPrefs = { on: boolean; folders: string[]; files: string[] };
 export type Video = { id: string; path: string; name: string; size: number; from: number; to: number; by: "name" | "birth" | "end"; plays: boolean; /** still being recorded */ live?: boolean };
 
 export function readVideos(repo: Repo): VideoPrefs {
   try {
     const v = JSON.parse(repo.getMeta(VIDEOS_KEY) ?? "null");
-    return { on: v?.on === true, folders: cleanFolders(v?.folders) };
+    return { on: v?.on === true, folders: cleanFolders(v?.folders), files: (Array.isArray(v?.files) ? v.files : []).filter((x: unknown): x is string => typeof x === "string" && isAbsolute(x)).slice(0, MAX_CHOSEN) };
   } catch {
-    return { on: false, folders: [] };
+    return { on: false, folders: [], files: [] };
   }
 }
 export function cleanFolders(raw: unknown): string[] {
@@ -65,17 +66,18 @@ export class VideoShelf {
 
   constructor(private wait = GROWS_MS) {}
 
-  async list(folders: string[], fresh = false): Promise<Video[]> {
-    const key = folders.join("|");
+  /** @param chosen files outside of the folders */
+  async list(folders: string[], chosen: string[] = [], fresh = false): Promise<Video[]> {
+    const key = [...folders, "", ...chosen].join("|");
     if (!fresh && this.seen && this.seen.key === key && Date.now() - this.seen.at < FRESH_MS) return this.seen.list;
-    this.job ??= this.scan(folders).then((list) => {
+    this.job ??= this.scan(folders, chosen).then((list) => {
       this.seen = { at: Date.now(), key, list };
       return list;
     }).finally(() => (this.job = null));
     return await this.job;
   }
 
-  private async scan(folders: string[]): Promise<Video[]> {
+  private async scan(folders: string[], chosen: string[]): Promise<Video[]> {
     const files: { path: string; name: string; st: Deno.FileInfo }[] = [], done = new Set<string>();
     const walk = async (dir: string, depth: number) => {
       if (done.has(dir) || files.length >= MAX_FILES) return;
@@ -96,6 +98,11 @@ export class VideoShelf {
       if (depth < DEPTH) for (const d of inner) await walk(d, depth + 1);
     };
     for (const f of folders) await walk(f, 0);
+    for (const path of chosen) {
+      if (files.some((f) => f.path === path)) continue;
+      const st = await Deno.stat(path).catch(() => null);
+      if (st?.isFile && st.size > 0) files.push({ path, name: basename(path), st });
+    }
     const out = await Promise.all(files.map(async ({ path, name, st }) => ({
       id: await idOf(path), path, name, size: st.size, plays: !!TYPES[extname(name).toLowerCase()],
       ...spanOf(name, { mtime: st.mtime?.getTime() ?? 0, birth: st.birthtime?.getTime() ?? null }),
@@ -128,6 +135,34 @@ export class VideoShelf {
     return list.filter((v) => held(v) >= Math.min(20_000, (to - from) * 0.5))
       .sort((a, b) => Number(b.plays) - Number(a.plays) || trust[b.by] - trust[a.by] || held(b) - held(a) || b.size - a.size);
   }
+}
+
+/** Folders where nobody keeps a recording, and that would take long to go through. */
+const SKIP = /^(?:node_modules|AppData|\.|\$|Windows|Program Files)/i, FIND_MS = 4000, FIND_DEPTH = 4;
+/**
+ * The place of a file the player chose in the window of Windows: the page only knows its name and its size, so it is looked for where recordings usually are.
+ * Nothing the page says is ever taken for a path.
+ */
+export async function findFile(places: string[], name: string, size: number): Promise<string | null> {
+  if (!name || /[\\/]/.test(name) || !(extname(name).toLowerCase() in TYPES)) return null;
+  const end = Date.now() + FIND_MS, done = new Set<string>();
+  // Every place a little, before any of them deeply.
+  let now = places.filter((x) => isAbsolute(x));
+  for (let depth = 0; depth <= FIND_DEPTH && now.length; depth++) {
+    const next: string[] = [];
+    for (const dir of now) {
+      if (done.has(dir) || Date.now() > end) continue;
+      done.add(dir);
+      try {
+        for await (const e of Deno.readDir(dir)) {
+          if (e.isDirectory && !SKIP.test(e.name)) next.push(join(dir, e.name));
+          else if (e.isFile && e.name === name && (await Deno.stat(join(dir, e.name)).catch(() => null))?.size === size) return join(dir, e.name);
+        }
+      } catch { /* gone, or not allowed */ }
+    }
+    now = next;
+  }
+  return null;
 }
 
 /** The file itself, whole or the part the player asks for: a browser moves in a video by asking for parts of it. */
@@ -190,3 +225,5 @@ export async function usualFolders(home = Deno.env.get("USERPROFILE") ?? Deno.en
   for (const d of [join(home, "Videos"), join(home, "OneDrive", "Videos"), join(home, "OneDrive", "Vidéos")]) if ((await Deno.stat(d).catch(() => null))?.isDirectory) out.push(d);
   return out;
 }
+/** Where a file somebody downloaded, or was given, usually is. */
+export const otherPlaces = (home = Deno.env.get("USERPROFILE") ?? Deno.env.get("HOME") ?? "") => (home ? ["Downloads", "Desktop", "Documents", "Bureau", "OneDrive", ""].map((d) => join(home, d)) : []);

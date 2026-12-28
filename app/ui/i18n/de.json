@@ -5958,7 +5958,7 @@
     "gun": "Waffe wählen…",
     "onPlan": "Auf dem Plan",
     "isDown": "{who} ist in diesem Moment am Boden.",
-    "filmHelp": "Zieh die Waffen zu ein paar Momenten des Kampfs auf die Arena. Dazwischen zeichnet SPLATS den Weg, und wer zurückkommt, beginnt wieder am Start.",
+    "filmHelp": "Zieh eine Waffe auf die Arena, um jemanden zu platzieren. Zwischen zwei Momenten zeichnet SPLATS den Weg, und wer zurückkommt, beginnt wieder am Start.",
     "before": "Vorherige Platzierung",
     "after": "Nächste Platzierung",
     "places": "{n} Momente",
@@ -5966,7 +5966,12 @@
     "offHere": "Hier entfernen",
     "replay": "Diesen Moment neu spielen",
     "replayHelp": "Eine Tafel beginnt mit diesen Positionen: Zeichne, wie es weitergeht.",
-    "which": "Welche Arena?"
+    "which": "Welche Arena?",
+    "follow": "Wer filmt, auf dem Plan verfolgen",
+    "following": "Weg wird aus dem Bild verfolgt: {p} %",
+    "followed": "Weg aus dem Bild gelesen, ohne offene Karte: {who}. Er stimmt auf etwa eine Linie des Schießstands. Erledigte erscheinen dort, wo sie fallen. Mit dem Video einer weiteren Person folgst du auch ihr.",
+    "noFollow": "In diesem Video ließ sich der Weg nicht verfolgen.",
+    "whole": "Der ganze Weg"
   },
   "pro": {
     "tab": "Spieler und Teams",

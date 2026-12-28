@@ -5,8 +5,8 @@ import type { Filters, Outcome } from "../types.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { chooseRole, type Role, ROLES, weaponRole } from "../analyze/roles.ts";
 import { weaponNumber } from "../analyze/weapon_class.ts";
-import { cleanFilm, cleanNotes, cleanViews, countAgain, digest as count, type Digest, type FilmView, keepFilm, pastOf, readShifts, saveShift, sidesOf, teamOf } from "./store.ts";
-import { cleanFolders, readVideos, serveVideo, usualFolders, VideoShelf, VIDEOS_KEY } from "./videos.ts";
+import { cleanFilm, cleanNotes, cleanTrail, cleanViews, countAgain, digest as count, type Digest, type FilmView, keepFilm, pastOf, readShifts, saveShift, sidesOf, teamOf } from "./store.ts";
+import { cleanFolders, findFile, otherPlaces, readVideos, serveVideo, usualFolders, type Video, VideoShelf, VIDEOS_KEY } from "./videos.ts";
 import { filmSummary } from "./summary.ts";
 import { twins } from "./twins.ts";
 import { type Known, recognise, type Seen } from "./recognise.ts";
@@ -24,8 +24,15 @@ async function obsFolder(app: App): Promise<string | null> {
   return typeof r?.recordDirectory === "string" && r.recordDirectory ? r.recordDirectory : null;
 }
 
+/** The recordings of the folders, when they are looked at, and the ones chosen one by one. */
+async function recordings(app: App, fresh = false) {
+  const p = readVideos(app.repo);
+  return p.on || p.files.length ? await app.shelf.list(p.on ? p.folders : [], p.files, fresh) : [];
+}
+const listed = (v: Video) => ({ id: v.id, name: v.name, at: new Date(v.by === "end" ? v.to : v.from).toISOString(), size: v.size, len: v.by === "end" ? null : Math.round((v.to - v.from) / 1000), live: !!v.live });
+
 async function videosPayload(app: App, fresh = false) {
-  const p = readVideos(app.repo), list = p.on ? await app.shelf.list(p.folders, fresh) : [], obs = await obsFolder(app);
+  const p = readVideos(app.repo), list = await recordings(app, fresh), obs = await obsFolder(app);
   const usual = [...new Set([obs, ...await usualFolders()].filter((x): x is string => !!x))];
   return {
     on: p.on, folders: p.folders.map((path) => ({ path, n: list.filter((v) => v.path.startsWith(path)).length })), usual, obs,
@@ -35,18 +42,16 @@ async function videosPayload(app: App, fresh = false) {
 
 /** The recording that holds a match and where the match begins in it, in seconds. */
 async function videoFor(app: App, playedAt: string, sec: number, shifts = readShifts(app.repo)) {
-  const p = readVideos(app.repo);
-  if (!p.on || !p.folders.length) return null;
-  const from = Date.parse(playedAt), v = VideoShelf.holding(await app.shelf.list(p.folders), from, from + sec * 1000, shifts);
+  const from = Date.parse(playedAt), v = VideoShelf.holding(await recordings(app), from, from + sec * 1000, shifts);
   if (!v) return null;
   const shift = shifts[v.id]?.s, base = Math.round((from - v.from) / 100) / 10;
   return { id: v.id, name: v.name, plays: v.plays, base, at: Math.round((base + (shift ?? 0)) * 100) / 100, found: shift !== undefined, by: v.by, ends: v.to };
 }
 
 /** The recording a match watched was read in, when it is still there. */
-async function watchedVideo(app: App, v: { id: string; start: number } | null) {
-  const pref = readVideos(app.repo), file = v && pref.on ? (await app.shelf.list(pref.folders)).find((x) => x.id === v.id) : null;
-  return v && file ? { id: v.id, name: file.name, plays: file.plays, base: v.start, at: v.start, found: true, by: "name" as const, ends: file.to } : null;
+async function watchedVideo(app: App, v: { id: string; start: number; eyes?: true } | null) {
+  const file = v ? (await recordings(app)).find((x) => x.id === v.id) : null;
+  return v && file ? { id: v.id, name: file.name, plays: file.plays, base: v.start, at: v.start, found: true, by: "name" as const, ends: file.to, eyes: v.eyes === true } : null;
 }
 
 /** Every match of the history with its eight weapons, to find the one a picture shows. */
@@ -78,22 +83,32 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
   // The latest recordings, to choose the one that shows a match from somewhere else.
   if (p === "/api/videos/list" && get) {
     if (o.remote) return json({ code: "read_only" }, 403);
-    const pref = readVideos(app.repo), list = pref.on ? await app.shelf.list(pref.folders, true) : [];
-    return json({ files: list.filter((v) => v.plays).slice(0, 80).map((v) => ({ id: v.id, name: v.name, at: new Date(v.by === "end" ? v.to : v.from).toISOString(), size: v.size, len: v.by === "end" ? null : Math.round((v.to - v.from) / 1000), live: !!v.live })) });
+    return json({ files: (await recordings(app, true)).filter((v) => v.plays).slice(0, 80).map(listed) });
+  }
+  // A file chosen in the window of Windows (1.9.6): found again on the disk, it can be watched at any time; otherwise the page plays it as it was given.
+  if (p === "/api/videos/find" && req.method === "POST") {
+    const b = await body(), pref = readVideos(app.repo), had = (await recordings(app)).find((v) => v.name === b.name && v.size === b.size);
+    if (typeof b.name !== "string" || typeof b.size !== "number") return json({ code: "bad_request" }, 400);
+    if (had) return json({ file: listed(had) });
+    const path = await findFile([...new Set([...pref.folders, await obsFolder(app) ?? "", ...await usualFolders(), ...otherPlaces()])], b.name, b.size);
+    if (!path) return json({ file: null });
+    app.repo.setMeta(VIDEOS_KEY, JSON.stringify({ ...pref, files: [path, ...pref.files.filter((x) => x !== path)].slice(0, 200) }));
+    const v = (await recordings(app, true)).find((x) => x.path === path);
+    return json({ file: v ? listed(v) : null });
   }
   if (p === "/api/videos") {
     if (get) return json(o.remote ? { on: readVideos(app.repo).on } : await videosPayload(app));
     if (req.method === "POST") {
       const b = await body(), cur = readVideos(app.repo);
-      app.repo.setMeta(VIDEOS_KEY, JSON.stringify({ on: typeof b.on === "boolean" ? b.on : cur.on, folders: b.folders === undefined ? cur.folders : cleanFolders(b.folders) }));
+      app.repo.setMeta(VIDEOS_KEY, JSON.stringify({ ...cur, on: typeof b.on === "boolean" ? b.on : cur.on, folders: b.folders === undefined ? cur.folders : cleanFolders(b.folders) }));
       return json(await videosPayload(app, true));
     }
     return null;
   }
   const file = /^\/api\/videos\/([0-9a-f]{18})$/.exec(p);
   if (file && (get || req.method === "HEAD")) {
-    const pref = readVideos(app.repo), find = async (fresh: boolean) => (await app.shelf.list(pref.folders, fresh)).find((v) => v.id === file[1]);
-    const v = await app.live.clipFile(file[1]) ?? (pref.on ? await find(false) ?? await find(true) : undefined);
+    const find = async (fresh: boolean) => (await recordings(app, fresh)).find((v) => v.id === file[1]);
+    const v = await app.live.clipFile(file[1]) ?? await find(false) ?? await find(true);
     return v ? await serveVideo(v, req.headers.get("range")) : json({ code: "not_found" }, 404);
   }
   if (p === "/api/films" && get) {
@@ -155,7 +170,7 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     } else app.repo.saveWatched(acc, key, w, { at: new Date().toISOString(), via: b.via === "obs" || b.via === "stream" ? b.via : "file", film, digest: d });
     return json({ key });
   }
-  const one = /^\/api\/film\/([\w-]{1,80})(?:\/(notes|views|role|twins))?$/.exec(p);
+  const one = /^\/api\/film\/([\w-]{1,80})(?:\/(notes|views|role|twins|trail))?$/.exec(p);
   if (!one) return null;
   const m = subject(app, acc, one[1]), watched = m?.watched ?? null;
   if (!m) return json({ code: "not_found" }, 404);
@@ -177,7 +192,13 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
   }
   if (one[2]) {
     if (req.method !== "POST") return null;
-    const what = one[2] as "notes" | "views" | "role", b = await body();
+    const what = one[2] as "notes" | "views" | "role" | "trail", b = await body();
+    if (what === "trail") {
+      const trail = cleanTrail(b.trail, m.durationSec);
+      if (!trail || !Number.isInteger(b.who) || (b.who as number) < 0 || (b.who as number) > 7 || !app.repo.film(acc, m.key)) return json({ code: "bad_request" }, 400);
+      app.repo.saveTrail(acc, m.key, b.who as number, trail);
+      return json({ trails: app.repo.trails(acc, m.key) });
+    }
     if (what === "role") {
       const s = seatsOf(app.repo, acc, m).find((x) => x.ord === b.who);
       if (!s || !ROLES.includes(b.role as Role)) return json({ code: "bad_request" }, 400);
@@ -201,6 +222,7 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
       saveShift(app.repo, v.id, v.shift, typeof v.length === "number" && v.length > 0 && v.length < 200_000 ? v.length : null);
     }
     keepFilm(app.repo, acc, { ...m, outcome: m.outcome as Outcome }, "file", film, new Date(), seats, watched?.roles);
+    app.repo.saveTrail(acc, m.key, null);
   } else if (req.method === "DELETE" && !watched) app.repo.dropFilm(acc, m.key);
   else if (!get && !one[2]) return null;
   const kept = app.repo.film(acc, m.key), pref = readVideos(app.repo), video = watched ? await watchedVideo(app, watched.video) : await videoFor(app, m.playedAt, m.durationSec), t0 = Date.parse(m.playedAt);
@@ -208,18 +230,18 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
   const near = watched || !video || video.found || o.remote ? [] : app.repo.allMatches({ accountId: acc, from: new Date(t0 - 6 * 3600_000).toISOString(), to: new Date(t0 + 6 * 3600_000).toISOString() })
     .filter((x) => x.key !== m.key).slice(0, 80).map((x) => ({ at: Math.round((Date.parse(x.playedAt) - t0) / 1000), rule: x.rule }));
   // The other recordings of the match: those already placed on it, and those of the same evening that may show it as well.
-  const all = pref.on ? await app.shelf.list(pref.folders) : [], views = (app.repo.filmExtra(acc, m.key, "views") as FilmView[]).flatMap((x) => {
+  const all = await recordings(app), views = (app.repo.filmExtra(acc, m.key, "views") as FilmView[]).flatMap((x) => {
     const file = x.clip ? { plays: true, name: "" } : all.find((y) => y.id === x.id);
     return file?.plays ? [{ ...x, name: file.name }] : [];
   });
   const others = o.remote || watched ? [] : VideoShelf.allHolding(all, t0, t0 + m.durationSec * 1000, readShifts(app.repo)).filter((x) => x.plays && x.by !== "end" && x.id !== video?.id && !views.some((y) => y.id === x.id)).slice(0, 8).map((x) => ({ id: x.id, name: x.name }));
   const team = sides ? teamOf(app.repo, acc, m.rule, seats, watched?.roles) : null, role = new Map(team?.players?.map((x) => [x.ord, x.role]));
-  const player = (s: Seat) => ({
+  const guns = app.repo.weaponInfo(), player = (s: Seat) => ({
     ord: s.ord, team: s.team === "mine" ? "us" : "them", isSelf: s.isSelf, name: s.name, weaponId: s.weaponId, weaponName: loc.name("weapon", s.weaponId, s.weaponName), weaponImg: loc.img("weapon", s.weaponId),
-    kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials, role: role.get(s.ord) ?? null,
+    kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials, role: role.get(s.ord) ?? null, range: guns.get(weaponNumber(s.weaponId) ?? -1)?.range ?? null,
   });
   return json({
     key: m.key, own: m.own, title: watched?.title ?? null, set: watched?.set ?? null, stageId: m.stageId || null, rule: m.rule, duration: m.durationSec, outcome: m.outcome, playedAt: m.playedAt, readable: !!sides, players: sides ? seats.map(player) : [],
-    film: kept?.film ?? null, via: kept?.via ?? null, digest: kept?.digest ?? null, norms: team?.norms ?? null, past: watched ? { n: 0, found: {} } : pastOf(app.repo, acc, m.playedAt), notes: app.repo.filmExtra(acc, m.key, "notes"), video, views, others, near, videos: pref.on, asked: pref.on || pref.folders.length > 0,
+    film: kept?.film ?? null, via: kept?.via ?? null, digest: kept?.digest ?? null, norms: team?.norms ?? null, past: watched ? { n: 0, found: {} } : pastOf(app.repo, acc, m.playedAt), notes: app.repo.filmExtra(acc, m.key, "notes"), trails: app.repo.trails(acc, m.key), video, views, others, near, videos: pref.on || pref.files.length > 0, asked: pref.on || pref.folders.length > 0 || pref.files.length > 0,
   });
 }

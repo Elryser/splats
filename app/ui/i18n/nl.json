@@ -5958,7 +5958,7 @@
     "gun": "Het wapen…",
     "onPlan": "Op de plattegrond",
     "isDown": "{who} is op dat moment uitgeschakeld.",
-    "filmHelp": "Sleep de wapens naar de arena op een paar momenten van het gevecht. Daartussen tekent SPLATS de route, en wie terugkomt begint weer bij de start.",
+    "filmHelp": "Sleep een wapen naar de arena om iemand te plaatsen. Tussen twee momenten tekent SPLATS de route, en wie terugkomt begint weer bij de start.",
     "before": "Vorige plaatsing",
     "after": "Volgende plaatsing",
     "places": "{n} momenten",
@@ -5966,7 +5966,12 @@
     "offHere": "Hier weghalen",
     "replay": "Dit moment overspelen",
     "replayHelp": "Een bord begint met deze posities: teken zelf het vervolg.",
-    "which": "Welke arena?"
+    "which": "Welke arena?",
+    "follow": "Wie filmt volgen op de plattegrond",
+    "following": "Route uit het beeld volgen: {p}%",
+    "followed": "Route uit het beeld gelezen, met de kaart dicht: {who}. Die klopt tot op ongeveer één lijn van de oefenbaan. Wie wordt uitgeschakeld, verschijnt waar die valt. Voeg de video van iemand anders toe om die ook te volgen.",
+    "noFollow": "In deze video was de route niet te volgen.",
+    "whole": "De hele route"
   },
   "pro": {
     "tab": "Spelers en teams",

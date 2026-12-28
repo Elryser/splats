@@ -226,26 +226,26 @@ export function wayBetween(g, legs, from, to) {
   });
 }
 
-/** Seconds without a step that cut a life in two; how long the last place still tells where the player is; how far down one only looks while flying over the map. */
-const GAP = 0.35, STAYS = 2.5, FLIGHT = 0.86;
-/** The steps of one life in stretches that hold together: a jump over the whole map ends one, and nobody knows where it lands. @param {import("./steps.js").Step[]} steps */
+/** Seconds without a step that cut a life in two (the map was open); how long the last place still tells where the player is. */
+const GAP = 0.35, STAYS = 2.5;
+/** A jump over the map is always chosen on the open map: it takes so long after it is closed, and nothing can be followed for so much of that time. */
+const JUMP = 4.5, BLIND = 0.5, LOST = 0.35;
+/**
+ * The steps of one life in stretches that hold together. After a jump over the whole map nobody knows where the player lands.
+ * @param {import("./steps.js").Step[]} steps @returns {{ steps: import("./steps.js").Step[], flew: boolean }[]}
+ */
 function stretches(steps) {
-  const high = steps.map((s) => s.tilt > FLIGHT), fly = steps.map(() => false);
-  for (let i = 0; i < steps.length; i++) {
-    if (!high[i] || fly[i]) continue;
-    let j = i;
-    while (j + 1 < steps.length && (high[j + 1] || (steps[j + 2] && high[j + 2]))) j++;
-    if (steps[j].t - steps[i].t < 0.4) continue;
-    for (let k = 0; k < steps.length; k++) if (steps[k].t > steps[i].t - 0.5 && steps[k].t < steps[j].t + 0.4) fly[k] = true;
-  }
   const all = [];
-  let now = null, flew = false;
-  steps.forEach((s, i) => {
-    if (fly[i]) return void (now = null, flew = true);
-    if (!now || s.t - s.dt - now.steps.at(-1).t > GAP) all.push(now = { steps: [], flew }), flew = false;
-    now.steps.push(s);
-  });
-  return all;
+  let now = null;
+  for (const s of steps) {
+    if (!now || s.t - s.dt - now.at(-1).t > GAP) all.push(now = []);
+    now.push(s);
+  }
+  return all.map((l, i) => {
+    if (!i) return { steps: l, flew: false };
+    const near = l.filter((s) => s.t < l[0].t + JUMP), blind = near.filter((s) => s.sure < LOST);
+    return blind.reduce((n, s) => n + s.dt, 0) >= BLIND ? { steps: l.filter((s) => s.t > blind.at(-1).t), flew: true } : { steps: l, flew: false };
+  }).filter((x) => x.steps.length > 3);
 }
 /**
  * Where one player went during a match, life after life: each begins at the base, and goes on as long as nothing breaks the thread.
@@ -269,6 +269,18 @@ export function trailOf({ ground: g, base, centre, lives, steps, known = [] }) {
     });
   }
   return out;
+}
+
+/** The lives of one place, from the film. @param {{ len: number, down: [number, number][][] }} film @param {number} k @returns {[number, number][]} */
+export function livesOf(film, k) {
+  const out = [];
+  let from = 0;
+  for (const [a, b] of film.down[k]) {
+    if (a > from) out.push([from, a]);
+    from = b;
+  }
+  if (film.len > from) out.push([from, film.len]);
+  return out.filter(([a, b]) => b - a > 1.5);
 }
 
 /** As it is kept: five whole numbers for each place, one list for each stretch. @param {Place[][]} trail @returns {number[][]} */

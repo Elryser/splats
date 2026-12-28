@@ -688,7 +688,18 @@ export class Repo {
   films(accountId: string, but: string): { key: string; film: unknown }[] {
     return (this.db.prepare("SELECT match_key, film FROM films WHERE account_id = ? AND match_key <> ?").all(accountId, but) as Row[]).map((r) => ({ key: r.match_key as string, film: JSON.parse(r.film as string) }));
   }
+  /** The ways on the plan read in the recordings of a match, by player. */
+  trails(accountId: string, key: string): Record<string, number[][]> {
+    const r = this.db.prepare("SELECT trails FROM film_trails WHERE account_id = ? AND match_key = ?").get(accountId, key) as Row | undefined;
+    return r ? JSON.parse(r.trails as string) : {};
+  }
+  /** Keeps the way of one player; `null` for all of them: they go when the film is read again. */
+  saveTrail(accountId: string, key: string, who: number | null, trail: number[][] = []) {
+    if (who === null) return void this.db.prepare("DELETE FROM film_trails WHERE account_id = ? AND match_key = ?").run(accountId, key);
+    this.db.prepare("INSERT OR REPLACE INTO film_trails (account_id, match_key, trails) VALUES (?, ?, ?)").run(accountId, key, JSON.stringify({ ...this.trails(accountId, key), [who]: trail }));
+  }
   dropFilm(accountId: string, key: string): boolean {
+    this.saveTrail(accountId, key, null);
     return Number(this.db.prepare("DELETE FROM films WHERE account_id = ? AND match_key = ?").run(accountId, key).changes) > 0;
   }
   /** What the player put on a film: their notes, in the order of the match, and the other recordings that show it. */
@@ -727,6 +738,7 @@ export class Repo {
     else this.db.prepare("UPDATE watched SET info = ? WHERE account_id = ? AND id = ?").run(JSON.stringify(info), accountId, id);
   }
   dropWatched(accountId: string, id: string): boolean {
+    this.saveTrail(accountId, id, null);
     return Number(this.db.prepare("DELETE FROM watched WHERE account_id = ? AND id = ?").run(accountId, id).changes) > 0;
   }
   /** The digests of every film, by match. */

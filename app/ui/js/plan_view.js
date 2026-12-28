@@ -55,7 +55,8 @@ export function planView({ onDrop, onTap, onDraw, onGrab, label = "" } = {}) {
   /** The marks and the words keep their size on the screen, whatever the size of the map. */
   function size() {
     const r = el.getBoundingClientRect(), b = el.viewBox.baseVal;
-    unit = r.width && b?.width ? b.width / r.width : 1;
+    // The map may be lower than its place is wide: the bigger of the two is the one that counts.
+    unit = r.width && b?.width ? Math.max(b.width / r.width, r.height ? b.height / r.height : 0) : 1;
     big = r.width ? Math.min(1, Math.max(LEAST, Math.max(r.width, r.height) / FULL)) : 1;
     el.style.setProperty("--u", String(unit));
     signsNow();
@@ -79,8 +80,10 @@ export function planView({ onDrop, onTap, onDraw, onGrab, label = "" } = {}) {
       const [x, y] = view(q);
       return h("text", { class: cls, transform: `translate(${x} ${y}) scale(${unit})`, "text-anchor": "middle", dy: "0.36em" }, String(text));
     };
+    // How many wait at each start for their return.
+    const wait = p.info.base.flatMap((q, i) => (state.down?.[teamAt(i)] ? [word(q, state.down[teamAt(i)], `pm-wait ${colour(teamAt(i))}`)] : []));
     tower = g.path ? h("rect", { x: -11, y: -11, width: 22, height: 22, rx: 6 }) : null;
-    mount(signs, g.path ? g.path.flatMap((w) => g.stops.map(([i], n) => [stop(view(w[i])), word(w[i], n + 1)])) : null, g.gates?.map(([n, x, y]) => word([x, y], n)), tower);
+    mount(signs, g.path ? g.path.flatMap((w) => g.stops.map(([i], n) => [stop(view(w[i])), word(w[i], n + 1)])) : null, g.gates?.map(([n, x, y]) => word([x, y], n)), wait, tower);
     towerNow();
   }
   /** The tower on its way; in the middle when nothing is known of it. */
@@ -208,15 +211,15 @@ export function planView({ onDrop, onTap, onDraw, onGrab, label = "" } = {}) {
       layout();
       goalNow();
     },
-    /** Who has the objective, and where the tower is. @param {{ hold?: 0 | 1 | null, tower?: { side: 0 | 1, left: number } | null, like?: (k: number) => any }} v */
+    /** Who has the objective, where the tower is, how many of each side wait for their return. @param {{ hold?: 0 | 1 | null, tower?: { side: 0 | 1, left: number } | null, down?: [number, number], like?: (k: number) => any }} v */
     now(v) {
-      const same = state.hold === v.hold;
+      const same = state.hold === v.hold && (!v.down || (state.down?.[0] === v.down[0] && state.down?.[1] === v.down[1]));
       state = { ...state, ...v };
       if (!p) return;
       if (!same) goalNow();
       else towerNow();
     },
-    /** The eight: those given are on the map, the others are not. @param {{ k: number, x: number, y: number, team: number, img?: string | null, name?: string, cls?: string | null, range?: number | null }[]} list */
+    /** The eight: those given are on the map, the others are not. @param {{ k: number, x: number, y: number, team: number, img?: string | null, name?: string, cls?: string | null, range?: number | null, look?: number | null, reach?: number }[]} list `look`: which way they look, in degrees; `reach`: how far that is drawn */
     marks(list) {
       const here = new Set(list.map((o) => o.k));
       for (const [k, o] of ones) if (!here.has(k) && hold?.k !== k) {
@@ -230,13 +233,16 @@ export function planView({ onDrop, onTap, onDraw, onGrab, label = "" } = {}) {
         one.el.setAttribute("class", ["pm-one", o.team ? "them" : "us", o.cls].filter(Boolean).join(" "));
         set(one);
       }
-      mount(ranges, list.filter((o) => o.range).map((o) => h("circle", { class: o.team ? "them" : "us", cx: view([o.x, o.y])[0], cy: view([o.x, o.y])[1], r: o.range })));
+      mount(ranges, list.filter((o) => typeof o.look === "number").map((o) => {
+        const [x, y] = view([o.x, o.y]), a = ((o.look + p.turn * 90) * Math.PI) / 180, r = o.reach ?? 40, end = (b) => `${(x + r * Math.cos(b)).toFixed(1)} ${(y + r * Math.sin(b)).toFixed(1)}`;
+        return h("path", { class: ["pm-look", o.team ? "them" : "us"], d: `M${x.toFixed(1)} ${y.toFixed(1)}L${end(a - 0.42)}A${r} ${r} 0 0 1 ${end(a + 0.42)}Z` });
+      }), list.filter((o) => o.range).map((o) => h("circle", { class: o.team ? "them" : "us", cx: view([o.x, o.y])[0], cy: view([o.x, o.y])[1], r: o.range })));
     },
-    /** Ways walked, under the marks. @param {{ team: number, d: number[][] }[]} list */
+    /** Ways walked, under the marks; `fell`: a cross where somebody fell, `all`: a way of long ago. @param {{ team: number, d: number[][], fell?: boolean, all?: boolean }[]} list */
     trails(list) {
       ways = list;
       for (const e of ranges.parentNode.querySelectorAll(".pm-trail")) e.remove();
-      for (const l of list) ranges.before(h("path", { class: ["pm-trail", l.team ? "them" : "us"], d: way(l.d.map(view)) }));
+      for (const l of list) ranges.before(h("path", { class: ["pm-trail", l.team ? "them" : "us", l.fell ? "fell" : null, l.all ? "all" : null], d: l.fell ? cross(view(l.d[0]), 6 * unit) : way(l.d.map(view)) }));
     },
     strokes(list) {
       strokes = list ?? [];
@@ -253,6 +259,7 @@ export function planView({ onDrop, onTap, onDraw, onGrab, label = "" } = {}) {
   };
 }
 
+const cross = ([x, y], r) => `M${x - r} ${y - r}l${2 * r} ${2 * r}m0 ${-2 * r}l${-2 * r} ${2 * r}`;
 function star([x, y], r) {
   return `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`;
 }
@@ -314,7 +321,7 @@ export async function paintPlan(g, s, r, el) {
   }
   goal.baskets?.forEach((q, i) => ring(q, 9, { fill: "#131316", stroke: team(at(i)), w: 3 }));
   for (const o of s.ones) if (o.range) ring([o.x, o.y], o.range, { fill: team(o.team), a: 0.12 }), ring([o.x, o.y], o.range, { stroke: team(o.team), w: 1.2, a: 0.8 });
-  for (const l of s.ways) draw(way(l.d), { stroke: team(l.team), w: 2.4, dash: [1, 6], a: 0.85 });
+  for (const l of s.ways) if (!l.fell) draw(way(l.d), { stroke: team(l.team), w: 2.4, dash: [1, 6], a: 0.85 });
   // What was drawn.
   g.setLineDash([]);
   g.translate(bx, by);

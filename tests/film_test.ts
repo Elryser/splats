@@ -47,8 +47,8 @@ Deno.test("recordings: the one OBS is still writing lasts until now, whatever ti
     await Deno.utime(path, d, d); // the time of change stays the one of the start until the file is closed
   };
   await write(1000);
-  const shelf = new VideoShelf(120), ask = async () => (await shelf.list([dir], true)).map((v) => [!!v.live, Math.round((v.to - v.from) / 60_000)])[0];
-  const first = shelf.list([dir], true);
+  const shelf = new VideoShelf(120), ask = async () => (await shelf.list([dir], [], true)).map((v) => [!!v.live, Math.round((v.to - v.from) / 60_000)])[0];
+  const first = shelf.list([dir], [], true);
   setTimeout(() => write(500), 30);
   const [v] = await first;
   assertEquals([v.live, Math.round((v.to - v.from) / 60_000)], [true, 40]);

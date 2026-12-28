@@ -4,11 +4,13 @@ import { api } from "./api.js";
 import { ReadError, readMatch } from "./film_reader.js";
 
 let waiting = [], now = null, part = 0, step = "search", stopper = null, done = 0, of = 0;
-const failed = new Map(), watchers = new Set();
+const failed = new Map(), watchers = new Set(), after = new Set();
 const state = (saved = null) => ({ now, part, step, done, of, failed, saved, waiting: [...waiting] });
 const tell = (saved = null) => watchers.forEach((fn) => fn(state(saved)));
 
 export const reading = () => state();
+/** What is done with each match once it was read. @param {(saved: any) => void} fn */
+export const onceRead = (fn) => void after.add(fn);
 /** @returns {() => void} stop following */
 export function followReading(fn) {
   watchers.add(fn);
@@ -34,6 +36,7 @@ async function work() {
       } });
       saved = await api.post(`/api/film/${encodeURIComponent(now)}`, { film: r.film, video: { id: d.video.id, shift: r.shift, length: r.length } });
       failed.delete(now);
+      after.forEach((fn) => fn(saved));
     } catch (e) {
       if (e?.code !== "stopped") failed.set(now, e instanceof ReadError ? e.code : String(e?.message ?? e));
     }

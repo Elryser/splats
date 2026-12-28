@@ -166,6 +166,12 @@ function cleanEyes(raw: unknown, len: number): Eyes | null {
   });
   return { gauge: own(e.gauge, 100, 600).filter((x): x is [number, number] => x[1] !== null), kills: own(e.kills, 7, 80) };
 }
+/** A way on the plan, in its bounds: stretches of five whole numbers for each place (tenths of a second, tenths of a unit twice, degrees, how far off it may be). */
+export function cleanTrail(raw: unknown, len: number): number[][] | null {
+  if (!Array.isArray(raw) || raw.length > 120) return null;
+  const most = [(len + 5) * 10, 9000, 9000, 360, 999], ok = (l: unknown) => Array.isArray(l) && l.length >= 10 && l.length <= 9000 && l.length % 5 === 0 && l.every((v, i) => Number.isInteger(v) && v >= (i % 5 === 0 ? 0 : i % 5 < 3 ? -500 : 0) && v <= most[i % 5]);
+  return raw.every(ok) && raw.reduce((n, l) => n + l.length, 0) <= 12_000 ? raw as number[][] : null;
+}
 export function cleanViews(raw: unknown, len: number): FilmView[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
