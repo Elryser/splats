@@ -1147,3 +1147,76 @@ button.st-map:hover { outline: 2px solid var(--muted); outline-offset: 2px; } .s
 .mi-box { width: min(860px, calc(100vw - 24px)); }
 .mi-box h2 { margin: 0 0 14px; }
 .mi-box .recap-canvas { width: 100%; height: auto; border-radius: 14px; display: block; }
+
+/* The Team page (1.9.5): players in the top 500, results by the team in front. */
+.tt ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tt li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px; border-radius: 14px; background: var(--surface-2); }
+.tt li > strong { min-width: 110px; font-size: 16px; }
+.tt li > div { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.tt-rank { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 700; color: var(--muted); }
+.tt-rank b { font-size: 16px; color: var(--text); }
+.tt-rank em { font-style: normal; font-size: 12px; }
+.tt-rank small { font-size: 12px; }
+.tt-new { color: var(--win); }
+.fc p { margin: 0; }
+.fc h3 { margin: 6px 0 0; font-size: 15px; }
+.fc-list { display: grid; gap: 4px; }
+.fc-line { display: grid; grid-template-columns: minmax(170px, 1.1fr) minmax(80px, 2fr) 70px 56px; align-items: center; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.fc-line:last-child { border-bottom: 0; }
+.fc-name strong { display: block; font-size: 14.5px; }
+.fc-name small { color: var(--dim); font-size: 12px; }
+.fc-line.sure .fc-name small { color: var(--text); font-weight: 700; }
+.fc-bar { display: flex; gap: 2px; height: 12px; }
+.fc-bar i { border-radius: 4px; min-width: 2px; }
+.fc-w { background: var(--win); }
+.fc-l { background: var(--loss); }
+.fc-line > span, .fc-line > b { text-align: right; }
+.fc-weapons { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.fc-weapons > div { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--surface-2); }
+.fc-weapons strong { display: block; font-size: 13.5px; line-height: 1.2; }
+.fc-weapons small { color: var(--muted); font-weight: 700; }
+@media (max-width: 720px) {
+  .fc-line { grid-template-columns: 1fr auto 52px; gap: 6px 10px; }
+  .fc-bar { grid-row: 2; grid-column: 1 / -1; height: 8px; }
+}
+
+/* The maps of a scrim and the next one (1.9.5). */
+.sr-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.sr-row:has(> .sr-next) { grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); }
+.sr-row .card { margin: 0; }
+.sr-head { gap: 12px 20px; flex-wrap: wrap; }
+.sr-head h2, .sr-head p { margin: 0; }
+.sr-score { margin-left: 14px; color: var(--win); }
+.sr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sr-list li { display: grid; grid-template-columns: 26px 92px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 50px; padding: 6px 10px 6px 16px; border-radius: 14px; background: var(--surface-2); }
+.sr-list li.now { box-shadow: inset 0 0 0 2px var(--text); }
+.sr-list li.win, .sr-list li.loss { opacity: .72; }
+.sr-n { font-weight: 900; color: var(--muted); }
+.sr-rule { font-size: 13px; font-weight: 700; color: var(--muted); }
+.sr-rec { font-size: 12.5px; text-align: right; }
+.sr-do { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 116px; }
+.sr-do .tag-pill { border: 0; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; text-decoration: none; }
+.sr-do .tag-pill.todo { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--border-strong); }
+.sr-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.sr-foot p { margin: 0; }
+.sr-next p { margin: 0; }
+.sr-next h3 { margin: 4px 0 0; font-size: 14px; }
+.sr-next ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sr-next li { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border-radius: 13px; background: var(--surface-2); }
+.sr-next li > b { color: var(--muted); }
+.sr-next li > div { flex: 1; min-width: 0; }
+.sr-next li strong { display: block; font-size: 14px; line-height: 1.25; }
+.sr-next li .muted { font-size: 12.5px; }
+.sr-pct { font-weight: 900; }
+.sr-next .ask .sr-pct { color: var(--win); }
+.sr-next .avoid .sr-pct { color: var(--loss); }
+@media (max-width: 720px) {
+  .sr-row:has(> .sr-next) { grid-template-columns: minmax(0, 1fr); }
+  .sr-list li { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 2px 10px; padding: 9px 10px 9px 12px; }
+  .sr-n { grid-row: 1 / 3; }
+  .sr-rule { grid-column: 2; }
+  .sr-list strong { grid-column: 2; grid-row: 1; }
+  .sr-rec { display: none; }
+  .sr-do { grid-column: 3; grid-row: 1 / 3; min-width: 0; }
+}

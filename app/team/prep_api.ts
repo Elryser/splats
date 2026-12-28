@@ -12,13 +12,24 @@ const RULES: Rule[] = ["zones", "tower", "rainmaker", "clams"];
 const BEST_OF = [3, 5, 7, 9];
 const prepKey = (acc: string) => `prep:${acc}`;
 
+/** The maps drawn for the scrim (1.9.5), when, and what became of each when the player says it before SplatNet does. */
+export type Run = { at: string; list: string[]; done: Record<string, "win" | "loss"> };
+const MAX_RUN = 15, RUN_MS = 10 * 3600_000;
+const isCell = (x: unknown): x is string => typeof x === "string" && x.length < 120 && RULES.includes(x.split("|")[0] as Rule) && !!x.split("|")[1];
+function cleanRun(raw: unknown, at: string | null): Run | null {
+  const v = raw as { list?: unknown; done?: unknown; at?: unknown } | null, list = Array.isArray(v?.list) ? [...new Set(v.list.filter(isCell))].slice(0, MAX_RUN) : [], when = at ?? (typeof v?.at === "string" && Number.isFinite(Date.parse(v.at)) ? v.at : null);
+  if (!list.length || !when) return null;
+  const done = Object.fromEntries(Object.entries(v?.done && typeof v.done === "object" ? v.done : {}).filter(([k, o]) => list.includes(k) && (o === "win" || o === "loss"))) as Run["done"];
+  return { at: when, list, done };
+}
+
 /** The tournament's maps as "rule|stageId", and the best of. */
-export function readPrep(repo: Repo, accountId: string): { maps: string[]; bo: number } {
+export function readPrep(repo: Repo, accountId: string): { maps: string[]; bo: number; run: Run | null } {
   try {
     const v = JSON.parse(repo.getMeta(prepKey(accountId)) ?? "{}");
-    return { maps: Array.isArray(v?.maps) ? v.maps.filter((x: unknown) => typeof x === "string") : [], bo: BEST_OF.includes(v?.bo) ? v.bo : 5 };
+    return { maps: Array.isArray(v?.maps) ? v.maps.filter((x: unknown) => typeof x === "string") : [], bo: BEST_OF.includes(v?.bo) ? v.bo : 5, run: cleanRun(v?.run, null) };
   } catch {
-    return { maps: [], bo: 5 };
+    return { maps: [], bo: 5, run: null };
   }
 }
 
@@ -36,7 +47,9 @@ export function savePrep(repo: Repo, accountId: string, raw: Record<string, unkn
   const maps = Array.isArray(raw.maps)
     ? [...new Set(raw.maps.map(String))].filter((x) => x.length < 120 && RULES.includes(x.split("|")[0] as Rule) && !!x.split("|")[1]).slice(0, 120)
     : cur.maps;
-  repo.setMeta(prepKey(accountId), JSON.stringify({ maps, bo: BEST_OF.includes(raw.bo as number) ? raw.bo : cur.bo }));
+  // A new draw starts now; one line changed or a result said by hand keep the same scrim going.
+  const run = raw.run === undefined ? cur.run : raw.run === null ? null : cleanRun(raw.run, raw.start === true || !cur.run ? new Date().toISOString() : cur.run.at);
+  repo.setMeta(prepKey(accountId), JSON.stringify({ maps, bo: BEST_OF.includes(raw.bo as number) ? raw.bo : cur.bo, run }));
 }
 
 /** null when the team does not exist. With no map chosen, every map and rule already played counts. */
@@ -51,7 +64,9 @@ export function prepPayload(repo: Repo, accountId: string, loc: Localizer, o: { 
   const vsKeys = new Set(theirs.map((r) => r.key));
   const vs = ranked.filter((m) => vsKeys.has(m.key));
 
-  const { maps, bo } = prepFor(repo, accountId, loc), all = stageList(repo, accountId, loc), names = new Map(all.map((s) => [s.id, s.name]));
+  const { maps, bo } = prepFor(repo, accountId, loc), { run } = readPrep(repo, accountId), all = stageList(repo, accountId, loc), names = new Map(all.map((s) => [s.id, s.name]));
+  // What was played since the draw: SPLATS ticks the maps by itself as SplatNet gives them.
+  const since = run ? Date.parse(run.at) : 0, played = run ? ranked.filter((m) => Date.parse(m.playedAt) >= since && Date.parse(m.playedAt) < since + RUN_MS && (m.outcome === "win" || m.outcome === "loss")).map((m) => ({ key: `${m.rule}|${m.stageId}`, outcome: m.outcome as "win" | "loss", match: m.key })) : [];
   const stage = (id: string) => ({ stageId: id, stageName: names.get(id) ?? loc.name("stage", id, id), stageImg: loc.img("stage", id) });
   const wanted = maps.length ? maps : [...new Set([...mine, ...vs].map((m) => `${m.rule}|${m.stageId}`))];
   const cells = wanted.map((k) => {
@@ -67,7 +82,7 @@ export function prepPayload(repo: Repo, accountId: string, loc: Localizer, o: { 
     seen.set(r.weaponId, w);
   }
   return {
-    maps, bo, bestOf: BEST_OF, rules: RULES, avg: winRate(mine), cells,
+    maps, bo, bestOf: BEST_OF, rules: RULES, avg: winRate(mine), cells, run: run && { ...run, played },
     stages: all.map((s) => stage(s.id)),
     opponents: list.map(({ id, name, lead, matches }) => ({ id, name, lead, matches })),
     opponent: opp

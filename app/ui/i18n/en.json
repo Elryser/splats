@@ -989,7 +989,10 @@
       "recordBody": "{value} (previous record: {old})",
       "friendTitle": "{name} is online",
       "pauseBody": "For you, after a loss, a break of 5 min or more: {pause}% wins, against {direct}% when you requeue at once.",
-      "cueTitle": "Your reminder for this session"
+      "cueTitle": "Your reminder for this session",
+      "teamTopTitle": "{name} is in the top 500",
+      "teamTopBody": "{rule}: rank {rank}, {power} X Power.",
+      "teamTopBodyShort": "{rule}: rank {rank}."
     },
     "csv": {
       "date": "Date",
@@ -5685,5 +5688,51 @@
     "ph": "At the start, go left…",
     "write": "Write a note about this map",
     "here": "Write something about {map}"
+  },
+  "ttop": {
+    "title": "In the top 500",
+    "at": "read on {when}",
+    "none": "Nobody of the team is in it for now. SPLATS looks once a day, and tells you when somebody gets in.",
+    "rank": "#{n}",
+    "new": "just in",
+    "best": "Best rank of the season: {n}"
+  },
+  "facing": {
+    "title": "By the team in front",
+    "avg": "your average in private battles: {rate}, over {n} matches",
+    "avgOne": "your average in private battles: {rate}, over {n} match",
+    "help": "What you win depending on the parts of the four players in front. One match counts in several lines.",
+    "k": {
+      "back0": "No long range",
+      "back1": "One long range",
+      "back2": "Two long ranges or more",
+      "aggro1": "One frontline at most",
+      "aggro2": "Two frontlines",
+      "aggro3": "Three frontlines or more",
+      "support": "With a support",
+      "charger": "With a charger"
+    },
+    "hard": "The weapons that cost you the most"
+  },
+  "draw": {
+    "title": "The maps of the scrim",
+    "help": "SPLATS draws them for you: never the same map twice, never the same mode twice in a row.",
+    "fair": "Fair",
+    "fairHelp": "Every map has the same chance.",
+    "weak": "Our weak points",
+    "weakHelp": "The maps you lose on come up more often.",
+    "size": "Number of maps",
+    "maps": "{n} maps",
+    "go": "Draw the maps",
+    "again": "Draw again",
+    "other": "Another map here",
+    "toPlay": "to play",
+    "tick": "Won, lost, or not played yet",
+    "clear": "Clear",
+    "auto": "The maps are ticked by themselves as soon as SplatNet has the match.",
+    "next": "The next map",
+    "left": "{n} are left, ranked by your record and theirs.",
+    "leftOne": "{n} is left, ranked by your record and theirs.",
+    "nothing": "No record yet on the maps that are left."
   }
 }

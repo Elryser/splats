@@ -9,6 +9,7 @@ import { prepColumns, prepSheet } from "../set_prep.js";
 import { toneClass, vial } from "./vial.js";
 import { emptyState } from "./states.js";
 import { REL_MIN } from "../reliability.js";
+import { nextCard, runCard } from "./set_run.js";
 
 /** With no map chosen, only the ones that lean the most: a rule can have twenty. */
 const PER_RULE = 4;
@@ -108,6 +109,7 @@ export async function render(root, ctx, arg) {
         h("div", {}, h("a", { href: "#/team", style: { fontWeight: 800 } }, `← ${t("team.title")}`), h("h1", { class: "page-title" }, t("prep.title"))),
         h("div", { class: "pp-choice" }, h("label", {}, h("span", {}, t("prep.opp")), opp), h("label", {}, h("span", {}, t("prep.format")), bo),
           readOnly ? null : h("button", { type: "button", class: "btn-small", onClick: () => chooser(d, (maps) => save({ maps })) }, d.maps.length ? t("prep.mapsN", { n: d.maps.length }) : t("prep.mapsPick")))),
+      h("div", { class: "sr-row" }, runCard(d, save, readOnly), nextCard(d)),
       cols.length
         ? [h("div", { class: "pp-cols", style: { "--n": cols.length } }, cols.map((c) => h("div", { class: "pp-col" }, h("h2", {}, t(`rulesShort.${c.rule}`)), c.shown.map((x) => mapCard(x, avg, met))))),
           h("p", { class: "muted small-note pp-note" }, [d.maps.length ? null : t("prep.allMaps"), avg == null ? null : t("prep.legend", { rate: pct(avg) })].filter(Boolean).join(" "))]

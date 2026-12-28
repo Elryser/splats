@@ -989,7 +989,10 @@
       "recordBody": "{value} (ancien record : {old})",
       "friendTitle": "{name} est en ligne",
       "pauseBody": "Chez toi, après une défaite, une pause de 5 min ou plus : {pause} % de victoires, contre {direct} % en relançant direct.",
-      "cueTitle": "Ta consigne pour cette session"
+      "cueTitle": "Ta consigne pour cette session",
+      "teamTopTitle": "{name} entre dans le Top 500",
+      "teamTopBody": "{rule} : {rank}e place, {power} XP.",
+      "teamTopBodyShort": "{rule} : {rank}e place."
     },
     "csv": {
       "date": "Date",
@@ -5685,5 +5688,51 @@
     "ph": "Au départ, passer par la gauche…",
     "write": "Écrire une note sur cette map",
     "here": "Noter quelque chose sur {map}"
+  },
+  "ttop": {
+    "title": "Dans le Top 500",
+    "at": "lu le {when}",
+    "none": "Personne de l'équipe n'y est pour l'instant. SPLATS regarde une fois par jour, et te prévient quand quelqu'un y entre.",
+    "rank": "{n}e",
+    "new": "vient d'entrer",
+    "best": "Meilleure place de la saison : {n}"
+  },
+  "facing": {
+    "title": "Selon la compo d'en face",
+    "avg": "votre moyenne en privé : {rate}, sur {n} matchs",
+    "avgOne": "votre moyenne en privé : {rate}, sur {n} match",
+    "help": "Ce que vous gagnez selon les postes des quatre joueurs adverses. Un même match compte dans plusieurs lignes.",
+    "k": {
+      "back0": "Sans longue portée",
+      "back1": "Une longue portée",
+      "back2": "Deux longues portées ou plus",
+      "aggro1": "Un aggro au plus",
+      "aggro2": "Deux aggros",
+      "aggro3": "Trois aggros ou plus",
+      "support": "Avec un soutien",
+      "charger": "Avec un fusil à charge"
+    },
+    "hard": "Les armes qui vous coûtent le plus"
+  },
+  "draw": {
+    "title": "Les maps du scrim",
+    "help": "SPLATS les tire pour vous : jamais deux fois la même map, jamais deux fois le même mode de suite.",
+    "fair": "Équitable",
+    "fairHelp": "Toutes les maps ont la même chance.",
+    "weak": "Nos points faibles",
+    "weakHelp": "Les maps où vous perdez sortent plus souvent.",
+    "size": "Nombre de maps",
+    "maps": "{n} maps",
+    "go": "Tirer les maps",
+    "again": "Tirer à nouveau",
+    "other": "Une autre map à cette place",
+    "toPlay": "à jouer",
+    "tick": "Gagné, perdu, ou pas encore joué",
+    "clear": "Effacer",
+    "auto": "Les maps se cochent toutes seules dès que SplatNet a le match.",
+    "next": "La prochaine map",
+    "left": "Il en reste {n} à jouer, classées selon votre bilan et le leur.",
+    "leftOne": "Il en reste {n} à jouer, classée selon votre bilan et le leur.",
+    "nothing": "Pas encore de bilan sur les maps qui restent."
   }
 }

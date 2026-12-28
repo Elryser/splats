@@ -19,6 +19,7 @@ import { Notifier } from "./coach/notifier.ts";
 import { stopLossAlerts } from "./coach/stoploss.ts";
 import { bestMapAlerts, bestStages, dueRotationAlerts } from "./coach/rotation_alerts.ts";
 import { noteAlerts, noteLines, readBook } from "./analyze/map_book.ts";
+import { followTeamTop } from "./team/top500_team.ts";
 import { buildSessions } from "./analyze/sessions.ts";
 import { sessionForm, sessionGoals } from "./coach/coach_api.ts";
 import { buildFatigue, pauseGain } from "./analyze/fatigue.ts";
@@ -1346,6 +1347,9 @@ export async function createApp(
       const idx = buildCrownIndex({ region, id: season.id, name: season.name, start: season.start, end: season.end }, read, new Date());
       repo.setMeta(`crowns:${region}:${season.id}`, JSON.stringify(idx));
       crownCache = null;
+      // 1.9.5: a player of the team who has just come in.
+      const st = settings();
+      for (const a of followTeamTop(repo, id, idx, st.lang)) notifier.send(id, a, st.notify).catch(() => {});
     }
   };
   /** Best Nine total of the day, so its history fills even on days the window stays closed. */

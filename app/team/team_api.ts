@@ -6,6 +6,8 @@ import { buildRoster, buildSets, groupOpponents, nameOf, nameTeam, setReport, ty
 import { accept, chainOf, eraName, ownersOf, type Proposal, proposals, refuse, refused, spanTeams } from "./era_api.ts";
 import { findTeams } from "./eras.ts";
 import { pairs, withWithout } from "./together.ts";
+import { facing } from "./against.ts";
+import { topOfTeam } from "./top500_team.ts";
 import { withReplay } from "../analyze/replay_status.ts";
 import { paintHeavy, profilesByMap } from "../analyze/composition.ts";
 import { SMALL_SAMPLE } from "../config.ts";
@@ -130,6 +132,12 @@ export function teamPayload(repo: Repo, accountId: string, loc: Localizer, teamI
     rule: only,
     /** 1.9.4: what each pair wins together, and the players on trial. */
     pairs: pairs(shown, repo.weaponInfo(), team ? team.members.map((m) => m.id) : undefined),
+    /** 1.9.5: what the team wins against each kind of team, and those of its players who are in the top 500. */
+    against: (() => {
+      const f = facing(shown, repo.weaponInfo());
+      return { ...f, weapons: f.weapons.map((w) => ({ ...weapon(w), wr: w.wr })) };
+    })(),
+    top: topOfTeam(repo, accountId, team ? team.members.map((m) => m.id) : null),
     tried: team ? onTrial(repo, accountId, team.id).map((id) => ({ id, name: team.members.find((m) => m.id === id)?.name ?? "?", ...withWithout(rows, id) })) : [],
     roster: (team ? teamRoster(shown, team) : buildRoster(shown)).map((p) => ({ ...p, weapons: p.weapons.map(weapon) })),
     // Your side's profile by map and mode (1.3.8), never exact lineups.

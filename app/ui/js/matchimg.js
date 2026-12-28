@@ -25,7 +25,9 @@ export async function drawMatch(m, film, { name, hideName, lang, num }) {
   text(`${t(`modes.${m.mode}`)} · ${t(`rules.${m.rule}`)}`.toUpperCase(), X, 140, 20, 800, soft);
   text(m.stageName, X, 194, 50, 900, "#fff", "left", 720);
   text(`${fmtDateTime(m.playedAt, lang)} · ${fmtDuration(m.durationSec)}`, W - X, 140, 20, 700, soft, "right");
-  if (d !== null) text(`${d >= 0 ? "+" : "−"}${num(Math.abs(d), 1)} XP`, W - X, 192, 36, 900, d >= 0 ? lime : orange, "right");
+  // The XP only moves when a set ends: in between, where it stands.
+  if (d === 0) text(`${num(m.xpAfter, 1)} XP`, W - X, 192, 36, 900, "#fff", "right");
+  else if (d !== null) text(`${d >= 0 ? "+" : "−"}${num(Math.abs(d), 1)} XP`, W - X, 192, 36, 900, d >= 0 ? lime : orange, "right");
   else if (m.anarchyRank) text(m.anarchyRank, W - X, 192, 36, 900, "#fff", "right");
 
   // Two inks over one band, each over its share of the score.

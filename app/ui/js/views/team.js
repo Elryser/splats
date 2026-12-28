@@ -8,6 +8,7 @@ import { heatGrid } from "./maps.js";
 import { emptyState } from "./states.js";
 import { boLength, poolCell, poolPicks } from "../team_pool.js";
 import { chainStrip, newsCard, openPlayer, pairsCard, trialCards } from "./teamlife.js";
+import { facingCard, topCard } from "./team_more.js";
 
 let tab = "sets";
 /** Pages of the sets list, the opponents and the compos (10, 20 or 50 a page). */
@@ -123,7 +124,7 @@ function ruleChips(d, redraw) {
 
 function rosterTab(d, redraw, ctx) {
   const per = (v, digits = 2) => (v == null ? "—" : num(v, digits));
-  return h("div", { class: "stack" }, trialCards(d, ctx, redraw), h("section", { class: "card" },
+  return h("div", { class: "stack" }, topCard(d), trialCards(d, ctx, redraw), h("section", { class: "card" },
     ruleChips(d, redraw),
     h("p", { class: "muted set-help" }, d.team ? t("team.rosterHelpTeam") : t("team.rosterHelp")),
     h("div", { class: "table-wrap" }, h("table", { class: "data num" },
@@ -145,11 +146,11 @@ function rosterTab(d, redraw, ctx) {
 
 /** Your side's profile by map and mode in the scrims, with the results (1.3.8): never exact lineups. */
 function compsTab(d, redraw) {
-  const head = [ruleChips(d, redraw), h("p", { class: "muted set-help" }, t("team.compsHelp"))], who = pairsCard(d);
-  if (!d.comps.length) return h("div", { class: "stack" }, h("section", { class: "card" }, ...head, h("p", { class: "muted" }, t("team.noComps"))), who);
+  const head = [ruleChips(d, redraw), h("p", { class: "muted set-help" }, t("team.compsHelp"))], who = [facingCard(d), pairsCard(d)];
+  if (!d.comps.length) return h("div", { class: "stack" }, h("section", { class: "card" }, ...head, h("p", { class: "muted" }, t("team.noComps"))), ...who);
   const { p, size, shown } = pageOf(d.comps, "teamComps", compsPage);
   compsPage = p;
-  return h("div", { class: "stack" }, who, h("section", { class: "card" }, ...head,
+  return h("div", { class: "stack" }, ...who, h("section", { class: "card" }, ...head,
     h("div", { class: "table-wrap" }, h("table", { class: "data num" },
       h("thead", {}, h("tr", {}, [t("xp.map"), t("common.rule"), t("team.comp"), t("team.record"), t("analysis.wr")].map((c) => h("th", {}, c)))),
       h("tbody", {}, shown.map((c) =>
