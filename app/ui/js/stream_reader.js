@@ -7,13 +7,14 @@ import { GAUGE } from "./vision/gauge.js";
 import { FEED } from "./vision/feed.js";
 import { RAIL } from "./vision/rail.js";
 import { CAUSE } from "./vision/cause.js";
+import { Motion } from "./vision/motion.js";
 import { Watcher } from "./vision/watcher.js";
 
 /** Seconds between two looks, and between the pictures of a search. */
 const EVERY = 0.12, APART = 0.85, PICTURES = 5;
 /** Without a clock for this long the game may have moved in the window; then how long before the next search, further apart each time. */
 const GONE = 14, AGAIN = [4, 6, 9, 14, 20, 30];
-const SMALL = { w: 960, h: 540 }, LARGE = 1920;
+const SMALL = { w: 960, h: 540 }, TINY = { w: 64, h: 36 }, LARGE = 1920;
 /** Under this width, in dots of the window, the small numbers above the icons are not read. */
 export const FINE = 1000;
 const KEY = "splats.streamRect";
@@ -48,6 +49,9 @@ export class StreamReader {
     this.watcher = new Watcher({ onMatch: (r) => this.give(r, this.watcher.done.length - 1), onBetter: (r, i) => this.give(r, i, true) });
     this.boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE].map((a) => [a, canvas(a.w, a.h)]));
     this.small = canvas(SMALL.w, SMALL.h);
+    this.tiny = canvas(TINY.w, TINY.h);
+    /** Whether the window still shows something new. @type {Motion | null} */
+    this.motion = null;
     /** @type {{ x: number, y: number, w: number } | null} */
     this.rect = null;
     this.size = { w: 0, h: 0 };
@@ -81,6 +85,7 @@ export class StreamReader {
     this.track = media.getVideoTracks()[0];
     this.label = this.track.label;
     this.state = "search";
+    this.motion = new Motion(clock());
     this.track.addEventListener("ended", () => this.stop());
     // @ts-ignore: not in every browser's types yet
     const Taker = globalThis.MediaStreamTrackProcessor;
@@ -125,6 +130,11 @@ export class StreamReader {
     if (now - this.last < EVERY * 0.85) return;
     this.last = now;
     if (w !== this.size.w || h !== this.size.h) this.resized(w, h);
+    if (now - (this.felt ?? -9) > 0.9) {
+      this.felt = now;
+      this.tiny.drawImage(f, 0, 0, TINY.w, TINY.h);
+      this.motion?.see(now, this.tiny.getImageData(0, 0, TINY.w, TINY.h).data);
+    }
     if (this.preview && now - (this.shown ?? -9) > 0.9) this.show(f, w, h, now);
     if (this.rect) {
       const there = this.watcher.look(now, (a) => this.crop(f, a));
@@ -150,6 +160,10 @@ export class StreamReader {
     g.clearRect(0, 0, a.w, a.h);
     g.drawImage(f, rect.x * V + a.x * k, (rect.y * V * 9) / 16 + a.y * k, a.w * k, a.h * k, 0, 0, a.w, a.h);
     return g.getImageData(0, 0, a.w, a.h).data;
+  }
+  /** Whether the picture has stopped: a video on pause, or a window wholly behind another one, that the browser no longer draws. */
+  get stopped() {
+    return this.state !== "off" && !!this.motion?.stopped(clock());
   }
   /** Whether the numbers above the icons are large enough to be read. */
   get fine() {

@@ -56,7 +56,7 @@ function watching(ctx, box, again) {
   armoury().then((x) => (guns = new Map(x.weapons.map((w) => [w.weaponId, w])))).catch(() => {});
   const preview = h("canvas", { width: 640, height: 360, class: "sm-preview", "aria-label": t("stream.preview") });
 
-  const mode = (s) => (!s.reader ? "off" : s.quiet && s.reader.state === "read" ? "quiet" : s.cur ? "read" : s.reader.state === "search" ? "search" : "wait");
+  const mode = (s) => (!s.reader ? "off" : s.quiet && s.reader.state === "read" ? "quiet" : s.cur ? "read" : s.reader.stopped ? "still" : s.reader.state === "search" ? "search" : "wait");
   async function begin() {
     if (asking) return;
     asking = true;
@@ -92,13 +92,13 @@ function watching(ctx, box, again) {
   }
 
   function page(s, m) {
-    const b = m === "read" ? board() : null, feed = h("ol", { class: "sm-feed" }), time = h("div", { class: "sm-time" }), rule = h("span", { class: "tag-pill" }), clock = h("span", { class: "sm-clock num" }), tip = h("p", { class: "sm-tip", hidden: true });
+    const b = m === "read" ? board() : null, feed = h("ol", { class: "sm-feed" }), time = h("div", { class: "sm-time" }), rule = h("span", { class: "tag-pill" }), clock = h("span", { class: "sm-clock num" }), tip = h("p", { class: "sm-tip", role: "status", hidden: true });
     const name = (i) => h("input", { class: "input sm-name", value: s.set[i ? "b" : "a"], maxlength: "40", placeholder: t(i ? "stream.teamB" : "stream.teamA"), "aria-label": t(i ? "stream.teamB" : "stream.teamA"), onChange: () => nameTeams(names[0].value.trim(), names[1].value.trim()) }), names = [name(0), name(1)];
     const solo = s.follow.kind === "player", score = s.report?.score ?? [0, 0], box1 = h("section", { class: "card sm-live" });
     const ask = s.which[0], title = !solo ? h("div", { class: "sm-teams" }, names[0], h("strong", { class: "sm-score num", "aria-label": t("stream.score") }, `${score[0]} – ${score[1]}`), names[1])
       : [h("div", { class: "sm-solo" }, whom(), s.report ? [h("strong", { class: "sm-score num" }, t("player.record", { w: s.report.wins, l: s.report.losses })), h("a", { class: "btn-small", href: proLink("p", s.report.name) }, t("pro.page"))] : null),
         ask ? h("div", { class: "sm-which" }, h("strong", {}, t("pro.which", { name: s.follow.name || t("stream.someone") })), h("div", {}, ask.weapons.map((id, k) => h("button", { type: "button", "aria-label": guns.get(id)?.weaponName ?? String(k + 1), onClick: () => thisOne(ask.key, k) }, weaponIcon(guns.get(id)?.weaponImg ?? null, guns.get(id)?.weaponName ?? "?", 40))))) : null];
-    const plain = { search: ["zoom", "search"], wait: ["play", "wait"], quiet: ["pause", "quiet"] }[m];
+    const plain = { search: ["zoom", "search"], wait: ["play", "wait"], still: ["pause", "still"], quiet: ["pause", "quiet"] }[m];
     mount(box1, title,
       b ? [b.el, h("div", { class: "sm-under" }, rule, clock, solo ? null : h("button", { type: "button", class: "btn-small", onClick: swapSides }, t("stream.swap")))] : h("div", { class: "sm-plain", role: "status" }, h("span", { class: "lw-sign", "aria-hidden": "true" }, glyph(plain[0], 34)), h("div", {}, h("h2", {}, t(`stream.${plain[1]}`)), h("p", { class: "muted" }, t(`stream.${plain[1]}Help`)), m === "quiet" ? h("button", { type: "button", class: "btn-small", onClick: notPlaying }, t("stream.notMe")) : null)),
       time);
@@ -119,9 +119,12 @@ function watching(ctx, box, again) {
     let drawn = 0, shown = "", first = new Map();
     return {
       state(x) {
-        const r = x.reader, c = x.cur, small = r && r.rect && !r.fine && r.state === "read";
-        tip.hidden = !small;
-        if (small) tip.textContent = t("stream.small");
+        const r = x.reader, c = x.cur, why = !r || m === "still" ? "" : r.stopped ? "still" : r.rect && !r.fine && r.state === "read" ? "small" : "";
+        if (tip.dataset.why !== why) {
+          tip.dataset.why = why;
+          tip.hidden = !why;
+          mount(tip, why === "still" ? [h("strong", {}, t("stream.still")), t("stream.stillHelp")] : why ? t("stream.small") : null);
+        }
         // Your own matches met on the way: their film went to them. Drawn once, or a code just copied would not say so.
         const met = `${x.own.length}|${x.short}`;
         if (said.dataset.met !== met) {
