@@ -7,7 +7,8 @@ import { readClock } from "./vision/hud.js";
 import { RAIL } from "./vision/rail.js";
 import { GAUGE } from "./vision/gauge.js";
 import { FEED } from "./vision/feed.js";
-import { blame, CAUSE, Causes } from "./vision/cause.js";
+import { CAUSE, Causes } from "./vision/cause.js";
+import { filmOfAny } from "./vision/watcher.js";
 import { Tracker } from "./vision/track.js";
 import { Eyes, victims, whoseEyes } from "./vision/eyes.js";
 import { settle } from "./vision/settle.js";
@@ -118,19 +119,11 @@ export async function readAny(src, m, rect, { onProgress, signal, at = null, len
     tracker.end();
     const raw = films.sort((a, b) => b.to - b.from - (a.to - a.from))[0];
     if (!raw) throw new ReadError("not_seen");
-    const turf = raw.top <= 180 && (m.turf ?? raw.top > 170), L = turf ? 180 : 300, len = Math.round(Math.max(20, raw.to + L) * 10) / 10, like = likes(raw, art);
     raw.eyes = eyes.between(raw.zero, raw.from, raw.to);
-    const players = Array.from({ length: 8 }, (_, ord) => ({ ord, team: ord < 4 ? "us" : "them", deaths: null }));
-    const film = settle(raw, { rule: turf ? "turf" : "zones", duration: len, players });
-    if (!film) throw new ReadError("not_seen");
-    film.check = { ...film.check, seen: 0, of: 0, off: 0 };
-    delete film.check.kills;
-    const guns = weaponsOf(like), by = blame(causes.all().map((c) => ({ ...c, t: c.t - raw.zero + L })), film, (k) => art.get(guns[k]));
-    if (by.length) film.by = by;
-    const T = ([a, b]) => [Math.max(0, a + L), b + L], who = whoseEyes({ ready: film.ready, down: film.down }, { gauge: film.eyes?.gauge ?? [], ready: (raw.eyes?.ready ?? []).map(T) }, [[0, len]]);
-    // Whose eyes it was could not be told before now: the splats go to the other side of whoever is followed.
-    if (film.eyes && who !== null) film.eyes.kills = victims((raw.eyes?.kills ?? []).map((t) => t + L), film.down, who < 4 ? 0 : 1);
-    const start = raw.zero - L, deaths = film.down.map((l) => l.length);
+    raw.causes = causes.all().map((c) => ({ ...c, t: c.t - raw.zero }));
+    const turf = raw.top <= 180 && (m.turf ?? raw.top > 170), like = likes(raw, art), made = filmOfAny(raw, { turf, guns: weaponsOf(like), art });
+    if (!made) throw new ReadError("not_seen");
+    const { film, len, who, L } = made, start = raw.zero - L, deaths = film.down.map((l) => l.length);
     const told = await api.post("/api/films/recognise", { like, deaths, len, turf, at: at === null ? null : at + start * 1000 }).catch(() => ({ found: [], sure: false }));
     return { raw, like, film, start, len, turf, kind: raw.kind, who, weapons: weaponsOf(like), ...told };
   } finally {
