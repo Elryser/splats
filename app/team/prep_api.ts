@@ -7,6 +7,7 @@ import { stageList, versusTwin } from "../lexicon/stages.ts";
 import { winRate } from "../analyze/stats.ts";
 import type { Rule } from "../types.ts";
 import { opponentsNamed, teamMatchKeys } from "./team_api.ts";
+import { weakPoints } from "./scrim_report.ts";
 
 const RULES: Rule[] = ["zones", "tower", "rainmaker", "clams"];
 const BEST_OF = [3, 5, 7, 9];
@@ -90,6 +91,8 @@ export function prepPayload(repo: Repo, accountId: string, loc: Localizer, o: { 
         id: opp.id, name: opp.name, lead: opp.lead, matches: vsKeys.size, wins: winRate(vs).wins, losses: winRate(vs).losses,
         weapons: [...seen.values()].map((w) => ({ weaponId: w.weaponId, weaponName: loc.name("weapon", w.weaponId, w.weaponName), weaponImg: loc.img("weapon", w.weaponId), n: w.matches.size }))
           .sort((a, b) => b.n - a.n || a.weaponName.localeCompare(b.weaponName)).slice(0, 6),
+        /** 1.9.5: what the films of the matches against them showed, to make use of. */
+        weak: weakPoints(repo, accountId, vs),
       }
       : null,
   };

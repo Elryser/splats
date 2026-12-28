@@ -1220,3 +1220,7 @@ button.st-map:hover { outline: 2px solid var(--muted); outline-offset: 2px; } .s
   .sr-rec { display: none; }
   .sr-do { grid-column: 3; grid-row: 1 / 3; min-width: 0; }
 }
+.pp-weak-h { margin: 14px 0 0; font-size: 15px; }
+.pp-weak { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pp-weak li { padding: 11px 15px; border-radius: 14px; background: var(--surface-2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.pp-weak p { flex-basis: 100%; margin: 0; font-size: 13.5px; }

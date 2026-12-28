@@ -5,27 +5,30 @@ import { t } from "./i18n.js";
 
 export const W = 1200, H = 675;
 
-/** A blank image: the dark ground, the logo, and the player's name unless they hide it. Shared with the matches' (matchimg.js). */
-export async function paper(name, hideName) {
+/**
+ * A blank image: the dark ground, the logo, and the player's name unless they hide it. Shared with the matches' (matchimg.js) and the
+ * scrims' (setimg.js), which have their own size.
+ */
+export async function paper(name, hideName, w = W, hgt = H) {
   const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
+  c.width = w;
+  c.height = hgt;
   const g = c.getContext("2d");
   await document.fonts?.ready;
   const css = getComputedStyle(document.documentElement), font = css.getPropertyValue("--font").trim() || "sans-serif";
   const lime = css.getPropertyValue("--win").trim() || "#D6F53D", orange = css.getPropertyValue("--loss").trim() || "#FF8A4C";
   // Background: dark with two ink splashes.
   g.fillStyle = "#121019";
-  g.fillRect(0, 0, W, H);
+  g.fillRect(0, 0, w, hgt);
   const blob = (x, y, r, col) => {
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
     gr.addColorStop(0, col);
     gr.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = gr;
-    g.fillRect(0, 0, W, H);
+    g.fillRect(0, 0, w, hgt);
   };
-  blob(1050, 80, 420, "rgba(124, 58, 237, 0.35)");
-  blob(120, 640, 380, "rgba(198, 244, 50, 0.16)");
+  blob(w - 150, 80, 420, "rgba(124, 58, 237, 0.35)");
+  blob(120, hgt - 35, 380, "rgba(198, 244, 50, 0.16)");
   g.fillStyle = "#fff";
   g.textBaseline = "alphabetic";
   // The logo (white, 604 × 130); the typed name only if the file cannot be read.
@@ -39,16 +42,16 @@ export async function paper(name, hideName) {
     g.font = `700 24px ${font}`;
     g.fillStyle = "rgba(255,255,255,0.75)";
     g.textAlign = "right";
-    g.fillText(name, W - 60, 86);
+    g.fillText(name, w - 60, 86);
     g.textAlign = "left";
   }
   return { c, g, font, lime, orange };
 }
-export function foot(g, font) {
+export function foot(g, font, w = W, hgt = H) {
   g.font = `600 16px ${font}`;
   g.fillStyle = "rgba(255,255,255,0.45)";
   g.textAlign = "right";
-  g.fillText(t("app.notAffiliated"), W - 60, H - 40);
+  g.fillText(t("app.notAffiliated"), w - 60, hgt - 40);
   g.textAlign = "left";
 }
 
@@ -118,8 +121,8 @@ export async function drawRecap(card, hideName) {
   return c;
 }
 
-/** A canvas on screen with what to do of it: hide one's name, download, copy. `draw(hide)` gives the canvas. */
-export function imageBox(draw, fileName, onClose) {
+/** A canvas on screen with what to do of it: hide one's name, download, copy. `draw(hide)` gives the canvas; `label`: what is hidden. */
+export function imageBox(draw, fileName, onClose, label = t("share.hideName")) {
   const box = h("div", { class: "recap-box" }), hide = h("input", { type: "checkbox" });
   const show = async () => {
     const canvas = await draw(hide.checked);
@@ -127,7 +130,7 @@ export function imageBox(draw, fileName, onClose) {
     box.replaceChildren(
       canvas,
       h("div", { class: "patch-row" },
-        h("label", { class: "check" }, hide, t("share.hideName")),
+        h("label", { class: "check" }, hide, label),
         h("a", { class: "btn-small primary", href: canvas.toDataURL("image/png"), download: fileName }, t("share.download")),
         h("button", { type: "button", class: "btn-small", onClick: async (e) => {
           const button = e.target;

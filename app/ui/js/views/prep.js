@@ -48,7 +48,9 @@ function sheetCard(d, steps, toAir) {
 function theirCard(o) {
   return h("section", { class: "card" }, h("h2", {}, t("prep.play")), h("p", { class: "muted set-help" }, t("prep.playHelp", { n: o.matches })),
     h("div", { class: "pp-weapons" }, o.weapons.map((w) => h("div", {}, weaponIcon(w.weaponImg, w.weaponName, 38), h("strong", {}, w.weaponName),
-      h("span", { class: "num" }, t("state.of", { have: w.n, need: o.matches }))))));
+      h("span", { class: "num" }, t("state.of", { have: w.n, need: o.matches }))))),
+    // 1.9.5: what the films of your matches against them showed.
+    o.weak?.found.length ? [h("h3", { class: "pp-weak-h" }, t("report.theirs")), h("ul", { class: "pp-weak" }, o.weak.found.map((f) => h("li", {}, h("strong", {}, t(`film.n.${f.id}`)), o.weak.films > 1 ? h("span", { class: "muted num" }, t("report.of", { n: f.n, of: o.weak.films })) : null, h("p", { class: "muted" }, t(`film.use.${f.id}`)))))] : null);
 }
 
 /** The maps of the tournament: a box per map and rule. */

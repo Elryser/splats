@@ -7,6 +7,7 @@ import { accept, chainOf, eraName, ownersOf, type Proposal, proposals, refuse, r
 import { findTeams } from "./eras.ts";
 import { pairs, withWithout } from "./together.ts";
 import { facing } from "./against.ts";
+import { reportOf } from "./scrim_report.ts";
 import { topOfTeam } from "./top500_team.ts";
 import { withReplay } from "../analyze/replay_status.ts";
 import { paintHeavy, profilesByMap } from "../analyze/composition.ts";
@@ -215,8 +216,7 @@ export function setPayload(repo: Repo, accountId: string, id: string, loc: Local
   if (!set) return null;
   const opp = opponents.find((o) => o.sets.includes(id))!;
   const keys = new Set(set.matches.map((m) => m.key));
-  const rows = repo.allMatches({ accountId, modes: ["private"] }).filter((m) => keys.has(m.key))
-    .map((m) => withReplay(localizeRow(m, loc), patches));
+  const own = repo.allMatches({ accountId, modes: ["private"] }).filter((m) => keys.has(m.key)), rows = own.map((m) => withReplay(localizeRow(m, loc), patches));
   const { players } = setReport(set);
   const { rows: _rows, ...summary } = set;
   const teams = spanTeams(repo, accountId);
@@ -228,6 +228,8 @@ export function setPayload(repo: Repo, accountId: string, id: string, loc: Local
     team: mine ? { id: mine.id, name: mine.name } : null,
     opponent: { id: opp.id, name: nameOf(names(repo, accountId), opp), lead: opp.players[0]?.name ?? "?" },
     matches: rows,
+    /** 1.9.5: what the report for the coach adds. */
+    report: reportOf(repo, accountId, all.rows, set, own),
     players: players.map((p) => ({
       ...p,
       weapons: p.weapons.map((w) => ({ ...w, weaponName: loc.name("weapon", w.weaponId, w.weaponName), weaponImg: loc.img("weapon", w.weaponId) })),

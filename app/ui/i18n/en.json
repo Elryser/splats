@@ -5734,5 +5734,31 @@
     "left": "{n} are left, ranked by your record and theirs.",
     "leftOne": "{n} is left, ranked by your record and theirs.",
     "nothing": "No record yet on the maps that are left."
+  },
+  "report": {
+    "open": "Report for the coach",
+    "title": "Report of the scrim",
+    "help": "An image for you to send. No opponent is named.",
+    "hideNames": "Hide the team's names",
+    "opponent": "Opponent",
+    "each": "Each player, per match",
+    "kills": "Splats",
+    "deaths": "Deaths",
+    "specials": "Specials",
+    "usual": "usually {n}",
+    "new": "not enough scrims",
+    "review": "To look at together",
+    "noCode": "No replay code",
+    "close": "Lost by {n} points",
+    "late": "Knocked out at {time}",
+    "lost": "Lost",
+    "won": "Won by {n} points",
+    "wonOne": "Won by one point",
+    "closeOne": "Lost by one point",
+    "work": "What keeps coming back on your side",
+    "well": "What works",
+    "theirs": "Their weak points",
+    "of": "{n} matches of {of}",
+    "ofOne": "{n} match of {of}"
   }
 }

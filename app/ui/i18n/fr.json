@@ -5734,5 +5734,31 @@
     "left": "Il en reste {n} à jouer, classées selon votre bilan et le leur.",
     "leftOne": "Il en reste {n} à jouer, classée selon votre bilan et le leur.",
     "nothing": "Pas encore de bilan sur les maps qui restent."
+  },
+  "report": {
+    "open": "Rapport pour le coach",
+    "title": "Rapport du scrim",
+    "help": "Une image à envoyer toi-même. Aucun joueur adverse n'est nommé.",
+    "hideNames": "Masquer les pseudos de l'équipe",
+    "opponent": "Adversaire",
+    "each": "Chacun, par match",
+    "kills": "Éliminations",
+    "deaths": "Morts",
+    "specials": "Spéciaux",
+    "usual": "d'habitude {n}",
+    "new": "pas assez de scrims",
+    "review": "À revoir ensemble",
+    "noCode": "Pas de code replay",
+    "close": "Perdu de {n} points",
+    "late": "KO encaissé à {time}",
+    "lost": "Perdu",
+    "won": "Gagné de {n} points",
+    "wonOne": "Gagné d'un point",
+    "closeOne": "Perdu d'un point",
+    "work": "Ce qui revient chez vous",
+    "well": "Ce qui marche",
+    "theirs": "Leurs failles",
+    "of": "{n} matchs sur {of}",
+    "ofOne": "{n} match sur {of}"
   }
 }
