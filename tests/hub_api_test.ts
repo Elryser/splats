@@ -96,8 +96,14 @@ Deno.test("in words: every challenge and season achievement, in every language",
 
 Deno.test("Sunday at 20:00: once, not in the middle of a session, not for a week long gone", async () => {
   const app = await demo(), acc = app.accountId!, loc = { name: (_: string, __: string, n: string) => n } as Parameters<typeof weekNotice>[4];
-  const rows = app.repo.allMatches({ accountId: acc }).sort((a, b) => b.playedAt.localeCompare(a.playedAt)), last = new Date(Date.parse(rows[0].playedAt)), sunday = new Date(last.getFullYear(), last.getMonth(), last.getDate() + (7 - last.getDay()) % 7, 20, 5);
-  const ask = (d: Date) => weekNotice(app.repo, acc, 20, "fr-FR", loc, d), later = (h: number) => new Date(sunday.getTime() + h * 3_600_000);
+  // The last match on a Saturday, whatever the day of this test: on a Monday, the week in progress would hold too few of them.
+  const latest = Math.max(...app.repo.allMatches({ accountId: acc }).map((m) => Date.parse(m.playedAt))), back = ((new Date(latest).getDay() + 1) % 7) * 86_400_000;
+  const repo = new Proxy(app.repo, { get: (t, k) => {
+    const v = Reflect.get(t, k);
+    return k === "allMatches" ? (f: Parameters<typeof t.allMatches>[0]) => t.allMatches(f).map((m) => ({ ...m, playedAt: new Date(Date.parse(m.playedAt) - back).toISOString() })) : typeof v === "function" ? v.bind(t) : v;
+  } });
+  const rows = repo.allMatches({ accountId: acc }).sort((a, b) => b.playedAt.localeCompare(a.playedAt)), last = new Date(Date.parse(rows[0].playedAt)), sunday = new Date(last.getFullYear(), last.getMonth(), last.getDate() + (7 - last.getDay()) % 7, 20, 5);
+  const ask = (d: Date) => weekNotice(repo, acc, 20, "fr-FR", loc, d), later = (h: number) => new Date(sunday.getTime() + h * 3_600_000);
   assertEquals(ask(later(-60)), null, "the first look only remembers the day");
   assertEquals(ask(later(-1)), null);
   const a = ask(later(1))!;
