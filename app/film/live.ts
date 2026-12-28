@@ -53,6 +53,7 @@ export type Source = { name: string; kind: string };
 type Span = [number, number];
 export type Raw = {
   zero: number; from: number; to: number; top: number; down: Span[][]; ready: Span[][]; counts: (Span[] | null)[]; hold: Span[][]; blind: Span[]; ink: (number[] | null)[]; kind: string | null;
+  line?: Span[]; carry?: [number, number, number][]; charge?: Span[][] | null;
   art: ({ n: number; px: Uint8ClampedArray } | null)[]; eyes?: { gauge: Span[]; ready: Span[]; kills: number[] };
 };
 type Row = { t: number; dead: number[]; n: number[] };

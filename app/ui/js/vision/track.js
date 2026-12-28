@@ -1,8 +1,9 @@
 // Following a match picture after picture (1.9.5). The clock is the backbone: what it shows plus the time that passes always gives
 // the same sum, so a picture that does not fit (the map is open, a loading screen, something over the strip) is simply not used.
 // Times are in seconds from the moment the clock shows 0:00: -300 at the start of a ranked match, above 0 in overtime.
-import { CLAMS, iconAt, readClock, readCount, readIcons, SPACINGS, spacingScores, STRIP } from "./hud.js";
-import { hasRail, readFlag } from "./rail.js";
+import { CLAMS, iconAt, onIcon, readClock, readCount, readIcons, SPACINGS, spacingScores, STRIP } from "./hud.js";
+import { hasGoal, hasRail, readFlag, readMarker } from "./rail.js";
+import { readCharge } from "./charge.js";
 
 /** A clock read less surely than this is not a clock. */
 const SURE = 0.75;
@@ -14,6 +15,12 @@ const PALE = 0.12;
 const LOST = 12;
 /** Pictures before the two inks are known, and how often they are looked at again. */
 const INKS = 24, AGAIN = 120;
+/** How much closer to the colours of the other side the icons must be before the strip is said to have turned. */
+const TURNED = 14;
+/** Between two looks at the numbers of the special gauges, how long one stays true, and how fast a gauge fills at most, per second. */
+const CHARGE = 0.45, KEPT = 1.6, FILLS = 14;
+/** How much more gold than usual an icon shows when its player carries the Rainmaker or the power clam: it takes the place of the weapon. */
+const GOLD = 0.28;
 /** The kinds of counter: two boxes, the same a little higher, the line with its two flags, none. */
 export const KINDS = { zones: "box", clams: "clams", tower: "rail", rainmaker: "rail", turf: "none" };
 export const ICON = 32;
@@ -37,18 +44,25 @@ export class Tracker {
     this.now = null;
   }
 
-  /** The two counters, each with what is left, how sure it is and whether that side scores. */
+  /** The two counters, the one on the left first, each with what is left, how sure it is and whether that side has the objective; `mark`: where
+   * the tower or the Rainmaker is. @returns {any} */
   counts(px, rail, icons, m) {
     const kind = this.kind ?? null, votes = m?.votes ?? {};
     if (kind === "none") return [null, null];
-    if (rail && (kind === "rail" || (kind === null && hasRail(rail)))) {
+    // Once the boxes have been read for a while, a fence behind the strip is not taken for the line.
+    const boxes = Math.max(votes.box ?? 0, votes.clams ?? 0);
+    if (rail && (kind === "rail" || (kind === null && boxes < 20 + 2 * (votes.rail ?? 0))) && (hasRail(rail) || kind === "rail")) {
       if (!hasRail(rail)) return [null, null];
       votes.rail = (votes.rail ?? 0) + 1;
-      return [0, 1].map((s) => {
-        const ink = m?.inks?.[s] ?? frameInk(icons, s), f = ink && readFlag(rail, s, ink);
-        return f ? { n: f.n, sure: f.sure, hold: null } : null;
-      });
+      if (votes.rail % 8 === 1 && hasGoal(rail)) votes.goal = (votes.goal ?? 0) + 8;
+      const inks = [0, 1].map((s) => m?.inks?.[m.turned ? 1 - s : s] ?? frameInk(icons, s)), mark = readMarker(rail, inks);
+      return Object.assign([0, 1].map((s) => {
+        const f = inks[s] && readFlag(rail, s, inks[s]);
+        return f ? { n: f.n, sure: f.sure, hold: mark ? mark.side === s : null } : null;
+      }), { mark: mark?.at ?? null });
     }
+    // The line, but something is over it: it is not two boxes for all that.
+    if (kind === null && (votes.rail ?? 0) > 8 + 2 * boxes) return [null, null];
     const at = (up) => [readCount(px, 0, up), readCount(px, 1, up)], sure = (l) => l.reduce((n, c) => n + (c?.sure ?? 0), 0);
     if (kind) return at(kind === "clams" ? CLAMS : 0);
     // Which of the two heights: what most pictures say so far.
@@ -96,32 +110,97 @@ export class Tracker {
     return this.keep(t, px, rail, icons, spacing, over ? null : hud.clock.sec);
   }
 
-  /** The eight icons are those of this match: each one grey, or in its team's ink, or paler. */
+  /** The eight icons are those of this match: each one grey, or in its team's ink, or paler; whichever side the camera is on. */
   same(icons, m) {
     if (!m.inks?.[0] || !m.inks[1]) return false;
-    let fit = 0, up = 0;
-    icons.forEach((i, k) => {
-      const ink = m.inks[k < 4 ? 0 : 1], d = ink.map((v) => 255 - v), dd = d.reduce((x, v) => x + v * v, 1);
-      if (i.dead > 0.45) return void fit++;
-      const p = i.ink.reduce((x, v, q) => x + (v - ink[q]) * d[q], 0) / dd, off = Math.hypot(...i.ink.map((v, q) => v - ink[q] - p * d[q]));
-      if (p > -0.2 && p < 0.9 && off < 46) {
-        fit++;
-        up++;
-      }
+    return [0, 1].some((turn) => {
+      let fit = 0, up = 0;
+      icons.forEach((i, k) => {
+        if (i.dead > 0.45) return void fit++;
+        const { p, off } = toInk(i.ink, m.inks[k < 4 ? turn : 1 - turn]);
+        if (p > -0.2 && p < 0.9 && off < 46) {
+          fit++;
+          up++;
+        }
+      });
+      return fit >= 7 && up >= 1;
     });
-    return fit >= 7 && up >= 1;
+  }
+
+  /**
+   * Whether the sides have changed places: the side of the player whose eyes the picture shows is always on the left, and whoever watches a
+   * replay or a private battle goes from one player to another. The inks tell. @param {any[]} icons @param {any} m
+   */
+  turn(icons, m) {
+    m.first ??= [null, null];
+    if (!m.first[0] || !m.first[1]) {
+      const a = frameInk(icons, 0), b = frameInk(icons, 1);
+      if (a && b) m.first = [a, b];
+    }
+    const [a, b] = m.inks?.[0] && m.inks[1] ? m.inks : m.first;
+    if (!a || !b) return m.turned = false;
+    let gap = 0, n = 0;
+    icons.forEach((i, k) => {
+      if (i.dead > -0.1) return;
+      const far = (ink) => {
+        const { p, off } = toInk(i.ink, ink);
+        return off + Math.max(0, -0.15 - p, p - 0.9) * 200;
+      };
+      gap += (far(a) - far(b)) * (k < 4 ? 1 : -1);
+      n++;
+    });
+    if (n && Math.abs(gap) / n > TURNED) m.turned = gap > 0;
+    return !!m.turned;
   }
 
   /** A picture that belongs to the match: what it shows is written down. `sec`: the clock, null in overtime. */
   keep(t, px, rail, icons, spacing, sec) {
-    const cur = this.cur, counts = this.counts(px, rail, icons, cur), over = sec === null;
+    const cur = this.cur, over = sec === null, turned = this.turn(icons, cur), seen = this.counts(px, rail, icons, cur), at = seen.mark ?? null;
     cur.last = t;
-    const row = { t, dead: icons.map((i) => i.dead), ink: icons.map((i) => i.ink), n: counts.map((c) => (c && c.sure > 0.5 ? c.n : -1)), sure: counts.map((c) => c?.sure ?? 0), hold: counts.map((c) => (c ? c.hold : null)) };
+    // From here on each side has its own places, 0 to 3 and 4 to 7, whichever way the strip is turned.
+    const place = (k) => (turned ? (k + 4) % 8 : k), mine = icons.map((_, k) => icons[place(k)]), counts = turned ? [seen[1], seen[0]] : seen;
+    const row = { t, dead: mine.map((i) => i.dead), ink: mine.map((i) => i.ink), n: counts.map((c) => (c && c.sure > 0.5 ? c.n : -1)), sure: counts.map((c) => c?.sure ?? 0), hold: counts.map((c) => (c ? c.hold : null)), at: at === null ? null : turned ? -at : at, bear: null, charge: null };
+    if (rail && this.kind !== "none") row.bear = this.bearer(px, spacing, row, cur, place);
+    if (t - (cur.charged ?? -9) > CHARGE || t < cur.charged) {
+      cur.charged = t;
+      row.charge = this.charges(px, spacing, row, cur, place);
+    }
     cur.rows.push(row);
     if (cur.rows.length === INKS || cur.rows.length % AGAIN === 0) cur.inks = [inkOf(cur.rows, [0, 1, 2, 3]), inkOf(cur.rows, [4, 5, 6, 7])];
-    for (let k = 0; k < 8; k++) if (row.dead[k] < -0.5 && t - cur.art[k].at > 0.45 && cur.art[k].n < 60) addArt(cur.art[k], px, k, spacing, t);
-    this.now = { t, sec: sec ?? Math.max(0, Math.round(cur.zero - t - 0.5)), zero: cur.zero, over: over && t > cur.zero - 1.5, running: cur.running, down: row.dead.map((v) => v > 0.45), counts: row.n, hold: row.hold };
+    for (let k = 0; k < 8; k++) if (row.dead[k] < -0.5 && t - cur.art[k].at > 0.45 && cur.art[k].n < 60) if (row.bear !== k) addArt(cur.art[k], px, place(k), spacing, t);
+    this.now = { t, sec: sec ?? Math.max(0, Math.round(cur.zero - t - 0.5)), zero: cur.zero, over: over && t > cur.zero - 1.5, running: cur.running, down: row.dead.map((v) => v > 0.45), counts: row.n, hold: row.hold, at: row.at, bear: row.bear, turned };
     return this.now;
+  }
+
+  /** Who carries the Rainmaker or the power clam, or null. @param {ArrayLike<number>} px @param {number} spacing @param {any} row @param {any} m @param {(k: number) => number} place */
+  bearer(px, spacing, row, m, place) {
+    let best = null;
+    for (let k = 0; k < 8; k++) {
+      const ink = (m.inks ?? m.first)?.[k < 4 ? 0 : 1];
+      // In a yellow ink nothing tells the fish from the icon.
+      if (row.dead[k] > -0.1 || !ink || isGold(ink[0], ink[1], ink[2])) continue;
+      const a = m.art[k], usual = a.n >= 3 ? (a.gold ??= { n: 0, v: 0 }).n === a.n ? a.gold.v : (a.gold = { n: a.n, v: goldOf(a.sum, a.n) }).v : null;
+      if (usual === null) continue;
+      const g = goldAt(px, place(k), spacing);
+      if (g - usual > GOLD && (!best || g - usual > best.v)) best = { k, v: g - usual };
+    }
+    return best?.k ?? null;
+  }
+
+  /** The special gauges written above the icons, once two looks agree. @param {ArrayLike<number>} px @param {number} spacing @param {any} row @param {any} m @param {(k: number) => number} place */
+  charges(px, spacing, row, m, place) {
+    m.gauges ??= Array.from({ length: 8 }, () => null);
+    let some = false;
+    const out = m.gauges.map((g, k) => {
+      const c = readCharge(px, place(k), spacing, (m.inks ?? m.first)?.[k < 4 ? 0 : 1]);
+      if (!c) return null;
+      // It fills little by little, or starts again.
+      const fits = g && row.t - g.t < KEPT && row.t >= g.t && c.n >= g.n - 1 && c.n <= g.n + 2 + FILLS * (row.t - g.t);
+      m.gauges[k] = { n: c.n, t: row.t, ok: fits };
+      some ||= !!fits;
+      return fits ? c.n : null;
+    });
+    return some ? out : null;
   }
 
   /** Nothing more is coming, or the match is over. Gives the match to onMatch and returns it. */
@@ -136,6 +215,34 @@ export class Tracker {
     this.onMatch(film, m);
     return film;
   }
+}
+
+/** Where a colour is on the way from an ink to white (0: the ink, 1: white), and how far from that way. */
+function toInk(c, ink) {
+  const d = ink.map((v) => 255 - v), dd = d.reduce((x, v) => x + v * v, 1), p = c.reduce((x, v, q) => x + (v - ink[q]) * d[q], 0) / dd;
+  return { p, off: Math.hypot(...c.map((v, q) => v - ink[q] - p * d[q])) };
+}
+/** The gold of the Rainmaker and of the clams: as much green as red, no blue. */
+const isGold = (r, g, b) => r > 120 && g > r * 0.72 && g < r * 1.12 && b < r * 0.5;
+/** How much gold there is where the weapon is, on the average icon or on a picture. */
+function goldOf(sum, n) {
+  let c = 0;
+  for (const i of HANDS) if (isGold(sum[i * 3] / n, sum[i * 3 + 1] / n, sum[i * 3 + 2] / n)) c++;
+  return c / HANDS.length;
+}
+/** The places of the icon where the weapon is. */
+const HANDS = Array.from({ length: ICON * ICON }, (_, i) => i).filter((i) => {
+  const x = i % ICON, y = Math.floor(i / ICON);
+  return y >= 9 && y < 26 && onIcon((x + 0.5) * (64 / ICON), (y + 0.5) * (64 / ICON));
+});
+function goldAt(px, slot, spacing) {
+  const { x, s } = iconAt(slot, spacing), bottom = 74 - (64 - s) * 0.25;
+  let c = 0;
+  for (const i of HANDS) {
+    const y = Math.round(bottom - s + ((Math.floor(i / ICON) + 0.5) / ICON) * s), p = (y * STRIP.w + Math.round(x - 0.52 * s + (((i % ICON) + 0.5) / ICON) * 1.04 * s)) * 4;
+    if (isGold(px[p], px[p + 1], px[p + 2])) c++;
+  }
+  return c / HANDS.length;
 }
 
 /** The icon of a player at rest, brought to the same size whatever the spacing, added to the ones before. */
@@ -233,7 +340,7 @@ export function descent(points) {
   return right / seen.length > 0.6 ? out : null;
 }
 
-/** From the pictures of a match to its film: who was down and when, whose special was ready, the counters, what was not seen. */
+/** From the pictures of a match to its film: who was down and when, whose special was ready, the counters, what was not seen. @param {any} m @returns {any} */
 export function finish(m) {
   const rows = m.rows, z = m.zero, at = ([a, b]) => [r1(a - z), r1(b - z)], end = rows.at(-1).t;
   const pace = median(rows.slice(1).map((r, i) => r.t - rows[i].t));
@@ -254,9 +361,25 @@ export function finish(m) {
   }
   const counts = [0, 1].map((q) => descent(rows.map((r) => ({ t: r.t, n: r.n[q], sure: r.sure[q] })))?.map(([t, n]) => [r1(t - z), n]) ?? null);
   const hold = [0, 1].map((q) => (counts[q] ? stretches(rows, (r) => r.hold[q] === true, { hole: 1, least: 0.6 }).map(([a, b]) => at([a, Math.min(b + pace, end)])) : []));
+  // Who has the Rainmaker or the clam in hand, where the objective is, and the special gauges when they are written.
+  const carry = [], line = [], charge = Array.from({ length: 8 }, () => []);
+  for (let k = 0; k < 8; k++) for (const [a, b] of stretches(rows, (r) => r.bear === k, { hole: 1.2, least: 1.2 })) carry.push([...at([a, Math.min(b + pace, end)]), k]);
+  for (const r of rows) {
+    if (r.at !== null && r.at !== undefined && (!line.length || Math.abs(r.at - line.at(-1)[1]) >= 2.5)) line.push([r1(r.t - z), Math.round(r.at)]);
+    r.charge?.forEach((n, k) => {
+      const l = charge[k].at(-1), s = r1(r.t - z);
+      if (n !== null && (!l || Math.abs(n - l[1]) >= 5 || s - l[0] >= 6)) charge[k].push([s, n]);
+    });
+  }
+  const goals = (m.votes?.goal ?? 0) > (m.votes?.rail ?? 0) * 0.3 || (m.votes?.rail && carry.reduce((n, [a, b]) => n + b - a, 0) > 4);
   const blind = rows.slice(1).flatMap((r, i) => (r.t - rows[i].t > Math.max(1.5, pace * 4) ? [at([rows[i].t, r.t])] : []));
   return {
-    zero: z, from: r1(rows[0].t - z), to: r1(end - z), top: m.top, down, ready, counts, hold, blind, ink: inks, kind: Object.entries(m.votes ?? {}).filter(([, n]) => n >= rows.length * 0.2).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+    zero: z, from: r1(rows[0].t - z), to: r1(end - z), top: m.top, down, ready, counts, hold, blind, ink: inks, kind: kindOf(m.votes ?? {}, rows.length, goals), carry: carry.sort((a, b) => a[0] - b[0]), line, charge: charge.some((l) => l.length) ? charge : null,
     art: m.art.map((a) => (a.n >= 3 ? { n: a.n, px: Uint8ClampedArray.from(a.sum, (v) => v / a.n) } : null)),
   };
+}
+/** The kind of counter most pictures showed; with the goals of the Rainmaker or somebody carrying it, that mode for sure. */
+function kindOf({ goal: _goal, ...votes }, n, goals) {
+  const k = Object.entries(votes).filter(([, v]) => v >= n * 0.2).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  return k === "rail" && goals ? "rainmaker" : k;
 }

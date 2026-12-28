@@ -17,6 +17,12 @@ export function iconAt(slot, s) {
   return slot < 4 ? { x: MID - (FIRST + (3 - slot) * s), s } : { x: MID + FIRST + (slot - 4) * (BOTH - s), s: BOTH - s };
 }
 
+/** The part of an icon's square that is the icon, in 64ths of its side: a pointed head, then the body. @param {number} X @param {number} Y */
+export function onIcon(X, Y) {
+  const d = Math.abs(X - 32.5);
+  return (Y < 40 && d < 4 + (Y - 3) * 0.93 && d < 29) || (Y >= 40 && Y < 62 && d < 21);
+}
+
 const lin = (a, x) => {
   const i = Math.floor(x), f = x - i;
   return i < 0 || i >= a.length - 1 ? 0 : a[i] * (1 - f) + a[i + 1] * f;
@@ -62,13 +68,14 @@ const median = (list) => {
 export function readIcon(px, slot, spacing) {
   const { x, s } = iconAt(slot, spacing), w = 0.3 * s, k = s / 64;
   const x0 = Math.round(x - w), x1 = Math.round(x + w), y0 = Math.round(66 - 7 * k), y1 = Math.round(66 + 6 * k);
-  let n = 0, grey = 0, vivid = 0, white = 0;
+  let n = 0, grey = 0, vivid = 0, white = 0, black = 0;
   const r = [], g = [], b = [];
   for (let y = y0; y < y1; y++) {
     for (let q = x0; q < x1; q++) {
       const p = (y * W + q) * 4, R = px[p], G = px[p + 1], B = px[p + 2], hi = Math.max(R, G, B), c = hi - Math.min(R, G, B);
       n++;
       if (c < 34 && hi < 175) grey++;
+      if (c < 34 && hi < 60) black++;
       if (c > 80 && hi > 95) vivid++;
       if (hi > 185) white++;
       r.push(R);
@@ -76,7 +83,9 @@ export function readIcon(px, slot, spacing) {
       b.push(B);
     }
   }
-  return { dead: (grey - vivid - white * 0.5) / n, ink: [median(r), median(g), median(b)] };
+  // An icon that shines may be grey as well, under a grey weapon: only one that is down has black in it.
+  const dead = (grey - vivid - white * 0.5) / n;
+  return { dead: black / n < 0.07 ? Math.min(dead, 0.3) : dead, ink: [median(r), median(g), median(b)] };
 }
 
 /** How full each of the 5 x 7 zones of a rectangle is, slightly turned (`rot`), on a map of 0 to 1. */

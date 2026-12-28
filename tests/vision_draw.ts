@@ -17,9 +17,11 @@ const DIGITS = [
   "3e0.ff8.1ffc.3ffe.3e3e.3c1e.3c1e.3c1e.3e3e.1ffc.ff8.ff8.3ffc.3e3e.7c1e.7c1f.7c1f.7c1f.7c3e.3ffe.3ffc.1ff8.7f0",
   "3c0.ff0.1ff8.3ffc.3e3c.3c3e.7c1e.7c1e.7c1f.7c3f.3c3f.3fff.1fff.1fff.7de.1e.1e.3e.107c.1ffc.1ff8.1ff0.fc0",
 ].map((s) => s.split(".").map((v) => parseInt(v, 16)));
+/** The 4 of the small numbers, open at the top. */
+const OPEN4 = Array.from({ length: 23 }, (_, y) => Array.from({ length: 15 }, (_, x) => (y < 17 && x > 0 && x < 5) || (x > 9 && x < 14 && y > 6) || (y > 11 && y < 17 && x > 0) ? 1 << (14 - x) : 0).reduce((a, b) => a | b, 0));
 type C = [number, number, number];
 export type Place = "up" | "down" | "ready";
-export type Look = { sec: number; places: Place[]; spacing?: number; inks?: [C, C]; counts?: [number, number] | null; hold?: 0 | 1 | null; seed?: number; map?: boolean; /** larger digits, as in the last seconds */ late?: boolean; /** a word instead of the clock, on a box filled that much */ over?: number; /** the counters that much higher */ higher?: number };
+export type Look = { sec: number; places: Place[]; spacing?: number; inks?: [C, C]; counts?: [number, number] | null; hold?: 0 | 1 | null; seed?: number; map?: boolean; /** larger digits, as in the last seconds */ late?: boolean; /** a word instead of the clock, on a box filled that much */ over?: number; /** the counters that much higher */ higher?: number; /** the special gauges, written above the icons */ charges?: (number | null)[]; /** the place of whoever carries the Rainmaker */ bear?: number };
 
 /** One strip, RGBA, on a moving background. */
 export function draw(o: Look): Uint8ClampedArray {
@@ -50,8 +52,20 @@ export function draw(o: Look): Uint8ClampedArray {
     for (let y = 0; y < 36 * f; y++) rect(x - y * 0.75, 76 - 62 * f + y, x + y * 0.75, 77 - 62 * f + y, body);
     rect(x - 0.37 * z, 76 - 26 * f, x + 0.37 * z, 76, body);
     rect(x - 14 * f, 40, x + 14 * f, 40 + 14 * f, st === "down" ? [120, 120, 122] : [230, 230, 232]);
+    // Whoever carries the Rainmaker shows it in place of the weapon.
+    if (o.bear === k) for (let y = 34; y < 60; y++) for (let u = -20; u < 20; u++) if (Math.hypot(u / 20, (y - 47) / 13) < 1) put(x + u * f, y, [206, 190, 24]);
     if (st === "down") for (let d = -24 * f; d < 24 * f; d++) for (const e of [1, -1]) rect(x + d - 2, 48 + d * e - 2, x + d + 2, 48 + d * e + 2, [110, 110, 112]);
   }
+  o.charges?.forEach((n, k) => {
+    if (n === null) return;
+    const text = String(n), c = 0.75, x0 = iconAt(k, s).x + 14 - (text.length * 12) / 2, ink = inks[k < 4 ? 0 : 1];
+    for (const [r, col] of [[2, [252, 252, 252]], [0, ink]] as [number, C][]) {
+      [...text].forEach((ch, i) => {
+        const g = ch === "4" ? OPEN4 : DIGITS[Number(ch)];
+        for (let v = 0; v < 23 * c; v++) for (let u = 0; u < 15 * c; u++) if ((g[Math.floor(v / c)] >> (14 - Math.floor(u / c))) & 1) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) put(x0 + i * 12 + u + a, 14 + v + b, col);
+      });
+    }
+  });
   rect(357, 30, 440, 70, [24, 24, 28]);
   const m = Math.floor(o.sec / 60), q = String(o.sec % 60).padStart(2, "0");
   if (o.over !== undefined) {
@@ -123,7 +137,7 @@ export function drawFeed(rows: [string | null, string | null], o: { seed?: numbe
 }
 
 /** The line of Tower Control and Rainmaker: what is left to each side, 100 for a side without a flag; null for no line at all. */
-export function drawRail(left: [number, number] | null, o: { seed?: number; inks?: [C, C]; tower?: number } = {}): Uint8ClampedArray {
+export function drawRail(left: [number, number] | null, o: { seed?: number; inks?: [C, C]; tower?: number; /** the side that has it */ held?: 0 | 1; /** the ends taken by the goals of the Rainmaker */ goals?: boolean } = {}): Uint8ClampedArray {
   const { px, put } = board(RAIL.w, RAIL.h, o.seed ?? 5), inks = o.inks ?? [[225, 107, 54], [62, 64, 196]];
   if (!left) return px;
   const disc = (cx: number, cy: number, rx: number, ry: number, c: C, hole = 0) => {
@@ -137,7 +151,14 @@ export function drawRail(left: [number, number] | null, o: { seed?: number; inks
     disc(x, 18.6, 14, 14, [14, 14, 16]);
     disc(x, 18.6, 7, 7, inks[i]);
   });
-  disc(310 + (o.tower ?? 0) * 297, 18.6, 12, 12, [250, 250, 250]);
+  if (o.goals) {
+    [12.6, 606.4].forEach((x, i) => {
+      for (let y = 5; y < 31; y++) for (let u = -16; u <= 16; u++) if (Math.abs(u) < 9.5 + (y - 5) * 0.27) put(x + u, y, y < 10 || y > 27 ? [250, 250, 250] : inks[i].map((v) => v + (255 - v) * 0.25) as C);
+    });
+  }
+  const now = 310 + (o.tower ?? 0) * 297;
+  disc(now, 19, 14.4, 14.4, o.held === undefined ? [250, 250, 250] : inks[o.held]);
+  disc(now, 19, o.held === undefined ? 11.4 : 7, o.held === undefined ? 11.4 : 7, o.held === undefined ? [128, 128, 0] : [250, 250, 250]);
   left.forEach((n, side) => {
     if (n >= 100) return;
     const cx = 310 + (side ? -1 : 1) * ((100 - n) / 100) * 297, text = String(n);

@@ -5,7 +5,10 @@
  * @typedef {[number, number]} Span from, to: seconds of the match
  * @typedef {{ v: number, len: number, who: (number | null)[], sure: boolean[], down: Span[][], ready: Span[][], counts: ([number, number][] | null)[] | null,
  *   hold: Span[][], blind: Span[], ink: (number[] | null)[], check: { seen: number, of: number, off: number, covered: number, kills?: number[] },
- *   eyes?: { gauge: [number, number][], kills: [number, number | null][] } | null }} Film `eyes`: the special gauge of the player whose eyes the
+ *   eyes?: { gauge: [number, number][], kills: [number, number | null][] } | null,
+ *   line?: [number, number][], carry?: [number, number, number][], charge?: [number, number][][] }} Film `line`: where the tower or the Rainmaker is, 100 at
+ *   the goal your side pushes to, -100 at the other; `carry`: who has the Rainmaker or the power clam, by place; `charge`: the special gauges when
+ *   the game wrote them, in percent, by place; `eyes`: the special gauge of the player whose eyes the
  *   picture shows (percent), and each of their splats with the place that went down
  * @typedef {{ t: number, back: number, k: number, side: number }} Death
  * @typedef {{ from: number, to: number, us: number, them: number, list: Death[], result: "won" | "lost" | "even" }} Fight

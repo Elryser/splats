@@ -59,7 +59,8 @@ export function settle(raw, match, like = null, anySide = false) {
   if (anySide) {
     // The game's replay through the eyes of one of theirs: their team is then on the left.
     const turn = (l) => [...l.slice(4), ...l.slice(0, 4)], pair = (l) => [l[1], l[0]], a = settle(raw, match, like);
-    const b = settle({ ...raw, down: turn(raw.down), ready: turn(raw.ready), counts: pair(raw.counts), hold: pair(raw.hold), ink: pair(raw.ink), art: raw.art ? turn(raw.art) : raw.art }, match, like && ((k, p) => like((k + 4) % 8, p)));
+    const b = settle({ ...raw, down: turn(raw.down), ready: turn(raw.ready), counts: pair(raw.counts), hold: pair(raw.hold), ink: pair(raw.ink), art: raw.art ? turn(raw.art) : raw.art,
+      charge: raw.charge ? turn(raw.charge) : null, line: raw.line?.map(([t, v]) => [t, -v]), carry: raw.carry?.map(([x, y, k]) => [x, y, (k + 4) % 8]) }, match, like && ((k, p) => like((k + 4) % 8, p)));
     return a && b && b.check.off < a.check.off - 2 ? b : a;
   }
   const L = lengthOf(match.rule), len = match.duration, us = match.players.filter((p) => p.team === "us"), them = match.players.filter((p) => p.team === "them");
@@ -97,9 +98,13 @@ export function settle(raw, match, like = null, anySide = false) {
     const e = raw.eyes;
     return e && (e.gauge.length || e.kills.length) ? { gauge: e.gauge.map(([t, v]) => [T(t), v]).filter(([t], i, l) => i === l.length - 1 || l[i + 1][0] !== t), ready: inside(e.ready), kills: e.kills.filter((t) => t + L > -0.5 && t + L < len + 1.5).map(T) } : null;
   }
+  const during = (l) => l.filter(([t]) => t + L >= -0.2 && t + L <= len + 0.2).map(([t, n]) => [T(t), n]);
+  // Where the objective is, who carries it, and the special gauges when the game wrote them: only what was seen.
+  const line = during(raw.line ?? []), carry = (raw.carry ?? []).flatMap(([x, y, k]) => inside([[x, y]]).map((s) => [...s, k])), charge = raw.charge?.map(during);
   const kills = eyes ? victims(eyes.kills, down, 0) : [], me = eyes ? us[mine]?.kills ?? null : null;
   return {
     eyes: eyes ? { gauge: eyes.gauge, kills } : null, v: 1, len, who, sure: [a.sure, b.sure], down, ready, counts: counts[0] || counts[1] ? counts : null, hold: raw.hold.map(inside), blind: holes, ink: raw.ink,
+    ...(line.length > 3 ? { line } : {}), ...(carry.length ? { carry } : {}), ...(charge?.some((l) => l.length) ? { charge } : {}),
     check: { seen, of, off, covered: Math.round(covered * 100) / 100, ...(me !== null ? { kills: [kills.length, me] } : {}) },
   };
 }

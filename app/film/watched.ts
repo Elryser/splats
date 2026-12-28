@@ -13,8 +13,8 @@ export type Subject = Pick<MatchRow, "key" | "rule" | "outcome" | "durationSec" 
 
 const RULES: Rule[] = ["turf", "zones", "tower", "rainmaker", "clams"];
 export const isWatched = (key: string) => key.startsWith("w-");
-/** The mode the counters point at; the line is the same in two modes, and Tower Control is the one said first. */
-export const ruleOf = (kind: unknown, turf: boolean): Rule => (turf ? "turf" : kind === "rail" ? "tower" : kind === "clams" ? "clams" : "zones");
+/** The mode the counters point at; the line is the same in two modes, and Tower Control is the one said unless a goal or a carrier was seen. */
+export const ruleOf = (kind: unknown, turf: boolean): Rule => (turf ? "turf" : kind === "rail" ? "tower" : kind === "rainmaker" ? "rainmaker" : kind === "clams" ? "clams" : "zones");
 
 const word = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\p{Cc}/gu, " ").trim().slice(0, max) : "");
 /** What a page or the live reading says of a match watched, in its bounds; null when it is not one. */

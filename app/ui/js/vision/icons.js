@@ -1,20 +1,15 @@
 // Which weapon is on an icon of the strip (1.9.5): the picture read, averaged over the match, against the weapons' own pictures
 // (the ones SplatNet gave, already on the PC). What is compared is what differs from the team's ink, so the colours of the match
 // do not matter.
+import { onIcon } from "./hud.js";
 import { ICON } from "./track.js";
 
 const N = ICON, PAD = 6, M = N + 2 * PAD;
 /** Where the weapon's picture sits on the icon, for an icon N wide: measured on real footage. */
 const SIZE = (66 / 64) * N, CX = N / 2, CY = (36 / 64) * N;
 
-/** The part of the square that belongs to the icon: a pointed head, then the body. */
-const INSIDE = new Uint8Array(N * N);
-for (let y = 0; y < N; y++) {
-  for (let x = 0; x < N; x++) {
-    const X = (x + 0.5) * (64 / N), Y = (y + 0.5) * (64 / N), d = Math.abs(X - 32.5);
-    INSIDE[y * N + x] = (Y < 40 && d < 4 + (Y - 3) * 0.93 && d < 29) || (Y >= 40 && Y < 62 && d < 21) ? 1 : 0;
-  }
-}
+/** The part of the square that belongs to the icon. */
+const INSIDE = Uint8Array.from({ length: N * N }, (_, i) => (onIcon(((i % N) + 0.5) * (64 / N), (Math.floor(i / N) + 0.5) * (64 / N)) ? 1 : 0));
 
 /** A weapon's picture made ready: brought to the icon's size, colours multiplied by their opacity. */
 export function prepare({ data, width, height }) {

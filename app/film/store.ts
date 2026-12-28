@@ -69,10 +69,21 @@ export function cleanFilm(raw: unknown, seats: Seat[], len: number): Film | null
     });
     return l.length ? l : null;
   };
+  /** Times with a number: where the objective is, or a special gauge. */
+  const marks = (v: unknown, lo: number, hi: number, max: number): [number, number][] => (Array.isArray(v) ? v.slice(0, max) : []).flatMap((x) => {
+    const t = num(x?.[0], 0, len), n = num(x?.[1], lo, hi);
+    return t === null || n === null ? [] : [[t, Math.round(n)] as [number, number]];
+  });
+  const line = marks(r.line, -100, 100, 400), charge = Array.isArray(r.charge) && r.charge.length === 8 ? r.charge.map((l) => marks(l, 1, 99, 120)) : [];
+  const carry = (Array.isArray(r.carry) ? r.carry.slice(0, 80) : []).flatMap((x) => {
+    const k = x?.[2];
+    return Number.isInteger(k) && k >= 0 && k < 8 ? spans([x], len).map(([a, b]) => [a, b, k] as [number, number, number]) : [];
+  });
   const counts = Array.isArray(r.counts) ? [count(r.counts[0]), count(r.counts[1])] : null, c = (r.check ?? {}) as Record<string, unknown>;
   return {
     eyes: cleanEyes(r.eyes, len), v: 1, len, who, sure: [0, 1].map((k) => (r.sure as unknown[])?.[k] === true), down: eight(r.down), ready: eight(r.ready),
     counts: counts?.some((x) => x) ? counts : null, hold: [0, 1].map((k) => spans((r.hold as unknown[])?.[k], len)), blind: spans(r.blind, len),
+    ...(line.length ? { line } : {}), ...(carry.length ? { carry } : {}), ...(charge.some((l) => l.length) ? { charge } : {}),
     ink: [0, 1].map((k) => {
       const i = (r.ink as unknown[])?.[k];
       return Array.isArray(i) && i.length === 3 && i.every((x) => num(x, 0, 255) !== null) ? i.map((x) => Math.round(x as number)) : null;

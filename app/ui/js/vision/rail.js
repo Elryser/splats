@@ -10,16 +10,97 @@ const W = RAIL.w, MID = 310, HALF = 297, ENDS = [{ x: 12.6, y: 18.6 }, { x: 606.
 /** The flag's body and the number on it, from its centre. */
 const BODY = { top: 60, bottom: 90, half: 25, over: 28, free: 41 }, BOX = { w: 54, h: 34, y: 59 }, DW = 14, DH = 21.8;
 
-/** Whether the line is on the picture: the dark rings at its two ends. */
-export function hasRail(px) {
-  return ENDS.every(({ x, y }) => {
-    let dark = 0;
-    for (let i = 0; i < 16; i++) {
-      const p = (Math.round(y + RING * Math.sin((i * Math.PI) / 8)) * W + Math.round(x + RING * Math.cos((i * Math.PI) / 8))) * 4;
-      if (Math.max(px[p], px[p + 1], px[p + 2]) < 78) dark++;
+const at = (x, y) => (Math.round(y) * W + Math.round(x)) * 4, light = (px, p) => Math.max(px[p], px[p + 1], px[p + 2]), pale = (px, p) => Math.min(px[p], px[p + 1], px[p + 2]);
+/** The share of a circle's points for which `on` holds. */
+function around(px, x, y, r, on, n = 16) {
+  let c = 0;
+  for (let i = 0; i < n; i++) {
+    const p = at(x + r * Math.cos((i * 2 * Math.PI) / n), y + r * Math.sin((i * 2 * Math.PI) / n));
+    if (on(p)) c++;
+  }
+  return c / n;
+}
+/** A goal of Rainmaker: a trapezium in its ink between a white crest and a white base. It stands on the way, then takes the place of the end. */
+function goal(px, x) {
+  let top = 0, low = 0;
+  for (let d = -8; d <= 8; d += 2) {
+    if (x + d < 0 || x + d >= W) return false;
+    if (pale(px, at(x + d, 7)) > 165) top++;
+    // Wider than the crest: the ring of the objective is not.
+    if ([29, 30, 31].some((y) => pale(px, at(Math.min(Math.max(x + d * 1.8, 0), W - 1), y)) > 160)) low++;
+  }
+  if (top < 7 || low < 8) return false;
+  // Ink between the two, and neither goes on around it: a light wall does.
+  const p = at(x, 21), out = [[-15, 7], [15, 7], [0, 1]].filter(([d, y]) => x + d >= 0 && x + d < W && pale(px, at(x + d, y)) > 165).length;
+  return light(px, p) - pale(px, p) > 40 && pale(px, p) < 150 && out < 2;
+}
+/** The dots of the line come every 9.42 points, always at the same places: how much what is on their row beats at that pace, four parts added. */
+const EVERY = (2 * Math.PI) / 9.42, PARTS = [[30, 165, -0.8], [165, 300, -1.4], [320, 455, -0.4], [455, 590, -1]];
+function dots(px) {
+  const row = new Float32Array(W);
+  for (let y = 17; y < 21; y++) for (let x = 0, p = y * W * 4; x < W; x++, p += 4) row[x] += (px[p] + px[p + 1] + px[p + 2]) / 12;
+  let out = 0;
+  for (const [a, b, phase] of PARTS) {
+    let re = 0, all = 1, sum = 0;
+    for (let x = a - 9; x <= a + 9; x++) sum += row[x];
+    for (let x = a; x < b; x++) {
+      const q = row[x] - sum / 19;
+      re += q * Math.cos(EVERY * x - phase);
+      all += Math.abs(q);
+      sum += row[Math.min(W - 1, x + 10)] - row[x - 9];
     }
-    return dark >= 12;
-  });
+    out += re / all;
+  }
+  return out;
+}
+/** Whether the line is on the picture: its two ends, a dark ring or the goal that has moved there, or its dots. @param {ArrayLike<number>} px */
+export function hasRail(px) {
+  const ends = ENDS.filter(({ x, y }) => around(px, x, y, RING, (p) => light(px, p) < 78) >= 0.75 || goal(px, x)).length;
+  return ends === 2 || dots(px) >= (ends ? 0.7 : 1.1);
+}
+/** Whether a goal of Rainmaker stands on the line: Tower Control has none. @param {ArrayLike<number>} px */
+export function hasGoal(px) {
+  for (let x = 12; x < W - 12; x++) if (goal(px, x)) return true;
+  return false;
+}
+
+/** The disc that says where the tower or the Rainmaker is: a white ring while nobody has it, the ink of the side that has it otherwise. */
+const DISC = 19, FREE = 13, HELD = 12;
+/**
+ * Where the objective is: 0 in the middle, 100 at the goal of the side on the left (which pushes to the right), -100 at the other, and which side has it.
+ * @param {ArrayLike<number>} px @param {(number[] | null)[]} inks the two inks, the left side's first @returns {{ at: number, side: 0 | 1 | null } | null}
+ */
+export function readMarker(px, inks) {
+  let best = null;
+  const own = (ink) => {
+    const hi = Math.max(...ink), lo = Math.min(...ink);
+    return hi - lo < 40 ? null : (p) => {
+      const a = light(px, p), b = pale(px, p);
+      return a - b >= 40 && Math.abs(a - hi) < 90 && Math.abs((px[p] - b) / (a - b) - (ink[0] - lo) / (hi - lo)) + Math.abs((px[p + 1] - b) / (a - b) - (ink[1] - lo) / (hi - lo)) + Math.abs((px[p + 2] - b) / (a - b) - (ink[2] - lo) / (hi - lo)) < 0.42;
+    };
+  }, white = (p) => pale(px, p) > 170;
+  const held = inks.map((i) => i && own(i));
+  for (let x = 16; x < W - 16; x++) {
+    // One point first: most places are not worth a circle.
+    const p = at(x, DISC - FREE);
+    if (white(p)) {
+      const v = around(px, x, DISC, FREE, white, 24);
+      // A ring: what is inside it is not white, nor all that is around it.
+      if (v >= 0.8 && (!best || v > best.v) && around(px, x, DISC, 9.5, white, 24) < 0.4 && around(px, x, DISC, 18, white, 24) < 0.75) best = { x, v, side: null };
+    }
+    held.forEach((is, side) => {
+      if (!is || !is(at(x, DISC - HELD + 1))) return;
+      // A disc of one flat ink with white in the middle, and not a wall behind the line.
+      const v = around(px, x, DISC, HELD - 1, is, 24);
+      if (v < 0.8 || (best && v <= best.v)) return;
+      const p = at(x - HELD + 1, DISC), flat = (q) => Math.abs(px[p] - px[q]) + Math.abs(px[p + 1] - px[q + 1]) + Math.abs(px[p + 2] - px[q + 2]) < 75;
+      if (around(px, x, DISC, HELD - 1, flat, 24) < 0.75 || around(px, x, DISC, 18, flat, 24) > 0.7) return;
+      let n = 0, w = 0;
+      for (let y = -7; y <= 7; y += 2) for (let d = -7; d <= 7; d += 2, n++) if (white(at(x + d, DISC + y))) w++;
+      if (w / n > 0.25 && w / n < 0.95) best = { x, v, side };
+    });
+  }
+  return best && { at: Math.round(((best.x - MID) / HALF) * 1000) / 10, side: best.side };
 }
 
 /** Where a side's flag may be, the fullest of its ink first, and whether each place stands out from what is around it. */
