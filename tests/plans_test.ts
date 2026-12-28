@@ -29,7 +29,7 @@ Deno.test("the tower moves with the counter and waits at its checkpoints", () =>
   near(towerAt(tower, 1, 25), [-50, -25]);
 });
 
-Deno.test("a player goes from one place to the next, starts at home, and is where they fell while they are down", () => {
+Deno.test("a player put by hand goes from one place to the next, starts at home, and is where they fell while they are down", () => {
   const film = { len: 100, down: [[[40, 48]], [], [], [], [], [], [], []] as [number, number][][] }, home: [number, number] = [0, 0];
   const puts: [number, number, number, number][] = [[10, 0, 100, 0], [30, 0, 100, 100], [60, 0, 50, 50]];
   const at = (t: number, k = 0) => whereAt(film, puts, k, t, home);
@@ -43,9 +43,27 @@ Deno.test("a player goes from one place to the next, starts at home, and is wher
   near([at(48)!.x, at(48)!.y], [0, 0]); // back at the start
   near([at(54)!.x, at(54)!.y], [25, 25]);
   assertEquals(at(80)!.sure, false);
-  // Somebody nobody placed: at the start, then unknown.
-  near([at(3, 1)!.x, at(3, 1)!.y], [0, 0]);
-  assertEquals(at(30, 1), null);
+});
+
+Deno.test("somebody nobody saw is not on the map: not even at the start after each return, which only blinked", () => {
+  const film = { len: 100, down: [[[40, 48], [70, 78]], [], [], [], [], [], [], []] as [number, number][][] };
+  for (let t = 0; t <= 100; t += 0.5) assertEquals(whereAt(film, [], 0, t, [0, 0]), null);
+  // A life with nothing known stays empty between two that have something.
+  const puts: [number, number, number, number][] = [[10, 0, 5, 5], [90, 0, 7, 7]];
+  assertEquals([whereAt(film, puts, 0, 50, [0, 0]), whereAt(film, puts, 0, 69, [0, 0]), whereAt(film, puts, 0, 72, [0, 0])], [null, null, null]);
+});
+
+Deno.test("places read on the opened map: where they were seen, then an old news until the next one, and never a way made up", () => {
+  const film = { len: 100, down: [[[40, 48]], [], [], [], [], [], [], []] as [number, number][][] };
+  const puts: [number, number, number, number, number][] = [[10, 0, 100, 0, 1], [11, 0, 104, 0, 1], [30, 0, 0, 0, 1]], at = (t: number) => whereAt(film, puts, 0, t, [0, 0]);
+  assertEquals(at(9), null); // before it was seen, nobody knows
+  near([at(10.5)!.x, at(10.5)!.y], [102, 0]); // the map stays open: the way is known
+  assertEquals([at(12)!.sure, at(20)!.sure, at(20)!.x], [true, false, 104]); // it stays where it was last seen, as an old news
+  near([at(30)!.x, at(30)!.y], [0, 0]);
+  // Seen ten seconds before the fall: where they fell is not known.
+  assertEquals(at(44), null);
+  const late = whereAt(film, [...puts, [38.5, 0, 9, 9, 1]], 0, 44, [0, 0]);
+  assertEquals([late!.x, late!.down], [9, true]);
 });
 
 Deno.test("a place put again at the same moment takes the first one's", () => {

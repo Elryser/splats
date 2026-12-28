@@ -1,0 +1,288 @@
+// Where the player is on the plan while the map is closed (1.9.6). The steps of the eye (steps.js) say how far it went and which way it turned; the level lines
+// of the scenery and those of Sunfish's plan say which way it looks; nobody walks outside of the floor. Many guesses are carried from one known place to the
+// next (the base after each return, the opened map when there is one), and the ones that hold until the end tell the way there.
+// Everything counts in the game's units; on the plan x goes to the right and y down, and a look of 0 goes to the right, clockwise.
+import { EYE } from "./steps.js";
+
+/** Units of the game in one line of the practice range (the plans say how long that line is on them). */
+const LINE = 5;
+
+/** The strokes of a path of the plans. @param {string} d only M m l h v z c, as the plans have them @returns {number[][][]} */
+export function strokes(d) {
+  const all = [], it = d.matchAll(/([MmlhvzcLHV])|(-?(?:\d+\.?\d*|\.\d+))/g), get = () => Number(it.next().value[2]);
+  let x = 0, y = 0, now = null, cmd = "", todo = null;
+  for (let m = it.next(); !m.done; m = it.next()) {
+    if (m.value[1]) cmd = m.value[1], todo = null;
+    else todo = Number(m.value[2]);
+    if (cmd === "z") {
+      if (now) now.push([...now[0]]), [x, y] = now[0];
+      continue;
+    }
+    const first = () => {
+      const v = todo ?? get();
+      todo = null;
+      return v;
+    };
+    if (cmd === "M" || cmd === "m") {
+      const a = first(), b = get();
+      [x, y] = cmd === "M" ? [a, b] : [x + a, y + b];
+      all.push(now = [[x, y]]), cmd = cmd === "M" ? "L" : "l";
+      continue;
+    }
+    if (cmd === "l") x += first(), y += get();
+    else if (cmd === "L") x = first(), y = get();
+    else if (cmd === "h") x += first();
+    else if (cmd === "v") y += first();
+    else if (cmd === "H") x = first();
+    else if (cmd === "V") y = first();
+    else if (cmd === "c") first(), get(), get(), get(), x += get(), y += get();
+    now?.push([x, y]);
+  }
+  return all;
+}
+
+const TURN = 180, EDGE = 1.5;
+/**
+ * What a trail needs of a plan: its floor, one cell to each unit of the game, and which ways its lines run.
+ * @param {Record<string, string>} shapes @param {{ line: number, box: number[] }} info
+ */
+export function groundOf(shapes, info) {
+  const k = LINE / info.line, [bx, by, bw, bh] = info.box, x0 = Math.floor(bx * k) - 6, y0 = Math.floor(by * k) - 6, w = Math.ceil(bw * k) + 12, h = Math.ceil(bh * k) + 12, inside = new Uint8Array(w * h), areas = strokes(shapes.f ?? "");
+  for (let r = 0; r < h; r++) {
+    const y = y0 + r + 0.5, cuts = [];
+    for (const a of areas) for (let i = 1; i < a.length; i++) {
+      const [px, py] = a[i - 1], [qx, qy] = a[i];
+      if ((py * k <= y) !== (qy * k <= y)) cuts.push(px * k + ((y - py * k) / ((qy - py) * k)) * (qx - px) * k);
+    }
+    cuts.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < cuts.length; i += 2) for (let c = Math.max(0, Math.round(cuts[i] - x0)); c < Math.min(w, Math.round(cuts[i + 1] - x0)); c++) inside[r * w + c] = 1;
+  }
+  // One may stand right on the edge, and the measure is not that fine: how far each place is from the floor.
+  const off = new Float32Array(w * h).fill(99);
+  for (let i = 0; i < off.length; i++) if (inside[i]) off[i] = 0;
+  for (let y = 1; y < h - 1; y++) for (let x = 1, i = y * w + 1; x < w - 1; x++, i++) off[i] = Math.min(off[i], off[i - 1] + 1, off[i - w] + 1, off[i - w - 1] + 1.41, off[i - w + 1] + 1.41);
+  for (let y = h - 2; y > 0; y--) for (let x = w - 2, i = y * w + w - 2; x > 0; x--, i--) off[i] = Math.min(off[i], off[i + 1] + 1, off[i + w] + 1, off[i + w + 1] + 1.41, off[i + w - 1] + 1.41);
+  const ways = new Float32Array(TURN);
+  for (const kind of ["f", "m", "s", "e", "g"]) {
+    for (const l of strokes(shapes[kind] ?? "")) for (let i = 1; i < l.length; i++) {
+      const dx = l[i][0] - l[i - 1][0], dy = l[i][1] - l[i - 1][1], long = Math.hypot(dx, dy);
+      if (long < 2 || long > 260) continue;
+      const a = (Math.atan2(dy, dx) * TURN) / Math.PI + 2 * TURN;
+      for (let d = -5; d <= 5; d++) ways[Math.round(a + d) % TURN] += long * Math.exp(-(d * d) / 7);
+    }
+  }
+  return { x0, y0, w, h, off, ways: around(ways), unit: 1 / k };
+}
+/** A round of ways with its mean taken off, and as long as 1. */
+function around(ways) {
+  let m = 0, n = 0;
+  for (const v of ways) m += v / ways.length;
+  const out = Float32Array.from(ways, (v) => v - m);
+  for (const v of out) n += v * v;
+  n = Math.sqrt(n) || 1;
+  return out.map((v) => v / n);
+}
+/** What the level lines of a picture say of each look, from 0 to 179 degrees: 1 when they run just as those of the plan. @param {ReturnType<typeof groundOf>} g @param {Float32Array} ways @returns {Float32Array | null} */
+export function compass(g, ways) {
+  let all = 0;
+  for (const v of ways) all += v;
+  if (all < 25) return null;
+  const w = around(ways), out = new Float32Array(TURN);
+  // A line seen across (0) runs a quarter turn from the look.
+  for (let look = 0; look < TURN; look++) for (let i = 0; i < TURN; i++) out[look] += w[i] * g.ways[(i + look + 90) % TURN];
+  return out;
+}
+
+/** Numbers around 0, always the same ones: a film read twice gives the same trail. */
+function dice(seed) {
+  let a = seed >>> 0;
+  const r = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return { r, n: () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()) };
+}
+
+/**
+ * A stretch of the way, a fifth of a second or so: how far the player went and turned, seen from where they looked at its start.
+ * @typedef {{ t: number, dt: number, turn: number, right: number, ahead: number, far: number, sure: number, ways: Float32Array | null }} Leg `far`: how far they went in all, `sure`: from 0 to 1
+ * @typedef {{ t: number, x: number, y: number, look: number | null, wide: number, fan: number }} Known a known place: how far off it may be, in units, and the look in radians
+ */
+/** The steps of the eye put together as legs of the player, who is a few units in front of it. @param {import("./steps.js").Step[]} steps @param {number} [every] */
+export function legsOf(steps, every = 0.2) {
+  const legs = [];
+  let now = null;
+  for (const s of steps) {
+    now ??= { t: s.t, dt: 0, turn: 0, right: 0, ahead: 0, far: 0, sure: 0, ways: null, tilt0: s.from };
+    const c = Math.cos(now.turn), k = Math.sin(now.turn);
+    now.right += s.right * c + s.ahead * k, now.ahead += s.ahead * c - s.right * k, now.turn += s.turn, now.far += Math.hypot(s.right, s.ahead), now.dt += s.dt, now.sure += s.sure * s.dt, now.t = s.t, now.ways = s.ways ?? now.ways;
+    if (now.dt < every - 0.01) continue;
+    // From the eye to the player: they turn around each other.
+    const b0 = EYE.back * Math.cos(now.tilt0), b1 = EYE.back * Math.cos(s.tilt);
+    now.right += b1 * Math.sin(now.turn), now.ahead += b1 * Math.cos(now.turn) - b0, now.sure /= now.dt;
+    legs.push(now), now = null;
+  }
+  return legs;
+}
+
+const MANY = 500, FIRM = 3.2;
+/** The guesses, from a known place on. Keeps where each one was at every leg, so that the ones left at the end tell the whole way. */
+class Guesses {
+  constructor(g, from, back, seed) {
+    this.g = g, this.back = back, this.d = dice(seed), this.x = new Float64Array(MANY), this.y = new Float64Array(MANY), this.a = new Float64Array(MANY), this.w = new Float64Array(MANY).fill(1 / MANY), this.all = [];
+    for (let i = 0; i < MANY; i++) {
+      this.x[i] = from.x + this.d.n() * from.wide, this.y[i] = from.y + this.d.n() * from.wide, this.a[i] = from.look === null ? this.d.r() * 2 * Math.PI : from.look + this.d.n() * from.fan;
+    }
+    this.#keep(null);
+  }
+  #keep(from) {
+    this.all.push({ x: this.x.slice(), y: this.y.slice(), a: this.a.slice(), from });
+  }
+  /** @param {Leg} l @param {Float32Array | null} north */
+  leg(l, north) {
+    const { d, g, back } = this, lost = 1 - Math.min(1, l.sure / 0.12), wide = 0.13 * l.far + (0.35 + 2.5 * lost) * l.dt, fan = (0.05 + 0.1 * lost) * Math.abs(l.turn) + (0.05 + 0.25 * lost) * l.dt;
+    let s = 0, e = 0;
+    for (let i = 0; i < MANY; i++) {
+      const turn = l.turn + d.n() * fan, r = l.right + d.n() * wide, a = l.ahead + d.n() * wide, look = back ? this.a[i] - turn : this.a[i], c = Math.cos(look), k = Math.sin(look), way = back ? -1 : 1;
+      this.x[i] += way * (a * c - r * k), this.y[i] += way * (a * k + r * c), this.a[i] = back ? look : look + turn;
+      const col = Math.floor(this.x[i] - g.x0), row = Math.floor(this.y[i] - g.y0), off = col >= 0 && row >= 0 && col < g.w && row < g.h ? g.off[row * g.w + col] : 99;
+      let p = off <= EDGE ? 0 : Math.min(3, 0.5 * (off - EDGE));
+      if (north) p -= FIRM * l.dt * Math.max(0, north[((Math.round(this.a[i] * (TURN / Math.PI)) % TURN) + TURN) % TURN]);
+      s += this.w[i] *= Math.exp(-p);
+    }
+    for (let i = 0; i < MANY; i++) this.w[i] /= s, e += this.w[i] ** 2;
+    this.#keep(1 / e < MANY * 0.4 ? this.#again() : null);
+  }
+  #again() {
+    const x = this.x.slice(), y = this.y.slice(), a = this.a.slice(), w = this.w.slice(), from = new Int32Array(MANY);
+    let u = this.d.r() / MANY, c = w[0], j = 0;
+    for (let i = 0; i < MANY; i++, u += 1 / MANY) {
+      while (u > c && j < MANY - 1) c += w[++j];
+      from[i] = j, this.x[i] = x[j], this.y[i] = y[j], this.a[i] = a[j], this.w[i] = 1 / MANY;
+    }
+    return from;
+  }
+  /** What is known at the end counts for the whole way. @param {Known} k @returns {number} how far the guesses were from it */
+  meet(k) {
+    const best = this.where(), miss = Math.hypot(best.x - k.x, best.y - k.y), wide = Math.max(k.wide, 0.35 * miss, 0.4 * best.wide), fan = Math.max(k.fan, 0.3);
+    let s = 0;
+    for (let i = 0; i < MANY; i++) {
+      const d = ((this.x[i] - k.x) ** 2 + (this.y[i] - k.y) ** 2) / (2 * wide * wide), t = k.look === null ? 0 : Math.atan2(Math.sin(this.a[i] - k.look), Math.cos(this.a[i] - k.look));
+      s += this.w[i] *= Math.exp(-Math.min(60, d + (t * t) / (2 * fan * fan)));
+    }
+    for (let i = 0; i < MANY; i++) this.w[i] /= s || 1;
+    return miss;
+  }
+  where(x = this.x, y = this.y, a = this.a, w = this.w) {
+    let mx = 0, my = 0, c = 0, s = 0, v = 0;
+    for (let i = 0; i < MANY; i++) mx += w[i] * x[i], my += w[i] * y[i], c += w[i] * Math.cos(a[i]), s += w[i] * Math.sin(a[i]);
+    for (let i = 0; i < MANY; i++) v += w[i] * ((x[i] - mx) ** 2 + (y[i] - my) ** 2);
+    return { x: mx, y: my, look: Math.atan2(s, c), wide: Math.sqrt(v) };
+  }
+  /** The way of the guesses that are left, leg by leg, in the order they were made. */
+  way() {
+    const out = [], x = new Float64Array(MANY), y = new Float64Array(MANY), a = new Float64Array(MANY), at = Int32Array.from({ length: MANY }, (_, i) => i);
+    for (let k = this.all.length - 1; k >= 0; k--) {
+      const l = this.all[k];
+      for (let i = 0; i < MANY; i++) x[i] = l.x[at[i]], y[i] = l.y[at[i]], a[i] = l.a[at[i]];
+      out.push(this.where(x, y, a));
+      if (l.from) for (let i = 0; i < MANY; i++) at[i] = l.from[at[i]];
+    }
+    return out.reverse();
+  }
+}
+
+/** @typedef {{ t: number, x: number, y: number, look: number, wide: number }} Place `wide`: how far off it may be, in units */
+/**
+ * The way between two known places, or from one on, or up to one.
+ * @param {ReturnType<typeof groundOf>} g @param {Leg[]} legs @param {Known | null} from @param {Known | null} to @returns {Place[]} one at the start and one at the end of each leg
+ */
+export function wayBetween(g, legs, from, to) {
+  if (!legs.length || (!from && !to)) return [];
+  const t0 = legs[0].t - legs[0].dt, times = [t0, ...legs.map((l) => l.t)], north = legs.map((l) => (l.ways ? compass(g, l.ways) : null)), go = (start, back) => {
+    const q = new Guesses(g, start, back, 11);
+    (back ? [...legs.keys()].reverse() : [...legs.keys()]).forEach((i) => q.leg(legs[i], back ? north[i - 1] ?? null : north[i]));
+    return q;
+  };
+  let ahead = null, back = null;
+  if (from) {
+    const q = go(from, false);
+    if (to) q.meet(to);
+    ahead = q.way();
+  }
+  if (to) {
+    const q = go(to, true);
+    if (from) q.meet(from);
+    back = q.way().reverse();
+  }
+  return times.map((t, i) => {
+    const a = ahead?.[i], b = back?.[i];
+    if (!a || !b) return { t, ...(a ?? b) };
+    // Both ways say where: the one that comes from nearer in time is surer.
+    const part = i / (times.length - 1), va = (0.6 + a.wide) ** 2 * (0.05 + part), vb = (0.6 + b.wide) ** 2 * (1.05 - part), k = va / (va + vb), turn = Math.atan2(Math.sin(b.look - a.look), Math.cos(b.look - a.look));
+    return { t, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, look: a.look + turn * k, wide: Math.sqrt((va * vb) / (va + vb)) + 0.25 * Math.hypot(b.x - a.x, b.y - a.y) };
+  });
+}
+
+/** Seconds without a step that cut a life in two; how long the last place still tells where the player is; how far down one only looks while flying over the map. */
+const GAP = 0.35, STAYS = 2.5, FLIGHT = 0.86;
+/** The steps of one life in stretches that hold together: a jump over the whole map ends one, and nobody knows where it lands. @param {import("./steps.js").Step[]} steps */
+function stretches(steps) {
+  const high = steps.map((s) => s.tilt > FLIGHT), fly = steps.map(() => false);
+  for (let i = 0; i < steps.length; i++) {
+    if (!high[i] || fly[i]) continue;
+    let j = i;
+    while (j + 1 < steps.length && (high[j + 1] || (steps[j + 2] && high[j + 2]))) j++;
+    if (steps[j].t - steps[i].t < 0.4) continue;
+    for (let k = 0; k < steps.length; k++) if (steps[k].t > steps[i].t - 0.5 && steps[k].t < steps[j].t + 0.4) fly[k] = true;
+  }
+  const all = [];
+  let now = null, flew = false;
+  steps.forEach((s, i) => {
+    if (fly[i]) return void (now = null, flew = true);
+    if (!now || s.t - s.dt - now.steps.at(-1).t > GAP) all.push(now = { steps: [], flew }), flew = false;
+    now.steps.push(s);
+  });
+  return all;
+}
+/**
+ * Where one player went during a match, life after life: each begins at the base, and goes on as long as nothing breaks the thread.
+ * @param {{ ground: ReturnType<typeof groundOf>, base: [number, number], centre: [number, number], lives: [number, number][], steps: import("./steps.js").Step[], known?: Known[] }} o
+ * `base`, `centre`: on the plan, in its own units; `steps` in seconds of the match; `known`: places read elsewhere (the opened map), in units of the game
+ * @returns {Place[][]} one list for each stretch, in units of the plan
+ */
+export function trailOf({ ground: g, base, centre, lives, steps, known = [] }) {
+  const u = g.unit, toward = Math.atan2(centre[1] - base[1], centre[0] - base[0]), out = [];
+  for (const [a, b] of lives) {
+    // The first moments are a flight from the base to somewhere in front of it.
+    let last = { t: a, x: base[0] / u + 5 * Math.cos(toward), y: base[1] / u + 5 * Math.sin(toward), look: toward, wide: 4.5, fan: 0.8 };
+    const parts = stretches(steps.filter((s) => s.t > a && s.t <= b));
+    parts.forEach(({ steps: l, flew }, i) => {
+      const legs = legsOf(l), t0 = l[0].t - l[0].dt, t1 = l.at(-1).t, next = parts[i + 1]?.steps[0].t ?? b + 0.5, wait = t0 - last?.t;
+      let from = flew || !last || (i && wait > STAYS) ? null : i ? { ...last, wide: last.wide + 0.4 + 1.3 * wait, fan: 0.15 + 0.1 * wait } : last;
+      from = known.findLast((k) => k.t <= t0 + 0.2 && k.t > (i ? parts[i - 1].steps.at(-1).t - 0.2 : a)) ?? from;
+      const way = wayBetween(g, legs, from, known.find((k) => k.t >= t1 - 0.2 && k.t < next) ?? null);
+      last = way.length ? way.at(-1) : null;
+      if (way.length > 1) out.push(way.filter((_, k) => k % 2 === 0 || k === way.length - 1).map((p) => ({ ...p, x: p.x * u, y: p.y * u, wide: p.wide * u })));
+    });
+  }
+  return out;
+}
+
+/** As it is kept: five whole numbers for each place, one list for each stretch. @param {Place[][]} trail @returns {number[][]} */
+export const packed = (trail) => trail.map((l) => l.flatMap((p) => [Math.round(p.t * 10), Math.round(p.x * 10), Math.round(p.y * 10), ((Math.round((p.look * 180) / Math.PI) % 360) + 360) % 360, Math.min(999, Math.round(p.wide * 10))]));
+/** Where the trail is at `t`. @param {number[][] | null | undefined} trail as it is kept @returns {{ x: number, y: number, look: number, wide: number } | null} `look` in degrees, `wide` in units of the plan */
+export function onTrail(trail, t) {
+  const at = t * 10;
+  for (const l of trail ?? []) {
+    const n = l.length / 5;
+    if (at < l[0] - 1 || at > l[(n - 1) * 5] + 1) continue;
+    let i = 0;
+    while (i < n - 2 && l[(i + 1) * 5] <= at) i++;
+    const a = i * 5, b = Math.min(n - 1, i + 1) * 5, k = l[b] > l[a] ? Math.min(1, Math.max(0, (at - l[a]) / (l[b] - l[a]))) : 0, mix = (j) => l[a + j] + (l[b + j] - l[a + j]) * k, turn = ((l[b + 3] - l[a + 3] + 540) % 360) - 180;
+    return { x: mix(1) / 10, y: mix(2) / 10, look: (l[a + 3] + turn * k + 360) % 360, wide: mix(4) / 10 };
+  }
+  return null;
+}

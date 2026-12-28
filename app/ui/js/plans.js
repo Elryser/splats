@@ -69,29 +69,35 @@ export function towerAt(tower, side, left) {
   return along(path.slice(i0), Math.min(1, Math.max(0, (n0 - left) / n0)));
 }
 
-/** @typedef {[number, number, number, number]} Put when, whose place (0 to 7), and where: put there by hand, or read from above */
-/** Seconds a player is still where they were last seen. */
-const STAYS = 5;
+/** @typedef {[number, number, number, number] | [number, number, number, number, number]} Put when, whose place (0 to 7), and where; then 1 when it was read on the opened map, and not put by hand */
+/** Seconds a player is still where they were last seen; and between two places read for the way from one to the other to be known. */
+const STAYS = 4, APART = 3;
 /**
- * Where one of the eight is at `t`: between two places where they were seen, on the way from one to the other; back at the start when they come back;
- * where they fell while they are down. @param {{ len: number, down: [number, number][][] }} film @param {Put[]} puts @param {number} k @param {number} t
+ * Where one of the eight is at `t`, as far as somebody saw them in this life: on the way between two places when it is known, else where they were last,
+ * as an old news; where they fell while they are down. Whoever nobody saw since their last return is nowhere (1.9.6). @param {{ len: number, down: [number, number][][] }} film @param {Put[]} puts @param {number} k @param {number} t
  * @param {[number, number]} base where their team starts
- * @returns {{ x: number, y: number, sure: boolean, down: boolean } | null} `sure` is false when it is an old news; null when nobody knows
+ * @returns {{ x: number, y: number, sure: boolean, down: boolean, read: boolean } | null} `sure` is false when it is an old news; `read`: seen on the opened map; null when nobody knows
  */
 export function whereAt(film, puts, k, t, base) {
   const falls = film.down[k], down = falls.find(([a, b]) => t >= a && t < b);
   if (down) {
     const at = whereAt({ ...film, down: film.down.map((l, i) => (i === k ? l.filter((x) => x !== down) : l)) }, puts.filter((p) => p[0] <= down[0]), k, down[0], base);
-    return at && { ...at, down: true };
+    // Read a while before the fall: they were somewhere else by then.
+    return at && (at.sure || !at.read) ? { ...at, down: true } : null;
   }
   // This life: from the last return (or the start of the match) to the next fall.
   const from = falls.findLast(([, b]) => b <= t)?.[1] ?? 0, to = falls.find(([a]) => a > t)?.[0] ?? film.len;
-  const own = [[from, k, ...base], ...puts.filter((p) => p[1] === k && p[0] >= from && p[0] <= to)].sort((a, b) => a[0] - b[0]), i = own.findLastIndex((p) => p[0] <= t), a = own[i], b = own[i + 1];
-  if (b) {
+  const own = puts.filter((p) => p[1] === k && p[0] >= from && p[0] <= to).sort((a, b) => a[0] - b[0]);
+  if (!own.length) return null;
+  // By hand, the whole life is told: it begins at the start.
+  if (!own[0][4] && own[0][0] > from) own.unshift([from, k, ...base]);
+  const i = own.findLastIndex((p) => p[0] <= t), a = own[i], b = own[i + 1];
+  if (!a) return null;
+  if (b && ((!a[4] && !b[4]) || b[0] - a[0] <= APART)) {
     const [x, y] = between([a[2], a[3]], [b[2], b[3]], b[0] > a[0] ? (t - a[0]) / (b[0] - a[0]) : 1);
-    return { x, y, sure: true, down: false };
+    return { x, y, sure: true, down: false, read: !!a[4] };
   }
-  return i > 0 || t - from <= STAYS ? { x: a[2], y: a[3], sure: t - a[0] <= STAYS, down: false } : null;
+  return { x: a[2], y: a[3], sure: t - a[0] <= STAYS, down: false, read: !!a[4] };
 }
 /** One more place: it takes the one of the same moment. @param {Put[]} puts @param {Put} put @returns {Put[]} */
 export const putAt = (puts, put, near = 0.6) => [...puts.filter((p) => p[1] !== put[1] || Math.abs(p[0] - put[0]) > near), put].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
