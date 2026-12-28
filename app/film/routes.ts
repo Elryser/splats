@@ -219,7 +219,7 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials, role: role.get(s.ord) ?? null,
   });
   return json({
-    key: m.key, own: m.own, title: watched?.title ?? null, set: watched?.set ?? null, rule: m.rule, duration: m.durationSec, outcome: m.outcome, playedAt: m.playedAt, readable: !!sides, players: sides ? seats.map(player) : [],
+    key: m.key, own: m.own, title: watched?.title ?? null, set: watched?.set ?? null, stageId: m.stageId || null, rule: m.rule, duration: m.durationSec, outcome: m.outcome, playedAt: m.playedAt, readable: !!sides, players: sides ? seats.map(player) : [],
     film: kept?.film ?? null, via: kept?.via ?? null, digest: kept?.digest ?? null, norms: team?.norms ?? null, past: watched ? { n: 0, found: {} } : pastOf(app.repo, acc, m.playedAt), notes: app.repo.filmExtra(acc, m.key, "notes"), video, views, others, near, videos: pref.on, asked: pref.on || pref.folders.length > 0,
   });
 }

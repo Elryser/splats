@@ -57,7 +57,8 @@ export async function boardRoute(app: App, acc: string, req: Request, url: URL, 
   if (!BOARD_ID.test(id)) return json({ code: "bad_request" }, 400);
   if (get) {
     const b = app.repo.board(acc, id);
-    return b ? json({ id, ...cleanBoard(b)! }) : json({ code: "not_found" }, 404);
+    // A match without a board yet is no fault.
+    return b ? json({ id, ...cleanBoard(b)! }) : id.startsWith("m-") ? json(null) : json({ code: "not_found" }, 404);
   }
   if (req.method === "DELETE") return json({ ok: app.repo.dropBoard(acc, id) });
   if (req.method !== "POST") return null;

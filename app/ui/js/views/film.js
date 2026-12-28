@@ -15,6 +15,7 @@ import { failure, followReading, readFilms, reading, stopReading } from "../film
 import { at, cast, clipMaker, deathItems, eight, fightItems, figures, killItems, momentList, moments, phaseRows, runItems, seen, specialItems, timeline, workOn } from "./film_parts.js";
 import { eyesBar, viewPanel } from "./film_views.js";
 import { twinPanel } from "./film_twins.js";
+import { filmPlan, hasPlan, stagesWithPlan } from "./film_plan.js";
 
 const NO_KEY = "splats.noVideos";
 const declined = () => {
@@ -37,7 +38,7 @@ export function filmBlock(ctx, m) {
   const head = h("div", { class: "between fm-head" }), warn = h("p", { class: "fm-warn", hidden: true }), eyes = h("div", {}), extra = h("div", {}), side = h("div", { class: "fm-side" }), time = h("div", { class: "fm-under-video" }), more = h("div", { class: "fm-more" });
   const body = h("div", { class: "fm-body" }, side, time), box = h("section", { class: "card fm", id: "film", hidden: true }, head, warn, eyes, extra, body, more);
   const clips = clipMaker([m.stageName, t(`rulesShort.${m.rule}`)].join(" "));
-  let d = null, tape = null, player = null, line = null, panel = null, twin = null, gone = false, who = null, what = "all", wall = false, shown = null, noteWho = null;
+  let d = null, tape = null, player = null, line = null, panel = null, twin = null, plan = null, mapped = false, gone = false, who = null, what = "all", wall = false, shown = null, noteWho = null;
 
   const keep = async (notes) => {
     const r = await ctx.api.post(`${path}/notes`, { notes }).catch(() => null);
@@ -60,7 +61,7 @@ export function filmBlock(ctx, m) {
     mount(eyes, film || long.length > 1 || panel ? eyesBar(d, who, { onWho: look, wall: long.length > 1 ? wall : null, onWall: () => {
       wall = !wall;
       draw(d);
-    }, adding: panel, onAdd: pc && d.videos ? add : null, onRole: pc ? async (ord, role) => {
+    }, adding: panel, onAdd: pc && d.videos ? add : null, plan: !!plan, onPlan: film && mapped ? above : null, onRole: pc ? async (ord, role) => {
       const r = await ctx.api.post(`${path}/role`, { who: ord, role }).catch(() => null);
       if (r) draw(r);
     } : null, onName: pc && d.own === false ? async (ord, name) => {
@@ -76,7 +77,7 @@ export function filmBlock(ctx, m) {
     lists.all = [...lists.all, ...lists.notes].sort((a, b) => a.t - b.t);
     if (!lists[what]?.length) what = "all";
     if (all.length) show(all, lists);
-    body.className = ["fm-body", player ? "video" : null].filter(Boolean).join(" ");
+    layout();
     drawSide(lists, c);
     mount(time, line);
     mount(more, film ? [workOn(d, who, player ? (parts) => {
@@ -87,6 +88,25 @@ export function filmBlock(ctx, m) {
       } };
     } : null), figures(who === c.me ? d.digest : seatFigures(d, who)), phaseRows(d.digest.phases), eight(d, who, look)] : null, film && d.own !== false && film.sure[0] === false && placeOf(film, c.me) !== null ? whoAmI() : null,
       film && d.own !== false && d.video?.plays && pc ? h("p", { class: "fm-again" }, h("button", { type: "button", class: "btn-small", onClick: () => readFilms([m.key]) }, t("film.readAgain")), progress()) : null);
+  }
+
+  const layout = () => (body.className = ["fm-body", player ? "video" : null, plan ? "with-plan" : null].filter(Boolean).join(" "));
+  /** The map from above, next to the recording. */
+  function above() {
+    const was = plan;
+    plan?.stop();
+    plan?.el.remove();
+    plan = was ? null : filmPlan(ctx, d, { stageName: m.stageName, onClose: above, onStage: async (stage) => {
+      await ctx.api.post(`/api/watched/${m.key}`, { stage }).catch(() => null);
+      const [r, name] = await Promise.all([ctx.api.get(path).catch(() => null), stagesWithPlan(ctx).then((l) => l.find((s) => s.id === stage)?.name).catch(() => null)]);
+      if (!r || gone) return;
+      if (name) m.stageName = name;
+      above();
+      draw(r);
+      above();
+    }, ...(player ? { now: () => player.now(), pause: () => player.pause(), go: (s) => pickTime(s) } : {}) });
+    if (plan) time.before(plan.el);
+    draw(d);
   }
 
   /** No recording and no film: one line to link the recordings, once, or to add one of this match. */
@@ -116,7 +136,10 @@ export function filmBlock(ctx, m) {
   /** The view of the player chosen when there is one, else the one being watched, else the first. */
   function show(all, lists) {
     player ??= createPlayer({
-      onTime: (s) => line?.cursor(s),
+      onTime: (s) => {
+        line?.cursor(s);
+        plan?.time(s);
+      },
       onPart: (i) => side.querySelectorAll(".fm-reel[aria-pressed]").forEach((b) => b.setAttribute("aria-pressed", String(i !== null))),
       noteFor: (old) => {
         const c = cast(d);
@@ -257,12 +280,18 @@ export function filmBlock(ctx, m) {
 
   const leave = followReading((s) => {
     if (gone || !d) return;
-    if (s.saved?.key === m.key) return draw(s.saved);
+    if (s.saved?.key === m.key) return void hasPlan(s.saved.stageId).then((yes) => {
+      mapped = yes;
+      if (!gone) draw(s.saved);
+    });
     if (s.failed.has(m.key) && !d.film && !side.querySelector(".error")) return draw(d);
     if (s.now === m.key && !d.film && side.querySelector(".fm-ask .primary")) return draw(d);
     box.querySelectorAll(".fm-reading").forEach((e) => e.follow?.(s));
   });
-  ctx.api.get(path).then((x) => !gone && draw(x), () => {});
+  ctx.api.get(path).then(async (x) => {
+    mapped = !!x.film && (await hasPlan(x.stageId) || (pc && x.own === false && !x.stageId));
+    if (!gone) draw(x);
+  }).catch(() => {});
   return { el: box,
     /** From the page: one more recording of this match. */
     add: () => {
@@ -273,6 +302,7 @@ export function filmBlock(ctx, m) {
       gone = true;
       leave();
       panel?.stop();
+      plan?.stop();
       clips?.stop();
       player?.stop();
     } };

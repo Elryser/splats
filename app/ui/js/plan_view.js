@@ -10,8 +10,8 @@ import { towerAt } from "./plans.js";
 export const AUTHOR = "Sunfish (まんぼう)", LICENCE = "CC BY-NC-SA 4.0";
 /** The shapes from the bottom to the top, with their class; the walls come over the objective. */
 const UNDER = [["f", "floor"], ["w", "water"], ["p", "slope"], ["g", "grate"], ["s", "solid"], ["e", "edge"]], OVER = [["m", "wall"]];
-/** Half the size of a player's mark, in dots of the screen. */
-const MARK = 17;
+/** Half the size of a player's mark, in dots of the screen; smaller on a map that is shown small. */
+const MARK = 17, FULL = 760, LEAST = 0.62;
 const poly = (l) => `M${l.map((p) => p.join(" ")).join("L")}Z`, way = (l) => `M${l.map((p) => p.join(" ")).join("L")}`;
 
 /** @param {number[]} p @param {number[]} c @param {number} a in quarter turns */
@@ -21,14 +21,14 @@ export function turned([x, y], [cx, cy], a) {
 }
 
 /**
- * @param {{ onDrop?: (k: number, x: number, y: number) => void, onTap?: (k: number | null, x: number, y: number) => void, onDraw?: (strokes: any[]) => void, label?: string }} o
- * a mark was let go somewhere; a mark or the map was touched; something was drawn. The places are those of the plan, however it is turned
+ * @param {{ onDrop?: (k: number, x: number, y: number) => void, onTap?: (k: number | null, x: number, y: number) => void, onDraw?: (strokes: any[]) => void, onGrab?: () => void, label?: string }} o
+ * a mark was let go somewhere; a mark or the map was touched; something was drawn; somebody was taken. The places are those of the plan, however it is turned
  */
-export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
+export function planView({ onDrop, onTap, onDraw, onGrab, label = "" } = {}) {
   const base = h("g", {}), goal = h("g", {}), top = h("g", {}), ink = h("g", { class: "pm-ink" }), signs = h("g", { class: "pm-signs" }), marks = h("g", {}), ranges = h("g", { class: "pm-ranges" });
   const el = h("svg", { class: "plan", role: "group", "aria-label": label }, base, goal, top, ranges, ink, signs, marks);
   /** @type {any} */
-  let p = null, ones = new Map(), state = {}, strokes = [], ways = [], pen = null, now = null, hold = null, unit = 1;
+  let p = null, ones = new Map(), state = {}, strokes = [], ways = [], pen = null, now = null, hold = null, unit = 1, big = 1, tower = null;
   const centre = () => [p.info.box[0] + p.info.box[2] / 2, p.info.box[1] + p.info.box[3] / 2], view = (q) => turned(q, centre(), p.turn), plan = (q) => turned(q, centre(), -p.turn);
   const at = (e) => {
     const m = el.getScreenCTM()?.inverse();
@@ -56,11 +56,12 @@ export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
   function size() {
     const r = el.getBoundingClientRect(), b = el.viewBox.baseVal;
     unit = r.width && b?.width ? b.width / r.width : 1;
+    big = r.width ? Math.min(1, Math.max(LEAST, Math.max(r.width, r.height) / FULL)) : 1;
     el.style.setProperty("--u", String(unit));
     signsNow();
     for (const o of ones.values()) set(o);
   }
-  const set = (o) => o.el.setAttribute("transform", `translate(${view([o.x, o.y]).map((v) => v.toFixed(1)).join(" ")}) scale(${(unit * (o.big ?? 1)).toFixed(3)})`);
+  const set = (o) => o.el.setAttribute("transform", `translate(${view([o.x, o.y]).map((v) => v.toFixed(1)).join(" ")}) scale(${(unit * big).toFixed(3)})`);
 
   /** The objective: the zones, the way of the tower, the gates of the Rainmaker, the baskets; and where each team starts. */
   function goalNow() {
@@ -78,9 +79,16 @@ export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
       const [x, y] = view(q);
       return h("text", { class: cls, transform: `translate(${x} ${y}) scale(${unit})`, "text-anchor": "middle", dy: "0.36em" }, String(text));
     };
-    const tower = state.tower && g.path ? towerAt(g, state.tower.side === p.ours ? 0 : 1, state.tower.left) : null;
-    mount(signs, g.path ? g.path.flatMap((w) => g.stops.map(([i], n) => [stop(view(w[i])), word(w[i], n + 1)])) : null, g.gates?.map(([n, x, y]) => word([x, y], n)),
-      tower || (g.path && state.tower === undefined) ? h("rect", { class: ["pm-tower", state.tower ? colour(state.tower.side) : null], x: -11, y: -11, width: 22, height: 22, rx: 6, transform: `translate(${view(tower ?? g.path[0][0]).join(" ")}) scale(${unit})` }) : null);
+    tower = g.path ? h("rect", { x: -11, y: -11, width: 22, height: 22, rx: 6 }) : null;
+    mount(signs, g.path ? g.path.flatMap((w) => g.stops.map(([i], n) => [stop(view(w[i])), word(w[i], n + 1)])) : null, g.gates?.map(([n, x, y]) => word([x, y], n)), tower);
+    towerNow();
+  }
+  /** The tower on its way; in the middle when nothing is known of it. */
+  function towerNow() {
+    if (!tower) return;
+    const g = p.goal, w = state.tower, q = w ? towerAt(g, w.side === p.ours ? 0 : 1, w.left) : g.path[0][0];
+    tower.setAttribute("class", ["pm-tower", w ? colour(w.side) : null].filter(Boolean).join(" "));
+    tower.setAttribute("transform", `translate(${view(q).map((v) => v.toFixed(1)).join(" ")}) scale(${unit})`);
   }
   const stop = ([x, y]) => h("circle", { class: "pm-stop", r: 10, transform: `translate(${x} ${y}) scale(${unit})` });
 
@@ -96,6 +104,7 @@ export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
   // ---- the finger, the pen or the mouse
   function grab(k, e, from) {
     if (hold || e.button) return;
+    onGrab?.();
     hold = { k, x: e.clientX, y: e.clientY, moved: false, from };
     from.setPointerCapture?.(e.pointerId);
     e.preventDefault();
@@ -204,8 +213,8 @@ export function planView({ onDrop, onTap, onDraw, label = "" } = {}) {
       const same = state.hold === v.hold;
       state = { ...state, ...v };
       if (!p) return;
-      if (same) signsNow();
-      else goalNow();
+      if (!same) goalNow();
+      else towerNow();
     },
     /** The eight: those given are on the map, the others are not. @param {{ k: number, x: number, y: number, team: number, img?: string | null, name?: string, cls?: string | null, range?: number | null }[]} list */
     marks(list) {

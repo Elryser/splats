@@ -4,6 +4,7 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { modal } from "./common.js";
 import { glyph } from "../glyphs.js";
+import { planOf, stageNo } from "../plans.js";
 
 const RULES = ["zones", "tower", "rainmaker", "clams", "turf"], MAX = 240;
 
@@ -25,7 +26,7 @@ export async function writeNote(ctx, m, done) {
     };
     text.addEventListener("input", count);
     show();
-    return h("form", { class: "mn", onSubmit: async (e) => {
+    return h("form", { class: "mn-form", onSubmit: async (e) => {
       e.preventDefault();
       notes[key()] = text.value;
       let last = null;
@@ -46,6 +47,13 @@ export const notePen = (ctx, m, done, label = null) => h("button", { type: "butt
   writeNote(ctx, m, done);
 } }, glyph("pen", 16), label);
 
+/** The way to the plan of a map, next to the pen; nothing on a stage that has none. */
+export function planLink(stageId, rule, label = null) {
+  const no = stageNo(stageId), a = h("a", { class: ["mn-pen", "mn-plan", label ? "btn-small" : null], href: `#/plan/${no}-${RULES.includes(rule) ? rule : "zones"}`, title: t("plan.open"), "aria-label": label ? null : t("plan.open"), hidden: true, onClick: (e) => e.stopPropagation() }, glyph("plan", label ? 16 : 18), label);
+  planOf(no).then((p) => (a.hidden = !p)).catch(() => {});
+  return a;
+}
+
 /** The words of a map. @param {[string | null, string][]} list the mode they are for, or null, and the text */
 export const noteWords = (list) => (list.length ? h("div", { class: "mn-words" }, list.map(([rule, text]) => h("p", {}, rule ? h("b", {}, t(`rulesShort.${rule}`)) : null, text))) : null);
 /** The notes of one map from the book, the general one first. */
@@ -55,7 +63,7 @@ export const notesOn = (notes, stageId, rules = RULES) => ["*", ...rules].flatMa
 export function mapNoteHere(ctx, m) {
   const box = h("div", { class: "mn-here" });
   if (!RULES.includes(m.rule) || !m.stageId) return box;
-  const draw = (notes) => mount(box, noteWords(notesOn(notes, m.stageId, [m.rule])), notePen(ctx, m, draw, t("mapnote.here", { map: m.stageName })));
+  const draw = (notes) => mount(box, noteWords(notesOn(notes, m.stageId, [m.rule])), notePen(ctx, m, draw, t("mapnote.here", { map: m.stageName })), planLink(m.stageId, m.rule, t("plan.open")));
   ctx.api.get("/api/map-book").then((b) => draw(b.notes)).catch(() => {});
   return box;
 }

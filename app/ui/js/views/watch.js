@@ -13,6 +13,7 @@ import { failure } from "../film_queue.js";
 import { asKnown, readAny, scanVideo } from "../film_scan.js";
 import { videoSetup } from "./video_setup.js";
 import { videoTabs } from "./video_tabs.js";
+import { stagesWithPlan } from "./film_plan.js";
 
 const RULES = ["turf", "zones", "tower", "rainmaker", "clams"];
 let stop = () => {};
@@ -136,7 +137,8 @@ async function one(root, ctx, key) {
   };
   const pick = (name, now, list, on) => h("label", { class: "wt-pick" }, h("span", { class: "muted" }, name), h("select", { class: "input", disabled: !pc, onChange: (e) => on(e.target.value) }, list.map(([v, text]) => h("option", { value: v, selected: v === now }, text))));
   const title = h("input", { class: "input wt-title", value: d.title ?? "", maxlength: "80", placeholder: t("watch.match"), "aria-label": t("watch.name"), disabled: !pc, onChange: () => save({ title: title.value }) });
-  const block = filmBlock(ctx, { key, stageName: d.title || t("watch.match"), rule: d.rule });
+  const stages = await stagesWithPlan(ctx).catch(() => []), map = stages.find((s) => s.id === d.stageId);
+  const block = filmBlock(ctx, { key, stageName: map?.name ?? (d.title || t("watch.match")), rule: d.rule });
   stop = block.stop;
   const drop = h("button", { type: "button", class: "btn-small", onClick: async () => {
     if (drop.dataset.sure) {
@@ -147,6 +149,7 @@ async function one(root, ctx, key) {
     drop.textContent = t("watch.dropSure");
   } }, t("watch.drop"));
   mount(root, h("div", { class: "page-head wt-head" }, h("a", { href: "#/watch", class: "rv-back", "aria-label": t("watch.back") }, "←"), title,
+    pick(t("history.map"), d.stageId ?? "", [["", t("watch.noMap")], ...stages.map((s) => [s.id, s.name])], (stage) => save({ stage })),
     pick(t("common.rule"), d.rule, RULES.map((r) => [r, t(`rulesShort.${r}`)]), (rule) => save({ rule })),
     pick(t("film.followed"), String(d.players.find((p) => p.isSelf)?.ord ?? 0), d.players.map((p) => [String(p.ord), p.name || p.weaponName || String(p.ord + 1)]), (who) => save({ who: Number(who) })),
     pick(t("watch.winner"), d.outcome, [["win", t("watch.left")], ["loss", t("watch.right")], ["draw", t("watch.nobody")]], (outcome) => save({ outcome })), pc ? drop : null), block.el);

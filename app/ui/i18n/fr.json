@@ -5608,7 +5608,8 @@
     "drop": "Supprimer",
     "dropSure": "Supprimer pour de bon ?",
     "player": "Nom de ce joueur",
-    "tab": "Enregistrements"
+    "tab": "Enregistrements",
+    "noMap": "À choisir"
   },
   "videos": {
     "title": "Vidéos",
@@ -5916,6 +5917,17 @@
     "text": "Ce qui se passe à cette étape",
     "footer": "plans des maps : {name}",
     "image": "Image à envoyer",
-    "gun": "Son arme…"
+    "gun": "Son arme…",
+    "onPlan": "Sur le plan",
+    "isDown": "{who} est à terre à ce moment-là.",
+    "filmHelp": "Fais glisser les armes sur la map, à quelques moments du match. Entre deux, SPLATS trace le chemin, et chacun repart du départ quand il revient.",
+    "before": "Position posée avant",
+    "after": "Position posée après",
+    "places": "{n} moments",
+    "placesOne": "{n} moment",
+    "offHere": "Retirer d'ici",
+    "replay": "Rejouer ce moment",
+    "replayHelp": "Un tableau part de ces positions : à toi de dessiner la suite.",
+    "which": "Sur quelle map ?"
   }
 }

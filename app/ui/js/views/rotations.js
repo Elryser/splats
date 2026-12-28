@@ -6,7 +6,7 @@ import { chips, L, pct } from "./common.js";
 import { mapWhy, stageBg } from "./home.js";
 import { relWordKey, sumWr } from "../reliability.js";
 import { weaponIcon } from "../img.js";
-import { notePen } from "./map_note.js";
+import { notePen, planLink } from "./map_note.js";
 
 /** The modes one may write about. */
 const BOOK = new Set(["zones", "tower", "rainmaker", "clams", "turf"]);
@@ -29,7 +29,7 @@ function stageTile(ctx, st, i, rule, redraw) {
     st.img ? stageBg(st.img) : null,
     // 1.9.5: the weapon chosen for this map, and the pen to write something about it.
     st.pick ? h("span", { class: "rot-pick", title: t("wmap.yours", { weapon: st.pick.weaponName }) }, weaponIcon(st.pick.weaponImg, st.pick.weaponName, 34)) : null,
-    BOOK.has(rule) ? notePen(ctx, { stageId: st.id, stageName: st.name, rule }, redraw) : null,
+    BOOK.has(rule) ? [notePen(ctx, { stageId: st.id, stageName: st.name, rule }, redraw), planLink(st.id, rule)] : null,
     h("span", { class: "name" }, st.name),
     h("span", { class: "pct num", ...(st.n ? mapWhy(st, rule) : {}) }, st.n ? pct(st.rate) : "—"),
     h("span", { class: "sub num" }, st.n ? t("rotations.record", { w: st.w, l: st.l }) : t("home.notPlayed")));

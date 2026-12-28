@@ -1125,9 +1125,9 @@ button.st-map:hover { outline: 2px solid var(--muted); outline-offset: 2px; } .s
   .wm-cell { min-height: 44px; border-radius: 9px; }
   .wm-cell b { font-size: 13px; }
 }
-.mn { display: grid; gap: 14px; }
-.mn h2, .mn p { margin: 0; }
-.mn h2 { padding-right: 54px; }
+.mn-form { display: grid; gap: 14px; }
+.mn-form h2, .mn-form p { margin: 0; }
+.mn-form h2 { padding-right: 54px; }
 .mn-text { font: inherit; width: 100%; min-height: 110px; resize: vertical; line-height: 1.45; padding: 12px 14px; }
 .mn-box { width: min(560px, calc(100vw - 32px)); }
 .mn-pen:not(.btn-small) { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
@@ -1160,24 +1160,24 @@ button.st-map:hover { outline: 2px solid var(--muted); outline-offset: 2px; } .s
 .tt-new { color: var(--win); }
 .fc p { margin: 0; }
 .fc h3 { margin: 6px 0 0; font-size: 15px; }
-.fc-list { display: grid; gap: 4px; }
-.fc-line { display: grid; grid-template-columns: minmax(170px, 1.1fr) minmax(80px, 2fr) 70px 56px; align-items: center; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--border); }
-.fc-line:last-child { border-bottom: 0; }
-.fc-name strong { display: block; font-size: 14.5px; }
-.fc-name small { color: var(--dim); font-size: 12px; }
-.fc-line.sure .fc-name small { color: var(--text); font-weight: 700; }
-.fc-bar { display: flex; gap: 2px; height: 12px; }
-.fc-bar i { border-radius: 4px; min-width: 2px; }
-.fc-w { background: var(--win); }
-.fc-l { background: var(--loss); }
-.fc-line > span, .fc-line > b { text-align: right; }
-.fc-weapons { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-.fc-weapons > div { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--surface-2); }
-.fc-weapons strong { display: block; font-size: 13.5px; line-height: 1.2; }
-.fc-weapons small { color: var(--muted); font-weight: 700; }
+.fe-list { display: grid; gap: 4px; }
+.fe-line { display: grid; grid-template-columns: minmax(170px, 1.1fr) minmax(80px, 2fr) 70px 56px; align-items: center; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.fe-line:last-child { border-bottom: 0; }
+.fe-name strong { display: block; font-size: 14.5px; }
+.fe-name small { color: var(--dim); font-size: 12px; }
+.fe-line.sure .fe-name small { color: var(--text); font-weight: 700; }
+.fe-bar { display: flex; gap: 2px; height: 12px; }
+.fe-bar i { border-radius: 4px; min-width: 2px; }
+.fe-w { background: var(--win); }
+.fe-l { background: var(--loss); }
+.fe-line > span, .fe-line > b { text-align: right; }
+.fe-weapons { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.fe-weapons > div { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--surface-2); }
+.fe-weapons strong { display: block; font-size: 13.5px; line-height: 1.2; }
+.fe-weapons small { color: var(--muted); font-weight: 700; }
 @media (max-width: 720px) {
-  .fc-line { grid-template-columns: 1fr auto 52px; gap: 6px 10px; }
-  .fc-bar { grid-row: 2; grid-column: 1 / -1; height: 8px; }
+  .fe-line { grid-template-columns: 1fr auto 52px; gap: 6px 10px; }
+  .fe-bar { grid-row: 2; grid-column: 1 / -1; height: 8px; }
 }
 
 /* The maps of a scrim and the next one (1.9.5). */

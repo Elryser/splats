@@ -12,7 +12,7 @@ import { at, cast } from "./film_parts.js";
 
 /** The eight as buttons, yours first. `wall`: null when there is one view at most. */
 const ROLES = ["aggro", "mid", "support", "back"];
-export function eyesBar(d, who, { onWho, onWall, wall, onAdd, adding, onRole, onName }) {
+export function eyesBar(d, who, { onWho, onWall, wall, onAdd, adding, onRole, onName, onPlan = null, plan = false }) {
   const c = cast(d), role = c.player(who)?.role, filmed = new Set((d.views ?? []).map((v) => v.who)), own = !!d.video?.plays;
   const one = (ord) => {
     const p = c.player(ord), seen = ord === c.me ? own : filmed.has(ord);
@@ -25,6 +25,7 @@ export function eyesBar(d, who, { onWho, onWall, wall, onAdd, adding, onRole, on
     // The part this player has with this weapon: a starting point, corrected here for good.
     !role ? null : onRole ? h("select", { class: "input fm-role", "aria-label": t("film.role"), title: t("film.roleHelp"), onChange: (e) => onRole(who, e.target.value) }, ROLES.map((r) => h("option", { value: r, selected: r === role }, t(`role.${r}`)))) : h("span", { class: "muted" }, t(`role.${role}`)),
     h("div", { class: "fm-eyes-more" },
+      onPlan ? h("button", { type: "button", class: "btn-small", "aria-pressed": String(plan), onClick: onPlan }, glyph("plan", 16), t("plan.onPlan")) : null,
       wall === null ? null : h("button", { type: "button", class: "btn-small", "aria-pressed": String(wall), onClick: onWall }, t("film.wall")),
       onAdd ? h("button", { type: "button", class: "btn-small", "aria-expanded": String(!!adding), onClick: onAdd }, t("film.addView")) : null));
 }

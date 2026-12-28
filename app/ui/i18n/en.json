@@ -5608,7 +5608,8 @@
     "drop": "Delete",
     "dropSure": "Delete for good?",
     "player": "This player's name",
-    "tab": "Recordings"
+    "tab": "Recordings",
+    "noMap": "To choose"
   },
   "videos": {
     "title": "Videos",
@@ -5916,6 +5917,17 @@
     "text": "What happens at this step",
     "footer": "map plans: {name}",
     "image": "Picture to send",
-    "gun": "Their weapon…"
+    "gun": "Their weapon…",
+    "onPlan": "On the plan",
+    "isDown": "{who} is down at that moment.",
+    "filmHelp": "Drag the weapons onto the map, at a few moments of the match. In between, SPLATS draws the way, and everybody starts again from their start when they come back.",
+    "before": "Place before",
+    "after": "Place after",
+    "places": "{n} moments",
+    "placesOne": "{n} moment",
+    "offHere": "Take off here",
+    "replay": "Replay this moment",
+    "replayHelp": "A board starts from these places: what comes next is yours to draw.",
+    "which": "On which map?"
   }
 }

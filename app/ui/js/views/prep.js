@@ -10,6 +10,7 @@ import { toneClass, vial } from "./vial.js";
 import { emptyState } from "./states.js";
 import { REL_MIN } from "../reliability.js";
 import { nextCard, runCard } from "./set_run.js";
+import { planLink } from "./map_note.js";
 
 /** With no map chosen, only the ones that lean the most: a rule can have twenty. */
 const PER_RULE = 4;
@@ -17,7 +18,7 @@ const PER_RULE = 4;
 function mapCard(c, avg, met) {
   return h("section", { class: "pp-map" },
     h("span", { class: ["tag-pill", c.verdict === "take" ? "win" : c.verdict === "leave" ? "loss" : null] }, t(`prep.${c.verdict}`)),
-    h("strong", { class: "pp-name" }, c.stageName),
+    h("strong", { class: "pp-name" }, c.stageName, planLink(c.stageId, c.rule)),
     h("div", { class: "pp-body" },
       h("div", { class: "vial-box" }, vial({ w: 60, h: 86, rate: c.wr.rate, ref: c.wr.n ? avg : null, cls: toneClass(c.wr, avg) })),
       // Under 10 matches a percentage says nothing: the wins and losses themselves.

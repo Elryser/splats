@@ -26,13 +26,13 @@ export function facingCard(d) {
   if (!f?.kinds.length) return null;
   // Each line against the team's own average: the kinds are looked at together, so are the weapons.
   const ref = f.all.rate, cut = sureCut(f.kinds.map((k) => [k.wr, ref])), bad = f.weapons.filter((w) => w.wr.n >= 5 && w.wr.rate < ref).sort((a, b) => (a.wr.rate - ref) * a.wr.n - (b.wr.rate - ref) * b.wr.n).slice(0, WORST);
-  const wide = Math.max(...f.kinds.map((k) => k.wr.n)), line = (wr, name, sure) => h("div", { class: ["fc-line", sure ? "sure" : null] }, h("div", { class: "fc-name" }, name), h("div", { class: "fc-bar", "aria-hidden": "true" }, wr.wins ? h("i", { class: "fc-w", style: { width: `${(wr.wins / wide) * 100}%` } }) : null, wr.losses ? h("i", { class: "fc-l", style: { width: `${(wr.losses / wide) * 100}%` } }) : null),
+  const wide = Math.max(...f.kinds.map((k) => k.wr.n)), line = (wr, name, sure) => h("div", { class: ["fe-line", sure ? "sure" : null] }, h("div", { class: "fe-name" }, name), h("div", { class: "fe-bar", "aria-hidden": "true" }, wr.wins ? h("i", { class: "fe-w", style: { width: `${(wr.wins / wide) * 100}%` } }) : null, wr.losses ? h("i", { class: "fe-l", style: { width: `${(wr.losses / wide) * 100}%` } }) : null),
     h("span", { class: "num muted" }, `${wr.wins} – ${wr.losses}`), h("b", { class: ["num", levelClass(wr)] }, wr.n >= REL_MIN ? pct(wr.rate) : "·"));
   return h("section", { class: "card fc" }, h("div", { class: "between" }, h("h2", {}, t("facing.title")), h("span", { class: "dim small-note" }, t("facing.avg", { rate: pct(ref), n: f.n }))),
     h("p", { class: "muted set-help" }, t("facing.help")),
-    h("div", { class: "fc-list" }, f.kinds.map((k) => {
+    h("div", { class: "fe-list" }, f.kinds.map((k) => {
       const sure = isSure(relVerdict(k.wr, ref, cut));
       return line(k.wr, [h("strong", {}, t(`facing.k.${k.id}`)), h("small", {}, t(relWordKey(k.wr, ref, cut)))], sure);
     })),
-    bad.length ? [h("h3", {}, t("facing.hard")), h("div", { class: "fc-weapons" }, bad.map((w) => h("div", {}, weaponIcon(w.weaponImg, w.weaponName, 40), h("span", {}, h("strong", {}, w.weaponName), h("small", { class: "num" }, `${w.wr.wins} – ${w.wr.losses}`)))))] : null);
+    bad.length ? [h("h3", {}, t("facing.hard")), h("div", { class: "fe-weapons" }, bad.map((w) => h("div", {}, weaponIcon(w.weaponImg, w.weaponName, 40), h("span", {}, h("strong", {}, w.weaponName), h("small", { class: "num" }, `${w.wr.wins} – ${w.wr.losses}`)))))] : null);
 }

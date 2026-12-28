@@ -3,6 +3,8 @@ import { assert_ as assert, assertEquals } from "./_assert.ts";
 import { planIndex, putAt, rangeOn, stageIdOf, stageNo, towerAt, whereAt } from "../app/ui/js/plans.js";
 import { turned } from "../app/ui/js/plan_view.js";
 import { cleanBoard } from "../app/film/boards.ts";
+import { createApp } from "../app/app.ts";
+import { handle } from "../app/server/server.ts";
 
 const near = (a: number[] | undefined, b: number[], by = 0.05) => assert(!!a && Math.hypot(a[0] - b[0], a[1] - b[1]) <= by, `${JSON.stringify(a)} instead of ${JSON.stringify(b)}`);
 
@@ -101,4 +103,43 @@ Deno.test("a board is kept in its bounds", () => {
   assertEquals("more" in b, false);
   for (const bad of [null, {}, { stage: 0, rule: "zones" }, { stage: 3, rule: "salmon" }]) assertEquals(cleanBoard(bad), null);
   assertEquals(typeof planIndex, "function");
+});
+
+Deno.test("boards are kept, listed, changed and dropped; a phone only looks; the map of a match watched is said once", async () => {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  const call = async (path: string, method = "GET", body?: unknown, readOnly = false) => {
+    const r = await handle(new Request(`http://127.0.0.1:47391${path}`, { method, headers: { host: "127.0.0.1:47391", ...(method === "GET" ? {} : { "x-splats": "1", "content-type": "application/json", origin: "http://127.0.0.1:47391" }) }, body: body ? JSON.stringify(body) : undefined }), app, 47391, { readOnly });
+    return { status: r.status, body: await r.json() };
+  };
+  const first = (await call("/api/boards")).body;
+  assertEquals(first.boards, []);
+  assert(first.stages.length >= 20 && first.stages.every((s: { id: string; name: string }) => stageNo(s.id) && s.name));
+
+  const board = { stage: 14, rule: "zones", state: "two", name: "Retake", weapons: [], steps: [{ sec: 0, pos: [[100, 200]] }, { sec: 2, pos: [[150, 200]] }], puts: [] };
+  const made = (await call("/api/boards/new", "POST", board)).body;
+  assert(/^b-/.test(made.id));
+  assertEquals((await call(`/api/boards/${made.id}`)).body.steps.length, 2);
+  await call(`/api/boards/${made.id}`, "POST", { ...board, name: "Retake 2" });
+  assertEquals((await call("/api/boards")).body.boards.map((b: { name: string; stage: number; steps: number }) => [b.name, b.stage, b.steps]), [["Retake 2", 14, 2]]);
+  assertEquals((await call(`/api/boards/${made.id}`, "POST", board, true)).status, 403);
+  assertEquals((await call("/api/boards/new", "POST", { stage: 14, rule: "salmon" })).status, 400);
+
+  // The places of a film: no board yet is no fault, and it is not one of the plays.
+  assertEquals((await call("/api/boards/m-20261227T203729_abc")).body, null);
+  await call("/api/boards/m-20261227T203729_abc", "POST", { ...board, steps: [], puts: [[12, 0, 5, 5]] });
+  assertEquals((await call("/api/boards/m-20261227T203729_abc")).body.puts, [[12, 0, 5, 5]]);
+  assertEquals((await call("/api/boards")).body.boards.length, 1);
+  assertEquals([(await call(`/api/boards/${made.id}`, "DELETE")).body.ok, (await call(`/api/boards/${made.id}`)).status], [true, 404]);
+
+  // A match watched: the picture does not tell its map, whoever watches does.
+  const film = { v: 1, len: 300, who: [0, 1, 2, 3, 4, 5, 6, 7], sure: [true, true], down: Array(8).fill([]), ready: Array(8).fill([]), counts: [[[0, 100], [100, 60]], [[0, 100]]], hold: [[], []], blind: [], ink: [null, null], check: { seen: 0, of: 0, off: 0, covered: 1 } };
+  const w = (await call("/api/watched", "POST", { title: "Cup", duration: 300, weapons: [50, 80, 2010, 60, 40, 4010, 7010, 0].map((n) => btoa(`Weapon-${n}`)), who: 0, kind: "box", film })).body.key;
+  assertEquals((await call(`/api/film/${w}`)).body.stageId, null);
+  await call(`/api/watched/${w}`, "POST", { stage: "nope" });
+  assertEquals((await call(`/api/film/${w}`)).body.stageId, null);
+  await call(`/api/watched/${w}`, "POST", { stage: stageIdOf(7) });
+  await call(`/api/watched/${w}`, "POST", { title: "Cup 2" });
+  assertEquals((await call(`/api/film/${w}`)).body.stageId, stageIdOf(7));
+  await app.close?.();
 });

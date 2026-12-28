@@ -12,7 +12,8 @@ import { fmtDateTimeShort } from "../format.js";
 import { why } from "./why.js";
 import { whyQuery } from "../why_rules.js";
 import { weaponMapCard } from "./weapon_map.js";
-import { notePen, notesOn, noteWords } from "./map_note.js";
+import { notePen, notesOn, noteWords, planLink } from "./map_note.js";
+import { glyph } from "../glyphs.js";
 
 const filter = filterState();
 let source = "splats";
@@ -46,7 +47,7 @@ export async function render(root, ctx) {
   const drawSplats = async () => {
     // Every rule is on screen, side by side: the bar offers no rule.
     const arms = view.get() === "weapons", bar = await filterBar(ctx, filter, draw, { rule: false, weapon: !arms, extra: arms ? [] : [sourceSel()] });
-    const base = barQuery(ctx, filter, { rule: false }), head = pageHead(t("maps.title"), viewSwitch([{ id: "cards", label: t("maps.viewCards") }, { id: "table", label: t("maps.viewTable") }, { id: "weapons", label: t("maps.viewWeapons") }], view.get(),
+    const base = barQuery(ctx, filter, { rule: false }), head = pageHead(t("maps.title"), h("a", { class: "btn-small mp-plans", href: "#/plan" }, glyph("plan", 16), t("plan.title")), viewSwitch([{ id: "cards", label: t("maps.viewCards") }, { id: "table", label: t("maps.viewTable") }, { id: "weapons", label: t("maps.viewWeapons") }], view.get(),
       (v) => { view.set(v); draw(); }, t("maps.view")));
     tintPage(filter.group);
     if (arms) return mount(root, head, bar, await weaponMapCard(ctx, filter.group, barQuery(ctx, filter, { rule: false, weapon: false })));
@@ -85,7 +86,7 @@ function mapCard(ctx, m, refs, cut, mapCut, base, notes, redraw) {
     m.img ? h("div", { class: "map-pic" }, img(m.img, "", "", "map-img")) : null,
     h("div", { class: "map-head" },
       h("h3", {}, m.name),
-      h("strong", { class: ["num", levelClass(m.wr)], ...why(whyQuery(base, { stage: m.id }), m.name, m.wr.n), title: `${t("common.wins", { w: m.wr.wins, l: m.wr.losses })} · ${t(relWordKey(m.wr, m.ref, mapCut))}` }, pct(m.wr.rate)), notePen(ctx, { stageId: m.id, stageName: m.name }, redraw)),
+      h("strong", { class: ["num", levelClass(m.wr)], ...why(whyQuery(base, { stage: m.id }), m.name, m.wr.n), title: `${t("common.wins", { w: m.wr.wins, l: m.wr.losses })} · ${t(relWordKey(m.wr, m.ref, mapCut))}` }, pct(m.wr.rate)), h("span", { class: "mn-two" }, notePen(ctx, { stageId: m.id, stageName: m.name }, redraw), planLink(m.id, "zones"))),
     noteWords(notesOn(notes, m.id)),
     h("div", { class: "map-vials", style: { "--n": m.cells.length } }, m.cells.map((c) => {
       const ref = refs[c.rule];
