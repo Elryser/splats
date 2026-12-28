@@ -88,9 +88,9 @@ Deno.test("anybody next to anybody: two players watched, a teammate, two teams, 
   const acc = app.accountId!, often = (await get("/api/pros")).mates as { ref: string; name: string; team: string | null; n: number }[];
   assert_(often.length > 3 && often.every((m) => m.ref.startsWith("m:") && m.team === null && m.n >= 20), JSON.stringify(often.slice(0, 3)));
   const [a, b] = often, rows = app.repo.teamRows({ accountId: acc }).filter((r) => r.uid === a.ref.slice(2));
-  const team = app.repo.saveTeam(acc, null, { name: "BlackHole", event: null, members: [b, a].map((m) => ({ id: m.ref.slice(2), name: m.name, nameId: null, sub: false })) })!;
+  const team = app.repo.saveTeam(acc, null, { name: "Night Reef", event: null, members: [b, a].map((m) => ({ id: m.ref.slice(2), name: m.name, nameId: null, sub: false })) })!;
   const mates = (await get("/api/pros")).mates as typeof often;
-  assertEquals(mates.slice(0, 2).map((m) => [m.name, m.team]).sort(), [[a.name, "BlackHole"], [b.name, "BlackHole"]].sort());
+  assertEquals(mates.slice(0, 2).map((m) => [m.name, m.team]).sort(), [[a.name, "Night Reef"], [b.name, "Night Reef"]].sort());
   assertEquals(new Set(mates.map((m) => m.ref)).size, mates.length);
 
   // A teammate next to a pro, and next to another teammate: ranked matches only, their own figures.
@@ -110,10 +110,10 @@ Deno.test("anybody next to anybody: two players watched, a teammate, two teams, 
   assertEquals([teams.against, teams.teams.map((x: { films: number }) => x.films)], [{ ref: "Green", name: "Green" }, [1, 1]]);
   assertEquals((await get("/api/pros")).own, []);
   const match = app.repo.allMatches({ accountId: acc, modes: ["private"] }).at(-1)!, seats = app.repo.seats(acc, match.key), order = [...seats.filter((s) => s.team === "mine"), ...seats.filter((s) => s.team !== "mine")].map((s) => s.ord);
-  app.repo.saveTeam(acc, team, { name: "BlackHole", event: null, members: seats.filter((s) => s.team === "mine" && !s.isSelf).map((s) => ({ id: s.uid ?? `n:${s.name}#`, name: s.name, nameId: null, sub: false })) });
+  app.repo.saveTeam(acc, team, { name: "Night Reef", event: null, members: seats.filter((s) => s.team === "mine" && !s.isSelf).map((s) => ({ id: s.uid ?? `n:${s.name}#`, name: s.name, nameId: null, sub: false })) });
   app.repo.saveFilm(acc, match.key, "file", { ...film(), len: match.durationSec, who: order }, {}, match.playedAt);
-  assertEquals((await get("/api/pros")).own, [{ ref: `o:${team}`, name: "BlackHole", films: 1 }]);
+  assertEquals((await get("/api/pros")).own, [{ ref: `o:${team}`, name: "Night Reef", films: 1 }]);
   const ours = await get(`/api/pros/team?name=blue&with=o:${team}`);
-  assertEquals([ours.against, ours.teams[1].films, ours.teams[1].weapons.map((w: { id: string }) => w.id).sort()], [{ ref: `o:${team}`, name: "BlackHole" }, 1, [...new Set(seats.filter((s) => s.team === "mine").map((s) => s.weaponId))].sort()]);
+  assertEquals([ours.against, ours.teams[1].films, ours.teams[1].weapons.map((w: { id: string }) => w.id).sort()], [{ ref: `o:${team}`, name: "Night Reef" }, 1, [...new Set(seats.filter((s) => s.team === "mine").map((s) => s.weaponId))].sort()]);
   app.close();
 });
