@@ -63,7 +63,7 @@ export function viewPanel(ctx, d, path, { onDone, onClose }) {
         const [a, , m] = views[0].segs[0], start = a - m;
         film = (await readMatch({ ...d, video: { id, base: start, at: start, by: "name", found: true, ends: 0 }, near: [] }, { ...o, src, replay: true })).film;
         await ctx.api.post(path, { film });
-      }
+      } else if (views.by) await ctx.api.post(path, { film: { ...film, by: views.by } }).catch(() => {});
       if (!gone) choose(id, views.map((v) => nameView(film, v)));
     } catch (e) {
       if (gone) return;

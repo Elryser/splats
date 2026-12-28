@@ -75,3 +75,18 @@ export function blame(seen, film, art) {
     return [/** @type {[number, number, number | null]} */ ([a, k, one.v >= SURE && one.v - two.v >= CLEAR ? one.k : null])];
   });
 }
+
+/** What another recording of the same match says of the falls, added to what is known: a name takes the place of a doubt, never the other way round.
+ * @param {[number, number, number | null][] | undefined} known @param {[number, number, number | null][]} more @returns {[number, number, number | null][] | null} null when it adds nothing */
+export function moreBlame(known, more) {
+  const out = [...(known ?? [])];
+  let new_ = false;
+  for (const x of more) {
+    const i = out.findIndex(([t, k]) => k === x[1] && Math.abs(t - x[0]) < 1.5);
+    if (i < 0) out.push(x);
+    else if (out[i][2] === null && x[2] !== null) out[i] = x;
+    else continue;
+    new_ = true;
+  }
+  return new_ ? out.sort((a, b) => a[0] - b[0]) : null;
+}

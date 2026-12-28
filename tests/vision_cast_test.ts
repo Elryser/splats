@@ -4,7 +4,7 @@ import { hasGoal, hasRail, readMarker } from "../app/ui/js/vision/rail.js";
 import { readCharge } from "../app/ui/js/vision/charge.js";
 import { Tracker } from "../app/ui/js/vision/track.js";
 import { prepare } from "../app/ui/js/vision/icons.js";
-import { blame, CAUSE, Causes, hasBubble } from "../app/ui/js/vision/cause.js";
+import { blame, CAUSE, Causes, hasBubble, moreBlame } from "../app/ui/js/vision/cause.js";
 import { settle } from "../app/ui/js/vision/settle.js";
 import { flip } from "../app/ui/js/vision/coach.js";
 import { cleanFilm } from "../app/film/store.ts";
@@ -112,4 +112,11 @@ Deno.test("cast: a match met while its eight icons are not lit yet is followed a
   }
   tr.end();
   assertEquals(got[0].down.map((l) => l.filter(([a]) => a > -295).map(([a]) => Math.round(a + 300))), [[], [], [], [], [], [20], [], []]);
+});
+
+Deno.test("another recording of the match adds who did it, and never takes a name away", () => {
+  const known: [number, number, number | null][] = [[20, 0, 6], [60, 2, null]];
+  assertEquals(moreBlame(known, [[20.4, 0, null], [60.3, 2, 5], [90, 5, 1]]), [[20, 0, 6], [60.3, 2, 5], [90, 5, 1]]);
+  assertEquals(moreBlame(known, [[20.4, 0, 7]]), null);
+  assertEquals(moreBlame(undefined, []), null);
 });

@@ -10,7 +10,7 @@ import { placeMatch, stretches } from "./vision/place.js";
 import { GAUGE } from "./vision/gauge.js";
 import { FEED } from "./vision/feed.js";
 import { RAIL } from "./vision/rail.js";
-import { blame, CAUSE, Causes } from "./vision/cause.js";
+import { blame, CAUSE, Causes, moreBlame } from "./vision/cause.js";
 import { lengthOf, settle, trusted } from "./vision/settle.js";
 
 /** Pictures wanted per second of match, and how fast the video goes for it. */
@@ -317,15 +317,18 @@ export async function readView(src, m, { onProgress, signal, around = null, leng
     const film = m.film ?? null, found = placeMatch(stretches(looks), film, { L, len: m.duration, step, end: D });
     if (!found) throw new ReadError("no_match");
     // Then each stretch as it is played, for the gauge and the splats of whoever is followed.
-    const total = found.segs.reduce((n, [x, y]) => n + y - x, 0), out = [];
+    const total = found.segs.reduce((n, [x, y]) => n + y - x, 0), out = [], lib = film ? await pictures(m.players) : null, told = [];
     let before = 0;
     for (const seg of found.segs) {
-      const [x, y, m0] = seg, eyes = new Eyes();
+      const [x, y, m0] = seg, eyes = new Eyes(), causes = new Causes();
       await watch(v, rect, x, y, (t) => {
         eyes.add(t, partOf(v, rect, GAUGE), partOf(v, rect, FEED));
+        // The game says who did it to whoever is followed: worth a look for a few seconds after each fall.
+        if (film?.down.some((l) => l.some(([a]) => t - x + m0 - a > -0.8 && t - x + m0 - a < 4))) causes.add(t, partOf(v, rect, CAUSE));
         onProgress?.({ step: "read", part: Math.min(1, (before + t - x) / total) });
       }, check);
       before += y - x;
+      if (film) told.push(...blame(causes.all().map((c) => ({ ...c, t: c.t - x + m0 })), film, (k) => lib.get(m.players.find((p) => p.ord === film.who[k])?.weaponId)));
       const e = eyes.between(x - m0, Math.max(0, m0), Math.min(m.duration, m0 + y - x));
       out.push({ place: film ? whoseEyes(film, e, [[m0, m0 + y - x]]) : null, segs: [seg], e });
     }
@@ -342,7 +345,7 @@ export async function readView(src, m, { onProgress, signal, around = null, leng
         same.e = { ready: [...same.e.ready, ...o.e.ready], gauge: [...same.e.gauge, ...o.e.gauge.filter(([t]) => t > last)], kills: [...new Set([...same.e.kills, ...o.e.kills.filter((t) => !same.e.kills.some((k) => Math.abs(k - t) < 1))])].sort((p, q) => p - q) };
       } else views.push(o);
     }
-    return views.map((w) => ({ place: w.place, segs: w.segs, ...w.e, swapped: found.swapped, agree: found.agree }));
+    return Object.assign(views.map((w) => ({ place: w.place, segs: w.segs, ...w.e, swapped: found.swapped, agree: found.agree })), { by: film ? moreBlame(film.by, told) : null });
   } finally {
     closeVideo(v);
   }
