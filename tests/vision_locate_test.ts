@@ -42,9 +42,8 @@ Deno.test("the game is found in a recording, whole or inside a scene", async () 
   for (const at of [{ x: 0, y: 0, w: 1 }, { x: 0.12, y: 0.05, w: 0.7 }]) right(await look(1280, 720, at, false), at);
 });
 
-Deno.test("the game is found in the window of a stream, among a page", async () => {
-  const at = { x: 0.03, y: 0.12, w: 0.6 };
-  right(await look(1500, 900, at, true), at);
+Deno.test("the game is found in the window of a stream, among a page, large or small", async () => {
+  for (const at of [{ x: 0.03, y: 0.12, w: 0.6 }, { x: 0.0313, y: 0.1204, w: 0.4 }, { x: 0.365, y: 0.278, w: 0.4 }]) right(await look(1920, 1080, at, true), at);
 });
 
 Deno.test("a video whose bottom and side go out of the window is found all the same: the clock and the eight icons are there", async () => {

@@ -117,8 +117,12 @@ export function sampler(px, w, h, wide = w) {
 }
 
 const FULL = { x: 0, y: 0, w: 1 };
+/** A clock that runs in every picture, in its black box, between eight icons: no need to look elsewhere. */
+const SURE = 2.2;
 /** The middle of the clock, as a part of the height. */
 const CLOCK_Y = 50 / 720;
+/** The middle of the clock of a game put there. @param {{ x: number, y: number, w: number }} r */
+const middle = (r) => [r.x + r.w / 2, r.y + r.w * CLOCK_Y];
 const near = (a, b, k = 1) => Math.abs(a.w - b.w) < 0.035 * k && Math.abs(a.x + a.w / 2 - b.x - b.w / 2) < 0.012 * k && Math.abs(a.y - b.y) < 0.014 * k;
 
 /** The clocks read at several moments could be those of a video being watched, whatever its speed: they go down, and not faster than one can watch. */
@@ -151,9 +155,10 @@ export async function locate(frames, w, h, { first = null, rest = null, live = f
     if (r && r.zero !== null) return { rect, zero: r.zero };
   }
   // The likely clocks of each picture; the real one comes back in most of them, at the same place.
-  const groups = [];
+  const groups = [], clocks = [];
   frames.forEach((f, i) => {
     for (const c of candidates(f.small, w, h, sizes, live)) {
+      clocks.push(middle(c));
       const g = groups.find((x) => near(x, c));
       if (g) {
         if (!g.in.has(i)) g.sum += c.score;
@@ -167,19 +172,27 @@ export async function locate(frames, w, h, { first = null, rest = null, live = f
     await rest?.();
   }
   best.sort((a, b) => b.score - a.score);
+  // Three different places, whatever the sizes found there.
+  const apart = [];
+  for (const c of best) {
+    const [x, y] = middle(c.rect);
+    if (apart.length < 3 && !apart.some((o) => Math.abs(o.x - x) < 0.012 && Math.abs(o.y - y) < 0.012)) apart.push({ c, x, y });
+  }
   let out = null;
-  for (const c of best.slice(0, 3)) {
-    // The clock's centre is known; its size is only roughly: every size around that centre, then small steps.
-    const cx = c.rect.x + c.rect.w / 2, cy = c.rect.y + c.rect.w * CLOCK_Y;
+  for (const { c, x: x0, y: y0 } of apart) {
+    // Each picture gives the clock's centre to a dot of a small picture: together they give it better. Its size is only roughly known: every size
+    // around that centre, then small steps, as fine as the game is small.
+    const same = clocks.filter(([x, y]) => Math.abs(x - x0) < 0.008 && Math.abs(y - y0) < 0.008), cx = same.reduce((n, p) => n + p[0], 0) / same.length, cy = same.reduce((n, p) => n + p[1], 0) / same.length;
     let b = c;
-    for (let z = Math.max(least, c.rect.w * 0.74); z <= Math.min(1.02, c.rect.w * 1.36); z += 0.012) {
-      for (const d of [-0.002, 0.001]) {
-        const r = test({ x: cx + d - z / 2, y: cy - z * CLOCK_Y, w: z });
+    for (let z = Math.max(least, c.rect.w * 0.74); z <= Math.min(1.02, c.rect.w * 1.36); z *= 1.024) {
+      for (const d of [0, -1.6, 1.6]) {
+        const r = test({ x: cx + (d * z) / 1280 - z / 2, y: cy - z * CLOCK_Y, w: z });
         if (r.score > b.score) b = r;
       }
       await rest?.();
     }
-    for (let step = 0.006; step > 0.0009; step /= 2) {
+    const fine = b.rect.w;
+    for (let step = 0.006 * fine; step > 0.0009 * fine; step /= 2) {
       for (let moved = true, n = 0; moved && n < 10; n++) {
         moved = false;
         const { x, y, w: z } = b.rect;
@@ -194,6 +207,7 @@ export async function locate(frames, w, h, { first = null, rest = null, live = f
       }
     }
     if (b.zero !== null && (!out || b.score > out.score)) out = b;
+    if (out && out.score > SURE) break;
   }
   return out && { rect: live ? await sharpen(out.rect, frames, rest) : out.rect, zero: out.zero };
 }
