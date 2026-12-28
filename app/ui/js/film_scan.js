@@ -1,9 +1,8 @@
-// Any recording (1.9.5): the matches it holds, found by the game's clock; which ones are in the player's history, told by the eight
-// weapons on the strip; and the others read all the same, somebody else's match or a tournament. Everything happens in this page.
+// Any match of any recording (1.9.5): which one of the player's history it is, told by the eight weapons on the strip; the others are read all the same,
+// somebody else's match or a tournament. Everything happens in this page. film_sweep.js finds the matches.
 import { api } from "./api.js";
-import { clockAround, closeVideo, keepRect, lastRect, lookFor, openVideo, partOf, pictures, ReadError, seek, stripOf, watch } from "./film_reader.js";
+import { closeVideo, lookFor, openVideo, partOf, pictures, ReadError, stripOf, watch } from "./film_reader.js";
 import { likeness } from "./vision/icons.js";
-import { readClock } from "./vision/hud.js";
 import { RAIL } from "./vision/rail.js";
 import { GAUGE } from "./vision/gauge.js";
 import { FEED } from "./vision/feed.js";
@@ -13,8 +12,6 @@ import { Tracker } from "./vision/track.js";
 import { Eyes, victims, whoseEyes } from "./vision/eyes.js";
 import { settle } from "./vision/settle.js";
 
-/** Seconds between two looks, and how many of them at most in a long recording. */
-const LOOK = 6, LOOKS = 1400;
 /** Under this, an icon is nobody's weapon. */
 const SEEN = 0.5;
 
@@ -41,66 +38,9 @@ export const weaponsOf = (like) => like.map((l) => {
 });
 
 /**
- * @param {string} src @param {{ onProgress?: (share: number) => void, onFound?: (m: any) => void, signal?: AbortSignal, at?: number | null }} o `at`: when the
- * recording starts, when its name tells
- * @returns {Promise<{ rect: any, matches: any[] }>} each with `zero` (when the clock shows 0:00), `from`, `to`, `len`, `like`, `kind`, and what the history says
- */
-export async function scanVideo(src, { onProgress, onFound, signal, at = null, length = null } = {}) {
-  const check = () => {
-    if (signal?.aborted) throw new ReadError("stopped");
-  };
-  const v = await openVideo(src, length), D = v.total;
-  try {
-    const { art } = await armoury();
-    onProgress?.(0);
-    // Where the game is in the picture: the same place all along.
-    let rect = null;
-    const tries = Math.min(16, Math.max(4, Math.ceil(D / 90)));
-    for (let i = 0; i < tries && !rect; i++) rect = (await clockAround(v, D * ((i * 0.618 + 0.5) % 1), check))?.rect ?? null;
-    rect ??= lastRect();
-    if (!rect) throw new ReadError("no_match");
-    keepRect(rect);
-    const groups = [], step = Math.max(LOOK, D / LOOKS), out = [];
-    const finish = async (g) => {
-      g.over = true;
-      const raw = g.n >= 4 ? g.tracker.end() : null;
-      if (!raw) return;
-      const like = likes(raw, art), turf = g.top > 180 ? false : g.top >= 180 - step - 6 && g.top <= 180 && g.alone ? true : null, L = turf ? 180 : 300;
-      const m = { zero: raw.zero, L, turf, from: Math.max(0, raw.zero - L), to: Math.min(D, raw.zero + Math.max(raw.to, 0)), like, kind: raw.kind, weapons: weaponsOf(like), sure: false, found: [] };
-      Object.assign(m, await api.post("/api/films/recognise", { like, turf, at: at === null ? null : at + m.from * 1000 }).catch(() => ({})));
-      out.push(m);
-      onFound?.(m);
-    };
-    let blank = true;
-    for (let t = Math.min(1, D / 2); t < D; t += step) {
-      check();
-      await seek(v, t);
-      const px = stripOf(v, rect), c = readClock(px), now = v.currentTime;
-      onProgress?.(t / D);
-      if (c && c.sure > 0.85) {
-        const zero = now + c.sec + 0.5;
-        // The clock stands still for a few seconds before the start: the same match, its zero a little later.
-        let g = groups.find((x) => !x.over && (Math.abs(x.zero - zero) < 1.6 || (c.sec === x.top && zero > x.zero && zero - x.zero < step * 1.6)));
-        if (!g) groups.push(g = { zero, top: c.sec, n: 0, last: now, alone: blank, tracker: new Tracker({ lost: 1e9, least: 4 }) });
-        if (c.sec === g.top) g.zero = zero;
-        g.n++;
-        g.last = now;
-        g.tracker.add(now, px, partOf(v, rect, RAIL));
-      }
-      blank = !c;
-      for (const g of groups) if (!g.over && now > g.zero + 45 && now - g.last > step * 2.5) await finish(g);
-    }
-    for (const g of groups) if (!g.over) await finish(g);
-    return { rect, matches: out.sort((a, b) => a.zero - b.zero) };
-  } finally {
-    closeVideo(v);
-  }
-}
-
-/**
  * Reads one of these matches from its start to its end, whoever plays it. Tells at last whether it is in the history: with the deaths of
  * each place and its length, matches played in a row by the same eight are told apart.
- * @param {string} src @param {any} m one of scanVideo's @param {any} rect @param {{ onProgress?: (share: number) => void, signal?: AbortSignal, at?: number | null }} o
+ * @param {string} src @param {{ zero: number, L: number, turf: boolean | null, from: number, to: number }} m where its clock shows 0:00, and how long it is @param {any} rect @param {{ onProgress?: (share: number) => void, signal?: AbortSignal, at?: number | null }} o
  */
 export async function readAny(src, m, rect, { onProgress, signal, at = null, length = null } = {}) {
   const check = () => {

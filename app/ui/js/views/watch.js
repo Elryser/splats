@@ -7,14 +7,13 @@ import { L, replayLine } from "./common.js";
 import { emptyState } from "./states.js";
 import { weaponIcon } from "../img.js";
 import { glyph } from "../glyphs.js";
-import { filmBlock } from "./film.js";
+import { filmBlock, openFilm } from "./film.js";
 import { cast } from "./film_parts.js";
 import { failure } from "../film_queue.js";
-import { asKnown, readAny, scanVideo } from "../film_scan.js";
+import { keep, placeView, sweep } from "../film_sweep.js";
 import { videoSetup } from "./video_setup.js";
 import { videoTabs } from "./video_tabs.js";
 import { stagesWithPlan } from "./film_plan.js";
-import { holds } from "../vision/teams.js";
 import { proLink } from "./stream.js";
 
 const RULES = ["turf", "zones", "tower", "rainmaker", "clams"];
@@ -28,127 +27,218 @@ export async function render(root, ctx, key) {
   const [set, seen] = await Promise.all([ctx.api.get("/api/videos"), ctx.api.get("/api/watched")]);
   const box = h("section", { class: "card wt" }), list = h("div", {}), head = h("div", { class: "page-head" }, h("h1", {}, t("watch.title")), videoTabs("watch"));
   mount(root, head, pc ? box : null, list);
-  if (pc) scanBox(ctx, box, set, () => render(root, ctx));
+  if (pc) readBox(ctx, box, set, () => render(root, ctx));
   watchedList(ctx, list, seen.items);
   return () => stop();
 }
 
-/** Choose a recording, look for its matches, read them. */
-function scanBox(ctx, box, set, again) {
-  const pick = h("select", { class: "input", "aria-label": t("film.whichVideo") }), body = h("div", { class: "wt-found" }), go = h("button", { type: "button", class: "btn-small primary", onClick: () => scan() }, glyph("zoom", 16), t("watch.find"));
-  let job = null, files = [], usual = null;
+/** What the browser plays, by the end of the name: Windows does not tell the type of every file. */
+const TYPE = { mp4: "video/mp4", m4v: "video/mp4", mov: "video/mp4", mkv: "video/x-matroska", webm: "video/webm" };
+const typeOf = (name) => TYPE[name.split(".").pop()?.toLowerCase() ?? ""] ?? null;
+
+/**
+ * Choose a recording: in the window of Windows, by dropping it here, or among those of the folders SPLATS looks at. It plays at once, and its matches are read
+ * from the start on while it plays (1.9.6).
+ */
+function readBox(ctx, box, set, again) {
+  let job = null, block = null, link = null;
+  const quit = () => {
+    job?.abort();
+    job = null;
+    block?.stop();
+    block = null;
+    if (link) URL.revokeObjectURL(link);
+    link = null;
+  };
+  stop = quit;
+  const file = h("input", { type: "file", accept: "video/*,.mkv,.mp4,.m4v,.mov,.webm", hidden: true, onChange: () => file.files[0] && take(file.files[0]) });
   // Whose video it is, when the player wants to follow them: their matches are kept together.
   const known = h("datalist", { id: "pros" }), of = h("input", { class: "input", maxlength: "24", list: "pros", placeholder: t("watch.ofPh"), "aria-label": t("watch.of"), autocomplete: "off" });
   ctx.api.get("/api/pros").then((r) => known.append(...r.players.map((p) => h("option", { value: p.name })))).catch(() => {});
-  stop = () => job?.abort();
-  if (!set.on || !set.folders.length) return mount(box, h("h2", {}, t("watch.any")), h("p", { class: "muted" }, t("watch.anyHelp")), videoSetup(ctx, set, again));
-  mount(box, h("h2", {}, t("watch.any")), h("p", { class: "muted" }, t("watch.anyHelp")), h("div", { class: "fm-add-row" }, pick, go), h("label", { class: "wt-of" }, h("span", { class: "muted" }, t("watch.of")), of, known), body);
-  ctx.api.get("/api/videos/list").then((r) => {
-    files = r.files;
-    mount(pick, files.map((f) => h("option", { value: f.id }, `${f.name} · ${fmtDateTime(f.at, L())}`)));
-    go.disabled = !files.length;
-    if (!files.length) mount(body, h("p", { class: "muted" }, t("film.noVideo")));
-  }).catch(() => {});
 
-  const progress = () => {
-    const word = h("span", { role: "status" }), bar = h("i", {}), el = h("div", { class: "fm-reading" }, h("div", { class: "between" }, word, h("button", { type: "button", class: "btn-small", onClick: () => job?.abort() }, t("common.cancel"))), h("div", { class: "fm-bar" }, bar));
-    return { el, say: (text, part) => {
-      word.textContent = text;
-      bar.style.width = `${Math.round(part * 100)}%`;
-    } };
-  };
-  const oops = (e) => (e?.code === "stopped" ? null : h("p", { class: "error", role: "alert" }, failure(t, e?.code ?? String(e?.message ?? e))));
-
-  async function scan() {
-    const file = files.find((f) => f.id === pick.value);
-    if (!file || job) return;
-    job = new AbortController();
-    go.disabled = true;
-    const src = `/api/videos/${file.id}`, at = Date.parse(file.at) || null, p = progress(), rows = h("ul", { class: "wt-rows" }), said = h("div", {}, p.el), found = [];
-    mount(body, said, rows);
-    const line = (m) => {
-      const what = h("div", { class: "wt-what" }), act = h("div", { class: "wt-act" }), li = h("li", {}, h("b", { class: "num" }, fmtDuration(m.from)), what, act);
-      const names = (l) => h("div", { class: "wt-weapons" }, [0, 4].map((s) => h("span", {}, l.slice(s, s + 4).map((id) => {
-        const w = m.art?.get(id);
-        return weaponIcon(w?.weaponImg, w?.weaponName ?? "?", 30);
-      }))));
-      /** `quiet`: one of many, the page stays here. @returns whether to go on with the next one */
-      const read = async (chosen = null, quiet = false) => {
-        job = new AbortController();
-        const q = progress(), go = (href) => (quiet ? void mount(act, h("span", { class: "tag-pill win" }, t("watch.kept1")), h("a", { class: "btn-small", href }, t("watch.see"))) : ctx.navigate(href));
-        li.dataset.read = "1";
-        mount(act, q.el);
-        try {
-          m.read ??= await readAny(src, m, m.rect, { signal: job.signal, at, length: file.len, onProgress: (x) => q.say(t("film.reading", { p: Math.round(x * 100) }), x) });
-          const r = m.read, key = chosen ?? (r.sure ? r.found[0].key : null);
-          // Played in a row by the same eight, and still not told apart: the player says which one it is.
-          if (!key && chosen === null && r.found.length && r.found[0].score > 0.72) return void ask(r.found) ?? true;
-          if (key) {
-            const hit = r.found.find((x) => x.key === key);
-            if (hit) told(hit);
-            const d = await ctx.api.get(`/api/film/${encodeURIComponent(key)}`), k = asKnown(r, d, file.id);
-            if (k?.film) await ctx.api.post(`/api/film/${encodeURIComponent(key)}`, { film: k.film });
-            const keep = async (who) => {
-              await ctx.api.post(`/api/film/${encodeURIComponent(key)}/views`, { views: [{ ...k.view, who }, ...(d.views ?? []).filter((x) => x.who !== who)] });
-              go(`#/match/${encodeURIComponent(key)}`);
-            };
-            // The player's own recording, found by its time: nothing to add.
-            if (!k || d.video?.id === file.id) return void go(`#/match/${encodeURIComponent(key)}`) ?? true;
-            if (k.view.who !== null) return void await keep(k.view.who) ?? true;
-            const c = cast(d), whose = h("select", { class: "input", "aria-label": t("film.whose"), onChange: () => whose.value && keep(whose.value === "top" ? "top" : Number(whose.value)) }, h("option", { value: "" }, t("film.whose")), d.players.map((x) => h("option", { value: String(x.ord) }, `${c.name(x.ord)} · ${x.weaponName}`)), h("option", { value: "top" }, t("film.top")));
-            return void mount(act, whose) ?? true;
-          }
-          const name = of.value.trim(), place = r.who ?? holds(r.weapons, usual);
-          if (r.who !== null) usual = r.weapons[r.who];
-          const made = await ctx.api.post("/api/watched", { title: file.name.replace(/\.[^.]+$/, ""), duration: r.len, turf: r.turf, kind: r.kind, weapons: r.weapons, who: place ?? 0, ...(name && place !== null ? { names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")) } : {}), film: r.film, video: { id: file.id, start: r.start } });
-          go(`#/watch/${made.key}`);
-          return true;
-        } catch (e) {
-          delete li.dataset.read;
-          mount(act, oops(e), h("button", { type: "button", class: "btn-small", onClick: () => read() }, t("watch.read")));
-          return e?.code !== "stopped";
-        } finally {
-          job = null;
-        }
-      };
-      const ask = (l) => mount(act, h("p", { class: "muted" }, t("watch.which")), l.slice(0, 4).map((x) => h("button", { type: "button", class: "btn-small", onClick: () => read(x.key) }, name(x))), h("button", { type: "button", class: "btn-small", onClick: () => read("") }, t("watch.none")));
-      const name = (x) => [t(`rulesShort.${x.rule}`), x.stage, fmtDateTime(x.playedAt, L())].join(" · ");
-      /** One of yours: which one, and its replay code when it has one. */
-      const told = (x) => mount(what, names(m.weapons), h("strong", {}, name(x)), replayLine(x));
-      if (m.sure) told(m.found[0]);
-      else mount(what, names(m.weapons), h("span", { class: "muted" }, t(m.found.length && m.found[0].score > 0.72 ? "watch.maybe" : "watch.unknown")));
-      mount(act, m.sure ? h("a", { class: "btn-small", href: `#/match/${encodeURIComponent(m.found[0].key)}` }, t("film.openMatch")) : null, h("button", { type: "button", class: "btn-small primary", onClick: () => read() }, t(m.sure ? "watch.addTo" : "watch.read")));
-      li.read = read;
-      return li;
-    };
-    try {
-      const { armoury } = await import("../film_scan.js"), art = new Map((await armoury()).weapons.map((w) => [w.weaponId, w]));
-      const { rect } = await scanVideo(src, { signal: job.signal, at, length: file.len, onProgress: (x) => p.say(t("watch.looking", { n: found.length }), x), onFound: (m) => found.push(m) }).then((r) => {
-        // The buttons come once the search is over: one thing at a time on the recording.
-        for (const m of r.matches) rows.append(line(Object.assign(m, { rect: r.rect, art })));
-        return r;
-      });
-      const every = found.length > 1 ? h("button", { type: "button", class: "btn-small primary", onClick: async () => {
-        every.disabled = true;
-        for (const li of [...rows.children]) if (!li.dataset.read && !await li.read(null, true)) break;
-        every.disabled = false;
-        if (![...rows.children].some((li) => !li.dataset.read)) every.replaceWith(of.value.trim() ? h("a", { class: "btn-small primary", href: proLink("p", of.value.trim()) }, t("pro.page")) : "");
-      } }, t("watch.all")) : null;
-      mount(said, h("div", { class: "between" }, h("strong", {}, t(rect && found.length ? "watch.foundN" : "watch.nothing", { n: found.length })), every));
-    } catch (e) {
-      mount(said, oops(e));
-    } finally {
-      job = null;
-      go.disabled = false;
-    }
+  function choose(said = null) {
+    const drop = h("div", { class: "wt-drop" }, h("h2", {}, t("watch.any")), h("button", { type: "button", class: "btn-small primary btn", onClick: () => file.click() }, glyph("play", 18), t("watch.pick")), h("p", { class: "muted" }, t("watch.pickHelp")), said ? h("p", { class: "error", role: "alert" }, said) : null);
+    drop.addEventListener("dragover", (e) => (e.preventDefault(), drop.classList.add("over")));
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      drop.classList.remove("over");
+      const f = [...(e.dataTransfer?.files ?? [])].find((x) => typeOf(x.name) || x.type.startsWith("video/"));
+      if (f) take(f);
+      else choose(t("watch.notVideo"));
+    });
+    const inside = h("div", {}), more = h("details", { class: "wt-more", onToggle: () => more.open && !inside.childElementCount && folders(inside) }, h("summary", {}, t("watch.fromFolders")), inside);
+    mount(box, file, drop, h("label", { class: "wt-of" }, h("span", { class: "muted" }, t("watch.of")), of, known), more);
   }
+  /** The recordings of the folders SPLATS looks at, the latest first. */
+  async function folders(el) {
+    if (!set.on || !set.folders.length) return mount(el, h("p", { class: "muted" }, t("videos.help")), videoSetup(ctx, set, again));
+    const { files } = await ctx.api.get("/api/videos/list").catch(() => ({ files: [] })), pick = h("select", { class: "input", "aria-label": t("film.whichVideo") }, files.map((f) => h("option", { value: f.id }, `${f.name} · ${fmtDateTime(f.at, L())}`)));
+    mount(el, files.length ? h("div", { class: "fm-add-row" }, pick, h("button", { type: "button", class: "btn-small primary", onClick: () => start(files.find((f) => f.id === pick.value)) }, t("watch.readThis"))) : h("p", { class: "muted" }, t("film.noVideo")));
+  }
+
+  /** A file from the window of Windows: found again on the disk when it can be, so that it is still there tomorrow; played as it was given otherwise. */
+  async function take(f) {
+    const type = typeOf(f.name);
+    if (!type && !f.type.startsWith("video/")) return choose(t("watch.notVideo"));
+    mount(box, h("p", { class: "muted", role: "status" }, t("watch.opening")));
+    const r = await ctx.api.post("/api/videos/find", { name: f.name, size: f.size }).catch(() => null);
+    if (r?.file) return start(r.file);
+    link = URL.createObjectURL(f.slice(0, f.size, type ?? f.type));
+    start({ id: null, name: f.name, at: new Date(f.lastModified).toISOString(), len: null });
+  }
+
+  function start(f) {
+    if (!f) return;
+    job?.abort();
+    const mine = job = new AbortController(), src = f.id ? `/api/videos/${f.id}` : link, view = h("video", { controls: true, playsinline: true, preload: "auto", src }), word = h("span", { role: "status" }), bar = h("i", {}), rows = h("ul", { class: "wt-rows" }), film = h("div", {}), stage = h("div", {}, view);
+    const cancel = h("button", { type: "button", class: "btn-small", onClick: () => mine.abort() }, t("watch.stop")), state = h("div", { class: "fm-reading" }, h("div", { class: "between" }, word, cancel), h("div", { class: "fm-bar" }, bar));
+    let moved = false, shown = null, art = new Map(), said = {};
+    view.addEventListener("seeking", () => (moved ||= view.currentTime > 0.5 && !view.dataset.set));
+    view.play().catch(() => {});
+    mount(box, h("div", { class: "wt-now" }, h("div", { class: "wt-name" }, h("strong", {}, f.name), h("button", { type: "button", class: "btn-small", onClick: () => {
+      quit();
+      again();
+    } }, t("watch.other"))), stage, state, f.id ? null : h("p", { class: "muted small-note" }, t("watch.lost")), rows), film);
+    const names = (l) => h("div", { class: "wt-weapons" }, [0, 4].map((s) => h("span", {}, l.slice(s, s + 4).map((id) => {
+      const w = art.get(id);
+      return weaponIcon(w?.weaponImg, w?.weaponName ?? "?", 30);
+    }))));
+    const name = (x) => [t(`rulesShort.${x.rule}`), x.stage, fmtDateTime(x.playedAt, L())].join(" · ");
+
+    /** The film of a match under its line; its recording goes on from where the first player was. */
+    function open(m, go = false) {
+      shown = m.key;
+      openFilm(m.key);
+      const at = view.isConnected ? view.currentTime - m.from : 0, inIt = view.isConnected && at > -20 && at < (m.r?.len ?? 0) + 5, play = inIt && !view.paused;
+      block?.stop();
+      const x = m.r?.found?.find((y) => y.key === m.key);
+      block = filmBlock(ctx, { key: m.key, stageName: x?.stage ?? t("watch.match"), rule: x?.rule ?? "zones" }, { at: inIt ? Math.max(0, at) : 0, play: play || go, tape: f.id ? null : { now: () => view.currentTime - m.from, go: (s) => (view.currentTime = m.from + s), pause: () => view.pause() } });
+      // The film has its own player, with the drawings, the plan and the moments: one is enough.
+      if (f.id) view.pause(), stage.hidden = true;
+      else follow(m, block);
+      mount(film, h("p", { class: "wt-open" }, h("a", { class: "btn-small", href: m.own ? `#/match/${encodeURIComponent(m.key)}` : `#/watch/${m.key}` }, t(m.own ? "film.openMatch" : "watch.page"))), block.el);
+      draw();
+    }
+    /** Without a player of its own, the film goes along with the recording above it. */
+    function follow(m, one) {
+      const tick = () => {
+        if (block !== one || !view.isConnected) return;
+        if (!view.paused || view.seeking) one.time(view.currentTime - m.from);
+        requestAnimationFrame(tick);
+      };
+      tick();
+    }
+    const act = (m) => {
+      if (m.state === "reading") return h("span", { class: "muted num" }, t("film.reading", { p: Math.round(m.share * 100) }));
+      if (m.state === "keeping") return h("span", { class: "muted" }, t("watch.keeping"));
+      if (m.state === "failed") return h("span", { class: "error" }, failure(t, m.code));
+      const pick = async (o) => {
+        m.state = "keeping";
+        draw();
+        await keep(src, m, f, { name: of.value.trim(), ...o }).catch((e) => Object.assign(m, { state: "failed", code: e?.code ?? String(e?.message ?? e) }));
+        if (m.state === "kept") open(m, true);
+        draw();
+      };
+      if (m.state === "ask") return [h("p", { class: "muted" }, t("watch.which")), m.r.found.slice(0, 4).map((x) => h("button", { type: "button", class: "btn-small", onClick: () => pick({ chosen: x.key }) }, name(x))), h("button", { type: "button", class: "btn-small", onClick: () => pick({ chosen: "", place: m.r.who }) }, t("watch.none"))];
+      if (m.state === "whose") {
+        const c = cast(m.d), whose = h("select", { class: "input", "aria-label": t("film.whose"), onChange: async () => {
+          if (!whose.value) return;
+          await placeView(m, whose.value === "top" ? "top" : Number(whose.value)).catch(() => {});
+          open(m, true);
+        } }, h("option", { value: "" }, t("film.whose")), m.d.players.map((x) => h("option", { value: String(x.ord) }, `${c.name(x.ord)} · ${x.weaponName}`)), h("option", { value: "top" }, t("film.top")));
+        return whose;
+      }
+      return [shown === m.key ? h("span", { class: "tag-pill win" }, t("watch.below")) : h("button", { type: "button", class: "btn-small primary", onClick: () => open(m, true) }, t("film.open")), h("button", { type: "button", class: "btn-small", title: t("watch.drop"), "aria-label": t("watch.drop"), onClick: async (e) => {
+        const b = e.currentTarget;
+        if (!b.dataset.sure) return void (b.dataset.sure = "1", b.textContent = t("watch.dropSure"));
+        await ctx.api.del(m.own ? `/api/film/${encodeURIComponent(m.key)}` : `/api/watched/${m.key}`).catch(() => {});
+        if (shown === m.key) block?.stop(), block = null, shown = null, mount(film), stage.hidden = false;
+        m.gone = true;
+        draw();
+      } }, t("watch.drop"))];
+    };
+    const draw = () => {
+      const { step, list = [], t: at = 0, total = 0 } = said, on = list.at(-1);
+      word.textContent = step === "done" ? t(list.length ? "watch.foundN" : "watch.nothing", { n: list.length }) : step === "read" ? t("watch.readTo", { n: on?.n ?? 1, p: Math.round((on?.share ?? 0) * 100) }) : t(list.length ? "watch.nextOne" : "watch.firstOne", { at: fmtDuration(at) });
+      bar.style.width = `${step === "done" ? 100 : total ? Math.round((at / total) * 100) : 0}%`;
+      cancel.hidden = step === "done";
+      if (step === "done" && list.length && of.value.trim() && !state.querySelector("a")) state.append(h("a", { class: "btn-small", href: proLink("p", of.value.trim()) }, t("pro.page")));
+      const live = document.activeElement?.closest?.("select, button");
+      if (live && rows.contains(live)) return;
+      mount(rows, list.filter((m) => !m.gone).map((m) => {
+        const x = m.own ? m.r.found.find((y) => y.key === m.key) : null;
+        return h("li", { class: shown && shown === m.key ? "on" : null }, h("b", { class: "num" }, fmtDuration(m.from)), h("div", { class: "wt-what" }, m.r ? names(m.r.weapons) : null, x ? [h("strong", {}, name(x)), replayLine(x)] : h("span", { class: "muted" }, m.r ? t(m.state === "ask" ? "watch.maybe" : "watch.unknown") : t("watch.matchN", { n: m.n }))), h("div", { class: "wt-act" }, act(m)));
+      }));
+    };
+    draw();
+    import("../film_scan.js").then(({ armoury }) => armoury()).then((a) => (art = new Map(a.weapons.map((w) => [w.weaponId, w])))).catch(() => {});
+    sweep(src, { file: f, of: () => of.value, signal: mine.signal, onState: (s) => {
+      if (job !== mine) return;
+      const first = s.list[0], had = said.first;
+      said = { ...s, first: first?.state };
+      // The recording is put at the start of its first match, unless somebody already moved in it.
+      if (first && !had && !moved && view.isConnected && view.currentTime < first.from - 1) {
+        view.dataset.set = "1";
+        view.currentTime = first.from;
+        setTimeout(() => delete view.dataset.set, 800);
+      }
+      const now = s.list.find((m) => m.state === "kept" && !m.gone);
+      if (!shown && now && view.currentTime < now.from + (now.r?.len ?? 0) + 5) open(now);
+      draw();
+    } }).catch((e) => {
+      if (job !== mine) return;
+      cancel.hidden = true;
+      word.textContent = e?.code === "stopped" ? t("watch.stopped") : "";
+      if (e?.code !== "stopped") state.append(h("p", { class: "error", role: "alert" }, failure(t, e?.code ?? String(e?.message ?? e))));
+    });
+  }
+  choose();
 }
 
+/** Seconds a match that was deleted can still be taken back. */
+const REGRET = 7000;
+/** The matches watched, each with its cross; several at once with the boxes. One that is deleted goes for good a few seconds later, or when the page is left. */
 function watchedList(ctx, el, items) {
-  if (!items.length) return mount(el);
-  mount(el, h("section", { class: "card" }, h("h2", {}, t("watch.kept")), h("ul", { class: "wt-kept" }, items.map((x) => h("li", {}, h("a", { href: `#/watch/${x.key}` },
-    h("div", { class: "wt-weapons" }, [0, 4].map((s) => h("span", {}, x.weapons.slice(s, s + 4).map((w) => weaponIcon(w?.img, w?.name ?? "?", 26))))),
-    h("strong", {}, x.title || t("watch.match")), h("span", { class: "muted" }, [t(`rulesShort.${x.rule}`), fmtDuration(x.duration), fmtDateTime(x.at, L())].join(" · "))))))));
+  let list = items, picking = false, picked = new Set(), going = null;
+  const pc = !ctx.status?.readOnly;
+  const really = () => {
+    if (!going) return;
+    clearTimeout(going.timer);
+    const { gone } = going;
+    going = null;
+    return Promise.all(gone.map((x) => ctx.api.del(`/api/watched/${x.key}`).catch(() => {})));
+  };
+  const drop = (gone) => {
+    really();
+    const before = list;
+    list = list.filter((x) => !gone.includes(x));
+    picking = false, picked = new Set();
+    going = { gone, before, timer: setTimeout(() => really().then(draw), REGRET) };
+    draw();
+  };
+  const leave = stop;
+  stop = () => (leave(), really());
+  function draw() {
+    if (!list.length && !going) return mount(el);
+    mount(el, h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("watch.kept")), pc && list.length > 1 ? h("div", { class: "wt-tools" },
+      picking ? [h("button", { type: "button", class: "btn-small", onClick: () => (picked = picked.size === list.length ? new Set() : new Set(list), draw()) }, t("watch.every")), h("button", { type: "button", class: "btn-small primary", disabled: !picked.size, onClick: () => drop([...picked]) }, t("watch.dropN", { n: picked.size }))] : null,
+      h("button", { type: "button", class: "btn-small", "aria-pressed": String(picking), onClick: () => (picking = !picking, picked = new Set(), draw()) }, t(picking ? "common.cancel" : "watch.several"))) : null),
+      going ? h("div", { class: "wt-undo", role: "status" }, h("span", {}, t("watch.droppedN", { n: going.gone.length })), h("button", { type: "button", class: "btn-small", onClick: () => {
+        clearTimeout(going.timer);
+        list = going.before;
+        going = null;
+        draw();
+      } }, t("film.t.undo"))) : null,
+      h("ul", { class: "wt-kept" }, list.map((x) => {
+        const what = x.title || t("watch.match"), box = picking ? h("input", { type: "checkbox", checked: picked.has(x), "aria-label": what, onChange: () => (picked.has(x) ? picked.delete(x) : picked.add(x), draw()) }) : null;
+        return h("li", { class: picked.has(x) ? "picked" : null }, h("a", { href: `#/watch/${x.key}`, onClick: (e) => picking && (e.preventDefault(), picked.has(x) ? picked.delete(x) : picked.add(x), draw()) },
+          h("div", { class: "wt-weapons" }, [0, 4].map((s) => h("span", {}, x.weapons.slice(s, s + 4).map((w) => weaponIcon(w?.img, w?.name ?? "?", 26))))),
+          h("strong", {}, what), h("span", { class: "muted" }, [t(`rulesShort.${x.rule}`), fmtDuration(x.duration), fmtDateTime(x.at, L())].join(" · "))),
+          box ?? (pc ? h("button", { type: "button", class: "wt-x", title: t("watch.drop"), "aria-label": `${t("watch.drop")} : ${what}`, onClick: () => drop([x]) }, "×") : null));
+      }))));
+  }
+  draw();
 }
 
 /** One of the matches watched: what is known of it, to correct, and its film. */

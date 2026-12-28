@@ -138,7 +138,7 @@ export class VideoShelf {
 }
 
 /** Folders where nobody keeps a recording, and that would take long to go through. */
-const SKIP = /^(?:node_modules|AppData|\.|\$|Windows|Program Files)/i, FIND_MS = 4000, FIND_DEPTH = 4;
+const SKIP = /^(?:node_modules|AppData|\.|\$|Windows|Program Files)/i, FIND_MS = 6000, FIND_DEPTH = 4;
 /**
  * The place of a file the player chose in the window of Windows: the page only knows its name and its size, so it is looked for where recordings usually are.
  * Nothing the page says is ever taken for a path.
@@ -226,4 +226,8 @@ export async function usualFolders(home = Deno.env.get("USERPROFILE") ?? Deno.en
   return out;
 }
 /** Where a file somebody downloaded, or was given, usually is. */
-export const otherPlaces = (home = Deno.env.get("USERPROFILE") ?? Deno.env.get("HOME") ?? "") => (home ? ["Downloads", "Desktop", "Documents", "Bureau", "OneDrive", ""].map((d) => join(home, d)) : []);
+export const otherPlaces = (home = Deno.env.get("USERPROFILE") ?? Deno.env.get("HOME") ?? "") => [
+  ...(home ? ["Downloads", "Desktop", "Documents", "Bureau", "OneDrive", ""].map((d) => join(home, d)) : []),
+  // Then the other disks, from their top.
+  ...(Deno.build.os === "windows" ? [..."DEFGHIJKLMNOPQRSTUVWXYZC"].map((d) => `${d}:\\`) : []),
+];

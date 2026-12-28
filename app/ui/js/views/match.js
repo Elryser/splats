@@ -165,7 +165,8 @@ function storyCard(m) {
 export async function render(root, ctx, key) {
   const [m, near] = await Promise.all([ctx.api.get(`/api/matches/${encodeURIComponent(key ?? "")}`), neighbours(ctx, key ?? "")]);
   tintPage(m.mode);
-  const film = filmBlock(ctx, m);
+  // One line until somebody wants it: the page is about the match first.
+  const film = filmBlock(ctx, m, { folded: true });
   const draw = () => {
     const duel = view.get() === "duel";
     mount(root,

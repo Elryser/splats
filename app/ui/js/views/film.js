@@ -32,13 +32,21 @@ const decline = () => {
 };
 const LISTS = ["all", "sits", "deaths", "kills", "fights", "runs", "specials", "notes"];
 
-/** The whole block of the match's page. Empty when there is neither a recording nor a film. */
-export function filmBlock(ctx, m) {
+/** The films opened since the page was loaded: coming back to a match, or to one just read, finds its film as it was left. */
+const opened = new Set();
+export const openFilm = (key) => void opened.add(key);
+
+/**
+ * The whole block of the match's page. Empty when there is neither a recording nor a film.
+ * @param {{ key: string, stageName: string, rule: string }} m @param {{ folded?: boolean, at?: number, play?: boolean, tape?: { now: () => number, go: (sec: number) => void, pause: () => void } | null }} [o] `folded`: one line until it is opened (1.9.6), for a page
+ * that has more to say; `at`, `play`: where the recording was, for one that goes on from another player; `tape`: the page has the recording itself, and tells `time` where it is
+ */
+export function filmBlock(ctx, m, o = {}) {
   const path = `/api/film/${encodeURIComponent(m.key)}`, pc = !ctx.status?.readOnly;
   const head = h("div", { class: "between fm-head" }), warn = h("p", { class: "fm-warn", hidden: true }), eyes = h("div", {}), extra = h("div", {}), side = h("div", { class: "fm-side" }), time = h("div", { class: "fm-under-video" }), more = h("div", { class: "fm-more" });
   const body = h("div", { class: "fm-body" }, side, time), box = h("section", { class: "card fm", id: "film", hidden: true }, head, warn, eyes, extra, body, more);
   const clips = clipMaker([m.stageName, t(`rulesShort.${m.rule}`)].join(" "));
-  let d = null, tape = null, player = null, line = null, panel = null, twin = null, plan = null, mapped = false, gone = false, who = null, what = "all", wall = false, shown = null, noteWho = null;
+  let d = null, tape = null, player = null, line = null, panel = null, twin = null, plan = null, mapped = false, gone = false, who = null, what = "all", wall = false, shown = null, noteWho = null, started = false;
 
   const keep = async (notes) => {
     const r = await ctx.api.post(`${path}/notes`, { notes }).catch(() => null);
@@ -53,9 +61,16 @@ export function filmBlock(ctx, m) {
     if (!d.readable || (!film && !all.length && !panel)) return invite();
     box.hidden = false;
     box.classList.remove("asks");
+    const shut = !!o.folded && !opened.has(m.key);
+    box.classList.toggle("shut", shut);
+    for (const e of [eyes, extra, body, more]) e.hidden = shut;
     who ??= c.me;
     const ok = film && trusted(film);
-    mount(head, h("h2", {}, t("film.title")), film && d.own !== false ? h("span", { class: ["tag-pill", ok ? "win" : "loss"], title: t("film.checkHelp") }, t("film.check", { n: film.check.seen, of: film.check.of }), film.check.kills?.[1] ? ` · ${t("film.checkKills", { n: Math.min(...film.check.kills), of: film.check.kills[1] })}` : null) : null);
+    mount(head, h("h2", {}, t("film.title")), shut && !film ? h("span", { class: "muted" }, t("film.askTitle")) : null, film && d.own !== false ? h("span", { class: ["tag-pill", ok ? "win" : "loss"], title: t("film.checkHelp") }, t("film.check", { n: film.check.seen, of: film.check.of }), film.check.kills?.[1] ? ` · ${t("film.checkKills", { n: Math.min(...film.check.kills), of: film.check.kills[1] })}` : null) : null,
+      o.folded ? h("button", { type: "button", class: "btn-small fm-fold", "aria-expanded": String(!shut), "aria-controls": "film", onClick: fold }, t(shut ? "film.open" : "film.shut")) : null);
+    if (shut) return void (warn.hidden = true);
+    // Opened, a recording nobody read yet is read at once.
+    if (!film && d.video?.plays && pc && !started && !reading().failed.has(m.key)) started = true, readFilms([m.key]);
     warn.hidden = !film || ok;
     warn.textContent = t("film.unsure");
     mount(eyes, film || long.length > 1 || panel ? eyesBar(d, who, { onWho: look, wall: long.length > 1 ? wall : null, onWall: () => {
@@ -70,7 +85,7 @@ export function filmBlock(ctx, m) {
       if (r) draw(r);
     } : null }) : null);
     mount(extra, panel?.el, twin?.el);
-    line = film ? timeline(d, who, { notes, onWho: look, onPick: all.length ? pickTime : null }) : null;
+    line = film ? timeline(d, who, { notes, onWho: look, onPick: all.length ? pickTime : o.tape?.go ?? null }) : null;
 
     const lists = film ? { all: moments(d, who), sits: sitItems(d), deaths: deathItems(d, who), kills: killItems(d, who), fights: fightItems(d), runs: runItems(d), specials: specialItems(d, who) } : { all: [] };
     lists.notes = notes.map((n) => ({ t: n.t, kind: "note", text: n.text || t("film.drawing"), tags: [["", (n.who ?? null) === null ? t("film.forAll") : c.name(n.who)]], note: n }));
@@ -87,7 +102,22 @@ export function filmBlock(ctx, m) {
         player.scrollIntoView({ block: "nearest", behavior: "smooth" });
       } };
     } : null), figures(who === c.me ? d.digest : seatFigures(d, who)), phaseRows(d.digest.phases), eight(d, who, look)] : null, film && d.own !== false && film.sure[0] === false && placeOf(film, c.me) !== null ? whoAmI() : null,
-      film && d.own !== false && d.video?.plays && pc ? h("p", { class: "fm-again" }, h("button", { type: "button", class: "btn-small", onClick: () => readFilms([m.key]) }, t("film.readAgain")), progress()) : null);
+      film && d.own !== false && d.video?.plays && pc ? h("p", { class: "fm-again" }, h("button", { type: "button", class: "btn-small", onClick: () => readFilms([m.key]) }, t("film.readAgain")), progress()) : null,
+      film && d.own !== false && pc ? h("p", { class: "fm-again" }, dropFilm()) : null);
+  }
+
+  /** One line, or everything. Shut, the recording stops and the plan goes away. */
+  function fold() {
+    if (opened.has(m.key)) {
+      opened.delete(m.key);
+      player?.stop();
+      player?.remove();
+      plan?.stop();
+      plan?.el.remove();
+      panel?.stop();
+      player = plan = panel = twin = shown = null;
+    } else opened.add(m.key);
+    draw(d);
   }
 
   const layout = () => (body.className = ["fm-body", player ? "video" : null, plan ? "with-plan" : null].filter(Boolean).join(" "));
@@ -104,10 +134,20 @@ export function filmBlock(ctx, m) {
       above();
       draw(r);
       above();
-    }, ...(player ? { now: () => player.now(), pause: () => player.pause(), go: (s) => pickTime(s) } : {}) });
+    }, ...(player ? { now: () => player.now(), pause: () => player.pause(), go: (s) => pickTime(s) } : o.tape ?? {}) });
     if (plan) time.before(plan.el);
     draw(d);
   }
+
+  /** The film of a match goes, the match stays. Asked twice. */
+  const dropFilm = () => {
+    const b = h("button", { type: "button", class: "btn-small", onClick: async () => {
+      if (!b.dataset.sure) return void (b.dataset.sure = "1", b.textContent = t("film.dropSure"));
+      const r = await ctx.api.del(path).catch(() => null);
+      if (r) opened.delete(m.key), plan && above(), draw(r);
+    } }, t("film.drop"));
+    return b;
+  };
 
   /** No recording and no film: one line to link the recordings, once, or to add one of this match. */
   function invite() {
@@ -154,10 +194,10 @@ export function filmBlock(ctx, m) {
       body.prepend(player);
       player.keysFrom(box);
     }
-    const { long } = tape, list = long.length ? long : all, v = list.find((x) => x.who === who) ?? list.find((x) => x.who === shown?.who) ?? list[0], first = !shown, moved = shown && (shown.clip.id !== v.clip.id || shown.clip.start !== v.clip.start || shown.who !== v.who), now = first ? 0 : player.now(), paused = player.paused();
+    const { long } = tape, list = long.length ? long : all, v = list.find((x) => x.who === who) ?? list.find((x) => x.who === shown?.who) ?? list[0], first = !shown, moved = shown && (shown.clip.id !== v.clip.id || shown.clip.start !== v.clip.start || shown.who !== v.who), now = first ? o.at ?? 0 : player.now(), paused = player.paused();
     shown = v;
     player.load({ ...v.clip, marks: lists.all.map((x) => ({ t: x.t, kind: x.kind, text: x.note?.text, draw: x.note?.draw })) });
-    if (first || moved) player.go(v.short ? v.clip.segs[0][2] : Math.max(0, now), !first && !paused);
+    if (first || moved) player.go(v.short ? v.clip.segs[0][2] : Math.max(0, now), first ? !!o.play : !paused);
     const key = wall ? long.map((x) => `${x.who}|${x.clip.id}`).join() + v.who : "";
     if (player.dataset.wall !== key) {
       player.dataset.wall = key;
@@ -293,8 +333,11 @@ export function filmBlock(ctx, m) {
     if (!gone) draw(x);
   }).catch(() => {});
   return { el: box,
+    /** The recording of the page is at this second. @param {number} s */
+    time: (s) => (line?.cursor(s), plan?.time(s)),
     /** From the page: one more recording of this match. */
     add: () => {
+      opened.add(m.key);
       if (d && !panel) add();
       box.scrollIntoView({ block: "start", behavior: "smooth" });
     },
