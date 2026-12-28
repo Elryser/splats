@@ -102,3 +102,14 @@ Deno.test("who put a player down: the weapon drawn in the bubble, against those 
   // Two of the same weapon in front: nobody can tell.
   assertEquals(blame(c.all().slice(0, 1), { who: [0, 1, 2, 3, 4, 5, 6, 7], down }, (k) => ready[k === 7 ? 2 : k % 4]), [[20, 0, null]]);
 });
+
+Deno.test("cast: a match met while its eight icons are not lit yet is followed all the same", () => {
+  const got: { down: number[][][] }[] = [], tr = new Tracker({ onMatch: (f) => got.push(f) }), ink: [[number, number, number], [number, number, number]] = [[204, 85, 32], [114, 30, 181]];
+  // The first pictures, far from the start of the recording: everybody grey, the way they appear before the match.
+  for (let i = 0; i < 260; i++) {
+    const t = 700 + i / 5, q = Math.max(0, i / 5 - 2);
+    tr.add(t, draw({ sec: q ? Math.floor(300 - q) : 300, places: Array.from({ length: 8 }, (_, k) => (i < 4 || (k === 5 && q >= 20 && q < 28) ? "down" : "up")), inks: ink, counts: [100, 100], seed: (i >> 2) + 1 }), drawRail(null, { seed: 3 }));
+  }
+  tr.end();
+  assertEquals(got[0].down.map((l) => l.filter(([a]) => a > -295).map(([a]) => Math.round(a + 300))), [[], [], [], [], [], [20], [], []]);
+});

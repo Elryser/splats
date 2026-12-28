@@ -101,7 +101,7 @@ export class Tracker {
       }
     }
     this.odd = [];
-    const cur = this.cur ??= { zero, zeros: [], first: t, last: t, top: hud.clock.sec, running: false, rows: [], inks: null, votes: {}, art: Array.from({ length: 8 }, () => ({ n: 0, at: -9, sum: new Float32Array(ICON * ICON * 3) })) };
+    const cur = this.cur ??= { zero, zeros: [], last: t, top: hud.clock.sec, running: false, rows: [], inks: null, votes: {}, art: Array.from({ length: 8 }, () => ({ n: 0, at: -9, sum: new Float32Array(ICON * ICON * 3) })) };
     if (hud.clock.sec < cur.top) cur.running = true;
     if (cur.running && !over && cur.zeros.length < 400) {
       cur.zeros.push(zero);
@@ -132,12 +132,12 @@ export class Tracker {
    * replay or a private battle goes from one player to another. The inks tell. @param {any[]} icons @param {any} m
    */
   turn(icons, m) {
-    m.first ??= [null, null];
-    if (!m.first[0] || !m.first[1]) {
+    m.hues ??= [null, null];
+    if (!m.hues[0] || !m.hues[1]) {
       const a = frameInk(icons, 0), b = frameInk(icons, 1);
-      if (a && b) m.first = [a, b];
+      if (a && b) m.hues = [a, b];
     }
-    const [a, b] = m.inks?.[0] && m.inks[1] ? m.inks : m.first;
+    const [a, b] = m.inks?.[0] && m.inks[1] ? m.inks : m.hues;
     if (!a || !b) return m.turned = false;
     let gap = 0, n = 0;
     icons.forEach((i, k) => {
@@ -179,7 +179,7 @@ export class Tracker {
   bearer(px, spacing, row, m, place) {
     let best = null;
     for (let k = 0; k < 8; k++) {
-      const ink = (m.inks ?? m.first)?.[k < 4 ? 0 : 1];
+      const ink = (m.inks ?? m.hues)?.[k < 4 ? 0 : 1];
       // In a yellow ink nothing tells the fish from the icon.
       if (row.dead[k] > -0.1 || !ink || isGold(ink[0], ink[1], ink[2])) continue;
       const a = m.art[k], usual = a.n >= 3 ? (a.gold ??= { n: 0, v: 0 }).n === a.n ? a.gold.v : (a.gold = { n: a.n, v: goldOf(a.sum, a.n) }).v : null;
@@ -195,7 +195,7 @@ export class Tracker {
     m.gauges ??= Array.from({ length: 8 }, () => null);
     let some = false;
     const out = m.gauges.map((g, k) => {
-      const c = readCharge(px, place(k), spacing, (m.inks ?? m.first)?.[k < 4 ? 0 : 1]);
+      const c = readCharge(px, place(k), spacing, (m.inks ?? m.hues)?.[k < 4 ? 0 : 1]);
       if (!c) return null;
       // It fills little by little, or starts again.
       const fits = g && row.t - g.t < KEPT && row.t >= g.t && c.n >= g.n - 1 && c.n <= g.n + 2 + FILLS * (row.t - g.t);
