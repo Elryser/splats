@@ -2801,6 +2801,30 @@
     "bringin": {
       "t": "Tes matchs d'avant, ton nouveau PC",
       "x": "SPLATS lit les fichiers de stat.ink et des autres applis. Et pour changer de PC, un code suffit : tout passe par ta box."
+    },
+    "film": {
+      "t": "Ta vidéo, lue par SPLATS",
+      "x": "Montre le dossier où OBS enregistre : chaque match retrouve sa vidéo. SPLATS lit qui est en vie, les spéciaux et le compteur, puis te montre quoi travailler, moment par moment."
+    },
+    "stream": {
+      "t": "Un tournoi, un stream, un pro",
+      "x": "Ouvre-le dans ton navigateur et montre sa fenêtre à SPLATS. Il suit les deux équipes, tient le score du set et dit ce qui se joue. Pas besoin d'OBS, et rien n'est enregistré."
+    },
+    "pros": {
+      "t": "Compare qui tu veux",
+      "x": "Un pro, un coéquipier, toi, ou deux équipes : leurs chiffres côte à côte, les plus gros écarts en mots, et lequel des deux regarder pour progresser."
+    },
+    "plans": {
+      "t": "Les maps vues du dessus",
+      "x": "Les plans de Sunfish, pour chaque mode. Place les huit joueurs, dessine, enchaîne les étapes et envoie l'image à ton équipe. À côté d'une vidéo, le plan suit le match."
+    },
+    "wmap": {
+      "t": "Quelle arme sur quelle map ?",
+      "x": "Tous tes résultats dans un tableau. Choisis une arme par map et écris ce que tu veux retenir : SPLATS te le rappelle quand la rotation commence."
+    },
+    "scrim": {
+      "t": "Le scrim, du tirage au rapport",
+      "x": "SPLATS tire les maps, les coche quand elles sont jouées et classe celles qui restent. À la fin, une image pour le coach, où l'adversaire n'est jamais nommé."
     }
   },
   "studio": {

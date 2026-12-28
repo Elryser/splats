@@ -96,7 +96,7 @@ function watching(ctx, box, again) {
     const name = (i) => h("input", { class: "input sm-name", value: s.set[i ? "b" : "a"], maxlength: "40", placeholder: t(i ? "stream.teamB" : "stream.teamA"), "aria-label": t(i ? "stream.teamB" : "stream.teamA"), onChange: () => nameTeams(names[0].value.trim(), names[1].value.trim()) }), names = [name(0), name(1)];
     const solo = s.follow.kind === "player", score = s.report?.score ?? [0, 0], box1 = h("section", { class: "card sm-live" });
     const ask = s.which[0], title = !solo ? h("div", { class: "sm-teams" }, names[0], h("strong", { class: "sm-score num", "aria-label": t("stream.score") }, `${score[0]} – ${score[1]}`), names[1])
-      : [h("div", { class: "sm-solo" }, whom(), s.report ? [h("strong", { class: "sm-score num" }, t("pro.wl", { w: s.report.wins, l: s.report.losses })), h("a", { class: "btn-small", href: proLink("p", s.report.name) }, t("pro.page"))] : null),
+      : [h("div", { class: "sm-solo" }, whom(), s.report ? [h("strong", { class: "sm-score num" }, t("player.record", { w: s.report.wins, l: s.report.losses })), h("a", { class: "btn-small", href: proLink("p", s.report.name) }, t("pro.page"))] : null),
         ask ? h("div", { class: "sm-which" }, h("strong", {}, t("pro.which", { name: s.follow.name || t("stream.someone") })), h("div", {}, ask.weapons.map((id, k) => h("button", { type: "button", "aria-label": guns.get(id)?.weaponName ?? String(k + 1), onClick: () => thisOne(ask.key, k) }, weaponIcon(guns.get(id)?.weaponImg ?? null, guns.get(id)?.weaponName ?? "?", 40))))) : null];
     const plain = { search: ["zoom", "search"], wait: ["play", "wait"], quiet: ["pause", "quiet"] }[m];
     mount(box1, title,

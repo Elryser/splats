@@ -2801,6 +2801,30 @@
     "bringin": {
       "t": "Je oude gevechten, je nieuwe pc",
       "x": "SPLATS leest de bestanden van stat.ink en andere apps. En voor een nieuwe pc is een code genoeg: alles gaat via je thuisnetwerk."
+    },
+    "film": {
+      "t": "Je video, gelezen door SPLATS",
+      "x": "Wijs de map aan waarin OBS opneemt: elk gevecht vindt zijn video. SPLATS leest wie leeft, de specials en de teller, en laat dan moment voor moment zien waar je aan kunt werken."
+    },
+    "stream": {
+      "t": "Een toernooi, een stream, een pro",
+      "x": "Open het in je browser en laat SPLATS het venster zien. Het volgt beide teams, houdt de stand van de set bij en zegt wat er gebeurt. Zonder OBS, en er wordt niets opgenomen."
+    },
+    "pros": {
+      "t": "Vergelijk wie je wilt",
+      "x": "Een pro, een teamgenoot, jij, of twee teams: hun cijfers naast elkaar, de grootste verschillen in woorden, en naar wie van de twee je moet kijken om beter te worden."
+    },
+    "plans": {
+      "t": "De arena's van bovenaf",
+      "x": "De plattegronden van Sunfish, voor elke modus. Zet de acht spelers neer, teken, ga stap voor stap en stuur de afbeelding naar je team. Naast een video volgt de plattegrond het gevecht."
+    },
+    "wmap": {
+      "t": "Welk wapen op welke arena?",
+      "x": "Al je resultaten in één tabel. Kies per arena een wapen en schrijf op wat je wilt onthouden: SPLATS herinnert je eraan als de rotatie begint."
+    },
+    "scrim": {
+      "t": "De scrim, van loting tot verslag",
+      "x": "SPLATS loot de arena's, vinkt ze af zodra ze gespeeld zijn en rangschikt de rest. Aan het eind een afbeelding voor de coach, waarop de tegenstander nooit wordt genoemd."
     }
   },
   "studio": {

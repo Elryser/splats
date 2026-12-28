@@ -2801,6 +2801,30 @@
     "bringin": {
       "t": "Le tue partite di prima, il tuo nuovo PC",
       "x": "SPLATS legge i file di stat.ink e delle altre app. E per cambiare PC basta un codice: tutto passa dalla rete di casa."
+    },
+    "film": {
+      "t": "Il tuo video, letto da SPLATS",
+      "x": "Indica la cartella in cui registra OBS: ogni partita trova il suo video. SPLATS legge chi è in vita, le speciali e il contatore, poi ti mostra cosa migliorare, momento per momento."
+    },
+    "stream": {
+      "t": "Un torneo, uno stream, un pro",
+      "x": "Aprilo nel browser e mostra la finestra a SPLATS. Segue le due squadre, tiene il punteggio del set e dice cosa succede. Senza OBS, e niente viene registrato."
+    },
+    "pros": {
+      "t": "Confronta chi vuoi",
+      "x": "Un pro, un compagno, tu, o due squadre: i loro numeri affiancati, le differenze più grandi a parole, e quale dei due guardare per migliorare."
+    },
+    "plans": {
+      "t": "Gli scenari visti dall'alto",
+      "x": "Le piante di Sunfish, per ogni modalità. Metti gli otto giocatori, disegna, passa da una fase all'altra e manda l'immagine alla squadra. Accanto a un video, la pianta segue la partita."
+    },
+    "wmap": {
+      "t": "Quale arma su quale scenario?",
+      "x": "Tutti i tuoi risultati in una tabella. Scegli un'arma per scenario e scrivi ciò che vuoi ricordare: SPLATS te lo ricorda quando inizia la rotazione."
+    },
+    "scrim": {
+      "t": "Lo scrim, dal sorteggio al rapporto",
+      "x": "SPLATS estrae gli scenari, li spunta quando sono giocati e ordina quelli rimasti. Alla fine, un'immagine per il coach in cui l'avversario non è mai nominato."
     }
   },
   "studio": {

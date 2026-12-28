@@ -2801,6 +2801,30 @@
     "bringin": {
       "t": "Deine alten Kämpfe, dein neuer PC",
       "x": "SPLATS liest die Dateien von stat.ink und anderen Apps. Und für den Umzug auf einen neuen PC reicht ein Code: alles läuft über dein Heimnetz."
+    },
+    "film": {
+      "t": "Dein Video, gelesen von SPLATS",
+      "x": "Zeig SPLATS den Ordner, in den OBS aufnimmt: Jeder Kampf findet sein Video. SPLATS liest, wer lebt, die Spezialwaffen und den Zähler und zeigt dir dann Moment für Moment, woran du arbeiten kannst."
+    },
+    "stream": {
+      "t": "Ein Turnier, ein Stream, ein Profi",
+      "x": "Öffne ihn im Browser und zeig SPLATS das Fenster. Es verfolgt beide Teams, führt den Stand des Sets und sagt, was gerade passiert. Ohne OBS, und nichts wird aufgezeichnet."
+    },
+    "pros": {
+      "t": "Vergleiche, wen du willst",
+      "x": "Ein Profi, ein Teammitglied, du oder zwei Teams: ihre Zahlen nebeneinander, die größten Unterschiede in Worten und wen von beiden du dir ansehen solltest, um besser zu werden."
+    },
+    "plans": {
+      "t": "Die Arenen von oben",
+      "x": "Die Pläne von Sunfish, für jeden Modus. Setz die acht Spieler, zeichne, geh Schritt für Schritt weiter und schick das Bild deinem Team. Neben einem Video folgt der Plan dem Kampf."
+    },
+    "wmap": {
+      "t": "Welche Waffe auf welcher Arena?",
+      "x": "Alle deine Ergebnisse in einer Tabelle. Wähl pro Arena eine Waffe und schreib auf, was du dir merken willst: SPLATS erinnert dich, wenn die Rotation beginnt."
+    },
+    "scrim": {
+      "t": "Der Scrim, von der Auslosung bis zum Bericht",
+      "x": "SPLATS lost die Arenen aus, hakt sie nach dem Spielen ab und sortiert die übrigen. Am Ende gibt es ein Bild für den Coach, auf dem der Gegner nie genannt wird."
     }
   },
   "studio": {
