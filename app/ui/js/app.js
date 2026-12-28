@@ -56,12 +56,13 @@ const VIEWS = {
   health: () => import("./views/health.js"),
   watch: () => import("./views/watch.js"),
   live: () => import("./views/live.js"),
+  stream: () => import("./views/stream.js"),
 };
 const NAV = ["home", "rotations", "sessions", "history", "maps", "analysis", "team"];
 /** The matches and the X Battles share one entry (1.9.5): it opens the page looked at last. */
 const navTo = (v) => (v === "history" ? matchesDoor() : `#/${v}`), navName = (v) => t(v === "history" ? "nav.matches" : `nav.${v}`);
 /** Pages reached from a nav entry keep that entry lit. */
-const NAV_OF = { set: "team", opponent: "team", match: "history", xp: "history", session: "sessions", week: "sessions", series: "home", achievements: "profile", review: "analysis", watch: "analysis", live: "analysis", prep: "team" };
+const NAV_OF = { set: "team", opponent: "team", match: "history", xp: "history", session: "sessions", week: "sessions", series: "home", achievements: "profile", review: "analysis", watch: "analysis", live: "analysis", stream: "analysis", prep: "team" };
 
 const root = document.getElementById("app");
 const ctx = {

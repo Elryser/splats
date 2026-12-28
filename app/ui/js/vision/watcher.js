@@ -90,7 +90,7 @@ export class Watcher {
       if (sec !== had) this.moved = wall;
     }
     if (f?.jump === "new") {
-      this.close();
+      this.close(false);
       this.fresh();
     }
     if (!f) return sec !== null;
@@ -142,14 +142,15 @@ export class Watcher {
     if (fits) this.compared[1]++;
     if (this.compared[0] >= COMPARED && this.compared[1] / this.compared[0] < AGREE) {
       this.flow.split();
-      this.close();
+      this.close(false);
       this.fresh();
     } else if (this.compared[0] >= COMPARED * 3) this.compared = [0, 0];
   }
 
-  /** The match being followed is over, or nothing more of it will come. */
-  close() {
+  /** The match being followed is over, or nothing more of it will come: the next clock belongs to another one. `next`: false when it is already there. */
+  close(next = true) {
     if (this.cur) this.tracker.end();
+    if (next) this.flow.zero = null;
     this.now = null;
     this.again = false;
   }

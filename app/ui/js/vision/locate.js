@@ -79,6 +79,41 @@ export function trial(px) {
   return { sec: c.sec, sure: c.sure, score: c.sure + Math.max(...spacingScores(px)) / 260 + box(px) * 0.3 };
 }
 
+/** What the search looks at in the strip: the clock with its box, and the line where the sides of the icons are. */
+const PARTS = [[350, 24, 448, 79], [0, 60, 800, 71]];
+/**
+ * A picture kept whole, and from it the strip of any rectangle, as far as the search needs it: hundreds are tried, and each is drawn in a moment.
+ * The same array comes back every time. @param {Uint8ClampedArray} px RGBA @param {number} w @param {number} h @param {number} [wide] the width of the 16:9 picture it is the top left of
+ */
+export function sampler(px, w, h, wide = w) {
+  const out = new Uint8ClampedArray(STRIP.w * STRIP.h * 4).fill(255), us = new Int32Array(STRIP.w), fs = new Float32Array(STRIP.w);
+  return (rect) => {
+    const k = (rect.w * wide) / 1280, X = rect.x * wide, Y = (rect.y * wide * 9) / 16;
+    for (let x = 0; x < STRIP.w; x++) {
+      const u = X + (STRIP.x + x + 0.5) * k - 0.5;
+      us[x] = Math.floor(u);
+      fs[x] = u - us[x];
+    }
+    for (const [x0, y0, x1, y1] of PARTS) {
+      for (let y = y0; y < y1; y++) {
+        const v = Y + (STRIP.y + y + 0.5) * k - 0.5, vi = Math.floor(v), fv = v - vi, there = vi >= 0 && vi < h - 1;
+        for (let x = x0, o = (y * STRIP.w + x0) * 4; x < x1; x++, o += 4) {
+          const ui = us[x], fu = fs[x];
+          if (!there || ui < 0 || ui >= w - 1) {
+            out[o] = out[o + 1] = out[o + 2] = 0;
+            continue;
+          }
+          const p = (vi * w + ui) * 4, q = p + w * 4, a = (1 - fu) * (1 - fv), b = fu * (1 - fv), c = (1 - fu) * fv, d = fu * fv;
+          out[o] = px[p] * a + px[p + 4] * b + px[q] * c + px[q + 4] * d;
+          out[o + 1] = px[p + 1] * a + px[p + 5] * b + px[q + 1] * c + px[q + 5] * d;
+          out[o + 2] = px[p + 2] * a + px[p + 6] * b + px[q + 2] * c + px[q + 6] * d;
+        }
+      }
+    }
+    return out;
+  };
+}
+
 const FULL = { x: 0, y: 0, w: 1 };
 /** The middle of the clock, as a part of the height. */
 const CLOCK_Y = 50 / 720;

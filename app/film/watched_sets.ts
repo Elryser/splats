@@ -48,7 +48,7 @@ export function teamReport(repo: Repo, acc: string, list: One[], team: 0 | 1) {
       g.group += lost.length;
       guns.set(id, g);
     });
-    const found = findings(film, -1, outcome, teamOf(repo, acc, x.w.rule, seats, x.w.roles)).filter((f) => f.who === "team");
+    const found = findings(film, -1, outcome, teamOf(repo, acc, x.w.rule, seats, x.w.roles)).filter((f) => f.who === "team" && (f.good || f.id !== "run"));
     return { film, outcome, d, found, takes: runs(film, 0).filter((r) => r.points >= 3), ko: film.counts?.[0]?.at(-1)?.[1] === 0 };
   });
   const t = seen.map((s) => s.d.team[0]), pair = (f: (x: typeof t[number]) => number[]) => [sum(t, (x) => f(x)[0]), sum(t, (x) => f(x)[1])], takes = seen.flatMap((s) => s.takes);

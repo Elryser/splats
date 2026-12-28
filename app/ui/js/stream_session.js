@@ -1,0 +1,158 @@
+// The set being watched on a stream (1.9.5): it goes on whatever page of SPLATS is open. Each match is kept when it is over, in the set of its
+// two teams; one of the player's own is recognised and its film goes to it. While the player is in a session of their own, nothing of the match on
+// the picture is said before its end: it could be theirs.
+import { api } from "./api.js";
+import { armoury, likes, weaponsOf } from "./film_scan.js";
+import { StreamReader } from "./stream_reader.js";
+import { filmOfAny, isTurf } from "./vision/watcher.js";
+import { situations } from "./vision/situations.js";
+import { settle } from "./vision/settle.js";
+
+const RULE = { box: "zones", clams: "clams", rail: "tower", rainmaker: "rainmaker" };
+/** Between two writings of the film so far, and two looks at whether the player is playing, in milliseconds. */
+const FILM = 1000, PLAYS = 12_000;
+/** The weapons are looked at again when that many pictures of the match were seen. */
+const GUNS = [30, 70, 150, 400, 900, 1600];
+/** Seen for less than this part, or shorter than this in seconds, a match is not kept. */
+const SEEN = 0.35, SHORT = 60;
+/** After this long without a match, the next one begins another set. */
+const SET_MS = 45 * 60_000;
+
+/** The mode told by the counters; null while they say nothing. @param {any} raw */
+export const ruleSeen = (raw) => (isTurf(raw) ? "turf" : RULE[raw.kind] ?? null);
+const common = (a, b) => a.filter((w) => w && b.includes(w)).length;
+/** Whether the set's first team is on the right this time: the weapons tell. @param {(string | null)[]} guns the eight @param {[(string | null)[], (string | null)[]] | null} last those of the two teams in the match before */
+export const crossed = (guns, last) => !!last && common(guns.slice(0, 4), last[1]) + common(guns.slice(4), last[0]) > common(guns.slice(0, 4), last[0]) + common(guns.slice(4), last[1]);
+
+const session = {
+  /** @type {StreamReader | null} */ reader: null,
+  /** @type {{ id: string, a: string, b: string, at: number } | null} */ set: null,
+  /** The match on the picture: its film so far. @type {any} */ cur: null,
+  /** What the engine says of the set: its score, its matches, both teams. @type {any} */ report: null,
+  /** The player's own matches met on the way. @type {{ key: string }[]} */ own: [],
+  /** A match seen for too short a time to be kept. */ short: false,
+  quiet: false,
+};
+let last = null, swapped = null, guns = null, art = null, timers = [], alone = false, kept = [], work = Promise.resolve();
+const watchers = new Set();
+const tell = () => watchers.forEach((fn) => fn(session));
+
+export const streamNow = () => session;
+/** @returns {() => void} stop following */
+export function followStream(fn) {
+  watchers.add(fn);
+  return () => watchers.delete(fn);
+}
+
+export async function startStream() {
+  const reader = new StreamReader({ onMatch: (raw, i) => later(() => keep(raw, i)), onBetter: (raw, i) => later(() => keep(raw, i)), onEnd: ended });
+  // The window is asked for first: the browser wants the player's touch for it.
+  if (!await reader.start()) return false;
+  session.reader?.stop(true);
+  session.reader = reader;
+  kept = [];
+  session.short = false;
+  art ??= armoury().then((x) => x, () => (art = null));
+  if (!session.set || Date.now() - session.set.at > SET_MS) await freshSet(true);
+  for (const t of timers) clearInterval(t);
+  timers = [setInterval(follow, FILM), setInterval(plays, PLAYS)];
+  await plays();
+  tell();
+  return true;
+}
+export function stopStream() {
+  session.reader?.stop();
+}
+function ended() {
+  for (const t of timers) clearInterval(t);
+  timers = [];
+  session.cur = null;
+  session.reader = null;
+  tell();
+}
+/** Another set; `again`: the last one goes on when it was watched a moment ago. */
+export async function freshSet(again = false) {
+  const old = again ? (await api.get("/api/watched").catch(() => null))?.sets?.[0] : null, on = old && Date.now() - Date.parse(old.matches.at(-1).at) < SET_MS;
+  session.set = on ? { id: old.id, a: old.a, b: old.b, at: Date.parse(old.matches.at(-1).at) } : { id: `s-${crypto.randomUUID().slice(0, 13)}`, a: "", b: "", at: Date.now() };
+  session.report = on ? await api.get(`/api/watched/sets/${old.id}`).catch(() => null) : null;
+  last = null;
+  swapped = null;
+  session.own = [];
+  tell();
+}
+/** The names of the two teams. */
+export async function nameTeams(a, b) {
+  Object.assign(session.set, { a, b });
+  if (session.report) session.report = await api.post(`/api/watched/sets/${session.set.id}`, { a, b }).catch(() => session.report);
+  tell();
+}
+/** The two teams change places, in the match on the picture. */
+export function swapSides() {
+  if (!session.cur) return;
+  swapped = session.cur.flip = !session.cur.flip;
+  tell();
+}
+/** The player says it: they are not playing, this is somebody else's match. */
+export function notPlaying() {
+  alone = true;
+  session.quiet = false;
+  follow();
+}
+async function plays() {
+  const s = await api.get("/api/live").catch(() => null), now = !!s?.playing;
+  if (!now) alone = false;
+  const quiet = now && (s.mode === "play" || !alone);
+  if (quiet === session.quiet) return;
+  session.quiet = quiet;
+  tell();
+}
+
+/** The film of the match so far, once per second. */
+async function follow() {
+  const r = session.reader, w = r?.watcher, raw = w?.sofar(), pics = (await art)?.art;
+  if (!r || r !== session.reader || !raw) {
+    if (session.cur && !w?.cur) {
+      session.cur = null;
+      guns = swapped = null;
+    }
+    return tell();
+  }
+  const m = w.cur, n = m?.rows.length ?? 0;
+  if (guns?.of !== m) guns = { of: m, step: 0, list: Array(8).fill(null) };
+  if (pics && n >= (GUNS[guns.step] ?? Infinity)) {
+    while (n >= (GUNS[guns.step] ?? Infinity)) guns.step++;
+    guns.list = weaponsOf(likes(raw, pics)).map((id, k) => id ?? guns.list[k]);
+  }
+  const turf = isTurf(raw), made = filmOfAny({ ...raw, eyes: null, charge: r.fine ? raw.charge : null }, { turf, guns: guns.list, art: pics ?? new Map() }), rule = ruleSeen(raw);
+  if (!made) return tell();
+  session.cur = { film: made.film, L: made.L, weapons: guns.list, rule, flip: swapped ?? crossed(guns.list, last), list: situations(made.film, { live: true, rule }) };
+  tell();
+}
+
+/** One thing after the other: a match is written before the next one. */
+const later = (fn) => (work = work.then(fn).catch((e) => console.error("a match of the stream was not kept", e)));
+async function keep(raw, i) {
+  const { art: pics } = await armoury(), turf = isTurf(raw), like = likes(raw, pics), list = weaponsOf(like), made = filmOfAny({ ...raw, eyes: raw.turns ? null : raw.eyes }, { turf, guns: list, art: pics });
+  session.short = !made || made.film.check.covered < SEEN || made.len < SHORT;
+  if (session.short) return tell();
+  const { film, len, who } = made, deaths = film.down.map((l) => l.length), old = kept[i];
+  const told = await api.post("/api/films/recognise", { like, deaths, len, turf }).catch(() => ({ found: [], sure: false }));
+  if (told.sure) {
+    const key = told.found[0].key, d = await api.get(`/api/film/${encodeURIComponent(key)}`).catch(() => null), own = d && !d.film ? settle({ ...raw, eyes: null }, d, (k, p) => like[k]?.[p.weaponId] ?? null, true) : null;
+    if (own) await api.post(`/api/film/${encodeURIComponent(key)}`, { film: own }).catch(() => {});
+    if (!session.own.some((x) => x.key === key)) session.own.push({ key });
+    return tell();
+  }
+  const flip = old?.flip ?? swapped ?? crossed(list, last), { id, a, b } = session.set;
+  if (old) await api.del(`/api/watched/${old.key}`).catch(() => {});
+  const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: raw.turns ? 0 : who ?? 0, film, via: "stream", set: { id, a, b, flip } }).catch(() => null);
+  if (!r) return;
+  kept[i] = { key: r.key, flip };
+  if (!old) {
+    last = flip ? [list.slice(4), list.slice(0, 4)] : [list.slice(0, 4), list.slice(4)];
+    swapped = null;
+  }
+  session.set.at = Date.now();
+  session.report = await api.get(`/api/watched/sets/${id}`).catch(() => session.report);
+  tell();
+}

@@ -58,3 +58,8 @@ Deno.test("another match in the same colours, straight after a cut: the falls te
   assertEquals(got.length, 2);
   assert_(!sameMatch(got[0], got[1]) && sameMatch(got[0], got[0]));
 });
+
+Deno.test("the next match comes back at once after a knockout: a second match, not the first one wound back", () => {
+  const { got } = watch((x) => (x < 100 ? { m: A, t: x } : x < 107 ? null : x < 109 ? { m: B, t: 0 } : x < 199 ? { m: B, t: x - 109 } : null), 206);
+  assertEquals(got.map(falls), [A.down, B.down].map((d) => d.map((l) => l.map(([a]) => a))));
+});

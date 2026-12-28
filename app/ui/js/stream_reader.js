@@ -1,0 +1,256 @@
+// Watching a stream (1.9.5): the player chooses the window that shows it, and this page looks at it a few times per second. The game is found in
+// it wherever it is and whatever its size; only the parts that tell something are read, nothing is recorded and nothing leaves the PC. What
+// it shows is followed by vision/watcher.js.
+import { locate, sampler } from "./vision/locate.js";
+import { STRIP } from "./vision/hud.js";
+import { GAUGE } from "./vision/gauge.js";
+import { FEED } from "./vision/feed.js";
+import { RAIL } from "./vision/rail.js";
+import { CAUSE } from "./vision/cause.js";
+import { Watcher } from "./vision/watcher.js";
+
+/** Seconds between two looks, and between the pictures of a search. */
+const EVERY = 0.12, APART = 0.85, PICTURES = 5;
+/** Without a clock for this long the game may have moved in the window; then how long before the next search, further apart each time. */
+const GONE = 14, AGAIN = [4, 6, 9, 14, 20, 30];
+const SMALL = { w: 960, h: 540 }, LARGE = 1920;
+/** Under this width, in dots of the window, the small numbers above the icons are not read. */
+export const FINE = 1000;
+const KEY = "splats.streamRect";
+
+const canvas = (w, h) => {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c.getContext("2d", { willReadFrequently: true });
+};
+const clock = () => performance.now() / 1000;
+/** Lets the page breathe. Behind another window its timers slow down to one per second; a message does not. */
+const rest = () => new Promise((ok) => {
+  const c = new MessageChannel();
+  c.port1.onmessage = () => {
+    c.port1.close();
+    ok();
+  };
+  c.port2.postMessage(0);
+});
+
+/** Whether this browser can share a window with a page. A phone cannot. */
+export const canWatch = () => !!navigator.mediaDevices?.getDisplayMedia;
+
+/** The captured picture inside the smallest 16:9 one that holds it, at the top left: the game is then at the same place whatever the window's shape. */
+export const frameOf = (w, h) => Math.max(w, (h * 16) / 9);
+
+export class StreamReader {
+  /** @param {{ onLook?: () => void, onMatch?: (raw: any, i: number) => void, onBetter?: (raw: any, i: number) => void, onEnd?: () => void }} on */
+  constructor(on = {}) {
+    this.on = on;
+    this.watcher = new Watcher({ onMatch: (r) => this.give(r, this.watcher.done.length - 1), onBetter: (r, i) => this.give(r, i, true) });
+    this.boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE].map((a) => [a, canvas(a.w, a.h)]));
+    this.small = canvas(SMALL.w, SMALL.h);
+    /** @type {{ x: number, y: number, w: number } | null} */
+    this.rect = null;
+    this.size = { w: 0, h: 0 };
+    /** "off", then "search" until the game is found, "wait" when no match is on, "read". */
+    this.state = "off";
+    this.last = -1;
+    this.seen = -1e9;
+    this.tries = 0;
+    this.next = 0;
+    /** @type {any[] | null} */
+    this.shots = null;
+    this.busy = false;
+    this.preview = null;
+  }
+
+  /** Asks for the window. False when the player changes their mind. */
+  async start() {
+    let media;
+    try {
+      media = await navigator.mediaDevices.getDisplayMedia(/** @type {any} */ ({ video: { frameRate: { ideal: 15, max: 30 }, width: { ideal: 1920, max: 2560 }, height: { ideal: 1080, max: 1600 }, displaySurface: "window", cursor: "never" }, audio: false, selfBrowserSurface: "exclude", surfaceSwitching: "include", monitorTypeSurfaces: "include" }));
+    } catch {
+      return false;
+    }
+    await this.open(media);
+    return true;
+  }
+  /** @param {MediaStream} media */
+  async open(media) {
+    this.stop(true);
+    this.media = media;
+    this.track = media.getVideoTracks()[0];
+    this.label = this.track.label;
+    this.state = "search";
+    this.track.addEventListener("ended", () => this.stop());
+    // @ts-ignore: not in every browser's types yet
+    const Taker = globalThis.MediaStreamTrackProcessor;
+    if (Taker) this.pump(new Taker({ track: this.track, maxBufferSize: 1 }).readable.getReader());
+    else await this.play();
+  }
+  /** Picture after picture, even when this page is behind another window. */
+  async pump(reader) {
+    const track = this.track;
+    for (;;) {
+      const { value: f, done } = await reader.read().catch(() => ({ value: null, done: true }));
+      if (done || this.track !== track) {
+        f?.close();
+        return;
+      }
+      try {
+        this.see(f, f.displayWidth, f.displayHeight);
+      } catch (e) {
+        console.error("a picture of the stream was not read", e);
+      } finally {
+        f.close();
+      }
+      await rest();
+    }
+  }
+  /** Where the browser has nothing better: a video nobody sees. */
+  async play() {
+    const v = this.video = document.createElement("video"), track = this.track;
+    Object.assign(v, { muted: true, playsInline: true, srcObject: this.media });
+    await v.play().catch(() => {});
+    const step = () => {
+      if (this.track !== track) return;
+      if (v.videoWidth) this.see(v, v.videoWidth, v.videoHeight);
+      v.requestVideoFrameCallback ? v.requestVideoFrameCallback(step) : setTimeout(step, EVERY * 1000);
+    };
+    step();
+  }
+
+  /** What the window shows now. @param {any} f @param {number} w @param {number} h */
+  see(f, w, h) {
+    const now = clock();
+    if (now - this.last < EVERY * 0.85) return;
+    this.last = now;
+    if (w !== this.size.w || h !== this.size.h) this.resized(w, h);
+    if (this.preview && now - (this.shown ?? -9) > 0.9) this.show(f, w, h, now);
+    if (this.rect) {
+      const there = this.watcher.look(now, (a) => this.crop(f, a));
+      if (there) {
+        this.seen = now;
+        this.tries = 0;
+        this.state = "read";
+      } else if (this.state === "read" && now - this.seen > 6) this.state = "wait";
+    }
+    if (!this.busy && now >= this.next && (!this.rect || now - this.seen > GONE)) this.shot(f, now, w, h);
+    this.on.onLook?.();
+  }
+  resized(w, h) {
+    this.size = { w, h };
+    this.rect = kept(w, h);
+    this.seen = this.rect ? clock() - GONE + 2 : -1e9;
+    this.next = this.tries = 0;
+    this.shots = null;
+  }
+  /** A part of the game's picture, as large as in a 1280 x 720 one. */
+  crop(f, a, rect = /** @type {any} */ (this.rect)) {
+    const V = frameOf(this.size.w, this.size.h), k = (rect.w * V) / 1280, g = this.boards.get(a);
+    g.clearRect(0, 0, a.w, a.h);
+    g.drawImage(f, rect.x * V + a.x * k, (rect.y * V * 9) / 16 + a.y * k, a.w * k, a.h * k, 0, 0, a.w, a.h);
+    return g.getImageData(0, 0, a.w, a.h).data;
+  }
+  /** Whether the numbers above the icons are large enough to be read. */
+  get fine() {
+    return !!this.rect && this.rect.w * frameOf(this.size.w, this.size.h) >= FINE;
+  }
+
+  /** One more picture for the search of the game, which starts once there are enough. */
+  shot(f, now, w, h) {
+    this.shots ??= [];
+    if (now - (this.shots.at(-1)?.t ?? -9) < APART) return;
+    // The window whole, never larger than needed, and small for the first look.
+    const V = frameOf(w, h), q = Math.min(1, LARGE / w), bw = Math.round(w * q), bh = Math.round(h * q), k = SMALL.w / V, g = this.small;
+    if (this.large?.canvas.width !== bw || this.large.canvas.height !== bh) this.large = canvas(bw, bh);
+    this.large.drawImage(f, 0, 0, bw, bh);
+    g.fillStyle = "#000";
+    g.fillRect(0, 0, SMALL.w, SMALL.h);
+    g.drawImage(this.large.canvas, 0, 0, w * k, h * k);
+    this.shots.push({ t: now, small: g.getImageData(0, 0, SMALL.w, SMALL.h).data, strip: sampler(this.large.getImageData(0, 0, bw, bh).data, bw, bh, V * q), size: `${w}x${h}` });
+    if (this.shots.length >= PICTURES) this.search(this.shots.splice(0));
+  }
+  async search(shots) {
+    this.busy = true;
+    this.shots = null;
+    const { w, h } = this.size;
+    try {
+      const frames = shots.filter((s) => s.size === `${w}x${h}`);
+      const hit = frames.length >= 3 ? await locate(frames, SMALL.w, SMALL.h, { first: this.rect ?? kept(w, h), rest, live: true }) : null;
+      if (hit && this.size.w === w && this.size.h === h) {
+        this.rect = hit.rect;
+        keep(w, h, hit.rect);
+        this.seen = clock();
+      }
+    } catch (e) {
+      console.error("the game was not looked for in the stream", e);
+    } finally {
+      this.busy = false;
+      this.next = clock() + AGAIN[Math.min(this.tries++, AGAIN.length - 1)];
+    }
+  }
+  /** Looks for the game again now: the player has moved something. */
+  retry() {
+    this.next = this.tries = 0;
+    if (this.state !== "read") {
+      this.seen = -1e9;
+      forget(this.size.w, this.size.h);
+      this.rect = null;
+    }
+  }
+
+  /** The window in small; once the game is found, what is around it, with a frame. */
+  show(f, w, h, now) {
+    this.shown = now;
+    const c = this.preview, g = c.getContext("2d"), V = frameOf(w, h), r = this.state === "search" ? null : this.rect;
+    const game = r && { x: r.x * V, y: (r.y * V * 9) / 16, w: r.w * V, h: (r.w * V * 9) / 16 }, room = game ? game.w * 0.07 : 0;
+    const from = game ? { x: game.x - room, y: game.y - room * 0.56, w: game.w + 2 * room, h: game.h + room * 1.12 } : { x: 0, y: 0, w, h }, k = Math.min(c.width / from.w, c.height / from.h), x0 = (c.width - from.w * k) / 2 - from.x * k, y0 = (c.height - from.h * k) / 2 - from.y * k;
+    g.fillStyle = "#000";
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(f, x0, y0, w * k, h * k);
+    if (!game) return;
+    g.strokeStyle = this.state === "read" ? "#c8ff3d" : "#ffffff88";
+    g.lineWidth = 5;
+    g.strokeRect(x0 + game.x * k - 2, y0 + game.y * k - 2, game.w * k + 4, game.h * k + 4);
+  }
+
+  /** A match is over, or was seen again and better. */
+  give(raw, i, again = false) {
+    // Too small for its little numbers: better none than wrong ones.
+    if (!this.fine) raw.charge = null;
+    this.on[again ? "onBetter" : "onMatch"]?.(raw, i);
+  }
+  /** Where the picture is in the match, in seconds from the clock's 0:00. */
+  time = () => this.watcher.time(clock());
+  still = () => this.watcher.still(clock());
+  /** @param {boolean} [quiet] nothing is said: another window takes its place */
+  stop(quiet = false) {
+    if (this.state === "off") return;
+    this.watcher.close();
+    this.track = null;
+    for (const t of this.media?.getTracks() ?? []) t.stop();
+    this.media = null;
+    this.state = "off";
+    if (!quiet) this.on.onEnd?.();
+  }
+}
+
+const all = () => {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+};
+const write = (v) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(v));
+  } catch { /* private window: found again next time */ }
+};
+/** Where the game was the last time a window had this size. */
+const kept = (w, h) => {
+  const r = all()[`${w}x${h}`];
+  return r && r.w > 0.2 ? r : null;
+};
+const keep = (w, h, rect) => write(Object.fromEntries([...Object.entries(all()).filter(([k]) => k !== `${w}x${h}`), [`${w}x${h}`, rect]].slice(-12)));
+const forget = (w, h) => write(Object.fromEntries(Object.entries(all()).filter(([k]) => k !== `${w}x${h}`)));

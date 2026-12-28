@@ -149,7 +149,10 @@ export class Tracker {
       gap += (far(a) - far(b)) * (k < 4 ? 1 : -1);
       n++;
     });
-    if (n && Math.abs(gap) / n > TURNED) m.turned = gap > 0;
+    if (n && Math.abs(gap) / n > TURNED) {
+      if (!!m.turned !== gap > 0) m.turns = (m.turns ?? 0) + 1;
+      m.turned = gap > 0;
+    }
     return !!m.turned;
   }
 
@@ -374,7 +377,7 @@ export function finish(m) {
   const goals = (m.votes?.goal ?? 0) > (m.votes?.rail ?? 0) * 0.3 || (m.votes?.rail && carry.reduce((n, [a, b]) => n + b - a, 0) > 4);
   const blind = rows.slice(1).flatMap((r, i) => (r.t - rows[i].t > Math.max(1.5, pace * 4) ? [at([rows[i].t, r.t])] : []));
   return {
-    zero: z, from: r1(rows[0].t - z), to: r1(end - z), top: m.top, down, ready, counts, hold, blind, ink: inks, kind: kindOf(m.votes ?? {}, rows.length, goals), carry: carry.sort((a, b) => a[0] - b[0]), line, charge: charge.some((l) => l.length) ? charge : null,
+    zero: z, from: r1(rows[0].t - z), to: r1(end - z), top: m.top, turns: m.turns ?? 0, down, ready, counts, hold, blind, ink: inks, kind: kindOf(m.votes ?? {}, rows.length, goals), carry: carry.sort((a, b) => a[0] - b[0]), line, charge: charge.some((l) => l.length) ? charge : null,
     art: m.art.map((a) => (a.n >= 3 ? { n: a.n, px: Uint8ClampedArray.from(a.sum, (v) => v / a.n) } : null)),
   };
 }

@@ -43,13 +43,13 @@ Deno.test("live, in the app: its own link with OBS, the right source, and a matc
     if (type === "GetSourceScreenshot") return d.sourceName === "Switch" ? { imageData: shown ?? bmp(null) } : { error: 600, comment: "no" };
   } }), { app, ask } = await make();
   app.repo.setMeta("obs", JSON.stringify({ host: "127.0.0.1", port: o.port }));
-  assertEquals((await ask("/api/live")).d, { on: false, kept: false, prefs: { on: false, source: null, clips: "none", voice: false }, obs: "off", mode: "off" });
+  assertEquals((await ask("/api/live")).d, { on: false, kept: false, playing: false, prefs: { on: false, source: null, clips: "none", voice: false }, obs: "off", mode: "off" });
   shown = bmp(draw({ sec: 251, places: UP, seed: 4 }));
   const on = await ask("/api/live", { body: { on: true, clips: "wrong" } });
   assertEquals([on.d.prefs, app.studio.link.state], [{ on: true, source: null, clips: "none", voice: false }, "off"]);
   await until(() => app.live.live.mode === "play", 15_000);
   assertEquals((await ask("/api/live/sources")).d.sources, [{ name: "Switch", kind: "dshow_input" }, { name: "Bureau", kind: "monitor_capture" }, { name: "Jeu", kind: "scene" }]);
-  assertEquals((await ask("/api/live", {}, true)).d, { on: true, kept: false, mode: "play" }, "a phone learns that a match is being played, nothing else");
+  assertEquals((await ask("/api/live", {}, true)).d, { on: true, kept: false, playing: true, mode: "play" }, "a phone learns that a match is being played, nothing else");
   assertEquals([(await ask("/api/live", { body: { on: false } }, true)).status, (await ask("/api/live/sources", {}, true)).status], [403, 403]);
   assertEquals((await ask("/api/live/say", { body: {} })).d.mode, "watch");
   const w = (await ask("/api/live")).d;
