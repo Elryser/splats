@@ -201,7 +201,8 @@ export function fillFromMatch(s: Show, m: MatchFacts): Show | null {
 /** A match read on the game's picture (1.9.6): 0 is the four who were on the left when it started, 1 the four on the right. `left`: what the counters still had. */
 export type Seen = {
   at: string; rule: Rule | null; stageId: string | null; sec: number; left: [number | null, number | null]; winner: 0 | 1 | null;
-  players: { place: number; name: string; weaponId: string | null; weaponName: string; deaths: number; specials: number }[];
+  /** No name when nobody could read it; no numbers when the match was joined on the way (1.9.7). */
+  players: { place: number; name: string; weaponId: string | null; weaponName: string; deaths: number | null; specials: number | null }[];
 };
 /** Who won, from the counters: the one that went the furthest. Equal, nobody can tell from the picture. */
 export const wonBy = (left: Seen["left"]): Seen["winner"] => (left[0] === null || left[1] === null || left[0] === left[1] ? null : left[0] < left[1] ? 0 : 1);

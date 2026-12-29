@@ -9,7 +9,7 @@ export type PlayedPlayer = {
   id: string; name: string; side: Side; weaponId: string; weaponName: string;
   kills: number | null; assists: number | null; deaths: number | null; specials: number | null; crown: boolean;
 };
-export type PlayedGame = { n: number; winner: Side; a: number | null; b: number | null; ko: boolean; sec: number | null; players: PlayedPlayer[] };
+export type PlayedGame = { n: number; winner: Side; a: number | null; b: number | null; ko: boolean; sec: number | null; players: PlayedPlayer[]; /** its numbers may be missing: the match was read on the picture, or sent by somebody (1.9.7) */ read?: boolean };
 export type PointsIn = {
   bo: number; score: { a: number; b: number }; names: { a: string; b: string };
   /** Maps finished, oldest first; players only when the private battle was read. */
@@ -33,8 +33,13 @@ const other = (s: Side): Side => (s === "a" ? "b" : "a");
 const isSure = (w: WinRate) => w.n >= SURE_N && (w.ci.lo > 0.5 || w.ci.hi < 0.5);
 export const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
 
+/** How a player is called in a sentence (1.9.7): by name, else by the weapon when no other one of the map has it; null when nothing tells who it is. */
+export const called = (p: { name: string; weaponId: string; weaponName: string }, all: { weaponId: string }[]) => p.name || (all.filter((x) => x.weaponId === p.weaponId).length === 1 ? p.weaponName : "") || null;
+/** Whether this figure is known for everybody on every map: a match read on the picture has no splats, and none of the rest when it was joined on the way (1.9.7). */
+export const told = (games: PlayedGame[], k: "kills" | "assists" | "deaths" | "specials") => games.every((g) => !g.read || g.players.every((p) => p[k] !== null));
+
 /** The one player ahead of all the others; null on a tie. */
-function first(list: { name: string; v: number }[]): { name: string; v: number } | null {
+function first(list: { name: string | null; v: number }[]): { name: string | null; v: number } | null {
   const s = [...list].sort((x, y) => y.v - x.v);
   return s.length && s[0].v > 0 && s[0].v !== s[1]?.v ? s[0] : null;
 }
@@ -75,34 +80,34 @@ export function talkingPoints(i: PointsIn): Point[] {
 
   const seen = i.games.filter((g) => g.players.length);
   if (seen.length) {
-    const players = new Map<string, { name: string; side: Side; n: number; kills: number; deaths: number; specials: number }>();
+    const players = new Map<string, { name: string | null; side: Side; n: number; kills: number; deaths: number; specials: number }>();
     for (const g of seen) {
       for (const p of g.players) {
-        const x = players.get(p.id) ?? { name: p.name, side: p.side, n: 0, kills: 0, deaths: 0, specials: 0 };
+        const x = players.get(p.id) ?? { name: called(p, g.players), side: p.side, n: 0, kills: 0, deaths: 0, specials: 0 };
         players.set(p.id, { ...x, n: x.n + 1, kills: x.kills + (p.kills ?? 0), deaths: x.deaths + (p.deaths ?? 0), specials: x.specials + (p.specials ?? 0) });
       }
     }
     const list = [...players.values()];
-    const k = first(list.map((p) => ({ name: p.name, v: p.kills }))), sp = first(list.map((p) => ({ name: p.name, v: p.specials })));
-    if (k) add("topKills", 70, { player: k.name, n: k.v }, { value: String(k.v) });
-    if (sp) add("specials", 40, { player: sp.name, n: sp.v }, { value: String(sp.v) });
+    const k = told(seen, "kills") ? first(list.map((p) => ({ name: p.name, v: p.kills }))) : null, sp = told(seen, "specials") ? first(list.map((p) => ({ name: p.name, v: p.specials }))) : null;
+    if (k?.name) add("topKills", 70, { player: k.name, n: k.v }, { value: String(k.v) });
+    if (sp?.name) add("specials", 40, { player: sp.name, n: sp.v }, { value: String(sp.v) });
     const led = new Map<string, number>();
     for (const g of seen) {
-      const f = first(g.players.map((p) => ({ name: p.name, v: p.kills ?? 0 })));
-      if (f) led.set(f.name, (led.get(f.name) ?? 0) + 1);
+      const f = first(g.players.map((p) => ({ name: called(p, g.players), v: p.kills ?? 0 })));
+      if (f?.name) led.set(f.name, (led.get(f.name) ?? 0) + 1);
     }
     const [who, times] = [...led].sort((x, y) => y[1] - x[1])[0] ?? [];
     if (who && times! >= 2) add("leadKills", 74, { player: who, k: times!, n: seen.length }, { value: `${times} / ${seen.length}` });
     const safe = list.filter((p) => p.n >= 2 && p.n === seen.length).map((p) => ({ name: p.name, d: Math.round((p.deaths / p.n) * 10) / 10 })).sort((x, y) => x.d - y.d);
-    if (safe.length > 1 && safe[0].d <= FEW_DEATHS && safe[0].d < safe[1].d) add("lowDeaths", 58, { player: safe[0].name, d: safe[0].d }, { value: String(safe[0].d) });
+    if (told(seen, "deaths") && safe.length > 1 && safe[0].name && safe[0].d <= FEW_DEATHS && safe[0].d < safe[1].d) add("lowDeaths", 58, { player: safe[0].name, d: safe[0].d }, { value: String(safe[0].d) });
 
     const kills = (s: Side) => list.filter((p) => p.side === s).reduce((n, p) => n + p.kills, 0);
-    for (const s of ["a", "b"] as const) if (i.score[s] < i.score[other(s)] && kills(s) > kills(other(s))) add("killsGap", 66, { team: i.names[s], x: kills(s), y: kills(other(s)) }, { value: `${kills(s)} – ${kills(other(s))}` });
+    for (const s of ["a", "b"] as const) if (told(seen, "kills") && i.score[s] < i.score[other(s)] && kills(s) > kills(other(s))) add("killsGap", 66, { team: i.names[s], x: kills(s), y: kills(other(s)) }, { value: `${kills(s)} – ${kills(other(s))}` });
 
     const now = seen.at(-1)!, before = seen.at(-2);
     for (const p of before ? now.players : []) {
       const was = before!.players.find((x) => x.id === p.id);
-      if (was && was.weaponId !== p.weaponId) add("weaponNew", 52, { player: p.name, n: now.n, from: was.weaponName, to: p.weaponName });
+      if (p.name && was && was.weaponId !== p.weaponId) add("weaponNew", 52, { player: p.name, n: now.n, from: was.weaponName, to: p.weaponName });
     }
     for (const p of now.players.filter((x) => x.crown).slice(0, 2)) add("crown", 48, { player: p.name });
   }

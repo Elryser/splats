@@ -66,9 +66,9 @@ function mapStrip(d) {
   }));
 }
 function playersTable(s, list, total, cols) {
-  return h("section", { class: "oa-tab", style: { ...paint(s), "--cols": cols.length } },
+  return h("section", { class: "oa-tab", style: { ...paint(s), "--cols": cols.length || 1 } },
     h("header", {}, s.logo ? crest(s, 52) : null, h("h2", {}, s.name), total === null ? null : h("em", { class: "num" }, total)),
-    h("div", { class: "oa-row oa-cols" }, h("span"), h("span"), cols.map((c) => h("span", {}, T(c)))),
+    cols.length ? h("div", { class: "oa-row oa-cols" }, h("span"), h("span"), cols.map((c) => h("span", {}, T(c)))) : null,
     list.map((p) => h("div", { class: "oa-row" }, weapon(p, 58), h("div", { class: "oa-who" }, h("b", {}, p.name || p.weaponName, p.crown ? h("span", { class: "oa-crown", title: "Top 500" }, "♛") : null), p.name ? h("small", {}, p.weaponName) : null),
       cols.map((c) => h("span", { class: ["num", p[c].best ? "best" : null] }, num(p[c].v))))));
 }

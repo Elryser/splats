@@ -157,7 +157,7 @@ export async function render(root, ctx, arg) {
     const tb = d.table, cols = tb ? known(tb) : [];
     mount(tableCard, tb ? h("section", { class: "card" }, h("h2", {}, S("players", { n: tb.n })), h("div", { class: "st-tables" }, ["a", "b"].map((k) =>
       h("table", { class: "data st-table", style: { "--c": colorOf(k) } }, h("thead", {}, h("tr", {}, h("th", {}, teamName(k)), cols.map((c) => h("th", { class: "num" }, S(`air.${c}`))))),
-        h("tbody", {}, tb[k].map((p) => h("tr", {}, h("td", {}, h("strong", {}, p.name), h("small", { class: "muted" }, p.weaponName)), cols.map((c) => h("td", { class: ["num", p[c].best ? "st-best" : null] }, p[c].v ?? "—"))))))))) : null);
+        h("tbody", {}, tb[k].map((p) => h("tr", {}, h("td", {}, h("strong", {}, p.name || p.weaponName), p.name ? h("small", { class: "muted" }, p.weaponName) : null), cols.map((c) => h("td", { class: ["num", p[c].best ? "st-best" : null] }, p[c].v ?? "—"))))))))) : null);
   }
 
   // ---------------------------------------------------------------- the match on screen, counted by itself (1.9.6)

@@ -5,7 +5,7 @@ import { RAIL } from "../app/ui/js/vision/rail.js";
 import { GAUGE } from "../app/ui/js/vision/gauge.js";
 import { FEED } from "../app/ui/js/vision/feed.js";
 import { CAUSE } from "../app/ui/js/vision/cause.js";
-import { filmOfAny, isTurf, sameMatch, Watcher } from "../app/ui/js/vision/watcher.js";
+import { complete, filmOfAny, isTurf, sameMatch, Watcher } from "../app/ui/js/vision/watcher.js";
 import { left } from "../app/ui/js/vision/facts.js";
 
 type C = [number, number, number];
@@ -82,4 +82,11 @@ Deno.test("the whole stage is looked for while the clock waits and behind the re
   const at = (x: number) => said[Math.round(x * 5)];
   assertEquals([at(1), at(3), at(6), at(50), at(103), at(110), at(124)], ["start", "start", null, null, null, "end", null]);
   assertEquals([w.done.length, w.latest], [1, 0]);
+});
+
+Deno.test("the numbers of the players are those of the match only when it was seen from its start, and most of it", () => {
+  const all = { check: { covered: 0.92 } }, some = { check: { covered: 0.5 } }, ranked = { top: 300, kind: "box" };
+  assertEquals([complete({ ...ranked, from: -299 }, all), complete({ ...ranked, from: -288 }, all), complete({ ...ranked, from: -299 }, some)], [true, true, false]);
+  // Joined two minutes in; a Turf War lasts three minutes.
+  assertEquals([complete({ top: 170, kind: "box", from: -170 }, all), complete({ top: 180, kind: null, from: -180 }, all)], [false, true]);
 });

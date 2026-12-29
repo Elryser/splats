@@ -15,7 +15,7 @@ import { goalsPayload } from "../analyze/analysis_api.ts";
 import type { NormalizedPlayer, Rule } from "../types.ts";
 import { rosterOf } from "./rosters.ts";
 import { drawnAt } from "./skins.ts";
-import { type PlayedGame, type PlayedPlayer, type Point, type PointsIn, talkingPoints } from "./points.ts";
+import { called, type PlayedGame, type PlayedPlayer, type Point, type PointsIn, talkingPoints, told } from "./points.ts";
 import { chapters, currentGame, needed, score, type Show, type Side, winnerOf } from "./show.ts";
 
 const RULES: Rule[] = ["zones", "tower", "rainmaker", "clams"];
@@ -30,8 +30,8 @@ const nameOf = (s: Show, side: Side, lang: AppLang) => s[side].name || dict(lang
 function played(app: App, acc: string, s: Show): PlayedGame[] {
   return s.games.flatMap((g, i) => {
     if (!g.winner) return [];
-    // 1.8: read by a player of the room, for the caster who only watches.
-    if (g.players) return [{ n: i + 1, winner: g.winner, a: g.a, b: g.b, ko: g.ko, sec: g.sec, players: g.players.map(({ nameId, ...p }) => ({ ...p, id: `n:${p.name}#${nameId ?? ""}` })) }];
+    // 1.8: read by a player of the room, for the caster who only watches. Somebody with no name is told by the side and the weapon, and by the place when two have the same (1.9.7).
+    if (g.players) return [{ n: i + 1, winner: g.winner, a: g.a, b: g.b, ko: g.ko, sec: g.sec, read: true, players: g.players.map(({ nameId, ...p }, j, all) => ({ ...p, id: p.name ? `n:${p.name}#${nameId ?? ""}` : `w:${p.side}:${p.weaponId}:${all.slice(0, j).filter((x) => !x.name && x.side === p.side && x.weaponId === p.weaponId).length}` })) }];
     const m = g.key ? app.repo.getMatch(acc, g.key) : null, own = s.own ?? "a";
     const players: PlayedPlayer[] = (m?.players ?? []).map((p) => ({
       id: idOf(p), name: p.name, side: p.team === "mine" ? own : other(own), weaponId: p.weaponId, weaponName: p.weaponName,
@@ -147,17 +147,17 @@ function table(games: PlayedGame[], loc: Localizer) {
 }
 /** Over the whole set, who leads each figure. A tie names nobody. */
 function leaders(games: PlayedGame[]) {
-  const all = new Map<string, { name: string; side: Side; n: number; kills: number; assists: number; deaths: number; specials: number }>(), seen = games.filter((g) => g.players.length);
+  const all = new Map<string, { name: string | null; side: Side; n: number; kills: number; assists: number; deaths: number; specials: number }>(), seen = games.filter((g) => g.players.length);
   for (const g of seen) {
     for (const p of g.players) {
-      const x = all.get(p.id) ?? { name: p.name, side: p.side, n: 0, kills: 0, assists: 0, deaths: 0, specials: 0 };
+      const x = all.get(p.id) ?? { name: called(p, g.players), side: p.side, n: 0, kills: 0, assists: 0, deaths: 0, specials: 0 };
       all.set(p.id, { ...x, n: x.n + 1, kills: x.kills + (p.kills ?? 0), assists: x.assists + (p.assists ?? 0), deaths: x.deaths + (p.deaths ?? 0), specials: x.specials + (p.specials ?? 0) });
     }
   }
   const list = [...all.values()].filter((p) => p.n === seen.length);
   return (["kills", "assists", "specials", "deaths"] as const).flatMap((k) => {
     const s = [...list].sort((x, y) => (k === "deaths" ? x[k] - y[k] : y[k] - x[k]));
-    return s.length > 1 && s[0][k] !== s[1][k] ? [{ stat: k, name: s[0].name, side: s[0].side, v: s[0][k] }] : [];
+    return s.length > 1 && s[0].name && told(seen, k) && s[0][k] !== s[1][k] ? [{ stat: k, name: s[0].name, side: s[0].side, v: s[0][k] }] : [];
   });
 }
 

@@ -79,6 +79,19 @@ Deno.test("a caster who only watches: the studio follows the match, counts it wh
   s.app.close();
 });
 
+Deno.test("1.9.7: joined in the middle of a match, the point counts and the numbers of the players do not", async () => {
+  // The four on the left take their counter to zero 70 seconds after the picture starts, whether it is the start of the match or two minutes later.
+  for (const late of [0, 150]) {
+    const from = 6 - late, s = await studio((t) => (t < 4 ? null : match(from, late + 70, (m) => [Math.max(0, Math.round(100 - Math.max(0, m - late) * 1.5)), 90], [[], [], [], [], [[late + 20, late + 28]]])(t)), { own: null });
+    Object.assign(s.live as Any, { likes: () => Promise.resolve(UP.map((_, k) => ({ [btoa(`Weapon-${[50, 40, 70, 90, 100, 210, 250, 10][k]}`)]: 0.9 }))) });
+    await s.go(90);
+    const g = s.show().games[0];
+    assertEquals([late, g.winner, g.ko, g.players?.length], [late, "a", true, 8]);
+    assertEquals([late, g.players!.map((p) => p.deaths), g.players!.every((p) => p.name === "")], [late, late ? Array(8).fill(null) : [0, 0, 0, 0, 1, 0, 0, 0], true]);
+    s.app.close();
+  }
+});
+
 Deno.test("a match being played shows nothing before its end; equal counters, and the caster is asked", async () => {
   // Played from 1:00 to the end of the time.
   const s = await studio((t) => (t < 6 || t >= 66 ? null : { sec: Math.max(0, Math.ceil(66 - t)), places: UP, counts: [100, t > 26 ? 70 : 100] }), { own: "b" });

@@ -62,6 +62,8 @@ export function filmOfAny(raw, { turf, guns = [], art }) {
 /** Whether the match is a Turf War: three minutes on the clock and nothing under it. @param {any} raw */
 export const isTurf = (raw) => raw.top <= 180 && raw.top > 170 && raw.kind === null;
 const RULE = { box: "zones", clams: "clams", rail: "tower", rainmaker: "rainmaker" };
+/** Seen from its start, or nearly, and most of it (1.9.7): then the numbers of the players are those of the match. @param {any} raw @param {any} film */
+export const complete = (raw, film) => raw.from <= (isTurf(raw) ? -180 : -300) + 15 && (film.check?.covered ?? 0) >= 0.7;
 /** The mode told by the counters; null while they say nothing. @param {any} raw */
 export const ruleSeen = (raw) => (isTurf(raw) ? "turf" : RULE[raw.kind] ?? null);
 

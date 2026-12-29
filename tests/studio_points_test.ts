@@ -47,6 +47,18 @@ Deno.test("the players of the set: the most splats, first on several maps, few d
   assertEquals(talkingPoints(base({ games: [game(1, "a", { players: [P("x", "a", 5), P("y", "b", 5)] })] })).some((p) => p.id === "topKills"), false);
 });
 
+Deno.test("1.9.7: on a map read on the picture, a player nobody named goes by the weapon, unless another one has it; what was not seen says nothing", () => {
+  const read = (name: string, side: "a" | "b", weaponId: string, deaths: number | null, specials: number | null) => ({ ...P(name, side, 0, 0, 0, weaponId), id: `${side}${weaponId}`, kills: null, assists: null, deaths, specials });
+  const one = (players: ReturnType<typeof read>[]) => talkingPoints(base({ games: [game(1, "a", { read: true, players })] })), of = (l: ReturnType<typeof talkingPoints>, id: string) => l.find((p) => p.id === id)?.vars;
+  assertEquals(of(one([read("", "a", "w1", 2, 7), read("Kiri", "a", "w2", 5, 3), read("", "b", "w3", 6, 4)]), "specials"), { player: "W1", n: 7 });
+  // The same weapon on both sides: its name says nothing of who it is.
+  assertEquals(of(one([read("", "a", "w1", 2, 7), read("Kiri", "a", "w2", 5, 3), read("", "b", "w1", 6, 4)]), "specials"), undefined);
+  // Joined in the middle of a map: the numbers of the set are not known.
+  const two = [game(1, "a", { read: true, players: [read("Kiri", "a", "w1", null, null), read("Ora", "b", "w2", null, null)] }), game(2, "a", { read: true, players: [read("Kiri", "a", "w1", 1, 6), read("Ora", "b", "w2", 6, 2)] })];
+  const l = talkingPoints(base({ score: { a: 1, b: 1 }, games: two })).map((p) => p.id);
+  assertEquals([l.includes("specials"), l.includes("lowDeaths")], [false, false], l.join());
+});
+
 Deno.test("the maps played: close, knockouts, a fast one, more splats but behind", () => {
   const all = talkingPoints(base({ score: { a: 2, b: 1 }, games: [
     game(1, "a", { ko: true, sec: 95, players: [P("x", "a", 3), P("y", "b", 20)] }), game(2, "b", { a: 81, b: 88, players: [P("x", "a", 9), P("y", "b", 8)] }), game(3, "a", { ko: true, players: [P("x", "a", 9), P("y", "b", 8)] }),
