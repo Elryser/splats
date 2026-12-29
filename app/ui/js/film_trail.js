@@ -9,6 +9,7 @@ import { planIndex, planOf, shapesOf, stageNames } from "./plans.js";
 import { NAME, StageName } from "./vision/stage_name.js";
 import { shapeOf } from "./vision/open_map.js";
 import { Sightings, spotsOf } from "./vision/sightings.js";
+import { Light } from "./vision/light.js";
 import { mapOpen } from "./vision/names.js";
 import { WHOLE } from "./vision/watcher.js";
 
@@ -178,7 +179,7 @@ export async function readTrail(src, { segs, film, place, stage, rule, length = 
     const lives = livesOf(film, place), parts = segs.flatMap(([a, b, m]) => lives.flatMap(([x, y]) => {
       const from = Math.max(x, m), to = Math.min(y, m + b - a);
       return to - from > 1.5 ? [[from, to, a - m]] : [];
-    })), total = parts.reduce((n, [x, y]) => n + y - x, 0), g = canvas(SIZE.w, SIZE.h), whole = canvas(WHOLE.w, WHOLE.h), eye = new Steps(), stroll = new Stroll();
+    })), total = parts.reduce((n, [x, y]) => n + y - x, 0), g = canvas(SIZE.w, SIZE.h), whole = canvas(WHOLE.w, WHOLE.h), eye = new Steps(), stroll = new Stroll(), light = new Light();
     /** When the clock was hidden while they were up: the map may have been open. @type {[number, number][]} */
     const veils = [];
     let steps = [], before = 0, tell = 0;
@@ -190,8 +191,9 @@ export async function readTrail(src, { segs, film, place, stage, rule, length = 
         const t = time - shift;
         if (t - peek >= PEEK) {
           peek = t;
-          const c = readClock(stripOf(v, rect));
-          if ((c && c.sure > 0.6) || (t > OVERTIME && !mapOpen(drawn(whole, v, rect, WHOLE.w, WHOLE.h)))) {
+          const strip = stripOf(v, rect), c = readClock(strip);
+          if (c && c.sure > 0.85) light.see(strip, c.sec);
+          if ((c && c.sure > 0.6) || (t > OVERTIME && !mapOpen(light.clear(drawn(whole, v, rect, WHOLE.w, WHOLE.h))))) {
             if (hidden > 1) eye.cut();
             hidden = 0;
           } else if (++hidden === 2) {
@@ -216,7 +218,7 @@ export async function readTrail(src, { segs, film, place, stage, rule, length = 
       for (let t = from; t <= to;) {
         check();
         await seek(v, t + shift);
-        t += (await sight.see(drawn(whole, v, rect, WHOLE.w, WHOLE.h), t, rest)) ? LOOK : TRY;
+        t += (await sight.see(light.clear(drawn(whole, v, rect, WHOLE.w, WHOLE.h)), t, rest)) ? LOOK : TRY;
         said(0.85 + (0.15 * (i + (t - from) / (to - from + TRY))) / opened.length);
       }
     }

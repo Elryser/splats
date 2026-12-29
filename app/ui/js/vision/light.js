@@ -7,6 +7,8 @@ import { STRIP } from "./hud.js";
 const BOX = { x: 364, y: 34, w: 70, h: 32 }, KEPT = 15, LEAST = 3;
 /** The black and the white of a clear picture; those that are left as they are: everything was measured on videos between them. */
 const BLACK = 14, WHITE = 250, DARK = 48, PALE = 222;
+/** This close to them, the opened map is clear as it is. */
+const NEAR = 11;
 
 const middle = (l) => [...l].sort((a, b) => a - b)[l.length >> 1];
 
@@ -16,6 +18,8 @@ export class Light {
     this.seen = [];
     /** @type {Uint8ClampedArray | null} what each value becomes; null while the picture is as it should be */
     this.map = null;
+    /** The same for the opened map. @type {{ was: { black: number, white: number }, map: Uint8ClampedArray } | null} */
+    this.exact = null;
   }
   /** The clock is on the picture. @param {ArrayLike<number>} strip @param {number} sec what it shows: its digits turn yellow in the last seconds */
   see(strip, sec) {
@@ -31,19 +35,30 @@ export class Light {
     if (was && Math.abs(was.black - black) < 6 && Math.abs(was.white - white) < 6) return;
     this.was = { black, white };
     if ((black <= DARK && white >= PALE) || white - black < 60) return void (this.map = null);
-    this.map = Uint8ClampedArray.from({ length: 256 }, (_, v) => BLACK + ((v - black) * (WHITE - BLACK)) / (white - black));
+    this.map = straight(black, white);
   }
   /** The same part of the picture, as a clear video would show it. @template {ArrayLike<number> | null} T @param {T} px @returns {T} */
   fix(px) {
-    const { map } = this;
-    if (!map || !px) return px;
-    const out = new Uint8ClampedArray(px.length);
-    for (let i = 0; i < px.length; i += 4) {
-      out[i] = map[px[i]];
-      out[i + 1] = map[px[i + 1]];
-      out[i + 2] = map[px[i + 2]];
-      out[i + 3] = 255;
-    }
-    return /** @type {any} */ (out);
+    return this.map && px ? through(this.map, px) : px;
   }
+  /** The opened map: its greys tell the ground from the rest, so its black and its white are always those of the game. @template {ArrayLike<number> | null} T @param {T} px @returns {T} */
+  clear(px) {
+    const { was } = this;
+    if (!px || !was || was.white - was.black < 60 || (Math.abs(was.black - BLACK) < NEAR && Math.abs(was.white - WHITE) < NEAR)) return px;
+    if (this.exact?.was !== was) this.exact = { was, map: straight(was.black, was.white) };
+    return through(this.exact.map, px);
+  }
+}
+/** What each value becomes. @param {number} black @param {number} white */
+const straight = (black, white) => Uint8ClampedArray.from({ length: 256 }, (_, v) => BLACK + ((v - black) * (WHITE - BLACK)) / (white - black));
+/** @template {ArrayLike<number>} T @param {Uint8ClampedArray} map @param {T} px @returns {T} */
+function through(map, px) {
+  const out = new Uint8ClampedArray(px.length);
+  for (let i = 0; i < px.length; i += 4) {
+    out[i] = map[px[i]];
+    out[i + 1] = map[px[i + 1]];
+    out[i + 2] = map[px[i + 2]];
+    out[i + 3] = 255;
+  }
+  return /** @type {any} */ (out);
 }

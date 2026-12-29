@@ -95,7 +95,7 @@ export function eyeOn(v, rect) {
       if (c && c.sure > 0.85) light.see(px, c.sec);
       return light.fix(px);
     },
-    part: (a) => light.fix(partOf(v, rect, a)),
+    part: (a) => light[a === WHOLE ? "clear" : "fix"](partOf(v, rect, a)),
     /** The line under the clock tells the game's place better than the search did. @param {any} m the match being followed */
     settle(m) {
       const better = m?.fit && fitted(rect, m.fit);

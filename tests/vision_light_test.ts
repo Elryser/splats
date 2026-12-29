@@ -34,3 +34,18 @@ Deno.test("a clear video is left alone, and the yellow digits of the last second
   for (let i = 0; i < 20; i++) l.see(strip({ black: 90 }, 9), 9);
   assert_(l.fix(px) === px);
 });
+
+Deno.test("the opened map, whose greys tell what is what, is always put back to the black and the white of the game (1.9.8)", () => {
+  const at = (black: number, white: number) => {
+    const l = new Light(), strip = new Uint8ClampedArray(STRIP.w * STRIP.h * 4).fill(black);
+    // The digits: a tenth of the box of the clock.
+    for (let y = 34; y < 66; y++) for (let x = 364; x < 371; x++) strip.fill(white, (y * STRIP.w + x) * 4, (y * STRIP.w + x) * 4 + 3);
+    for (let i = 0; i < 5; i++) l.see(strip, 200);
+    return l;
+  };
+  const px = Uint8ClampedArray.from([25, 122, 222, 255]), pale = at(25, 222), out = pale.clear(px);
+  // Pale enough to matter on the map only: everything else is read as it is.
+  assertEquals([pale.fix(px) === px, Math.abs(out[0] - 14) < 3, Math.abs(out[1] - 131) < 4, Math.abs(out[2] - 250) < 3, out[3]], [true, true, true, true, 255]);
+  // As it should be already, or not known yet: the same picture.
+  assertEquals([at(12, 243).clear(px) === px, new Light().clear(px) === px], [true, true]);
+});

@@ -194,7 +194,7 @@ export class Watcher {
     if (sec === null && this.cur?.running && wall - this.opened > CARDS) {
       this.opened = wall;
       // The map is open: the match goes on behind it, whatever the time is (1.9.7).
-      const whole = crop(WHOLE);
+      const whole = this.light.clear(given(WHOLE));
       if (whole && (this.cards.add(whole, this.cur.inks) || mapOpen(whole))) this.mapped = wall, open = whole;
     }
     if (sec === null && wall - this.lined > LINES && (!this.cur || wall - Math.max(this.lastSeen, this.mapped) > OFFSTAGE)) {
