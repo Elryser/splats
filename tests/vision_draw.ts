@@ -21,7 +21,7 @@ const DIGITS = [
 const OPEN4 = Array.from({ length: 23 }, (_, y) => Array.from({ length: 15 }, (_, x) => (y < 17 && x > 0 && x < 5) || (x > 9 && x < 14 && y > 6) || (y > 11 && y < 17 && x > 0) ? 1 << (14 - x) : 0).reduce((a, b) => a | b, 0));
 type C = [number, number, number];
 export type Place = "up" | "down" | "ready";
-export type Look = { sec: number; places: Place[]; spacing?: number; inks?: [C, C]; counts?: [number, number] | null; hold?: 0 | 1 | null; seed?: number; map?: boolean; /** larger digits, as in the last seconds */ late?: boolean; /** a word instead of the clock, on a box filled that much */ over?: number; /** the counters that much higher */ higher?: number; /** the special gauges, written above the icons */ charges?: (number | null)[]; /** the place of whoever carries the Rainmaker */ bear?: number };
+export type Look = { sec: number; places: Place[]; spacing?: number; inks?: [C, C]; counts?: [number, number] | null; hold?: 0 | 1 | null; seed?: number; map?: boolean; /** larger digits, as in the last seconds */ late?: boolean; /** a word instead of the clock, on a box filled that much */ over?: number; /** the counters that much higher */ higher?: number; /** the special gauges, written above the icons */ charges?: (number | null)[]; /** the place of whoever carries the Rainmaker */ bear?: number; /** the map is open: the name of an ally, white on black, right where the clock was */ card?: boolean; /** what each of the eight holds, a shape for each number */ guns?: number[] };
 
 /** One strip, RGBA, on a moving background. */
 export function draw(o: Look): Uint8ClampedArray {
@@ -35,10 +35,16 @@ export function draw(o: Look): Uint8ClampedArray {
     px[p] = c[0], px[p + 1] = c[1], px[p + 2] = c[2], px[p + 3] = 255;
   };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) put(x, y, base[(Math.floor((x + o.sec * 13) / 70) + Math.floor(y / 50)) % 12]);
-  if (o.map) return px;
   const rect = (x0: number, y0: number, x1: number, y1: number, c: C) => {
     for (let y = Math.round(y0); y < y1; y++) for (let x = Math.round(x0); x < x1; x++) put(x, y, c);
   };
+  if (o.map) {
+    if (!o.card) return px;
+    rect(230, 23, 570, 96, [20, 20, 24]);
+    // Digits for letters: whatever it looks like, no two dots between the first and the second.
+    [4, 8, 4, 7, 1, 7, 4].forEach((d, i) => DIGITS[d].forEach((g, v) => [...Array(15).keys()].forEach((u) => (g >> (14 - u)) & 1 && put(345 + i * 26 - (i > 1 ? 11 : 0) + u, 38 + v, [250, 250, 250]))));
+    return px;
+  }
   const number = (text: string, x: number, y: number, k: number, pitch: number, c: C) => {
     [...text].forEach((ch, i) => {
       const g = DIGITS[Number(ch)];
@@ -52,6 +58,13 @@ export function draw(o: Look): Uint8ClampedArray {
     for (let y = 0; y < 36 * f; y++) rect(x - y * 0.75, 76 - 62 * f + y, x + y * 0.75, 77 - 62 * f + y, body);
     rect(x - 0.37 * z, 76 - 26 * f, x + 0.37 * z, 76, body);
     rect(x - 14 * f, 40, x + 14 * f, 40 + 14 * f, st === "down" ? [120, 120, 122] : [230, 230, 232]);
+    // A weapon is a few blocks of its own.
+    const g = o.guns?.[k];
+    if (g !== undefined && st !== "down") for (let i = 0, q = g * 7919; i < 16; i++) {
+      q = q * 48271 % 2147483647;
+      const v = q % 3 ? 235 : 25;
+      rect(x + ((i % 4) * 9 - 18) * f, 76 - 46 * f + Math.floor(i / 4) * 8 * f, x + ((i % 4) * 9 - 9) * f, 76 - 38 * f + Math.floor(i / 4) * 8 * f, [v, v, v]);
+    }
     // Whoever carries the Rainmaker shows it in place of the weapon.
     if (o.bear === k) for (let y = 34; y < 60; y++) for (let u = -20; u < 20; u++) if (Math.hypot(u / 20, (y - 47) / 13) < 1) put(x + u * f, y, [206, 190, 24]);
     if (st === "down") for (let d = -24 * f; d < 24 * f; d++) for (const e of [1, -1]) rect(x + d - 2, 48 + d * e - 2, x + d + 2, 48 + d * e + 2, [110, 110, 112]);

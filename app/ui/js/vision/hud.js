@@ -114,6 +114,18 @@ function stretch(map) {
 const CLOCK = { x: 362, y: 34, w: 74, h: 32 }, CELLS = [371, 397, 412];
 /** In the last seconds the digits are larger, around the same middle: from this height on. */
 const LATE = { k: 1.17, x: 399.2, y: 49.6, h: 25.5 };
+/** The two dots between the minutes and the seconds, and how much brighter than what is between them they are. */
+const DOTS = { x: 388, w: 6, up: [44, 48.5], mid: [50, 53.5], down: [55, 59.5] }, DOTTED = 0.1;
+/** Nothing else written at that place has them (1.9.7): when the map is open, the name of an ally is there, white on black as well. @param {ArrayLike<number>} m @param {number} k the size of the clock */
+function dots(m, k) {
+  const mean = ([a, b]) => {
+    let n = 0, v = 0;
+    const X = (x) => Math.round(LATE.x + (x - LATE.x) * k - CLOCK.x), Y = (y) => Math.round(LATE.y + (y - LATE.y) * k - CLOCK.y);
+    for (let y = Math.max(0, Y(a)); y < Math.min(CLOCK.h, Y(b)); y++) for (let x = X(DOTS.x); x < X(DOTS.x + DOTS.w); x++, n++) v += m[y * CLOCK.w + x];
+    return n ? v / n : 0;
+  };
+  return Math.min(mean(DOTS.up), mean(DOTS.down)) - mean(DOTS.mid);
+}
 /**
  * The clock: minutes and seconds with how sure each is, or null when there is no black box with bright digits there (the map is
  * open, a loading screen, another picture).
@@ -135,7 +147,7 @@ export function readClock(px) {
     const w = 15 * k, h = 23 * k, y = k === 1 ? 4 : LATE.y - CLOCK.y - h / 2;
     const logs = CELLS.map((x) => digitLogs(zones(m, CLOCK.w, CLOCK.h, k === 1 ? x - CLOCK.x : LATE.x + (x + 7.5 - LATE.x) * k - w / 2 - CLOCK.x, y, w, h)));
     const d = [best(logs[0], 5), best(logs[1], 5), best(logs[2])];
-    return { sec: d[0] * 60 + d[1] * 10 + d[2], sure: Math.exp((logs[0][d[0]] + logs[1][d[1]] + logs[2][d[2]]) / 3), logs };
+    return { sec: d[0] * 60 + d[1] * 10 + d[2], sure: dots(m, k) > DOTTED ? Math.exp((logs[0][d[0]] + logs[1][d[1]] + logs[2][d[2]]) / 3) : 0, dots: dots(m, k), logs };
   };
   let top = -1, end = -1;
   for (let y = 0; y < CLOCK.h; y++) {

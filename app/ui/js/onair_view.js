@@ -51,6 +51,9 @@ export function countdown(until, now) {
   return hh ? `${hh}:${two(mm)}:${two(ss)}` : `${mm}:${two(ss)}`;
 }
 
+/** The columns of the players' table: what nobody knows yet is left out, the splats and the assists of a match read on the picture (1.9.7). */
+export const known = (table) => ["kills", "assists", "deaths", "specials"].filter((c) => [...table.a, ...table.b].some((p) => p[c].v !== null));
+
 /** The width of a sentence, in characters: one, two or three even lines, and nothing empty beside them. */
 export function sayWidth(text) {
   const n = [...String(text)].length, lines = n <= 30 ? 1 : n <= 76 ? 2 : n <= 120 ? 3 : 4;

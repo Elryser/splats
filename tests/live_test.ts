@@ -1,5 +1,5 @@
 import { assert_, assertEquals } from "./_assert.ts";
-import { alike, type Aside, cleanLive, type Deps, filmOf, Live, type Source } from "../app/film/live.ts";
+import { alike, type Aside, cleanLive, type Deps, filmOf, Live, type Over, type Source } from "../app/film/live.ts";
 import { mediaLength, readBmp, readPng } from "../app/film/pixels.ts";
 import { Pace } from "../app/ui/js/vision/pace.js";
 import { STRIP } from "../app/ui/js/vision/hud.js";
@@ -24,22 +24,25 @@ function bmp(parts: [Uint8ClampedArray, { x: number; y: number; w: number; h: nu
   return out;
 }
 const UP: Place[] = Array(8).fill("up"), inside = (l: [number, number][], t: number) => l.some(([a, b]) => t >= a && t < b);
-type Scene = { look: Partial<Look> | null; gauge?: number; feed?: [string | null, string | null] };
+type Scene = { look: Partial<Look> | null; gauge?: number; feed?: [string | null, string | null]; still?: boolean };
 
 /** SPLATS in front of a screen: `at(t)` says what it shows at each second. */
 function room(at: (t: number) => Scene, over: Partial<Deps> = {}) {
   let t = 0, n = 0;
-  const ends: Aside[] = [], asked: string[] = [], clips: number[] = [];
+  const ends: Aside[] = [], asked: string[] = [], clips: number[] = [], overs: Over[] = [];
+  let begins = 0;
   const live = new Live({
     shot: (s) => {
       asked.push(s);
-      const c = at(t), seed = ++n, strip = draw({ sec: 0, places: UP, map: !c.look, seed, ...(c.look ?? {}) } as Look);
+      const c = at(t), seed = c.still ? 5 : ++n, strip = draw({ sec: 0, places: UP, map: !c.look, seed, ...(c.look ?? {}) } as Look);
       return Promise.resolve(bmp([[strip, STRIP], [drawGauge(c.gauge ?? 0.3, { seed: 1 + (seed >> 3) % 9, none: !c.look }), GAUGE], [drawFeed(c.feed ?? [null, null], { seed: 1 + (seed >> 3) % 9 }), FEED]]));
     },
     sources: () => Promise.resolve([{ name: "Micro", kind: "x" }, { name: "Switch", kind: "dshow_input" }] as Source[]), linked: () => true, prefs: () => cleanLive({ on: true, source: "Switch", clips: "both" }), known: () => [], film: () => null,
-    art: () => Promise.resolve(new Map()), onEnd: (a) => ends.push(a), now: () => t, wall: () => 1_800_000_000_000 + t * 1000, saveClip: () => (clips.push(t), Promise.resolve(`clip${clips.length}.mkv`)), ...over,
+    art: () => Promise.resolve(new Map()), onEnd: (a) => ends.push(a), onOver: (o) => overs.push(o), onBegin: () => begins++, now: () => t, wall: () => 1_800_000_000_000 + t * 1000, saveClip: () => (clips.push(t), Promise.resolve(`clip${clips.length}.mkv`)), ...over,
   });
-  return { live, ends, asked, clips, get t() {
+  return { live, ends, asked, clips, overs, get begins() {
+    return begins;
+  }, get t() {
     return t;
   }, async go(to: number, each?: (t: number) => void) {
     for (; t < to; t = Math.round((t + 0.25) * 100) / 100) {
@@ -93,20 +96,44 @@ Deno.test("live: a replay on pause, then wound, is followed; none of it becomes 
   const w = r.live.view();
   assert_(w.mode === "watch" && !w.still && Math.abs(w.t - 33) < 1.2 && w.places[4].down && !w.places[0].down, JSON.stringify(w));
   await r.go(110);
+  const x = r.live.view();
+  assert_(x.mode === "watch" && x.away, "a cast may come back to the match");
+  await r.go(140);
   assertEquals([r.live.mode, r.ends.length, r.live.aside.length, r.clips.length], ["idle", 0, 0, 0]);
-  assert_(r.live.last !== null);
+  // One match all along, from its first second to the last one seen, whatever was done with the video.
+  const l = r.live.last!.raw;
+  assertEquals([r.overs.length, r.overs[0]?.whole, r.begins], [1, false, 1]);
+  assert_(Math.abs(l.from + 300) < 1.5 && Math.abs(l.to + 240) < 1.5 && l.down[0].length === 1 && l.down[4].length === 1, JSON.stringify([l.from, l.to, l.down]));
 });
 
-Deno.test("live: the player may say it is a replay, for this one only; a video played in OBS is one", async () => {
-  const one = match(5, 40, []), two = match(70, 30, []), r = room((t) => ({ look: one(t) ?? two(t) }));
+Deno.test("live: the player may say it is a replay, and those right after it are; a video, a page or a window in OBS always is one", async () => {
+  const one = match(5, 40, []), two = match(70, 30, []), three = match(220, 30, []), r = room((t) => ({ look: one(t) ?? two(t) ?? three(t) }));
   assertEquals(r.live.say(), false);
   await r.go(20);
   assertEquals([r.live.mode, r.live.say(), r.live.view().mode], ["play", true, "watch"]);
   await r.go(80);
-  assertEquals([r.live.mode, r.live.view()], ["play", { mode: "play" }]);
-  const v = room((t) => ({ look: one(t) }), { sources: () => Promise.resolve([{ name: "VOD", kind: "ffmpeg_source" }]), prefs: () => cleanLive({ on: true }) });
-  await v.go(20);
-  assertEquals([v.live.mode, v.asked[0]], ["watch", "VOD"]);
+  assertEquals(r.live.mode, "watch", "the next replay of the list");
+  await r.go(235);
+  assertEquals([r.live.mode, r.live.view()], ["play", { mode: "play" }], "long enough to have found a match: nothing is said");
+  for (const kind of ["ffmpeg_source", "browser_source", "window_capture", "monitor_capture", "game_capture"]) {
+    const v = room((t) => ({ look: one(t) }), { sources: () => Promise.resolve([{ name: "VOD", kind }]), prefs: () => cleanLive({ on: true }) });
+    await v.go(8);
+    assertEquals([v.live.mode, v.asked[0]], ["watch", "VOD"], kind);
+  }
+});
+
+Deno.test("live: the video stops on its last picture: the match is over all the same, once", async () => {
+  // From 0:40 to the end of the time, then the same picture for a minute; and the video is started again.
+  const last = { sec: 0, places: UP, counts: [30, 60] as [number, number], seed: 5 };
+  const r = room((t) => (t < 3 ? { look: null } : t < 43 ? { look: { sec: Math.floor(43 - t), places: UP, counts: [30, 60] } } : t < 100 ? { look: last, still: true } : t < 140 ? { look: { sec: Math.floor(140 - t), places: UP, counts: [30, 60] } } : { look: null }), { sources: () => Promise.resolve([{ name: "Switch", kind: "ffmpeg_source" }]) });
+  await r.go(46);
+  assertEquals([r.live.mode, r.overs.length], ["watch", 0]);
+  await r.go(56);
+  assertEquals([r.live.mode, r.overs.length, r.overs[0].whole], ["idle", 1, true]);
+  await r.go(99);
+  assertEquals([r.live.mode, r.overs.length], ["idle", 1]);
+  await r.go(150);
+  assertEquals([r.live.mode, r.overs.length], ["idle", 2], "seen again: whoever counts decides");
 });
 
 Deno.test("live: the source that shows the game is found by itself, and nothing is asked when it is off", async () => {

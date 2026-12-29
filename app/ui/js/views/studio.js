@@ -6,7 +6,7 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { copyText, L, tintPage } from "./common.js";
 import { chapterLines, stamp } from "../studio_view.js";
-import { paint, tagOf } from "../onair_view.js";
+import { known, paint, tagOf } from "../onair_view.js";
 import { fmtDuration } from "../format.js";
 import { weaponIcon } from "../img.js";
 import { input, mapPhoto, S, SCENES, scenesOf, select } from "./studio_parts.js";
@@ -150,7 +150,7 @@ export async function render(root, ctx, arg) {
       })) : h("div", { class: "st-none" }, h("p", {}, S("nothing")), d.canDrive && !d.onPhone ? h("button", { type: "button", class: "btn-small primary", onClick: () => go("prep") }, S("prepare")) : null),
       watching() ? h("div", { class: "st-watch" }, d.read.on ? null : h("p", { class: "muted small-note" }, S("neutral")), d.canDrive ? [paste, pasteNote, h("p", { class: "muted small-note" }, S("resultHow"))] : null)
         : h("p", { class: "muted small-note" }, S(s.look.auto ? "autoOn" : "autoOff")));
-    const tb = d.table, cols = ["kills", "assists", "deaths", "specials"];
+    const tb = d.table, cols = tb ? known(tb) : [];
     mount(tableCard, tb ? h("section", { class: "card" }, h("h2", {}, S("players", { n: tb.n })), h("div", { class: "st-tables" }, ["a", "b"].map((k) =>
       h("table", { class: "data st-table", style: { "--c": s[k].color } }, h("thead", {}, h("tr", {}, h("th", {}, teamName(k)), cols.map((c) => h("th", { class: "num" }, S(`air.${c}`))))),
         h("tbody", {}, tb[k].map((p) => h("tr", {}, h("td", {}, h("strong", {}, p.name), h("small", { class: "muted" }, p.weaponName)), cols.map((c) => h("td", { class: ["num", p[c].best ? "st-best" : null] }, p[c].v ?? "—"))))))))) : null);

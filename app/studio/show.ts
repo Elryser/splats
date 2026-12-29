@@ -3,6 +3,7 @@
 // service.ts, and drawn by the page of the studio and by the screen given to OBS.
 import type { Outcome, Rule } from "../types.ts";
 import { cleanPlayer, type Result, type ResultPlayer } from "./result.ts";
+import type { NormalizedMatch } from "../types.ts";
 
 /** 1.7: "teams" shows the players before a set, "hide" covers the game. The first five keep their keys. */
 export const SCENES = ["start", "live", "between", "pause", "end", "teams", "hide"] as const;
@@ -42,6 +43,8 @@ export type Look = {
   auto: boolean; autoScene: boolean;
   /** A great moment of the match read on the picture goes on air by itself (1.9.6). */
   facts: boolean;
+  /** The two teams wear the inks of the match on the picture (1.9.7). */
+  inks: boolean;
   /** Alone: what the bar shows. */
   session: boolean; xp: boolean; last: boolean; goal: boolean; pop: boolean; set: boolean; ach: boolean;
   /** Language on air; "" for the app's. */
@@ -75,7 +78,7 @@ const MAX_MOMENTS = 200;
 export const needed = (bo: number) => (bo + 1) / 2;
 const noGame = (): ShowGame => ({ rule: null, stageId: null, winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null, read: false });
 const LOOK: Look = {
-  style: "block", photo: true, flip: false, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, facts: false, session: true, xp: true, last: true, goal: true, pop: true, set: true, ach: true, lang: "",
+  style: "block", photo: true, flip: false, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, facts: false, inks: true, session: true, xp: true, last: true, goal: true, pop: true, set: true, ach: true, lang: "",
 };
 
 export function emptyShow(): Show {
@@ -110,7 +113,7 @@ const cleanLook = (raw: unknown, cur: Look): Look => {
   const l = obj(raw);
   return {
     style: one(STYLES, l.style, cur.style), photo: bool(l.photo, cur.photo), flip: bool(l.flip, cur.flip), place: one(PLACES, l.place, cur.place), size: between(l.size, 70, 150, cur.size), cardSec: between(l.cardSec, 5, 60, cur.cardSec),
-    score: bool(l.score, cur.score), casters: bool(l.casters, cur.casters), auto: bool(l.auto, cur.auto), autoScene: bool(l.autoScene, cur.autoScene), facts: bool(l.facts, cur.facts),
+    score: bool(l.score, cur.score), casters: bool(l.casters, cur.casters), auto: bool(l.auto, cur.auto), autoScene: bool(l.autoScene, cur.autoScene), facts: bool(l.facts, cur.facts), inks: bool(l.inks, cur.inks),
     session: bool(l.session, cur.session), xp: bool(l.xp, cur.xp), last: bool(l.last, cur.last), goal: bool(l.goal, cur.goal), pop: bool(l.pop, cur.pop), set: bool(l.set, cur.set), ach: bool(l.ach, cur.ach),
     lang: typeof l.lang === "string" && /^([a-z]{2}-[A-Z]{2})?$/.test(l.lang) ? l.lang : cur.lang,
   };
@@ -165,7 +168,7 @@ export const currentGame = (s: Show): number | null => {
   const i = winnerOf(s) ? -1 : s.games.findIndex((g) => !g.winner);
   return i < 0 ? null : i;
 };
-const withGame = (s: Show, i: number, g: Partial<ShowGame>): Show => ({ ...s, games: s.games.map((x, k) => (k === i ? { ...x, ...g } : x)) });
+export const withGame = (s: Show, i: number, g: Partial<ShowGame>): Show => ({ ...s, games: s.games.map((x, k) => (k === i ? { ...x, ...g } : x)) });
 
 export function giveGame(s: Show, side: Side, now: Date): Show {
   const i = currentGame(s);
@@ -241,6 +244,19 @@ export function onMap(s: Show, i: number, m: Pick<Seen, "rule" | "stageId">): Sh
 export function turnRead(s: Show): Show {
   const i = s.games.findLastIndex((g) => g.read), g = s.games[i];
   return !g ? s : withGame(s, i, { winner: g.winner === "a" ? "b" : "a", a: g.b, b: g.a, players: g.players?.map((p) => ({ ...p, side: p.side === "a" ? "b" : "a" })) ?? null });
+}
+/**
+ * The history has the match (1.9.7): its own figures, whatever the picture had said. `i`: the map it was read on, null for the one in play. `mine`: which team
+ * of the set the player's own four are. null: no map left.
+ */
+export function setFromHistory(s: Show, i: number | null, m: Pick<NormalizedMatch, "key" | "rule" | "stageId" | "outcome" | "knockout" | "myScore" | "theirScore" | "durationSec" | "players">, mine: Side, at: string | null = null): Show | null {
+  const n = i ?? currentGame(s), theirs: Side = mine === "a" ? "b" : "a";
+  if (n === null || s.games.some((g, k) => k !== n && g.key === m.key)) return null;
+  const mineIsA = mine === "a";
+  return withGame(onMap(s, n, m), n, {
+    rule: m.rule, stageId: m.stageId, winner: m.outcome === "win" ? mine : theirs, a: mineIsA ? m.myScore : m.theirScore, b: mineIsA ? m.theirScore : m.myScore, ko: !!m.knockout, sec: m.durationSec || null, key: m.key, at, read: false,
+    players: m.players.filter((p) => p.team === "mine" || p.team === "other1").map((p) => ({ ...cleanPlayer(p as unknown as ResultPlayer), side: p.team === "mine" ? mine : theirs })),
+  });
 }
 /** A match that turns out not to be one of the set (SplatNet says it was no private battle) comes off the score. */
 export function dropRead(s: Show, endedAt: number): Show {

@@ -313,7 +313,10 @@ export class Studio {
     if (!s0.onAir) return this.pages.size ? this.tell() : undefined;
     const ms = keys.map((k) => this.app.repo.getMatch(acc, k)).filter((m) => m !== null).sort((a, b) => a.playedAt.localeCompare(b.playedAt));
     let s = s0;
-    for (const m of ms) s = m.mode === "private" ? fillFromMatch(s, m) ?? s : dropRead(s, Date.parse(m.playedAt) + m.durationSec * 1000);
+    const plays = !!s.own && !s.watch;
+    // What was read on the picture gives way to the match itself, whoever played it (1.9.7).
+    for (const m of ms) s = !plays ? s : m.mode === "private" ? fillFromMatch(s, m) ?? s : dropRead(s, Date.parse(m.playedAt) + m.durationSec * 1000);
+    s = this.reading.correct(acc, s);
     if (s !== s0) {
       this.write(acc, s);
       if (s.look.autoScene && s.scene === "live") await this.scene(acc, "between", new Date());

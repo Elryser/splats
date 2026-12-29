@@ -10,9 +10,15 @@ const SURE = 0.75;
 /** Splatted for less than this, or back for less than that, is a picture badly read: nobody comes back that fast. */
 const MIN_DOWN = 2, MIN_UP = 1;
 /** How far from the team's ink towards white the body of an icon is while the special is ready. */
-const PALE = 0.12;
+export const PALE = 0.12;
+/** A special thrown the moment it is ready shines for half a second only (1.9.6): paler than this, for this long; the white of a death lasts a tenth. */
+export const SHINES = 0.3;
+const SHORT = 0.8, GLINT = 0.18;
 /** Without the strip for this long, the match is over. */
 const LOST = 12;
+/** In overtime the map may stay open for a while: up to this long, the same weapons at the same places are the same match (1.9.7); below that score nothing
+ * on the picture looks like the strip. */
+const LATE = 60, SAME = 0.65, STRIPE = 70;
 /** Pictures before the two inks are known, and how often they are looked at again. */
 const INKS = 24, AGAIN = 120;
 /** How much closer to the colours of the other side the icons must be before the strip is said to have turned. */
@@ -57,8 +63,8 @@ export class Tracker {
       if (votes.rail % 8 === 1 && hasGoal(rail)) votes.goal = (votes.goal ?? 0) + 8;
       const inks = [0, 1].map((s) => m?.inks?.[m.turned ? 1 - s : s] ?? frameInk(icons, s)), mark = readMarker(rail, inks);
       return Object.assign([0, 1].map((s) => {
-        const f = inks[s] && readFlag(rail, s, inks[s]);
-        return f ? { n: f.n, sure: f.sure, hold: mark ? mark.side === s : null } : null;
+        const f = inks[s] && readFlag(rail, s, inks[s], m?.flags?.[m.turned ? 1 - s : s] ?? null);
+        return f ? { n: f.n, sure: f.sure, far: f.far, hold: mark ? mark.side === s : null } : null;
       }), { mark: mark?.at ?? null });
     }
     // The line, but something is over it: it is not two boxes for all that.
@@ -78,11 +84,20 @@ export class Tracker {
   add(t, px, rail = null) {
     const scores = spacingScores(px);
     for (let j = 0; j < scores.length; j++) this.ema[j] = this.ema[j] * 0.72 + scores[j];
-    const spacing = SPACINGS[this.ema.indexOf(Math.max(...this.ema))];
-    const clock = readClock(px), icons = readIcons(px, spacing);
+    let spacing = SPACINGS[this.ema.indexOf(Math.max(...this.ema))], icons = readIcons(px, spacing);
+    const clock = readClock(px), was = this.cur?.running ? this.cur.spacing : undefined;
+    // What hangs under the icons, clams above all, hides their sides (1.9.7): of two ways to place them, the one that shows the weapons of the match.
+    if (was !== undefined && Math.abs(was - spacing) > 0.9) {
+      const there = readIcons(px, was), a = this.guns(px, icons, spacing), b = this.guns(px, there, was);
+      if (b && (!a || b.mid > a.mid + 0.04)) {
+        spacing = was;
+        icons = there;
+      }
+    }
     if (!clock || clock.sure < SURE) {
       // In overtime a word takes the place of the clock, and the end of a match may hide it: the eight icons are enough then.
-      if (this.cur?.running && t - this.cur.last < 4 && t > this.cur.zero - 45 && this.same(icons, this.cur)) return this.keep(t, px, rail, icons, spacing, null);
+      const m = this.cur, since = m ? t - m.last : 1e9;
+      if (m?.running && t > m.zero - 45 && since < LATE && ((since < 4 && this.same(icons, m)) || (Math.max(...scores) > STRIPE && (this.guns(px, icons, spacing)?.mid ?? 0) > SAME))) return this.keep(t, px, rail, icons, spacing, null);
       if (this.cur && t - this.cur.last > this.lost) this.end();
       this.now = null;
       return null;
@@ -127,6 +142,30 @@ export class Tracker {
     });
   }
 
+  /** Both sides wear inks that are not those of the match, whichever is on the left. @param {any[]} icons @param {any} m */
+  otherInks(icons, m) {
+    const now = [frameInk(icons, 0), frameInk(icons, 1)];
+    return !!now[0] && !!now[1] && !!m.inks?.[0] && !!m.inks[1] && [0, 1].every((turn) => now.some((c, s) => toInk(c, m.inks[turn ? 1 - s : s]).off > 60));
+  }
+  /**
+   * How much the icons of a picture are those of the match (1.9.7), whichever side is on the left: the same weapons at the same places. The two teams of
+   * the next match may wear the same inks, never hold the same eight weapons. null while too few of them can be seen. @param {ArrayLike<number>} px @param {any[]} icons
+   * @returns {{ mid: number, low: number } | null} `mid`: the middle one; `low`: the ones that look the least like theirs, for one of the two teams may stay
+   */
+  guns(px, icons, spacing) {
+    const m = this.cur, up = icons.map((i, k) => (i.dead > -0.1 ? null : one(px, k, spacing)));
+    if (!m || up.filter(Boolean).length < 3) return null;
+    const of = (turn) => {
+      const l = up.flatMap((a, k) => {
+        const p = turn ? (k + 4) % 8 : k, b = m.art[p];
+        return a && b.n >= 2 ? [likePictures(a, b.sum)] : [];
+      }).sort((x, y) => x - y);
+      return l.length < 3 ? null : { mid: l[l.length >> 1], low: l[Math.floor(l.length * 0.3)] };
+    };
+    const a = of(!!m.turned), b = of(!m.turned);
+    return a === null ? b : b === null || a.mid >= b.mid ? a : b;
+  }
+
   /**
    * Whether the sides have changed places: the side of the player whose eyes the picture shows is always on the left, and whoever watches a
    * replay or a private battle goes from one player to another. The inks tell. @param {any[]} icons @param {any} m
@@ -156,23 +195,43 @@ export class Tracker {
     return !!m.turned;
   }
 
-  /** A picture that belongs to the match: what it shows is written down. `sec`: the clock, null in overtime. */
-  keep(t, px, rail, icons, spacing, sec) {
-    const cur = this.cur, over = sec === null, turned = this.turn(icons, cur), seen = this.counts(px, rail, icons, cur), at = seen.mark ?? null;
-    cur.last = t;
+  /** What one picture of the match shows, each side at its own places whichever way the strip is turned. */
+  row(t, px, rail, icons, spacing) {
+    const cur = this.cur, turned = this.turn(icons, cur), seen = this.counts(px, rail, icons, cur), at = seen.mark ?? null;
     // From here on each side has its own places, 0 to 3 and 4 to 7, whichever way the strip is turned.
     const place = (k) => (turned ? (k + 4) % 8 : k), mine = icons.map((_, k) => icons[place(k)]), counts = turned ? [seen[1], seen[0]] : seen;
     const row = { t, dead: mine.map((i) => i.dead), ink: mine.map((i) => i.ink), n: counts.map((c) => (c && c.sure > 0.5 ? c.n : -1)), sure: counts.map((c) => c?.sure ?? 0), hold: counts.map((c) => (c ? c.hold : null)), at: at === null ? null : turned ? -at : at, bear: null, charge: null };
+    cur.falls ??= [new Falling(), new Falling()];
+    row.shown = row.n.map((n, q) => cur.falls[q].add(n, row.sure[q], t));
+    // Where a flag stands once its number is believed: looked for there first the next time.
+    if (seen.mark !== undefined) counts.forEach((c, q) => c && c.n < 100 && c.sure > 0.8 && c.n === row.shown[q] && ((cur.flags ??= [null, null])[q] = { n: c.n, far: c.far }));
     if (rail && this.kind !== "none") row.bear = this.bearer(px, spacing, row, cur, place);
     if (t - (cur.charged ?? -9) > CHARGE || t < cur.charged) {
       cur.charged = t;
       row.charge = this.charges(px, spacing, row, cur, place);
     }
+    return { row, turned, place };
+  }
+  /** The same, as the pages want it. */
+  told(row, turned, sec) {
+    const cur = this.cur, t = row.t, over = sec === null;
+    return { t, sec: sec ?? Math.max(0, Math.round(cur.zero - t - 0.5)), zero: cur.zero, over: over && t > cur.zero - 1.5, running: cur.running, down: row.dead.map((v) => v > 0.45), shine: row.ink.map((c, k) => (row.dead[k] > 0.45 ? 0 : paler(c, cur.inks?.[k < 4 ? 0 : 1] ?? null))), counts: row.shown, hold: row.hold, at: row.at, bear: row.bear, turned };
+  }
+  /** A picture that belongs to the match: what it shows is written down. `sec`: the clock, null in overtime. */
+  keep(t, px, rail, icons, spacing, sec) {
+    const cur = this.cur, { row, turned, place } = this.row(t, px, rail, icons, spacing);
+    cur.last = t;
+    cur.spacing = spacing;
     cur.rows.push(row);
     if (cur.rows.length === INKS || cur.rows.length % AGAIN === 0) cur.inks = [inkOf(cur.rows, [0, 1, 2, 3]), inkOf(cur.rows, [4, 5, 6, 7])];
     for (let k = 0; k < 8; k++) if (row.dead[k] < -0.5 && t - cur.art[k].at > 0.45 && cur.art[k].n < 60) if (row.bear !== k) addArt(cur.art[k], px, place(k), spacing, t);
-    this.now = { t, sec: sec ?? Math.max(0, Math.round(cur.zero - t - 0.5)), zero: cur.zero, over: over && t > cur.zero - 1.5, running: cur.running, down: row.dead.map((v) => v > 0.45), counts: row.n, hold: row.hold, at: row.at, bear: row.bear, turned };
-    return this.now;
+    return this.now = this.told(row, turned, sec);
+  }
+  /** A moment of the match that was seen before, or a video on pause (1.9.7): what the picture shows, without writing it down again. @param {number} t @param {number | null} sec @param {ArrayLike<number>} px @param {ArrayLike<number> | null} [rail] */
+  glance(t, sec, px, rail = null) {
+    if (!this.cur) return null;
+    const scores = spacingScores(px), spacing = SPACINGS[scores.indexOf(Math.max(...scores))], { row, turned } = this.row(t, px, rail, readIcons(px, spacing), spacing);
+    return this.told(row, turned, sec);
   }
 
   /** Who carries the Rainmaker or the power clam, or null. @param {ArrayLike<number>} px @param {number} spacing @param {any} row @param {any} m @param {(k: number) => number} place */
@@ -264,6 +323,46 @@ function addArt(a, px, slot, spacing, t) {
   a.at = t;
 }
 
+const one = (px, slot, spacing) => {
+  const a = { n: 0, at: 0, sum: new Float32Array(ICON * ICON * 3) };
+  addArt(a, px, slot, spacing, 0);
+  return a.sum;
+};
+/** How much two icons are the same picture, whatever the light: -1 to 1. @param {ArrayLike<number>} a @param {ArrayLike<number>} b both of ICON x ICON x 3 */
+export function likePictures(a, b) {
+  let num = 0, aa = 0, bb = 0;
+  for (let c = 0; c < 3; c++) {
+    let n = 0, ma = 0, mb = 0;
+    for (const q of MASK) {
+      n++;
+      ma += a[q + c];
+      mb += b[q + c];
+    }
+    ma /= n;
+    mb /= n;
+    for (const q of MASK) {
+      const x = a[q + c] - ma, y = b[q + c] - mb;
+      num += x * y;
+      aa += x * x;
+      bb += y * y;
+    }
+  }
+  return num / Math.sqrt(aa * bb || 1);
+}
+/** The points of an icon that are the icon. */
+const MASK = Array.from({ length: ICON * ICON }, (_, i) => i).filter((i) => onIcon(((i % ICON) + 0.5) * 2, (Math.floor(i / ICON) + 0.5) * 2)).map((i) => i * 3);
+
+/** How far a colour is from a team's ink towards white: 0 is the ink, 1 is white. @param {number[]} c @param {number[] | null} ink */
+function paler(c, ink) {
+  if (!ink) return 0;
+  let n = 0, d = 0;
+  for (let i = 0; i < 3; i++) {
+    n += (c[i] - ink[i]) * (255 - ink[i]);
+    d += (255 - ink[i]) ** 2;
+  }
+  return n / (d || 1);
+}
+
 /** A side's ink on one picture: the least pale of those alive. */
 function frameInk(icons, side) {
   const pale = (c) => Math.min(...c) / Math.max(...c, 1), l = icons.slice(side * 4, side * 4 + 4).filter((i) => i.dead < -0.1).map((i) => i.ink);
@@ -334,13 +433,65 @@ export function descent(points) {
   const path = [v];
   for (let i = back.length - 1; i >= 0; i--) path.push(v = back[i][v]);
   path.reverse();
-  const out = [];
+  const out = [], held = [];
   let right = 0;
   seen.forEach((p, i) => {
-    if (p.n === path[i]) right++;
-    if (!out.length || out.at(-1)[1] !== path[i]) out.push([p.t, path[i]]);
+    if (!out.length || out.at(-1)[1] !== path[i]) {
+      out.push([p.t, path[i]]);
+      held.push(0);
+    }
+    if (p.n !== path[i]) return;
+    right++;
+    held[held.length - 1]++;
   });
+  // Nothing comes after the last pictures to say that they were badly read (1.9.7): far down all at once, it takes several of them, or the zero of a knockout.
+  while (out.length > 1 && held.at(-1) < SURE_END) {
+    const [, v] = out.at(-1), before = out.at(-2)[1];
+    if (before - v <= 3 || (v === 0 && before <= 20)) break;
+    out.pop();
+    held.pop();
+  }
   return right / seen.length > 0.6 ? out : null;
+}
+/** Pictures that must agree before the last value of a counter is believed, when it is far from the one before. */
+const SURE_END = 8;
+
+/** A counter as the match goes (1.9.7): what the pictures say, without the ones badly read. It only goes down. */
+export class Falling {
+  constructor() {
+    /** @type {number | null} */
+    this.value = null;
+    /** Pictures that agree with it. */
+    this.held = 0;
+    /** What the last pictures read instead, how many of them, and when. */
+    this.other = { n: -1, times: 0, at: 0 };
+    /** The value before, while the one shown may still be a mistake, and how many times it was read since. */
+    this.before = { n: -1, times: 0 };
+  }
+  /** @param {number} n what was read, -1 for nothing @param {number} sure @param {number} t @returns {number} the value to show, -1 while there is none */
+  add(n, sure, t) {
+    if (n < 0 || sure < 0.5) return this.value ?? -1;
+    if (this.value === null || n === this.value) {
+      this.value = n;
+      if (++this.held > 25) this.before.n = -1;
+      this.other.times = 0;
+      return n;
+    }
+    // The value before again: it never went down.
+    if (n === this.before.n && ++this.before.times > 1) return this.take(n);
+    const o = this.other, down = this.value - n;
+    // Going down with the objective, a value or two at a time.
+    const goes = o.times > 0 && t - o.at < 1.5 && (o.n === n || (n < o.n && o.n - n <= 3));
+    this.other = { n, times: goes ? o.times + 1 : 1, at: t };
+    return this.other.times >= (down < 0 ? (this.held < 4 ? 3 : 12) : down <= 2 ? 1 : down <= 6 ? 2 : 3) ? this.take(n) : this.value;
+  }
+  take(n) {
+    this.before = { n: this.held > 3 && n < /** @type {number} */ (this.value) - 2 ? /** @type {number} */ (this.value) : -1, times: 0 };
+    this.value = n;
+    this.held = 1;
+    this.other.times = 0;
+    return n;
+  }
 }
 
 /** From the pictures of a match to its film: who was down and when, whose special was ready, the counters, what was not seen. @param {any} m @returns {any} */
@@ -348,7 +499,7 @@ export function finish(m) {
   const rows = m.rows, z = m.zero, at = ([a, b]) => [r1(a - z), r1(b - z)], end = rows.at(-1).t;
   const pace = median(rows.slice(1).map((r, i) => r.t - rows[i].t));
   const inks = [inkOf(rows, [0, 1, 2, 3]), inkOf(rows, [4, 5, 6, 7])];
-  const down = [], ready = [];
+  const down = [], ready = [], glow = [];
   for (let k = 0; k < 8; k++) {
     const ink = inks[k < 4 ? 0 : 1];
     // Down until the picture where the player is back.
@@ -356,12 +507,23 @@ export function finish(m) {
     down.push(raw.filter(([a, b]) => b - a >= MIN_DOWN || b >= end - 0.01 || a <= rows[0].t + 0.01).map(at));
     if (!ink) {
       ready.push([]);
+      glow.push([]);
       continue;
     }
-    const d = ink.map((v) => 255 - v), dd = d.reduce((x, v) => x + v * v, 0);
-    const pale = (r) => r.dead[k] <= 0.45 && r.ink[k].reduce((x, v, i) => x + (v - ink[i]) * d[i], 0) / dd > PALE;
-    ready.push(stretches(rows, pale, { hole: 1.6, least: 0.8 }).map(([a, b]) => at([a, Math.min(b + pace, end)])));
+    const palest = (r) => (r.dead[k] <= 0.45 ? paler(r.ink[k], ink) : 0);
+    glow.push(rows.map(palest));
+    ready.push(stretches(rows, (r) => palest(r) > PALE, { hole: 1.6, least: 0 }));
   }
+  // An icon also turns white for an instant when its player is splatted, and all of them do under a flash of the whole picture.
+  const flash = rows.map((_, i) => glow.filter((g) => g[i] > SHINES).length > 3);
+  ready.forEach((l, k) => (ready[k] = l.filter(([a, b]) => {
+    if (b - a >= SHORT) return true;
+    const lit = rows.flatMap((r, i) => (r.t >= a && r.t <= b && glow[k][i] > SHINES && !flash[i] ? [r.t] : []));
+    if (!lit.length || b < z - m.top + 1) return false;
+    if (lit.at(-1) - lit[0] >= GLINT) return true;
+    // Seen once, between two pictures far enough apart to have missed the rest of it.
+    return pace > 0.15 && b < end - 0.01 && !down[k].some(([x]) => x + z > a - 0.01 && x + z < a + Math.max(0.6, pace * 2.2));
+  }).map(([a, b]) => at([a, Math.min(b + pace, end)]))));
   const counts = [0, 1].map((q) => descent(rows.map((r) => ({ t: r.t, n: r.n[q], sure: r.sure[q] })))?.map(([t, n]) => [r1(t - z), n]) ?? null);
   const hold = [0, 1].map((q) => (counts[q] ? stretches(rows, (r) => r.hold[q] === true, { hole: 1, least: 0.6 }).map(([a, b]) => at([a, Math.min(b + pace, end)])) : []));
   // Who has the Rainmaker or the clam in hand, where the objective is, and the special gauges when they are written.

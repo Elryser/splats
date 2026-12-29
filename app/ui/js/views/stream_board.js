@@ -3,6 +3,7 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { weaponIcon } from "../img.js";
 import { left } from "../vision/facts.js";
+import { lit } from "../vision/ink.js";
 import { PLAIN } from "../vision/situations.js";
 
 /** What there is to show: the match, or why there is none. While the player is playing nothing of it is said: it could be theirs. @param {any} s the session (stream_session.js) @returns {"off" | "quiet" | "read" | "still" | "search" | "wait"} */
@@ -11,13 +12,10 @@ export const modeOf = (s) => (!s.reader ? "off" : s.quiet && s.reader.state === 
 /** What happens in the match, the latest first, with the team it is about: the set's first one is 0. @param {any} c the film so far @param {boolean} all the small things too @param {number} most @returns {{ y: any, side: 0 | 1 | null }[]} */
 export const sayings = (c, all, most) => c.list.filter((y) => all || y.weight >= PLAIN).sort((p, q) => q.known - p.known || q.weight - p.weight).slice(0, most).map((y) => ({ y, side: y.side === null ? null : c.flip ? 1 - y.side : y.side }));
 
-/** An ink of the game, as light as it takes to be read on a dark page. @param {number[] | null | undefined} ink @param {string} other */
+/** @param {number[] | null | undefined} ink @param {string} other */
 export function onDark(ink, other) {
-  if (!ink) return other;
-  const light = (c) => c.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
-  let c = ink;
-  while (light(c) < 0.24) c = c.map((v) => v + (255 - v) * 0.12);
-  return `rgb(${c.map(Math.round).join(" ")})`;
+  const c = lit(ink);
+  return c ? `rgb(${c.join(" ")})` : other;
 }
 export const inks = (film) => ({ "--win": onDark(film?.ink?.[0], "var(--text)"), "--loss": onDark(film?.ink?.[1], "var(--muted)") });
 

@@ -145,8 +145,8 @@ function flagsAt(px, side, ink) {
   return out;
 }
 
-/** The number on the flag, white on its ink. */
-function numberAt(px, cx) {
+/** The number on the flag, white on its ink: how sure it is, from 0 (certain) down, and where its middle is. @returns {{ v: number, s: number, x: number } | null} */
+export function numberAt(px, cx) {
   const x0 = Math.round(Math.min(Math.max(cx - BOX.w / 2, 0), W - BOX.w)), m = new Float32Array(BOX.w * BOX.h);
   for (let y = 0, i = 0; y < BOX.h; y++) for (let x = 0, p = ((BOX.y + y) * W + x0) * 4; x < BOX.w; x++, p += 4, i++) m[i] = Math.min(px[p], px[p + 1], px[p + 2]);
   const sorted = Float32Array.from(m).sort(), lo = sorted[Math.floor(sorted.length * 0.3)], hi = sorted[Math.floor(sorted.length * 0.97)];
@@ -158,47 +158,70 @@ function numberAt(px, cx) {
     let v = 0;
     for (let y = 6; y < 27; y++) v += m[y * BOX.w + x];
     const on = v / 21 > 0.17, r = runs.at(-1);
-    if (on && r && r[1] === x) r[1] = x + 1;
+    // A 4 is open at its top: its two strokes, a point or two apart, are one digit (1.9.7).
+    if (on && r && (r[1] === x || (x - r[1] <= 2 && x + 1 - r[0] <= 14))) r[1] = x + 1;
     else if (on) runs.push([x, x + 1]);
   }
   const cut = runs.filter(([a, b]) => b - a >= 4).flatMap(([a, b]) => (b - a > 34 ? [] : b - a > 18 ? [[a, (a + b) / 2], [(a + b) / 2, b]] : [[a, b]]));
   if (!cut.length || cut.length > 2) return null;
-  let best = null;
-  for (const y0 of [3.4, 4.4, 5.4, 6.4, 7.4]) {
-    for (const dx of [-1, 0, 1]) {
-      let v = 0, s = 0;
-      for (const [a, b] of cut) {
-        const l = digitLogs(zones(m, BOX.w, BOX.h, (a + b) / 2 - DW / 2 + dx, y0, DW, DH));
-        let k = 0;
-        for (let q = 1; q < 10; q++) if (l[q] > l[k]) k = q;
-        v = v * 10 + k;
-        s += l[k] / cut.length;
-      }
-      if (cut.length > 1 && v < 10) s -= 4;
-      if (!best || s > best.s) best = { v, s };
+  // Their own top and bottom (1.9.7): a window a few points too low reads another number, and is sure of it.
+  let top = -1, end = -1;
+  for (let y = 1; y < BOX.h - 1; y++) {
+    let v = 0, n = 0;
+    for (const [a, b] of cut) for (let x = Math.floor(a); x < b; x++, n++) v += m[y * BOX.w + x];
+    if (v / n < 0.22) {
+      // A speck above or below is not a part of them.
+      if (top >= 0 && end - top < 14) top = -1;
+      else if (top >= 0) break;
+      continue;
     }
+    if (top < 0) top = y;
+    end = y + 1;
   }
-  return best;
+  if (top < 0 || end - top < 17 || end - top > 26) return null;
+  let v = 0, s = 0;
+  for (const [a, b] of cut) {
+    const sum = new Float64Array(10);
+    for (const dy of [-0.5, 0, 0.5]) for (const dx of [-0.8, 0, 0.8]) digitLogs(zones(m, BOX.w, BOX.h, (a + b) / 2 - DW / 2 + dx, top + dy, DW, end - top)).forEach((l, q) => (sum[q] += Math.exp(l) / 9));
+    let k = 0;
+    for (let q = 1; q < 10; q++) if (sum[q] > sum[k]) k = q;
+    v = v * 10 + k;
+    s += Math.log(Math.max(sum[k], 1e-6)) / cut.length;
+  }
+  return { v, s: cut.length > 1 && v < 10 ? s - 4 : s, x: x0 + (cut[0][0] + cut.at(-1)[1]) / 2 };
 }
 
+/** Around the place a flag was last at, and how far down its number may have gone since. */
+const STEPS = [0, 2, -2, 5, -5, 9, -9], GONE = 9;
 /**
  * What is left to a side, with how sure it is and whether it is on the flag or only its place. 100 without a flag; null when the line
  * is not there. @param {ArrayLike<number>} px the part of the picture, RGBA @param {number} side 0 yours, 1 theirs @param {number[]} ink the side's own
+ * @param {{ n: number, far: number } | null} [was] its number the last time, and how far from the middle the flag was (1.9.7): it only goes further
  */
-export function readFlag(px, side, ink) {
+export function readFlag(px, side, ink, was = null) {
   if (!hasRail(px)) return null;
+  const x0 = was && MID + (side ? -was.far : was.far);
+  if (was && x0 !== null) {
+    // Still there: whatever lies behind it, in the same ink or not.
+    for (const d of STEPS) {
+      const r = numberAt(px, x0 + d);
+      if (r && (r.v === was.n ? r.s > -0.6 : r.v < was.n && was.n - r.v <= GONE && r.s > -0.1)) return { n: r.v, sure: Math.exp(r.s), place: r.v, far: Math.abs(r.x - MID) };
+    }
+  }
   const l = flagsAt(px, side, ink);
-  if (!l.length) return { n: 100, sure: 0.55, place: null };
+  if (!l.length) return { n: 100, sure: 0.55, place: null, far: 0 };
   let best = null;
   for (const f of l) {
     const place = Math.round(100 - (Math.abs(f.x - MID) / HALF) * 100);
     for (const x of Math.abs(f.x - f.c) > 4 ? [f.x, f.c] : [f.x]) {
       const r = numberAt(px, x), at = Math.round(100 - (Math.abs(x - MID) / HALF) * 100);
-      // The digits are believed when the flag stands where such a number would put it.
-      if (r && Math.abs(r.v - at) <= 7 && (f.alone || r.s > -0.05) && (!best || r.s > best.s)) best = { n: r.v, s: r.s, place: at };
+      // The digits are believed when the flag stands where such a number would put it: a checkpoint takes points without moving it.
+      if (r && r.v - at <= 7 && at - r.v <= FEWER && (f.alone || r.s > -0.05) && (!best || r.s > best.s)) best = { n: r.v, s: r.s, place: at, far: Math.abs(r.x - MID) };
     }
     if (best && best.s > -0.02) break;
-    best ??= f.alone ? { n: Math.min(99, Math.max(0, place)), s: -1.2, place } : null;
+    best ??= f.alone ? { n: Math.min(99, Math.max(0, place)), s: -1.2, place, far: Math.abs(f.x - MID) } : null;
   }
-  return best ? { n: best.n, sure: Math.exp(best.s), place: best.place } : { n: 100, sure: 0.3, place: null };
+  return best ? { n: best.n, sure: Math.exp(best.s), place: best.place, far: best.far } : { n: 100, sure: 0.3, place: null, far: 0 };
 }
+/** How far below its place the number of a flag may be. */
+const FEWER = 7;

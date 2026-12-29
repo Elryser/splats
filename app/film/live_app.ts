@@ -40,12 +40,13 @@ export class LiveApp {
         return Uint8Array.fromBase64(s.slice(s.indexOf(",") + 1));
       },
       sources: () => this.sources(),
-      known: () => this.matches(), film: (key) => (app.accountId ? app.repo.film(app.accountId, key)?.film as Film | undefined : undefined) ?? null, art: () => this.pictures(),
+      known: () => this.history(), film: (key) => (app.accountId ? app.repo.film(app.accountId, key)?.film as Film | undefined : undefined) ?? null, art: () => this.pictures(),
       onEnd: () => this.soon(), saveClip: () => this.saveClip(),
       // Asked for each picture of a match: joined on the way, it is followed from there.
-      casting: () => app.studio.reading.casting() && app.studio.reading.follow(), onBegin: () => app.studio.reading.begin(),
+      casting: () => app.studio.reading.casting() && app.studio.reading.follow(), onBegin: (start) => app.studio.reading.begin(start),
       onWide: (px, when) => void app.studio.reading.wide(px, when).catch((e) => app.log.warn("the stage was not looked for", e)),
       onOver: (m) => void app.studio.reading.over(m).catch((e) => app.log.warn("the match on screen was not counted", e)),
+      onJudged: (raw, won, share) => void app.studio.reading.judged(raw, won, share).catch((e) => app.log.warn("the judges were not heard", e)),
       onWatched: (key, raw) => void this.watched(key, raw).catch((e) => app.log.warn("the film of a replay was not kept", e)),
       onBalance: (us, them) => this.prefs().voice && app.speak(fill(dict(app.settings().lang).film.vs, { us, them })),
     });
@@ -91,7 +92,8 @@ export class LiveApp {
     return [...list, ...(scene ? [{ name: scene, kind: "scene" }] : [])];
   }
 
-  private matches() {
+  /** Every match of the player's, as a picture may show it. */
+  history() {
     const acc = this.app.accountId;
     if (!acc) return [];
     const n = this.app.repo.countMatches({ accountId: acc });

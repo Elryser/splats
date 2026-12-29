@@ -97,7 +97,7 @@ html, body { margin: 0; background: transparent; overflow: hidden; }
 .oa-tab { border-radius: 26px; overflow: hidden; background: var(--pane); padding-bottom: 6px; }
 .oa-tab header { display: flex; align-items: center; gap: 16px; height: 66px; padding: 0 28px; background: linear-gradient(90deg, var(--c), var(--c-dark)); color: var(--ink); } .oa-tab header .oa-crest { border-radius: 12px; }
 .oa-tab h2 { font-size: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .oa-tab header em { margin-left: auto; font-size: 50px; line-height: 1; }
-.oa-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) repeat(4, 88px); align-items: center; height: 76px; padding: 0 28px; font-size: 28px; font-weight: 800; } .oa-row + .oa-row:not(.oa-cols + .oa-row) { border-top: 2px solid rgba(255, 255, 255, .08); }
+.oa-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) repeat(var(--cols, 4), 88px); align-items: center; height: 76px; padding: 0 28px; font-size: 28px; font-weight: 800; } .oa-row + .oa-row:not(.oa-cols + .oa-row) { border-top: 2px solid rgba(255, 255, 255, .08); }
 .oa-row > span.num, .oa-cols > span { text-align: center; } .oa-row .best { color: var(--win); font-size: 36px; font-weight: 900; }
 .oa-cols { height: 42px; font-size: 18px; font-weight: 700; color: var(--soft); }
 .oa-who { min-width: 0; padding-left: 18px; line-height: 1.2; } .oa-who b, .oa-who small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .oa-who small { font-size: 18px; font-weight: 700; color: var(--soft); }

@@ -10,18 +10,29 @@ import { finish, Tracker } from "./track.js";
 import { Eyes, victims, whoseEyes } from "./eyes.js";
 import { Flow } from "./flow.js";
 import { settle } from "./settle.js";
-import { Cards } from "./names.js";
+import { Cards, mapOpen } from "./names.js";
+import { judged, winnerOf } from "./judge.js";
+import { Instant } from "./instant.js";
 
 /** A clock less sure than this is not one. */
 const SURE = 0.85;
-/** Without the strip for this long, in seconds of this PC, a match whose end was near is over; any other is, after the second one. */
-const OVER = 3.5, LEFT = 45;
+/** Without the strip for this long, in seconds of this PC, a match that had reached its end is over; one that was close to it, after the second one; any
+ * other, after the last one: a cast leaves the match for a while and comes back to it. */
+const OVER = 3.5, SOON = 10, LEFT = 45;
+/** Close to the end: what is left on the clock, or on a counter (a knockout takes the last points at once). */
+const LATE = 8, FEW = 15, LAST = 40;
+/** The judges come within this long after the end; their bar must say the same for this long. */
+const JUDGES = 30, TWICE = 0.5;
 /** Pictures of a part already seen that must agree with what was read before it is believed to be the same match, and the share of them. */
 const COMPARED = 24, AGREE = 0.6;
+/** How much the icons look like those of the match: from here on they are, up to there they are another match's. Measured: 0.6 at least, 0.35 at most. */
+const OURS = 0.5, OTHERS = 0.4;
 /** A film shorter than this is a glimpse. */
 const GLIMPSE = 25;
 /** The clock shows the same second for longer than this: the video is on pause. */
 const STILL = 1.5;
+/** The very same picture for this long with the time up: the video stopped on its last one (1.9.7). */
+const FROZEN = 6;
 /** The whole picture, looked at this often while the strip is away: the map may be open (1.9.6). */
 export const WHOLE = { x: 0, y: 0, w: 1280, h: 720 };
 const CARDS = 0.35;
@@ -58,17 +69,29 @@ export function sameMatch(a, b) {
   return ink && (n ? hit / n >= 0.7 : to - from > 25);
 }
 const seen = (f) => f.to - f.from - f.blind.reduce((n, [a, b]) => n + b - a, 0);
+/** A few points of a picture, as one number: the same twice when nothing moved. */
+function sumOf(px) {
+  let sum = 7;
+  for (let i = 0; i < px.length; i += 388) sum = (sum * 31 + px[i]) | 0;
+  return sum;
+}
 
 export class Watcher {
-  /** `onMatch(raw)`: a match is over; `onBetter(raw, i)`: the i-th of them was seen again, more of it this time. @param {{ onMatch?: (raw: any) => void, onBetter?: (raw: any, i: number) => void }} [o] */
-  constructor({ onMatch, onBetter } = {}) {
+  /** `onMatch(raw)`: a match is over; `onBetter(raw, i)`: the i-th of them was seen again, more of it this time; `onSame(raw, i)`: again, and no more of it.
+   * @param {{ onMatch?: (raw: any) => void, onBetter?: (raw: any, i: number) => void, onSame?: (raw: any, i: number) => void, onJudged?: (verdict: { won: 0 | 1 | null, share: number }, raw: any) => void }} [o] `onJudged`: what the judges
+   * showed after that match, the side 0 being the places 0 to 3 */
+  constructor({ onMatch, onBetter, onSame, onJudged } = {}) {
+    this.onJudged = onJudged ?? (() => {});
     this.onMatch = onMatch ?? (() => {});
     this.onBetter = onBetter ?? (() => {});
+    this.onSame = onSame ?? (() => {});
     this.flow = new Flow();
     /** The matches seen so far. @type {any[]} */
     this.done = [];
     this.now = null;
     this.again = false;
+    /** What the clock of the last picture showed. @type {number | null} */
+    this.sec = null;
     /** When the strip was last there, and when the clock last changed, in seconds of this PC. */
     this.lastSeen = -1e9;
     this.moved = -1e9;
@@ -77,6 +100,12 @@ export class Watcher {
     this.over = -1e9;
     /** Which of the matches ended last. */
     this.latest = -1;
+    /** The match whose judges are awaited, its inks, and what their bar said last. @type {{ raw: any, inks: any, at: number, share: number, since: number } | null} */
+    this.verdict = null;
+    /** How long the match may leave the picture before it is over (1.9.7): less when nobody can cut to something else. */
+    this.left = LEFT;
+    /** The picture does not change at all: since when, what it is, and the one a match ended on. */
+    this.frozen = { at: -1e9, sum: NaN, end: NaN };
     this.fresh();
   }
   fresh() {
@@ -85,7 +114,13 @@ export class Watcher {
     this.causes = new Causes();
     this.cards = new Cards();
     this.opened = -9;
+    this.mapped = -1e9;
     this.compared = [0, 0];
+    /** When the weapons were last looked at, and how many times in a row they were others. */
+    this.checked = -1e9;
+    this.foreign = 0;
+    /** What has just happened (1.9.7). */
+    this.instant = new Instant();
   }
   get cur() {
     return this.tracker.cur;
@@ -97,12 +132,23 @@ export class Watcher {
    * @returns {boolean} whether the strip is there
    */
   look(wall, crop) {
-    const strip = crop(STRIP), c = readClock(strip), sec = c && c.sure > SURE ? c.sec : null, had = this.flow.sec;
+    const strip = crop(STRIP), sum = sumOf(strip);
+    // Still the last picture of a video whose match was given.
+    if (sum === this.frozen.end) return true;
+    this.frozen.end = NaN;
+    const c = readClock(strip), sec = c && c.sure > SURE ? c.sec : null, had = this.flow.sec;
+    this.sec = sec;
+    if (sec === null && this.verdict && !this.cur && wall - this.opened > CARDS) {
+      this.opened = wall;
+      this.hear(crop(WHOLE), wall);
+    }
     if (sec === null && this.cur?.running && wall - this.opened > CARDS) {
       this.opened = wall;
-      this.cards.add(crop(WHOLE), this.cur.inks);
+      // The map is open: the match goes on behind it, whatever the time is (1.9.7).
+      const whole = crop(WHOLE);
+      if (whole && (this.cards.add(whole, this.cur.inks) || mapOpen(whole))) this.mapped = wall;
     }
-    const f = this.flow.add(wall, sec, () => this.same(strip));
+    const f = this.flow.add(wall, sec, () => this.same(strip, sec));
     if (sec !== null) {
       this.lastSeen = wall;
       if (sec !== had) this.moved = wall;
@@ -114,19 +160,35 @@ export class Watcher {
     }
     if (!f) return sec !== null;
     this.again = f.again && !!this.cur;
-    if (this.again) {
-      if (sec !== null) this.compare(f.t, strip);
+    // Seen before, or on pause: nothing to write down, and what the picture shows all the same.
+    if (this.again || (sec !== null && this.cur?.running && f.t - this.cur.last < 0.005)) {
+      if (sec === null) return true;
+      this.now = this.tracker.glance(f.t, sec, strip, crop(RAIL));
+      this.instant.add(this.now, this.cur);
+      if (this.again) this.compare(f.t, strip);
+      else this.stopped(wall, sum);
       return true;
     }
     const now = this.tracker.add(f.t, strip, crop(RAIL));
     if (now) {
       this.now = now;
+      // In overtime there is no clock any more, and the match goes on.
+      this.lastSeen = wall;
+      this.instant.add(now, this.cur);
       if (now.running) {
         this.eyes.add(f.t, crop(GAUGE), crop(FEED));
         if (now.down.some((d, k) => d && k > 3 === now.turned)) this.causes.add(f.t, crop(CAUSE));
       }
-    } else if (this.cur && wall - this.lastSeen > (this.near() ? OVER : LEFT)) this.close();
+    } else if (this.cur && wall - Math.max(this.lastSeen, this.mapped) > (this.near() ? OVER : this.near(true) ? SOON : this.left)) this.close();
+    if (now) this.stopped(wall, sum);
     return !!now;
+  }
+  /** The video stopped on its last picture, once the time was up or a counter at zero: the match is over. */
+  stopped(wall, sum) {
+    if (sum !== this.frozen.sum || !this.cur?.running || !this.near()) Object.assign(this.frozen, { at: wall, sum });
+    if (wall - this.frozen.at <= FROZEN) return;
+    this.frozen.end = sum;
+    this.close();
   }
 
   /** Whether the game may be showing the whole stage from above (1.9.6): before the start, or behind the result. @param {number} wall @returns {"start" | "end" | null} */
@@ -134,21 +196,39 @@ export class Watcher {
     if (this.waits) return "start";
     return wall - this.over < 18 && wall - this.over > 3 && wall - this.lastSeen > 2 ? "end" : null;
   }
-  /** The end of the match was near when the strip went away: the time was up, or a counter was at zero. */
-  near() {
-    const r = this.cur?.rows.at(-1);
-    return !!r && ((this.flow.sec ?? 99) <= 1 || r.n.some((n) => n >= 0 && n <= 1));
+  /** The match had come to its end when the strip went away: the time was up, or a counter was at zero. @param {boolean} [about] or was about to */
+  near(about = false) {
+    const m = this.cur, sec = this.flow.sec ?? 99;
+    if (!m?.rows.length) return false;
+    if (sec <= (about ? LATE : 1)) return true;
+    // A counter badly read once says nothing: the two last times it was, in the last seconds.
+    const end = m.rows.at(-1).t, last = m.rows.slice(-LAST).filter((r) => end - r.t < 3), most = about ? FEW : 1;
+    return [0, 1].some((s) => {
+      const n = last.filter((r) => r.n[s] >= 0).map((r) => r.n[s]);
+      return n.length > last.length / 3 && n.at(-1) <= most && (n.at(-2) ?? n.at(-1)) <= most + 3;
+    });
   }
-  /** The icons are still those of the match being followed. */
-  same(strip) {
+  /** The icons are still those of the match being followed: its eight weapons at their places, else its two inks. @param {any} strip @param {number | null} sec what the clock shows */
+  same(strip, sec) {
     const m = this.cur;
     if (!m?.inks?.[0] || !m.inks[1]) return true;
-    const e = spacingScores(strip);
-    return this.tracker.same(readIcons(strip, SPACINGS[e.indexOf(Math.max(...e))]), m);
+    const e = spacingScores(strip), s = SPACINGS[e.indexOf(Math.max(...e))], icons = readIcons(strip, s), v = this.tracker.guns(strip, icons, s);
+    if (!v) return this.tracker.same(icons, m);
+    if (v.mid <= OTHERS) return false;
+    // The next map of a set may be played by the same eight, in other inks.
+    if (v.low >= OURS) return !this.tracker.otherInks(icons, m);
+    // Half of them: badly seen, or one of the two teams has changed. A clock that goes back by more than a minute tells.
+    return !(sec !== null && sec > (this.flow.sec ?? 0) + 60) && !this.tracker.otherInks(icons, m);
   }
   /** Seen again, or another match in the same colours? Who is down tells. */
   compare(t, strip) {
-    const e = spacingScores(strip), icons = readIcons(strip, SPACINGS[e.indexOf(Math.max(...e))]), n = [0, 4].map((a) => icons.slice(a, a + 4).filter((i) => i.dead > 0.45).length), rows = this.cur.rows;
+    const e = spacingScores(strip), s = SPACINGS[e.indexOf(Math.max(...e))], icons = readIcons(strip, s), v = t - this.checked > 0.9 || t < this.checked ? this.tracker.guns(strip, icons, s) : null, n = [0, 4].map((a) => icons.slice(a, a + 4).filter((i) => i.dead > 0.45).length), rows = this.cur.rows;
+    if (v !== null) {
+      this.checked = t;
+      // Other weapons, twice in a row: another match, whatever its colours.
+      this.foreign = v.mid < OTHERS ? this.foreign + 1 : 0;
+      if (this.foreign > 1) return this.split();
+    }
     let i = 0, j = rows.length;
     while (i < j) {
       const m = (i + j) >> 1;
@@ -165,36 +245,53 @@ export class Watcher {
     this.compared[0]++;
     if (fits) this.compared[1]++;
     if (this.compared[0] >= COMPARED && this.compared[1] / this.compared[0] < AGREE) {
-      this.flow.split();
-      this.close(false);
-      this.fresh();
+      this.split();
     } else if (this.compared[0] >= COMPARED * 3) this.compared = [0, 0];
+  }
+  /** What was taken for the same match seen again is another one. */
+  split() {
+    this.flow.split();
+    this.close(false);
+    this.fresh();
   }
 
   /** The match being followed is over, or nothing more of it will come: the next clock belongs to another one. `next`: false when it is already there. */
   close(next = true) {
+    /** Its end was seen, or was about to come. */
+    this.whole = this.near(true);
     if (this.cur && next) this.over = this.lastSeen;
     if (this.cur) this.tracker.end();
     if (next) this.flow.zero = null;
     this.now = null;
     this.again = false;
   }
+  /** The judges, once the match has left the picture. */
+  hear(px, wall) {
+    const v = /** @type {NonNullable<typeof this.verdict>} */ (this.verdict), share = !px || wall - v.at > JUDGES ? null : judged(px, v.inks);
+    if (wall - v.at > JUDGES) return void (this.verdict = null);
+    if (share === null) return;
+    if (Math.abs(share - v.share) > 0.03) return void Object.assign(v, { share, since: wall });
+    if (wall - v.since < TWICE) return;
+    this.verdict = null;
+    this.onJudged({ won: winnerOf(share), share }, v.raw);
+  }
   /** @param {any} film */
   ended(film) {
     const raw = this.with(film), at = this.done.findIndex((x) => sameMatch(x, raw));
     if (seen(raw) < GLIMPSE) return;
+    this.verdict = { raw, inks: raw.ink, at: this.lastSeen, share: -9, since: 0 };
     this.latest = at < 0 ? this.done.length : at;
     if (at < 0) {
       this.done.push(raw);
       return this.onMatch(raw);
     }
-    if (seen(raw) <= seen(this.done[at]) + 5) return;
+    if (seen(raw) <= seen(this.done[at]) + 5) return this.onSame(raw, at);
     this.done[at] = raw;
     this.onBetter(raw, at);
   }
   /** @param {any} film */
   with(film) {
-    return { ...film, eyes: this.eyes.between(film.zero, film.from, film.to), words: this.eyes.words(film.zero, film.from, film.to), cards: this.cards, causes: this.causes.all().map((c) => ({ ...c, t: c.t - film.zero })) };
+    return { ...film, whole: !!this.whole, eyes: this.eyes.between(film.zero, film.from, film.to), words: this.eyes.words(film.zero, film.from, film.to), cards: this.cards, causes: this.causes.all().map((c) => ({ ...c, t: c.t - film.zero })) };
   }
 
   /** The match so far, as the tracker would give it if it ended now; null before there is enough of it. */

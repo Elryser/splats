@@ -126,23 +126,30 @@ function close(p, pw, q, qw) {
 /** From there on it is the same name. */
 export const SAME_NAME = 0.84;
 
+/** The name written on a card, when one is there: white on dark, and nothing else, for the ground of a match has every light in between. */
+function cardAt(px, x, y) {
+  const line = lineAt(px, WHOLE.w, x, y - CAP / CARD, 1 / CARD, WIDEST);
+  let dark = 0, white = 0;
+  for (const v of line) v < DARK ? dark++ : v > WHITE ? white++ : 0;
+  return dark / line.length > 0.62 && dark + white > line.length * 0.86 && white / line.length > 0.012 && white / line.length < 0.36 ? line : null;
+}
 /** The cards of the opened map, when it is: whose it is told by their places. @param {ArrayLike<number>} px the whole picture, 1280 x 720, RGBA
  * @returns {{ kind: "cast" | "own", lines: (Float32Array | null)[], inks: ([number, number, number] | null)[] } | null} */
 export function cardsIn(px) {
   for (const kind of /** @type {const} */ (["cast", "own"])) {
-    const lines = CARDS[kind].map(({ x, y }) => {
-      const line = lineAt(px, WHOLE.w, x, y - CAP / CARD, 1 / CARD, WIDEST);
-      // White on dark, and nothing else: the ground of a match has every light in between.
-      let dark = 0, white = 0;
-      for (const v of line) v < DARK ? dark++ : v > WHITE ? white++ : 0;
-      return dark / line.length > 0.62 && dark + white > line.length * 0.86 && white / line.length > 0.012 && white / line.length < 0.36 ? line : null;
-    });
+    const lines = CARDS[kind].map(({ x, y }) => cardAt(px, x, y));
     const n = lines.filter(Boolean).length;
-    if (kind === "cast" ? n < 6 : !lines[3] || n < 3) continue;
+    // The card of whoever is down is crossed out: yours as well while you wait (1.9.7).
+    if (n < (kind === "cast" ? 6 : 3)) continue;
     return { kind, lines, inks: CARDS[kind].map(({ x, y }) => inkAt(px, x + 82.5, y + 42)) };
   }
   return null;
 }
+/** Whether the map is open, as soon as two of its cards can be read: the match goes on behind it (1.9.7). @param {ArrayLike<number>} px */
+export const mapOpen = (px) => {
+  const n = (/** @type {"cast" | "own"} */ kind) => CARDS[kind].filter(({ x, y }) => cardAt(px, x, y)).length;
+  return n("own") > 1 || n("cast") > 3;
+};
 /** The ink of a card: its special is drawn with it. */
 function inkAt(px, x, y) {
   let n = 0;

@@ -6,7 +6,7 @@ import { h, mount } from "./dom.js";
 import { getLang, setLang, t } from "./i18n.js";
 import { BUILT, keepFresh } from "./fresh.js";
 import { achPill } from "./ach_badge.js";
-import { corners, countdown, glow, headline, layers, paint, sayWidth, tagOf, topOf, viewed } from "./onair_view.js";
+import { corners, countdown, glow, headline, known, layers, paint, sayWidth, tagOf, topOf, viewed } from "./onair_view.js";
 
 const params = new URLSearchParams(location.search), part = params.get("part"), preview = params.has("preview"), example = preview && params.has("example");
 const root = document.getElementById("air");
@@ -63,9 +63,8 @@ function mapStrip(d) {
         : g.state === "now" && d.scene !== "end" ? h("span", { class: "oa-next" }, T("next")) : g.state === "maybe" ? h("span", { class: "oa-dim" }, T("ifNeeded")) : null);
   }));
 }
-function playersTable(s, list, total) {
-  const cols = ["kills", "assists", "deaths", "specials"];
-  return h("section", { class: "oa-tab", style: paint(s) },
+function playersTable(s, list, total, cols) {
+  return h("section", { class: "oa-tab", style: { ...paint(s), "--cols": cols.length } },
     h("header", {}, s.logo ? crest(s, 52) : null, h("h2", {}, s.name), total === null ? null : h("em", { class: "num" }, total)),
     h("div", { class: "oa-row oa-cols" }, h("span"), h("span"), cols.map((c) => h("span", {}, T(c)))),
     list.map((p) => h("div", { class: "oa-row" }, weapon(p, 58), h("div", { class: "oa-who" }, h("b", {}, p.name, p.crown ? h("span", { class: "oa-crown", title: "Top 500" }, "♛") : null), h("small", {}, p.weaponName)),
@@ -94,7 +93,7 @@ function fullSet(d) {
   if (d.scene === "between") {
     const g = d.games[lastDone];
     return [back, h("div", { class: "oa-head" }, h("div", {}, top, h("h1", {}, T(head.key, head.vars)), g ? h("p", { class: "oa-sub" }, mapLine(d, lastDone)) : null), clock()),
-      d.table && d.table.n === lastDone + 1 ? h("div", { class: "oa-two" }, playersTable(d.a, d.table.a, g ? num(g.a) : null), playersTable(d.b, d.table.b, g ? num(g.b) : null)) : vs(d), mapStrip(d)];
+      d.table && d.table.n === lastDone + 1 ? h("div", { class: "oa-two" }, playersTable(d.a, d.table.a, g ? num(g.a) : null, known(d.table)), playersTable(d.b, d.table.b, g ? num(g.b) : null, known(d.table))) : vs(d), mapStrip(d)];
   }
   if (d.scene === "teams") {
     const r = d.rosters;
