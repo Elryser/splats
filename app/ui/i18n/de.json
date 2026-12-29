@@ -2865,6 +2865,22 @@
     "fourmodes": {
       "t": "An echten Kämpfen abgestimmt, in allen vier Modi",
       "x": "Herrschaft, Turm, Muscheln und Goldfisch: Das Lesen wurde an ganzen Kämpfen abgestimmt. SPLATS liest den Namen der Arena vor dem Start, übersteht Schnitte und Pausen und liest den Sieger bei den Schiedsrichtern ab."
+    },
+    "nextup": {
+      "t": "Der nächste Kampf, schon ab den Bannern",
+      "x": "Bei einem Stream liest SPLATS die acht Namen auf den Bannern, noch bevor die Uhr läuft, dazu Arena und Modus. Und es sagt dir, wen du schon getroffen hast und wie es ausging."
+    },
+    "where": {
+      "t": "Wo sie sind, während des Streams",
+      "x": "Neben dem Stream zeigt der Plan der Arena die acht Spieler, sobald die Karte im Spiel aufgeht, und die Gegner rund um den, dem du zuschaust. SPLATS erkennt jetzt auch Supersprünge."
+    },
+    "orders": {
+      "t": "Was zu tun ist, für beide Teams",
+      "x": "Während des Kampfs eine Ansage pro Team: wer noch steht, welche Spezialwaffen bereit sind, das Ziel und die Restzeit. Gleich nach dem Ende, woran jedes arbeiten muss und was gut lief."
+    },
+    "story": {
+      "t": "Gesprächsstoff zwischen zwei Arenen",
+      "x": "OBS-Regie: Sobald eine Arena endet, hat der Caster den Wendepunkt, den aufgeholten Rückstand, die wechselnde Führung. Und wenn nicht klar ist, wer gewonnen hat, geht das Set trotzdem weiter."
     }
   },
   "studio": {

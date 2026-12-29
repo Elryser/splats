@@ -140,6 +140,26 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.9.8
+- Un stream : le match à l'image est toujours montré, même quand ta Switch joue en même temps.
+- « Prochain match » : les huit noms sont lus sur les bannières, avec la map et le mode, avant que le chrono parte. SPLATS te dit qui tu
+  as déjà croisé, et avec quel bilan. Un nom jamais vu s'affiche d'abord comme le jeu l'écrit.
+- « Où ils sont » : à côté du stream, le plan de la map montre les joueurs chaque fois que la carte du jeu est ouverte, et ceux d'en face
+  autour du joueur suivi. Une marque ancienne pâlit puis s'efface : un adversaire n'apparaît que si la carte le montre, ou quand il tombe.
+- « À faire maintenant » : pendant le match, une consigne par équipe selon qui est en vie, les spéciaux prêts, l'objectif et le temps. Dès
+  la fin, ce que chaque équipe doit travailler et ce qui a marché.
+- Le plan d'un enregistrement est posé sur la carte ouverte du jeu : les places et les morts sont les vraies. Un super saut au retour est
+  reconnu, la prolongation est suivie, et quand SPLATS n'est pas sûr, il ne place personne.
+- Le mode est reconnu à ce que le jeu garde sous le chrono, sur plusieurs images : une Tour n'est plus prise pour des Zones. Une vidéo
+  pâle, sombre ou un peu décalée est remise d'aplomb.
+- Les armes qui se ressemblent sont départagées par ce qui les distingue. Les morts sont comptées aussi pendant que la carte est ouverte.
+- Régie OBS : si rien ne dit qui a gagné, le set passe quand même à la map suivante, et tu donnes le gagnant quand tu veux. Le score suit
+  ce que montrent les juges. Le jeu est trouvé dans une fenêtre de n'importe quelle forme.
+- Régie OBS, « À dire maintenant » : dès qu'une map finit, le tournant, le retard remonté, la tête qui change et la prolongation.
+- Un set regardé : la map est écrite sur la ligne de chaque match.
+- L'assistant lit aussi Match X, l'historique, un match et la Régie OBS.
+- Le fichier de diagnostic contient un journal de la lecture des vidéos, sans nom de joueur ni titre de fenêtre.
+
 NOUVEAU DANS LA 1.9.7
 - Enregistrements : les stats du match sont de retour sous ta vidéo. Pour ton match, les huit joueurs avec éliminations, morts, spéciaux et
   encrage. Pour un match que tu regardes, ce que SPLATS a lu à l'image : score, morts, spéciaux lancés, et le vainqueur que montrent les juges.

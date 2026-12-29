@@ -2865,6 +2865,22 @@
     "fourmodes": {
       "t": "Messo a punto su partite vere, nelle quattro modalità",
       "x": "Zona, Torre, Vongole e Bazookarp: la lettura è stata messa a punto su partite intere. SPLATS legge il nome dello scenario prima dell'inizio, supera tagli e pause, e legge il vincitore dai giudici."
+    },
+    "nextup": {
+      "t": "La prossima partita, già dai banner",
+      "x": "In uno stream, SPLATS legge gli otto nomi sui banner, prima ancora che parta il tempo, con la mappa e la modalità. E ti dice chi hai già incontrato e com'è andata."
+    },
+    "where": {
+      "t": "Dove sono, durante lo stream",
+      "x": "Accanto allo stream, la pianta della mappa mostra gli otto giocatori ogni volta che si apre la mappa di gioco, e gli avversari intorno a chi stai guardando. SPLATS riconosce anche i supersalti."
+    },
+    "orders": {
+      "t": "Cosa fare, per le due squadre",
+      "x": "Durante la partita, un'indicazione per squadra in base a chi è vivo, alle speciali pronte, all'obiettivo e al tempo. Appena finisce, su cosa deve lavorare ciascuna e cosa ha funzionato."
+    },
+    "story": {
+      "t": "Di cosa parlare tra due mappe",
+      "x": "Regia OBS: appena finisce una mappa, il caster ha la svolta, la rimonta, il vantaggio passato di mano. E se niente dice chi ha vinto, il set va comunque alla mappa dopo."
     }
   },
   "studio": {

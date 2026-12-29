@@ -2865,6 +2865,22 @@
     "fourmodes": {
       "t": "Réglé sur de vrais matchs, dans les quatre modes",
       "x": "Zones, Tour, Palourdes et Bazookarpe : la lecture a été réglée sur des matchs entiers. SPLATS lit le nom de la map avant le début, passe les coupes et les pauses, et lit le vainqueur chez les juges."
+    },
+    "nextup": {
+      "t": "Le prochain match, dès les bannières",
+      "x": "Sur un stream, SPLATS lit les huit noms sur les bannières, avant même le chrono, avec la map et le mode. Et il te dit qui tu as déjà croisé, et avec quel bilan."
+    },
+    "where": {
+      "t": "Où ils sont, pendant le stream",
+      "x": "À côté du stream, le plan de la map montre les huit joueurs chaque fois que la carte du jeu s'ouvre, et ceux d'en face autour de celui que tu regardes. SPLATS reconnaît aussi les super sauts."
+    },
+    "orders": {
+      "t": "Quoi faire, pour les deux équipes",
+      "x": "Pendant le match, une consigne par équipe selon qui est en vie, les spéciaux prêts, l'objectif et le temps. Dès la fin, ce que chacune doit travailler et ce qui a marché."
+    },
+    "story": {
+      "t": "De quoi parler entre deux maps",
+      "x": "Régie OBS : dès qu'une map finit, le caster a le tournant, le retard remonté, la tête qui a changé de camp. Et si rien ne dit qui a gagné, le set passe quand même à la map suivante."
     }
   },
   "studio": {

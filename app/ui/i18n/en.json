@@ -2865,6 +2865,22 @@
     "fourmodes": {
       "t": "Tuned on real matches, in all four modes",
       "x": "Zones, Tower, Clams and Rainmaker: the reading was tuned on whole matches. SPLATS reads the map's name before the start, gets past cuts and pauses, and takes the winner from the judges."
+    },
+    "nextup": {
+      "t": "The next match, from its banners on",
+      "x": "On a stream, SPLATS reads the eight names on the banners, before the clock even starts, with the map and the mode. And it tells you who you have met before, and how it went."
+    },
+    "where": {
+      "t": "Where they are, during the stream",
+      "x": "Next to the stream, the plan of the map shows the eight players each time the in-game map opens, and the opponents around whoever you are watching. SPLATS now recognises super jumps too."
+    },
+    "orders": {
+      "t": "What to do, for both teams",
+      "x": "During the match, one call per team, from who is alive, the specials that are ready, the objective and the time left. As soon as it ends, what each one has to work on and what went well."
+    },
+    "story": {
+      "t": "Something to say between two maps",
+      "x": "OBS studio: as soon as a map ends, the caster has the turning point, the comeback, the lead that changed hands. And if nothing says who won, the set still moves on to the next map."
     }
   },
   "studio": {

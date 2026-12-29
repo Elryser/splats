@@ -2865,6 +2865,22 @@
     "fourmodes": {
       "t": "Ajustado con partidas reales, en los cuatro modos",
       "x": "Pintazonas, Torre, Almeja y Pez dorado: la lectura se ha ajustado con partidas enteras. SPLATS lee el nombre del escenario antes de empezar, aguanta los cortes y las pausas, y ve quién gana en los jueces."
+    },
+    "nextup": {
+      "t": "El próximo combate, desde los banners",
+      "x": "En un directo, SPLATS lee los ocho nombres en los banners, antes de que arranque el reloj, con el mapa y el modo. Y te dice con quién te has cruzado ya y cómo te fue."
+    },
+    "where": {
+      "t": "Dónde están, durante el directo",
+      "x": "Junto al directo, el plano del mapa muestra a los ocho jugadores cada vez que se abre el mapa del juego, y a los rivales alrededor de quien estás viendo. SPLATS también reconoce los supersaltos."
+    },
+    "orders": {
+      "t": "Qué hacer, para los dos equipos",
+      "x": "Durante la partida, una consigna por equipo según quién sigue vivo, los especiales listos, el objetivo y el tiempo. Al acabar, lo que cada uno tiene que trabajar y lo que funcionó."
+    },
+    "story": {
+      "t": "De qué hablar entre dos mapas",
+      "x": "Realización OBS: en cuanto acaba un mapa, el caster tiene el giro, la remontada, el liderato que cambió de manos. Y si nada dice quién ganó, el set pasa igualmente al mapa siguiente."
     }
   },
   "studio": {

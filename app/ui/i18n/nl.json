@@ -2865,6 +2865,22 @@
     "fourmodes": {
       "t": "Afgesteld op echte gevechten, in alle vier de modi",
       "x": "Zone, Toren, Schelpen en Bazookarper: het lezen is afgesteld op hele gevechten. SPLATS leest de naam van de arena voor de start, komt door knips en pauzes heen en ziet de winnaar bij de juryleden."
+    },
+    "nextup": {
+      "t": "Het volgende gevecht, vanaf de banners",
+      "x": "Bij een stream leest SPLATS de acht namen op de banners, nog voor de klok loopt, met de arena en de modus. En het zegt wie je al bent tegengekomen en hoe dat afliep."
+    },
+    "where": {
+      "t": "Waar ze zijn, tijdens de stream",
+      "x": "Naast de stream toont de plattegrond van de arena de acht spelers telkens als de kaart in het spel opengaat, en de tegenstanders rond degene die je bekijkt. SPLATS herkent nu ook supersprongen."
+    },
+    "orders": {
+      "t": "Wat te doen, voor beide teams",
+      "x": "Tijdens het gevecht één aanwijzing per team, op basis van wie er nog staat, welke specials klaar zijn, het doel en de tijd. Meteen na afloop waar elk team aan moet werken en wat goed ging."
+    },
+    "story": {
+      "t": "Stof tot praten tussen twee arena's",
+      "x": "OBS-regie: zodra een arena klaar is, heeft de caster het keerpunt, de inhaalrace en de wisselende voorsprong. En als niets zegt wie er won, gaat de set toch door naar de volgende arena."
     }
   },
   "studio": {
