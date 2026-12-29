@@ -113,7 +113,7 @@ const spec = (loc: Localizer, id: string) => ({ name: loc.name("special", id, ""
 /** One match of a set, the first team on the left whatever the film says. */
 function line(loc: Localizer, x: { key: string; at: string; w: Watched }, film: Film | undefined) {
   const { w } = x, left = [0, 1].map((s) => film?.counts?.[w.set!.flip ? 1 - s : s]?.at(-1)?.[1] ?? null);
-  return { key: x.key, at: x.at, title: w.title, rule: w.rule, duration: w.duration, left, won: w.outcome === "draw" ? null : (w.outcome === "win") !== w.set!.flip ? 0 : 1, weapons: turned(w, w.weapons).map((id) => img(loc, id)) };
+  return { key: x.key, at: x.at, title: w.title, rule: w.rule, stage: (w.stage && loc.name("stage", w.stage, "")) || null, duration: w.duration, left, won: w.outcome === "draw" ? null : (w.outcome === "win") !== w.set!.flip ? 0 : 1, weapons: turned(w, w.weapons).map((id) => img(loc, id)) };
 }
 
 /** Every set watched, the latest first: its teams, its score and its matches. */

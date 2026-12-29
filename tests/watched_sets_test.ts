@@ -1,3 +1,4 @@
+import { stageIdOf } from "../app/ui/js/plans.js";
 import { assert_, assertEquals } from "./_assert.ts";
 import { createApp } from "../app/app.ts";
 import { handle } from "../app/server/server.ts";
@@ -39,6 +40,10 @@ Deno.test("three matches of a stream make a set: each team's score, faults and w
   const first = (t: { weapons: { id: string; first: number; group: number }[] }, w: string) => t.weapons.find((x) => x.id === w)!;
   assertEquals([first(b, B[2]).first, first(b, B[2]).group, first(a, A[2]).first, first(a, A[0]).first], [6, 6, 3, 0]);
   assert_(b.weak.some((x: { id: string; n: number }) => x.n >= 2), JSON.stringify(b.weak));
+
+  // The stage of one of them is told by what the video shows: its name is on its line (1.9.8).
+  const last = list.sets[0].matches[2].key, id = stageIdOf(12);
+  assertEquals([(await call(`/api/watched/${last}`, { stage: id })).status, (await call("/api/watched")).body.sets[0].matches.map((m: { stage: string | null }) => typeof m.stage === "string" && m.stage.length > 3)], [200, [false, false, true]]);
 
   // Renamed once, on every match; then it is one more team to prepare for.
   assertEquals((await call("/api/watched/sets/s-12345678", { b: "Nautilus" })).body.b, "Nautilus");

@@ -193,7 +193,7 @@ export const playedList = (list) => h("ol", { class: "pr-matches" }, list.map((m
 /** The matches of a set, the first team on the left; `against`: the other one, when it changes from one match to the next. */
 export function matchRows(s) {
   const four = (l) => h("span", {}, l.map((w) => weaponIcon(w?.img, w?.name ?? "?", 28)));
-  return h("ol", { class: "sm-matches" }, s.matches.map((m, i) => h("li", {}, h("a", { href: `#/watch/${m.key}` }, h("b", { class: "num" }, i + 1), h("span", { class: "sm-rule" }, t(`rulesShort.${m.rule}`)),
+  return h("ol", { class: "sm-matches" }, s.matches.map((m, i) => h("li", {}, h("a", { href: `#/watch/${m.key}` }, h("b", { class: "num" }, i + 1), h("span", { class: "sm-rule" }, t(`rulesShort.${m.rule}`), m.stage ? h("small", {}, m.stage) : null),
     h("div", { class: ["wt-weapons", "sm-duel"] }, four(m.weapons.slice(0, 4)), h("strong", { class: "num" }, m.left[0] === null && m.left[1] === null ? "–" : `${m.left[0] ?? "–"} | ${m.left[1] ?? "–"}`), four(m.weapons.slice(4))),
     h("span", { class: "sm-won" }, m.won === null ? "–" : t("stream.wonBy", { name: (m.won ? m.against || s.b : s.a) || t(m.won ? "stream.teamB" : "stream.teamA") })), h("span", { class: "muted num" }, fmtDuration(m.duration))))));
 }

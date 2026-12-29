@@ -453,7 +453,11 @@
 .od span { color: var(--muted); font-size: 14px; }
 .af { display: grid; gap: 14px; }
 .af h2 { margin: 0; }
-.af-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.af-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.af h3 { padding-left: 12px; border-left: 4px solid var(--win); border-radius: 2px; }
+.af .them h3 { border-left-color: var(--loss); }
+.af h4 { margin: 16px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+.af h4 + ul { margin-top: 8px; }
 .mn-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; height: 40px; overflow: hidden; }
 .mn-chips li { --c: var(--win); display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px 0 8px; border-radius: 20px; background: color-mix(in srgb, var(--c) 20%, var(--surface-2)); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .mn-chips li.them { --c: var(--loss); }
@@ -622,8 +626,10 @@
 @keyframes sm-in { from { opacity: 0; transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .sm-feed .new, .mn-chips li.new { animation: none; } .sm-line i { transition: none; } }
 .sm-matches { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.sm-matches a { display: grid; grid-template-columns: 22px 96px auto minmax(0, 1fr) auto; gap: 8px 18px; align-items: center; padding: 10px 16px; border-radius: 14px; background: var(--surface-2); color: var(--text); font-weight: 600; }
+.sm-matches a { display: grid; grid-template-columns: 22px 132px auto minmax(0, 1fr) auto; gap: 8px 18px; align-items: center; padding: 10px 16px; border-radius: 14px; background: var(--surface-2); color: var(--text); font-weight: 600; }
 .sm-matches a:hover { background: var(--border-strong); }
+.sm-rule { min-width: 0; }
+.sm-rule small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; font-weight: 500; }
 .sm-duel { align-items: center; }
 .sm-duel strong { min-width: 64px; text-align: center; }
 .sm-won { font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
