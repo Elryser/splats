@@ -234,7 +234,7 @@ export function faceToFace(a, b) {
 
 /** One of the two teams: its weapons with who falls first, what works, what gives way and what to do about it. */
 export function teamCard(x, name) {
-  return h("section", { class: "card sm-team" }, h("h2", {}, name), h("ul", { class: "sm-guns" }, x.weapons.map((w) => h("li", {}, weaponIcon(w.img, w.name, 40), h("div", {}, h("strong", {}, w.name), h("span", { class: "muted" }, [w.role ? t(`role.${w.role}`) : null, t("common.matches", { n: w.n }), t("stream.perMatch", { d: num(w.deaths / w.n, w.n > 1 ? 1 : 0), s: num(w.specials / w.n, w.n > 1 ? 1 : 0) })].filter(Boolean).join(" · ")),
+  return h("section", { class: "card sm-team" }, h("h2", {}, name), h("ul", { class: "sm-guns" }, x.weapons.map((w) => h("li", {}, weaponIcon(w.img, w.name || "?", 40), h("div", {}, h("strong", {}, w.name || "?"), h("span", { class: "muted" }, [w.role ? t(`role.${w.role}`) : null, t("common.matches", { n: w.n }), t("stream.perMatch", { d: num(w.deaths / w.n, w.n > 1 ? 1 : 0), s: num(w.specials / w.n, w.n > 1 ? 1 : 0) })].filter(Boolean).join(" · ")),
     w.group >= 3 && w.first / w.group >= 0.4 ? h("span", { class: "sm-first" }, t("stream.first", { n: w.first, of: w.group })) : null)))),
   // Who they are, when the map was opened or the names are known: the same player whatever they take.
   x.players?.length ? h("div", { class: "fm-work" }, h("h3", {}, t("stream.players")), h("ul", { class: "sm-guns sm-who4" }, x.players.map((p) => h("li", {}, h("span", { class: "sm-took" }, p.weapons.slice(0, 3).map((w) => weaponIcon(w?.img, w?.name ?? "?", 30))),

@@ -570,6 +570,10 @@
 .sm-guns li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: center; }
 .sm-guns strong, .sm-guns span { display: block; }
 .sm-guns span { font-size: 13px; line-height: 1.4; }
+.sm-guns .wicon, .sm-guns .img-fallback { display: inline-grid; }
+.sm-team .fm-work .pp-weak { gap: 14px; margin: 12px 0 0; }
+.sm-team .fm-work .pp-weak li { display: flex; align-items: baseline; gap: 1px 12px; margin: 0; padding: 0; background: none; }
+.sm-team .fm-work .pp-weak span, .sm-team .fm-work .pp-weak p { margin: 0; }
 .sm-guns .sm-first { font-weight: 700; color: var(--loss); }
 .sm-team .fm-work ul { gap: 14px; }
 @media (max-width: 1080px) {
