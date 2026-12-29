@@ -206,6 +206,38 @@ Deno.test("1.9.8: live: the game takes only a part of the window, or the window 
   }
 });
 
+Deno.test("1.9.8: live: in a window never seen before, the names on the banners of the very first match are read, before any clock", async () => {
+  const eight = ["Kiri", "Senavo", "Ora", "Milomel", "Vex", "Junoab", "Tal", "Rheadux"], lines = drawBanners(eight), [w, h] = [1280, 700], r = { x: 0.05, y: 0.09, w: 0.78 };
+  let t = 0, n = 0;
+  const shot = () => {
+    // The page stands still; the video shows a stage that turns slowly, then the eight banners over it.
+    const line = Math.ceil((w * 3) / 4) * 4, out = new Uint8Array(54 + line * h).fill(24), v = new DataView(out.buffer), V = Math.max(w, (h * 16) / 9), k = (r.w * V) / 1280, i = ++n, on = t >= 4 && t < 8;
+    out.set([0x42, 0x4d]);
+    v.setUint32(2, out.length, true), v.setUint32(10, 54, true), v.setUint32(14, 40, true), v.setInt32(18, w, true), v.setInt32(22, h, true), v.setUint16(26, 1, true), v.setUint16(28, 24, true);
+    const cols = COLUMNS.map((a) => ({ a, px: lines(a) })), game = (x: number, y: number, c: number) => {
+      for (const { a, px } of on ? cols : []) if (x >= a.x && y >= a.y && x < a.x + a.w && y < a.y + a.h) return px[((y - a.y) * a.w + x - a.x) * 4 + c];
+      return 70 + ((Math.floor((x + i * 9) / 60) * 47 + Math.floor((y + i * 5) / 44) * 29 + c * 11) % 130);
+    };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const gx = (x + 0.5 - r.x * V) / k - 0.5, gy = (y + 0.5 - (r.y * V * 9) / 16) / k - 0.5;
+      if (gx < 0 || gy < 0 || gx > 1278 || gy > 718) continue;
+      const p = 54 + (h - 1 - y) * line + x * 3, a = Math.floor(gx), b = Math.floor(gy), f = gx - a, g = gy - b;
+      for (let c = 0; c < 3; c++) out[p + 2 - c] = (game(a, b, c) * (1 - f) + game(a + 1, b, c) * f) * (1 - g) + (game(a, b + 1, c) * (1 - f) + game(a + 1, b + 1, c) * f) * g;
+    }
+    return Promise.resolve(out);
+  };
+  const live = new Live({
+    shot, sources: () => Promise.resolve([{ name: "Page", kind: "window_capture" }] as Source[]), linked: () => true, prefs: () => cleanLive({ on: true, source: "Page" }), known: () => [], film: () => null, art: () => Promise.resolve(new Map()), now: () => t, wall: () => 1_800_000_000_000 + t * 1000,
+  } as Deps);
+  const seen: (number | null)[] = [];
+  for (; t < 8; t = Math.round((t + 0.25) * 100) / 100) {
+    await live.look();
+    await live.searching;
+    if (t === 3 || t === 7) seen.push(live.coming()?.tags.filter(Boolean).length ?? null);
+  }
+  assertEquals(seen, [null, 8]);
+});
+
 Deno.test("the pace of the clock: a match never stops, never goes back; a picture badly read is not a replay", () => {
   const run = (f: (t: number) => number | null, to = 120) => {
     const p = new Pace();

@@ -21,13 +21,17 @@ const AT_EDGE = 0.6;
 /** Two places that are one, as a part of the window. */
 const SAME = 0.006;
 
-const { w: W, h: H } = SEEN;
-
 export class Field {
-  constructor() {
+  /** Pictures so far. */
+  n = 0;
+  /** @param {number} [w] @param {number} [h] the size the window is looked at */
+  constructor(w = SEEN.w, h = SEEN.h) {
+    this.w = w;
+    this.h = h;
     this.clear();
   }
   clear() {
+    const { w: W, h: H } = this;
     this.n = 0;
     /** @type {Uint8Array | null} */
     this.last = null;
@@ -38,8 +42,9 @@ export class Field {
     /** Where it was the time before. @type {{ x: number, y: number, w: number } | null} */
     this.was = null;
   }
-  /** One picture of the whole window, in the smallest 16:9 one that holds it. @param {ArrayLike<number>} px RGBA, 960 x 540 */
+  /** One picture of the whole window, in the smallest 16:9 one that holds it. @param {ArrayLike<number>} px RGBA */
   add(px) {
+    const { w: W, h: H } = this;
     const now = new Uint8Array(W * H), { last, moved, upright, level } = this, learn = (/** @type {Uint8Array} */ to, /** @type {number} */ i, /** @type {number} */ d) => (to[i] += ((d > LINE || d < -LINE ? 255 : 0) - to[i]) >> LEARNS);
     for (let i = 0, p = 0; i < now.length; i++, p += 4) {
       now[i] = (px[p] + 2 * px[p + 1] + px[p + 2]) >> 2;
@@ -61,6 +66,7 @@ export class Field {
   }
   /** The 16:9 part that moves, as parts of the width (x, w) and of the height (y); null while nothing stands out. @returns {{ x: number, y: number, w: number } | null} */
   look() {
+    const { w: W, h: H } = this;
     if (this.n < LEAST) return null;
     const sum = (/** @type {(i: number) => number} */ of) => {
       const s = new Int32Array((W + 1) * (H + 1));

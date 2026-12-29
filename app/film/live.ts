@@ -8,6 +8,7 @@ import { recognise } from "./recognise.ts";
 import { type Place, readBmp } from "./pixels.ts";
 import type { Pic } from "./pic.ts";
 import { locate, sampler } from "../ui/js/vision/locate.js";
+import { Field } from "../ui/js/vision/field.js";
 import { fitted } from "../ui/js/vision/under.js";
 import type { STRIP } from "../ui/js/vision/hud.js";
 import { blame, type Causes } from "../ui/js/vision/cause.js";
@@ -71,6 +72,25 @@ const FULL: Place = { x: 0, y: 0, w: 1 };
 const SHOTS = 4, SHOTS_S = 0.42, MOVED_S = 14, NOWHERE_S = 1.5, AGAIN_S = [4, 8, 15, 30, 60];
 /** The picture it starts from; how wide the pictures asked of OBS are, at least and at most. */
 const SMALL = { w: 640, h: 360 }, WIDTH = 1280, WIDEST = 1600;
+/** Between two looks at what moves in a window, in seconds, for so many pictures and then. */
+const MOVES_S = 0.4, MOVES_N = 40, MOVES_LATER_S = 2;
+type Bmp = NonNullable<ReturnType<typeof readBmp>>;
+/** The whole window in small, in the smallest 16:9 picture that holds it. */
+function inSmall(px: Uint8ClampedArray, { w, h }: { w: number; h: number }): Uint8ClampedArray {
+  const small = new Uint8ClampedArray(SMALL.w * SMALL.h * 4), k = Math.max(w, (h * 16) / 9) / SMALL.w, n = Math.max(1, Math.round(k));
+  for (let y = 0, q = 0; y < SMALL.h; y++) for (let x = 0; x < SMALL.w; x++, q += 4) {
+    // The middle colour of what one point of the small picture stands for.
+    const x0 = Math.floor(x * k), y0 = Math.floor(y * k);
+    small[q + 3] = 255;
+    if (x0 + n > w || y0 + n > h) continue;
+    for (let c = 0; c < 3; c++) {
+      let sum = 0;
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) sum += px[((y0 + j) * w + x0 + i) * 4 + c];
+      small[q + c] = sum / (n * n);
+    }
+  }
+  return small;
+}
 /** Between two clips, and how long after the moment OBS is asked for it. */
 const CLIP_GAP = 7, AFTER_KILL = 2, AFTER_DEATH = 2.6;
 /** A balance is said once it has held for this long, and not more often than this. */
@@ -191,6 +211,8 @@ export class Live {
   private checked = new Set<string>();
   private shots: { t: number; small: Uint8ClampedArray; strip: ReturnType<typeof sampler>; of: string }[] = [];
   private sought = { of: "", tries: 0, next: -1e9 };
+  /** Where the video of a window is, by what moves in it, while no clock was read there. */
+  private video = { of: "", at: -9, field: new Field(SMALL.w, SMALL.h), place: null as Place | null };
   /** The search that goes on, for the tests. */
   searching: Promise<void> | null = null;
 
@@ -300,7 +322,7 @@ export class Live {
         return;
       }
       this.lastPicture = t;
-      const of = `${src.name}|${(bmp.w / bmp.h).toFixed(3)}`, r = this.places.get(of), place = r ?? (bmp.w * 9 === bmp.h * 16 ? null : FULL);
+      const of = `${src.name}|${(bmp.w / bmp.h).toFixed(3)}`, r = this.places.get(of), place = r ?? this.onVideo(t, src, of, bmp) ?? (bmp.w * 9 === bmp.h * 16 ? null : FULL);
       this.read(t, src, place ? (x) => bmp.part(x, place) : bmp.crop);
       this.settle(of, place ?? FULL);
       this.seek(t, src, of, bmp, r ?? null);
@@ -326,7 +348,7 @@ export class Live {
     m.under = null;
   }
   /** No clock where the game should be: it is looked for in the whole picture, like in the window of a stream (1.9.8). */
-  private seek(t: number, src: Source, of: string, bmp: NonNullable<ReturnType<typeof readBmp>>, r: Place | null) {
+  private seek(t: number, src: Source, of: string, bmp: Bmp, r: Place | null) {
     if (!loose(src.kind) || this.searching) return;
     if (this.sought.of !== of) this.sought = { of, tries: 0, next: t };
     const seen = this.w.sec !== null, away = t - this.lastSeen;
@@ -334,22 +356,11 @@ export class Live {
     if (!due) return void (this.shots = []);
     if (this.shots.length && (this.shots[0].of !== of || t - this.shots.at(-1)!.t > 3)) this.shots = [];
     if (t - (this.shots.at(-1)?.t ?? -9) < SHOTS_S) return;
-    const V = Math.max(bmp.w, (bmp.h * 16) / 9), px = bmp.whole(), small = new Uint8ClampedArray(SMALL.w * SMALL.h * 4), k = V / SMALL.w, n = Math.max(1, Math.round(k));
-    for (let y = 0, q = 0; y < SMALL.h; y++) for (let x = 0; x < SMALL.w; x++, q += 4) {
-      // The middle colour of what one point of the small picture stands for.
-      const x0 = Math.floor(x * k), y0 = Math.floor(y * k);
-      small[q + 3] = 255;
-      if (x0 + n > bmp.w || y0 + n > bmp.h) continue;
-      for (let c = 0; c < 3; c++) {
-        let sum = 0;
-        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) sum += px[((y0 + j) * bmp.w + x0 + i) * 4 + c];
-        small[q + c] = sum / (n * n);
-      }
-    }
-    this.shots.push({ t, small, strip: sampler(px, bmp.w, bmp.h, V), of });
+    const V = Math.max(bmp.w, (bmp.h * 16) / 9), px = bmp.whole();
+    this.shots.push({ t, small: inSmall(px, bmp), strip: sampler(px, bmp.w, bmp.h, V), of });
     if (this.shots.length < SHOTS) return;
     const frames = this.shots.splice(0), before = this.w;
-    this.searching = locate(frames, SMALL.w, SMALL.h, { first: r ?? (seen ? FULL : null), live: true, rest: () => new Promise((ok) => setTimeout(ok, 0)) }).then((hit) => {
+    this.searching = locate(frames, SMALL.w, SMALL.h, { first: r ?? (this.video.of === of ? this.video.place : null) ?? (seen ? FULL : null), live: true, rest: () => new Promise((ok) => setTimeout(ok, 0)) }).then((hit) => {
       if (!hit) return;
       this.checked.add(of);
       this.sought.tries = 0;
@@ -357,11 +368,29 @@ export class Live {
       if (whole) this.places.delete(of);
       else this.places.set(of, hit.rect);
       // What was read at the wrong place says nothing.
-      if (!seen && this.w === before && !this.w.cur) this.w = this.fresh();
+      if (!seen && this.w === before && !this.w.cur) {
+        const { lineup } = this.w;
+        this.w = this.fresh();
+        // Eight banners are not read by chance: those of the match that begins.
+        this.w.lineup = lineup;
+      }
     }).catch((e) => this.d.log?.("the game was not looked for in the picture", e)).finally(() => {
       this.sought.next = this.now() + AGAIN_S[Math.min(this.sought.tries++, AGAIN_S.length - 1)];
       this.searching = null;
     });
+  }
+
+  /** In a window never seen before, the game is where the video is until a clock says better (1.9.8): the banners come seconds before the first one. */
+  private onVideo(t: number, src: Source, of: string, bmp: Bmp): Place | null {
+    if (!loose(src.kind) || this.checked.has(of)) return null;
+    if (this.video.of !== of) this.video = { of, at: -9, field: new Field(SMALL.w, SMALL.h), place: null };
+    const v = this.video;
+    if (this.w.sec === null && t - v.at >= (v.field.n < MOVES_N ? MOVES_S : MOVES_LATER_S)) {
+      v.at = t;
+      v.field.add(inSmall(bmp.whole(), bmp));
+      v.place = v.field.place() ?? v.place;
+    }
+    return v.place;
   }
 
   /** The source chosen, the one that showed the game last, or the next one to try. */
