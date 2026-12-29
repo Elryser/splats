@@ -5798,7 +5798,8 @@
     "onlyShort": "这个视频由 {n} 个过短的片段拼成。至少需要同一场对战的 {sec} 秒画面才能分析。",
     "onlyShortOne": "这个视频只拍到对战的一小段。至少需要连续 {sec} 秒才能分析。",
     "someShort": "{n} 个过短的片段已跳过",
-    "someShortOne": "{n} 个过短的片段已跳过"
+    "someShortOne": "{n} 个过短的片段已跳过",
+    "stats": "对战数据"
   },
   "videos": {
     "title": "视频",

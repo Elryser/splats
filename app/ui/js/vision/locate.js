@@ -119,6 +119,8 @@ export function sampler(px, w, h, wide = w) {
 const FULL = { x: 0, y: 0, w: 1 };
 /** A clock that runs in every picture, in its black box, between eight icons: no need to look elsewhere. */
 const SURE = 2.2;
+/** Where else it is tried, in dots of a 1280 x 720 game (1.9.7): the centre of the clock is only known to a dot or two, and nobody reads one that is off by more. */
+const AROUND = [[0, -1], [-1.6, -1], [1.6, -1], [0, -3.5], [0, 1.5]];
 /** The middle of the clock, as a part of the height. */
 const CLOCK_Y = 50 / 720;
 /** The middle of the clock of a game put there. @param {{ x: number, y: number, w: number }} r */
@@ -187,8 +189,8 @@ export async function locate(frames, w, h, { first = null, rest = null, live = f
     const same = clocks.filter(([x, y]) => Math.abs(x - x0) < 0.008 && Math.abs(y - y0) < 0.008), cx = same.reduce((n, p) => n + p[0], 0) / same.length, cy = same.reduce((n, p) => n + p[1], 0) / same.length;
     let b = c;
     for (let z = Math.max(least, c.rect.w * 0.74); z <= Math.min(1.02, c.rect.w * 1.36); z *= 1.024) {
-      for (const d of [0, -1.6, 1.6]) {
-        const r = test({ x: cx + (d * z) / 1280 - z / 2, y: cy - z * CLOCK_Y, w: z });
+      for (const [d, e] of AROUND) {
+        const r = test({ x: cx + (d * z) / 1280 - z / 2, y: cy + (e * z) / 720 - z * CLOCK_Y, w: z });
         if (r.score > b.score) b = r;
       }
       await rest?.();

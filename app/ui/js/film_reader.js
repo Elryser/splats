@@ -1,6 +1,7 @@
 // Reading a match in one of the player's recordings (1.9.5). The video plays fast and unseen in this page; a few times per second of
 // the match, the strip at the top of the picture is read. Nothing leaves the PC and no picture is kept. The recording is found by
 // its times, then the game's own clock says exactly where the match begins in it.
+import { NAME } from "./vision/stage_name.js";
 import { prepare, likeness } from "./vision/icons.js";
 import { locate } from "./vision/locate.js";
 import { readClock, readHud, STRIP } from "./vision/hud.js";
@@ -47,15 +48,21 @@ const once = (el, type, ms) => new Promise((ok) => {
 });
 const rest = () => new Promise((r) => setTimeout(r));
 
+/** How long a recording may take to open, in milliseconds: a PC that is busy is slow to answer, and says nothing about the file (1.9.7). */
+const OPENS = 45_000;
 /**
- * @param {string} src @param {number | null} [len] how long it is, for a file OBS is still writing: nothing in it says so yet
+ * @param {string} src @param {number | null} [len] how long it is, for a file OBS is still writing: nothing in it says so yet @param {boolean} [again] opened a second time before it is said not to play
  * @returns the video, its length in `total`
  */
-export async function openVideo(src, len = null) {
+export async function openVideo(src, len = null, again = true) {
   const v = document.createElement("video");
   Object.assign(v, { muted: true, preload: "auto", playsInline: true, src });
-  const ok = await Promise.race([once(v, "loadedmetadata", 20_000), once(v, "error", 20_000).then((e) => !e)]);
-  if (!ok || !v.videoWidth) throw new ReadError("cant_play");
+  const ok = await Promise.race([once(v, "loadedmetadata", OPENS), once(v, "error", OPENS).then((e) => !e)]);
+  if (!ok || !v.videoWidth) {
+    closeVideo(v);
+    if (again) return openVideo(src, len, false);
+    throw new ReadError("cant_play");
+  }
   v.total = Number.isFinite(v.duration) ? v.duration : len;
   if (!v.total) throw new ReadError("writing");
   return v;
@@ -66,7 +73,7 @@ export function closeVideo(v) {
   v.load();
 }
 
-const boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE, WHOLE].map((a) => [a, canvas(a.w, a.h)]));
+const boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE, WHOLE, NAME].map((a) => [a, canvas(a.w, a.h)]));
 /** A part of what the video shows (the strip, the gauge, the bars), for a game placed at `rect` in it. */
 export function partOf(v, rect, a) {
   const W = v.videoWidth, H = v.videoHeight, k = (rect.w * W) / 1280, kv = (rect.w * H) / 720, g = boards.get(a);

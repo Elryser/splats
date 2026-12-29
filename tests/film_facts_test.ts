@@ -15,6 +15,8 @@ Deno.test("film: who stands, step by step", () => {
   assertEquals(aliveSteps(film).slice(0, 5), [[0, 4, 4], [20, 3, 4], [21, 2, 4], [22, 2, 3], [28, 3, 3]]);
   assertEquals(alive({ ...film, who: [1, 0, 2, null, 4, 5, 6, 7] }, 0, 0), 3, "a side of three");
   assertEquals([left(film, 0, 0), left(film, 0, 33), left(film, 1, 200)], [100, 98, 40]);
+  // A counter that never moved is not kept: it stands at 100 as long as the other one is known (1.9.7).
+  assertEquals([left({ ...film, counts: [film.counts![0], null] }, 1, 200), left({ ...film, counts: null }, 1, 200)], [100, null]);
   assertEquals(wipes(film), [{ t: 64, side: 0 }]);
   const b = balance(film);
   assertEquals(b.more + b.even + b.fewer, 120);
@@ -84,4 +86,9 @@ Deno.test("film: the eight in the digest", () => {
   assertEquals(d.list, [[21, 3, 4, 2 | 4], [64, 1, 4, 0], [100, 4, 3, 2 | 4]]);
   assertEquals(d.seats.map((s) => s.ord), [1, 0, 2, 3, 4, 5, 6, 7]);
   assertEquals([d.seats[1].deaths, d.seats[1].lost, d.seats[1].specials, d.seats[1].held], [3, 1, 3, 40]);
+});
+
+Deno.test("a special goes down with its player when the icon turns black at once; thrown just before, it was used", () => {
+  const f = { ...film, len: 100, down: [[[20, 28], [50.4, 58], [80.8, 88]], [], [], [], [], [], [], []], ready: [[[10, 20.2], [40, 50.1], [70, 80.1]], [], [], [], [], [], [], []] } as typeof film;
+  assertEquals([specials(f, 0).lost, specials(f, 0).held.length, uses(f).filter((u) => u.k === 0).length], [2, 1, 1]);
 });

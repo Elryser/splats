@@ -61,9 +61,26 @@ const median = (list) => {
   return a.length ? a[a.length >> 1] : 0;
 };
 
+/** Two parts of an icon's head (1.9.7), in 64ths of its side: under its point, and the point itself. A large weapon may cover one, never both. */
+const TIP = { from: 8, to: 20, inside: 3 }, TOP = { from: 5, to: 13, inside: 2 };
+/** The middle colour of one of them: the team's ink, or white and pink in turn while the special is ready. */
+function headOf(px, x, s, { from, to, inside }) {
+  const top = 74 - (64 - s) * 0.25 - s, k = s / 64, r = [], g = [], b = [];
+  for (let y = Math.max(0, Math.round(top + from * k)), end = Math.round(top + to * k); y < end; y++) {
+    const half = (4 + ((y - top) / k - 3) * 0.93 - inside) * k * 1.04;
+    for (let q = Math.round(x - half); q <= Math.round(x + half); q++) {
+      const p = (y * W + q) * 4;
+      r.push(px[p]);
+      g.push(px[p + 1]);
+      b.push(px[p + 2]);
+    }
+  }
+  return [median(r), median(g), median(b)];
+}
+
 /**
  * The body of an icon, under the weapon: black and grey once splatted, the team's ink otherwise, paler while the special is ready.
- * `dead` from -1.5 (certainly alive) to 1 (certainly not); `ink` the middle colour of the body.
+ * `dead` from -1.5 (certainly alive) to 1 (certainly not); `ink` the middle colour of the body, `tip` and `top` those of the head.
  */
 export function readIcon(px, slot, spacing) {
   const { x, s } = iconAt(slot, spacing), w = 0.3 * s, k = s / 64;
@@ -85,7 +102,7 @@ export function readIcon(px, slot, spacing) {
   }
   // An icon that shines may be grey as well, under a grey weapon: only one that is down has black in it.
   const dead = (grey - vivid - white * 0.5) / n;
-  return { dead: black / n < 0.07 ? Math.min(dead, 0.3) : dead, ink: [median(r), median(g), median(b)] };
+  return { dead: black / n < 0.07 ? Math.min(dead, 0.3) : dead, ink: [median(r), median(g), median(b)], tip: headOf(px, x, s, TIP), top: headOf(px, x, s, TOP) };
 }
 
 /** How full each of the 5 x 7 zones of a rectangle is, slightly turned (`rot`), on a map of 0 to 1. */

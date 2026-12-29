@@ -9,6 +9,7 @@ import { RAIL } from "./vision/rail.js";
 import { CAUSE } from "./vision/cause.js";
 import { H, W } from "./vision/above.js";
 import { Motion } from "./vision/motion.js";
+import { NAME, StageName } from "./vision/stage_name.js";
 import { Watcher, WHOLE } from "./vision/watcher.js";
 
 /** Seconds between two looks, and between the pictures of a search. */
@@ -19,6 +20,8 @@ const QUICK = { apart: 0.42, pictures: 4 };
 const GONE = 14, AGAIN = [4, 6, 9, 14, 20, 30];
 /** The picture that is compared with the 25 stages, and seconds between two of them. */
 const ABOVE = { w: W, h: H }, WIDE = 0.8;
+/** Between two looks at the name of the next map, while no match is on. */
+const NAMED = 0.4;
 const SMALL = { w: 960, h: 540 }, TINY = { w: 64, h: 36 }, LARGE = 1920;
 /** Under this width, in dots of the window, the small numbers above the icons are not read. */
 export const FINE = 1000;
@@ -48,10 +51,10 @@ export const canWatch = () => !!navigator.mediaDevices?.getDisplayMedia;
 export const frameOf = (w, h) => Math.max(w, (h * 16) / 9);
 
 export class StreamReader {
-  /** `onWide`: the whole stage may be on the picture, seen from above; `i`: the match it belongs to. @param {{ onLook?: () => void, onWide?: (px: Uint8ClampedArray, when: "start" | "end", i: number, fresh: boolean) => void, onMatch?: (raw: any, i: number) => void, onBetter?: (raw: any, i: number) => void, onEnd?: () => void }} on */
+  /** `onWide`: the whole stage may be on the picture, seen from above; `i`: the match it belongs to. @param {{ onLook?: () => void, onWide?: (px: Uint8ClampedArray, when: "start" | "end", i: number, fresh: boolean) => void, onMatch?: (raw: any, i: number) => void, onBetter?: (raw: any, i: number) => void, onJudged?: (won: 0 | 1 | null, i: number) => void, onNamed?: (no: number, i: number) => void, onEnd?: () => void }} on */
   constructor(on = {}) {
     this.on = on;
-    this.watcher = new Watcher({ onMatch: (r) => this.give(r, this.watcher.done.length - 1), onBetter: (r, i) => this.give(r, i, true) });
+    this.watcher = new Watcher({ onMatch: (r) => this.give(r, this.watcher.done.length - 1), onBetter: (r, i) => this.give(r, i, true), onJudged: ({ won }) => this.on.onJudged?.(won, this.watcher.latest) });
     /** The game's picture, brought once per look to the size everything is read at (1.9.7): its parts are taken from there. */
     this.game = canvas(WHOLE.w, WHOLE.h);
     this.drawn = false;
@@ -61,6 +64,8 @@ export class StreamReader {
     this.tiny = canvas(TINY.w, TINY.h);
     this.above = canvas(ABOVE.w, ABOVE.h);
     this.wideAt = -9;
+    /** Reads the name of the next map, once the names are there. @type {StageName | null} */
+    this.name = null;
     /** @type {"start" | "end" | null} */
     this.wideWas = null;
     /** Whether the window still shows something new. @type {Motion | null} */
@@ -160,6 +165,7 @@ export class StreamReader {
         g.drawImage(this.game.canvas, 0, 0, ABOVE.w, ABOVE.h);
         this.on.onWide(g.getImageData(0, 0, ABOVE.w, ABOVE.h).data, wide, wide === "end" ? this.watcher.latest : this.watcher.done.length, fresh);
       }
+      this.title(f, now, there);
       if (there) {
         this.seen = now;
         this.tries = 0;
@@ -169,6 +175,16 @@ export class StreamReader {
     if (!this.busy && now >= this.next && (!this.rect || now - this.seen > GONE)) this.shot(f, now, w, h);
     this.spent = clock() - now;
     this.on.onLook?.();
+  }
+  /** Before a match the game writes the name of its map (1.9.7). */
+  title(f, now, there) {
+    const name = this.name;
+    if (!name) return;
+    if (there || this.watcher.cur) return void (name.n && name.clear());
+    if (now - (this.titled ?? -9) < NAMED) return;
+    this.titled = now;
+    const was = name.no, no = name.see(this.crop(f, NAME));
+    if (no !== null && no !== was) this.on.onNamed?.(no, this.watcher.done.length);
   }
   resized(w, h) {
     this.size = { w, h };

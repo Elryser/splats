@@ -134,7 +134,7 @@ export async function sweep(src, { file, of = () => "", signal, onState }) {
  * @param {string} src @param {Found} one @param {{ id: string | null, name: string }} file @param {{ name?: string, place?: number | null, chosen?: string | null }} o
  */
 export async function keep(src, one, file, { name = "", place = null, chosen = null } = {}) {
-  const r = one.r, key = chosen ?? (r.sure ? r.found[0].key : null), only = (who) => (file.id || who === null || who === undefined ? null : { src, start: r.start, who, cut: r.cut });
+  const r = one.r, key = chosen ?? (r.sure ? r.found[0].key : null), only = (who) => (file.id || who === null || who === undefined ? null : { src, start: r.start, segs: r.segs, who, cut: r.cut });
   // Played in a row by the same eight, and still not told apart: the player says which one it is.
   if (!key && chosen === null && r.found.length && r.found[0].score > 0.72) return void (one.state = "ask");
   if (key) {
@@ -151,7 +151,7 @@ export async function keep(src, one, file, { name = "", place = null, chosen = n
     return followMatch(key, only(k?.view.who));
   }
   const made = await api.post("/api/watched", {
-    title: file.name.replace(/\.[^.]+$/, ""), duration: r.len, turf: r.turf, kind: r.kind, weapons: r.weapons, who: place ?? 0, tags: r.tags, gear: r.gear, film: r.film, stage: one.stage ? stageIdOf(one.stage) : null, video: file.id ? { id: file.id, start: r.start, eyes: r.who !== null, cut: r.cut } : null, ...(r.cut ? { outcome: "draw" } : {}),
+    title: file.name.replace(/\.[^.]+$/, ""), duration: r.len, turf: r.turf, kind: r.kind, weapons: r.weapons, who: place ?? 0, tags: r.tags, gear: r.gear, film: r.film, stage: one.stage ? stageIdOf(one.stage) : null, video: file.id ? { id: file.id, start: r.start, eyes: r.who !== null, cut: r.cut, ...(r.segs.length > 1 ? { segs: r.segs } : {}) } : null, ...(r.cut ? { outcome: "draw" } : r.won === null ? {} : { outcome: r.won ? "loss" : "win" }),
     ...(name && place !== null ? { names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")) } : {}),
   });
   Object.assign(one, { key: made.key, own: false, state: "kept" });

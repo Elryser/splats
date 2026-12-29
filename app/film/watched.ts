@@ -8,13 +8,14 @@ import { type Role, ROLES } from "../analyze/roles.ts";
 import { weaponNumber } from "../analyze/weapon_class.ts";
 import { stageNo } from "../ui/js/plans.js";
 import { cleanTags, type Pic } from "./pic.ts";
+import { digest, teamOf } from "./store.ts";
 import { withReplay } from "../analyze/replay_status.ts";
 import type { Localizer } from "../lexicon/localize.ts";
 
 /** The set a match watched belongs to: two teams, always in the same order; `flip` when the first one is on the right in this film. */
 export type SetOf = { id: string; a: string; b: string; flip: boolean };
 /** `stage`: the map, told by a view from above or chosen by whoever watches. `tags`: the names as the game wrote them, and `auto` the places whose name comes from there. */
-export type Watched = { title: string; rule: Rule; outcome: "win" | "loss" | "draw"; duration: number; weapons: (string | null)[]; names: string[]; who: number; roles: (Role | null)[]; video: { id: string; start: number; /** the match was left before its end (1.9.6) */ cut?: true; /** the recording is through the eyes of the one followed */ eyes?: true } | null; set: SetOf | null; stage: string | null; tags: (Pic | null)[]; auto: number[]; /** the three main abilities of each, read on the opened map */ gear: ((string | null)[] | null)[] };
+export type Watched = { title: string; rule: Rule; outcome: "win" | "loss" | "draw"; duration: number; weapons: (string | null)[]; names: string[]; who: number; roles: (Role | null)[]; video: { id: string; start: number; /** the match was left before its end (1.9.6) */ cut?: true; /** the recording is through the eyes of the one followed */ eyes?: true; /** the recording leaves out a part of the match (1.9.7): what it holds of it, as the views have it */ segs?: [number, number, number][] } | null; set: SetOf | null; stage: string | null; tags: (Pic | null)[]; auto: number[]; /** the three main abilities of each, read on the opened map */ gear: ((string | null)[] | null)[] };
 /** What the rest of the film's code asks of a match, whether it is in the history or not. */
 export type Subject = Pick<MatchRow, "key" | "rule" | "outcome" | "durationSec" | "playedAt" | "stageId" | "stageName"> & { own: boolean; watched: Watched | null };
 
@@ -29,6 +30,14 @@ function cleanSet(raw: unknown): SetOf | null {
   const r = raw as Record<string, unknown> | null;
   return r && typeof r === "object" && typeof r.id === "string" && SET_ID.test(r.id) ? { id: r.id, a: word(r.a, 40), b: word(r.b, 40), flip: r.flip === true } : null;
 }
+/** The stretches of a recording that was cut in the middle of the match; nothing for one that holds all of it in one piece. */
+function cutIn(raw: unknown, len: number): { segs?: [number, number, number][] } {
+  const segs = (Array.isArray(raw) ? raw.slice(0, 60) : []).flatMap((s) => {
+    const l = Array.isArray(s) ? s.slice(0, 3) : [], [a, b, m] = l;
+    return l.length === 3 && l.every((x) => typeof x === "number" && Number.isFinite(x)) && a >= 0 && b - a >= 1 && b < 400_000 && m >= -30 && m <= len + 30 ? [l.map((x) => Math.round(x * 100) / 100) as [number, number, number]] : [];
+  });
+  return segs.length > 1 ? { segs } : {};
+}
 /** What a page or the live reading says of a match watched, in its bounds; null when it is not one. */
 export function cleanWatched(raw: unknown): Watched | null {
   const r = raw as Record<string, unknown> | null, v = r?.video as Record<string, unknown> | null | undefined;
@@ -38,7 +47,7 @@ export function cleanWatched(raw: unknown): Watched | null {
     weapons: r.weapons.map((w) => (typeof w === "string" && weaponNumber(w) !== null ? w : null)), names: Array.from({ length: 8 }, (_, k) => word((r.names as unknown[] | undefined)?.[k], 24)),
     roles: Array.from({ length: 8 }, (_, k) => (ROLES.includes((r.roles as Role[] | undefined)?.[k] as Role) ? (r.roles as Role[])[k] : null)),
     who: Number.isInteger(r.who) && (r.who as number) >= 0 && (r.who as number) < 8 ? r.who as number : 0,
-    video: v && typeof v.id === "string" && /^[0-9a-f]{18}$/.test(v.id) && typeof v.start === "number" && Number.isFinite(v.start) ? { id: v.id, start: Math.round(v.start * 100) / 100, ...(v.eyes === true ? { eyes: true as const } : {}), ...(v.cut === true ? { cut: true as const } : {}) } : null,
+    video: v && typeof v.id === "string" && /^[0-9a-f]{18}$/.test(v.id) && typeof v.start === "number" && Number.isFinite(v.start) ? { id: v.id, start: Math.round(v.start * 100) / 100, ...(v.eyes === true ? { eyes: true as const } : {}), ...(v.cut === true ? { cut: true as const } : {}), ...cutIn(v.segs, r.duration) } : null,
     set: cleanSet(r.set), stage: stageNo(r.stage as string) === null ? null : r.stage as string,
     gear: Array.from({ length: 8 }, (_, k) => {
       const l = (r.gear as unknown[] | undefined)?.[k], three = Array.isArray(l) ? [0, 1, 2].map((i) => (typeof l[i] === "string" && /^[\w=+/ .-]{1,90}$/.test(l[i]) ? l[i] as string : null)) : [];
@@ -51,6 +60,16 @@ export function cleanWatched(raw: unknown): Watched | null {
 export function outcomeOf(film: Film): "win" | "loss" | "draw" {
   const a = left(film, 0, film.len), b = left(film, 1, film.len);
   return a === null || b === null || a === b ? "draw" : a < b ? "win" : "loss";
+}
+
+/** The judges have shown who won a match kept a moment before (1.9.7): 0 for the four on the left. */
+export function settled(app: App, acc: string, key: string, won: 0 | 1) {
+  const w = cleanWatched(app.repo.watched(acc, key)[0]?.info), kept = app.repo.film(acc, key), outcome = won ? "loss" : "win";
+  if (!w || !kept || w.outcome === outcome) return;
+  const film = kept.film as Film, seats = watchedSeats(w, film);
+  w.outcome = outcome;
+  app.repo.saveWatched(acc, key, w);
+  app.repo.saveFilm(acc, key, kept.via, film, digest(film, w.who, outcome, seats, teamOf(app.repo, acc, w.rule, seats, w.roles)), "");
 }
 
 /** The eight of a match watched: the four on the left are "yours" for the page, and the one followed is the one it speaks to. */

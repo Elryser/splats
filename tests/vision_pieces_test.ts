@@ -1,5 +1,5 @@
 import { assert_, assertEquals } from "./_assert.ts";
-import { filmOf, leftEarly, PIECE, sameClock, seenOf, seenPart } from "../app/ui/js/vision/pieces.js";
+import { filmOf, leftEarly, PIECE, sameClock, seenOf, seenPart, Skips } from "../app/ui/js/vision/pieces.js";
 import { livesOf } from "../app/ui/js/vision/trail.js";
 import { playerCounts, rates } from "../app/ui/js/vision/player.js";
 
@@ -40,4 +40,30 @@ Deno.test("only what was seen of a match is followed and counted", () => {
   const c = playerCounts(part as never, 0, { gauge: [], kills: [[120, 4], [130, 5], [170, 4], [200, 6]] })!;
   assertEquals([c.sec, c.eyes], [120, 120]);
   assertEquals(rates({ ...c, sec: 150, eyes: 150 }).kills, 8);
+});
+
+Deno.test("a recording cut in the middle of a match: what comes after is written where its clock says", () => {
+  const s = new Skips(), yes = () => true, at = (t: number, left: number) => s.at(t, Math.floor(left), 300, yes);
+  assertEquals([at(100, 200), at(100.25, 199.75)], [100, 100.25]);
+  // From one picture to the next, thirteen seconds are missing: nothing is said until four pictures agree.
+  const seen = [0, 0.25, 0.5, 0.75, 1, 1.25].map((d) => at(101 + d, 186 - d));
+  assertEquals(seen.slice(0, 3), [null, null, null]);
+  assert_(Math.abs(seen[4]! - 115) < 0.35 && Math.abs(seen[5]! - 115.25) < 0.35, JSON.stringify(seen));
+  assertEquals([s.list.length, s.list[0][0]], [1, 101]);
+  assert_(Math.abs(s.by - 13) < 0.35, `${s.by}`);
+  // Back to the second of the recording, and the stretches it plays: the missing part belongs to none.
+  assert_(Math.abs(s.back(150) - 137) < 0.35 && s.back(90) === 90);
+  const segs = s.segs(0, 240);
+  assertEquals(segs.map((x) => x.map(Math.round)), [[0, 101, 0], [101, 227, 114]]);
+});
+Deno.test("a cut is not another match, a clock badly read once, nor a video wound back", () => {
+  const run = (of: [number, number][], same: () => boolean) => {
+    const s = new Skips(), out = of.map(([t, left]) => s.at(t, Math.floor(left), 300, same));
+    return [s.by, out.filter((x) => x === null).length];
+  };
+  const steps = (from: number, left: number): [number, number][] => Array.from({ length: 8 }, (_, i) => [from + i * 0.25, left - i * 0.25]);
+  assertEquals(run([...steps(100, 200), [102, 88], ...steps(102.25, 197.75)], () => true), [0, 1], "one picture badly read");
+  assertEquals(run([...steps(100, 200), ...steps(102, 260)], () => true), [0, 0], "wound back: the tracker's business");
+  const [by] = run([...steps(100, 200), ...steps(102, 60)], () => false);
+  assertEquals(by, 0, "other weapons: another match");
 });

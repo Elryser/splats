@@ -90,4 +90,5 @@ Deno.test("a match watched in its bounds, and who won it", () => {
   assertEquals([cleanWatched(null), cleanWatched({ duration: 5, weapons: [] })], [null, null]);
   const f = (a: number, b: number) => ({ len: 100, counts: [[[0, 100], [50, a]], [[0, 100], [60, b]]] }) as unknown as Film;
   assertEquals([outcomeOf(f(20, 50)), outcomeOf(f(50, 20)), outcomeOf(f(50, 50)), outcomeOf({ ...f(1, 2), counts: null })], ["win", "loss", "draw", "draw"]);
+  assertEquals([outcomeOf({ ...f(80, 0), counts: [[[0, 100], [50, 80]], null] }), outcomeOf({ ...f(80, 0), counts: [null, [[0, 100], [50, 80]]] })], ["win", "loss"], "one team never scored");
 });

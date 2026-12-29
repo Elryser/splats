@@ -40,13 +40,14 @@ export const openFilm = (key) => void opened.add(key);
 
 /**
  * The whole block of the match's page. Empty when there is neither a recording nor a film.
- * @param {{ key: string, stageName: string, rule: string }} m @param {{ folded?: boolean, at?: number, play?: boolean, tape?: { now: () => number, go: (sec: number) => void, pause: () => void } | null }} [o] `folded`: one line until it is opened (1.9.6), for a page
+ * @param {{ key: string, stageName: string, rule: string }} m @param {{ folded?: boolean, at?: number, play?: boolean, tape?: { now: () => number, go: (sec: number) => void, pause: () => void } | null, under?: Node | null, onData?: ((d: any) => void) | null }} [o] `folded`: one line until it is opened (1.9.6), for a page
  * that has more to say; `at`, `play`: where the recording was, for one that goes on from another player; `tape`: the page has the recording itself, and tells `time` where it is
+ * `under`: what goes right under the recording and its strip of time; `onData`: what is known of the match, each time it changes (1.9.7)
  */
 export function filmBlock(ctx, m, o = {}) {
   const path = `/api/film/${encodeURIComponent(m.key)}`, pc = !ctx.status?.readOnly;
   const head = h("div", { class: "between fm-head" }), warn = h("p", { class: "fm-warn", hidden: true }), eyes = h("div", {}), extra = h("div", {}), side = h("div", { class: "fm-side" }), time = h("div", { class: "fm-under-video" }), more = h("div", { class: "fm-more" });
-  const body = h("div", { class: "fm-body" }, side, time), box = h("section", { class: "card fm", id: "film", hidden: true }, head, warn, eyes, extra, body, more);
+  const body = h("div", { class: "fm-body" }, side, time), box = h("section", { class: "card fm", id: "film", hidden: true }, head, warn, eyes, extra, body, o.under ?? null, more);
   const clips = clipMaker([m.stageName, t(`rulesShort.${m.rule}`)].join(" "));
   let d = null, tape = null, player = null, line = null, panel = null, twin = null, plan = null, mapped = false, gone = false, who = null, what = "all", wall = false, shown = null, noteWho = null, started = false;
 
@@ -57,6 +58,7 @@ export function filmBlock(ctx, m, o = {}) {
   const same = (a, b) => a.t === b.t && a.text === b.text;
   function draw(next) {
     d = next;
+    o.onData?.(d);
     const { film } = d, c = cast(d), notes = d.notes ?? [];
     tape = footage(d, { me: c.me, name: (w) => (w === "top" ? t("film.top") : c.name(w)) });
     if (d.film && d.ground === undefined && Object.keys(d.trails ?? {}).length) ground(d);

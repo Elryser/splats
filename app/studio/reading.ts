@@ -21,6 +21,8 @@ import { gunOf } from "../ui/js/vision/icons.js";
 import { airLang, knownNames } from "./studio_api.ts";
 import { cleanCard, currentGame, fillFromPicture, leftTeam, onMap, type Seen, setFromHistory, type Show, type Side, turnRead, withGame, wonBy } from "./show.ts";
 
+/** The match a name was written for begins within this long. */
+const NAMED_MS = 45_000;
 const PLANS = new URL("../ui/plans/", import.meta.url), json = async (f: string) => JSON.parse(await Deno.readTextFile(new URL(f, PLANS)));
 /** The film of the match is looked at this often while it is commented. */
 const TICK_MS = 1000;
@@ -102,12 +104,25 @@ export class Reading {
   get stageId(): string | null {
     return this.ground.no ? stageIdOf(this.ground.no) : null;
   }
+  /** The stage is the one of the match to come, not of the last one; and when its name was read. */
+  private ahead = false;
+  private namedAt = 0;
+  /** The game wrote the name of the next map (1.9.7). */
+  named(no: number, at = Date.now()) {
+    this.ground = Object.assign(new Above(rest), { no });
+    this.started = false;
+    this.ahead = true;
+    this.namedAt = at;
+    const acc = this.app.accountId, s = this.show(), i = s && this.wanted ? currentGame(s) : null;
+    if (acc && s && i !== null) this.studio.write(acc, onMap(s, i, { rule: null, stageId: stageIdOf(no) }));
+  }
   /** The stage may be on the picture, whole and from above. */
   async wide(px: Uint8ClampedArray, when: "start" | "end") {
     if (this.looking) return;
-    if (when === "start" && this.started) {
-      this.ground = new Above(rest);
+    if (when === "start") {
+      if (this.started) this.ground = new Above(rest);
       this.started = false;
+      this.ahead = true;
     }
     const g = this.ground;
     if (g.no) return;
@@ -133,8 +148,9 @@ export class Reading {
   /** Another match is on the picture; `start`: seen from its first second. */
   begin(start = true) {
     this.started = true;
-    // Joined on the way: the stage seen before was another match's.
-    if (!start) this.ground = new Above(rest);
+    // Joined on the way, or nothing was said of this one: the stage seen before was another match's.
+    if (!this.ahead || (!start && Date.now() - this.namedAt > NAMED_MS)) this.ground = new Above(rest);
+    this.ahead = false;
     this.turned = false;
     this.asked = null;
     this.facts = [];

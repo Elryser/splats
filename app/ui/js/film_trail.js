@@ -1,11 +1,12 @@
 // The second look at a recording (1.9.6), slower than the first one: the way of whoever films on the plan, from the pictures alone, with the map closed; and
 // before that the stage, for a match nobody knows, from the view the game gives of all of it before the start and behind the result.
-import { clockAround, closeVideo, lastRect, openVideo, ReadError, seek, stripOf } from "./film_reader.js";
+import { clockAround, closeVideo, lastRect, openVideo, partOf, ReadError, seek, stripOf } from "./film_reader.js";
 import { readClock } from "./vision/hud.js";
 import { SIZE, Steps } from "./vision/steps.js";
 import { groundOf, livesOf, packed, trailOf } from "./vision/trail.js";
 import { Above, dotsOf, H, W } from "./vision/above.js";
-import { planIndex, planOf, shapesOf } from "./plans.js";
+import { planIndex, planOf, shapesOf, stageNames } from "./plans.js";
+import { NAME, StageName } from "./vision/stage_name.js";
 
 const canvas = (w, h) => {
   const c = document.createElement("canvas");
@@ -103,12 +104,22 @@ export function groundPlans(rule) {
   }));
   return drawings.get(key);
 }
+/** When the name of the map is on the picture, in seconds from the start of the match, and between two looks. */
+const NAMED = { from: -17, to: -9.5, step: 0.75 };
 /**
- * The stage of a match nobody named, from the pictures where all of it is seen from above.
+ * The stage of a match nobody named, from its name before the start, or from the pictures where all of it is seen from above.
  * @param {HTMLVideoElement} v @param {{ x: number, y: number, w: number }} rect @param {number | null} start when the match begins in the recording @param {number | null} end when it ends; null
  * for one of them: not looked at @param {string | null} rule @returns {Promise<number | null>} its number
  */
 export async function findStage(v, rect, start, end, rule, check, onProgress) {
+  // Its name is written while the two teams are introduced (1.9.7).
+  const name = start === null ? null : new StageName(await stageNames().catch(() => []));
+  for (let d = NAMED.from; name && d <= NAMED.to; d += NAMED.step) {
+    if (start + d < 0) continue;
+    check();
+    await seek(v, start + d);
+    if (name.see(partOf(v, rect, NAME)) !== null) return name.no;
+  }
   const plans = await groundPlans(rule), g = canvas(W, H), above = new Above(rest);
   // Before the start the clock waits while the stage is shown; the result comes a few seconds after the last whistle.
   const looks = [...(start === null ? [] : [-0.7, -1.4, -2.1, -0.2, -3].map((d) => [start + d, "start"])), ...(end === null ? [] : [4, 5.5, 7, 8.5, 10, 12, 14].map((d) => [end + d, "end"]))];

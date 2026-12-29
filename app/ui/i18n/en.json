@@ -5798,7 +5798,8 @@
     "onlyShort": "This video strings together {n} clips that are too short. It takes at least {sec} seconds of one match to analyse it.",
     "onlyShortOne": "This video only shows a short part of a match. It takes at least {sec} seconds in a row to analyse it.",
     "someShort": "{n} clips too short, left aside",
-    "someShortOne": "{n} clip too short, left aside"
+    "someShortOne": "{n} clip too short, left aside",
+    "stats": "Match stats"
   },
   "videos": {
     "title": "Videos",

@@ -439,6 +439,24 @@
 .mn-chips li.new { box-shadow: inset 0 0 0 2px var(--c); animation: sm-in .18s ease-out; }
 .mn-chips li.wipe { background: var(--c); color: var(--ink, #000); }
 .mn-chips li.wipe i, .mn-chips li.wipe b { color: inherit; }
+/* The numbers of a match beside its video (1.9.7). */
+.ms { gap: 14px; }
+.ms-head { flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 8px 14px; }
+.ms-what { flex: 1 1 200px; min-width: 0; }
+.ms-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px 28px; align-items: start; }
+.ms-team { --c: var(--win); table-layout: auto; }
+.ms-team.them { --c: var(--loss); }
+.ms-team th { white-space: nowrap; }
+.ms-team th:first-child { width: 100%; color: var(--c); }
+.ms-team td:first-child { max-width: 0; }
+.ms-team .with-thumb { display: flex; min-width: 0; }
+.ms-team .wicon { flex: none; }
+.ms-team td.num { white-space: nowrap; font-size: 15px; font-weight: 700; }
+.ms-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ms-line strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-team .mn-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-team tfoot td { padding-block: 9px; border-top: 2px solid var(--border-strong); border-bottom: 0; color: var(--muted); font-weight: 800; }
+.ms-team tfoot td.num { color: var(--c); }
 .mn-eight tbody { border-left: 5px solid var(--win); }
 .mn-eight tbody.them { border-left-color: var(--loss); }
 .mn-eight tbody + tbody { border-top: 10px solid transparent; }

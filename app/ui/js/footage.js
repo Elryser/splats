@@ -3,7 +3,7 @@
 
 /** @param {any} d what /api/film/<match> gives @param {{ me: number | null, name?: (who: number | "top") => string }} o */
 export function footage(d, { me, name }) {
-  const rows = [...(d.video?.plays ? [{ who: me, id: d.video.id, start: d.video.at }] : []), ...(d.views ?? [])];
+  const rows = [...(d.video?.plays ? [{ who: me, id: d.video.id, start: d.video.at, segs: d.video.segs }] : []), ...(d.views ?? [])];
   // A moment OBS saved holds a few seconds: it only serves the moments it shows.
   const all = rows.map((v) => ({ who: v.who, short: !!v.clip, clip: { short: !!v.clip, id: v.id, start: v.start ?? 0, segs: v.segs, len: d.duration, name: rows.length > 1 ? name?.(v.who) ?? null : null } }));
   const holds = (v, s) => !v.clip.segs || v.clip.segs.some(([a, b, m]) => s >= m && s <= m + b - a);

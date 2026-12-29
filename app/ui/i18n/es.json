@@ -5798,7 +5798,8 @@
     "onlyShort": "Este vídeo encadena {n} fragmentos demasiado cortos. Hacen falta al menos {sec} segundos de una misma partida para analizarla.",
     "onlyShortOne": "Este vídeo solo muestra un trozo corto de una partida. Hacen falta al menos {sec} segundos seguidos para analizarla.",
     "someShort": "{n} fragmentos demasiado cortos, descartados",
-    "someShortOne": "{n} fragmento demasiado corto, descartado"
+    "someShortOne": "{n} fragmento demasiado corto, descartado",
+    "stats": "Estadísticas de la partida"
   },
   "videos": {
     "title": "Vídeos",

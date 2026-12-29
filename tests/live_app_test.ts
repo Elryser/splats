@@ -94,3 +94,22 @@ Deno.test("live, in the app: a replay watched to its end may be kept as a match 
   assertEquals([(await ask("/api/live")).d.kept, (await ask("/api/live/keep", { body: {} })).status], [false, 404]);
   app.close();
 });
+Deno.test("live, in the app: the judges say who won, whether the match is kept before them or after them", async () => {
+  const { app, ask } = await make(), live = app.live.live, down = Array.from({ length: 8 }, (_, k) => [[-280 + k * 9, -272 + k * 9]] as [number, number][]);
+  const tie = () => ({ zero: 500, from: -300, to: 12, top: 300, down, ready: down.map(() => []), counts: [[[-300, 100], [-100, 18]], [[-300, 100], [-200, 18]]], hold: [[], []], blind: [], ink: [null, null], kind: "box", art: Array(8).fill(null), eyes: null }) as unknown as NonNullable<typeof live.last>["raw"];
+  const watch = (raw: ReturnType<typeof tie>) => (live.last = { raw, weapons: Array(8).fill(null), like: null, turf: false });
+  const keep = async () => (await ask("/api/live/keep", { body: {} })).d.key as string, end = async (key: string) => (await ask(`/api/film/${key}`)).d.outcome;
+  const a = tie();
+  watch(a);
+  const first = await keep();
+  assertEquals(await end(first), "draw", "the two counters say nothing");
+  live.heard(a, 1);
+  assertEquals(await end(first), "loss", "kept a moment before the judges");
+  const b = tie();
+  watch(b);
+  live.heard(b, 0);
+  assertEquals([await end(await keep()), await end(first)], ["win", "loss"]);
+  live.heard(a, 0);
+  assertEquals(await end(first), "loss", "only the last one kept waits for them");
+  app.close();
+});

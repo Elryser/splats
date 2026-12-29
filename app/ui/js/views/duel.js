@@ -21,8 +21,9 @@ function edge(x, w = 1000, hgt = 150) {
   return `M0 0 H${c - 14} C${c + 26} ${hgt * 0.09} ${c + 32} ${hgt * 0.23} ${c + 8} ${hgt * 0.33} C${c - 16} ${hgt * 0.44} ${c - 20} ${hgt * 0.55} ${c + 12} ${hgt * 0.64} C${c + 46} ${hgt * 0.74} ${c + 36} ${hgt * 0.89} ${c + 2} ${hgt} H0 Z`;
 }
 
-/** The band: each team's ink over its share of the score, the score written on it. */
-function band(m) {
+/** The band: each team's ink over its share of the score, the score written on it. `names`: of two teams that are not the player's (1.9.7); `slim`: beside
+ * something else. @param {any} m @param {{ names?: string[] | null, slim?: boolean }} [o] */
+export function band(m, { names = null, slim = false } = {}) {
   const three = m.players.some((p) => p.team === "other2");
   const [mine] = territory(m);
   const cut = three ? (m.outcome === "win" ? 0.5 : 0.34) : mine;
@@ -31,14 +32,16 @@ function band(m) {
   const won = m.outcome === "win", lost = m.outcome === "loss", note = a?.unit ? null : end; // Turf War always goes to the end
   const side = (cls, label, value, mark) => h("div", { class: ["du-score", cls] }, h("span", { class: "du-team" }, label), h("div", { class: "du-num" }, value, mark ? h("span", { class: "du-how" }, mark) : null));
   const result = won ? t("outcome.winLong") : lost ? t("outcome.lossLong") : t("outcome.excludedLong");
-  return h("div", { class: ["du-band", m.outcome], role: "img", "aria-label": `${result} · ${scoreText(m) ?? "—"} · ${end}` },
+  // With no score, what is known is who won: the word goes to the player's side, or a mark to the team that did.
+  const word = (s) => (names ? h("strong", { class: "word" }, (s ? lost : won) ? t("watch.winner") : "") : s ? null : h("strong", { class: "word" }, result));
+  return h("div", { class: ["du-band", m.outcome, slim ? "slim" : null], role: "img", "aria-label": `${names ? names.join(" · ") : result} · ${scoreText(m) ?? "—"} · ${end}` },
     h("svg", { viewBox: "0 0 1000 150", preserveAspectRatio: "none", "aria-hidden": "true" },
       h("rect", { class: three ? "du-ink-3" : "du-ink-b", width: 1000, height: 150 }),
       three ? h("path", { class: "du-ink-b", d: edge(cut + (1 - cut) / 2) }) : null,
       h("path", { class: "du-ink-a", d: edge(cut) })),
     // How it ended goes with the winner's score; with no score (Turf War on SplatNet's short list), on the other side.
-    side("a", t("match.myTeam"), score(a) ?? h("strong", { class: "word" }, result), a && !lost ? note : null),
-    side("b", t("match.enemy"), score(b), !a || lost ? note : null));
+    side("a", names?.[0] ?? t("match.myTeam"), score(a) ?? word(0), a && !lost ? note : null),
+    side("b", names?.[1] ?? t("match.enemy"), score(b) ?? word(1), !a || lost ? note : null));
 }
 
 /** The match's mark, what happened, and what weighed, each figure against your usual. */

@@ -49,7 +49,7 @@ export class Instant {
     if (!now.running) return [];
     const say = (id, k, side, more = {}) => out.push({ id, t, k, side, ...more });
     // Under a flash of the whole picture every icon is white.
-    const lit = now.shine.map((v, k) => !now.down[k] && v > PALE), flash = lit.filter((x, k) => x && !this.ready[k] && now.shine[k] > SHINES).length > 3, early = now.sec >= m.top - 1;
+    const lit = now.shine.map((v, k) => !now.down[k] && v > PALE), flash = lit.filter((x, k) => x && !this.ready[k] && now.shine[k] > SHINES).length > 3, early = now.sec >= m.top - (m.top === 300 || m.top === 180 ? 5 : 1);
     for (let k = 0; k < 8; k++) {
       const e = this.each[k];
       if (now.down[k]) {

@@ -5798,7 +5798,8 @@
     "onlyShort": "這個影片由 {n} 個過短的片段拼成。至少需要同一場對戰的 {sec} 秒畫面才能分析。",
     "onlyShortOne": "這個影片只拍到對戰的一小段。至少需要連續 {sec} 秒才能分析。",
     "someShort": "{n} 個過短的片段已略過",
-    "someShortOne": "{n} 個過短的片段已略過"
+    "someShortOne": "{n} 個過短的片段已略過",
+    "stats": "對戰數據"
   },
   "videos": {
     "title": "影片",

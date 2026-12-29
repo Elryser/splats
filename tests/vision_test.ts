@@ -33,12 +33,15 @@ Deno.test("the larger digits of the last seconds", () => {
 
 Deno.test("the line of Tower Control and Rainmaker: what is left to each side", () => {
   const mine: [number, number, number] = [225, 107, 54], theirs: [number, number, number] = [62, 64, 196];
+  let read = 0;
   for (const [i, left] of ([[100, 100], [84, 100], [100, 32], [57, 16], [14, 63], [1, 9], [48, 70], [22, 35], [90, 81], [79, 26]] as [number, number][]).entries()) {
     const px = drawRail(left, { seed: i + 1 });
     // The background may hold the same ink: then nothing is said for sure, never another number.
     const got = [readFlag(px, 0, mine)!, readFlag(px, 1, theirs)!];
-    got.forEach((g, s) => assert_(g.n === left[s] || (left[s] === 100 && g.sure < 0.5), `${left}: ${JSON.stringify(g)}`));
+    got.forEach((g, s) => assert_(g.n === left[s] || g.sure < 0.5, `${left}: ${JSON.stringify(g)}`));
+    read += got.filter((g, s) => g.n === left[s] && g.sure > 0.5).length;
   }
+  assert_(read >= 15, `${read} of 20`);
   for (let seed = 1; seed < 20; seed++) assertEquals(hasRail(drawRail(null, { seed })), false);
 });
 

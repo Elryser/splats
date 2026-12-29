@@ -25,10 +25,10 @@ export function alive(film, side, t) {
   for (let k = side * 4; k < side * 4 + 4; k++) if (film.who[k] !== null && !inside(film.down[k], t)) n++;
   return n;
 }
-/** What is left on a counter at `t`. @param {Film} film @param {number} side @param {number} t @returns {number | null} */
+/** What is left on a counter at `t`; one that never moved is not in the film (1.9.7): it stands at 100 as long as the other one is known. @param {Film} film @param {number} side @param {number} t @returns {number | null} */
 export function left(film, side, t) {
   const c = film.counts?.[side];
-  if (!c) return null;
+  if (!c) return film.counts?.[1 - side] ? 100 : null;
   let v = null;
   for (const [a, n] of c) {
     if (a > t) break;
@@ -131,6 +131,9 @@ export function deathsOf(film, ord) {
 /** Each of your deaths. @param {Film} film @param {number} me @returns {MyDeath[]} */
 export const myDeaths = (film, me) => (myPlace(film, me) === null ? [] : deathsOf(film, me));
 
+/** The special that was ready until `b` went down with its player (1.9.7): the icon turns from white to black within a picture or two. Thrown, then splatted a moment later, it was not lost.
+ * @param {Film} film @param {number} k @param {number} b */
+export const lostAt = (film, k, b) => film.down[k].some(([t]) => t - b >= -0.3 && t - b <= 0.45);
 /** How a player's specials went: how long each stayed ready, and those lost by being splatted with it. @param {Film} film @param {number} k */
 export function specials(film, k) {
   /** @type {{ n: number, lost: number, held: number[], avg: number | null }} */
@@ -138,7 +141,7 @@ export function specials(film, k) {
   for (const [a, b] of film.ready[k]) {
     if (b >= film.len - 0.5) continue; // still there at the end
     out.n++;
-    if (film.down[k].some(([t]) => Math.abs(t - b) <= 0.6)) out.lost++;
+    if (lostAt(film, k, b)) out.lost++;
     else out.held.push(Math.round((b - a) * 10) / 10);
   }
   out.avg = out.held.length ? out.held.reduce((x, y) => x + y, 0) / out.held.length : null;
@@ -235,7 +238,7 @@ export function uses(film) {
     if (film.who[k] === null) return;
     const side = k < 4 ? 0 : 1;
     for (const [a, b] of l) {
-      if (b >= film.len - 0.5 || film.down[k].some(([t]) => Math.abs(t - b) <= 0.6)) continue;
+      if (b >= film.len - 0.5 || lostAt(film, k, b)) continue;
       const f = fs.find((x) => x.to >= b - 1 && x.from <= b + FOR_FIGHT), r = f?.result ?? null;
       out.push({ t: b, k, side, held: round(b - a), us: alive(film, side, b), them: alive(film, 1 - side, b), mates: 0, fight: r === null || r === "even" || !side ? r : r === "won" ? "lost" : "won" });
     }

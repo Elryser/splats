@@ -11,7 +11,7 @@ import { Eyes, victims, whoseEyes } from "./eyes.js";
 import { Flow } from "./flow.js";
 import { settle } from "./settle.js";
 import { Cards, mapOpen } from "./names.js";
-import { judged, winnerOf } from "./judge.js";
+import { JUDGES, Jury } from "./judge.js";
 import { Instant } from "./instant.js";
 
 /** A clock less sure than this is not one. */
@@ -21,8 +21,6 @@ const SURE = 0.85;
 const OVER = 3.5, SOON = 10, LEFT = 45;
 /** Close to the end: what is left on the clock, or on a counter (a knockout takes the last points at once). */
 const LATE = 8, FEW = 15, LAST = 40;
-/** The judges come within this long after the end; their bar must say the same for this long. */
-const JUDGES = 30, TWICE = 0.5;
 /** Pictures of a part already seen that must agree with what was read before it is believed to be the same match, and the share of them. */
 const COMPARED = 24, AGREE = 0.6;
 /** How much the icons look like those of the match: from here on they are, up to there they are another match's. Measured: 0.6 at least, 0.35 at most. */
@@ -39,10 +37,17 @@ const FROZEN = 6;
 export const WHOLE = { x: 0, y: 0, w: 1280, h: 720 };
 const CARDS = 0.35;
 
+/** The last points of a knockout go all at once (1.9.7): the strip leaves before its counter shows zero. Over before the time was up, the match ended that way. @param {any} film @param {any} raw */
+function knockout(film, raw) {
+  if (!raw.whole || raw.to > -2 || !film.counts) return;
+  const last = film.counts.map((c) => c?.at(-1)[1] ?? 100), s = last[0] < last[1] ? 0 : 1;
+  if (last[0] !== last[1] && last[s] > 0 && last[s] <= FEW) film.counts[s].push([film.len, 0]);
+}
 /** A match nobody told about: its places are its players. @param {any} raw what the tracker gives @param {{ turf: boolean, guns?: (string | null)[], art?: Map<string, Float32Array> }} o */
 export function filmOfAny(raw, { turf, guns = [], art }) {
   const L = turf ? 180 : 300, len = Math.round(Math.max(20, raw.to + L) * 10) / 10, players = Array.from({ length: 8 }, (_, ord) => ({ ord, team: ord < 4 ? "us" : "them", deaths: null })), film = settle(raw, { rule: turf ? "turf" : "zones", duration: len, players });
   if (!film) return null;
+  knockout(film, raw);
   film.check = { ...film.check, seen: 0, of: 0, off: 0 };
   delete film.check.kills;
   if (art && raw.causes?.length) {
@@ -78,6 +83,20 @@ function sumOf(px) {
   return sum;
 }
 
+/** The icons are still those of the match being followed: its eight weapons at their places, else its two inks. @param {any} tracker @param {any} strip @param {boolean} [back] the clock has gone back by more than a minute */
+export function sameEight(tracker, strip, back = false) {
+  const m = tracker.cur;
+  if (!m) return true;
+  const e = spacingScores(strip), s = SPACINGS[e.indexOf(Math.max(...e))], icons = readIcons(strip, s), v = tracker.guns(strip, icons, s);
+  // Too few icons to compare: the inks, once they are known.
+  if (!v) return !m.inks?.[0] || !m.inks[1] || tracker.same(icons, m);
+  if (v.mid <= OTHERS) return false;
+  // The next map of a set may be played by the same eight, in other inks.
+  if (v.low >= OURS) return !tracker.otherInks(icons, m);
+  // Half of them: badly seen, or one of the two teams has changed. A clock that goes back tells.
+  return !back && !tracker.otherInks(icons, m);
+}
+
 export class Watcher {
   /** `onMatch(raw)`: a match is over; `onBetter(raw, i)`: the i-th of them was seen again, more of it this time; `onSame(raw, i)`: again, and no more of it.
    * @param {{ onMatch?: (raw: any) => void, onBetter?: (raw: any, i: number) => void, onSame?: (raw: any, i: number) => void, onJudged?: (verdict: { won: 0 | 1 | null, share: number }, raw: any) => void }} [o] `onJudged`: what the judges
@@ -104,7 +123,7 @@ export class Watcher {
     this.over = -1e9;
     /** Which of the matches ended last. */
     this.latest = -1;
-    /** The match whose judges are awaited, its inks, and what their bar said last. @type {{ raw: any, inks: any, at: number, share: number, since: number } | null} */
+    /** The match whose judges are awaited, and since when. @type {{ raw: any, at: number, jury: Jury } | null} */
     this.verdict = null;
     /** How long the match may leave the picture before it is over (1.9.7): less when nobody can cut to something else. */
     this.left = LEFT;
@@ -220,18 +239,9 @@ export class Watcher {
       return n.length > last.length / 3 && n.at(-1) <= most && (n.at(-2) ?? n.at(-1)) <= most + 3;
     });
   }
-  /** The icons are still those of the match being followed: its eight weapons at their places, else its two inks. @param {any} strip @param {number | null} sec what the clock shows */
+  /** The icons are still those of the match being followed. @param {any} strip @param {number | null} sec what the clock shows */
   same(strip, sec) {
-    const m = this.cur;
-    if (!m) return true;
-    const e = spacingScores(strip), s = SPACINGS[e.indexOf(Math.max(...e))], icons = readIcons(strip, s), v = this.tracker.guns(strip, icons, s);
-    // Too few icons to compare: the inks, once they are known.
-    if (!v) return !m.inks?.[0] || !m.inks[1] || this.tracker.same(icons, m);
-    if (v.mid <= OTHERS) return false;
-    // The next map of a set may be played by the same eight, in other inks.
-    if (v.low >= OURS) return !this.tracker.otherInks(icons, m);
-    // Half of them: badly seen, or one of the two teams has changed. A clock that goes back by more than a minute tells.
-    return !(sec !== null && sec > (this.flow.sec ?? 0) + 60) && !this.tracker.otherInks(icons, m);
+    return sameEight(this.tracker, strip, sec !== null && sec > (this.flow.sec ?? 0) + 60);
   }
   /** Seen again, or another match in the same colours? Who is down tells. */
   compare(t, strip) {
@@ -280,19 +290,18 @@ export class Watcher {
   }
   /** The judges, once the match has left the picture. */
   hear(px, wall) {
-    const v = /** @type {NonNullable<typeof this.verdict>} */ (this.verdict), share = !px || wall - v.at > JUDGES ? null : judged(px, v.inks);
+    const v = /** @type {NonNullable<typeof this.verdict>} */ (this.verdict);
     if (wall - v.at > JUDGES) return void (this.verdict = null);
-    if (share === null) return;
-    if (Math.abs(share - v.share) > 0.03) return void Object.assign(v, { share, since: wall });
-    if (wall - v.since < TWICE) return;
+    const said = px && v.jury.see(px, wall);
+    if (!said) return;
     this.verdict = null;
-    this.onJudged({ won: winnerOf(share), share }, v.raw);
+    this.onJudged(said, v.raw);
   }
   /** @param {any} film */
   ended(film) {
     const raw = this.with(film), at = this.done.findIndex((x) => sameMatch(x, raw));
     if (seen(raw) < GLIMPSE) return;
-    this.verdict = { raw, inks: raw.ink, at: this.lastSeen, share: -9, since: 0 };
+    this.verdict = { raw, at: this.lastSeen, jury: new Jury(raw.ink) };
     this.latest = at < 0 ? this.done.length : at;
     if (at < 0) {
       this.done.push(raw);

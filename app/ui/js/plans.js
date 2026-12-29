@@ -1,6 +1,8 @@
 // The plans of the maps, seen from above (1.9.5). They are the work of Sunfish (まんぼう), who measured and drew each stage for each mode, and lets
 // everybody use them for free with the name on them (CC BY-NC-SA 4.0): app/ui/plans/LICENSE.txt. SPLATS only changed their colours and their
 // frame. Everything here counts in the plan's own units; `line` is one line of the practice range, so that a weapon's range can be drawn to scale.
+import { namesFrom } from "./vision/stage_name.js";
+
 let index = null;
 const kept = new Map();
 const get = async (file) => {
@@ -8,6 +10,13 @@ const get = async (file) => {
   if (!r.ok) throw new Error(`plan ${file}`);
   return r.json();
 };
+
+let named = null;
+/** The names of the maps in every language of the game, as they are compared with a picture (1.9.7). */
+export const stageNames = () => (named ??= get("names").then(namesFrom).catch((e) => {
+  named = null;
+  throw e;
+}));
 
 /** The number the game gives a stage, from SplatNet's id; null for one that is not a stage of the versus modes. @param {string | null | undefined} stageId */
 export function stageNo(stageId) {

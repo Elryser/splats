@@ -3,7 +3,7 @@
 // points, stay alive while the counter runs, look at the match from where the counter moved. Each one is counted on this very match,
 // says nothing when it is not plain, and comes with the moments that show it. What it is worth depends on the part each player has in
 // the team (analyze/roles.ts): whoever opens may fall first, whoever holds from afar should be the last one standing.
-import { alive, balance, battles, deaths, deathsOf, fights, gaugeAt, left, placeOf, specials, streaks, teamwork, unseen, uses, wipes } from "./facts.js";
+import { alive, balance, battles, deaths, deathsOf, fights, gaugeAt, left, lostAt, placeOf, specials, streaks, teamwork, unseen, uses, wipes } from "./facts.js";
 
 /**
  * @typedef {{ from: number, to: number }} Part
@@ -121,7 +121,7 @@ export function findings(film, who, outcome, team = {}) {
   if (n >= 5 && us.solo[0] / n >= 0.6 && us.duo[0] >= 2 && us.duo[1] / us.duo[0] - us.solo[1] / us.solo[0] >= 0.25) say("solo", "special", us.solo[0] / n - us.solo[1] / us.solo[0] + 0.2, { n: us.solo[0], of: n, won: us.duo[1], pairs: us.duo[0] }, cut(alone.filter((x) => x.fight !== "won"), 4, 8));
   if (us.duo[0] >= 4 && us.duo[1] / us.duo[0] >= 0.6) say("duo", "special", 0.3 + us.duo[1] / us.duo[0] / 2, { n: us.duo[1], of: us.duo[0] }, cut(mates.filter((x) => x.mates && x.fight === "won"), 4, 8), { good: true });
   if (us.lost[0] >= 3 && us.lost[0] / us.lost[1] >= 0.3 && us.lost[0] > them.lost[0]) {
-    const gone = [0, 1, 2, 3].flatMap((k) => film.ready[k].filter(([, e]) => film.down[k].some(([x]) => Math.abs(x - e) <= 0.6)).map(([, e]) => ({ t: e }))).sort((x, y) => x.t - y.t);
+    const gone = [0, 1, 2, 3].flatMap((k) => film.ready[k].filter(([, e]) => lostAt(film, k, e)).map(([, e]) => ({ t: e }))).sort((x, y) => x.t - y.t);
     say("lost", "special", us.lost[0] / us.lost[1] + 0.2, { n: us.lost[0], them: them.lost[0] }, cut(gone, 7, 2));
   }
   if (!us.lost[0] && us.lost[1] >= 8) say("saved", "special", 0.5, { n: us.lost[1] }, [], { good: true });

@@ -62,3 +62,27 @@ export function judged(px, inks) {
 }
 /** Who won, 0 or 1; null when the two shares are as good as equal. @param {number} share @returns {0 | 1 | null} */
 export const winnerOf = (share) => (Math.abs(share - 0.5) < EVEN ? null : share > 0.5 ? 0 : 1);
+
+/** The judges come within this many seconds after the end; their bar must say the same for this long. */
+export const JUDGES = 30;
+const TWICE = 0.5;
+/** Picture after picture, until the bar has stopped filling. */
+export class Jury {
+  /** @param {(number[] | null)[]} inks the two sides' */
+  constructor(inks) {
+    this.inks = inks;
+    this.share = -9;
+    this.since = 0;
+  }
+  /** @param {ArrayLike<number>} px the whole picture @param {number} t when, in seconds @returns {{ won: 0 | 1 | null, share: number } | null} */
+  see(px, t) {
+    const share = judged(px, this.inks);
+    if (share === null) return null;
+    if (Math.abs(share - this.share) > 0.03) {
+      this.share = share;
+      this.since = t;
+      return null;
+    }
+    return t - this.since < TWICE ? null : { won: winnerOf(share), share };
+  }
+}

@@ -1,3 +1,4 @@
+import { stageIdOf } from "../app/ui/js/plans.js";
 import { assert_, assertEquals } from "./_assert.ts";
 import { createApp } from "../app/app.ts";
 import { handle } from "../app/server/server.ts";
@@ -146,5 +147,26 @@ Deno.test("what was read gives way to the match of the history, at once or as so
   // They showed the other side for a map already counted: it changes hands.
   await r.judged(tie, 1, 0.3);
   assertEquals(s.show().games[1].winner, "a");
+  s.app.close();
+});
+
+Deno.test("the name of the map before a match fills the next map of the set, and never the one after it", async () => {
+  const s = await studio(() => null, { own: null }), r = s.r as Any;
+  await s.ask("/api/studio/scene", { scene: "live" });
+  assert_(r.wanted, "the set counts by itself");
+  r.named(12);
+  assertEquals([r.stageId, s.show().games.find((g) => !g.winner)!.stageId], [stageIdOf(12), stageIdOf(12)]);
+  r.begin(true);
+  assertEquals(r.stageId, stageIdOf(12), "the match it was written for");
+  // Another match begins, and nothing said where it is played.
+  r.begin(true);
+  assertEquals(r.stageId, null);
+  // Its first seconds were not seen, and the name had just been read; joined on the way, a long time after it, it belonged to something else.
+  r.named(9);
+  r.begin(false);
+  assertEquals(r.stageId, stageIdOf(9));
+  r.named(9, Date.now() - 200_000);
+  r.begin(false);
+  assertEquals(r.stageId, null);
   s.app.close();
 });

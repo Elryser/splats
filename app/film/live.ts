@@ -16,6 +16,7 @@ import { lengthOf, settle } from "../ui/js/vision/settle.js";
 import { deaths, type Film } from "../ui/js/vision/facts.js";
 import type { Cards } from "../ui/js/vision/names.js";
 import { Watcher, WHOLE } from "../ui/js/vision/watcher.js";
+import { NAME, StageName } from "../ui/js/vision/stage_name.js";
 import type { Moment } from "../ui/js/vision/instant.js";
 import { H, W } from "../ui/js/vision/above.js";
 
@@ -97,12 +98,17 @@ export type Deps = {
   casting?: () => boolean;
   /** The whole stage may be on the picture, seen from above: 640 x 360, before the start or behind the result. */
   onWide?: (px: Uint8ClampedArray, when: "start" | "end") => void;
+  /** The names of the maps, to read the one the game writes before a match (1.9.7), and what was read. */
+  names?: () => Promise<ConstructorParameters<typeof StageName>[0]>;
+  onNamed?: (no: number) => void;
   /** Another match is on the picture; `start`: seen from its first second. */
   onBegin?: (start: boolean) => void;
   /** A match has ended: played, commented or watched. */
   onOver?: (m: Over) => void;
   /** What the judges showed after that match: which four of the picture won, 0 for the places 0 to 3; null when they are as good as equal (1.9.7). */
   onJudged?: (raw: Raw, won: 0 | 1 | null, share: number) => void;
+  /** The same for a match watched that was already kept, by its key. */
+  onSettled?: (key: string, won: 0 | 1) => void;
   /** Asks OBS for the last seconds; the path of the file, or null. */
   saveClip?: () => Promise<string | null>;
   now?: () => number;
@@ -154,7 +160,9 @@ export class Live {
   private said1: { v: string; since: number; at: number; told: string } = { v: "", since: 0, at: -1e9, told: "" };
   private shown: { t: number; view: LiveState } | null = null;
   /** The last match watched to its end, which the player may want to keep. */
-  last: { raw: Raw; weapons: (string | null)[]; like: Record<string, number>[] | null; turf: boolean } | null = null;
+  last: { raw: Raw; weapons: (string | null)[]; like: Record<string, number>[] | null; turf: boolean; /** who won, as the judges showed it (1.9.7) */ won?: 0 | 1 | null } | null = null;
+  /** The one the player has just kept: the judges may come after that. */
+  taken: { raw: Raw; key: string } | null = null;
   readonly aside: Aside[] = [];
   mode: LiveState["mode"] = "off";
 
@@ -162,7 +170,7 @@ export class Live {
   private now = () => (this.d.now ?? (() => performance.now() / 1000))();
   private wall = () => (this.d.wall ?? Date.now)();
   private fresh(): Watcher {
-    const w: Watcher = new Watcher({ onMatch: (raw) => this.ended(w, raw), onBetter: (raw) => this.ended(w, raw, true), onSame: (raw) => this.ended(w, raw, true), onJudged: (v, raw) => this.d.onJudged?.(raw as Raw, v.won, v.share) });
+    const w: Watcher = new Watcher({ onMatch: (raw) => this.ended(w, raw), onBetter: (raw) => this.ended(w, raw, true), onSame: (raw) => this.ended(w, raw, true), onJudged: (v, raw) => (this.heard(raw as Raw, v.won), this.d.onJudged?.(raw as Raw, v.won, v.share)) });
     return w;
   }
 
@@ -293,6 +301,7 @@ export class Live {
     }
     const when = w.wide(t);
     if (when) this.wide(t, when, crop);
+    this.title(there || !!cur, crop);
     if (!cur) {
       // Whatever comes next starts as a match, unless it follows a replay too closely to be one.
       if (t - this.lastSeen > LEFT_S) {
@@ -310,6 +319,17 @@ export class Live {
       this.guessAt = t;
       this.guess().catch((e) => this.d.log?.("recognising failed", e));
     }
+  }
+  private name: StageName | null = null;
+  /** The name of the next map, while no match is on. */
+  private title(busy: boolean, crop: (a: typeof STRIP) => Uint8ClampedArray) {
+    if (busy || !this.d.onNamed || !this.d.names) return void (this.name?.n && this.name.clear());
+    if (!this.name) {
+      const name = this.name = new StageName([]);
+      this.d.names().then((l) => (name.names = l), (e) => this.d.log?.("the names of the maps were not read", e));
+    }
+    const was = this.name.no, px = crop(NAME), no = px && this.name.see(px);
+    if (no !== null && no !== undefined && no !== was) this.d.onNamed(no);
   }
   private wide(t: number, when: "start" | "end", crop: (a: typeof STRIP) => Uint8ClampedArray) {
     if (!this.d.onWide || t - this.wideAt < WIDE_S) return;
@@ -414,6 +434,13 @@ export class Live {
     if (key) return this.d.onWatched?.(key, raw);
     this.last = { raw, weapons, like: null, turf };
     this.likes(raw).then((like) => this.last?.raw === raw && (this.last = { ...this.last, like: like as Record<string, number>[], weapons: like.map((l) => gunOf(l)) })).catch(() => {});
+  }
+
+  /** The judges have shown who won that match: 0 for the places 0 to 3. */
+  heard(raw: Raw, won: 0 | 1 | null) {
+    if (won === null) return;
+    if (this.last?.raw === raw) this.last.won = won;
+    else if (this.taken?.raw === raw) this.d.onSettled?.(this.taken.key, won);
   }
 
   /** The reading put aside for a match SplatNet has just given, taken out; null when nobody saw it. */

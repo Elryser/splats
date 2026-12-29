@@ -15,6 +15,8 @@ import { cleanViews, type FilmView, keepFilm, sidesOf } from "./store.ts";
 import { lengthOf } from "../ui/js/vision/settle.js";
 import { Scenes } from "./scene.ts";
 import { idOf, type Video } from "./videos.ts";
+import { settled } from "./watched.ts";
+import { namesFrom } from "../ui/js/vision/stage_name.js";
 
 const RETRY_MS = 15_000, SHOT = { imageFormat: "bmp", imageWidth: 1280, imageHeight: 720 };
 /** SplatNet lists a match a little after its end. */
@@ -48,8 +50,10 @@ export class LiveApp {
       // Asked for each picture of a match: joined on the way, it is followed from there.
       casting: () => app.studio.reading.casting() && app.studio.reading.follow(), onBegin: (start) => app.studio.reading.begin(start),
       onWide: (px, when) => void app.studio.reading.wide(px, when).catch((e) => app.log.warn("the stage was not looked for", e)),
+      names: async () => namesFrom(JSON.parse(await Deno.readTextFile(new URL("../ui/plans/names.json", import.meta.url)))), onNamed: (no) => app.studio.reading.named(no),
       onOver: (m) => void app.studio.reading.over(m).catch((e) => app.log.warn("the match on screen was not counted", e)),
       onJudged: (raw, won, share) => void app.studio.reading.judged(raw, won, share).catch((e) => app.log.warn("the judges were not heard", e)),
+      onSettled: (key, won) => app.accountId && settled(app, app.accountId, key, won),
       onWatched: (key, raw) => void this.watched(key, raw).catch((e) => app.log.warn("the film of a replay was not kept", e)),
       onBalance: (us, them) => this.prefs().voice && app.speak(fill(dict(app.settings().lang).film.vs, { us, them })),
     });

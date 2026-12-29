@@ -6,7 +6,8 @@ import { armoury, gunsNow, likes, tagsFor, weaponsOf } from "./film_scan.js";
 import { tagsOf } from "./film_reader.js";
 import { groundPlans, rest } from "./film_trail.js";
 import { Above } from "./vision/above.js";
-import { stageIdOf } from "./plans.js";
+import { stageIdOf, stageNames } from "./plans.js";
+import { StageName } from "./vision/stage_name.js";
 import { StreamReader } from "./stream_reader.js";
 import { filmOfAny, isTurf, ruleSeen } from "./vision/watcher.js";
 import { situations } from "./vision/situations.js";
@@ -44,6 +45,8 @@ const session = {
   quiet: false,
 };
 let last = null, swapped = null, guns = null, called = { of: null, n: 0, names: null }, art = null, timers = [], alone = false, kept = [], work = Promise.resolve();
+/** Who won each match, as the judges showed it (1.9.7): 0 for the places 0 to 3. @type {(0 | 1 | null)[]} */
+let verdicts = [];
 const watchers = new Set();
 const tell = () => watchers.forEach((fn) => fn(session));
 
@@ -55,13 +58,16 @@ export function followStream(fn) {
 }
 
 export async function startStream() {
-  const reader = new StreamReader({ onLook: beat, onMatch: (raw, i) => later(() => keep(raw, i)), onBetter: (raw, i) => later(() => keep(raw, i)), onWide: fromAbove, onEnd: ended });
+  const reader = new StreamReader({ onLook: beat, onMatch: (raw, i) => later(() => keep(raw, i)), onBetter: (raw, i) => later(() => keep(raw, i)), onWide: fromAbove, onNamed: byName, onJudged: heard, onEnd: ended });
+  stageNames().then((names) => (reader.name = new StageName(names)), () => {});
   // The window is asked for first: the browser wants the player's touch for it.
   if (!await reader.start()) return false;
   session.reader?.stop(true);
   session.reader = reader;
   kept = [];
   grounds = [];
+  titled = -1;
+  verdicts = [];
   session.short = false;
   art ??= armoury().then((x) => x, () => (art = null));
   if (!session.set || Date.now() - session.set.at > SET_MS) await freshSet(true);
@@ -190,9 +196,11 @@ async function follow() {
 
 /** The stage of each match seen, told by the views from above; one picture at a time. @type {Above[]} */
 let grounds = [], looking = false;
+/** The match whose map was read by its name: nothing seen from above says better. */
+let titled = -1;
 /** @param {Uint8ClampedArray} px @param {"start" | "end"} when @param {number} i which match @param {boolean} fresh the clock has just started to wait: whatever was said before belongs to another match */
 async function fromAbove(px, when, i, fresh) {
-  if (fresh) grounds[i] = new Above(rest);
+  if (fresh && !(grounds[i]?.no && i === titled)) grounds[i] = new Above(rest);
   const a = grounds[i] ??= new Above(rest);
   if (looking || a.no || i < 0) return;
   looking = true;
@@ -207,7 +215,27 @@ async function fromAbove(px, when, i, fresh) {
     looking = false;
   }
 }
+/** The game wrote the name of the map of the match to come (1.9.7). @param {number} no @param {number} i which match */
+function byName(no, i) {
+  grounds[i] = Object.assign(new Above(rest), { no });
+  titled = i;
+  tell();
+}
 const stageAt = (i) => (grounds[i]?.no ? stageIdOf(grounds[i].no) : null);
+
+/** The judges come a few seconds after the end, once the match is written: they are right where the counters were equal, or badly read. @param {0 | 1 | null} won @param {number} i which match */
+function heard(won, i) {
+  if (won === null || i < 0) return;
+  verdicts[i] = won;
+  later(async () => {
+    if (!kept[i]?.key) return;
+    await api.post(`/api/watched/${kept[i].key}`, end(i)).catch(() => {});
+    session.report = session.follow.kind === "player" ? await playerSoFar() : await api.get(`/api/watched/sets/${session.set.id}`).catch(() => session.report);
+    tell();
+  });
+}
+/** How that match ended for the four on the left; nothing when only the counters can tell. */
+const end = (i) => (typeof verdicts[i] === "number" ? { outcome: verdicts[i] ? "loss" : "win" } : {});
 
 /** One thing after the other: a match is written before the next one. */
 const later = (fn) => (work = work.then(fn).catch((e) => console.error("a match of the stream was not kept", e)));
@@ -228,7 +256,7 @@ async function keep(raw, i) {
     // Whose screen it is: the special gauge tells, else the weapon they always play, else whoever watches.
     const place = old?.place ?? (raw.turns ? null : who) ?? holds(list, session.report?.weapons?.[0]?.id), name = session.follow.name;
     if (old) await api.del(`/api/watched/${old.key}`).catch(() => {});
-    const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: place ?? 0, names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")), tags, gear, film, stage: stageAt(i), via: "stream" }).catch(() => null);
+    const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: place ?? 0, names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")), tags, gear, film, stage: stageAt(i), via: "stream", ...end(i) }).catch(() => null);
     if (!r) return;
     kept[i] = { key: r.key, place, solo: true };
     session.which = [...session.which.filter((x) => x.key !== old?.key), ...(place === null ? [{ key: r.key, weapons: list }] : [])];
@@ -237,7 +265,7 @@ async function keep(raw, i) {
   }
   const flip = old?.flip ?? swapped ?? crossed(list, last), { id, a, b } = session.set;
   if (old) await api.del(`/api/watched/${old.key}`).catch(() => {});
-  const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: raw.turns ? 0 : who ?? 0, tags, gear, film, stage: stageAt(i), via: "stream", set: { id, a, b, flip } }).catch(() => null);
+  const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: raw.turns ? 0 : who ?? 0, tags, gear, film, stage: stageAt(i), via: "stream", set: { id, a, b, flip }, ...end(i) }).catch(() => null);
   if (!r) return;
   kept[i] = { key: r.key, flip };
   if (!old) {

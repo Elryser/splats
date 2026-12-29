@@ -22,15 +22,15 @@ export function onFollow(fn) {
 
 /**
  * The recordings of a match that show it through somebody's eyes, and whose way is not known yet.
- * @param {any} d what /api/film/<match> gives @param {{ src: string, start: number, who: number } | null} [mine] the file only this page has
+ * @param {any} d what /api/film/<match> gives @param {{ src: string, start: number, segs?: [number, number, number][], who: number } | null} [mine] the file only this page has
  */
 export function takesOf(d, mine = null) {
   if (!d?.film) return [];
   const all = [], add = (who, src, segs, length = null) => {
     if (d.film.who.includes(who) && !(who in (d.trails ?? {})) && !all.some((x) => x.who === who)) all.push({ who, src, segs, length });
   }, self = d.players.find((p) => p.isSelf)?.ord, v = d.video, [a, b] = seenPart(d.film), seen = (start) => [[start + a, start + b, a]];
-  if (mine) add(mine.who, mine.src, seen(mine.start));
-  if (v?.plays && v.found && self !== undefined && (d.own !== false || v.eyes)) add(self, `/api/videos/${v.id}`, seen(v.at));
+  if (mine) add(mine.who, mine.src, mine.segs?.length > 1 ? mine.segs : seen(mine.start));
+  if (v?.plays && v.found && self !== undefined && (d.own !== false || v.eyes)) add(self, `/api/videos/${v.id}`, v.segs ?? seen(v.at));
   for (const x of d.views ?? []) if (typeof x.who === "number" && !x.clip) add(x.who, `/api/videos/${x.id}`, x.segs);
   return all;
 }

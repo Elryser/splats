@@ -1,7 +1,7 @@
 // What happens in a match, as whoever comments it would say (1.9.5): a side down at once, a fight turned around, an advantage that brings
 // nothing, specials kept for one push, the objective stopped and taken back. For both teams alike, since one often watches a match where one
 // has no side. Only counts and seconds read on the picture; while the match is on, nothing is said before it is certain.
-import { AFTERMATH, alive, aliveSteps, battles, FIGHT_GAP, left, unseen, uses, wipes } from "./facts.js";
+import { AFTERMATH, alive, aliveSteps, battles, FIGHT_GAP, left, lostAt, unseen, uses, wipes } from "./facts.js";
 import { runs } from "./coach.js";
 
 /**
@@ -179,7 +179,7 @@ export function situations(film, { live = false, rule = null, roles = null } = {
       else if (last.them - last.us >= 2) say("desperate", S(s), last.t, 0.36, { us: last.us, them: last.them }, { good: false, k: last.k, ks: [last.k] });
       i = j + 1;
     }
-    const gone = [0, 1, 2, 3].flatMap((i) => film.ready[s * 4 + i].filter(([, b]) => film.down[s * 4 + i].some(([t]) => Math.abs(t - b) <= 0.6)).map(([, b]) => [b, s * 4 + i])).sort((a, b) => a[0] - b[0]);
+    const gone = [0, 1, 2, 3].flatMap((i) => film.ready[s * 4 + i].filter(([, b]) => lostAt(film, s * 4 + i, b)).map(([, b]) => [b, s * 4 + i])).sort((a, b) => a[0] - b[0]);
     for (let i = 0; i < gone.length;) {
       let j = i;
       while (gone[j + 1] !== undefined && gone[j + 1][0] - gone[i][0] <= 5) j++;

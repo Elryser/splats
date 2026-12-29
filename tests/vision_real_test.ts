@@ -59,6 +59,23 @@ Deno.test("the map opened again and again, a cut of a dozen seconds, one match a
   assert_(got[0].from < -218 && got[0].to > -43, JSON.stringify([got[0].from, got[0].to]));
 });
 
+Deno.test("the special of each player: thrown at once, kept behind the opened map, lost, and neither the white of a death nor a flash", () => {
+  // Seconds of the match when each place shines; the third one opens nothing: it only dies.
+  const shine: [number, number][][] = [[[40, 40.5]], [[50, 78]], [], [[30, 36]], [[42, 42.2]], [], [], []], dead: [number, number][][] = [[], [], [[44, 52]], [[36, 44]], [], [], [], []];
+  const ins = (l: [number, number][], m: number) => l.some(([a, b]) => m >= a && m < b);
+  const { got } = watch((t) => {
+    const m = t - 2, left = 300 - m;
+    // The map is open for six seconds, and every icon is white for a moment.
+    if (m >= 60 && m < 66) return { look: null, card: true };
+    if (m > 90) return { look: null };
+    const places = UP.map((_, k) => (ins(dead[k], m) ? "down" : ins(shine[k], m) || (m >= 82 && m < 82.4) || (k === 2 && m >= 43.8 && m < 44) ? "ready" : "up")) as Place[];
+    return sec(Math.min(300, left), { places });
+  }, 110);
+  assertEquals(got.length, 1);
+  const ready = (got[0] as unknown as { ready: number[][][] }).ready.map((l) => l.map(([a, b]) => [Math.round(a + 300), Math.round(b + 300)]));
+  assertEquals(ready.map((l) => l.length), [1, 1, 0, 1, 1, 0, 0, 0], JSON.stringify(ready));
+  assertEquals([ready[1][0], ready[3][0]], [[50, 78], [30, 36]]);
+});
 Deno.test("the next match, in the same inks and with other weapons, is another one", () => {
   const { got } = watch((t) => (t < 50 ? sec(190 - t) : t < 110 ? sec(250 - (t - 50), { guns: [9, 10, 11, 12, 13, 14, 15, 16] }) : { look: null }), 160);
   assertEquals(got.length, 2);

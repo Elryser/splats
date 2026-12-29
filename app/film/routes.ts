@@ -12,7 +12,7 @@ import { twins } from "./twins.ts";
 import { type Known, recognise, type Seen } from "./recognise.ts";
 import { cleanTags } from "./pic.ts";
 import { learnNames, nameOf, readNames, spreadNames } from "./names.ts";
-import { cleanWatched, isWatched, outcomeOf, recognised, ruleOf, seatsOf, subject, watchedSeats } from "./watched.ts";
+import { cleanWatched, isWatched, outcomeOf, recognised, ruleOf, seatsOf, subject, type Watched, watchedSeats } from "./watched.ts";
 import { changeSet, plainName, setReport, watchedSets } from "./watched_sets.ts";
 import type { Film } from "../ui/js/vision/facts.js";
 
@@ -51,9 +51,9 @@ async function videoFor(app: App, playedAt: string, sec: number, shifts = readSh
 }
 
 /** The recording a match watched was read in, when it is still there. */
-async function watchedVideo(app: App, v: { id: string; start: number; eyes?: true; cut?: true } | null) {
+async function watchedVideo(app: App, v: Watched["video"]) {
   const file = v ? (await recordings(app)).find((x) => x.id === v.id) : null;
-  return v && file ? { id: v.id, name: file.name, plays: file.plays, base: v.start, at: v.start, found: true, by: "name" as const, ends: file.to, eyes: v.eyes === true, cut: v.cut === true } : null;
+  return v && file ? { id: v.id, name: file.name, plays: file.plays, base: v.start, at: v.start, found: true, by: "name" as const, ends: file.to, eyes: v.eyes === true, cut: v.cut === true, ...(v.segs ? { segs: v.segs } : {}) } : null;
 }
 
 /** A special with its name and its picture in the player's language; null when nothing says which one it is. */

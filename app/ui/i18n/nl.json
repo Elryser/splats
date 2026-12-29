@@ -5798,7 +5798,8 @@
     "onlyShort": "Deze video rijgt {n} te korte fragmenten aaneen. Er zijn minstens {sec} seconden van één gevecht nodig om het te analyseren.",
     "onlyShortOne": "Deze video toont maar een kort stuk van een gevecht. Er zijn minstens {sec} seconden achter elkaar nodig om het te analyseren.",
     "someShort": "{n} te korte fragmenten, overgeslagen",
-    "someShortOne": "{n} te kort fragment, overgeslagen"
+    "someShortOne": "{n} te kort fragment, overgeslagen",
+    "stats": "Statistieken van het gevecht"
   },
   "videos": {
     "title": "Video's",

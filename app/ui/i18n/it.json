@@ -5798,7 +5798,8 @@
     "onlyShort": "Questo video mette in fila {n} spezzoni troppo brevi. Servono almeno {sec} secondi di una stessa partita per analizzarla.",
     "onlyShortOne": "Questo video mostra solo un breve tratto di una partita. Servono almeno {sec} secondi di fila per analizzarla.",
     "someShort": "{n} spezzoni troppo brevi, lasciati da parte",
-    "someShortOne": "{n} spezzone troppo breve, lasciato da parte"
+    "someShortOne": "{n} spezzone troppo breve, lasciato da parte",
+    "stats": "Statistiche della partita"
   },
   "videos": {
     "title": "Video",

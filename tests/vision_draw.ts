@@ -55,7 +55,12 @@ export function draw(o: Look): Uint8ClampedArray {
     const { x, s: z } = iconAt(k, s), ink = inks[k < 4 ? 0 : 1], st = o.places[k], f = z / 64;
     const body: C = st === "down" ? [18, 18, 20] : st === "ready" ? ink.map((v) => v + (255 - v) * 0.35) as C : ink;
     rect(x - z / 2, 50, x + z / 2, 60, st === "down" ? [30, 30, 32] : ink.map((v) => v * 0.45) as C);
-    for (let y = 0; y < 36 * f; y++) rect(x - y * 0.75, 76 - 62 * f + y, x + y * 0.75, 77 - 62 * f + y, body);
+    // The head, as pointed as the game's: 4 to 29 64ths on each side of the middle; it turns whiter than the body while the special is ready.
+    const head = 74 - (64 - z) * 0.25 - z, white: C = st === "ready" ? ink.map((v) => v + (255 - v) * 0.55) as C : body;
+    for (let y = Math.round(head + 3 * f); y < 77 - 26 * f; y++) {
+      const half = Math.min(29, 4 + ((y - head) / f - 3) * 0.93) * f;
+      rect(Math.round(x - half), y, Math.round(x + half), y + 1, white);
+    }
     rect(x - 0.37 * z, 76 - 26 * f, x + 0.37 * z, 76, body);
     rect(x - 14 * f, 40, x + 14 * f, 40 + 14 * f, st === "down" ? [120, 120, 122] : [230, 230, 232]);
     // A weapon is a few blocks of its own.

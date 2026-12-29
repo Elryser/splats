@@ -5798,7 +5798,8 @@
     "onlyShort": "Cette vidéo enchaîne {n} passages trop courts. Il faut au moins {sec} secondes d'un même match pour l'analyser.",
     "onlyShortOne": "Cette vidéo ne montre qu'un court passage d'un match. Il faut au moins {sec} secondes d'affilée pour l'analyser.",
     "someShort": "{n} passages trop courts, laissés de côté",
-    "someShortOne": "{n} passage trop court, laissé de côté"
+    "someShortOne": "{n} passage trop court, laissé de côté",
+    "stats": "Les stats du match"
   },
   "videos": {
     "title": "Vidéos",

@@ -10,6 +10,7 @@ import { weaponIcon } from "../img.js";
 import { glyph } from "../glyphs.js";
 import { filmBlock, openFilm } from "./film.js";
 import { cast } from "./film_parts.js";
+import { matchStats } from "./match_stats.js";
 import { failure } from "../film_queue.js";
 import { keep, placeView, sweep } from "../film_sweep.js";
 import { videoSetup } from "./video_setup.js";
@@ -113,27 +114,39 @@ function readBox(ctx, box, set, again) {
     const maps = new Map(), early = (m) => [m.rule ? t(`rulesShort.${m.rule}`) : null, maps.get(m.stage) ?? null].filter(Boolean).join(" · ");
     stagesWithPlan(ctx).then((l) => l.forEach((s) => maps.set(stageNo(s.id), s.name))).catch(() => {});
 
-    // Where the match itself starts: before the recording, when its beginning is missing.
-    const zeroOf = (m) => m.start ?? m.from;
+    // Where the match itself starts: before the recording, when its beginning is missing. A recording cut in the middle of it goes by stretches (1.9.7).
+    const zeroOf = (m) => m.start ?? m.from, whole = (m) => !(m.r?.segs?.length > 1), last = (m) => (whole(m) ? zeroOf(m) + (m.r?.len ?? 0) : m.r.segs.at(-1)[1]);
+    /** The second of the match on the picture, and the second of the recording that shows one: the nearest it has. */
+    const matchAt = (m, s) => {
+      if (whole(m)) return s - zeroOf(m);
+      const [a, , from] = m.r.segs.findLast(([a]) => s >= a) ?? m.r.segs[0];
+      return s - a + from;
+    }, fileAt = (m, s) => {
+      if (whole(m)) return zeroOf(m) + s;
+      const [a, b, from] = m.r.segs.findLast((x) => s >= x[2]) ?? m.r.segs[0];
+      return Math.min(b, a + s - from);
+    };
     /** The film of a match under its line; its recording goes on from where the first player was. */
     function open(m, go = false) {
       shown = m.key;
       openFilm(m.key);
-      const at = view.isConnected ? view.currentTime - zeroOf(m) : 0, inIt = view.isConnected && view.currentTime > m.from - 20 && at < (m.r?.len ?? 0) + 5, play = inIt && !view.paused;
+      const at = view.isConnected ? matchAt(m, view.currentTime) : 0, inIt = view.isConnected && view.currentTime > m.from - 20 && at < (m.r?.len ?? 0) + 5, play = inIt && !view.paused;
       block?.stop();
-      const x = m.r?.found?.find((y) => y.key === m.key);
-      block = filmBlock(ctx, { key: m.key, stageName: x?.stage ?? t("watch.match"), rule: x?.rule ?? "zones" }, { at: inIt ? Math.max(0, at) : 0, play: play || go, tape: f.id ? null : { now: () => view.currentTime - zeroOf(m), go: (s) => (view.currentTime = zeroOf(m) + s), pause: () => view.pause() } });
+      const x = m.r?.found?.find((y) => y.key === m.key), page = h("a", { class: "btn-small", href: m.own ? `#/match/${encodeURIComponent(m.key)}` : `#/watch/${m.key}` }, t(m.own ? "film.openMatch" : "watch.page"));
+      // The numbers of the match right under its recording, whichever player shows it (1.9.7).
+      const stats = matchStats(ctx, { key: m.key, own: !!m.own, page });
+      block = filmBlock(ctx, { key: m.key, stageName: x?.stage ?? t("watch.match"), rule: x?.rule ?? "zones" }, { at: inIt ? Math.max(0, at) : 0, play: play || go, tape: f.id ? null : { now: () => matchAt(m, view.currentTime), go: (s) => (view.currentTime = fileAt(m, s)), pause: () => view.pause() }, under: f.id ? stats.el : null, onData: stats.set });
       // The film has its own player, with the drawings, the plan and the moments: one is enough.
       if (f.id) view.pause(), stage.hidden = true;
       else follow(m, block);
-      mount(film, h("p", { class: "wt-open" }, h("a", { class: "btn-small", href: m.own ? `#/match/${encodeURIComponent(m.key)}` : `#/watch/${m.key}` }, t(m.own ? "film.openMatch" : "watch.page"))), block.el);
+      mount(film, f.id ? null : stats.el, block.el);
       draw();
     }
     /** Without a player of its own, the film goes along with the recording above it. */
     function follow(m, one) {
       const tick = () => {
         if (block !== one || !view.isConnected) return;
-        if (!view.paused || view.seeking) one.time(view.currentTime - zeroOf(m));
+        if (!view.paused || view.seeking) one.time(matchAt(m, view.currentTime));
         requestAnimationFrame(tick);
       };
       tick();
@@ -195,7 +208,7 @@ function readBox(ctx, box, set, again) {
         setTimeout(() => delete view.dataset.set, 800);
       }
       const now = s.list.find((m) => m.state === "kept" && !m.gone);
-      if (!shown && now && view.currentTime < zeroOf(now) + (now.r?.len ?? 0) + 5) open(now);
+      if (!shown && now && view.currentTime < last(now) + 5) open(now);
       draw();
     } }).catch((e) => {
       if (job !== mine) return;
@@ -263,7 +276,8 @@ async function one(root, ctx, key) {
   const pick = (name, now, list, on) => h("label", { class: "wt-pick" }, h("span", { class: "muted" }, name), h("select", { class: "input", disabled: !pc, onChange: (e) => on(e.target.value) }, list.map(([v, text]) => h("option", { value: v, selected: v === now }, text))));
   const title = h("input", { class: "input wt-title", value: d.title ?? "", maxlength: "80", placeholder: t("watch.match"), "aria-label": t("watch.name"), disabled: !pc, onChange: () => save({ title: title.value }) });
   const stages = await stagesWithPlan(ctx).catch(() => []), map = stages.find((s) => s.id === d.stageId);
-  const block = filmBlock(ctx, { key, stageName: map?.name ?? (d.title || t("watch.match")), rule: d.rule });
+  const names = d.set ? (d.set.flip ? [d.set.b, d.set.a] : [d.set.a, d.set.b]) : [], stats = matchStats(ctx, { key, own: false, names: names[0] && names[1] ? /** @type {[string, string]} */ (names) : null }), plays = !!d.video?.plays;
+  const block = filmBlock(ctx, { key, stageName: map?.name ?? (d.title || t("watch.match")), rule: d.rule }, { under: plays ? stats.el : null, onData: stats.set });
   stop = block.stop;
   const drop = h("button", { type: "button", class: "btn-small", onClick: async () => {
     if (drop.dataset.sure) {
@@ -277,6 +291,6 @@ async function one(root, ctx, key) {
     pick(t("history.map"), d.stageId ?? "", [["", t("watch.noMap")], ...stages.map((s) => [s.id, s.name])], (stage) => save({ stage })),
     pick(t("common.rule"), d.rule, RULES.map((r) => [r, t(`rulesShort.${r}`)]), (rule) => save({ rule })),
     pick(t("film.followed"), String(d.players.find((p) => p.isSelf)?.ord ?? 0), d.players.map((p) => [String(p.ord), p.name || p.weaponName || String(p.ord + 1)]), (who) => save({ who: Number(who) })),
-    pick(t("watch.winner"), d.outcome, [["win", t("watch.left")], ["loss", t("watch.right")], ["draw", t("watch.nobody")]], (outcome) => save({ outcome })), pc ? drop : null), block.el);
+    pick(t("watch.winner"), d.outcome, [["win", t("watch.left")], ["loss", t("watch.right")], ["draw", t("watch.nobody")]], (outcome) => save({ outcome })), pc ? drop : null), plays ? null : stats.el, block.el);
   return () => block.stop();
 }

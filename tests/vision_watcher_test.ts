@@ -6,6 +6,7 @@ import { GAUGE } from "../app/ui/js/vision/gauge.js";
 import { FEED } from "../app/ui/js/vision/feed.js";
 import { CAUSE } from "../app/ui/js/vision/cause.js";
 import { filmOfAny, isTurf, sameMatch, Watcher } from "../app/ui/js/vision/watcher.js";
+import { left } from "../app/ui/js/vision/facts.js";
 
 type C = [number, number, number];
 type M = { inks: [C, C]; down: [number, number][][]; len: number; ko?: boolean };
@@ -39,6 +40,12 @@ Deno.test("a stream: two matches with a break in between, each one given when it
   assert_(Math.abs(made.len - 100) < 1.5 && made.film.counts?.[0]?.at(-1)?.[1]! <= 2, JSON.stringify([made.len, made.film.counts?.[0]?.at(-1)]));
 });
 
+Deno.test("a knockout whose last points went all at once ends at zero, and a match left on the way does not", () => {
+  const raw = { zero: 400, from: -300, to: -60, top: 300, down: Array.from({ length: 8 }, () => []), ready: Array.from({ length: 8 }, () => []), counts: [[[-300, 100], [-62, 3]], [[-300, 100], [-200, 60]]], hold: [[], []], blind: [], ink: [null, null], kind: "rail", art: Array(8).fill(null), eyes: null };
+  const end = (o: object) => [0, 1].map((s) => left(filmOfAny({ ...raw, ...o }, { turf: false })!.film, s, 240));
+  assertEquals([end({ whole: true }), end({ whole: false }), end({ whole: true, to: -0.5 })], [[0, 60], [3, 60], [3, 60]]);
+  assertEquals(end({ whole: true, counts: [[[-300, 100], [-62, 40]], raw.counts[1]] }), [40, 60], "too far from zero");
+});
 Deno.test("a video: paused, wound back to look again, then ahead; it stays one match, each fall once", () => {
   // Fifty seconds, a pause of twenty, back to 0:35, on to the end.
   const { got, better, log } = watch((x) => ({ m: A, t: x < 55 ? x : x < 75 ? 55 : x < 140 ? 35 + (x - 75) : 100 }), 146);

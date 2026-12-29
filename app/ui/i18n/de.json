@@ -5798,7 +5798,8 @@
     "onlyShort": "Dieses Video reiht {n} zu kurze Ausschnitte aneinander. Für eine Analyse braucht es mindestens {sec} Sekunden aus einem Kampf.",
     "onlyShortOne": "Dieses Video zeigt nur einen kurzen Teil eines Kampfes. Für eine Analyse braucht es mindestens {sec} Sekunden am Stück.",
     "someShort": "{n} zu kurze Ausschnitte, nicht ausgewertet",
-    "someShortOne": "{n} zu kurzer Ausschnitt, nicht ausgewertet"
+    "someShortOne": "{n} zu kurzer Ausschnitt, nicht ausgewertet",
+    "stats": "Statistik zum Kampf"
   },
   "videos": {
     "title": "Videos",
