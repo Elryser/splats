@@ -1,7 +1,7 @@
 // Any match of any recording (1.9.5): which one of the player's history it is, told by the eight weapons on the strip; the others are read all the same,
 // somebody else's match or a tournament. Everything happens in this page. film_sweep.js finds the matches.
 import { api } from "./api.js";
-import { abilities, closeVideo, lookFor, mapWatch, openVideo, partOf, pictures, ReadError, stripOf, tagsOf, watch } from "./film_reader.js";
+import { abilities, closeVideo, eyeOn, lookFor, mapWatch, openVideo, partOf, pictures, ReadError, stripOf, tagsOf, watch } from "./film_reader.js";
 import { gunOf, likeEach, likeness } from "./vision/icons.js";
 import { RAIL } from "./vision/rail.js";
 import { GAUGE } from "./vision/gauge.js";
@@ -87,15 +87,16 @@ export async function readAny(src, m, rect, { onProgress, onFirst = null, signal
     };
     // Cut in the middle of the match (1.9.7), a recording goes on as if the missing part had been there: `t` is its second, `at` the one everything is written at.
     const skips = new Skips();
-    const { art, stuff } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), causes = new Causes(), map = mapWatch(v, rect, tracker), from = Math.max(after, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
+    const { art, stuff } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), causes = new Causes(), eye = eyeOn(v, rect), map = mapWatch(eye, tracker), from = Math.max(after, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
     /** When its own clock was there, first and last. @type {[number, number] | null} */
     let end = from, ours = null;
     await watch(v, rect, from, to, (second) => {
-      const strip = stripOf(v, rect), mine = tracker.cur?.running && sameClock(tracker.cur.zero, m.zero) ? tracker.cur.zero : null, c = mine === null ? null : readClock(strip), t = skips.at(second, c && c.sure > 0.85 ? c.sec : null, mine, () => sameEight(tracker, strip));
+      const strip = eye.strip(), mine = tracker.cur?.running && sameClock(tracker.cur.zero, m.zero) ? tracker.cur.zero : null, c = mine === null ? null : readClock(strip), t = skips.at(second, c && c.sure > 0.85 ? c.sec : null, mine, () => sameEight(tracker, strip));
       if (t === null) return true;
-      const now = tracker.add(t, strip, partOf(v, rect, RAIL));
-      eyes.add(t, partOf(v, rect, GAUGE), partOf(v, rect, FEED));
-      if (lookFor(now)) causes.add(t, partOf(v, rect, CAUSE));
+      const now = tracker.add(t, strip, eye.part(RAIL));
+      eyes.add(t, eye.part(GAUGE), eye.part(FEED));
+      if (lookFor(now)) causes.add(t, eye.part(CAUSE));
+      eye.settle(tracker.cur);
       map.look(t, now);
       tellEarly(t);
       onProgress?.(Math.min(1, (t - from) / Math.max(30, m.to - from)));

@@ -10,7 +10,7 @@ import { weaponIcon } from "../img.js";
 import { glyph } from "../glyphs.js";
 import { armoury } from "../film_scan.js";
 import { canWatch } from "../stream_reader.js";
-import { followStream, followWhom, freshSet, nameTeams, notPlaying, startStream, stopStream, streamNow, swapSides, thisOne } from "../stream_session.js";
+import { followStream, followWhom, freshSet, nameTeams, startStream, stopStream, streamNow, swapSides, thisOne } from "../stream_session.js";
 import { flip } from "../vision/coach.js";
 import { canMini } from "../mini.js";
 import { openStreamMini } from "../stream_mini.js";
@@ -94,9 +94,9 @@ function watching(ctx, box, again) {
     const ask = s.which[0], title = !solo ? h("div", { class: "sm-teams" }, names[0], h("strong", { class: "sm-score num", "aria-label": t("stream.score") }, `${score[0]} – ${score[1]}`), names[1])
       : [h("div", { class: "sm-solo" }, whom(), s.report ? [h("strong", { class: "sm-score num" }, t("player.record", { w: s.report.wins, l: s.report.losses })), h("a", { class: "btn-small", href: proLink("p", s.report.name) }, t("pro.page"))] : null),
         ask ? h("div", { class: "sm-which" }, h("strong", {}, t("pro.which", { name: s.follow.name || t("stream.someone") })), h("div", {}, ask.weapons.map((id, k) => h("button", { type: "button", "aria-label": guns.get(id)?.weaponName ?? String(k + 1), onClick: () => thisOne(ask.key, k) }, weaponIcon(guns.get(id)?.weaponImg ?? null, guns.get(id)?.weaponName ?? "?", 40))))) : null];
-    const plain = { search: ["zoom", "search"], wait: ["play", "wait"], still: ["pause", "still"], quiet: ["pause", "quiet"] }[m];
+    const plain = { search: ["zoom", "search"], wait: ["play", "wait"], still: ["pause", "still"] }[m];
     mount(box1, title,
-      b ? [b.el, just.el, h("div", { class: "sm-under" }, rule, clock, solo ? null : h("button", { type: "button", class: "btn-small", onClick: swapSides }, t("stream.swap")))] : h("div", { class: "sm-plain", role: "status" }, h("span", { class: "lw-sign", "aria-hidden": "true" }, glyph(plain[0], 34)), h("div", {}, h("h2", {}, t(`stream.${plain[1]}`)), h("p", { class: "muted" }, t(`stream.${plain[1]}Help`)), m === "quiet" ? h("button", { type: "button", class: "btn-small", onClick: notPlaying }, t("stream.notMe")) : null)),
+      b ? [b.el, just.el, h("div", { class: "sm-under" }, rule, clock, solo ? null : h("button", { type: "button", class: "btn-small", onClick: swapSides }, t("stream.swap")))] : h("div", { class: "sm-plain", role: "status" }, h("span", { class: "lw-sign", "aria-hidden": "true" }, glyph(plain[0], 34)), h("div", {}, h("h2", {}, t(`stream.${plain[1]}`)), h("p", { class: "muted" }, t(`stream.${plain[1]}Help`)))),
       time);
     const show = h("label", { class: "sm-all" }, h("input", { type: "checkbox", checked: all, onChange: (e) => {
       all = e.target.checked;

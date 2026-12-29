@@ -3168,7 +3168,6 @@
     "readPlay": "You are playing: nothing shows before the match ends.",
     "readTurn": "Other way round",
     "readUnsure": "Who is on the left? Nothing on screen told SPLATS: fix it here if it is the other way round.",
-    "readAsk": "The match is over, but the counters do not say who won. Who did?",
     "readSkip": "Do not count",
     "readLast": "Map {n} read on screen: {team} wins, {score}, in {time}.",
     "readFacts": "Show the great moments on air by itself",
@@ -3243,7 +3242,9 @@
         "linkedOne": "{n} picture is not in the file: embed it in your program, then export again."
       },
       "logo": "Logo"
-    }
+    },
+    "readAsk": "Map {n} is over, but the counters do not say who won. Who did?",
+    "readOpen": "Who won?"
   },
   "ach": {
     "n": {
@@ -6052,9 +6053,6 @@
     "still": "The picture has stopped",
     "stillHelp": "The video is paused, or its window is fully covered. Leave a corner of it in sight, however small.",
     "miniHelp": "Both teams, always above the other windows: the stream stays large, even with a single screen.",
-    "quiet": "You are playing",
-    "quietHelp": "SPLATS reads without showing anything, in case this is your own match. Everything comes at the end.",
-    "notMe": "It is not my match",
     "small": "The game is small in the window. Make the player larger so that SPLATS reads the special gauges as well.",
     "seen": "already read",
     "teamA": "First team",

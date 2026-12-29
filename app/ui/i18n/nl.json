@@ -3168,7 +3168,6 @@
     "readPlay": "Je speelt: er verschijnt niets voor het einde van het gevecht.",
     "readTurn": "Andersom",
     "readUnsure": "Wie staat links? SPLATS zag niets dat het verraadt: pas het hier aan als het andersom is.",
-    "readAsk": "Het gevecht is klaar, maar de tellers zeggen niet wie wint. Wie heeft gewonnen?",
     "readSkip": "Niet tellen",
     "readLast": "Map {n} van het beeld gelezen: {team} wint, {score}, in {time}.",
     "readFacts": "Grote momenten vanzelf in beeld tonen",
@@ -3243,7 +3242,9 @@
         "linkedOne": "{n} afbeelding zit niet in het bestand: sluit hem in je programma in en exporteer opnieuw."
       },
       "logo": "Logo"
-    }
+    },
+    "readAsk": "Map {n} is klaar, maar de tellers zeggen niet wie wint. Wie heeft gewonnen?",
+    "readOpen": "Wie won?"
   },
   "ach": {
     "n": {
@@ -6052,9 +6053,6 @@
     "still": "Het beeld staat stil",
     "stillHelp": "De video staat op pauze, of het venster is helemaal bedekt. Laat er een stukje van zichtbaar, hoe klein ook.",
     "miniHelp": "Beide teams, altijd boven de andere vensters: de stream blijft groot, ook met één scherm.",
-    "quiet": "Je bent aan het spelen",
-    "quietHelp": "SPLATS leest zonder iets te tonen, voor het geval het jouw gevecht is. Aan het eind verschijnt alles.",
-    "notMe": "Dit is niet mijn gevecht",
     "small": "Het spel is klein in het venster. Maak de speler groter zodat SPLATS ook de specialmeters leest.",
     "seen": "al gelezen",
     "teamA": "Eerste team",

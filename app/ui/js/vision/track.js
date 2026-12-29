@@ -4,6 +4,7 @@
 import { between, CLAMS, iconAt, onIcon, readClock, readCount, readIcons, SPACINGS, spacingScores, STOPS, STRIP } from "./hud.js";
 import { hasGoal, hasRail, readFlag, readMarker } from "./rail.js";
 import { readCharge } from "./charge.js";
+import { Under } from "./under.js";
 
 /** A clock read less surely than this is not a clock. */
 const SURE = 0.75;
@@ -39,7 +40,9 @@ const CHARGE = 0.45, KEPT = 1.6, FILLS = 14;
 /** How much more gold than usual an icon shows when its player carries the Rainmaker or the power clam: it takes the place of the weapon. */
 const GOLD = 0.28;
 /** The kinds of counter: two boxes, the same a little higher, the line with its two flags, none. */
-export const KINDS = { zones: "box", clams: "clams", tower: "rail", rainmaker: "rail", turf: "none" };
+export const KINDS = { zones: "box", clams: "clams", tower: "rail", rainmaker: "rail", turf: "none", none: "none" };
+/** How many pictures have been added up each time what hangs under the clock is looked at; without an answer after that many, the counters read say what they can. */
+const LOOKS = [4, 6, 9, 13, 20], UNTOLD = 90;
 export const ICON = 32;
 
 const median = (list) => {
@@ -64,7 +67,7 @@ export class Tracker {
   /** The two counters, the one on the left first, each with what is left, how sure it is and whether that side has the objective; `mark`: where
    * the tower or the Rainmaker is. @returns {any} */
   counts(px, rail, icons, m) {
-    const kind = this.kind ?? null, votes = m?.votes ?? {};
+    const kind = this.kind ?? KINDS[m?.mode] ?? null, votes = m?.votes ?? {};
     if (kind === "none") return [null, null];
     // Once the boxes have been read for a while, a fence behind the strip is not taken for the line.
     const boxes = Math.max(votes.box ?? 0, votes.clams ?? 0);
@@ -247,6 +250,7 @@ export class Tracker {
     const cur = this.cur, { row, turned, place } = this.row(t, px, rail, icons, spacing);
     cur.last = t;
     cur.spacing = spacing;
+    if (this.kind === null) this.mode(cur, t, px, rail);
     if (t >= (cur.rows.at(-1)?.t ?? -1e9)) cur.rows.push(row);
     else cur.rows.splice(placeIn(cur.rows, t), 0, row);
     // Opened in the middle, then put back to its start.
@@ -259,6 +263,17 @@ export class Tracker {
       if (a.n < 60 && Math.abs(t - a.at) > (a.n < 3 ? 0.18 : 0.45) && row.bear !== k && (clear || this.veiled(row, k))) addArt(a, px, place(k), spacing, t);
     }
     return this.now = this.told(row, turned, sec);
+  }
+  /** The mode, as what hangs under the clock adds up (1.9.8): it is told once two looks agree, then looked at again all along. @param {any} cur */
+  mode(cur, t, px, rail) {
+    const u = cur.under ??= new Under(), told = !!cur.mode && cur.mode === cur.maybe;
+    // Once it is known, a picture per second is enough.
+    if (!u.add(t, px, rail, told ? 1 : undefined) || !(told ? u.n === LOOKS.at(-1) : LOOKS.includes(u.n))) return;
+    const { mode, fit } = u.say();
+    if (mode && mode === cur.maybe) cur.mode = mode;
+    cur.maybe = mode;
+    cur.fit = fit;
+    if (told || u.n === LOOKS.at(-1)) cur.under = null;
   }
   /** A weapon that covers its icon hides the ink (1.9.7): its player is up all the same, and no special shines. */
   veiled(row, k) {
@@ -637,8 +652,9 @@ export function finish(m) {
   // Who has the Rainmaker or the clam in hand, where the objective is, and the special gauges when they are written.
   const carry = [], line = [], charge = Array.from({ length: 8 }, () => []);
   for (let k = 0; k < 8; k++) for (const [a, b] of stretches(rows, (r) => r.bear === k, { hole: 1.2, least: 1.2 })) carry.push([...at([a, Math.min(b + pace, end)]), k]);
+  const put = steady(rows.filter((r) => r.at !== null && r.at !== undefined));
   for (const r of rows) {
-    if (r.at !== null && r.at !== undefined && (!line.length || Math.abs(r.at - line.at(-1)[1]) >= 2.5)) line.push([r1(r.t - z), Math.round(r.at)]);
+    if (put.has(r) && (!line.length || Math.abs(r.at - line.at(-1)[1]) >= 2.5)) line.push([r1(r.t - z), Math.round(r.at)]);
     r.charge?.forEach((n, k) => {
       const l = charge[k].at(-1), s = r1(r.t - z);
       if (n !== null && (!l || Math.abs(n - l[1]) >= 5 || s - l[0] >= 6)) charge[k].push([s, n]);
@@ -647,10 +663,17 @@ export function finish(m) {
   const goals = (m.votes?.goal ?? 0) > (m.votes?.rail ?? 0) * 0.3 || (m.votes?.rail && carry.reduce((n, [a, b]) => n + b - a, 0) > 4);
   const blind = rows.slice(1).flatMap((r, i) => (r.t - rows[i].t > Math.max(1.5, pace * 4) ? [at([rows[i].t, r.t])] : []));
   return {
-    zero: z, from: r1(rows[0].t - z), to: r1(end - z), top: m.top, turns: m.turns ?? 0, down, ready, counts, hold, blind, ink: inks, kind: kindOf(m.votes ?? {}, rows.length, goals), carry: carry.sort((a, b) => a[0] - b[0]), line, charge: charge.some((l) => l.length) ? charge : null,
+    zero: z, from: r1(rows[0].t - z), to: r1(end - z), top: m.top, turns: m.turns ?? 0, down, ready, counts, hold, blind, ink: inks, kind: m.mode ? SEEN[m.mode] : rows.length < UNTOLD ? null : kindOf(m.votes ?? {}, rows.length, goals), carry: carry.sort((a, b) => a[0] - b[0]), line, charge: charge.some((l) => l.length) ? charge : null,
     art: m.art.map((_, k) => artOf(m, k, 3)).map((a) => (a.n >= 3 ? { n: a.n, px: Uint8ClampedArray.from(a.sum, (v) => v / a.n) } : null)),
   };
 }
+/** The objective does not go there and back between two pictures (1.9.8): a place that neither the picture before nor the one after agrees with is a wall behind the line. @param {{ t: number, at: number }[]} rows */
+function steady(rows) {
+  const near = (a, b) => !!b && Math.abs(a.at - b.at) <= 8 + 12 * Math.abs(a.t - b.t);
+  return new Set(rows.filter((r, i) => rows.length < 3 || near(r, rows[i - 1]) || near(r, rows[i + 1])));
+}
+/** What the film calls each mode. */
+const SEEN = { zones: "box", clams: "clams", tower: "rail", rainmaker: "rainmaker", none: null };
 /** The kind of counter most pictures showed; with the goals of the Rainmaker or somebody carrying it, that mode for sure. */
 function kindOf({ goal: _goal, ...votes }, n, goals) {
   const k = Object.entries(votes).filter(([, v]) => v >= n * 0.2).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;

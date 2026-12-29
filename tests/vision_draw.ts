@@ -91,11 +91,11 @@ export function draw(o: Look): Uint8ClampedArray {
       });
     }
   });
-  rect(357, 30, 440, 70, [24, 24, 28]);
+  rect(357, 29, 441, 73, [24, 24, 28]);
   const m = Math.floor(o.sec / 60), q = String(o.sec % 60).padStart(2, "0");
   if (o.over !== undefined) {
     // Strokes of our own for the word, on a box that fills with the ink of the side still playing for it.
-    rect(357, 70 - 40 * o.over, 440, 70, inks[0]);
+    rect(357, 73 - 44 * o.over, 441, 73, inks[0]);
     for (let i = 0; i < 9; i++) rect(362 + i * 8.4, 40 + (i * 5) % 7, 366 + i * 8.4, 60, [255, 170, 40]);
   } else {
     const k = o.late ? 1.17 : 1, at = (x: number, y: number): [number, number] => [399.2 + (x - 399.2) * k, 49.6 + (y - 49.6) * k], c: C = o.late ? [250, 250, 170] : [250, 250, 250];
@@ -171,8 +171,8 @@ export function drawSpawn(seed = 5, under: Uint8ClampedArray | null = null): Uin
   return px;
 }
 
-/** The line of Tower Control and Rainmaker: what is left to each side, 100 for a side without a flag; null for no line at all. */
-export function drawRail(left: [number, number] | null, o: { seed?: number; inks?: [C, C]; tower?: number; /** the side that has it */ held?: 0 | 1; /** the ends taken by the goals of the Rainmaker */ goals?: boolean } = {}): Uint8ClampedArray {
+/** The line of Tower Control and Rainmaker: what is left to each side, 100 for a side without a flag; null for no line at all. `goalsAt`: the goals of the Rainmaker still on the way, that far from the middle; `squares`: the stops of the tower. */
+export function drawRail(left: [number, number] | null, o: { seed?: number; inks?: [C, C]; tower?: number; /** the side that has it */ held?: 0 | 1; /** the ends taken by the goals of the Rainmaker */ goals?: boolean; goalsAt?: number; squares?: number[] } = {}): Uint8ClampedArray {
   const { px, put } = board(RAIL.w, RAIL.h, o.seed ?? 5), inks = o.inks ?? [[225, 107, 54], [62, 64, 196]];
   if (!left) return px;
   const disc = (cx: number, cy: number, rx: number, ry: number, c: C, hole = 0) => {
@@ -181,13 +181,17 @@ export function drawRail(left: [number, number] | null, o: { seed?: number; inks
       if (d <= 1 && d >= hole) put(x, y, c);
     }
   };
-  for (let x = 28; x < 592; x += 9) disc(x, 18.6, 2.4, 2.4, [12, 12, 14]);
+  // In the ink of each side, as far from the middle on both.
+  for (let k = 0; k < 30; k++) [-1, 1].forEach((way, i) => disc(310 + way * (0.8 + 9.38 * k) - 0.5, 19, 2.6, 2.6, inks[i]));
   [12.6, 606.4].forEach((x, i) => {
     disc(x, 18.6, 14, 14, [14, 14, 16]);
     disc(x, 18.6, 7, 7, inks[i]);
   });
-  if (o.goals) {
-    [12.6, 606.4].forEach((x, i) => {
+  for (const d of o.squares ?? []) [310 - d, 310 + d].forEach((x, i) => {
+    for (let y = -13; y <= 13; y++) for (let u = -13; u <= 13; u++) put(x + u, 19 + y, Math.max(Math.abs(u), Math.abs(y)) > 10 || Math.max(Math.abs(u), Math.abs(y)) < 5 ? [16, 16, 18] : inks[i].map((v) => v + (255 - v) * 0.4) as C);
+  });
+  if (o.goals || o.goalsAt) {
+    (o.goalsAt ? [310 - o.goalsAt, 310 + o.goalsAt] : [12.6, 606.4]).forEach((x, i) => {
       for (let y = 5; y < 31; y++) for (let u = -16; u <= 16; u++) if (Math.abs(u) < 9.5 + (y - 5) * 0.27) put(x + u, y, y < 10 || y > 27 ? [250, 250, 250] : inks[i].map((v) => v + (255 - v) * 0.25) as C);
     });
   }
@@ -204,4 +208,32 @@ export function drawRail(left: [number, number] | null, o: { seed?: number; inks
     });
   });
   return px;
+}
+
+export type Mode = "tower" | "rainmaker" | "zones" | "clams" | "turf";
+/** How a video shows the game: a little larger, further right or lower than where it is looked for, its black and its white not quite so. */
+export type Shot = { z?: number; dx?: number; dy?: number; black?: number; white?: number };
+/** The top of the game's picture, 1280 x 180: the strip and what hangs under the clock in each mode, as a video shows it. Gives any part of it. */
+export function drawTop(mode: Mode, o: Look, { z = 0, dx = 0, dy = 0, black = 0, white = 255 }: Shot = {}): (a: { x: number; y: number; w: number; h: number }) => Uint8ClampedArray<ArrayBuffer> {
+  const W = 1280, H = 180, inks = o.inks ?? [[225, 107, 54], [62, 64, 196]] as [C, C], seed = o.seed ?? 1, box = mode === "zones" || mode === "clams", all = new Uint8ClampedArray(W * H * 4);
+  const back = board(W, H, seed), strip = draw({ ...o, counts: box ? o.counts ?? [100, 100] : null, higher: mode === "clams" ? 3 : 0 }), n = o.counts ?? [100, 100];
+  all.set(back.px);
+  const lay = (px: Uint8ClampedArray, x: number, y: number, w: number, h: number) => {
+    for (let v = 0; v < h && y + v < H; v++) all.set(px.subarray(v * w * 4, (v + 1) * w * 4), ((y + v) * W + x) * 4);
+  };
+  lay(strip, STRIP.x, STRIP.y, STRIP.w, STRIP.h);
+  if (mode === "tower" || mode === "rainmaker") lay(drawRail(n, { seed: seed + 3, inks, ...(mode === "tower" ? { squares: [45, 174, 233] } : { goalsAt: 148 }) }), RAIL.x, RAIL.y, RAIL.w, RAIL.h);
+  const put = (x: number, y: number, c: C) => c.forEach((v, i) => (all[(y * W + x) * 4 + i] = v));
+  if (mode === "zones") for (let y = 99; y < 132; y++) for (let x = 610; x < 670; x++) put(x, y, x < 640 ? inks[0].map((v) => v * 0.4) as C : inks[1].map((v) => v * 0.4) as C);
+  if (mode === "clams") for (let y = 98; y < 127; y++) for (let x = 625; x < 655; x++) if (Math.hypot(x - 639.5, y - 112) < 14.5) put(x, y, [10, 10, 10]);
+  return (a) => {
+    const out = new Uint8ClampedArray(a.w * a.h * 4), k = (white - black) / 255;
+    for (let y = 0, p = 0; y < a.h; y++) for (let x = 0; x < a.w; x++, p += 4) {
+      // The clock's middle does not move: that is how the game was found.
+      const u = Math.min(Math.max(640 + (a.x + x + 0.5 - 640 - dx) / (1 + z) - 0.5, 0), W - 1.001), v = Math.min(Math.max(50 + (a.y + y + 0.5 - 50 - dy) / (1 + z) - 0.5, 0), H - 1.001), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, q = (j * W + i) * 4;
+      for (let c = 0; c < 3; c++) out[p + c] = black + k * ((all[q + c] * (1 - f) + all[q + 4 + c] * f) * (1 - g) + (all[q + W * 4 + c] * (1 - f) + all[q + W * 4 + 4 + c] * f) * g);
+      out[p + 3] = 255;
+    }
+    return out;
+  };
 }

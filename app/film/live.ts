@@ -5,7 +5,9 @@ import type { Repo, Seat } from "../db/repo.ts";
 import type { MatchRow, Rule } from "../types.ts";
 import type { Known, Match as Guess } from "./recognise.ts";
 import { recognise } from "./recognise.ts";
-import { readBmp } from "./pixels.ts";
+import { type Place, readBmp } from "./pixels.ts";
+import { locate, sampler } from "../ui/js/vision/locate.js";
+import { fitted } from "../ui/js/vision/under.js";
 import type { STRIP } from "../ui/js/vision/hud.js";
 import { blame, type Causes } from "../ui/js/vision/cause.js";
 import { finish } from "../ui/js/vision/track.js";
@@ -47,6 +49,8 @@ const GUESS_S = 1.2, SURE_S = 4;
 const ASKED_S = 5;
 /** No source gives a picture any more, once this long has passed. */
 const DARK_S = 12;
+/** A match that stays that long is no glimpse; one that has been away for that long may be over, and the next map announced. */
+const GOING_S = 6, NEXT_S = 3;
 /** Without the strip for this long, the picture has left the match. */
 const LEFT_S = 8, GONE_S = 2.5;
 /** While somebody plays, nothing takes the place of the match on the picture but the map, never for this long. */
@@ -57,6 +61,13 @@ const REPLAYS_S = 40;
 const MOMENTS = 12, ASIDE = 12, ASIDE_MS = 3 * 3600_000, HOUR_S = 100;
 /** Sources that can only be something being watched: a file, a page, a window, a screen. The game itself comes through a capture card (1.9.7). */
 const VIDEO = /ffmpeg|vlc|browser|window|monitor|display|screen_capture|game_capture|xcomposite|pipewire|ndi/i;
+/** The game may take only a part of these (1.9.8): a page, a window, a whole scene. A capture card shows it whole. */
+const loose = (kind: string) => VIDEO.test(kind) || kind === "scene" || kind === "";
+const FULL: Place = { x: 0, y: 0, w: 1 };
+/** The search for the game: how many pictures, how far apart, in seconds; without a clock for how long it starts, once it was found or not; then how long before the next one, further apart each time. */
+const SHOTS = 4, SHOTS_S = 0.42, MOVED_S = 14, NOWHERE_S = 1.5, AGAIN_S = [4, 8, 15, 30, 60];
+/** The picture it starts from; how wide the pictures asked of OBS are, at least and at most. */
+const SMALL = { w: 640, h: 360 }, WIDTH = 1280, WIDEST = 1600;
 /** Between two clips, and how long after the moment OBS is asked for it. */
 const CLIP_GAP = 7, AFTER_KILL = 2, AFTER_DEATH = 2.6;
 /** A balance is said once it has held for this long, and not more often than this. */
@@ -79,8 +90,8 @@ type Cur = { gauges?: ({ n: number; t: number; ok: boolean } | null)[]; zero: nu
 export type Over = { raw: Raw; turf: boolean; cards: Cards; words: { t: number; line: Float32Array | null }[]; commented: boolean; endedAt: number; /** its end was seen: the time was up, or a counter at zero */ whole: boolean; /** the match of the history it is, when it is one */ key: string | null };
 export type Aside = { raw: Raw; zeroAt: number; clips: { path: string; at: number }[] };
 export type Deps = {
-  /** One picture of a source as a BMP of 1280 x 720; null when OBS does not give it. */
-  shot: (source: string) => Promise<Uint8Array | null>;
+  /** One picture of a source as a BMP that wide, in its own shape; null when OBS does not give it. */
+  shot: (source: string, width: number) => Promise<Uint8Array | null>;
   sources: () => Promise<Source[]>;
   linked: () => boolean;
   prefs: () => LivePrefs;
@@ -103,6 +114,8 @@ export type Deps = {
   onNamed?: (no: number) => void;
   /** Another match is on the picture; `start`: seen from its first second. */
   onBegin?: (start: boolean) => void;
+  /** It has been there for a few seconds: no glimpse of something else (1.9.8). */
+  onGoing?: () => void;
   /** A match has ended: played, commented or watched. */
   onOver?: (m: Over) => void;
   /** What the judges showed after that match: which four of the picture won, 0 for the places 0 to 3; null when they are as good as equal (1.9.7). */
@@ -140,6 +153,7 @@ export class Live {
   private pace = new Pace();
   /** The match whose start was told. */
   private begun: unknown = null;
+  private begunAt: number | null = null;
   /** A replay: known from the clock, from the source, or because the player says so. */
   private watching = false;
   private said = false;
@@ -165,6 +179,15 @@ export class Live {
   taken: { raw: Raw; key: string } | null = null;
   readonly aside: Aside[] = [];
   mode: LiveState["mode"] = "off";
+
+  /** Where the game is in each source, by its name and its shape (1.9.8); none for one that shows nothing else. */
+  private places = new Map<string, Place>();
+  /** Sources whose game was looked for since SPLATS started: even where it seems to fill them, a dot or two too far hides a counter. */
+  private checked = new Set<string>();
+  private shots: { t: number; small: Uint8ClampedArray; strip: ReturnType<typeof sampler>; of: string }[] = [];
+  private sought = { of: "", tries: 0, next: -1e9 };
+  /** The search that goes on, for the tests. */
+  searching: Promise<void> | null = null;
 
   constructor(private d: Deps) {}
   private now = () => (this.d.now ?? (() => performance.now() / 1000))();
@@ -195,6 +218,7 @@ export class Live {
     const quiet = this.now() - this.lastSeen;
     if (this.mode === "play") return PLAY_MS;
     if (this.mode === "watch") return Math.min(PLAY_MS, Math.max(WATCH_MS, this.spent * 1000));
+    if (this.shots.length) return NEXT_MS;
     if (this.mode === "no_obs") return NEXT_MS * 2;
     if (this.found && this.d.casting?.()) return CAST_MS;
     // Looking for the source that has the game: one after the other, then a rest.
@@ -254,7 +278,7 @@ export class Live {
       if (!this.d.linked()) return void (this.mode = "no_obs");
       const src = await this.source(p.source);
       if (!src) return void (this.mode = "no_picture");
-      const a = this.now(), bytes = await this.d.shot(src.name).catch(() => null), t = (a + this.now()) / 2, bmp = bytes && readBmp(bytes);
+      const a = this.now(), bytes = await this.d.shot(src.name, this.widthFor(src.name)).catch(() => null), t = (a + this.now()) / 2, bmp = bytes && readBmp(bytes);
       this.spent = Math.max(0, this.now() - a);
       if (!bmp) {
         if (this.found?.name === src.name) this.found = null;
@@ -262,11 +286,68 @@ export class Live {
         return;
       }
       this.lastPicture = t;
-      this.read(t, src, bmp.crop);
+      const of = `${src.name}|${(bmp.w / bmp.h).toFixed(3)}`, r = this.places.get(of), place = r ?? (bmp.w * 9 === bmp.h * 16 ? null : FULL);
+      this.read(t, src, place ? (x) => bmp.part(x, place) : bmp.crop);
+      this.settle(of, place ?? FULL);
+      this.seek(t, src, of, bmp, r ?? null);
       this.shoot(t, p.clips);
     } finally {
       this.busy = false;
     }
+  }
+
+  /** A game that is small in its source is asked larger. */
+  private widthFor(name: string) {
+    const r = [...this.places].findLast(([k]) => k.startsWith(`${name}|`))?.[1];
+    return r && r.w < 0.93 ? Math.min(WIDEST, Math.round(WIDTH / r.w / 16) * 16) : WIDTH;
+  }
+  /** The line under the clock tells the game's place better than anything else. */
+  private settle(of: string, r: Place) {
+    const m = this.w.cur as (Cur & { fit?: Parameters<typeof fitted>[1]; under?: unknown }) | null;
+    if (!m?.fit) return;
+    const better = fitted(r, m.fit);
+    m.fit = null;
+    if (!better) return;
+    this.places.set(of, better);
+    m.under = null;
+  }
+  /** No clock where the game should be: it is looked for in the whole picture, like in the window of a stream (1.9.8). */
+  private seek(t: number, src: Source, of: string, bmp: NonNullable<ReturnType<typeof readBmp>>, r: Place | null) {
+    if (!loose(src.kind) || this.searching) return;
+    if (this.sought.of !== of) this.sought = { of, tries: 0, next: t };
+    const seen = this.w.sec !== null, away = t - this.lastSeen;
+    const due = seen ? !r && !this.checked.has(of) : t >= this.sought.next && away > (r ? MOVED_S : NOWHERE_S);
+    if (!due) return void (this.shots = []);
+    if (this.shots.length && (this.shots[0].of !== of || t - this.shots.at(-1)!.t > 3)) this.shots = [];
+    if (t - (this.shots.at(-1)?.t ?? -9) < SHOTS_S) return;
+    const V = Math.max(bmp.w, (bmp.h * 16) / 9), px = bmp.whole(), small = new Uint8ClampedArray(SMALL.w * SMALL.h * 4), k = V / SMALL.w, n = Math.max(1, Math.round(k));
+    for (let y = 0, q = 0; y < SMALL.h; y++) for (let x = 0; x < SMALL.w; x++, q += 4) {
+      // The middle colour of what one point of the small picture stands for.
+      const x0 = Math.floor(x * k), y0 = Math.floor(y * k);
+      small[q + 3] = 255;
+      if (x0 + n > bmp.w || y0 + n > bmp.h) continue;
+      for (let c = 0; c < 3; c++) {
+        let sum = 0;
+        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) sum += px[((y0 + j) * bmp.w + x0 + i) * 4 + c];
+        small[q + c] = sum / (n * n);
+      }
+    }
+    this.shots.push({ t, small, strip: sampler(px, bmp.w, bmp.h, V), of });
+    if (this.shots.length < SHOTS) return;
+    const frames = this.shots.splice(0), before = this.w;
+    this.searching = locate(frames, SMALL.w, SMALL.h, { first: r ?? (seen ? FULL : null), live: true, rest: () => new Promise((ok) => setTimeout(ok, 0)) }).then((hit) => {
+      if (!hit) return;
+      this.checked.add(of);
+      this.sought.tries = 0;
+      const { x, y, w } = hit.rect, whole = Math.abs(x) + Math.abs(y) + Math.abs(w - 1) < 0.001 && bmp.w * 9 === bmp.h * 16;
+      if (whole) this.places.delete(of);
+      else this.places.set(of, hit.rect);
+      // What was read at the wrong place says nothing.
+      if (!seen && this.w === before && !this.w.cur) this.w = this.fresh();
+    }).catch((e) => this.d.log?.("the game was not looked for in the picture", e)).finally(() => {
+      this.sought.next = this.now() + AGAIN_S[Math.min(this.sought.tries++, AGAIN_S.length - 1)];
+      this.searching = null;
+    });
   }
 
   /** The source chosen, the one that showed the game last, or the next one to try. */
@@ -297,11 +378,16 @@ export class Live {
     if (had && cur !== had) this.forget();
     if (cur?.running && this.begun !== cur) {
       this.begun = cur;
+      this.begunAt = t;
       this.d.onBegin?.([300, 299, 180, 179].includes(cur.top));
+    }
+    if (cur && there && this.begunAt !== null && t - this.begunAt > GOING_S) {
+      this.begunAt = null;
+      this.d.onGoing?.();
     }
     const when = w.wide(t);
     if (when) this.wide(t, when, crop);
-    this.title(there || !!cur, crop);
+    this.title(t, there, crop);
     if (!cur) {
       // Whatever comes next starts as a match, unless it follows a replay too closely to be one.
       if (t - this.lastSeen > LEFT_S) {
@@ -321,15 +407,17 @@ export class Live {
     }
   }
   private name: StageName | null = null;
-  /** The name of the next map, while no match is on. */
-  private title(busy: boolean, crop: (a: typeof STRIP) => Uint8ClampedArray) {
-    if (busy || !this.d.onNamed || !this.d.names) return void (this.name?.n && this.name.clear());
+  /** The name of the next map, while no match is on; once it is written, the match that had left the picture will not come back (1.9.8). */
+  private title(t: number, there: boolean, crop: (a: typeof STRIP) => Uint8ClampedArray) {
+    if (there || (this.cur && t - this.lastSeen < NEXT_S) || !this.d.onNamed || !this.d.names) return void (this.name?.n && this.name.clear());
     if (!this.name) {
       const name = this.name = new StageName([]);
       this.d.names().then((l) => (name.names = l), (e) => this.d.log?.("the names of the maps were not read", e));
     }
     const was = this.name.no, px = crop(NAME), no = px && this.name.see(px);
-    if (no !== null && no !== undefined && no !== was) this.d.onNamed(no);
+    if (no === null || no === undefined || no === was) return;
+    if (this.cur) this.w.close();
+    this.d.onNamed(no);
   }
   private wide(t: number, when: "start" | "end", crop: (a: typeof STRIP) => Uint8ClampedArray) {
     if (!this.d.onWide || t - this.wideAt < WIDE_S) return;

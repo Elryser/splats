@@ -3,14 +3,14 @@ import { modeOf, sayings } from "../app/ui/js/views/stream_board.js";
 
 const reader = (state: string, stopped = false) => ({ state, stopped });
 
-Deno.test("what is shown of a stream: nothing of the match while the player is playing, and why there is nothing to see", () => {
-  assertEquals(modeOf({ reader: null, quiet: false, cur: null }), "off");
-  assertEquals(modeOf({ reader: reader("read"), quiet: false, cur: {} }), "read");
-  // It could be their own match: not a word, even with a film.
-  assertEquals(modeOf({ reader: reader("read"), quiet: true, cur: {} }), "quiet");
-  assertEquals([modeOf({ reader: reader("search"), quiet: false, cur: null }), modeOf({ reader: reader("wait"), quiet: true, cur: null })], ["search", "wait"]);
+Deno.test("what is shown of a stream: its match all the time, whatever the player does meanwhile, and why there is nothing to see", () => {
+  assertEquals(modeOf({ reader: null, cur: null }), "off");
+  assertEquals(modeOf({ reader: reader("read"), cur: {} }), "read");
+  // They are playing, or streaming: a stream is there to be seen (1.9.8).
+  assertEquals(modeOf({ reader: reader("read"), quiet: true, cur: {} }), "read");
+  assertEquals([modeOf({ reader: reader("search"), cur: null }), modeOf({ reader: reader("wait"), cur: null })], ["search", "wait"]);
   // The picture has stopped: that is what the player has to know. A match on the picture stays in sight.
-  assertEquals([modeOf({ reader: reader("search", true), quiet: false, cur: null }), modeOf({ reader: reader("read", true), quiet: false, cur: {} })], ["still", "read"]);
+  assertEquals([modeOf({ reader: reader("search", true), cur: null }), modeOf({ reader: reader("read", true), cur: {} })], ["still", "read"]);
 });
 
 Deno.test("what happens in the match, the latest first, on the side of each team", () => {

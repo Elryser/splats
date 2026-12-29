@@ -5,6 +5,8 @@ import { NAME } from "./vision/stage_name.js";
 import { prepare, likeness } from "./vision/icons.js";
 import { locate } from "./vision/locate.js";
 import { readClock, readHud, STRIP } from "./vision/hud.js";
+import { Light } from "./vision/light.js";
+import { fitted } from "./vision/under.js";
 import { Tracker } from "./vision/track.js";
 import { Eyes, victims, whoseEyes } from "./vision/eyes.js";
 import { placeMatch, stretches } from "./vision/place.js";
@@ -81,8 +83,26 @@ export function partOf(v, rect, a) {
   return g.getImageData(0, 0, a.w, a.h).data;
 }
 export const stripOf = (v, rect) => partOf(v, rect, STRIP);
-/** Looks at the whole picture while the strip is away: the opened map says who is who (1.9.6). `look(t, now)`: after each picture, `now` what the tracker made of it. */
-export function mapWatch(v, rect, tracker) {
+/** The parts of what the video shows as a clear one would show them (1.9.8): a recording may be paler or darker than the game. */
+export function eyeOn(v, rect) {
+  const light = new Light();
+  return {
+    strip() {
+      const px = stripOf(v, rect), c = readClock(px);
+      if (c && c.sure > 0.85) light.see(px, c.sec);
+      return light.fix(px);
+    },
+    part: (a) => light.fix(partOf(v, rect, a)),
+    /** The line under the clock tells the game's place better than the search did. @param {any} m the match being followed */
+    settle(m) {
+      const better = m?.fit && fitted(rect, m.fit);
+      if (m?.fit) m.fit = null;
+      if (better) rect = better, m.under = null;
+    },
+  };
+}
+/** Looks at the whole picture while the strip is away: the opened map says who is who (1.9.6). `look(t, now)`: after each picture, `now` what the tracker made of it. @param {{ part: (a: any) => any }} eye @param {any} tracker */
+export function mapWatch(eye, tracker) {
   const cards = new Cards();
   let last = -9, of = null;
   return { cards, look(t, now) {
@@ -90,7 +110,7 @@ export function mapWatch(v, rect, tracker) {
     if (!tracker.cur?.running || t - last < 0.35) return;
     last = t;
     of = tracker.cur;
-    cards.add(partOf(v, rect, WHOLE), tracker.cur.inks);
+    cards.add(eye.part(WHOLE), tracker.cur.inks);
   } };
 }
 /** The names of a match by place, with what earlier matches said of the words around them. @param {any} raw @param {any} film @param {number | null} who whose eyes it was, by place @param {number} L */
@@ -304,11 +324,11 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
     }
     keepRect(hit.rect);
     const start = hit.zero - L, shift = start - m.video.base, films = [], tracker = new Tracker({ onMatch: (f) => films.push(f), rule: m.rule }), line = LINE.has(m.rule);
-    const art = pictures(m.players), end = start + m.duration, eyes = new Eyes(), causes = new Causes(), map = mapWatch(v, hit.rect, tracker);
+    const art = pictures(m.players), end = start + m.duration, eyes = new Eyes(), causes = new Causes(), eye = eyeOn(v, hit.rect), map = mapWatch(eye, tracker);
     await watch(v, hit.rect, Math.max(0, start - 1.5), Math.min(end + 2.5, v.total - 0.1), (t) => {
-      const now = tracker.add(t, stripOf(v, hit.rect), line ? partOf(v, hit.rect, RAIL) : null);
-      eyes.add(t, partOf(v, hit.rect, GAUGE), partOf(v, hit.rect, FEED));
-      if (lookFor(now)) causes.add(t, partOf(v, hit.rect, CAUSE));
+      const now = tracker.add(t, eye.strip(), line ? eye.part(RAIL) : null);
+      eyes.add(t, eye.part(GAUGE), eye.part(FEED));
+      if (lookFor(now)) causes.add(t, eye.part(CAUSE));
       map.look(t, now);
       onProgress?.({ step: "read", part: Math.min(1, Math.max(0, (t - start) / m.duration)) });
     }, check);

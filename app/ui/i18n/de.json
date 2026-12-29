@@ -3168,7 +3168,6 @@
     "readPlay": "Du spielst: Vor dem Ende des Matches wird nichts angezeigt.",
     "readTurn": "Andersherum",
     "readUnsure": "Wer ist links? SPLATS hat nichts gesehen, das es verrät: Korrigiere es hier, wenn es andersherum ist.",
-    "readAsk": "Das Match ist vorbei, aber die Zähler verraten den Sieger nicht. Wer hat gewonnen?",
     "readSkip": "Nicht zählen",
     "readLast": "Map {n} vom Bild gelesen: {team} gewinnt, {score}, in {time}.",
     "readFacts": "Große Momente von selbst auf Sendung zeigen",
@@ -3243,7 +3242,9 @@
         "linkedOne": "{n} Bild ist nicht in der Datei: Bette es in deinem Programm ein und exportiere erneut."
       },
       "logo": "Logo"
-    }
+    },
+    "readAsk": "Map {n} ist vorbei, aber die Zähler verraten den Sieger nicht. Wer hat gewonnen?",
+    "readOpen": "Wer gewann?"
   },
   "ach": {
     "n": {
@@ -6052,9 +6053,6 @@
     "still": "Das Bild steht still",
     "stillHelp": "Das Video ist pausiert, oder sein Fenster ist ganz verdeckt. Lass ein Stück davon sichtbar, auch wenn es klein ist.",
     "miniHelp": "Beide Teams, immer über den anderen Fenstern: Der Stream bleibt groß, auch mit nur einem Bildschirm.",
-    "quiet": "Du spielst gerade",
-    "quietHelp": "SPLATS liest, ohne etwas zu zeigen, falls es dein Kampf ist. Am Ende erscheint alles.",
-    "notMe": "Das ist nicht mein Kampf",
     "small": "Das Spiel ist klein im Fenster. Vergrößere den Player, damit SPLATS auch die Spezialanzeigen liest.",
     "seen": "schon gelesen",
     "teamA": "Erstes Team",

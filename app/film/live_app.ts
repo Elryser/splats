@@ -18,7 +18,8 @@ import { idOf, type Video } from "./videos.ts";
 import { settled } from "./watched.ts";
 import { namesFrom } from "../ui/js/vision/stage_name.js";
 
-const RETRY_MS = 15_000, SHOT = { imageFormat: "bmp", imageWidth: 1280, imageHeight: 720 };
+/** Only the width is asked: with a height as well, OBS stretches any source that is not 16:9 (1.9.8). */
+const RETRY_MS = 15_000, SHOT = { imageFormat: "bmp" };
 /** SplatNet lists a match a little after its end. */
 const SYNC_AFTER_MS = 25_000, SYNC_EVERY_MS = 150_000;
 /** The moments OBS saved leave after a day, and never weigh more than this together. */
@@ -40,17 +41,17 @@ export class LiveApp {
     this.scenes = new Scenes(app);
     this.live = new Live({
       linked: () => this.link.state === "on", prefs: () => this.prefs(), log: (text, e) => app.log.warn(text, e),
-      shot: async (sourceName) => {
-        const d = await this.link.request("GetSourceScreenshot", { sourceName, ...SHOT }), s = String(d.imageData ?? "");
+      shot: async (sourceName, imageWidth) => {
+        const d = await this.link.request("GetSourceScreenshot", { sourceName, ...SHOT, imageWidth }), s = String(d.imageData ?? "");
         return Uint8Array.fromBase64(s.slice(s.indexOf(",") + 1));
       },
       sources: () => this.sources(),
       known: () => this.history(), film: (key) => (app.accountId ? app.repo.film(app.accountId, key)?.film as Film | undefined : undefined) ?? null, art: () => this.pictures(),
       onEnd: () => this.soon(), saveClip: () => this.saveClip(),
       // Asked for each picture of a match: joined on the way, it is followed from there.
-      casting: () => app.studio.reading.casting() && app.studio.reading.follow(), onBegin: (start) => app.studio.reading.begin(start),
+      casting: () => app.studio.reading.casting() && app.studio.reading.follow(), onBegin: (start) => app.studio.reading.begin(start), onGoing: () => app.studio.reading.going(),
       onWide: (px, when) => void app.studio.reading.wide(px, when).catch((e) => app.log.warn("the stage was not looked for", e)),
-      names: async () => namesFrom(JSON.parse(await Deno.readTextFile(new URL("../ui/names/stages.json", import.meta.url)))), onNamed: (no) => app.studio.reading.named(no),
+      names: async () => namesFrom(JSON.parse(await Deno.readTextFile(new URL("../ui/names/stages.json", import.meta.url)))), onNamed: (no) => void app.studio.reading.named(no).catch((e) => app.log.warn("the next map was not written", e)),
       onOver: (m) => void app.studio.reading.over(m).catch((e) => app.log.warn("the match on screen was not counted", e)),
       onJudged: (raw, won, share) => void app.studio.reading.judged(raw, won, share).catch((e) => app.log.warn("the judges were not heard", e)),
       onSettled: (key, won) => app.accountId && settled(app, app.accountId, key, won),

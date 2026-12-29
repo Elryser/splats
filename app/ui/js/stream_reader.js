@@ -10,6 +10,7 @@ import { CAUSE } from "./vision/cause.js";
 import { H, W } from "./vision/above.js";
 import { Motion } from "./vision/motion.js";
 import { NAME, StageName } from "./vision/stage_name.js";
+import { fitted } from "./vision/under.js";
 import { Watcher, WHOLE } from "./vision/watcher.js";
 
 /** Seconds between two looks, and between the pictures of a search. */
@@ -166,6 +167,7 @@ export class StreamReader {
         this.on.onWide(g.getImageData(0, 0, ABOVE.w, ABOVE.h).data, wide, wide === "end" ? this.watcher.latest : this.watcher.done.length, fresh);
       }
       this.title(f, now, there);
+      this.settle(w, h);
       if (there) {
         this.seen = now;
         this.tries = 0;
@@ -175,6 +177,16 @@ export class StreamReader {
     if (!this.busy && now >= this.next && (!this.rect || now - this.seen > GONE)) this.shot(f, now, w, h);
     this.spent = clock() - now;
     this.on.onLook?.();
+  }
+  /** The line under the clock tells the game's place better than the search did (1.9.8): from the next picture on. */
+  settle(w, h) {
+    const m = this.watcher.cur, better = m?.fit && fitted(/** @type {any} */ (this.rect), m.fit);
+    if (!m?.fit) return;
+    m.fit = null;
+    if (!better) return;
+    this.rect = better;
+    m.under = null;
+    keep(w, h, better);
   }
   /** Before a match the game writes the name of its map (1.9.7). */
   title(f, now, there) {

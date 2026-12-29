@@ -13,6 +13,7 @@ import { settle } from "./settle.js";
 import { Cards, mapOpen } from "./names.js";
 import { JUDGES, Jury } from "./judge.js";
 import { Instant } from "./instant.js";
+import { Light } from "./light.js";
 
 /** A clock less sure than this is not one. */
 const SURE = 0.85;
@@ -127,6 +128,8 @@ export class Watcher {
     this.latest = -1;
     /** The match whose judges are awaited, and since when. @type {{ raw: any, at: number, jury: Jury } | null} */
     this.verdict = null;
+    /** What a pale or a dark video does to every picture (1.9.8). */
+    this.light = new Light();
     /** How long the match may leave the picture before it is over (1.9.7): less when nobody can cut to something else. */
     this.left = LEFT;
     /** The picture does not change at all: since when, what it is, and the one a match ended on. */
@@ -152,16 +155,18 @@ export class Watcher {
   }
 
   /**
-   * One picture. @param {number} wall seconds of this PC @param {(area: { x: number, y: number, w: number, h: number }) => Uint8ClampedArray} crop a part of the
+   * One picture. @param {number} wall seconds of this PC @param {(area: { x: number, y: number, w: number, h: number }) => Uint8ClampedArray} given a part of the
    * game's picture, in a 1280 x 720 one
    * @returns {boolean} whether the strip is there
    */
-  look(wall, crop) {
-    const strip = crop(STRIP), sum = sumOf(strip);
+  look(wall, given) {
+    const as = given(STRIP), sum = sumOf(as);
     // Still the last picture of a video whose match was given.
     if (sum === this.frozen.end) return true;
     this.frozen.end = NaN;
-    const c = readClock(strip), sec = c && c.sure > SURE ? c.sec : null, had = this.flow.sec;
+    const c = readClock(as), sec = c && c.sure > SURE ? c.sec : null, had = this.flow.sec;
+    if (sec !== null) this.light.see(as, sec);
+    const crop = (/** @type {{ x: number, y: number, w: number, h: number }} */ a) => this.light.fix(given(a)), strip = this.light.fix(as);
     this.sec = sec;
     if (sec === null && this.verdict && !this.cur && wall - this.opened > CARDS) {
       this.opened = wall;

@@ -19,7 +19,7 @@ import { complete, filmOfAny, ruleSeen, sameMatch } from "../ui/js/vision/watche
 import { inkHex } from "../ui/js/vision/ink.js";
 import { gunOf } from "../ui/js/vision/icons.js";
 import { airLang, knownNames } from "./studio_api.ts";
-import { cleanCard, currentGame, fillFromPicture, leftTeam, onMap, type Seen, setFromHistory, type Show, type Side, turnRead, withGame, wonBy } from "./show.ts";
+import { byHand, cleanCard, currentGame, fillFromPicture, forgetGame, leftTeam, onMap, openGame, type Seen, setFromHistory, type Show, type Side, turnRead, withGame, wonBy } from "./show.ts";
 
 /** The match a name was written for begins within this long. */
 const NAMED_MS = 45_000;
@@ -35,15 +35,21 @@ export type Fact = { id: string; t: number; side: Side | null; text: string; wei
 type Four = { side: Side; weapons: ({ name: string; img: string | null; special: string | null } | null)[]; names: string[]; up: number; ready: number; left: number | null };
 export type Match = { t: number; still: boolean; rule: Rule | null; stageName: string | null; four: [Four, Four]; sure: boolean };
 /** A match read on the picture and put on the score, until the history has it; `won`: which four of the picture won, the ones on the left being 0. */
-type Counted = { at: string; key: string | null; raw: Over["raw"]; like: (Record<string, number> | null)[]; deaths: number[]; len: number; turf: boolean; won: 0 | 1 | null };
+type Counted = { at: string; key: string | null; raw: Over["raw"]; like: (Record<string, number> | null)[]; deaths: number[]; len: number; turf: boolean; won: 0 | 1 | null; /** the caster said it was no map of the set */ out?: boolean };
 /** Matches read and still waiting for the history. */
 const WAITING = 12;
+/** The scenes a match that begins puts an end to. */
+const BREAKS = ["between", "teams", "start", "pause"];
 
 export class Reading {
   /** The caster said that the two teams are the other way round, for the match on screen. */
   turned = false;
-  /** A match that is over, and nobody can tell from the picture who won it. */
-  asked: { seen: Seen; first: Side } | null = null;
+  /** What was read of the maps that wait for their winner, each known by when it ended (1.9.8). */
+  private waiting: { seen: Seen; first: Side }[] = [];
+  /** The mode and the stage SPLATS put on a map by itself: they give way to what it sees later. */
+  private mine = new Map<number, Pick<Seen, "rule" | "stageId">>();
+  /** One match goes on the score after the other. */
+  private work: Promise<unknown> = Promise.resolve();
   facts: Fact[] = [];
   /** The match being commented, for the page of the studio. */
   match: Match | null = null;
@@ -76,9 +82,30 @@ export class Reading {
   }
   /** Another set: its teams wear their own colours until its first match is on the picture. */
   fresh() {
-    this.inks = this.asked = null;
+    this.inks = null;
     this.turned = false;
     this.counted = [];
+    this.waiting = [];
+    this.mine.clear();
+  }
+  /** The first map that waits for its winner, and what was read of it: nothing any more once SPLATS was closed meanwhile. */
+  get asked(): { n: number; seen: Seen | null; first: Side | null } | null {
+    const s = this.show(), n = s && openGame(s);
+    if (!s || n === null) return null;
+    const w = this.waiting.find((x) => x.seen.at === s.games[n].at);
+    return { n, seen: w?.seen ?? null, first: w?.first ?? null };
+  }
+  /** The mode and the stage seen go on that map. What SPLATS had put there itself gives way (1.9.8), never what was chosen. */
+  private on(acc: string, i: number, m: Pick<Seen, "rule" | "stageId">): Show {
+    const s = this.show()!, base = this.loose(s, i, m), next = onMap(base, i, m), was = this.mine.get(i), g = next.games[i], from = base.games[i];
+    // A map planned for later came first: it is the caster's, not ours.
+    if (next.games.every((x, k) => k === i || x === base.games[k])) this.mine.set(i, { rule: from.rule === null ? g.rule : was?.rule ?? null, stageId: from.stageId === null ? g.stageId : was?.stageId ?? null });
+    else this.mine.delete(i);
+    return g.rule === s.games[i].rule && g.stageId === s.games[i].stageId ? s : this.studio.write(acc, next);
+  }
+  private loose(s: Show, i: number, m: Pick<Seen, "rule" | "stageId">): Show {
+    const g = s.games[i], w = this.mine.get(i);
+    return withGame(s, i, { rule: w && m.rule && g.rule === w.rule ? null : g.rule, stageId: w && m.stageId && g.stageId === w.stageId ? null : g.stageId });
   }
   /** Whose team is on the left. */
   private first(s: Show, m: Pick<Seen, "players">, known: { a: string[]; b: string[] }) {
@@ -108,13 +135,15 @@ export class Reading {
   private ahead = false;
   private namedAt = 0;
   /** The game wrote the name of the next map (1.9.7). */
-  named(no: number, at = Date.now()) {
-    this.ground = Object.assign(new Above(rest), { no });
+  async named(no: number, at = Date.now()) {
+    const ground = this.ground = Object.assign(new Above(rest), { no });
     this.started = false;
     this.ahead = true;
     this.namedAt = at;
+    // The match that has just ended goes on its own map first.
+    await this.work;
     const acc = this.app.accountId, s = this.show(), i = s && this.wanted ? currentGame(s) : null;
-    if (acc && s && i !== null) this.studio.write(acc, onMap(s, i, { rule: null, stageId: stageIdOf(no) }));
+    if (acc && i !== null && this.ground === ground) this.on(acc, i, { rule: null, stageId: stageIdOf(no) });
   }
   /** The stage may be on the picture, whole and from above. */
   async wide(px: Uint8ClampedArray, when: "start" | "end") {
@@ -129,16 +158,16 @@ export class Reading {
     this.looking = true;
     try {
       if (!(await g.see(px, await this.stages(), when)) || g !== this.ground) return;
+      await this.work;
       const acc = this.app.accountId, s = this.show(), stageId = stageIdOf(g.no!);
       if (!acc || !s || !this.wanted) return;
       if (when === "start") {
         const i = currentGame(s);
-        if (i !== null) this.studio.write(acc, onMap(s, i, { rule: null, stageId }));
-      } else if (this.asked) this.asked.seen.stageId ??= stageId;
-      else {
-        // Behind the result: the map that has just been counted.
+        if (i !== null) this.on(acc, i, { rule: null, stageId });
+      } else {
+        // Behind the result: the map that has just been played.
         const i = s.games.findLastIndex((x) => x.read);
-        if (i >= 0 && !s.games[i].stageId) this.studio.write(acc, onMap(s, i, { rule: null, stageId }));
+        if (i >= 0 && !s.games[i].stageId) this.on(acc, i, { rule: null, stageId });
       }
     } finally {
       this.looking = false;
@@ -152,14 +181,22 @@ export class Reading {
     if (!this.ahead || (!start && Date.now() - this.namedAt > NAMED_MS)) this.ground = new Above(rest);
     this.ahead = false;
     this.turned = false;
-    this.asked = null;
     this.facts = [];
     this.said.clear();
     const s = this.show();
     if (!s?.onAir || s.kind !== "set" || !this.app.accountId) return;
-    // The game is back on: so is its scene, when the studio changes scenes by itself.
-    if (start && s.look.auto && s.look.autoScene && ["between", "teams", "start", "pause"].includes(s.scene)) this.studio.scene(this.app.accountId, "live", new Date()).catch((e) => this.app.log.warn("the studio did not follow the match", e));
+    if (start) this.back();
     if (this.casting()) this.follow();
+  }
+  /** The match has been there for a few seconds, seen from its start or not (1.9.8): it is on, unless it is one already counted that is shown again. */
+  going() {
+    const raw = this.app.live.live.sofar()?.raw;
+    if (!raw || !this.counted.some((c) => sameMatch(c.raw, raw))) this.back();
+  }
+  /** The game is back on: so is its scene, when the studio changes scenes by itself. */
+  private back() {
+    const acc = this.app.accountId, s = this.show();
+    if (acc && s?.onAir && s.kind === "set" && s.look.auto && s.look.autoScene && BREAKS.includes(s.scene)) this.studio.scene(acc, "live", new Date()).catch((e) => this.app.log.warn("the studio did not follow the match", e));
   }
   /** While somebody comments, the match is followed second after second. */
   follow(): true {
@@ -190,9 +227,8 @@ export class Reading {
     if (!sc || v.mode !== "watch") return; // it has only just started, or it has just ended
     const loc = new Localizer(this.app.repo.lexicon(), this.app.settings().lang), guns = sc.weapons, names = sc.names, i = currentGame(s);
     const players = guns.map((weaponId, place) => ({ place, name: names[place], weaponId })), first = this.first(s, { players: players as Seen["players"] }, this.known(s)), side = (k: 0 | 1) => (k ? other(first.side) : first.side);
-    // The line is the same in two modes: what was planned decides, until a goal is seen.
-    const now = i === null ? null : s.games[i], rule = sc.rule, sureRule = !sc.key && rule === "tower" && now?.rule === "rainmaker" ? null : rule;
-    if (i !== null && now && sureRule && !now.rule && s.look.auto && s.onAir) this.studio.write(acc, onMap(s, i, { rule: sureRule, stageId: null }));
+    const now = i === null ? null : s.games[i], rule = sc.rule;
+    if (i !== null && rule && rule !== now?.rule && s.look.auto && s.onAir) this.on(acc, i, { rule, stageId: null });
     const kit = this.app.repo.kitOf(acc), special = (id: string) => loc.name("special", kit(id)?.specialId ?? "", "") || null;
     const weapon = (id: string | null) => (id ? { name: loc.name("weapon", id, ""), img: loc.img("weapon", id), special: special(id) } : null), stageId = sc.stageId ?? now?.stageId ?? null;
     const four = ([0, 1] as const).map((k): Four => {
@@ -200,7 +236,7 @@ export class Reading {
       return { side: side(k), weapons: at.map((p) => weapon(guns[p])), names: at.map((p) => names[p]), up: at.filter((p) => !v.places[p].down).length, ready: at.filter((p) => v.places[p].ready).length, left: v.counts[k] };
     });
     this.wear(s, sc.film.ink ?? [null, null], first.side);
-    this.match = { t: v.t, still: v.still, rule: !sc.key && rule === "tower" && now?.rule === "rainmaker" ? "rainmaker" : rule, stageName: stageId ? loc.name("stage", stageId, "") || null : null, four: four as [Four, Four], sure: first.sure };
+    this.match = { t: v.t, still: v.still, rule, stageName: stageId ? loc.name("stage", stageId, "") || null : null, four: four as [Four, Four], sure: first.sure };
     const air = new Localizer(this.app.repo.lexicon(), airLang(this.app, s)), words = dict(air.lang).sit as Record<string, string>, team = (k: Side) => s[k].name || dict(air.lang).studio[k === "a" ? "teamA" : "teamB"];
     const facts = sc.list.filter((x) => x.weight >= 0.42).map((x): Fact => {
       const of = x.side === null ? null : side(x.side as 0 | 1), who = x.k === null ? "" : names[x.k] || (guns[x.k] ? air.name("weapon", guns[x.k]!, "") : ""), one = words[`${x.id}One`];
@@ -232,18 +268,24 @@ export class Reading {
   }
 
   /** A match has ended on screen. */
-  async over(m: Over) {
+  over(m: Over): Promise<void> {
     this.match = null;
+    // Its own stage: the name of the next one may be written before its weapons are compared.
+    const stageId = this.ground.no ? stageIdOf(this.ground.no) : null, done = this.work.then(() => this.ended(m, stageId));
+    this.work = done.catch(() => {});
+    return done;
+  }
+  private async ended(m: Over, stageId: string | null) {
     const acc = this.app.accountId, s = this.show();
     if (!acc || !s || !this.wanted || s.scene === "end") return;
-    // Shown again between two maps, it is on the score already.
-    if (this.counted.some((c) => sameMatch(c.raw, m.raw) && s.games.some((g) => (c.key ? g.key === c.key : g.at === c.at)))) return;
+    // Shown again between two maps, it is on the score already, or the caster said it was none of them.
+    if (this.counted.some((c) => sameMatch(c.raw, m.raw) && (c.out || s.games.some((g) => (c.key ? g.key === c.key : g.at === c.at))))) return void (await this.rest(acc, s));
     const art = await this.app.live.pictures(), like = await this.app.live.live.likes(m.raw), guns = like.map((l) => gunOf(l)), made = filmOfAny(m.raw, { turf: m.turf, guns, art });
     if (!made) return;
     const { film, len, who, L } = made, loc = new Localizer(this.app.repo.lexicon(), this.app.settings().lang), tags = namesOf({ cards: m.cards, words: m.commented ? [] : m.words }, { kills: film.eyes?.kills ?? [], who: m.commented ? null : who, L, down: film.down }).tags, names = this.names(tags);
-    const counts: Seen["left"] = m.turf ? [null, null] : [left(film, 0, len) ?? (m.raw.kind ? 100 : null), left(film, 1, len) ?? (m.raw.kind ? 100 : null)], i = currentGame(s), planned = i === null ? null : s.games[i].rule, rule = ruleSeen(m.raw) as Rule | null;
+    const counts: Seen["left"] = m.turf ? [null, null] : [left(film, 0, len) ?? (m.raw.kind ? 100 : null), left(film, 1, len) ?? (m.raw.kind ? 100 : null)], rule = ruleSeen(m.raw) as Rule | null;
     const seen: Seen = {
-      at: new Date(m.endedAt).toISOString(), rule: rule === "tower" && planned === "rainmaker" ? "rainmaker" : rule, stageId: this.ground.no ? stageIdOf(this.ground.no) : null, sec: Math.round(len), left: counts, winner: wonBy(counts),
+      at: new Date(m.endedAt).toISOString(), rule, stageId, sec: Math.round(len), left: counts, winner: wonBy(counts),
       players: guns.map((weaponId, place) => ({ place, name: names[place], weaponId, weaponName: loc.name("weapon", weaponId ?? "", ""), ...(complete(m.raw, film) ? { deaths: film.down[place].length, specials: thrown(film, place) } : { deaths: null, specials: null }) })),
     };
     const first = this.first(s, { players: guns.map((weaponId, place) => ({ place, name: names[place], weaponId })) as Seen["players"] }, this.known(s)).side;
@@ -261,19 +303,29 @@ export class Reading {
     // Nobody won on the counters, or the picture left before the end: only the caster knows. Of your own match, SplatNet will say it.
     if (seen.winner === null || !m.whole) {
       if (!m.commented) return;
-      this.asked = { seen, first };
-      return this.studio.tell();
+      const hand = byHand(s, seen.at);
+      return hand ? await this.count(acc, s, { ...seen, winner: hand.winner === first ? 0 : 1 }, first) : await this.wait(acc, s, seen, first);
     }
     await this.count(acc, s, seen, first);
+  }
+  /** Nobody can tell who won: the map was played all the same (1.9.8). The set goes on with the next one, and this one waits for its winner. */
+  private async wait(acc: string, s: Show, seen: Seen, first: Side) {
+    const i = currentGame(s);
+    if (i === null) return this.studio.tell();
+    const g = fillFromPicture(this.on(acc, i, seen), { ...seen, winner: 0 }, first, i)?.games[i];
+    if (!g) return;
+    this.waiting = [...this.waiting, { seen, first }].slice(-WAITING);
+    await this.put(acc, withGame(this.show()!, i, { ...g, winner: null, ko: false, open: true }));
   }
   /** The judges have shown who won (1.9.7): they answer the question, or put the point where it belongs when the counters were badly read. */
   async judged(raw: Over["raw"], won: 0 | 1 | null, share: number) {
     const acc = this.app.accountId, s = this.show(), c = this.counted.find((x) => x.raw === raw);
     if (!acc || !s || !c || c.key || won === null) return;
-    if (this.asked?.seen.at === c.at) {
+    const w = this.waiting.find((x) => x.seen.at === c.at), n = s.games.findIndex((g) => g.open && g.at === c.at);
+    if (w && n >= 0) {
       // All of the bar is a knockout, or a side without a point.
-      const left = this.asked.seen.left, ko = share > 0.99 || share < 0.01;
-      return await this.count(acc, s, { ...this.asked.seen, winner: won, left: ko && left[won] !== null && left[won]! <= 20 ? (won ? [left[0], 0] : [0, left[1]]) : left }, this.asked.first);
+      const left = w.seen.left, ko = share > 0.99 || share < 0.01;
+      return await this.count(acc, s, { ...w.seen, winner: won, left: ko && left[won] !== null && left[won]! <= 20 ? (won ? [left[0], 0] : [0, left[1]]) : left }, w.first, n);
     }
     if (c.won === null || c.won === won) return;
     const i = s.games.findIndex((g) => g.read && g.at === c.at), g = s.games[i];
@@ -281,18 +333,33 @@ export class Reading {
     c.won = won;
     this.studio.write(acc, withGame(s, i, { winner: other(g.winner!) }));
   }
-  private async count(acc: string, s: Show, seen: Seen, first: Side) {
-    const next = fillFromPicture(s, seen, first);
-    this.asked = null;
+  /** `n`: the map it was read for, when it waited for its winner. */
+  private async count(acc: string, s: Show, seen: Seen, first: Side, n: number | null = null) {
+    const i = n ?? currentGame(s), next = fillFromPicture(i === null ? s : this.loose(s, i, seen), seen, first, n);
     if (!next) return this.studio.tell();
     const c = this.counted.find((x) => x.at === seen.at);
     if (c) c.won = seen.winner;
-    await this.put(acc, next);
+    // Answered while the next match is on: its scene stays.
+    if (n === null) await this.put(acc, next);
+    else this.studio.write(acc, next);
+    this.answered();
   }
   private async put(acc: string, next: Show) {
-    this.asked = null;
     this.studio.write(acc, next);
-    if (next.look.autoScene && next.scene === "live") await this.studio.scene(acc, "between", new Date());
+    await this.rest(acc, next);
+  }
+  /** Between two maps. */
+  private async rest(acc: string, s: Show) {
+    if (s.look.autoScene && s.scene === "live") await this.studio.scene(acc, "between", new Date());
+  }
+  /** Maps that waited have their winner, however it came: the history can bring its own figures later. */
+  answered() {
+    const s = this.show();
+    this.waiting = this.waiting.filter((w) => {
+      const g = s?.games.find((x) => x.at === w.seen.at), c = this.counted.find((x) => x.at === w.seen.at);
+      if (g?.winner && c) c.won = g.winner === w.first ? 0 : 1;
+      return !!g?.open;
+    });
   }
 
   /** The match of the history a match read is: the eight weapons, how many times each went down, how long it lasted. */
@@ -305,9 +372,9 @@ export class Reading {
   correct(acc: string, s: Show): Show {
     let next = s;
     for (const c of this.counted) {
-      const i = c.key ? -1 : next.games.findIndex((g) => g.read && g.at === c.at), g = next.games[i];
-      if (!g || c.won === null) continue;
-      const hit = this.find(acc, c), first = (c.won === 0) === (g.winner === "a") ? "a" : "b", set = hit && setFromHistory(next, i, hit.match, hit.swapped ? other(first) : first);
+      const i = c.key ? -1 : next.games.findIndex((g) => g.read && g.at === c.at), g = next.games[i], first = g?.open ? this.waiting.find((w) => w.seen.at === c.at)?.first : !g || c.won === null ? null : (c.won === 0) === (g.winner === "a") ? "a" : "b";
+      if (!first) continue;
+      const hit = this.find(acc, c), set = hit && setFromHistory(next, i, hit.match, hit.swapped ? other(first) : first);
       if (!set) continue;
       c.key = hit.match.key;
       next = set;
@@ -315,14 +382,22 @@ export class Reading {
     return next;
   }
 
-  /** The caster answers: that team won the match that has just ended. */
+  /** The caster answers: that team won the first map that waits. */
   async answer(side: Side) {
     const acc = this.app.accountId, s = this.show(), a = this.asked;
-    if (acc && s && a) await this.count(acc, s, { ...a.seen, winner: side === a.first ? 0 : 1 }, a.first);
+    if (!acc || !s || !a) return;
+    if (a.seen && a.first) await this.count(acc, s, { ...a.seen, winner: side === a.first ? 0 : 1 }, a.first, a.n);
+    else this.studio.write(acc, withGame(s, a.n, { winner: side, open: false }));
   }
+  /** It was no map of the set: that one is in play again, without what was read of it. */
   skip() {
-    this.asked = null;
-    this.studio.tell();
+    const acc = this.app.accountId, s = this.show(), a = this.asked;
+    if (!acc || !s || !a) return this.studio.tell();
+    const c = this.counted.find((x) => x.at === s.games[a.n].at), g = s.games[a.n], w = this.mine.get(a.n);
+    if (c) c.out = true;
+    this.mine.delete(a.n);
+    this.studio.write(acc, withGame(forgetGame(s, a.n), a.n, { rule: w && g.rule === w.rule ? null : g.rule, stageId: w && g.stageId === w.stageId ? null : g.stageId }));
+    this.answered();
   }
   /** The two teams are the other way round: in the match on screen, else in the last one counted. */
   turn() {
@@ -334,7 +409,7 @@ export class Reading {
 
   /** What the page of the studio shows of it. */
   state() {
-    const s = this.show(), live = this.app.live, i = s ? s.games.findLastIndex((g) => g.read) : -1, v = live.live.view();
+    const s = this.show(), live = this.app.live, i = s ? s.games.findLastIndex((g) => g.read && g.winner) : -1, v = live.live.view(), a = this.asked;
     // Somebody looks at it: what is watched is followed, on air or not.
     if (v.mode === "watch" && s?.kind === "set") this.follow();
     const m = this.match, now = v.mode === "watch" && m ? {
@@ -345,7 +420,7 @@ export class Reading {
       on: live.prefs().on, obs: live.link.state, mode: live.live.mode, casting: this.casting(), match: now, facts: this.facts, inks: this.inks,
       /** Why the match on screen would not be counted; null when it will be. */
       not: !s || s.kind !== "set" ? null : !s.look.auto ? "auto" : !s.onAir ? "air" : s.scene === "end" ? "end" : null,
-      asked: this.asked ? { left: this.asked.seen.left, sec: this.asked.seen.sec } : null, last: s && i >= 0 ? { n: i + 1, winner: s.games[i].winner, a: s.games[i].a, b: s.games[i].b, ko: s.games[i].ko, sec: s.games[i].sec } : null,
+      asked: a ? { n: a.n + 1, left: a.seen?.left ?? null, sec: s!.games[a.n].sec } : null, last: s && i >= 0 ? { n: i + 1, winner: s.games[i].winner, a: s.games[i].a, b: s.games[i].b, ko: s.games[i].ko, sec: s.games[i].sec } : null,
     };
   }
 }

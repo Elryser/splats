@@ -3168,7 +3168,6 @@
     "readPlay": "Tu joues : rien ne s'affiche avant la fin du match.",
     "readTurn": "C'est l'inverse",
     "readUnsure": "Qui est à gauche ? SPLATS n'a rien vu qui le dise : corrige ici si c'est l'inverse.",
-    "readAsk": "Match fini, mais les compteurs ne disent pas qui gagne. Qui a gagné ?",
     "readSkip": "Ne pas compter",
     "readLast": "Map {n} lue à l'écran : {team} gagne, {score}, en {time}.",
     "readFacts": "Montrer tout seul les grands moments à l'antenne",
@@ -3243,7 +3242,9 @@
         "linkedOne": "{n} image n'est pas dans le fichier : incorpore-la dans ton logiciel, puis exporte de nouveau."
       },
       "logo": "Logo"
-    }
+    },
+    "readAsk": "Map {n} finie, mais les compteurs ne disent pas qui gagne. Qui a gagné ?",
+    "readOpen": "Qui a gagné ?"
   },
   "ach": {
     "n": {
@@ -6052,9 +6053,6 @@
     "still": "L'image ne bouge plus",
     "stillHelp": "La vidéo est en pause, ou sa fenêtre est entièrement cachée. Laisses-en dépasser un bout, même petit.",
     "miniHelp": "Les deux équipes, toujours au-dessus des autres fenêtres : le stream reste en grand, même avec un seul écran.",
-    "quiet": "Tu es en train de jouer",
-    "quietHelp": "SPLATS lit sans rien montrer, au cas où ce serait ton match. Tout s'affiche à la fin.",
-    "notMe": "Ce n'est pas mon match",
     "small": "Le jeu est petit dans la fenêtre. Agrandis le lecteur pour que SPLATS lise aussi les jauges de spécial.",
     "seen": "déjà lu",
     "teamA": "Première équipe",

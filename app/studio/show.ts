@@ -25,6 +25,8 @@ export type ShowGame = {
   players: SeenPlayer[] | null;
   /** Counted by SPLATS from the game's picture (1.9.6), until SplatNet has it. */
   read: boolean;
+  /** Played, and nobody can tell from the picture who won it (1.9.8): the next map is in play all the same, and this one waits for an answer. */
+  open: boolean;
 };
 export type SeenPlayer = ResultPlayer & { side: Side };
 /** `players`: the names given by hand, none for those of the private battles; the four who start, then the substitutes (1.9.7). */
@@ -78,7 +80,7 @@ const LOGO = /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/, LOGO_MAX = 
 const MAX_MOMENTS = 200;
 
 export const needed = (bo: number) => (bo + 1) / 2;
-const noGame = (): ShowGame => ({ rule: null, stageId: null, winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null, read: false });
+const noGame = (): ShowGame => ({ rule: null, stageId: null, winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null, read: false, open: false });
 const LOOK: Look = {
   style: "block", photo: true, flip: false, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, facts: false, inks: true, skin: null, round: 100, solid: 94, session: true, xp: true, last: true, goal: true, pop: true, set: true, ach: true, lang: "",
 };
@@ -102,11 +104,11 @@ const cleanTeam = (raw: unknown, cur: ShowTeam): ShowTeam => {
   };
 };
 const cleanGame = (raw: unknown): ShowGame => {
-  const g = obj(raw), winner = g.winner === "a" || g.winner === "b" ? g.winner : null;
+  const g = obj(raw), winner = g.winner === "a" || g.winner === "b" ? g.winner : null, open = !winner && g.open === true, played = !!winner || open;
   const players = (Array.isArray(g.players) ? g.players : []).slice(0, 8).map(obj).filter((p) => p.side === "a" || p.side === "b").map((p) => ({ ...cleanPlayer(p as unknown as ResultPlayer), side: p.side as Side }));
   return {
     rule: RULES.find((r) => r === g.rule) ?? null, stageId: text(g.stageId, 80) || null, winner,
-    a: winner ? count(g.a) : null, b: winner ? count(g.b) : null, ko: !!winner && g.ko === true, sec: winner ? count(g.sec) : null, key: winner ? text(g.key, 120) || null : null, at: winner ? date(g.at) : null, players: winner && players.length ? players : null, read: !!winner && g.read === true,
+    a: played ? count(g.a) : null, b: played ? count(g.b) : null, ko: !!winner && g.ko === true, sec: played ? count(g.sec) : null, key: winner ? text(g.key, 120) || null : null, at: played ? date(g.at) : null, players: played && players.length ? players : null, read: played && g.read === true, open,
   };
 };
 const fit = (games: ShowGame[], bo: number) => Array.from({ length: bo }, (_, i) => games[i] ?? noGame());
@@ -168,19 +170,27 @@ export const winnerOf = (s: Show): Side | null => {
 };
 /** The map in play or to come; null once the set is won. */
 export const currentGame = (s: Show): number | null => {
-  const i = winnerOf(s) ? -1 : s.games.findIndex((g) => !g.winner);
+  const i = winnerOf(s) ? -1 : s.games.findIndex((g) => !g.winner && !g.open);
   return i < 0 ? null : i;
 };
+/** The first map that was played without anybody saying who won it (1.9.8). */
+export const openGame = (s: Show): number | null => {
+  const i = s.games.findIndex((g) => g.open);
+  return i < 0 ? null : i;
+};
+/** That map was never played: it is in play again. */
+export const forgetGame = (s: Show, i: number): Show => withGame(s, i, { winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null, read: false, open: false });
 export const withGame = (s: Show, i: number, g: Partial<ShowGame>): Show => ({ ...s, games: s.games.map((x, k) => (k === i ? { ...x, ...g } : x)) });
 
 export function giveGame(s: Show, side: Side, now: Date): Show {
-  const i = currentGame(s);
-  return i === null ? s : withGame(s, i, { winner: side, at: now.toISOString() });
+  // A map that waits for its winner comes first.
+  const o = openGame(s), i = currentGame(s);
+  return o !== null ? withGame(s, o, { winner: side, open: false }) : i === null ? s : withGame(s, i, { winner: side, at: now.toISOString() });
 }
 /** Takes back the last map won by that side. The map stays in the set, to play again. */
 export function undoGame(s: Show, side: Side): Show {
   const i = s.games.findLastIndex((g) => g.winner === side);
-  return i < 0 ? s : withGame(s, i, { winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null, read: false });
+  return i < 0 ? s : forgetGame(s, i);
 }
 
 /** The two teams change places on the score, or their colours. */
@@ -222,25 +232,27 @@ export function leftTeam(s: Show, m: Pick<Seen, "players">, known: { a: string[]
 }
 /** Given by hand this long before the picture told it: the same map. */
 const BY_HAND_MS = 90_000;
-/** A match read on the picture goes on its map. `first`: whose team was on the left. null: not on air, nothing to count, or nobody knows who won. */
-export function fillFromPicture(s: Show, m: Seen, first: Side): Show | null {
+/** The map whose point the caster gave just before the picture told it, or just after. */
+export const byHand = (s: Show, at: string) => s.games.find((v) => v.winner && !v.key && !v.read && v.at !== null && Math.abs(Date.parse(at) - Date.parse(v.at)) < BY_HAND_MS);
+/** A match read on the picture goes on its map. `first`: whose team was on the left; `on`: the map it was read for, when it waited for its winner. null: not on air, nothing to count, or nobody knows who won. */
+export function fillFromPicture(s: Show, m: Seen, first: Side, on: number | null = null): Show | null {
   if (!s.onAir || s.kind !== "set" || !s.look.auto || m.winner === null) return null;
   const second: Side = first === "a" ? "b" : "a", points = (n: number | null) => (n === null ? null : 100 - n), [x, y] = m.left.map(points);
   const g: Partial<ShowGame> = {
-    winner: m.winner === 0 ? first : second, a: first === "a" ? x : y, b: first === "a" ? y : x, ko: m.left.includes(0), sec: m.sec, read: true,
+    winner: m.winner === 0 ? first : second, a: first === "a" ? x : y, b: first === "a" ? y : x, ko: m.left.includes(0), sec: m.sec, read: true, open: false,
     players: m.players.filter((p) => p.weaponId || p.name).map((p) => ({ name: p.name, nameId: null, weaponId: p.weaponId ?? "", weaponName: p.weaponName, kills: null, assists: null, deaths: p.deaths, specials: p.specials, crown: false, side: p.place < 4 ? first : second })),
   };
   // The caster was faster: their word stays, the picture brings the rest.
-  const i = s.games.findIndex((v) => v.winner && !v.key && !v.read && v.at !== null && Math.abs(Date.parse(m.at) - Date.parse(v.at)) < BY_HAND_MS), n = i >= 0 ? i : currentGame(s);
+  const hand = byHand(s, m.at), i = hand ? s.games.indexOf(hand) : -1, n = on ?? (i >= 0 ? i : currentGame(s));
   if (n === null) return null;
-  const same = i < 0 || s.games[i].winner === g.winner;
+  const same = on !== null || i < 0 || s.games[i].winner === g.winner;
   return withGame(onMap(s, n, m), n, { ...g, ...(same ? {} : { winner: s.games[i].winner, a: g.b, b: g.a, players: g.players!.map((p) => ({ ...p, side: p.side === "a" ? "b" : "a" })) }), at: m.at });
 }
 /** The mode and the stage read, on the map in play: a later map that is the one being played comes first, and what was chosen before is never written over. */
 export function onMap(s: Show, i: number, m: Pick<Seen, "rule" | "stageId">): Show {
   const g = s.games[i], fits = (x: ShowGame) => (!m.rule || x.rule === m.rule) && (!m.stageId || x.stageId === m.stageId);
   let games = s.games;
-  const later = (m.rule && g.rule && g.rule !== m.rule) || (m.stageId && g.stageId && g.stageId !== m.stageId) ? games.findIndex((x, k) => k > i && !x.winner && x.rule && x.stageId && fits(x)) : -1;
+  const later = (m.rule && g.rule && g.rule !== m.rule) || (m.stageId && g.stageId && g.stageId !== m.stageId) ? games.findIndex((x, k) => k > i && !x.winner && !x.open && x.rule && x.stageId && fits(x)) : -1;
   if (later > 0) games = games.map((x, k) => (k === i ? s.games[later] : k === later ? s.games[i] : x));
   return withGame({ ...s, games }, i, { rule: games[i].rule ?? m.rule, stageId: games[i].stageId ?? m.stageId });
 }
@@ -258,14 +270,14 @@ export function setFromHistory(s: Show, i: number | null, m: Pick<NormalizedMatc
   if (n === null || s.games.some((g, k) => k !== n && g.key === m.key)) return null;
   const mineIsA = mine === "a";
   return withGame(onMap(s, n, m), n, {
-    rule: m.rule, stageId: m.stageId, winner: m.outcome === "win" ? mine : theirs, a: mineIsA ? m.myScore : m.theirScore, b: mineIsA ? m.theirScore : m.myScore, ko: !!m.knockout, sec: m.durationSec || null, key: m.key, at, read: false,
+    rule: m.rule, stageId: m.stageId, winner: m.outcome === "win" ? mine : theirs, a: mineIsA ? m.myScore : m.theirScore, b: mineIsA ? m.theirScore : m.myScore, ko: !!m.knockout, sec: m.durationSec || null, key: m.key, at, read: false, open: false,
     players: m.players.filter((p) => p.team === "mine" || p.team === "other1").map((p) => ({ ...cleanPlayer(p as unknown as ResultPlayer), side: p.team === "mine" ? mine : theirs })),
   });
 }
 /** A match that turns out not to be one of the set (SplatNet says it was no private battle) comes off the score. */
 export function dropRead(s: Show, endedAt: number): Show {
   const i = s.games.findIndex((g) => g.read && g.at !== null && Math.abs(Date.parse(g.at) - endedAt) < BY_HAND_MS);
-  return i < 0 ? s : withGame(s, i, { winner: null, a: null, b: null, ko: false, sec: null, at: null, players: null, read: false });
+  return i < 0 ? s : forgetGame(s, i);
 }
 
 /** When a battle began, from its key ("20261222T200200_…"). */
@@ -285,15 +297,15 @@ export function fillFromResult(s: Show, r: Result, first: Side): Show | null {
 /** Puts a battle on its map: the one given by hand while it was played, else the next one of the set. */
 function place(s: Show, m: { key: string; playedAt: string; rule: Rule; stageId: string }, g: Partial<ShowGame>): Show | null {
   // Given by hand while SplatNet had not sent it yet: the same map, now with its score and its players.
-  const byHand = s.games.findIndex((g) => g.winner && !g.key && g.at !== null && m.playedAt < g.at);
-  const i = byHand >= 0 ? byHand : currentGame(s);
+  const given = s.games.findIndex((g) => (g.winner || g.open) && !g.key && g.at !== null && m.playedAt < g.at);
+  const i = given >= 0 ? given : currentGame(s);
   if (i === null) return null;
   const same = (g: ShowGame) => g.rule === m.rule && g.stageId === m.stageId;
   let games = s.games;
   // Played earlier than planned: the two maps change places.
-  const later = same(games[i]) ? -1 : games.findIndex((g, k) => k > i && !g.winner && same(g));
+  const later = same(games[i]) ? -1 : games.findIndex((g, k) => k > i && !g.winner && !g.open && same(g));
   if (later > 0) games = games.map((g, k) => (k === i ? s.games[later] : k === later ? s.games[i] : g));
-  return withGame({ ...s, games }, i, { ...g, rule: m.rule, stageId: m.stageId, key: m.key, at: null, read: false });
+  return withGame({ ...s, games }, i, { ...g, rule: m.rule, stageId: m.stageId, key: m.key, at: null, read: false, open: false });
 }
 
 /** Another scene; the first one puts the show on air. `min`: a countdown, on the scenes where nothing is played. */

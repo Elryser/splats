@@ -5,10 +5,13 @@ import { Pace } from "../app/ui/js/vision/pace.js";
 import { STRIP } from "../app/ui/js/vision/hud.js";
 import { GAUGE } from "../app/ui/js/vision/gauge.js";
 import { FEED } from "../app/ui/js/vision/feed.js";
+import { ruleSeen } from "../app/ui/js/vision/watcher.js";
 import type { Film } from "../app/ui/js/vision/facts.js";
-import { draw, drawFeed, drawGauge, type Look, type Place } from "./vision_draw.ts";
+import { draw, drawFeed, drawGauge, drawTop, type Look, type Mode, type Place } from "./vision_draw.ts";
 import { deflateSync } from "node:zlib";
 
+// deno-lint-ignore no-explicit-any
+type Any = any;
 const W = 1280, H = 720;
 /** The game's picture as OBS gives it: only the parts that are read are drawn. */
 function bmp(parts: [Uint8ClampedArray, { x: number; y: number; w: number; h: number }][]): Uint8Array {
@@ -145,6 +148,45 @@ Deno.test("live: the source that shows the game is found by itself, and nothing 
   await no.go(2);
   assertEquals([off.live.mode, off.asked.length, no.live.mode, no.asked.length], ["off", 0, "no_obs", 0]);
   assertEquals(cleanLive({ on: 1, source: "", clips: "all" }), { on: false, source: null, clips: "none", voice: false });
+});
+
+/** A window as OBS gives it, `w` x `h`: a grey page, and the game at `r`, in parts of the smallest 16:9 picture that holds the window. */
+function page(w: number, h: number, r: { x: number; y: number; w: number }, crop: ReturnType<typeof drawTop>): Uint8Array {
+  const line = Math.ceil((w * 3) / 4) * 4, out = new Uint8Array(54 + line * h).fill(150), v = new DataView(out.buffer), V = Math.max(w, (h * 16) / 9), k = (r.w * V) / 1280, top = crop({ x: 0, y: 0, w: 1280, h: 180 });
+  out.set([0x42, 0x4d]);
+  v.setUint32(2, out.length, true), v.setUint32(10, 54, true), v.setUint32(14, 40, true), v.setInt32(18, w, true), v.setInt32(22, h, true), v.setUint16(26, 1, true), v.setUint16(28, 24, true);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const gx = (x + 0.5 - r.x * V) / k - 0.5, gy = (y + 0.5 - (r.y * V * 9) / 16) / k - 0.5;
+    if (gx < 0 || gy < 0 || gx > 1279 || gy > 719) continue;
+    const p = 54 + (h - 1 - y) * line + x * 3, i = Math.floor(gx), j = Math.floor(gy), f = gx - i, g = gy - j;
+    for (let c = 0; c < 3; c++) {
+      const at = (a: number, b: number) => (b < 180 ? top[(b * 1280 + Math.min(a, 1279)) * 4 + 2 - c] : 90);
+      out[p + c] = (at(i, j) * (1 - f) + at(i + 1, j) * f) * (1 - g) + (at(i, j + 1) * (1 - f) + at(i + 1, j + 1) * f) * g;
+    }
+  }
+  return out;
+}
+
+Deno.test("1.9.8: live: the game takes only a part of the window, or the window has another shape: it is found, and read like the others", async () => {
+  // A browser with its bars, the video in the middle of the page; a window without its title bar; a wide one.
+  for (const [w, h, r] of [[1280, 693, { x: 0.06, y: 0.12, w: 0.72 }], [1280, 690, { x: 0.02, y: 0, w: 0.96 }], [1280, 600, { x: 0.08, y: 0, w: 0.83 }]] as [number, number, { x: number; y: number; w: number }][]) {
+    let t = 0, n = 0;
+    const live = new Live({
+      shot: () => Promise.resolve(page(w, h, r, drawTop("tower" as Mode, { sec: Math.max(0, 299 - Math.floor(t)), places: UP.map((_, k) => (k === 5 && t >= 30 && t < 38 ? "down" : "up")), seed: ++n * 3, counts: [Math.max(40, 100 - Math.floor(t)), 100] }))),
+      sources: () => Promise.resolve([{ name: "Page", kind: "browser_source" }] as Source[]), linked: () => true, prefs: () => cleanLive({ on: true, source: "Page" }), known: () => [], film: () => null, art: () => Promise.resolve(new Map()), now: () => t, wall: () => 1_800_000_000_000 + t * 1000,
+    } as Deps);
+    let found = -1, seen: Any = null;
+    for (; t < 36; t = Math.round((t + 0.25) * 100) / 100) {
+      await live.look();
+      // The search goes on in the back.
+      await live.searching;
+      if (found < 0 && live.mode === "watch") found = t;
+      if (t === 34) seen = live.view();
+    }
+    const name = JSON.stringify([w, h, r, found]);
+    assert_(found >= 0 && found < 8, name);
+    assertEquals([seen.places.map((p: Any) => p.down).indexOf(true), Math.abs(seen.counts[0] - 66) <= 1, seen.counts[1], ruleSeen(live.sofar()!.raw)], [5, true, 100, "tower"], name);
+  }
 });
 
 Deno.test("the pace of the clock: a match never stops, never goes back; a picture badly read is not a replay", () => {

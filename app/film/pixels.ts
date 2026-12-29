@@ -3,9 +3,11 @@
 import { inflateSync } from "node:zlib";
 
 export type Area = { x: number; y: number; w: number; h: number };
+/** Where the game is in a picture of any shape (1.9.8): parts of the smallest 16:9 one that holds it, at the top left; x and w of its width, y of its height. */
+export type Place = { x: number; y: number; w: number };
 
 /** A picture of 24 or 32 bits a point, as Qt writes them; null when it is something else. */
-export function readBmp(b: Uint8Array): { w: number; h: number; crop: (a: Area) => Uint8ClampedArray } | null {
+export function readBmp(b: Uint8Array): { w: number; h: number; crop: (a: Area) => Uint8ClampedArray; part: (a: Area, r: Place) => Uint8ClampedArray; whole: () => Uint8ClampedArray } | null {
   if (b.length < 54 || b[0] !== 0x42 || b[1] !== 0x4d) return null;
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength), at = v.getUint32(10, true), w = v.getInt32(18, true), tall = v.getInt32(22, true), bits = v.getUint16(28, true), h = Math.abs(tall), n = bits / 8, line = Math.floor((bits * w + 31) / 32) * 4;
   if ((bits !== 24 && bits !== 32) || w <= 0 || h <= 0 || b.length < at + line * h) return null;
@@ -23,6 +25,40 @@ export function readBmp(b: Uint8Array): { w: number; h: number; crop: (a: Area) 
           out[q + 2] = b[p];
           out[q + 3] = 255;
         }
+      }
+      return out;
+    },
+    /** A part of the game placed at `r`, as a 1280 x 720 picture would show it; black where the picture ends. */
+    part(a, r) {
+      const out = new Uint8ClampedArray(a.w * a.h * 4), V = Math.max(w, (h * 16) / 9), k = (r.w * V) / 1280, X = r.x * V, Y = (r.y * V * 9) / 16;
+      const us = new Int32Array(a.w), fs = new Float32Array(a.w);
+      for (let x = 0; x < a.w; x++) {
+        const u = X + (a.x + x + 0.5) * k - 0.5;
+        us[x] = Math.floor(u);
+        fs[x] = u - us[x];
+      }
+      for (let y = 0; y < a.h; y++) {
+        const s = Y + (a.y + y + 0.5) * k - 0.5, j = Math.floor(s), g = s - j, up = at + (tall > 0 ? h - 1 - j : j) * line, low = j + 1 >= h ? up : at + (tall > 0 ? h - 2 - j : j + 1) * line;
+        for (let x = 0, q = y * a.w * 4; x < a.w; x++, q += 4) {
+          out[q + 3] = 255;
+          const i = us[x], f = fs[x];
+          if (j < 0 || j >= h || i < 0 || i >= w) continue;
+          const p = up + i * n, o = low + i * n, e = i + 1 >= w ? 0 : n, c1 = (1 - f) * (1 - g), c2 = f * (1 - g), c3 = (1 - f) * g, c4 = f * g;
+          out[q] = b[p + 2] * c1 + b[p + e + 2] * c2 + b[o + 2] * c3 + b[o + e + 2] * c4;
+          out[q + 1] = b[p + 1] * c1 + b[p + e + 1] * c2 + b[o + 1] * c3 + b[o + e + 1] * c4;
+          out[q + 2] = b[p] * c1 + b[p + e] * c2 + b[o] * c3 + b[o + e] * c4;
+        }
+      }
+      return out;
+    },
+    /** All of it. */
+    whole() {
+      const out = new Uint8ClampedArray(w * h * 4);
+      for (let y = 0, q = 0; y < h; y++) for (let x = 0, p = at + (tall > 0 ? h - 1 - y : y) * line; x < w; x++, p += n, q += 4) {
+        out[q] = b[p + 2];
+        out[q + 1] = b[p + 1];
+        out[q + 2] = b[p];
+        out[q + 3] = 255;
       }
       return out;
     },

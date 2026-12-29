@@ -14,8 +14,8 @@ import { lengthOf, settle } from "../ui/js/vision/settle.js";
 import { situations } from "../ui/js/vision/situations.js";
 import { filmOfAny, ruleSeen } from "../ui/js/vision/watcher.js";
 
-/** The film is made again this often at most; the mode is believed after that many seconds of match. */
-const FILM_MS = 900, RULE_S = 9, PLACES = [0, 1, 2, 3, 4, 5, 6, 7];
+/** The film is made again this often at most. */
+const FILM_MS = 900, PLACES = [0, 1, 2, 3, 4, 5, 6, 7];
 export type Stats = { kills: number | null; assists: number | null; deaths: number | null; specials: number | null };
 export type Scene = {
   /** Another number when anything of it has changed. */
@@ -77,7 +77,7 @@ export class Scenes {
   private anyone(m: { raw: Raw; turf: boolean; cards: Cards | null }, v: Watch, art: Map<string, Float32Array>): Omit<Scene, "n"> | null {
     const made = filmOfAny({ ...m.raw, eyes: null }, { turf: m.turf, guns: v.weapons, art });
     if (!made) return null;
-    const rule = m.raw.to - m.raw.from > RULE_S ? ruleSeen(m.raw) as Rule | null : null, tags = (m.cards?.names(null) ?? Array(8).fill(null)) as (Pic | null)[], pics = tags.some(Boolean) ? this.app.repo.namePics() : [];
+    const rule = ruleSeen(m.raw) as Rule | null, tags = (m.cards?.names(null) ?? Array(8).fill(null)) as (Pic | null)[], pics = tags.some(Boolean) ? this.app.repo.namePics() : [];
     return {
       key: null, L: made.L, turf: m.turf, rule, film: made.film, list: situations(made.film, { live: true, rule, roles: this.roles(v.weapons) }), weapons: v.weapons, names: tags.map((x) => (x && nameOf(pics, x)) || ""), tags,
       stats: Array(8).fill(null), me: null, stageId: this.app.studio.reading.stageId,

@@ -9,12 +9,9 @@ import { digest, teamOf } from "./store.ts";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
-/** The player is at it: a match is on in OBS, or the last one ended a moment ago and the next one may have begun. */
-const PLAYS_MS = 8 * 60_000;
-const playing = (app: App, acc: string) => app.live.live.view().mode === "play" || Date.now() - Date.parse(app.repo.lastMatchEnd(acc) ?? "") < PLAYS_MS;
 /** What is on screen, with names and pictures. Of a match being played: that it is being played, nothing else. `n`: the film so far the page has already. */
 export async function livePayload(app: App, acc: string, remote: boolean, n = -1) {
-  const v: LiveState = app.live.live.view(), p = app.live.prefs(), base = { on: p.on, kept: !!app.live.live.last, playing: playing(app, acc), ...(remote ? {} : { prefs: p, obs: app.live.link.state }) };
+  const v: LiveState = app.live.live.view(), p = app.live.prefs(), base = { on: p.on, kept: !!app.live.live.last, ...(remote ? {} : { prefs: p, obs: app.live.link.state }) };
   if (v.mode !== "watch") return { ...base, ...v };
   const loc = new Localizer(app.repo.lexicon(), app.settings().lang), row = (key: string) => {
     const m = app.repo.matchRows(acc, [key])[0];

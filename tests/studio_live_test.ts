@@ -26,7 +26,7 @@ async function studio(at: (t: number) => Partial<Look> | null, show: Record<stri
       return Promise.resolve(bmp(draw({ sec: 0, places: UP, map: !look, seed: ++seed, ...(look ?? {}) } as Look)));
     },
     sources: () => Promise.resolve([{ name: "Switch", kind: "dshow_input" }]), linked: () => true, prefs: () => cleanLive({ on: true, source: "Switch" }), known: () => [], film: () => null, art: () => Promise.resolve(new Map()),
-    now: () => t, wall: () => 1_800_000_000_000 + t * 1000, casting: () => r.casting(), onBegin: (start) => r.begin(start), onJudged: (raw, won, share) => void r.judged(raw, won, share), onWide: (px, when) => void r.wide(px, when), onOver: (m) => void (told = r.over(m)),
+    now: () => t, wall: () => 1_800_000_000_000 + t * 1000, casting: () => r.casting(), onBegin: (start) => r.begin(start), onGoing: () => r.going(), onJudged: (raw, won, share) => void r.judged(raw, won, share), onWide: (px, when) => void r.wide(px, when), onOver: (m) => void (told = r.over(m)),
   });
   Object.assign(app.live as Any, { live });
   const ask = async (path: string, body?: unknown) => {
@@ -108,8 +108,51 @@ Deno.test("a match being played shows nothing before its end; equal counters, an
   await e.go(80);
   assertEquals([e.show().games[0].winner, (await e.ask("/api/studio/read")).d.asked.left], [null, [100, 100]]);
   assertEquals((await e.ask("/api/studio/read", { side: "b" })).d.score, { a: 0, b: 1 });
-  assertEquals([e.r.asked, e.show().scene, e.show().games[0].a], [null, "teams", 0], "joined on the way: the scene is the caster's");
+  assertEquals([e.r.asked, e.show().scene, e.show().games[0].a], [null, "between", 0], "joined on the way, the match is on screen all the same (1.9.8)");
   e.app.close();
+});
+
+Deno.test("1.9.8: nobody can tell who won a map: the set goes on with the next one, and the answer goes to the right map, whenever it comes", async () => {
+  // A tie, a minute of break, then a knockout for the four on the right.
+  const s = await studio((t) => (t < 6 ? null : t < 46 ? { sec: Math.max(0, Math.ceil(46 - t)), places: UP, counts: [100, 100] } : match(100, 60, (m) => [100, Math.max(0, Math.round(100 - m * 1.8))])(t)), { own: null }), at = () => s.show().games.slice(0, 3).map((g) => [g.winner, g.open]);
+  await s.go(90);
+  assertEquals([at(), (await s.ask("/api/studio/read")).d.asked.n, s.show().scene], [[[null, true], [null, false], [null, false]], 1, "between"]);
+  await s.go(130);
+  assertEquals([s.show().scene, (await s.ask("/api/studio/read")).d.asked?.n], ["live", 1], "the next match has begun, and the question is still there");
+  await s.go(180);
+  assertEquals(at(), [[null, true], ["b", false], [null, false]]);
+  assertEquals((await s.ask("/api/studio/read", { side: "a" })).d.score, { a: 1, b: 1 });
+  assertEquals([at(), s.r.asked, s.show().games[0].sec! > 30], [[["a", false], ["b", false], [null, false]], null, true]);
+  s.app.close();
+});
+
+Deno.test("1.9.8: the point given by hand answers the question; a match that was not one of the set gives its map back", async () => {
+  const tie = (t: number) => (t < 6 || t >= 46 ? null : { sec: Math.max(0, Math.ceil(46 - t)), places: UP, counts: [100, 100] as [number, number] }), s = await studio(tie, { own: null });
+  await s.go(80);
+  await s.ask("/api/studio/game", { side: "b" });
+  assertEquals([s.show().games.slice(0, 2).map((g) => [g.winner, g.open]), s.r.asked], [[["b", false], [null, false]], null]);
+  s.app.close();
+  const e = await studio(tie, { own: null });
+  await e.go(80);
+  await e.ask("/api/studio/read", { skip: true });
+  assertEquals([e.show().games.slice(0, 2).map((g) => [g.winner, g.open, g.rule]), e.r.asked], [[[null, false, null], [null, false, null]], null]);
+  e.app.close();
+});
+
+Deno.test("1.9.8: what SPLATS had put on a map itself gives way to what it sees next; what the caster chose never does", async () => {
+  const s = await studio(() => null, { own: null }), r = s.r as Any, first = () => s.show().games[0];
+  await s.ask("/api/studio/scene", { scene: "live" });
+  await r.named(12);
+  await r.named(9);
+  assertEquals(first().stageId, stageIdOf(9), "the name of another map: the first one was not this match's");
+  await r.on(s.acc, 0, { rule: "zones", stageId: null });
+  await r.on(s.acc, 0, { rule: "tower", stageId: null });
+  assertEquals(first().rule, "tower");
+  await s.ask("/api/studio", { games: [{ rule: "clams", stageId: stageIdOf(3) }] });
+  await r.named(12);
+  await r.on(s.acc, 0, { rule: "tower", stageId: null });
+  assertEquals([first().rule, first().stageId], ["clams", stageIdOf(3)]);
+  s.app.close();
 });
 
 Deno.test("a stream that loads, a replay on pause or wound back: one match all along, counted once at its end", async () => {
@@ -154,7 +197,8 @@ Deno.test("what was read gives way to the match of the history, at once or as so
   // A tie: the question is asked, then the judges answer it.
   const tie = { ...raw, id: 2 }, at2 = new Date(1_800_000_600_000).toISOString();
   r.counted.push({ at: at2, key: null, raw: tie, like: [], deaths: [], len: 300, turf: false, won: null });
-  r.asked = { seen: { at: at2, rule: "clams", stageId: null, sec: 400, left: [100, 100], winner: null, players: [] }, first: "b" };
+  await r.wait(s.acc, s.show(), { at: at2, rule: "clams", stageId: null, sec: 400, left: [100, 100], winner: null, players: [] }, "b");
+  assertEquals([s.show().games[1].open, r.asked.n], [true, 1]);
   await r.judged(tie, 0, 1);
   assertEquals([r.asked, s.show().games[1].winner, s.show().games[1].rule], [null, "b", "clams"]);
   // They showed the other side for a map already counted: it changes hands.
@@ -167,7 +211,7 @@ Deno.test("the name of the map before a match fills the next map of the set, and
   const s = await studio(() => null, { own: null }), r = s.r as Any;
   await s.ask("/api/studio/scene", { scene: "live" });
   assert_(r.wanted, "the set counts by itself");
-  r.named(12);
+  await r.named(12);
   assertEquals([r.stageId, s.show().games.find((g) => !g.winner)!.stageId], [stageIdOf(12), stageIdOf(12)]);
   r.begin(true);
   assertEquals(r.stageId, stageIdOf(12), "the match it was written for");

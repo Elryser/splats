@@ -140,7 +140,7 @@ export async function render(root, ctx, arg) {
     const s = d.show, side = (k) => h("div", { class: "st-side", style: worn(k) }, h("span", { class: ["st-crest", s[k].logo ? "pic" : null] }, s[k].logo ? h("img", { src: s[k].logo, alt: "" }) : tagOf(teamName(k))), h("strong", {}, teamName(k)),
       d.canDrive ? h("div", { class: "st-pm" },
         h("button", { type: "button", "aria-label": S("minus", { team: teamName(k) }), disabled: !d.score[k], onClick: () => act("/game", { side: k, undo: true }) }, "−"),
-        h("button", { type: "button", "aria-label": S("plus", { team: teamName(k) }), disabled: d.current === null, onClick: () => act("/game", { side: k }) }, "+")) : null);
+        h("button", { type: "button", "aria-label": S("plus", { team: teamName(k) }), disabled: d.current === null && !d.read.asked, onClick: () => act("/game", { side: k }) }, "+")) : null);
     mount(scoreCard, h("div", { class: "st-vs" }, side("a"), h("b", { class: "st-num num" }, `${d.score.a} – ${d.score.b}`), side("b")),
       d.canDrive ? h("div", { class: "st-swap" }, h("button", { type: "button", class: "btn-small", "aria-pressed": String(s.look.flip), title: S("swapHelp"), onClick: () => act("/swap", { what: "sides" }) }, S("swapSides"), h("kbd", {}, "X")), h("button", { type: "button", class: "btn-small", onClick: () => act("/swap", { what: "colors" }) }, S("swapColors"))) : null,
       d.winner ? h("p", { class: "st-over" }, S("air.wins", { team: teamName(d.winner), x: d.score[d.winner], y: d.score[d.winner === "a" ? "b" : "a"] })) : null);
@@ -149,8 +149,8 @@ export async function render(root, ctx, arg) {
       d.score.a + d.score.b ? h("button", { type: "button", class: "btn-small", onClick: () => confirm(S("newSure")) && act("/new") }, S("newSet")) : null) : null),
       s.games.some((g) => g.rule || g.stageId || g.winner) ? h("ol", { class: "st-maps" }, s.games.map((g, i) => {
         const at = d.stages.find((x) => x.id === g.stageId);
-        return h("li", { class: [i === d.current ? "now" : null, !g.winner && d.winner ? "off" : null] }, h("span", { class: "st-thumb" }, mapPhoto(at?.img), h("i", { class: "num" }, i + 1)), h("div", {}, h("strong", {}, at?.name ?? "—"), h("small", {}, g.rule ? t(`rules.${g.rule}`) : S("ruleAny"))),
-          g.winner ? h("b", { class: "num", style: worn(g.winner) }, g.a !== null && g.b !== null ? (g.ko ? t("outcome.ko") : `${g.a} – ${g.b}`) : tagOf(teamName(g.winner))) : i === d.current ? h("span", { class: "st-best" }, S(s.onAir && s.scene === "live" ? "playing" : "air.next")) : null);
+        return h("li", { class: [i === d.current ? "now" : null, !g.winner && !g.open && d.winner ? "off" : null] }, h("span", { class: "st-thumb" }, mapPhoto(at?.img), h("i", { class: "num" }, i + 1)), h("div", {}, h("strong", {}, at?.name ?? "—"), h("small", {}, g.rule ? t(`rules.${g.rule}`) : S("ruleAny"))),
+          g.winner ? h("b", { class: "num", style: worn(g.winner) }, g.a !== null && g.b !== null ? (g.ko ? t("outcome.ko") : `${g.a} – ${g.b}`) : tagOf(teamName(g.winner))) : g.open ? h("span", { class: "st-best" }, S("readOpen")) : i === d.current ? h("span", { class: "st-best" }, S(s.onAir && s.scene === "live" ? "playing" : "air.next")) : null);
       })) : h("div", { class: "st-none" }, h("p", {}, S("nothing")), d.canDrive && !d.onPhone ? h("button", { type: "button", class: "btn-small primary", onClick: () => go("prep") }, S("prepare")) : null),
       watching() ? h("div", { class: "st-watch" }, d.read.on ? null : h("p", { class: "muted small-note" }, S("neutral")), d.canDrive ? [paste, pasteNote, h("p", { class: "muted small-note" }, S("resultHow"))] : null)
         : h("p", { class: "muted small-note" }, S(s.look.auto ? "autoOn" : "autoOff")));

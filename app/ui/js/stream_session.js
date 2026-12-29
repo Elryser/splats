@@ -1,6 +1,5 @@
 // The set being watched on a stream (1.9.5): it goes on whatever page of SPLATS is open. Each match is kept when it is over, in the set of its
-// two teams; one of the player's own is recognised and its film goes to it. While the player is in a session of their own, nothing of the match on
-// the picture is said before its end: it could be theirs.
+// two teams; one of the player's own is recognised and its film goes to it. What a stream shows is shown all the time (1.9.8), whatever the player does.
 import { api } from "./api.js";
 import { armoury, gunsNow, likes, tagsFor, weaponsOf } from "./film_scan.js";
 import { tagsOf } from "./film_reader.js";
@@ -14,8 +13,8 @@ import { situations } from "./vision/situations.js";
 import { settle } from "./vision/settle.js";
 import { crossed, holds, teamsOf } from "./vision/teams.js";
 
-/** Between two writings of the film so far, and two looks at whether the player is playing, in milliseconds. */
-const FILM = 1000, PLAYS = 12_000;
+/** Between two writings of the film so far, in milliseconds. */
+const FILM = 1000;
 /** The weapons are looked at again when that many pictures of the match were seen. */
 const GUNS = [7, 14, 24, 40, 70, 150, 400, 900, 1600];
 /** Seen for less than this part, or shorter than this in seconds, a match is not kept. */
@@ -42,9 +41,8 @@ const session = {
   /** What the engine says of the set: its score, its matches, both teams. @type {any} */ report: null,
   /** The player's own matches met on the way, with their replay codes. @type {any[]} */ own: [],
   /** A match seen for too short a time to be kept. */ short: false,
-  quiet: false,
 };
-let last = null, swapped = null, guns = null, called = { of: null, n: 0, names: null }, art = null, timers = [], alone = false, kept = [], work = Promise.resolve();
+let last = null, swapped = null, guns = null, called = { of: null, n: 0, names: null }, art = null, timers = [], kept = [], work = Promise.resolve();
 /** Who won each match, as the judges showed it (1.9.7): 0 for the places 0 to 3. @type {(0 | 1 | null)[]} */
 let verdicts = [];
 const watchers = new Set();
@@ -75,8 +73,6 @@ export async function startStream() {
   if (session.follow.kind === "player") session.report = await playerSoFar();
   for (const t of timers) clearInterval(t);
   timers = [setInterval(beat, FILM)];
-  asked = performance.now();
-  await plays();
   tell();
   return true;
 }
@@ -134,31 +130,13 @@ export function swapSides() {
   swapped = session.cur.flip = !session.cur.flip;
   tell();
 }
-/** The player says it: they are not playing, this is somebody else's match. */
-export function notPlaying() {
-  alone = true;
-  session.quiet = false;
-  follow();
-}
-async function plays() {
-  const s = await api.get("/api/live").catch(() => null), now = !!s?.playing;
-  if (!now) alone = false;
-  const quiet = now && (s.mode === "play" || !alone);
-  if (quiet === session.quiet) return;
-  session.quiet = quiet;
-  tell();
-}
 
-let told = 0, asked = 0;
+let told = 0;
 /** Each picture sets the pace, or a clock when none comes: the browser may let the timers of a hidden page run once a minute only. */
 function beat() {
   // The first pictures come before the set is known.
   if (!timers.length) return;
   const now = performance.now();
-  if (now - asked >= PLAYS) {
-    asked = now;
-    plays();
-  }
   if (now - told < FILM * 0.9) return;
   told = now;
   follow();

@@ -150,6 +150,8 @@ function stretch(map) {
 }
 
 const CLOCK = { x: 362, y: 34, w: 74, h: 32 }, CELLS = [371, 397, 412];
+/** The palest a black may be. */
+const GREY = 135;
 /** In the last seconds the digits are larger, around the same middle: from this height on. */
 const LATE = { k: 1.17, x: 399.2, y: 49.6, h: 25.5 };
 /** The two dots between the minutes and the seconds, and how much brighter than what is between them they are. */
@@ -170,16 +172,14 @@ function dots(m, k) {
  */
 export function readClock(px) {
   const m = new Float32Array(CLOCK.w * CLOCK.h);
-  let dark = 0;
-  for (let y = 0, i = 0; y < CLOCK.h; y++) {
-    for (let x = 0, p = ((CLOCK.y + y) * W + CLOCK.x) * 4; x < CLOCK.w; x++, p += 4, i++) {
-      const hi = Math.max(px[p], px[p + 1], px[p + 2]);
-      m[i] = hi;
-      if (hi < 100) dark++;
-    }
-  }
+  for (let y = 0, i = 0; y < CLOCK.h; y++) for (let x = 0, p = ((CLOCK.y + y) * W + CLOCK.x) * 4; x < CLOCK.w; x++, p += 4, i++) m[i] = Math.max(px[p], px[p + 1], px[p + 2]);
   const { lo, hi } = stretch(m);
-  if (dark / m.length < 0.42 || hi - lo < 90) return null;
+  if (lo > GREY || hi - lo < 90) return null;
+  // The box is one flat black, and as much of it is under the digits' light: how black depends on the video (1.9.8).
+  const most = Math.max(100 - lo, 0.33 * (hi - lo)) / Math.max(hi - lo, 40);
+  let dark = 0;
+  for (let i = 0; i < m.length; i++) if (m[i] < most) dark++;
+  if (dark / m.length < 0.42) return null;
   const best = (l, max = 9) => l.slice(0, max + 1).reduce((a, v, i, all) => (v > all[a] ? i : a), 0);
   const read = (k) => {
     const w = 15 * k, h = 23 * k, y = k === 1 ? 4 : LATE.y - CLOCK.y - h / 2;

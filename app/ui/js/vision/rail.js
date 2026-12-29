@@ -64,6 +64,14 @@ export function hasGoal(px) {
   return false;
 }
 
+/** On which sides of the line a goal stands (1.9.8): Rainmaker has one on each, wherever it has moved. @param {ArrayLike<number>} px */
+export function hasGoals(px) {
+  return [[12, MID - 40], [MID + 40, W - 12]].map(([a, b]) => {
+    for (let x = a; x < b; x++) if (goal(px, x)) return x;
+    return -1;
+  });
+}
+
 /** The disc that says where the tower or the Rainmaker is: a white ring while nobody has it, the ink of the side that has it otherwise. */
 const DISC = 19, FREE = 13, HELD = 12;
 /**

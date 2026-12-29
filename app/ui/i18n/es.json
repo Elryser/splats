@@ -3168,7 +3168,6 @@
     "readPlay": "Estás jugando: no se muestra nada hasta que acabe la partida.",
     "readTurn": "Es al revés",
     "readUnsure": "¿Quién está a la izquierda? SPLATS no ha visto nada que lo diga: corrígelo aquí si es al revés.",
-    "readAsk": "La partida ha acabado, pero los contadores no dicen quién gana. ¿Quién ha ganado?",
     "readSkip": "No contar",
     "readLast": "Mapa {n} leído en pantalla: gana {team}, {score}, en {time}.",
     "readFacts": "Mostrar solos los grandes momentos en antena",
@@ -3243,7 +3242,9 @@
         "linkedOne": "{n} imagen no está en el archivo: incrústala en tu programa y exporta de nuevo."
       },
       "logo": "Logo"
-    }
+    },
+    "readAsk": "El mapa {n} ha acabado, pero los contadores no dicen quién gana. ¿Quién ha ganado?",
+    "readOpen": "¿Quién ganó?"
   },
   "ach": {
     "n": {
@@ -6052,9 +6053,6 @@
     "still": "La imagen se ha parado",
     "stillHelp": "El vídeo está en pausa, o su ventana está tapada del todo. Deja visible un trozo, aunque sea pequeño.",
     "miniHelp": "Los dos equipos, siempre por encima de las demás ventanas: el directo sigue en grande, incluso con una sola pantalla.",
-    "quiet": "Estás jugando",
-    "quietHelp": "SPLATS lee sin enseñar nada, por si fuera tu combate. Todo aparece al final.",
-    "notMe": "No es mi combate",
     "small": "El juego se ve pequeño en la ventana. Agranda el reproductor para que SPLATS lea también los medidores de especial.",
     "seen": "ya leído",
     "teamA": "Primer equipo",

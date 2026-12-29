@@ -5,7 +5,7 @@ import { APP_VERSION } from "../config.ts";
 import { makeZip } from "../diag/diagnostics.ts";
 import { obsSources } from "./obs_actions.ts";
 import { ObsError } from "./obs_ws.ts";
-import { cleanCard, emptyShow, giveGame, patchShow, SCENES, type Side, swap, undoGame } from "./show.ts";
+import { cleanCard, emptyShow, giveGame, openGame, patchShow, SCENES, type Side, swap, undoGame } from "./show.ts";
 import { unpackResults } from "./result.ts";
 import { airPayload, knownNames, studioPayload } from "./studio_api.ts";
 import { skinRoute } from "./skin_routes.ts";
@@ -73,8 +73,9 @@ export async function studioRoute(app: App, acc: string, req: Request, url: URL,
     if (b.side !== "a" && b.side !== "b") return json({ code: "bad_side" }, 400);
     const s = st.show(acc), last = s.games.findLast((g) => g.winner);
     // SPLATS has just counted it on the picture: the same point given by hand would count twice.
-    if (b.undo !== true && last?.read && last.winner === b.side && now.getTime() - Date.parse(last.at ?? "") < 30_000) return json({ code: "counted" }, 409);
+    if (b.undo !== true && openGame(s) === null && last?.read && last.winner === b.side && now.getTime() - Date.parse(last.at ?? "") < 30_000) return json({ code: "counted" }, 409);
     st.write(acc, b.undo === true ? undoGame(s, b.side as Side) : giveGame(s, b.side as Side, now));
+    st.reading.answered();
     return await done();
   }
   if (p === "/read") {

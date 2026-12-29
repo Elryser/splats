@@ -57,7 +57,7 @@ export function readPart(el, { S, get, act, replaying, teamName, colorOf, paint,
     const last = r.last;
     once("rest", [r.asked, m ? null : last, teamName("a"), teamName("b"), colorOf("a"), colorOf("b"), drive], () => {
       const score = last && (last.ko ? t("outcome.ko") : last.a !== null && last.b !== null ? `${last.a} – ${last.b}` : "");
-      mount(rest, r.asked ? h("div", { class: "st-askwin" }, h("p", {}, S("readAsk")), drive ? h("div", { class: "st-inline" }, ["a", "b"].map((k) => h("button", { type: "button", class: "btn-small st-team-btn", style: paint({ color: colorOf(k) }), onClick: () => act("/read", { side: k }) }, teamName(k))),
+      mount(rest, r.asked ? h("div", { class: "st-askwin" }, h("p", {}, S("readAsk", { n: r.asked.n })), drive ? h("div", { class: "st-inline" }, ["a", "b"].map((k) => h("button", { type: "button", class: "btn-small st-team-btn", style: paint({ color: colorOf(k) }), onClick: () => act("/read", { side: k }) }, teamName(k))),
           h("button", { type: "button", class: "link-btn", onClick: () => act("/read", { skip: true }) }, S("readSkip"))) : null)
         : !m && last?.winner ? h("div", { class: "st-lastread" }, h("p", {}, S("readLast", { n: last.n, team: teamName(last.winner), score, time: fmtDuration(last.sec ?? 0) })),
           drive ? h("div", { class: "st-inline" }, turn(), h("button", { type: "button", class: "btn-small", onClick: () => act("/game", { side: last.winner, undo: true }) }, S("readSkip"))) : null) : null);
