@@ -2845,6 +2845,26 @@
     "selfcount": {
       "t": "La régie compte le set toute seule",
       "x": "Reliée à OBS, elle voit le début et la fin du match, la map et le mode, puis ajoute le point à la bonne équipe. Un clic suffit pour corriger ou annuler."
+    },
+    "mstats": {
+      "t": "Les stats du match sous ta vidéo",
+      "x": "Mets une vidéo : SPLATS retrouve ton match et montre les huit joueurs, avec éliminations, morts, spéciaux et encrage. Pour un match que tu regardes, il donne ce qu'il a lu à l'image."
+    },
+    "livefull": {
+      "t": "En direct, tout et tout de suite",
+      "x": "Les armes, les noms, les morts et les spéciaux s'affichent au moment où ils arrivent. Le fil raconte ce qui vient de se passer, et la frise se dessine pendant le match."
+    },
+    "skin": {
+      "t": "Ton habillage de stream",
+      "x": "Télécharge les modèles, change-les dans ton logiciel de dessin, remets-les : SPLATS y écrit les noms et le score, aux couleurs des deux équipes. Et jusqu'à huit joueurs par équipe."
+    },
+    "between": {
+      "t": "« Entre deux maps » se remplit tout seul",
+      "x": "À la fin d'une map, l'écran montre ce que SPLATS a vu : le score, les morts, les spéciaux lancés. Quand le match arrive dans ton historique, les vrais chiffres prennent la place."
+    },
+    "fourmodes": {
+      "t": "Réglé sur de vrais matchs, dans les quatre modes",
+      "x": "Zones, Tour, Palourdes et Bazookarpe : la lecture a été réglée sur des matchs entiers. SPLATS lit le nom de la map avant le début, passe les coupes et les pauses, et lit le vainqueur chez les juges."
     }
   },
   "studio": {

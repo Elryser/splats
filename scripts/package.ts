@@ -140,6 +140,26 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.9.7
+- Enregistrements : les stats du match sont de retour sous ta vidéo. Pour ton match, les huit joueurs avec éliminations, morts, spéciaux et
+  encrage. Pour un match que tu regardes, ce que SPLATS a lu à l'image : score, morts, spéciaux lancés, et le vainqueur que montrent les juges.
+- La lecture a été réglée sur de vrais matchs entiers, dans les quatre modes. Un match est suivi par ses huit armes et par son propre chrono :
+  une pause, une coupe au milieu, la map ouverte ou la prolongation ne le perdent plus. Une vidéo lancée au milieu puis remise au début est
+  relue depuis le début.
+- Les huit icônes du haut sont cherchées exactement là où le jeu les met, qu'une équipe mène ou non : les armes, les morts et les spéciaux
+  lancés sont bien plus justes. Vérifié sur le tableau de fin d'un vrai match.
+- Plusieurs matchs dans la même vidéo : les stats et le film passent au match suivant avec la vidéo.
+- La map est lue à son nom, écrit par le jeu avant le match, dans les 11 langues. Si le nom n'est pas à l'image, SPLATS la cherche comme avant.
+- En direct : la page montre tout le match. Les huit armes, les noms, les morts, les spéciaux, le compteur, ce qui vient de se passer et la
+  frise, au moment où ça arrive. Une vidéo ou un stream ouvert dans OBS s'affiche tout de suite ; avec ta carte d'acquisition, la page
+  reste discrète pendant ton match, avec un bouton si c'est une rediffusion. La carte « Match en cours » est enlevée.
+- Régie OBS, ton habillage : douze modèles à télécharger (tableau des scores, bannières, écrans, cartes). Change-les dans Illustrator,
+  Photoshop ou autre, puis remets-les. En SVG, tu déplaces aussi les textes. SPLATS y écrit les noms et les scores en direct.
+- Régie OBS : jusqu'à huit joueurs par équipe, quatre titulaires et quatre remplaçants, à la main ou pris dans ton équipe.
+- Régie OBS, le match compté tout seul : la carte reste affichée, le score se met à jour, et si un match ne peut pas compter, elle dit
+  pourquoi. Les couleurs des deux équipes suivent les encres du match.
+- « Entre deux maps » se remplit avec ce que SPLATS a vu, puis se corrige quand le match arrive dans ton historique.
+
 NOUVEAU DANS LA 1.9.6
 - Lire une vidéo : choisis le fichier sur ton PC, ou glisse-le dans la page. La lecture part avec la vidéo, depuis le début, et SPLATS dit
   la map, le mode et les huit armes dès les premières secondes. Un montage ou un enregistrement coupé se lit morceau par morceau (45 secondes

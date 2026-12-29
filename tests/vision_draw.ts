@@ -1,6 +1,6 @@
 // A strip drawn by the tests (1.9.5): the same layout as the game's, with shapes of our own. No picture of the game is kept in
 // this repository. The digits are those of DejaVu Sans Condensed Bold, 15 x 23 dots, one hexadecimal number per line.
-import { iconAt, STRIP } from "../app/ui/js/vision/hud.js";
+import { STRIP } from "../app/ui/js/vision/hud.js";
 import { GAUGE } from "../app/ui/js/vision/gauge.js";
 import { FEED } from "../app/ui/js/vision/feed.js";
 import { RAIL } from "../app/ui/js/vision/rail.js";
@@ -20,12 +20,19 @@ const DIGITS = [
 /** The 4 of the small numbers, open at the top. */
 const OPEN4 = Array.from({ length: 23 }, (_, y) => Array.from({ length: 15 }, (_, x) => (y < 17 && x > 0 && x < 5) || (x > 9 && x < 14 && y > 6) || (y > 11 && y < 17 && x > 0) ? 1 << (14 - x) : 0).reduce((a, b) => a | b, 0));
 type C = [number, number, number];
+/** How far apart the game puts the icons, left and right, measured on whole matches of the four modes (1.9.7): as far on both sides while nobody is ahead, then one side grows. */
+export const LAYOUTS = [[50.2, 64.3], [54, 61], [59, 59], [61, 54], [64.3, 50.2]];
+/** The place and the size of an icon when those on the left are `left` apart; in between two layouts, somewhere on the way. */
+export function seat(slot: number, left: number) {
+  const i = Math.max(0, Math.min(LAYOUTS.length - 2, LAYOUTS.findLastIndex(([a]) => a <= left))), [a, b] = LAYOUTS[i], [c, d] = LAYOUTS[i + 1], right = b + ((left - a) / (c - a)) * (d - b);
+  return slot < 4 ? { x: 316 - (3 - slot) * left, s: left } : { x: 484 + (slot - 4) * right, s: right };
+}
 export type Place = "up" | "down" | "ready";
 export type Look = { sec: number; places: Place[]; spacing?: number; inks?: [C, C]; counts?: [number, number] | null; hold?: 0 | 1 | null; seed?: number; map?: boolean; /** larger digits, as in the last seconds */ late?: boolean; /** a word instead of the clock, on a box filled that much */ over?: number; /** the counters that much higher */ higher?: number; /** the special gauges, written above the icons */ charges?: (number | null)[]; /** the place of whoever carries the Rainmaker */ bear?: number; /** the map is open: the name of an ally, white on black, right where the clock was */ card?: boolean; /** what each of the eight holds, a shape for each number */ guns?: number[] };
 
 /** One strip, RGBA, on a moving background. */
 export function draw(o: Look): Uint8ClampedArray {
-  const { w: W, h: H } = STRIP, px = new Uint8ClampedArray(W * H * 4), inks = o.inks ?? [[225, 107, 54], [62, 64, 196]], s = o.spacing ?? 58;
+  const { w: W, h: H } = STRIP, px = new Uint8ClampedArray(W * H * 4), inks = o.inks ?? [[225, 107, 54], [62, 64, 196]], s = o.spacing ?? 59;
   let r = (o.seed ?? 1) * 7919 % 2147483647;
   const rnd = () => (r = r * 48271 % 2147483647) / 2147483647;
   const base: C[] = Array.from({ length: 12 }, () => [rnd() * 255, rnd() * 255, rnd() * 255]);
@@ -52,7 +59,7 @@ export function draw(o: Look): Uint8ClampedArray {
     });
   };
   for (let k = 0; k < 8; k++) {
-    const { x, s: z } = iconAt(k, s), ink = inks[k < 4 ? 0 : 1], st = o.places[k], f = z / 64;
+    const { x, s: z } = seat(k, s), ink = inks[k < 4 ? 0 : 1], st = o.places[k], f = z / 64;
     const body: C = st === "down" ? [18, 18, 20] : st === "ready" ? ink.map((v) => v + (255 - v) * 0.35) as C : ink;
     rect(x - z / 2, 50, x + z / 2, 60, st === "down" ? [30, 30, 32] : ink.map((v) => v * 0.45) as C);
     // The head, as pointed as the game's: 4 to 29 64ths on each side of the middle; it turns whiter than the body while the special is ready.
@@ -76,7 +83,7 @@ export function draw(o: Look): Uint8ClampedArray {
   }
   o.charges?.forEach((n, k) => {
     if (n === null) return;
-    const text = String(n), c = 0.75, x0 = iconAt(k, s).x + 14 - (text.length * 12) / 2, ink = inks[k < 4 ? 0 : 1];
+    const text = String(n), c = 0.75, x0 = seat(k, s).x + 14 - (text.length * 12) / 2, ink = inks[k < 4 ? 0 : 1];
     for (const [r, col] of [[2, [252, 252, 252]], [0, ink]] as [number, C][]) {
       [...text].forEach((ch, i) => {
         const g = ch === "4" ? OPEN4 : DIGITS[Number(ch)];

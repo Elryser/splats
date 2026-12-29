@@ -1,5 +1,5 @@
 // The map's name, written at the bottom right of the picture for the six seconds before a match (1.9.7): the map is known before the clock starts, in any language of the
-// game. Nothing of the game's letters is kept: columns of ink are compared with the same names drawn in a free font (plans/names.json, scripts/stage_names.py), a
+// game. Nothing of the game's letters is kept: columns of ink are compared with the same names drawn in a free font (names/stages.json, scripts/stage_names.py), a
 // little wider here, a little narrower there.
 
 /** Where the name is, in a 1280 x 720 picture: it ends at the right, between the top of its capitals and its baseline. */

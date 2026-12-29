@@ -2845,6 +2845,26 @@
     "selfcount": {
       "t": "De regie telt de set vanzelf",
       "x": "Gekoppeld aan OBS ziet hij het begin en het einde van het gevecht, de arena en de modus, en geeft het punt aan het juiste team. Eén klik om te verbeteren of te annuleren."
+    },
+    "mstats": {
+      "t": "De statistieken van het gevecht onder je video",
+      "x": "Kies een video: SPLATS vindt je gevecht en toont de acht spelers, met uitschakelingen, doden, specials en inkt. Bij een gevecht dat je bekijkt, geeft het wat het in het beeld heeft gelezen."
+    },
+    "livefull": {
+      "t": "Live: alles, en meteen",
+      "x": "Wapens, namen, doden en specials verschijnen zodra ze gebeuren. De feed vertelt wat er net is gebeurd en de tijdlijn tekent zich tijdens het gevecht."
+    },
+    "skin": {
+      "t": "Je eigen streamvormgeving",
+      "x": "Download de sjablonen, verander ze in je tekenprogramma en zet ze terug: SPLATS schrijft er de namen en de score in, in de kleuren van beide teams. En tot acht spelers per team."
+    },
+    "between": {
+      "t": "“Tussen arena's” vult zichzelf in",
+      "x": "Aan het einde van een arena toont het scherm wat SPLATS zag: de score, de doden, de gebruikte specials. Zodra het gevecht in je geschiedenis staat, komen de echte cijfers ervoor in de plaats."
+    },
+    "fourmodes": {
+      "t": "Afgesteld op echte gevechten, in alle vier de modi",
+      "x": "Zone, Toren, Schelpen en Bazookarper: het lezen is afgesteld op hele gevechten. SPLATS leest de naam van de arena voor de start, komt door knips en pauzes heen en ziet de winnaar bij de juryleden."
     }
   },
   "studio": {

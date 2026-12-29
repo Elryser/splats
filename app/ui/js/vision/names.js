@@ -3,6 +3,7 @@
 // says comes from the history, or from the player who types it once (app/film/names.ts).
 
 import { abilityOf, cardStuff, tableStuff } from "./stuff.js";
+import { fallAt } from "./eyes.js";
 
 /** A name: its height in rows, the first row of its capitals in it, and its largest width. In the bars it is drawn at that size. */
 export const ROWS = 26, CAP = 3.6, WIDEST = 190;
@@ -126,8 +127,19 @@ function close(p, pw, q, qw) {
 /** From there on it is the same name. */
 export const SAME_NAME = 0.84;
 
+/** How much of a card has to be dark in its three colours, and how dark: a strong ink has one or two with no light at all, and was taken for a card (1.9.7). */
+const GROUND = 0.6, BLACK = 100;
+function onDark(px, x, y) {
+  let n = 0, dark = 0;
+  for (let i = 0; i < WIDEST; i += 3) for (let j = 0; j < ROWS; j += 2, n++) {
+    const p = (Math.round(y + (j - CAP) / CARD) * WHOLE.w + Math.round(x + i / CARD)) * 4;
+    if (Math.max(px[p], px[p + 1], px[p + 2]) < BLACK) dark++;
+  }
+  return dark > n * GROUND;
+}
 /** The name written on a card, when one is there: white on dark, and nothing else, for the ground of a match has every light in between. */
 function cardAt(px, x, y) {
+  if (!onDark(px, x, y)) return null;
   const line = lineAt(px, WHOLE.w, x, y - CAP / CARD, 1 / CARD, WIDEST);
   let dark = 0, white = 0;
   for (const v of line) v < DARK ? dark++ : v > WHITE ? white++ : 0;
@@ -333,14 +345,51 @@ export function eightNames(cards, fell) {
 }
 
 /**
- * The names of a match, one for each of the eight places. @param {{ words?: { t: number, line: Float32Array | null }[], cards?: Cards | null }} raw what the reading kept, times from the
- * clock's 0:00 @param {{ kills: [number, number | null][], who: number | null, L: number }} o who fell with each bar, in seconds of the match; whose eyes it was; how long the match is @param {{ pre: number, post: number } | null} [known]
+ * Who each bar is about, once the names have had their say (1.9.7): when two go down at the same moment, the closest fall is a guess, and the other times the same name is written
+ * tell which one it was. A name nothing settles is given to nobody. @param {[number, number | null][]} kills @param {(Pic | null)[]} pics the name of each one
+ * @param {[number, number][][]} down of the eight places @returns {{ kills: [number, number | null][], pics: (Pic | null)[] }}
  */
-export function namesOf(raw, { kills, who, L }, known = null) {
-  const l = raw.words ?? [], r = namesInBars(l.map((x) => x.line), known);
-  const fell = l.flatMap((x, i) => {
-    const k = kills.find(([t]) => Math.abs(t - x.t - L) < 0.35)?.[1] ?? null;
-    return k === null ? [] : [/** @type {[number, Pic | null]} */ ([k, r.pics[i]])];
+function byName(kills, pics, down) {
+  const out = kills.map(([t, k]) => /** @type {[number, number | null]} */ ([t, k])), said = [...pics], done = new Set();
+  pics.forEach((pic, i) => {
+    if (!pic || done.has(i)) return;
+    const same = pics.flatMap((p, j) => (p && !done.has(j) && (j === i || sameName(pic, p) >= SAME_NAME) ? [j] : []));
+    same.forEach((j) => done.add(j));
+    const places = [...new Set(same.map((j) => out[j][1]).filter((k) => k !== null))];
+    if (places.length < 2) return;
+    const fits = places.map((k) => {
+      const d = same.map((j) => fallAt(down[k], out[j][0]));
+      return { k, n: d.filter((v) => v !== null).length, far: d.reduce((n, v) => n + (v ?? 0), 0) };
+    }).sort((a, b) => b.n - a.n || a.far - b.far), [one, two] = fits;
+    if (one.n === two.n) return same.forEach((j) => (said[j] = null));
+    for (const j of same) {
+      const was = out[j][1];
+      if (was === one.k) continue;
+      if (fallAt(down[one.k], out[j][0]) === null) {
+        said[j] = null;
+        continue;
+      }
+      // Whoever had that fall takes the other one.
+      const other = out.findIndex(([t, k], q) => q !== j && k === one.k && Math.abs(t - out[j][0]) < 2 && !same.includes(q));
+      if (other >= 0) out[other][1] = was;
+      out[j][1] = one.k;
+    }
   });
-  return { tags: eightNames(raw.cards?.names(who) ?? Array(8).fill(null), fell), words: r.words };
+  return { kills: out, pics: said };
+}
+
+/**
+ * The names of a match, one for each of the eight places, and who fell with each bar once they are read. @param {{ words?: { t: number, line: Float32Array | null }[], cards?: Cards | null }} raw
+ * what the reading kept, times from the clock's 0:00 @param {{ kills: [number, number | null][], who: number | null, L: number, down?: [number, number][][] }} o who fell with each bar, in
+ * seconds of the match; whose eyes it was; how long the match is; when each place was down @param {{ pre: number, post: number } | null} [known]
+ */
+export function namesOf(raw, { kills, who, L, down }, known = null) {
+  const l = raw.words ?? [], r = namesInBars(l.map((x) => x.line), known);
+  const pics = kills.map(([t]) => {
+    // Two splats in a row have their bars a third of a second apart: the nearest one is this one's.
+    const far = l.map((x) => Math.abs(t - x.t - L)), i = far.indexOf(Math.min(...far));
+    return far[i] < 0.35 ? r.pics[i] : null;
+  }), told = down ? byName(kills, pics, down) : { kills, pics };
+  const fell = told.kills.flatMap(([, k], i) => (k === null ? [] : [/** @type {[number, Pic | null]} */ ([k, told.pics[i]])]));
+  return { tags: eightNames(raw.cards?.names(who) ?? Array(8).fill(null), fell), words: r.words, kills: told.kills };
 }

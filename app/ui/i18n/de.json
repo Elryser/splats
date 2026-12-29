@@ -2845,6 +2845,26 @@
     "selfcount": {
       "t": "Die Regie zählt das Set von allein",
       "x": "Mit OBS verbunden sieht sie Anfang und Ende des Matches, Arena und Modus und gibt dem richtigen Team den Punkt. Ein Klick genügt zum Korrigieren oder Zurücknehmen."
+    },
+    "mstats": {
+      "t": "Die Statistik zum Kampf unter deinem Video",
+      "x": "Wähle ein Video: SPLATS findet deinen Kampf und zeigt die acht Spieler mit Erledigungen, Toden, Spezialwaffen und Farbe. Bei einem Kampf, den du dir ansiehst, zeigt es, was es im Bild gelesen hat."
+    },
+    "livefull": {
+      "t": "Live: alles, und zwar sofort",
+      "x": "Waffen, Namen, Tode und Spezialwaffen erscheinen in dem Moment, in dem sie passieren. Der Verlauf erzählt, was gerade geschehen ist, und die Zeitleiste zeichnet sich während des Kampfs."
+    },
+    "skin": {
+      "t": "Dein eigener Stream-Look",
+      "x": "Lade die Vorlagen herunter, ändere sie in deinem Zeichenprogramm und lege sie wieder ab: SPLATS schreibt Namen und Spielstand hinein, in den Farben beider Teams. Und bis zu acht Spieler pro Team."
+    },
+    "between": {
+      "t": "„Zwischen den Arenen“ füllt sich von allein",
+      "x": "Endet eine Arena, zeigt der Bildschirm, was SPLATS gesehen hat: Punktestand, Tode, eingesetzte Spezialwaffen. Sobald der Kampf in deinem Verlauf ankommt, übernehmen die echten Zahlen."
+    },
+    "fourmodes": {
+      "t": "An echten Kämpfen abgestimmt, in allen vier Modi",
+      "x": "Herrschaft, Turm, Muscheln und Goldfisch: Das Lesen wurde an ganzen Kämpfen abgestimmt. SPLATS liest den Namen der Arena vor dem Start, übersteht Schnitte und Pausen und liest den Sieger bei den Schiedsrichtern ab."
     }
   },
   "studio": {

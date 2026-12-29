@@ -1,9 +1,9 @@
 import { assert_, assertEquals } from "./_assert.ts";
-import { readClock, readHud } from "../app/ui/js/vision/hud.js";
+import { iconAt, readClock, readHud } from "../app/ui/js/vision/hud.js";
 import { descent, Tracker } from "../app/ui/js/vision/track.js";
 import { givePlaces, settle, trusted } from "../app/ui/js/vision/settle.js";
 import { readFlag, hasRail } from "../app/ui/js/vision/rail.js";
-import { draw, drawRail, type Place } from "./vision_draw.ts";
+import { draw, drawRail, LAYOUTS, type Place, seat } from "./vision_draw.ts";
 
 const UP: Place[] = Array(8).fill("up");
 
@@ -11,7 +11,7 @@ Deno.test("the strip: who is down, whose special is ready, the clock and the cou
   const inks: [number, number, number][][] = [[[225, 107, 54], [62, 64, 196]], [[189, 65, 109], [51, 188, 169]], [[201, 200, 40], [110, 28, 178]], [[185, 51, 174], [166, 199, 71]]];
   let n = 0;
   for (const [i, pair] of inks.entries()) {
-    for (const spacing of [49.5, 53, 57.5, 61, 65]) {
+    for (const spacing of [50.2, 54, 59, 61, 64.3]) {
       const places = UP.map((_, k) => (["up", "down", "ready", "up"] as Place[])[(k * 3 + i + n) % 4]), sec = (n * 37 + 11) % 300, counts: [number, number] = [(n * 29) % 101, 100 - ((n * 17) % 100)];
       const r = readHud(draw({ sec, places, spacing, inks: pair as [[number, number, number], [number, number, number]], counts, hold: n % 3 === 2 ? null : (n % 3) as 0 | 1, seed: n + 1 }));
       assert_(r !== null, `${n}`);
@@ -21,6 +21,16 @@ Deno.test("the strip: who is down, whose special is ready, the clock and the cou
       assertEquals(r.counts.map((c: { hold: boolean } | null) => c?.hold), [0, 1].map((k) => n % 3 === k), `held ${n}`);
       n++;
     }
+  }
+});
+
+Deno.test("the icons are looked for where the game puts them: as large on both sides while nobody is ahead, then one side grows as the other shrinks", () => {
+  for (const [i, [left]] of LAYOUTS.entries()) {
+    const { spacing } = readHud(draw({ sec: 200 + i, places: UP, spacing: left, seed: i + 3 }))!;
+    UP.forEach((_, k) => {
+      const got = iconAt(k, spacing), want = seat(k, left);
+      assert_(Math.abs(got.x - want.x) < 2 && Math.abs(got.s - want.s) < 1, `${left}, icon ${k}: ${got.x.toFixed(1)} for ${want.x.toFixed(1)}`);
+    });
   }
 });
 
@@ -79,7 +89,7 @@ const SCRIPT: Script = {
   ready: [[[40, 51]], [[60, 75]], [], [], [], [[45, 52]], [], []],
   counts: (t) => [Math.round(100 - Math.max(0, Math.min(t - 32, 30)) * 1.2), Math.round(100 - Math.max(0, t - 60) * 0.8)],
   map: [[25, 28]],
-  spacing: (t) => (t < 30 ? 57.5 : t < 34 ? 57.5 + (t - 30) * 1.7 : 64.3),
+  spacing: (t) => (t < 30 ? 59 : t < 34 ? 59 + (t - 30) * 1.325 : 64.3),
 };
 
 Deno.test("a whole match: deaths, specials, counters and what was not seen, two matches in a row", () => {

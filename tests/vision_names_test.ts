@@ -1,5 +1,5 @@
 import { assert_, assertEquals } from "./_assert.ts";
-import { Cards, CARDS, cardsIn, eightNames, letters, lineAt, namesInBars, type Pic, ROWS, SAME_NAME, sameName, unpack } from "../app/ui/js/vision/names.js";
+import { Cards, CARDS, cardsIn, eightNames, letters, lineAt, mapOpen, namesInBars, namesOf, type Pic, ROWS, SAME_NAME, sameName, unpack } from "../app/ui/js/vision/names.js";
 
 /** Letters invented for the tests: strokes on a grid of 3 x 5, always the same ones for a letter, some of them going under the line. */
 const glyph = (c: string) => {
@@ -112,6 +112,29 @@ Deno.test("a picture of the game that is not the opened map says nothing", () =>
   for (let i = 0; i < noise.length; i++) if (i % 4 !== 3) noise[i] = (n = (n * 1103515245 + 12345) % 2147483648) % 256;
   assertEquals(cardsIn(noise), null);
   assertEquals(letters(lineAt(page(300, 40), 300, 10, 5, 1, 280)), null);
+});
+
+Deno.test("two who go down together: the other times their name is written say which one each bar is about", () => {
+  // Juno (5) and Rhea (7) go down a tenth of a second apart: the closest fall gave each bar to the other one.
+  const down: [number, number][][] = [[], [], [], [], [], [[40.1, 47], [90, 97]], [[20, 26]], [[40, 47.2]]], L = 300;
+  const kills: [number, number | null][] = [[20.2, 6], [40.1, 7], [40.4, 5], [90.1, 5]], words = kills.map(([t], i) => ({ t: t - L, line: bar(`Zqtt ${["Tal", "Juno", "Rhea", "Juno"][i]}!`) }));
+  const said = namesOf({ words }, { kills, who: 0, L, down }), as = (k: number, name: string) => sameName(said.tags[k]!, namesInBars([bar(`Zqtt ${name}!`), bar("Zqtt Kiri!")]).pics[0]!);
+  assertEquals(said.kills.map(([, k]) => k), [6, 5, 7, 5]);
+  assertEquals(said.tags.map(Boolean), [false, false, false, false, false, true, true, true]);
+  assert_(as(5, "Juno") > SAME_NAME && as(7, "Rhea") > SAME_NAME && as(7, "Juno") < 0.75, `${as(5, "Juno")} ${as(7, "Rhea")}`);
+  // Nothing says which of the two it is: better no name than the same one twice.
+  const twice = kills.slice(1, 3).map(([t], i) => ({ t: t - L, line: bar(`Zqtt ${["Juno", "Juno"][i]}!`) })).concat([{ t: 20.2 - L, line: bar("Zqtt Tal!") }]);
+  assertEquals(namesOf({ words: twice }, { kills: kills.slice(0, 3), who: 0, L, down: down.map((l, k) => (k === 5 ? l.slice(0, 1) : l)) }).tags.map(Boolean), [false, false, false, false, false, false, true, false]);
+});
+
+Deno.test("ink is not the ground of a card, however strong its colour: neither words over it nor the bar of the judges are names", () => {
+  // Strong inks have a colour or two with no light at all: only a card is dark in all three (1.9.7).
+  for (const [k, ink] of [ORANGE, BLUE, [235, 70, 20], [20, 25, 150]].entries()) for (const kind of /** @type {const} */ (["cast", "own"] as const)) {
+    const px = page(1280, 720);
+    for (let i = 0; i < px.length; i++) if (i % 4 !== 3) px[i] = ink[i % 4];
+    CARDS[kind].forEach(({ x, y }, i) => write(px, 1280, TEAM[i % 4], x + 2, y, 18));
+    assertEquals([k, kind, cardsIn(px)?.kind ?? null, mapOpen(px)], [k, kind, null, false]);
+  }
 });
 
 Deno.test("each of the eight gets one name: from the cards first, else the one the bars say most", () => {

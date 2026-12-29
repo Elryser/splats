@@ -240,7 +240,7 @@ export class Reading {
     if (this.counted.some((c) => sameMatch(c.raw, m.raw) && s.games.some((g) => (c.key ? g.key === c.key : g.at === c.at)))) return;
     const art = await this.app.live.pictures(), like = await this.app.live.live.likes(m.raw), guns = like.map((l) => gunOf(l)), made = filmOfAny(m.raw, { turf: m.turf, guns, art });
     if (!made) return;
-    const { film, len, who, L } = made, loc = new Localizer(this.app.repo.lexicon(), this.app.settings().lang), tags = namesOf({ cards: m.cards, words: m.commented ? [] : m.words }, { kills: film.eyes?.kills ?? [], who: m.commented ? null : who, L }).tags, names = this.names(tags);
+    const { film, len, who, L } = made, loc = new Localizer(this.app.repo.lexicon(), this.app.settings().lang), tags = namesOf({ cards: m.cards, words: m.commented ? [] : m.words }, { kills: film.eyes?.kills ?? [], who: m.commented ? null : who, L, down: film.down }).tags, names = this.names(tags);
     const counts: Seen["left"] = m.turf ? [null, null] : [left(film, 0, len) ?? (m.raw.kind ? 100 : null), left(film, 1, len) ?? (m.raw.kind ? 100 : null)], i = currentGame(s), planned = i === null ? null : s.games[i].rule, rule = ruleSeen(m.raw) as Rule | null;
     const seen: Seen = {
       at: new Date(m.endedAt).toISOString(), rule: rule === "tower" && planned === "rainmaker" ? "rainmaker" : rule, stageId: this.ground.no ? stageIdOf(this.ground.no) : null, sec: Math.round(len), left: counts, winner: wonBy(counts),

@@ -80,6 +80,11 @@ export function whoseEyes(film, own, cover) {
   return score[0].v >= 0.45 && score[0].v - score[1].v >= 0.15 ? score[0].k : null;
 }
 
+/** How far the fall of a place is from the bar that tells of one, null when it did not go down around then. @param {[number, number][]} falls of that place @param {number} t */
+export function fallAt(falls, t) {
+  const d = Math.min(9, ...falls.map(([a]) => Math.abs(a + EARLY - t)));
+  return d <= NEAR ? d : null;
+}
 /**
  * Who went down at each splat: the fall of the other side closest to it, each fall used once.
  * @param {number[]} kills @param {[number, number][][]} down of the eight places @param {number} side the splatter's

@@ -1,7 +1,7 @@
 // Following a match picture after picture (1.9.5). The clock is the backbone: what it shows plus the time that passes always gives
 // the same sum, so a picture that does not fit (the map is open, a loading screen, something over the strip) is simply not used.
 // Times are in seconds from the moment the clock shows 0:00: -300 at the start of a ranked match, above 0 in overtime.
-import { CLAMS, iconAt, onIcon, readClock, readCount, readIcons, SPACINGS, spacingScores, STRIP } from "./hud.js";
+import { between, CLAMS, iconAt, onIcon, readClock, readCount, readIcons, SPACINGS, spacingScores, STRIP } from "./hud.js";
 import { hasGoal, hasRail, readFlag, readMarker } from "./rail.js";
 import { readCharge } from "./charge.js";
 
@@ -26,6 +26,8 @@ const LOST = 12;
 /** In overtime the map may stay open for a while: up to this long, the same weapons at the same places are the same match (1.9.7); below that score nothing
  * on the picture looks like the strip. */
 const LATE = 60, SAME = 0.65, STRIPE = 70;
+/** How much better than the usual one a layout has to fit a picture to be its own. */
+const SLIDES = 1.12;
 /** Pictures before the two inks are known, and how often they are looked at again. */
 const INKS = 24, AGAIN = 120;
 /** The same for what each head shows when nothing shines (1.9.7). */
@@ -93,10 +95,12 @@ export class Tracker {
   add(t, px, rail = null) {
     const scores = spacingScores(px);
     for (let j = 0; j < scores.length; j++) this.ema[j] = this.ema[j] * 0.72 + scores[j];
-    let spacing = SPACINGS[this.ema.indexOf(Math.max(...this.ema))], icons = readIcons(px, spacing);
-    const clock = readClock(px), was = this.cur?.running ? this.cur.spacing : undefined;
+    // The icons slide when a side takes the upper hand: this picture alone places them then, for the others are late (1.9.7). Only with a clock: without one it may show no icon at all.
+    const clock = readClock(px), now = scores.indexOf(Math.max(...scores)), late = this.ema.indexOf(Math.max(...this.ema));
+    let spacing = SPACINGS[clock && clock.sure >= SURE && scores[now] > scores[late] * SLIDES ? now : late], icons = readIcons(px, spacing);
+    const was = this.cur?.running ? this.cur.spacing : undefined;
     // What hangs under the icons, clams above all, hides their sides (1.9.7): of two ways to place them, the one that shows the weapons of the match.
-    if (was !== undefined && Math.abs(was - spacing) > 0.9) {
+    if (was !== undefined && between(was, spacing) > 0.9) {
       const there = readIcons(px, was), a = this.guns(px, icons, spacing), b = this.guns(px, there, was);
       if (b && (!a || b.mid > a.mid + 0.04)) {
         spacing = was;

@@ -2845,6 +2845,26 @@
     "selfcount": {
       "t": "The studio counts the set by itself",
       "x": "Linked to OBS, it sees the start and the end of the match, the map and the mode, then adds the point to the right team. One click corrects or cancels it."
+    },
+    "mstats": {
+      "t": "The match stats under your video",
+      "x": "Pick a video: SPLATS finds your match and shows the eight players, with splats, deaths, specials and paint. For a match you watch, it gives what it read in the picture."
+    },
+    "livefull": {
+      "t": "Live: everything, right away",
+      "x": "Weapons, names, deaths and specials show the moment they happen. The feed tells what has just happened, and the timeline draws itself during the match."
+    },
+    "skin": {
+      "t": "Your own stream look",
+      "x": "Download the templates, change them in your drawing program, put them back: SPLATS writes the names and the score on them, in the colours of both teams. And up to eight players per team."
+    },
+    "between": {
+      "t": "“Between maps” fills itself in",
+      "x": "When a map ends, the screen shows what SPLATS saw: the score, the deaths, the specials used. When the match reaches your history, the real numbers take over."
+    },
+    "fourmodes": {
+      "t": "Tuned on real matches, in all four modes",
+      "x": "Zones, Tower, Clams and Rainmaker: the reading was tuned on whole matches. SPLATS reads the map's name before the start, gets past cuts and pauses, and takes the winner from the judges."
     }
   },
   "studio": {

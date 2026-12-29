@@ -1,4 +1,4 @@
-# Draws the names of the maps in a free font and keeps them as columns of ink (app/ui/plans/names.json), for app/ui/js/vision/stage_name.js. Run by hand when a map is added:
+# Draws the names of the maps in a free font and keeps them as columns of ink (app/ui/names/stages.json), for app/ui/js/vision/stage_name.js. Run by hand when a map is added:
 #   python3 scripts/stage_names.py names.json latin.ttf cjk.ttc
 # names.json: { "<number of the map>": { "<language>": "<its name>" } }. The fonts used: Roboto (condensed, black) and Noto Sans CJK (black), both under the SIL Open Font License.
 import json

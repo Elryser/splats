@@ -97,10 +97,11 @@ export function tagsOf(raw, film, who, L) {
   try {
     known = JSON.parse(localStorage.getItem(WORDS_KEY));
   } catch { /* told by this match alone */ }
-  const { tags, words } = namesOf(raw, { kills: film.eyes?.kills ?? [], who, L }, Number.isFinite(known?.pre) && Number.isFinite(known?.post) ? known : null);
+  const { tags, words, kills } = namesOf(raw, { kills: film.eyes?.kills ?? [], who, L, down: film.down }, Number.isFinite(known?.pre) && Number.isFinite(known?.post) ? known : null);
   try {
     if (words) localStorage.setItem(WORDS_KEY, JSON.stringify(words));
   } catch { /* private window */ }
+  if (film.eyes) film.eyes.kills = kills;
   return tags.some(Boolean) ? tags : null;
 }
 /** The modes whose counters are on a line under the strip, or a mode nobody told. */

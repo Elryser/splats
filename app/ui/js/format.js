@@ -87,3 +87,13 @@ export function splitColumns(list, n) {
   for (let i = 0; i < list.length; i += per) out.push(list.slice(i, i + per));
   return out;
 }
+
+/** What programs add at the end of a video's name: its size, its rate, how it is packed. */
+const PACKED = /[\s([]*\b(?:\d{3,4}p(?:\d{2,3})?|\d{2,3}\s?fps|[hx]\.?26[45]|hevc|av1|vp9|aac)\b[)\]\s]*$/i;
+/** The name of a video file as somebody would write it (1.9.7): no extension, spaces for underscores, nothing technical at the end. @param {string} file */
+export function videoTitle(file) {
+  const whole = file.replace(/\.[^.\s]{1,5}$/, "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
+  let name = whole;
+  while (PACKED.test(name)) name = name.replace(PACKED, "").trim();
+  return name.replace(/[\s–-]+$/, "").trim() || whole;
+}

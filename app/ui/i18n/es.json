@@ -2845,6 +2845,26 @@
     "selfcount": {
       "t": "La realización cuenta el set sola",
       "x": "Conectada a OBS, ve el principio y el final de la partida, el escenario y el modo, y suma el punto al equipo correcto. Un clic basta para corregir o anular."
+    },
+    "mstats": {
+      "t": "Las estadísticas de la partida bajo tu vídeo",
+      "x": "Pon un vídeo: SPLATS encuentra tu partida y muestra a los ocho jugadores, con derribos, muertes, especiales y tinta. Para una partida que miras, da lo que ha leído en la imagen."
+    },
+    "livefull": {
+      "t": "En directo: todo y al momento",
+      "x": "Las armas, los nombres, las muertes y los especiales aparecen en cuanto ocurren. El hilo cuenta lo que acaba de pasar y la línea de tiempo se dibuja durante la partida."
+    },
+    "skin": {
+      "t": "Tu propio diseño de stream",
+      "x": "Descarga las plantillas, cámbialas en tu programa de dibujo y vuelve a ponerlas: SPLATS escribe en ellas los nombres y el marcador, con los colores de los dos equipos. Y hasta ocho jugadores por equipo."
+    },
+    "between": {
+      "t": "«Entre mapas» se rellena solo",
+      "x": "Al acabar un mapa, la pantalla muestra lo que SPLATS ha visto: el marcador, las muertes y los especiales lanzados. Cuando la partida llega a tu historial, entran las cifras de verdad."
+    },
+    "fourmodes": {
+      "t": "Ajustado con partidas reales, en los cuatro modos",
+      "x": "Pintazonas, Torre, Almeja y Pez dorado: la lectura se ha ajustado con partidas enteras. SPLATS lee el nombre del escenario antes de empezar, aguanta los cortes y las pausas, y ve quién gana en los jueces."
     }
   },
   "studio": {

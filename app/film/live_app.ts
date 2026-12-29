@@ -50,7 +50,7 @@ export class LiveApp {
       // Asked for each picture of a match: joined on the way, it is followed from there.
       casting: () => app.studio.reading.casting() && app.studio.reading.follow(), onBegin: (start) => app.studio.reading.begin(start),
       onWide: (px, when) => void app.studio.reading.wide(px, when).catch((e) => app.log.warn("the stage was not looked for", e)),
-      names: async () => namesFrom(JSON.parse(await Deno.readTextFile(new URL("../ui/plans/names.json", import.meta.url)))), onNamed: (no) => app.studio.reading.named(no),
+      names: async () => namesFrom(JSON.parse(await Deno.readTextFile(new URL("../ui/names/stages.json", import.meta.url)))), onNamed: (no) => app.studio.reading.named(no),
       onOver: (m) => void app.studio.reading.over(m).catch((e) => app.log.warn("the match on screen was not counted", e)),
       onJudged: (raw, won, share) => void app.studio.reading.judged(raw, won, share).catch((e) => app.log.warn("the judges were not heard", e)),
       onSettled: (key, won) => app.accountId && settled(app, app.accountId, key, won),

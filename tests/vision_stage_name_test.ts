@@ -2,7 +2,7 @@
 import { assert_, assertEquals } from "./_assert.ts";
 import { NAME, namesFrom, StageName } from "../app/ui/js/vision/stage_name.js";
 
-const kept = JSON.parse(await Deno.readTextFile(new URL("../app/ui/plans/names.json", import.meta.url))) as Record<string, string[]>, names = namesFrom(kept), ROWS = 11;
+const kept = JSON.parse(await Deno.readTextFile(new URL("../app/ui/names/stages.json", import.meta.url))) as Record<string, string[]>, names = namesFrom(kept), ROWS = 11;
 /** The name `columns` at its place, its shadow under it; `t` moves what is behind; `veil`: white over the whole picture. */
 function shot(columns: Float32Array | null, t: number, { veil = 0, wall = 0 } = {}) {
   const { w, h } = NAME, px = new Uint8ClampedArray(w * h * 4), n = columns ? columns.length / ROWS : 0, x0 = 552 - n * 2, on = (x: number, y: number) => {

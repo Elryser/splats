@@ -1,20 +1,39 @@
 // Reading the strip at the top of the game's picture (1.9.5): who is alive, whose special is ready, the clock and the two
 // counters. Pure arithmetic on pixels, the same for a video played in the page and for a picture given by OBS; nothing is kept
 // of the picture. Measured on real footage: the eight icons sit on both sides of the clock, and the side with the upper hand has
-// the larger ones; the two spacings always add up to the same.
+// the larger ones.
 import { digitLogs, GX, GY } from "./digits.js";
 
 /** The strip read, in a 1280 x 720 picture. */
 export const STRIP = { x: 240, y: 0, w: 800, h: 140 };
 const W = STRIP.w, H = STRIP.h, MID = 400;
-/** From the clock to the nearest icon, and the two spacings together. */
-const FIRST = 84, BOTH = 115, HALF = 0.37;
-const S0 = 48, S1 = 67, STEP = 0.5, NS = Math.round((S1 - S0) / STEP);
-export const SPACINGS = Array.from({ length: NS }, (_, j) => S0 + j * STEP);
+/** From the clock to the nearest icon; from the middle of an icon to its sides. */
+const FIRST = 84, HALF = 0.363;
+/**
+ * How far apart the icons are, on the left and on the right (1.9.7): as far on both sides while nobody is ahead, then the side with the upper hand grows and the other one
+ * shrinks, twice. Measured on whole matches of the four modes; it was thought that the two always added up to the same, and in an even match three icons were looked for beside
+ * where they are.
+ */
+const LAYOUTS = [[50.2, 64.3], [54, 61], [59, 59], [61, 54], [64.3, 50.2]];
+/** The spacing on the right for one on the left, and the other way round. */
+export function across(s) {
+  const [a, b] = LAYOUTS[0];
+  if (s <= a || s >= b) return a + b - s;
+  const i = LAYOUTS.findLastIndex(([l]) => l <= s), [l, r] = LAYOUTS[i], [m, q] = LAYOUTS[i + 1];
+  return r + ((s - l) / (m - l)) * (q - r);
+}
+/** How far two ways to place the icons are from each other, on the side where they differ the most. */
+export const between = (s, z) => Math.max(Math.abs(s - z), Math.abs(across(s) - across(z)));
+/** The spacings tried, on the left: neither side ever moves by more than half a dot from one to the next. */
+export const SPACINGS = [];
+for (let s = 48; s < 67; s = Math.round((s + (s >= 59 && s < 61 ? 0.2 : 0.5)) * 10) / 10) SPACINGS.push(s);
+const NS = SPACINGS.length;
 
 /** The centre of an icon: 0 to 3 are your side, from the edge to the clock; 4 to 7 theirs, from the clock to the edge. */
 export function iconAt(slot, s) {
-  return slot < 4 ? { x: MID - (FIRST + (3 - slot) * s), s } : { x: MID + FIRST + (slot - 4) * (BOTH - s), s: BOTH - s };
+  if (slot < 4) return { x: MID - (FIRST + (3 - slot) * s), s };
+  const r = across(s);
+  return { x: MID + FIRST + (slot - 4) * r, s: r };
 }
 
 /** The part of an icon's square that is the icon, in 64ths of its side: a pointed head, then the body. @param {number} X @param {number} Y */

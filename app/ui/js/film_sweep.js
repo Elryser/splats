@@ -1,6 +1,7 @@
 // A whole recording, read from its start (1.9.6): the first match is looked for where the video begins and read at once, while the video plays; it is kept,
 // then comes the next one, to the end. Nothing to look for first, nothing to click match after match.
 import { api } from "./api.js";
+import { videoTitle } from "./format.js";
 import { clockAround, closeVideo, keepRect, lastRect, openVideo, ReadError, seek, stripOf } from "./film_reader.js";
 import { asKnown, readAny, tagsFor } from "./film_scan.js";
 import { followMatch } from "./film_follow.js";
@@ -151,7 +152,7 @@ export async function keep(src, one, file, { name = "", place = null, chosen = n
     return followMatch(key, only(k?.view.who));
   }
   const made = await api.post("/api/watched", {
-    title: file.name.replace(/\.[^.]+$/, ""), duration: r.len, turf: r.turf, kind: r.kind, weapons: r.weapons, who: place ?? 0, tags: r.tags, gear: r.gear, film: r.film, stage: one.stage ? stageIdOf(one.stage) : null, video: file.id ? { id: file.id, start: r.start, eyes: r.who !== null, cut: r.cut, ...(r.segs.length > 1 ? { segs: r.segs } : {}) } : null, ...(r.cut ? { outcome: "draw" } : r.won === null ? {} : { outcome: r.won ? "loss" : "win" }),
+    title: videoTitle(file.name), duration: r.len, turf: r.turf, kind: r.kind, weapons: r.weapons, who: place ?? 0, tags: r.tags, gear: r.gear, film: r.film, stage: one.stage ? stageIdOf(one.stage) : null, video: file.id ? { id: file.id, start: r.start, eyes: r.who !== null, cut: r.cut, ...(r.segs.length > 1 ? { segs: r.segs } : {}) } : null, ...(r.cut ? { outcome: "draw" } : r.won === null ? {} : { outcome: r.won ? "loss" : "win" }),
     ...(name && place !== null ? { names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")) } : {}),
   });
   Object.assign(one, { key: made.key, own: false, state: "kept" });

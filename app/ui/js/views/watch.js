@@ -94,7 +94,7 @@ function readBox(ctx, box, set, again) {
   function start(f) {
     if (!f) return;
     job?.abort();
-    const mine = job = new AbortController(), src = f.id ? `/api/videos/${f.id}` : link, view = h("video", { controls: true, playsinline: true, preload: "auto", src }), word = h("span", { role: "status" }), bar = h("i", {}), rows = h("ul", { class: "wt-rows" }), film = h("div", {}), stage = h("div", {}, view);
+    const mine = job = new AbortController(), src = f.id ? `/api/videos/${f.id}` : link, view = h("video", { controls: true, playsinline: true, preload: "auto", src }), word = h("span", { role: "status" }), bar = h("i", {}), rows = h("ul", { class: "wt-rows" }), film = h("div", { class: "wt-film" }), stage = h("div", {}, view);
     const cancel = h("button", { type: "button", class: "btn-small", onClick: () => mine.abort() }, t("watch.stop")), state = h("div", { class: "fm-reading" }, h("div", { class: "between" }, word, cancel), h("div", { class: "fm-bar" }, bar));
     // A file that is not in the folders SPLATS looks at: what is read is kept, not the video.
     const away = f.id ? null : h("p", { class: "muted small-note" }, t("watch.lost"));
@@ -142,10 +142,16 @@ function readBox(ctx, box, set, again) {
       mount(film, f.id ? null : stats.el, block.el);
       draw();
     }
-    /** Without a player of its own, the film goes along with the recording above it. */
+    /** Without a player of its own, the film goes along with the recording above it: into the next match as well, its numbers with it (1.9.7). */
     function follow(m, one) {
-      const tick = () => {
+      let was = false;
+      const on = (x) => view.currentTime >= x.from - 1 && view.currentTime <= last(x) + 2, tick = () => {
         if (block !== one || !view.isConnected) return;
+        if (on(m)) was = true;
+        else if (was) {
+          const other = said.list?.find((x) => x !== m && x.state === "kept" && !x.gone && on(x));
+          if (other) return open(other);
+        }
         if (!view.paused || view.seeking) one.time(matchAt(m, view.currentTime));
         requestAnimationFrame(tick);
       };
@@ -207,8 +213,9 @@ function readBox(ctx, box, set, again) {
         view.currentTime = first.from;
         setTimeout(() => delete view.dataset.set, 800);
       }
-      const now = s.list.find((m) => m.state === "kept" && !m.gone);
-      if (!shown && now && view.currentTime < last(now) + 5) open(now);
+      // The match on the picture or the one to come; the first one when the recording was watched faster than it was read.
+      const kept = s.list.filter((m) => m.state === "kept" && !m.gone), now = kept.find((m) => view.currentTime < last(m) + 5) ?? (s.step === "done" ? kept[0] : null);
+      if (!shown && now) open(now);
       draw();
     } }).catch((e) => {
       if (job !== mine) return;

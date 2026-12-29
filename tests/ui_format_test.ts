@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { fmtDateTime, fmtDateTimeShort, fmtDelta, fmtDuration, fmtHour, fmtNum, fmtPct, fmtReplay, fmtTime } from "../app/ui/js/format.js";
+import { fmtDateTime, fmtDateTimeShort, fmtDelta, fmtDuration, fmtHour, fmtNum, fmtPct, fmtReplay, fmtTime, videoTitle } from "../app/ui/js/format.js";
 
 Deno.test("french numbers", () => {
   assertEquals(fmtNum(2031.4, 1, "fr"), "2 031,4");
@@ -94,4 +94,15 @@ Deno.test("a date with its time, long and short", () => {
   assertEquals(fmtDateTime(at(23, 30), "en-GB"), "Fri 18 Dec, 23:30");
   assertEquals(fmtDateTimeShort(at(23, 30), "fr-FR"), `18/12/2026 23${NB}h${NB}30`);
   assertEquals(sp(fmtDateTimeShort(at(23, 30), "en-US")), "12/18/26, 11:30 PM");
+});
+
+Deno.test("the name of a video file, as somebody would write it", () => {
+  const says = (name: string, title: string) => assertEquals([name, videoTitle(name)], [name, title]);
+  says("Clam_Blitz_-_Reaching_Level_186_-_Kiri__720p__h264_.mp4", "Clam Blitz - Reaching Level 186 - Kiri");
+  says("_Rainmaker__50_-_Night_Reef__1080p60_.mkv", "Rainmaker 50 - Night Reef");
+  says("finale (720p).mkv", "finale");
+  // What OBS writes is left as it is, and a name that is nothing but a size stays one.
+  says("2026-12-26 22-00-20.mkv", "2026-12-26 22-00-20");
+  says("1080p.mp4", "1080p");
+  says("sans extension", "sans extension");
 });

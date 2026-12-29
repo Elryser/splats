@@ -5,15 +5,15 @@ import { namesFrom } from "./vision/stage_name.js";
 
 let index = null;
 const kept = new Map();
-const get = async (file) => {
-  const r = await fetch(`plans/${file}.json`);
-  if (!r.ok) throw new Error(`plan ${file}`);
+const get = async (file, dir = "plans") => {
+  const r = await fetch(`${dir}/${file}.json`);
+  if (!r.ok) throw new Error(`${dir} ${file}`);
   return r.json();
 };
 
 let named = null;
 /** The names of the maps in every language of the game, as they are compared with a picture (1.9.7). */
-export const stageNames = () => (named ??= get("names").then(namesFrom).catch((e) => {
+export const stageNames = () => (named ??= get("stages", "names").then(namesFrom).catch((e) => {
   named = null;
   throw e;
 }));

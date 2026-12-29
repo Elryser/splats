@@ -2845,6 +2845,26 @@
     "selfcount": {
       "t": "La regia conta il set da sola",
       "x": "Collegata a OBS, vede l'inizio e la fine della partita, lo scenario e la modalità, poi aggiunge il punto alla squadra giusta. Basta un clic per correggere o annullare."
+    },
+    "mstats": {
+      "t": "Le statistiche della partita sotto il tuo video",
+      "x": "Metti un video: SPLATS ritrova la tua partita e mostra gli otto giocatori, con eliminazioni, morti, speciali e inchiostro. Per una partita che guardi, dà quello che ha letto nell'immagine."
+    },
+    "livefull": {
+      "t": "In diretta: tutto e subito",
+      "x": "Armi, nomi, morti e speciali appaiono nel momento in cui accadono. Il filo racconta cosa è appena successo e la linea del tempo si disegna durante la partita."
+    },
+    "skin": {
+      "t": "La grafica del tuo stream",
+      "x": "Scarica i modelli, cambiali nel tuo programma di disegno e rimettili: SPLATS ci scrive i nomi e il punteggio, con i colori delle due squadre. E fino a otto giocatori per squadra."
+    },
+    "between": {
+      "t": "«Tra due mappe» si riempie da sola",
+      "x": "Alla fine di una mappa, la schermata mostra ciò che SPLATS ha visto: il punteggio, le morti, le speciali usate. Quando la partita arriva nella tua cronologia, subentrano le cifre vere."
+    },
+    "fourmodes": {
+      "t": "Messo a punto su partite vere, nelle quattro modalità",
+      "x": "Zona, Torre, Vongole e Bazookarp: la lettura è stata messa a punto su partite intere. SPLATS legge il nome dello scenario prima dell'inizio, supera tagli e pause, e legge il vincitore dai giudici."
     }
   },
   "studio": {
