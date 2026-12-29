@@ -13,7 +13,7 @@ import { FEED } from "./vision/feed.js";
 import { RAIL } from "./vision/rail.js";
 import { blame, CAUSE, Causes, moreBlame } from "./vision/cause.js";
 import { lengthOf, settle, trusted } from "./vision/settle.js";
-import { Cards, namesOf } from "./vision/names.js";
+import { Cards, namesOf, recall, remember } from "./vision/names.js";
 import { Speed } from "./vision/speed.js";
 import { WHOLE } from "./vision/watcher.js";
 import { readyAbility } from "./vision/stuff.js";
@@ -93,13 +93,13 @@ export function mapWatch(v, rect, tracker) {
 }
 /** The names of a match by place, with what earlier matches said of the words around them. @param {any} raw @param {any} film @param {number | null} who whose eyes it was, by place @param {number} L */
 export function tagsOf(raw, film, who, L) {
-  let known = null;
+  let seen = null;
   try {
-    known = JSON.parse(localStorage.getItem(WORDS_KEY));
+    seen = JSON.parse(localStorage.getItem(WORDS_KEY));
   } catch { /* told by this match alone */ }
-  const { tags, words, kills } = namesOf(raw, { kills: film.eyes?.kills ?? [], who, L, down: film.down }, Number.isFinite(known?.pre) && Number.isFinite(known?.post) ? known : null);
+  const { tags, own, kills } = namesOf(raw, { kills: film.eyes?.kills ?? [], who, L, down: film.down }, recall(seen));
   try {
-    if (words) localStorage.setItem(WORDS_KEY, JSON.stringify(words));
+    if (own) localStorage.setItem(WORDS_KEY, JSON.stringify(remember(seen, own)));
   } catch { /* private window */ }
   if (film.eyes) film.eyes.kills = kills;
   return tags.some(Boolean) ? tags : null;

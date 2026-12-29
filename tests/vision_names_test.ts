@@ -1,5 +1,5 @@
 import { assert_, assertEquals } from "./_assert.ts";
-import { Cards, CARDS, cardsIn, eightNames, letters, lineAt, mapOpen, namesInBars, namesOf, type Pic, ROWS, SAME_NAME, sameName, unpack } from "../app/ui/js/vision/names.js";
+import { Cards, CARDS, cardsIn, eightNames, letters, lineAt, mapOpen, namesInBars, namesOf, type Pic, recall, remember, ROWS, SAME_NAME, sameName, unpack } from "../app/ui/js/vision/names.js";
 
 /** Letters invented for the tests: strokes on a grid of 3 x 5, always the same ones for a letter, some of them going under the line. */
 const glyph = (c: string) => {
@@ -68,6 +68,39 @@ Deno.test("names in the bars: a tag that everybody has stays with the words, and
   assert_(known.w > alone.w + 15, "an earlier match says where the name starts: the tag comes back");
   assert_(sameName(known, alone) > SAME_NAME, "with or without its tag, it is them");
   assert_(sameName(known, pics[1]!) < 0.75);
+});
+
+/** The same words twice, a little aside: a bar seen while it came in. */
+const twice = (text: string) => {
+  const a = bar(text), out = new Float32Array(a.length);
+  for (let q = 0; q < a.length; q++) out[q] = (a[q] + (q % ROWS < ROWS - 3 ? a[q + 3 * ROWS + 3] ?? 22 : 22)) / 2;
+  return out;
+};
+
+Deno.test("names in the bars: one that was badly seen does not say where the names of the others start", () => {
+  const who = ["Kiri", "Sena", "Milo", "Sena"], { pics, words } = namesInBars(who.map((w, i) => (i === 2 ? twice : bar)(`Zqtt ${w}!`)));
+  assert_(words !== null && Math.abs(words.pre - wide("Zqtt ", 15.8)) < 5, `${words?.pre} for ${wide("Zqtt ", 15.8)}`);
+  for (const i of [0, 1, 3]) assert_(Math.abs(pics[i]!.w - wide(who[i], 15.8)) < 6, `${who[i]}: ${pics[i]!.w} for ${wide(who[i], 15.8)}`);
+  // Nothing in common on either side: there are words in every language, so these bars say nothing, and an earlier match does.
+  for (const l of [[twice("Zqtt Kiri!"), bar("Zqtt Sena!")], [bar("Zqtt Kiri!"), bar("Wbno Sena")]]) {
+    const bad = namesInBars(l, words);
+    assertEquals([bad.own, bad.words], [null, words]);
+  }
+});
+
+Deno.test("the words around the names: what most matches said, and one that was wrong is forgotten", () => {
+  let seen = remember(null, { pre: 80, post: 7 });
+  assertEquals(recall(seen), { pre: 80, post: 7 });
+  // A match badly read, whichever comes first.
+  for (const own of [{ pre: 0, post: 7 }, { pre: 80, post: 0 }]) assertEquals([recall(remember(seen, own)), recall(remember(remember(null, own), { pre: 80, post: 7 }))], [{ pre: 80, post: 7 }, { pre: 80, post: 7 }]);
+  // A team that shares a tag, several matches in a row, then the game in another language.
+  for (let i = 0; i < 3; i++) seen = remember(seen, { pre: 81, post: 7 });
+  for (let i = 0; i < 3; i++) seen = remember(seen, { pre: 104, post: 7 });
+  assertEquals(recall(seen), { pre: 81, post: 7 });
+  for (let i = 0; i < 9; i++) seen = remember(seen, { pre: 0, post: 75 });
+  assertEquals([recall(seen), seen!.pre.length <= 9], [{ pre: 0, post: 75 }, true]);
+  // Nothing said, or what an older version had kept.
+  assertEquals([recall(remember(seen, null)), recall(null), recall({ pre: 80, post: 0 }), recall({ pre: ["x"], post: [] })], [{ pre: 0, post: 75 }, null, null, null]);
 });
 
 /** The opened map: dark cards, the names on them, and the special drawn with the ink of the team. */

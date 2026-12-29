@@ -1,10 +1,10 @@
 import { assert_, assertEquals } from "./_assert.ts";
 import { readGauge } from "../app/ui/js/vision/gauge.js";
-import { Feed } from "../app/ui/js/vision/feed.js";
+import { Feed, readBar } from "../app/ui/js/vision/feed.js";
 import { Eyes, victims, whoseEyes } from "../app/ui/js/vision/eyes.js";
 import { settle } from "../app/ui/js/vision/settle.js";
 import { gaugeAt, streaks } from "../app/ui/js/vision/facts.js";
-import { drawFeed, drawGauge } from "./vision_draw.ts";
+import { drawFeed, drawGauge, drawSpawn } from "./vision_draw.ts";
 
 Deno.test("the special gauge: how far it is, and whether it is ready", () => {
   for (const f of [0, 0.12, 0.35, 0.5, 0.78, 0.94]) {
@@ -32,6 +32,44 @@ Deno.test("the splats: one per bar, whoever they are, the same name twice includ
   // Coming in from the side; something drawn over the bar for a while is not another splat.
   assertEquals(play([[2, 2.25, null, "KAZE", { slide: 60 }], [2.25, 3, null, "KAZE"], [3, 4, null, "KAZE", { over: true }], [4, 7, null, "KAZE"], [7, 9, null, null]]), [2.3]);
   assertEquals(play([[0, 5, null, null]]), []);
+});
+
+Deno.test("the opened map is no splat: a dark box with white words on it is not a bar when the ground shows beside it", () => {
+  assert_(readBar(drawFeed([null, "KAZE"]), 1) !== null && readBar(drawFeed(["KAZE", null]), 0) !== null);
+  assertEquals([0, 1].map((row) => readBar(drawSpawn(), row) === null), [true, true]);
+  // The map opened four times in a match, a splat between two of them.
+  const f = new Feed();
+  for (let i = 0; i < 160; i++) {
+    const t = i * 0.25, open = t % 10 > 6;
+    f.add(t, open ? drawSpawn(1 + i % 7) : drawFeed([null, t >= 12 && t < 16 ? "KAZE" : null], { seed: 1 + i % 7 }));
+  }
+  assertEquals(f.kills, [12]);
+  // Opened a moment after a splat: its bar is still there, under the box.
+  const g = new Feed();
+  for (let i = 0; i < 48; i++) {
+    const t = i * 0.25, bars = drawFeed([null, t >= 2 && t < 7 ? "KAZE" : null], { seed: 1 + i % 7 });
+    g.add(t, t >= 4 ? drawSpawn(1 + i % 7, bars) : bars);
+  }
+  assertEquals(g.kills, [2]);
+});
+
+Deno.test("the words of a bar are as sharp, and at the same place, when some of its pictures were taken before it stood still", () => {
+  /** How much of what is not dark is really white: less when two places are laid over each other. */
+  const sharp = (l: Float32Array) => l.filter((v) => v > 165).length / l.filter((v) => v > 96).length;
+  const line = (looks: { slide?: number; up?: number }[]) => {
+    const f = new Feed();
+    looks.forEach((o, i) => f.add(i * 0.2, drawFeed([null, "KAZE"], { seed: 1 + i, ...o })));
+    assertEquals(f.kills.length, 1);
+    return f.line(0)!;
+  };
+  const still = line([{}, {}, {}, {}, {}, {}]), there = (l: Float32Array) => l.filter((v, i) => Math.abs(v - still[i]) > 60).length / l.length;
+  for (const late of [{ slide: 3, up: 3 }, { slide: 5 }, { up: 2 }, { slide: -2, up: -2 }]) {
+    // On its way at first; pushed up later on.
+    for (const l of [line([late, late, late, {}, {}, {}]), line([{}, {}, {}, {}, {}, late, late])]) {
+      assert_(sharp(l) > sharp(still) * 0.95, `${JSON.stringify(late)}: ${sharp(l).toFixed(2)} instead of ${sharp(still).toFixed(2)}`);
+      assert_(there(l) < 0.01, `${JSON.stringify(late)}: ${there(l).toFixed(3)} of it elsewhere`);
+    }
+  }
 });
 
 Deno.test("whose eyes: the icon that is pale when the gauge is full", () => {

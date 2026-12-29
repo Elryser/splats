@@ -2,7 +2,7 @@
 // two rows at most, the new one under the old one. The bars are followed by what they look like and never read, so it works in every
 // language; who went down at that moment is told by the strip at the top. The words of each bar are kept as they look, the sum of its
 // pictures: the name of who was splatted is in them (names.js, 1.9.6).
-import { CAP, lineAt } from "./names.js";
+import { CAP, lineAt, ROWS as HIGH } from "./names.js";
 
 /** The rectangle read, in a 1280 x 720 picture, and the two rows of bars in it. */
 export const FEED = { x: 440, y: 606, w: 400, h: 110 };
@@ -14,11 +14,23 @@ const LIFE = 5.6, AWAY = 0.9;
 /** Where the words of a bar are: its first column, how many of them, and the top of its capitals under the row's. */
 const WORDS = { x: 66, cols: 300, cap: 7.4, most: 24 };
 
+/** Where a bar starts, before its white mark, and how much of that has to be dark: the ground shows there beside what the opened map or the end of the match write (1.9.7). */
+const EDGE = [34, 42], EDGED = 0.75;
+/** Nothing is written at the very top of a bar: when there is, something with words of its own stands over it. */
+const OVER = 0.05;
 /** What the bar of a row looks like, or null when there is none: black, with white letters and the white mark on its left. */
 export function readBar(px, row) {
   const top = ROWS[row];
-  let dark = 0, n = 0, mark = 0, m = 0;
+  let dark = 0, n = 0, mark = 0, m = 0, edge = 0, e = 0, over = 0, o = 0;
+  for (let y = top + 1; y < top + 4; y++) for (let x = 90; x < X1; x += 2, o++) {
+    const p = (y * FEED.w + x) * 4;
+    if (Math.min(px[p], px[p + 1], px[p + 2]) > 140) over++;
+  }
   for (let y = top + 7; y < top + 31; y += 2) {
+    for (let x = EDGE[0]; x < EDGE[1]; x += 2, e++) {
+      const p = (y * FEED.w + x) * 4;
+      if (Math.max(px[p], px[p + 1], px[p + 2]) < 84) edge++;
+    }
     for (let x = 34; x < 366; x += 3) {
       const p = (y * FEED.w + x) * 4, hi = Math.max(px[p], px[p + 1], px[p + 2]);
       n++;
@@ -30,7 +42,7 @@ export function readBar(px, row) {
       if (Math.min(px[p], px[p + 1], px[p + 2]) > 140) mark++;
     }
   }
-  if (dark / n < 0.5 || mark / m < 0.14) return null;
+  if (over / o > OVER || edge / e < EDGED || dark / n < 0.5 || mark / m < 0.14) return null;
   const sig = new Float32Array(GX * GY);
   let mean = 0;
   for (let j = 0, i = 0; j < GY; j++) {
@@ -67,6 +79,31 @@ const alike = (a, b) => {
   return best;
 };
 
+/** How far the words may stand from where they stood, across and up: a bar slides in, and rises when another one comes (1.9.7). */
+const ASIDE = 7, ABOVE = 3, STILL = 0.9;
+/** Fewer pictures than this were taken on its way: where it stands comes after them. */
+const SETTLED = 4;
+/** Where a line of words stands beside the ones summed so far, in points; [0, 0] when it did not move. @param {Float32Array} line @param {{ sum: Float32Array, n: number }} had @returns {[number, number]} */
+function moved(line, { sum, n }) {
+  const at = (dx, dy) => {
+    let ab = 0, aa = 0, bb = 0;
+    for (let i = ASIDE; i < WORDS.cols - ASIDE; i += 2) for (let j = ABOVE; j < HIGH - ABOVE; j++) {
+      const a = Math.max(0, line[(i + dx) * HIGH + j + dy] - 90), b = Math.max(0, sum[i * HIGH + j] / n - 90);
+      ab += a * b;
+      aa += a * a;
+      bb += b * b;
+    }
+    return ab / Math.sqrt(aa * bb || 1);
+  };
+  let best = at(0, 0), to = /** @type {[number, number]} */ ([0, 0]);
+  if (best > STILL) return to;
+  for (let dy = -ABOVE; dy <= ABOVE; dy++) for (let dx = -ASIDE; dx <= ASIDE; dx++) {
+    const v = at(dx, dy);
+    if (v > best) best = v, to = [dx, dy];
+  }
+  return to;
+}
+
 /**
  * Follows the two rows. A new bar comes in below and pushes the one that was there above: a bar that seems to change while the one
  * before it is still there and not seen above is something drawn over it, and counts for nothing.
@@ -99,9 +136,11 @@ export class Feed {
     [[0, this.high, up], [1, this.low, down]].forEach(([row, bar, sig]) => {
       const w = bar && sig && this.words[bar.id];
       if (!w || w.n >= WORDS.most || alike(sig, bar.sig) <= SAME) return;
-      const line = lineAt(px, FEED.w, WORDS.x, ROWS[row] + WORDS.cap - CAP, 1, WORDS.cols);
-      if (!w.sum) w.sum = line;
-      else for (let i = 0; i < line.length; i++) w.sum[i] += line[i];
+      const words = (dx = 0, dy = 0) => lineAt(px, FEED.w, WORDS.x + dx, ROWS[row] + WORDS.cap - CAP + dy, 1, WORDS.cols), line = words();
+      const [dx, dy] = w.sum ? moved(line, w) : [0, 0], off = dx !== 0 || dy !== 0;
+      if (!w.sum || (off && w.n < SETTLED)) return Object.assign(w, { sum: line, n: 1 });
+      const l = off ? words(dx, dy) : line;
+      for (let i = 0; i < l.length; i++) w.sum[i] += l[i];
       w.n++;
     });
   }

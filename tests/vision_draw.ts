@@ -141,11 +141,11 @@ export function drawGauge(fill: number, o: { ready?: boolean; seed?: number; non
 }
 
 /** The bars of the splats: a word for each row, the upper one then the lower one; null for no bar. */
-export function drawFeed(rows: [string | null, string | null], o: { seed?: number; slide?: number; over?: boolean } = {}): Uint8ClampedArray {
+export function drawFeed(rows: [string | null, string | null], o: { seed?: number; slide?: number; /** how far above its row the lower one still is */ up?: number; over?: boolean } = {}): Uint8ClampedArray {
   const { px, put } = board(FEED.w, FEED.h, o.seed ?? 5);
   rows.forEach((word, i) => {
     if (word === null) return;
-    const top = i ? 54 : 11, dx = i ? -(o.slide ?? 0) : 0;
+    const top = i ? 54 - (o.up ?? 0) : 11, dx = i ? -(o.slide ?? 0) : 0;
     for (let y = top; y < top + 36; y++) for (let x = 28; x < 370; x++) put(x + dx, y, [20, 20, 24]);
     for (let y = top + 9; y < top + 27; y++) for (let x = 44; x < 62; x++) put(x + dx, y, [245, 245, 245]);
     for (let y = top + 9; y < top + 27; y++) for (let x = 66; x < 82; x++) put(x + dx, y, [225, 107, 54]);
@@ -158,6 +158,16 @@ export function drawFeed(rows: [string | null, string | null], o: { seed?: numbe
     });
   });
   if (o.over) for (let y = 40; y < 84; y++) for (let x = 90; x < 300; x++) put(x, y, x % 9 < 3 ? [240, 240, 240] : [8, 8, 8]);
+  return px;
+}
+/** The same place while the player's own map is open: the ground seen from above, or the bars that were there, and what a button does, in a dark box as high as a row and a half. */
+export function drawSpawn(seed = 5, under: Uint8ClampedArray | null = null): Uint8ClampedArray {
+  const { px, put } = board(FEED.w, FEED.h, seed);
+  if (under) px.set(under);
+  else for (let y = 0; y < FEED.h; y++) for (let x = 0; x < FEED.w; x++) put(x, y, x + y < 330 ? [226, 230, 214] : [150, 176, 166]);
+  for (let y = 22; y < 86; y++) for (let x = 80; x < 320; x++) if (Math.hypot(Math.max(0, 112 - x, x - 288), y - 54) < 32) put(x, y, [40, 42, 44]);
+  for (let y = 38; y < 70; y++) for (let x = 154; x < 188; x++) if (Math.abs(Math.hypot(x - 171, y - 54) - 12) < 3.5) put(x, y, [250, 250, 250]);
+  for (let n = 0; n < 9; n++) for (let y = 46; y < 65; y++) for (let x = 0; x < 9; x++) if (x < 3 || (y - 46 + n * 5) % 9 < 3) put(194 + n * 12 + x, y, [250, 250, 250]);
   return px;
 }
 

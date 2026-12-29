@@ -296,35 +296,59 @@ const afterSpace = (l, i, end) => {
   }
   return i;
 };
+/** The value that comes back the most, a column more or less; of two, the smallest one that is not zero: a bar badly seen has nothing in common with the others. */
 const typical = (list) => {
   const count = new Map();
   for (const v of list) for (const d of [-1, 0, 1]) count.set(v + d, (count.get(v + d) ?? 0) + (d ? 1 : 1.01));
-  return [...count].sort((p, q) => q[1] - p[1] || p[0] - q[0])[0]?.[0] ?? null;
+  return [...count].filter(([v]) => v >= 0).sort((p, q) => q[1] - p[1] || +!p[0] - +!q[0] || p[0] - q[0])[0]?.[0] ?? null;
 };
+/** How much of the letters of a line is really white: half of it once two places are laid over each other, or something passes over them. */
+const sharp = (l) => {
+  let white = 0, ink = 0;
+  for (const v of l) if (v > DARK) ink++, white += +(v > WHITE);
+  return white / (ink || 1);
+};
+/** A bar has a say from this share of the sharpness of the others; in every language the words around a name are at least this wide together (1.9.7). */
+const CLEAR = 0.8, LEAST = 30;
+/** Matches whose words are remembered. */
+const PAST = 9;
+/** @typedef {{ pre: number, post: number }} Words how wide the words around the names are, before and after them */
+/** The words of one more match, after those of the ones before it. @param {any} seen @param {Words | null} own @returns {{ pre: number[], post: number[] } | null} */
+export function remember(seen, own) {
+  const had = recall(seen) ? seen : { pre: [], post: [] };
+  if (!own) return recall(seen) ? seen : null;
+  return { pre: [...had.pre, own.pre].slice(-PAST), post: [...had.post, own.post].slice(-PAST) };
+}
+/** What most of these matches said; null when nothing was kept, or something else was. @param {any} seen @returns {Words | null} */
+export function recall(seen) {
+  const l = (/** @type {any} */ v) => Array.isArray(v) && v.length > 0 && v.every(Number.isFinite);
+  return l(seen?.pre) && l(seen?.post) ? { pre: typical(seen.pre) ?? 0, post: typical(seen.post) ?? 0 } : null;
+}
 
 /**
  * The names in the bars "X was splatted": what changes from one bar to another, between words that never do.
- * @param {(Float32Array | null)[]} bars one per splat, the light of a whole line @param {{ pre: number, post: number } | null} [known] how wide those words are, from
- *   earlier matches: a team that shares a tag would hide it otherwise
- * @returns {{ pics: (Pic | null)[], words: { pre: number, post: number } | null }}
+ * @param {(Float32Array | null)[]} bars one per splat, the light of a whole line @param {Words | null} [known] how wide those words are, from earlier matches: a team that
+ *   shares a tag would hide it otherwise
+ * @returns {{ pics: (Pic | null)[], words: Words | null, own: Words | null }} `own`: as wide as these bars alone say
  */
 export function namesInBars(bars, known = null) {
   const lines = bars.map((l) => {
     const at = l && letters(l);
     return at ? l.slice(at[0] * ROWS, at[1] * ROWS) : null;
-  }), pre = [], post = [];
+  }), pre = [], post = [], clear = lines.map((l) => l && sharp(l)), usual = clear.filter(Boolean).sort((a, b) => a - b), middle = usual[usual.length >> 1] ?? 0, says = clear.map((v) => v && v >= middle * CLEAR);
   for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < Math.min(lines.length, i + 12); j++) {
     const a = lines[i], b = lines[j];
-    if (!a || !b) continue;
+    if (!a || !b || !says[i] || !says[j]) continue;
     const p = shared(a, b, false), q = shared(a, b, true);
     // The same name twice says nothing.
     if (p === null || q === null) continue;
     pre.push(afterSpace(a, p, false));
     post.push(afterSpace(a, q, true));
   }
-  const near = (v, k) => (k !== undefined && k !== null && v !== null && k <= v + 1 && v - k <= TAG ? k : v), words = pre.length ? { pre: near(typical(pre), known?.pre), post: near(typical(post), known?.post) } : known;
-  if (!words) return { pics: lines.map(() => null), words: null };
-  return { words, pics: lines.map((l) => {
+  const told = pre.length ? { pre: typical(pre) ?? 0, post: typical(post) ?? 0 } : null, own = told && told.pre + told.post >= LEAST ? told : null;
+  const near = (v, k) => (k !== undefined && k <= v + 1 && v - k <= TAG ? k : v), words = own ? { pre: near(own.pre, known?.pre), post: near(own.post, known?.post) } : known;
+  if (!words) return { pics: lines.map(() => null), words: null, own };
+  return { words, own, pics: lines.map((l) => {
     if (!l) return null;
     const cut = l.slice(words.pre * ROWS, l.length - words.post * ROWS), at = letters(cut);
     return at && pack(cut, at[0], at[1]);
@@ -381,7 +405,7 @@ function byName(kills, pics, down) {
 /**
  * The names of a match, one for each of the eight places, and who fell with each bar once they are read. @param {{ words?: { t: number, line: Float32Array | null }[], cards?: Cards | null }} raw
  * what the reading kept, times from the clock's 0:00 @param {{ kills: [number, number | null][], who: number | null, L: number, down?: [number, number][][] }} o who fell with each bar, in
- * seconds of the match; whose eyes it was; how long the match is; when each place was down @param {{ pre: number, post: number } | null} [known]
+ * seconds of the match; whose eyes it was; how long the match is; when each place was down @param {Words | null} [known]
  */
 export function namesOf(raw, { kills, who, L, down }, known = null) {
   const l = raw.words ?? [], r = namesInBars(l.map((x) => x.line), known);
@@ -391,5 +415,5 @@ export function namesOf(raw, { kills, who, L, down }, known = null) {
     return far[i] < 0.35 ? r.pics[i] : null;
   }), told = down ? byName(kills, pics, down) : { kills, pics };
   const fell = told.kills.flatMap(([, k], i) => (k === null ? [] : [/** @type {[number, Pic | null]} */ ([k, told.pics[i]])]));
-  return { tags: eightNames(raw.cards?.names(who) ?? Array(8).fill(null), fell), words: r.words, kills: told.kills };
+  return { tags: eightNames(raw.cards?.names(who) ?? Array(8).fill(null), fell), words: r.words, own: r.own, kills: told.kills };
 }
