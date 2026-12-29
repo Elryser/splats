@@ -932,10 +932,10 @@ kbd { font-family: inherit; font-size: 11px; font-weight: 800; padding: 2px 7px;
 .st-says { display: flex; flex-direction: column; gap: 10px; }
 .st-read .st-what { margin: 2px 0 16px; font-weight: 700; color: var(--muted); } .st-read > * + .small-note { margin-top: 10px; }
 .st-duel { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; align-items: center; margin-bottom: 16px; }
-.st-side4 { min-width: 0; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.st-side4 { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: center; text-align: center; }
 .st-side4 > strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-bottom: 3px solid var(--c); padding-bottom: 3px; }
 .st-side4 p { margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.45; } .st-side4 p b { font-size: 17px; font-weight: 800; } .st-side4 p span { display: block; }
-.st-guns { display: grid; grid-template-columns: repeat(4, minmax(0, 40px)); justify-content: center; gap: 6px; } .st-guns > span { display: grid; justify-items: center; min-width: 0; } .st-guns small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 700; }
+.st-guns { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 40px)); justify-content: center; gap: 6px; } .st-guns > span { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; min-width: 0; } .st-guns .wicon { max-width: 100%; height: auto !important; aspect-ratio: 1; } .st-guns small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 700; }
 .st-counts { display: grid; gap: 6px; } .st-counts b { display: block; min-width: 58px; padding: 4px 10px; border-radius: 12px; text-align: center; font-size: 22px; font-weight: 800; background: var(--surface-2); border-left: 5px solid var(--c); }
 .st-wait1 { font-weight: 700; margin: 8px 0 0; } .st-askwin p, .st-lastread p { margin: 0 0 12px; font-weight: 700; line-height: 1.4; } .st-lastread { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .st-readfoot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 18px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
