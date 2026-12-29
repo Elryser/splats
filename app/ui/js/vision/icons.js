@@ -57,19 +57,50 @@ function scoreAt(px, ink, art, dx, dy) {
   return num / Math.sqrt(pp * tt + 1);
 }
 
-/** 0 (nothing in common) to 1. */
-export function likeness(px, ink, art) {
-  let best = -1;
-  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) best = Math.max(best, scoreAt(px, ink, art, dx, dy));
+/** Where a weapon's picture fits the icon best, and how well. */
+function fit(px, ink, art) {
+  let best = { v: -1, dx: 0, dy: 0 };
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    const v = scoreAt(px, ink, art, dx, dy);
+    if (v > best.v) best = { v, dx, dy };
+  }
   return best;
+}
+/** 0 (nothing in common) to 1. */
+export const likeness = (px, ink, art) => fit(px, ink, art).v;
+
+/** Points where the two pictures are closer than this say nothing. */
+const APART = 18;
+/** Which of two weapons an icon shows, by what differs from one to the other alone (1.9.8): a handle or a grip, when all the rest is the same. Above 0 the first one. */
+function duel(px, ink, a, b) {
+  let d = 0;
+  for (let y = 0, i = 0; y < N; y++) {
+    for (let x = 0; x < N; x++, i++) {
+      const p = ((y + PAD - a.dy) * M + x + PAD - a.dx) * 4, q = ((y + PAD - b.dy) * M + x + PAD - b.dx) * 4, o = a.pic[p + 3], w = b.pic[q + 3];
+      if (!INSIDE[i] && (o < 0.6 || w < 0.6)) continue;
+      for (let c = 0; c < 3; c++) {
+        const s = a.pic[p + c] - o * ink[c], t = b.pic[q + c] - w * ink[c], e = s - t;
+        if (Math.abs(e) >= APART) d += (px[i * 3 + c] - ink[c] - (s + t) / 2) * e;
+      }
+    }
+  }
+  return d;
 }
 
 /** Shifts tried for every weapon; how many are then looked at closely, and those this near the best of them. */
 const NEAR = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]], CLOSELY = 14, WITHIN = 0.12;
+/** Weapons this near the best one are told apart two by two, that many at most. */
+const TIED = 0.1, MOST = 7;
 /** How much an icon looks like each weapon (1.9.7): all of them a first time, then closely those it could be. @param {ArrayLike<number>} px @param {number[]} ink @param {Iterable<[string, Float32Array]>} art @returns {Record<string, number>} */
 export function likeEach(px, ink, art) {
   const l = [...art].map(([id, pic]) => ({ id, pic, v: Math.max(...NEAR.map(([dx, dy]) => scoreAt(px, ink, pic, dx, dy))) })).sort((a, b) => b.v - a.v), most = l[0]?.v ?? 0;
-  l.forEach((x, i) => (i < CLOSELY || most - x.v < WITHIN) && (x.v = likeness(px, ink, x.pic)));
+  l.forEach((x, i) => (i < CLOSELY || most - x.v < WITHIN) && Object.assign(x, fit(px, ink, x.pic)));
+  // As much like the icon as each other: the one that wins the most duels is ahead of the rest.
+  const all = [...l].sort((a, b) => b.v - a.v), tied = all.filter((x) => all[0].v - x.v < TIED).slice(0, MOST);
+  if (tied.length > 1) {
+    const won = tied.map((a) => tied.filter((b) => a !== b && duel(px, ink, a, b) > 0).length), first = tied[won.indexOf(Math.max(...won))];
+    first.v = Math.min(1, Math.max(first.v, tied[0].v, Math.max(...tied.filter((x) => x !== first).map((x) => x.v)) + AHEAD + 0.001));
+  }
   return Object.fromEntries(l.map((x) => [x.id, Math.round(x.v * 1000) / 1000]));
 }
 

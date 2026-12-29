@@ -16,6 +16,8 @@ import { cleanWatched, isWatched, outcomeOf, recognised, ruleOf, seatsOf, subjec
 import { changeSet, plainName, setReport, watchedSets } from "./watched_sets.ts";
 import type { Film } from "../ui/js/vision/facts.js";
 
+/** How long the page of the videos waits for the pictures of all the weapons, the first time. */
+const FIRST_MS = 6000;
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const KEY = /^[\w-]{1,80}$/;
 
@@ -130,6 +132,9 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
   }
   // What a picture is compared with: every weapon whose picture is on this PC, then every match of the history.
   if (p === "/api/films/weapons" && get) {
+    // The weapons nobody has met yet (1.9.8) are asked for in the back; the very first time, the page waits a little for them.
+    const first = !app.repo.getMeta("weaponPicsNext"), more = app.everyWeapon();
+    if (first) await Promise.race([more, new Promise((ok) => setTimeout(ok, FIRST_MS))]);
     const loc = new Localizer(app.repo.lexicon(), app.settings().lang), info = app.repo.weaponInfo(), kit = app.repo.kitOf(acc);
     return json({ weapons: loc.known("weapon").flatMap((id) => (loc.img("weapon", id) ? [{ weaponId: id, weaponName: loc.name("weapon", id, ""), weaponImg: loc.img("weapon", id), role: weaponRole(id, info), style: weaponStyle(id), special: named(loc, kit(id)?.specialId), range: info.get(weaponNumber(id) ?? -1)?.range ?? null }] : [])),
       powers: loc.known("power").flatMap((id) => (loc.img("power", id) ? [{ id, name: loc.name("power", id, ""), img: loc.img("power", id) }] : [])) });

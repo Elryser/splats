@@ -132,7 +132,7 @@ export class Tracker {
       }
     }
     this.odd = [];
-    const cur = this.cur ??= { zero, zeros: [], last: t, top: hud.clock.sec, running: false, rows: [], inks: null, votes: {}, art: noArt(), veiled: noArt() };
+    const cur = this.cur ??= { zero, zeros: [], last: t, top: hud.clock.sec, running: false, rows: [], inks: null, votes: {}, art: noArt(), veiled: noArt(), dim: noArt() };
     if (hud.clock.sec < cur.top) cur.running = true;
     if (cur.running && !over && cur.zeros.length < 400) {
       cur.zeros.push(zero);
@@ -259,8 +259,8 @@ export class Tracker {
     if (HEADS.includes(cur.rows.length) || cur.rows.length % AGAIN === 0) cur.heads = headsOf(cur.rows);
     // The first three pictures of each weapon as soon as they come: it is known within a second or two (1.9.7).
     for (let k = 0; k < 8; k++) {
-      const clear = row.dead[k] < -0.5, a = (clear ? cur.art : cur.veiled)[k];
-      if (a.n < 60 && Math.abs(t - a.at) > (a.n < 3 ? 0.18 : 0.45) && row.bear !== k && (clear || this.veiled(row, k))) addArt(a, px, place(k), spacing, t);
+      const clear = row.dead[k] < -0.5, veiled = !clear && this.veiled(row, k), a = (clear ? cur.art : veiled ? cur.veiled : cur.dim)[k];
+      if (a.n < 60 && Math.abs(t - a.at) > (a.n < 3 ? 0.18 : 0.45) && row.bear !== k && (clear || veiled || this.dim(row, k))) addArt(a, px, place(k), spacing, t);
     }
     return this.now = this.told(row, turned, sec);
   }
@@ -279,6 +279,11 @@ export class Tracker {
   veiled(row, k) {
     const ink = (this.cur.inks ?? this.cur.hues)?.[k < 4 ? 0 : 1];
     return row.dead[k] < -0.05 && !!ink && toInk(row.ink[k], ink).p < 0.16;
+  }
+  /** Neither clear nor covered as it should be (1.9.8): the video is small, or changes the colours. Not down for sure, and no special: better than no picture at all. */
+  dim(row, k) {
+    const ink = (this.cur.inks ?? this.cur.hues)?.[k < 4 ? 0 : 1];
+    return row.dead[k] < 0.35 && !!ink && Math.abs(toInk(row.ink[k], ink).p) < 0.24;
   }
   /** A moment of the match that was seen before, or a video on pause (1.9.7): what the picture shows, without writing it down again. @param {number} t @param {number | null} sec @param {ArrayLike<number>} px @param {ArrayLike<number> | null} [rail] */
   glance(t, sec, px, rail = null) {
@@ -391,8 +396,8 @@ function goldAt(px, slot, spacing) {
 }
 
 const noArt = () => Array.from({ length: 8 }, () => ({ n: 0, at: -9, sum: new Float32Array(ICON * ICON * 3) }));
-/** The picture of a place: the clear ones once there are enough of them, else those where the weapon hides the ink. @param {any} m @param {number} k @param {number} least */
-const artOf = (m, k, least) => (m.art[k].n >= least || !m.veiled || m.veiled[k].n < least ? m.art[k] : m.veiled[k]);
+/** The picture of a place: the clear ones once there are enough of them, else those where the weapon hides the ink, else what there is. @param {any} m @param {number} k @param {number} least */
+const artOf = (m, k, least) => [m.art, m.veiled, m.dim].find((l) => l && l[k].n >= least)?.[k] ?? m.art[k];
 /** The icon of a player at rest, brought to the same size whatever the spacing, added to the ones before. */
 function addArt(a, px, slot, spacing, t) {
   const { x, s } = iconAt(slot, spacing), half = 0.52 * s, bottom = 74 - (64 - s) * 0.25, W = STRIP.w;

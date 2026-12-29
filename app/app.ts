@@ -269,6 +269,8 @@ export type App = {
   xRanking(rule: RankedRule, page: number, region?: XRegion): Promise<RawXRanking & { at: string }>;
   /** The best player of each weapon in a division's top 500 (1.3), counted at most once a day. */
   weaponTops(rule: RankedRule, region: XRegion): Promise<RawXRanking & { at: string }>;
+  /** The pictures and the names of the weapons this PC has never met (1.9.8): a stream may show any of them. Asked once a week. */
+  everyWeapon(now?: number): Promise<void>;
   /** The 500th X Power of past seasons (1.3): what is known, and how many seasons are still being fetched. */
   pastCuts(rule: RankedRule, region: XRegion): Promise<{ seasons: { id: string; name: string; power500: number | null }[]; pending: number }>;
   /** The 500th player's power in your division (page 5, cached 1 h), recorded once a day through the season. */
@@ -1065,9 +1067,25 @@ export async function createApp(
       if (!src?.getWeaponTops) throw new SourceError("upstream", "weapon tops unavailable");
       const r = await src.getWeaponTops(region, rule);
       const out = { ...r, at: new Date().toISOString(), entries: r.entries.map((e) => ({ ...e, weaponImg: images.want(e.weaponImg), nameplate: null })) };
+      // One player per weapon: every weapon of the game is there, those of the player's own matches or not.
+      const guns = out.entries.filter((e) => e.weaponId);
+      repo.upsertNames(src.lang, guns.filter((e) => e.weaponName).map((e) => ({ kind: "weapon", key: e.weaponId!, name: e.weaponName! })));
+      repo.upsertImages(guns.filter((e) => e.weaponImg).map((e) => ({ kind: "weapon", key: e.weaponId!, img: e.weaponImg! })));
       if (out.entries.length) repo.setMeta(k, JSON.stringify(out));
       images.drain().catch(() => {});
       return out;
+    },
+    async everyWeapon(now = Date.now()) {
+      if (!app.sync?.source.getWeaponTops || now < Number(repo.getMeta("weaponPicsNext") ?? 0)) return;
+      repo.setMeta("weaponPicsNext", String(now + 3600_000));
+      try {
+        // What was asked today already is not asked again.
+        repo.setMeta(`weapontops:${settings().xRegion}:zones`, "");
+        await app.weaponTops("zones", settings().xRegion);
+        repo.setMeta("weaponPicsNext", String(now + 7 * 86_400_000));
+      } catch (e) {
+        log.info("the pictures of the other weapons will be asked for later", e);
+      }
     },
     async pastCuts(rule, region) {
       const src = app.sync?.source;

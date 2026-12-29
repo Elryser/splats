@@ -20,6 +20,8 @@ import { namesFrom } from "../ui/js/vision/stage_name.js";
 
 /** Only the width is asked: with a height as well, OBS stretches any source that is not 16:9 (1.9.8). */
 const RETRY_MS = 15_000, SHOT = { imageFormat: "bmp" };
+/** Between two looks at which pictures of weapons are on this PC. */
+const PICTURES_MS = 20_000, MORE_MS = 5000;
 /** SplatNet lists a match a little after its end. */
 const SYNC_AFTER_MS = 25_000, SYNC_EVERY_MS = 150_000;
 /** The moments OBS saved leave after a day, and never weigh more than this together. */
@@ -31,6 +33,7 @@ export class LiveApp {
   readonly live: Live;
   readonly scenes: Scenes;
   private art: { n: number; map: Promise<Map<string, Float32Array>> } | null = null;
+  private artAt = -1e9;
   private known: { n: number; list: ReturnType<typeof knownMatches> } | null = null;
   private syncAt = 0;
   private sweeper: ReturnType<typeof setInterval> | null = null;
@@ -71,6 +74,7 @@ export class LiveApp {
       this.link.configure({ ...obs, enabled: true });
       this.live.start();
       this.pictures().catch(() => {});
+      this.more();
     }
     if (this.sweeper !== null) clearInterval(this.sweeper);
     this.sweeper = null;
@@ -91,8 +95,17 @@ export class LiveApp {
     this.link.stop();
     if (this.sweeper !== null) clearInterval(this.sweeper);
     if (this.syncTimer !== null) clearTimeout(this.syncTimer);
-    this.sweeper = this.syncTimer = null;
+    if (this.moreAt !== null) clearTimeout(this.moreAt);
+    this.sweeper = this.syncTimer = this.moreAt = null;
   }
+
+  /** The weapons this PC has never met: a match on the picture may show any of them (1.9.8). */
+  private more() {
+    if (this.moreAt !== null) clearTimeout(this.moreAt);
+    this.moreAt = setTimeout(() => void this.app.everyWeapon(), MORE_MS);
+    Deno.unrefTimer(this.moreAt);
+  }
+  private moreAt: ReturnType<typeof setTimeout> | null = null;
 
   /** What OBS can show: its sources with a picture, a capture card first, then the scene on air. */
   async sources() {
@@ -111,9 +124,12 @@ export class LiveApp {
     if (this.known?.n !== n) this.known = { n, list: knownMatches(this.app, acc) };
     return this.known.list;
   }
-  /** The weapons' pictures already on this PC, made ready once: whoever asks meanwhile waits for the same ones. */
+  /** The weapons' pictures already on this PC, made ready once: whoever asks meanwhile waits for the same ones. Those that came since are taken a moment later (1.9.8). */
   pictures(): Promise<Map<string, Float32Array>> {
-    const all = [...this.app.repo.lexicon().images].filter(([k]) => k.startsWith("weapon|"));
+    const now = performance.now();
+    if (this.art && now - this.artAt < PICTURES_MS) return this.art.map;
+    this.artAt = now;
+    const all = [...this.app.repo.lexicon().images].filter(([k, file]) => k.startsWith("weapon|") && this.app.images.has(file));
     if (this.art?.n !== all.length) this.art = { n: all.length, map: this.drawn(all) };
     return this.art!.map;
   }

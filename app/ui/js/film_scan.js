@@ -2,7 +2,7 @@
 // somebody else's match or a tournament. Everything happens in this page. film_sweep.js finds the matches.
 import { api } from "./api.js";
 import { abilities, closeVideo, eyeOn, lookFor, mapWatch, openVideo, partOf, pictures, ReadError, stripOf, tagsOf, watch } from "./film_reader.js";
-import { gunOf, likeEach, likeness } from "./vision/icons.js";
+import { gunOf, likeEach } from "./vision/icons.js";
 import { RAIL } from "./vision/rail.js";
 import { GAUGE } from "./vision/gauge.js";
 import { FEED } from "./vision/feed.js";
@@ -16,8 +16,14 @@ import { JUDGES, Jury } from "./vision/judge.js";
 import { readClock } from "./vision/hud.js";
 
 let shelf = null;
+/** Some pictures are still on their way: they are looked for again that long after, in milliseconds. */
+const MISSING = 45_000;
 /** Every weapon whose picture is on this PC, once. */
-export const armoury = () => (shelf ??= api.get("/api/films/weapons").then(async ({ weapons, powers }) => ({ weapons, powers, art: await pictures(weapons), stuff: await abilities(powers ?? []) })).catch((e) => {
+export const armoury = () => (shelf ??= api.get("/api/films/weapons").then(async ({ weapons, powers }) => {
+  const art = await pictures(weapons);
+  if (weapons.some((w) => !art.has(w.weaponId))) setTimeout(() => (shelf = null), MISSING);
+  return { weapons, powers, art, stuff: await abilities(powers ?? []) };
+}).catch((e) => {
   shelf = null;
   throw e;
 }));
@@ -27,7 +33,7 @@ export function likes(raw, art) {
   return raw.art.map((a, k) => {
     const ink = raw.ink[k < 4 ? 0 : 1];
     if (!a || !ink) return null;
-    return Object.fromEntries([...art].map(([id, pic]) => [id, Math.round(likeness(a.px, ink, pic) * 1000) / 1000]));
+    return likeEach(a.px, ink, art);
   });
 }
 /** The weapon of each place, null where no icon was clear enough. */
