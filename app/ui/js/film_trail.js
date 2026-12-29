@@ -8,7 +8,7 @@ import { Above, dotsOf, H, W } from "./vision/above.js";
 import { planIndex, planOf, shapesOf, stageNames } from "./plans.js";
 import { NAME, StageName } from "./vision/stage_name.js";
 import { shapeOf } from "./vision/open_map.js";
-import { Sightings } from "./vision/sightings.js";
+import { Sightings, spotsOf } from "./vision/sightings.js";
 import { mapOpen } from "./vision/names.js";
 import { WHOLE } from "./vision/watcher.js";
 
@@ -151,14 +151,6 @@ const joined = (list) => list.sort((a, b) => a[0] - b[0]).reduce((/** @type {[nu
   return out;
 }, []);
 /**
- * What the opened map said, as it is kept: when, who, where, and 1 where they fell; somebody nobody could name is -1 on the side of the places 0 to 3, -2 on the other.
- * @param {ReturnType<Sightings["end"]>} got @param {(number | null)[]} who the player of each place @param {number} place whose recording it is
- */
-export function spotsOf(got, who, place) {
-  const row = (k, p, fell) => [Math.round(p.t * 10), k, Math.round(p.x * 10), Math.round(p.y * 10), fell], known = (k) => who[k] !== null && who[k] !== undefined;
-  return [...[...got.mates].flatMap(([k, l]) => (known(k) ? l.map((p) => row(who[k], p, 0)) : [])), ...got.falls.filter((f) => known(f.k)).map((f) => row(who[f.k], f, 1)), ...got.foes.map((p) => row(place < 4 ? -2 : -1, p, 0))].sort((a, b) => a[0] - b[0]);
-}
-/**
  * The way of one player, through their own eyes, and whom their map showed.
  * @param {string} src @param {{ segs: [number, number, number][], film: any, place: number, stage: number, rule: string, length?: number | null }} o `segs`: from, to and second of the match, as the views have them
  * @returns {Promise<{ trail: number[][], seen: number[][] }>} both as they are kept
@@ -230,7 +222,7 @@ export async function readTrail(src, { segs, film, place, stage, rule, length = 
     }
     const got = sight.end(), u = ground.unit, known = [...got.me, ...got.falls.filter((f) => f.k === place)].map((p) => ({ t: p.t, x: p.x / u, y: p.y / u, look: null, wide: EXACT, fan: 3 })).sort((a, b) => a.t - b.t);
     const base = r.base[side], centre = [(r.base[0][0] + r.base[1][0]) / 2, (r.base[0][1] + r.base[1][1]) / 2];
-    return { trail: packed(trailOf({ ground, base, centre, lives, steps, known, seats: got.seats.map(({ t, places, sure }) => ({ t, sure, places: places.map((p) => ({ x: p.x / u, y: p.y / u })) })) })), seen: spotsOf(got, film.who, place) };
+    return { trail: packed(trailOf({ ground, base, centre, lives, steps, known, seats: got.seats.map(({ t, places, sure }) => ({ t, sure, places: places.map((p) => ({ x: p.x / u, y: p.y / u })) })) })), seen: spotsOf(got, film.who) };
   } finally {
     closeVideo(v);
   }

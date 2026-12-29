@@ -36,6 +36,14 @@ Deno.test("a fall nobody saw on the map is somewhere in front of whoever did it:
   assertEquals(xy(new Spots({ film: film({ 6: [[15.2, 23]] }, kills), trails: { 0: way(10), s0: [[152, 6, 3300, 3100, 1]] }, line: LINE, base: BASE, me: 0, reach: () => 50 }).at(6, 17)), [330, 310]);
 });
 
+Deno.test("who is around whoever is followed, from where they look", () => {
+  // The player walks to the right of the plan: down is their right hand.
+  const s0 = [[148, 4, 2900, 3000, 0], [148, 5, 2500, 3900, 0], [148, 6, 2120, 2990, 0], [60, 7, 2500, 2000, 0], [149, -2, 2500, 2200, 0], [149, -1, 2600, 3000, 0]], s = new Spots({ film: film(), trails: { 0: way(10), s0 }, line: LINE, base: BASE, reach: (k) => (k === 5 ? 120 : 60) });
+  assertEquals(s.around(0, 15)?.map((x) => [x.k, x.way, x.far]), [[6, "behind", "close"], [4, "ahead", "close"], [null, "left", "away"], [5, "right", "reach"]]);
+  // Nobody knows where they are themself, or they are down: nothing to say.
+  assertEquals([s.around(1, 15), new Spots({ film: film({ 0: [[14, 20]] }), trails: { 0: way(10), s0 }, line: LINE, base: BASE }).around(0, 15)], [null, null]);
+});
+
 Deno.test("somebody the map showed and nobody could name is there for a moment, on their side", () => {
   const s = new Spots({ film: film(), trails: { s0: [[200, -2, 5000, 2500, 0], [204, -2, 5100, 2500, 0], [204, -2, 6000, 3000, 0]] }, line: LINE, base: BASE });
   assertEquals([s.strangers(19), s.strangers(20.5).map((p) => [p.x, p.y, p.side]), s.strangers(30)], [[], [[510, 250, 1], [600, 300, 1]], []]);

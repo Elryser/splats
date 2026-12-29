@@ -23,6 +23,15 @@ const STAYS = 6.5;
 /** Whether somebody can have been at both. @param {Seen} p @param {Seen} q */
 const goes = (p, q) => q.t !== p.t && Math.hypot(q.x - p.x, q.y - p.y) <= OFF + SPEED * Math.abs(q.t - p.t);
 
+/**
+ * What the opened map said, as it is kept: when, who, where, and 1 where they fell; somebody nobody could name is -1 on the side of the places 0 to 3, -2 on the other.
+ * @param {ReturnType<Sightings["end"]>} got @param {(number | null)[]} who the player of each place @returns {number[][]}
+ */
+export function spotsOf(got, who) {
+  const row = (/** @type {number} */ k, /** @type {Seen} */ p, /** @type {0 | 1} */ fell) => [Math.round(p.t * 10), k, Math.round(p.x * 10), Math.round(p.y * 10), fell], of = (/** @type {number} */ k) => who[k] ?? null;
+  return [...[...got.mates].flatMap(([k, l]) => (of(k) === null ? [] : l.map((p) => row(/** @type {number} */ (of(k)), p, 0)))), ...got.falls.flatMap((f) => (of(f.k) === null ? [] : [row(/** @type {number} */ (of(f.k)), f, 1)])), ...got.some.map((p) => row(p.side ? -2 : -1, p, 0))].sort((a, b) => a[0] - b[0]);
+}
+
 export class Sightings {
   /** @param {{ film: { len: number, down: [number, number][][], ink: (number[] | null)[] | null }, place: number | null, shape: import("./open_map.js").Shape }} o `place`: whose recording it is, by place */
   constructor({ film, place, shape }) {
@@ -58,8 +67,8 @@ export class Sightings {
     return far > 0 && far < d && Math.hypot(x - ax, y - ay) > START && Math.hypot(x - bx, y - by) > START;
   }
 
-  /** What all of it says. @returns {{ me: Seen[], mates: Map<number, Seen[]>, falls: (Seen & { k: number })[], foes: Seen[], seats: { t: number, places: Seen[], sure: boolean }[] }} `t` of a fall: when it was;
-   * `foes`: opponents the map showed, whoever they are; `seats`: where the mates were at each look, for whoever jumps to one of them, or the one they chose */
+  /** What all of it says. @returns {{ me: Seen[], mates: Map<number, Seen[]>, falls: (Seen & { k: number })[], some: (Seen & { side: 0 | 1 })[], seats: { t: number, places: Seen[], sure: boolean }[] }} `t` of a fall: when it was;
+   * `some`: those the map showed and nobody can name, the opponents of a player's own map, everybody else on the one of whoever comments; `seats`: where the mates were at each look, for whoever jumps to one of them, or the one they chose */
   end() {
     const { film, place, looks } = this, side = place === null ? 0 : place < 4 ? 0 : 1, four = [0, 1, 2, 3].map((i) => side * 4 + i), others = place === null ? [] : four.filter((k) => k !== place), up = (/** @type {number} */ k, /** @type {number} */ t) => !film.down[k].some(([a, b]) => t >= a && t < b);
     /** @type {Map<number, Seen[]>} */
@@ -76,12 +85,15 @@ export class Sightings {
     const steady = (/** @type {Seen[]} */ l) => l.filter((p) => l.some((q) => q !== p && Math.abs(q.t - p.t) <= NEXT && goes(p, q)));
     // Of their own team, whoever is up and is none of the three.
     const me = place === null ? [] : steady(looks.flatMap((o) => (o.kind === "own" && up(place, o.t) ? o.marks.filter((m) => !m.down && m.side === side).map(({ x, y }) => ({ t: o.t, x, y })) : [])));
-    const foes = steady(looks.flatMap((o) => o.marks.filter((m) => !m.down && m.side !== side).map(({ x, y }) => ({ t: o.t, x, y }))));
+    const some = [0, 1].flatMap((s) => steady(looks.flatMap((o) => {
+      const named = o.kind === "own" && place !== null && s === side;
+      return named ? [] : [...o.marks.filter((m) => !m.down && m.side === s), ...(o.kind === "own" && s === side ? o.mates.filter((m) => m !== null) : [])].map(({ x, y }) => ({ t: o.t, x, y }));
+    })).map((p) => ({ ...p, side: /** @type {0 | 1} */ (s) })));
     const seats = looks.flatMap((o) => {
       const near = (/** @type {Seen[] | undefined} */ l) => l?.findLast((p) => p.t <= o.t && p.t > o.t - NEXT) ?? [], one = typeof o.chosen === "number" ? [near(mates.get(others[o.chosen]))].flat() : [], places = one.length ? one : [...mates.values()].flatMap(near);
       return places.length ? [{ t: o.t, places, sure: one.length > 0 }] : [];
     });
-    return { me, mates, falls: this.falls(), foes, seats };
+    return { me, mates, falls: this.falls(), some, seats };
   }
   /** Whose each cross is: at every opening, the shares of the crosses among those who were down that fit best what was seen, picture after picture. */
   falls() {

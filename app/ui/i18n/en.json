@@ -6322,5 +6322,21 @@
     "mate": "With you: {n}",
     "known": "Players you have met: {n}",
     "soon": "The match is about to start."
+  },
+  "where": {
+    "title": "Where they are",
+    "help": "Places come from the map, each time it is open on the screen. A pale mark is a moment old, a cross shows where somebody has just been splatted.",
+    "wait": "The plan comes as soon as the stage and the mode are known.",
+    "none": "Nobody has been seen yet: the map has not been open on the screen.",
+    "around": "Around {name}",
+    "someone": "An opponent",
+    "ahead": "ahead",
+    "right": "on the right",
+    "behind": "behind",
+    "left": "on the left",
+    "close": "very close",
+    "reach": "in range",
+    "away": "further away",
+    "ago": "{n} s ago"
   }
 }

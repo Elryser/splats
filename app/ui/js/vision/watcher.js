@@ -108,9 +108,10 @@ export function sameEight(tracker, strip, back = false) {
 
 export class Watcher {
   /** `onMatch(raw)`: a match is over; `onBetter(raw, i)`: the i-th of them was seen again, more of it this time; `onSame(raw, i)`: again, and no more of it.
-   * @param {{ onMatch?: (raw: any) => void, onBetter?: (raw: any, i: number) => void, onSame?: (raw: any, i: number) => void, onJudged?: (verdict: { won: 0 | 1 | null, share: number }, raw: any) => void }} [o] `onJudged`: what the judges
-   * showed after that match, the side 0 being the places 0 to 3 */
-  constructor({ onMatch, onBetter, onSame, onJudged } = {}) {
+   * @param {{ onMatch?: (raw: any) => void, onBetter?: (raw: any, i: number) => void, onSame?: (raw: any, i: number) => void, onJudged?: (verdict: { won: 0 | 1 | null, share: number }, raw: any) => void, onOpened?: (px: Uint8ClampedArray, t: number) => void }} [o] `onJudged`: what the judges
+   * showed after that match, the side 0 being the places 0 to 3; `onOpened`: the whole picture while the map is open, and when it is, in seconds from the clock's 0:00 (1.9.8) */
+  constructor({ onMatch, onBetter, onSame, onJudged, onOpened } = {}) {
+    this.onOpened = onOpened ?? null;
     this.onJudged = onJudged ?? (() => {});
     this.onMatch = onMatch ?? (() => {});
     this.onBetter = onBetter ?? (() => {});
@@ -186,17 +187,22 @@ export class Watcher {
       this.opened = wall;
       this.hear(crop(WHOLE), wall);
     }
+    let open = null;
     if (sec === null && this.cur?.running && wall - this.opened > CARDS) {
       this.opened = wall;
       // The map is open: the match goes on behind it, whatever the time is (1.9.7).
       const whole = crop(WHOLE);
-      if (whole && (this.cards.add(whole, this.cur.inks) || mapOpen(whole))) this.mapped = wall;
+      if (whole && (this.cards.add(whole, this.cur.inks) || mapOpen(whole))) this.mapped = wall, open = whole;
     }
     if (sec === null && wall - this.lined > LINES && (!this.cur || wall - Math.max(this.lastSeen, this.mapped) > OFFSTAGE)) {
       this.lined = wall;
       this.before(wall, given);
     }
     const f = this.flow.add(wall, sec, () => this.same(strip, sec));
+    if (open && this.onOpened && !f?.again) {
+      const t = this.time(wall);
+      if (t !== null) this.onOpened(open, t);
+    }
     if (sec !== null) {
       this.lastSeen = wall;
       this.held++;

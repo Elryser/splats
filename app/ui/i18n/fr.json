@@ -6322,5 +6322,21 @@
     "mate": "Avec toi : {n}",
     "known": "Joueurs déjà croisés : {n}",
     "soon": "Le match va commencer."
+  },
+  "where": {
+    "title": "Où ils sont",
+    "help": "Les places viennent de la map, chaque fois qu'elle est ouverte à l'écran. Une marque pâle date d'un moment, une croix montre où quelqu'un vient de tomber.",
+    "wait": "Le plan arrive dès que la map et le mode sont reconnus.",
+    "none": "Personne n'a encore été vu : la map n'a pas été ouverte à l'écran.",
+    "around": "Autour de {name}",
+    "someone": "Un adversaire",
+    "ahead": "devant",
+    "right": "à droite",
+    "behind": "derrière",
+    "left": "à gauche",
+    "close": "tout près",
+    "reach": "à portée de tir",
+    "away": "plus loin",
+    "ago": "il y a {n} s"
   }
 }

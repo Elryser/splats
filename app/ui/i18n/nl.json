@@ -6322,5 +6322,21 @@
     "mate": "Met jou: {n}",
     "known": "Spelers die je al tegenkwam: {n}",
     "soon": "De match begint zo."
+  },
+  "where": {
+    "title": "Waar ze zijn",
+    "help": "De plekken komen van de kaart, elke keer als die in beeld is. Een vaag teken is van even geleden, een kruis toont waar net iemand is uitgeschakeld.",
+    "wait": "De plattegrond komt zodra de locatie en de modus herkend zijn.",
+    "none": "Nog niemand gezien: de kaart was nog niet in beeld.",
+    "around": "Rond {name}",
+    "someone": "Een tegenstander",
+    "ahead": "voor",
+    "right": "rechts",
+    "behind": "achter",
+    "left": "links",
+    "close": "heel dichtbij",
+    "reach": "binnen bereik",
+    "away": "verder weg",
+    "ago": "{n} s geleden"
   }
 }

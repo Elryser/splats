@@ -5,7 +5,10 @@ import { armoury, gunsNow, likes, tagsFor, weaponsOf } from "./film_scan.js";
 import { tagsOf } from "./film_reader.js";
 import { groundPlans, rest } from "./film_trail.js";
 import { Above } from "./vision/above.js";
-import { stageIdOf, stageNames } from "./plans.js";
+import { planIndex, shapesOf, stageIdOf, stageNames } from "./plans.js";
+import { LiveSpots } from "./vision/live_spots.js";
+import { shapeOf } from "./vision/open_map.js";
+import { Steps } from "./vision/steps.js";
 import { StageName } from "./vision/stage_name.js";
 import { StreamReader } from "./stream_reader.js";
 import { filmOfAny, isTurf, ruleSeen } from "./vision/watcher.js";
@@ -57,7 +60,7 @@ export function followStream(fn) {
 }
 
 export async function startStream() {
-  const reader = new StreamReader({ onLook: beat, onMatch: (raw, i) => later(() => keep(raw, i)), onBetter: (raw, i) => later(() => keep(raw, i)), onWide: fromAbove, onNamed: byName, onJudged: heard, onEnd: ended });
+  const reader = new StreamReader({ onLook: beat, onMatch: (raw, i) => later(() => keep(raw, i)), onBetter: (raw, i) => later(() => keep(raw, i)), onWide: fromAbove, onNamed: byName, onJudged: heard, onEnd: ended, onOpened: opened, onStep: stepped });
   stageNames().then((names) => (reader.name = new StageName(names)), () => {});
   // The window is asked for first: the browser wants the player's touch for it.
   if (!await reader.start()) return false;
@@ -173,7 +176,7 @@ async function follow() {
     return tell();
   }
   session.next = null;
-  const m = w.cur, n = m?.rows.length ?? 0;
+  const m = w.cur, n = m?.rows.length ?? 0, i = w.done.length;
   if (guns?.of !== m) guns = { of: m, step: 0, list: Array(8).fill(null) };
   if (pics && n >= (GUNS[guns.step] ?? Infinity)) {
     while (n >= (GUNS[guns.step] ?? Infinity)) guns.step++;
@@ -198,8 +201,93 @@ async function follow() {
       api.post("/api/films/names", seen).then((x) => (mine.names = x.names), () => {});
     }
   }
-  session.cur = { film: made.film, L: made.L, weapons: guns.list, names: called.names, tags: called.tags, stage: grounds[w.done.length]?.no ?? null, rule, flip: swapped ?? crossed(guns.list, last), list: situations(made.film, { live: true, rule, roles: guns.list.map((id) => shelf?.weapons.find((x) => x.weaponId === id)?.role ?? null) }) };
+  session.cur = { film: made.film, L: made.L, weapons: guns.list, names: called.names, tags: called.tags, stage: grounds[i]?.no ?? null, rule, ...places(m, raw, made, rule, grounds[i]?.no ?? null, turf), flip: swapped ?? crossed(guns.list, last), list: situations(made.film, { live: true, rule, roles: guns.list.map((id) => shelf?.weapons.find((x) => x.weaponId === id)?.role ?? null) }) };
   tell();
+}
+
+// ---- where everybody is (1.9.8): the map each time it is open on the picture, and the way of whoever is followed in between
+/** Seconds of the match between two questions about whose eyes these are; how long one step of the way may take, in milliseconds, for the page to stay quick; how many opened maps the plan does not fit before the stage is
+ * looked for again. */
+const WHOSE = 4, SLOW = 34, UNFIT = 3;
+/** @type {{ of: any, spots: LiveSpots, who: number | null, asked: number, eye: Steps, cost: number, last: number, veil: boolean, unfit: number, shots: { px: Uint8ClampedArray, t: number }[] }} `shots`: the
+ * last opened maps, for when the stage is known */
+let where = nowhere(null);
+function nowhere(of) {
+  return { of, spots: new LiveSpots(), who: null, asked: -99, eye: new Steps(), cost: 0, last: -9, veil: true, unfit: 0, shots: [] };
+}
+/** Every stage as it is on the opened map, by mode. @type {Map<string, Promise<any[]>>} */
+const stages = new Map();
+function everyStage(rule) {
+  const key = rule ?? "zones";
+  if (!stages.has(key)) stages.set(key, planIndex().then((all) => Promise.all(Object.keys(all).map(async (no) => {
+    const r = all[no].rules[key] ? key : "turf";
+    return shapeOf(Number(no), await shapesOf(Number(no), r, all[no].rules[r].states[0]), all[no], all[no].rules[r].base);
+  }))).catch((e) => {
+    stages.delete(key);
+    throw e;
+  }));
+  return /** @type {Promise<any[]>} */ (stages.get(key));
+}
+async function planFor(no, rule) {
+  const info = (await planIndex())[no], r = info?.rules[rule];
+  return r ? { no, rule, info, shapes: await shapesOf(no, rule, r.states[0]) } : null;
+}
+/** What is known of the places, once per second. */
+function places(m, raw, made, rule, no, turf) {
+  if (where.of !== m) where = nowhere(m);
+  const mine = where, { spots } = mine, len = made.film.len;
+  if (Math.abs(len - mine.asked) >= WHOSE) {
+    mine.asked = len;
+    // A cast goes from one player to the next: these are nobody's eyes.
+    mine.who = raw.turns ? null : filmOfAny({ ...raw, charge: null }, { turf, guns: [], art: new Map() })?.who ?? mine.who;
+  }
+  spots.update(made.film, mine.who);
+  if (no && rule && (spots.plan?.no !== no || spots.plan.rule !== rule)) planFor(no, rule).then(async (p) => {
+    if (!p || mine !== where) return;
+    spots.on(p);
+    for (const { px, t } of mine.shots.splice(0)) await spots.open(px, t, rest);
+  }).catch((e) => console.error("the plan of the stage was not used", e));
+  if (session.reader) session.reader.stepping = mine.who !== null && !!spots.plan && mine.cost < SLOW;
+  return { place: mine.who, trails: spots.trails() };
+}
+/** The map is open on the picture. @param {Uint8ClampedArray} px @param {number} m seconds from the clock's 0:00 */
+async function opened(px, m) {
+  const c = session.cur, mine = where, i = session.reader?.watcher.done.length ?? -1;
+  if (!c || !mine.of) return;
+  const t = m + c.L;
+  try {
+    if (mine.spots.plan && mine.unfit < UNFIT) {
+      const busy = mine.spots.busy, fits = await mine.spots.open(px, t, rest);
+      if (!busy) mine.unfit = fits ? 0 : mine.unfit + 1;
+      if (fits) return;
+    }
+    if (mine.spots.plan && mine.unfit < UNFIT) return;
+    mine.shots = [...mine.shots, { px, t }].slice(-3);
+    const no = await mine.spots.stage(px, () => everyStage(c.rule), rest);
+    if (no === null || mine !== where) return;
+    mine.unfit = 0;
+    if (no !== grounds[i]?.no) byName(no, i);
+  } catch (e) {
+    console.error("the opened map was not read", e);
+  }
+}
+/** One small picture of the match, or none while the clock is hidden. @param {Uint8ClampedArray | null} px @param {number} m */
+function stepped(px, m) {
+  const c = session.cur, mine = where;
+  if (!c || mine.who === null) return;
+  const t = m + c.L;
+  if (!px) {
+    if (!mine.veil) mine.spots.hidden(t), mine.eye.cut();
+    mine.veil = true;
+    return;
+  }
+  // Moved in the video, or a moment without a picture.
+  if (t <= mine.last || t - mine.last > 0.4) mine.eye.cut();
+  mine.veil = false;
+  mine.last = t;
+  const from = performance.now(), s = mine.eye.next(t, px);
+  mine.cost += (performance.now() - from - mine.cost) * 0.05;
+  if (s) mine.spots.step(s);
 }
 
 /** The stage of each match seen, told by the views from above; one picture at a time. @type {Above[]} */

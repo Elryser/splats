@@ -6322,5 +6322,21 @@
     "mate": "Contigo: {n}",
     "known": "Jugadores que ya conoces: {n}",
     "soon": "El combate está a punto de empezar."
+  },
+  "where": {
+    "title": "Dónde están",
+    "help": "Las posiciones salen del mapa, cada vez que se abre en pantalla. Una marca pálida es de hace un momento, una cruz muestra dónde acaba de caer alguien.",
+    "wait": "El plano aparece en cuanto se reconocen el escenario y el modo.",
+    "none": "Todavía no se ha visto a nadie: el mapa no se ha abierto en pantalla.",
+    "around": "Alrededor de {name}",
+    "someone": "Un rival",
+    "ahead": "delante",
+    "right": "a la derecha",
+    "behind": "detrás",
+    "left": "a la izquierda",
+    "close": "muy cerca",
+    "reach": "a tiro",
+    "away": "más lejos",
+    "ago": "hace {n} s"
   }
 }

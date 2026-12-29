@@ -12,6 +12,7 @@ import { Motion } from "./vision/motion.js";
 import { NAME, StageName } from "./vision/stage_name.js";
 import { fitted } from "./vision/under.js";
 import { Watcher, WHOLE } from "./vision/watcher.js";
+import { SIZE } from "./vision/steps.js";
 
 /** Seconds between two looks, and between the pictures of a search. */
 const EVERY = 0.12, APART = 0.85, PICTURES = 5;
@@ -23,6 +24,8 @@ const GONE = 14, AGAIN = [4, 6, 9, 14, 20, 30];
 const ABOVE = { w: W, h: H }, WIDE = 0.8;
 /** Between two looks at the name of the next map, while no match is on. */
 const NAMED = 0.4;
+/** Between two pictures for whoever follows the way of the player (1.9.8): under twelve a second the eye turns too much from one to the next. */
+const STEP = 0.07;
 const SMALL = { w: 960, h: 540 }, TINY = { w: 64, h: 36 }, LARGE = 1920;
 /** Under this width, in dots of the window, the small numbers above the icons are not read. */
 export const FINE = 1000;
@@ -52,10 +55,15 @@ export const canWatch = () => !!navigator.mediaDevices?.getDisplayMedia;
 export const frameOf = (w, h) => Math.max(w, (h * 16) / 9);
 
 export class StreamReader {
-  /** `onWide`: the whole stage may be on the picture, seen from above; `i`: the match it belongs to. @param {{ onLook?: () => void, onWide?: (px: Uint8ClampedArray, when: "start" | "end", i: number, fresh: boolean) => void, onMatch?: (raw: any, i: number) => void, onBetter?: (raw: any, i: number) => void, onJudged?: (won: 0 | 1 | null, i: number) => void, onNamed?: (no: number, i: number) => void, onEnd?: () => void }} on */
+  /** `onWide`: the whole stage may be on the picture, seen from above; `i`: the match it belongs to. @param {{ onLook?: () => void, onWide?: (px: Uint8ClampedArray, when: "start" | "end", i: number, fresh: boolean) => void, onMatch?: (raw: any, i: number) => void, onBetter?: (raw: any, i: number) => void, onJudged?: (won: 0 | 1 | null, i: number) => void, onNamed?: (no: number, i: number) => void, onEnd?: () => void,
+   *   onOpened?: (px: Uint8ClampedArray, t: number) => void, onStep?: (px: Uint8ClampedArray | null, t: number) => void }} on `onOpened`: the map is open, 1280 x 720; `onStep`: a small picture many times a second, once
+   * `stepping` is set; null while the clock is hidden (1.9.8) */
   constructor(on = {}) {
     this.on = on;
-    this.watcher = new Watcher({ onMatch: (r) => this.give(r, this.watcher.done.length - 1), onBetter: (r, i) => this.give(r, i, true), onJudged: ({ won }) => this.on.onJudged?.(won, this.watcher.latest) });
+    this.watcher = new Watcher({ onMatch: (r) => this.give(r, this.watcher.done.length - 1), onBetter: (r, i) => this.give(r, i, true), onJudged: ({ won }) => this.on.onJudged?.(won, this.watcher.latest), onOpened: (px, t) => this.on.onOpened?.(px, t) });
+    this.stepping = false;
+    this.near = canvas(SIZE.w, SIZE.h);
+    this.stepped = -9;
     /** The game's picture, brought once per look to the size everything is read at (1.9.7): its parts are taken from there. */
     this.game = canvas(WHOLE.w, WHOLE.h);
     this.drawn = false;
@@ -90,7 +98,7 @@ export class StreamReader {
   async start() {
     let media;
     try {
-      media = await navigator.mediaDevices.getDisplayMedia(/** @type {any} */ ({ video: { frameRate: { ideal: 15, max: 30 }, width: { ideal: 1920, max: 2560 }, height: { ideal: 1080, max: 1600 }, displaySurface: "window", cursor: "never" }, audio: false, selfBrowserSurface: "exclude", surfaceSwitching: "include", monitorTypeSurfaces: "include" }));
+      media = await navigator.mediaDevices.getDisplayMedia(/** @type {any} */ ({ video: { frameRate: { ideal: 20, max: 30 }, width: { ideal: 1920, max: 2560 }, height: { ideal: 1080, max: 1600 }, displaySurface: "window", cursor: "never" }, audio: false, selfBrowserSurface: "exclude", surfaceSwitching: "include", monitorTypeSurfaces: "include" }));
     } catch {
       return false;
     }
@@ -146,6 +154,7 @@ export class StreamReader {
   /** What the window shows now. @param {any} f @param {number} w @param {number} h */
   see(f, w, h) {
     const now = clock();
+    if (this.stepping && this.rect && this.state === "read" && now - this.stepped > STEP && w === this.size.w && h === this.size.h) this.step(f, now);
     // The page rests as long as it works: on a slow PC it stays quick to answer.
     if (now - this.last < Math.max(EVERY * 0.85, Math.min(0.4, this.spent * 2))) return;
     this.last = now;
@@ -177,6 +186,16 @@ export class StreamReader {
     if (!this.busy && now >= this.next && (!this.rect || now - this.seen > GONE)) this.shot(f, now, w, h);
     this.spent = clock() - now;
     this.on.onLook?.();
+  }
+  /** One small picture of the match that goes on, for the way of the player. */
+  step(f, now) {
+    this.stepped = now;
+    const t = this.watcher.again ? null : this.watcher.time(now);
+    if (t === null) return;
+    if (this.watcher.sec === null) return void this.on.onStep?.(null, t);
+    const V = frameOf(this.size.w, this.size.h), r = /** @type {any} */ (this.rect);
+    this.near.drawImage(f, r.x * V, (r.y * V * 9) / 16, r.w * V, (r.w * V * 9) / 16, 0, 0, SIZE.w, SIZE.h);
+    this.on.onStep?.(this.near.getImageData(0, 0, SIZE.w, SIZE.h).data, t);
   }
   /** The line under the clock tells the game's place better than the search did (1.9.8): from the next picture on. */
   settle(w, h) {

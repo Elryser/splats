@@ -2,7 +2,7 @@
 import { assert_ as assert, assertEquals } from "./_assert.ts";
 import { type Ink, type Lay, layOf, onPicture, openedMap, plan, type Shown } from "./map_draw.ts";
 import { boxOf, chosenOn, layPlan, marksOn, matesOn, shapeOf, stillLaid, toPlan, viewOf } from "../app/ui/js/vision/open_map.js";
-import { Sightings } from "../app/ui/js/vision/sightings.js";
+import { Sightings, spotsOf } from "../app/ui/js/vision/sightings.js";
 
 const INKS: [Ink, Ink] = [[240, 110, 30], [60, 80, 240]], P = plan(3, "zones"), S = shapeOf(3, P.shapes, P.info, P.base), LAY = layOf(P, 18, 0.95, 640, 372);
 const near = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -91,5 +91,12 @@ Deno.test("nobody is put where nothing says it is them: two who fell together, a
   assertEquals(s.end().seats.map((x) => [x.t, x.sure, x.places.map((p) => p.x)]), [[10, false, [200, 350, 500]], [10.5, true, [500]], [30, false, [200, 350, 500]]]);
   // An opponent on the map twice in a row, one that shows up once, and the player themself among their own.
   const f = of(none, [at(10, [[500, 280, 1, false], [600, 200, 1, false], [250, 300, 0, false]]), at(10.6, [[512, 280, 1, false], [262, 300, 0, false]])]);
-  assertEquals([f.foes.map((p) => p.x), f.me.map((p) => p.x)], [[500, 512], [250, 262]]);
+  assertEquals([f.some.map((p) => [p.x, p.side]), f.me.map((p) => p.x)], [[[500, 1], [512, 1]], [250, 262]]);
+  // As it is kept, by player: the place 2 is the player 6.
+  assertEquals(spotsOf(m, [4, 5, 6, 7, 0, 1, 2, 3]), [[310, 5, 2000, 3000, 0], [317, 5, 2150, 3000, 0], [324, 6, 3500, 2800, 0]]);
+  assertEquals(spotsOf(f, [0, 1, 2, 3, 4, 5, 6, 7]), [[100, -2, 5000, 2800, 0], [106, -2, 5120, 2800, 0]]);
+  // Whose map it is is not known, or it is the one of whoever comments: everybody is on it, without a name.
+  const c = new Sightings({ film: { len: 60, down: none, ink: INKS }, place: null, shape: S });
+  c.looks = [at(10, [[500, 280, 1, false]], all), { ...at(10.6, [[510, 280, 1, false]], all) }];
+  assertEquals([c.end().some.map((p) => [p.side, p.x]), c.end().mates.size], [[[0, 200], [0, 350], [0, 500], [0, 200], [0, 350], [0, 500], [1, 500], [1, 510]], 0]);
 });

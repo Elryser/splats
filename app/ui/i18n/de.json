@@ -6322,5 +6322,21 @@
     "mate": "Mit dir: {n}",
     "known": "Schon getroffen: {n}",
     "soon": "Das Match geht gleich los."
+  },
+  "where": {
+    "title": "Wo sie sind",
+    "help": "Die Plätze kommen von der Karte, jedes Mal wenn sie zu sehen ist. Eine blasse Marke ist schon etwas älter, ein Kreuz zeigt, wo gerade jemand erledigt wurde.",
+    "wait": "Der Plan kommt, sobald Arena und Modus erkannt sind.",
+    "none": "Noch niemand gesehen: Die Karte war noch nicht zu sehen.",
+    "around": "Rund um {name}",
+    "someone": "Ein Gegner",
+    "ahead": "vorne",
+    "right": "rechts",
+    "behind": "hinten",
+    "left": "links",
+    "close": "ganz nah",
+    "reach": "in Reichweite",
+    "away": "weiter weg",
+    "ago": "vor {n} s"
   }
 }

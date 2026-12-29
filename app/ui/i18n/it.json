@@ -6322,5 +6322,21 @@
     "mate": "Con te: {n}",
     "known": "Giocatori già incontrati: {n}",
     "soon": "La partita sta per iniziare."
+  },
+  "where": {
+    "title": "Dove sono",
+    "help": "Le posizioni vengono dalla mappa, ogni volta che è aperta sullo schermo. Un segno pallido è di poco fa, una croce mostra dove qualcuno è appena stato splattato.",
+    "wait": "La piantina arriva appena scenario e modalità sono riconosciuti.",
+    "none": "Nessuno è stato ancora visto: la mappa non è stata aperta sullo schermo.",
+    "around": "Intorno a {name}",
+    "someone": "Un avversario",
+    "ahead": "davanti",
+    "right": "a destra",
+    "behind": "dietro",
+    "left": "a sinistra",
+    "close": "vicinissimo",
+    "reach": "a tiro",
+    "away": "più lontano",
+    "ago": "{n} s fa"
   }
 }
