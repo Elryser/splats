@@ -64,10 +64,23 @@ function watchedSide(app: App, acc: string, name: string, loc: Localizer) {
   return {
     ref: `p:${written}`, kind: "watched" as const, name: written, gun: most(played.map((x) => x.id)), role: most(played.map((x) => x.role)), matches: played.length, films: counts.n, wins: played.filter(won).length, losses: played.filter((x) => endFor(x) === "loss").length,
     weapons: tally(played, (x) => x.id, won), rules: tally(played, (x) => x.w.rule, won), rates: rates(counts),
+    gear: gearSeen(list, loc),
     // Only what is theirs, not their team's of the day.
     found: sum.found.filter((f) => f.you), phases: sum.phases, killers: { ...sum.killers, list: sum.killers.list.map((x) => ({ ...x, ...img(loc, x.id)! })) },
     list: played.map((x) => ({ key: x.key, at: x.at, title: x.w.title, rule: x.w.rule, stage: x.w.stage ? loc.name("stage", x.w.stage, "") : null, duration: x.w.duration, outcome: endFor(x), weapon: img(loc, x.id), deaths: x.counts?.deaths ?? null, kills: x.counts?.eyes ? x.counts.kills : null, specials: x.counts?.specials ?? null })),
   };
+}
+/** The main abilities seen with each weapon (1.9.6), the latest first; how many matches showed the same three. */
+function gearSeen(list: Seen[], loc: Localizer) {
+  const by = new Map<string, { weapon: string | null; three: (string | null)[]; n: number }>();
+  for (const s of list) {
+    const three = s.w.gear[s.ord], weapon = s.w.weapons[s.ord];
+    if (!three) continue;
+    const k = [weapon, ...three].join("|"), e = by.get(k) ?? { weapon, three, n: 0 };
+    e.n++;
+    by.set(k, e);
+  }
+  return [...by.values()].slice(0, 6).map((e) => ({ weapon: img(loc, e.weapon), n: e.n, mains: e.three.map((id) => (id ? { name: loc.name("power", id, ""), img: loc.img("power", id) } : null)) }));
 }
 const img = (loc: Localizer, id: string | null) => (id ? { name: loc.name("weapon", id, ""), img: loc.img("weapon", id) } : null);
 
@@ -75,7 +88,7 @@ const img = (loc: Localizer, id: string | null) => (id ? { name: loc.name("weapo
 export function playerReport(app: App, acc: string, who: string, next: string, loc: Localizer) {
   const met = (ref: string, like: Parameters<typeof metSide>[3]) => {
     const s = metSide(app.repo, acc, ref === "me" ? null : ref.slice(2), like);
-    return s && { ...s, ref, name: ref === "me" ? "" : s.name, found: [], phases: null, killers: { of: 0, list: [] }, list: [] };
+    return s && { ...s, ref, name: ref === "me" ? "" : s.name, found: [], phases: null, killers: { of: 0, list: [] }, gear: [], list: [] };
   };
   const side = (ref: string, like: Parameters<typeof metSide>[3] = null) => (ref.startsWith("p:") ? watchedSide(app, acc, ref.slice(2), loc) : ref.startsWith("m:") ? met(ref, like) : null), left = side(who);
   if (!left) return null;

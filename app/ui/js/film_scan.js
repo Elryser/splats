@@ -1,7 +1,7 @@
 // Any match of any recording (1.9.5): which one of the player's history it is, told by the eight weapons on the strip; the others are read all the same,
 // somebody else's match or a tournament. Everything happens in this page. film_sweep.js finds the matches.
 import { api } from "./api.js";
-import { closeVideo, lookFor, mapWatch, openVideo, partOf, pictures, ReadError, stripOf, tagsOf, watch } from "./film_reader.js";
+import { abilities, closeVideo, lookFor, mapWatch, openVideo, partOf, pictures, ReadError, stripOf, tagsOf, watch } from "./film_reader.js";
 import { likeness } from "./vision/icons.js";
 import { RAIL } from "./vision/rail.js";
 import { GAUGE } from "./vision/gauge.js";
@@ -17,7 +17,7 @@ const SEEN = 0.5;
 
 let shelf = null;
 /** Every weapon whose picture is on this PC, once. */
-export const armoury = () => (shelf ??= api.get("/api/films/weapons").then(async ({ weapons }) => ({ weapons, art: await pictures(weapons) })).catch((e) => {
+export const armoury = () => (shelf ??= api.get("/api/films/weapons").then(async ({ weapons, powers }) => ({ weapons, powers, art: await pictures(weapons), stuff: await abilities(powers ?? []) })).catch((e) => {
   shelf = null;
   throw e;
 }));
@@ -55,7 +55,7 @@ export async function readAny(src, m, rect, { onProgress, onFirst = null, signal
       const raw = finish(tracker.cur);
       onFirst({ weapons: weaponsOf(likes(raw, art)), rule: ruleSeen(raw) });
     };
-    const { art } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), causes = new Causes(), map = mapWatch(v, rect, tracker), from = Math.max(0, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
+    const { art, stuff } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), causes = new Causes(), map = mapWatch(v, rect, tracker), from = Math.max(0, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
     await watch(v, rect, from, to, (t) => {
       const now = tracker.add(t, stripOf(v, rect), partOf(v, rect, RAIL));
       eyes.add(t, partOf(v, rect, GAUGE), partOf(v, rect, FEED));
@@ -74,7 +74,7 @@ export async function readAny(src, m, rect, { onProgress, onFirst = null, signal
     if (!made) throw new ReadError("not_seen");
     const { film, len, who, L } = made, start = raw.zero - L, deaths = film.down.map((l) => l.length);
     const told = await api.post("/api/films/recognise", { like, deaths, len, turf, at: at === null ? null : at + start * 1000 }).catch(() => ({ found: [], sure: false }));
-    return { raw, like, film, start, len, turf, kind: raw.kind, who, weapons: weaponsOf(like), tags: tagsOf({ words: eyes.words(raw.zero, raw.from, raw.to), cards: map.cards }, film, who, L), ...told };
+    return { raw, like, film, start, len, turf, kind: raw.kind, who, weapons: weaponsOf(like), tags: tagsOf({ words: eyes.words(raw.zero, raw.from, raw.to), cards: map.cards }, film, who, L), gear: map.cards.stuff(who, stuff), ...told };
   } finally {
     closeVideo(v);
   }

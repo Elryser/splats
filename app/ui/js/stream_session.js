@@ -211,11 +211,11 @@ const stageAt = (i) => (grounds[i]?.no ? stageIdOf(grounds[i].no) : null);
 /** One thing after the other: a match is written before the next one. */
 const later = (fn) => (work = work.then(fn).catch((e) => console.error("a match of the stream was not kept", e)));
 async function keep(raw, i) {
-  const { art: pics } = await armoury(), turf = isTurf(raw), like = likes(raw, pics), list = weaponsOf(like), made = filmOfAny({ ...raw, eyes: raw.turns ? null : raw.eyes }, { turf, guns: list, art: pics });
+  const { art: pics, stuff } = await armoury(), turf = isTurf(raw), like = likes(raw, pics), list = weaponsOf(like), made = filmOfAny({ ...raw, eyes: raw.turns ? null : raw.eyes }, { turf, guns: list, art: pics });
   session.short = !made || made.film.check.covered < SEEN || made.len < SHORT;
   if (session.short) return tell();
   const { film, len, who } = made, deaths = film.down.map((l) => l.length), old = kept[i];
-  const told = await api.post("/api/films/recognise", { like, deaths, len, turf }).catch(() => ({ found: [], sure: false })), tags = tagsOf(raw, film, raw.turns ? null : who, made.L);
+  const told = await api.post("/api/films/recognise", { like, deaths, len, turf }).catch(() => ({ found: [], sure: false })), tags = tagsOf(raw, film, raw.turns ? null : who, made.L), gear = raw.cards.stuff(raw.turns ? null : who, stuff);
   if (told.sure) {
     const key = told.found[0].key, d = await api.get(`/api/film/${encodeURIComponent(key)}`).catch(() => null), own = d && !d.film ? settle({ ...raw, eyes: null }, d, (k, p) => like[k]?.[p.weaponId] ?? null, true) : null;
     if (own) await api.post(`/api/film/${encodeURIComponent(key)}`, { film: own }).catch(() => {});
@@ -227,7 +227,7 @@ async function keep(raw, i) {
     // Whose screen it is: the special gauge tells, else the weapon they always play, else whoever watches.
     const place = old?.place ?? (raw.turns ? null : who) ?? holds(list, session.report?.weapons?.[0]?.id), name = session.follow.name;
     if (old) await api.del(`/api/watched/${old.key}`).catch(() => {});
-    const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: place ?? 0, names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")), tags, film, stage: stageAt(i), via: "stream" }).catch(() => null);
+    const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: place ?? 0, names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")), tags, gear, film, stage: stageAt(i), via: "stream" }).catch(() => null);
     if (!r) return;
     kept[i] = { key: r.key, place, solo: true };
     session.which = [...session.which.filter((x) => x.key !== old?.key), ...(place === null ? [{ key: r.key, weapons: list }] : [])];
@@ -236,7 +236,7 @@ async function keep(raw, i) {
   }
   const flip = old?.flip ?? swapped ?? crossed(list, last), { id, a, b } = session.set;
   if (old) await api.del(`/api/watched/${old.key}`).catch(() => {});
-  const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: raw.turns ? 0 : who ?? 0, tags, film, stage: stageAt(i), via: "stream", set: { id, a, b, flip } }).catch(() => null);
+  const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: raw.turns ? 0 : who ?? 0, tags, gear, film, stage: stageAt(i), via: "stream", set: { id, a, b, flip } }).catch(() => null);
   if (!r) return;
   kept[i] = { key: r.key, flip };
   if (!old) {

@@ -2,6 +2,8 @@
 // picture of its letters, never read here: the same name looks the same in every match and in every recording, whatever its language. What it
 // says comes from the history, or from the player who types it once (app/film/names.ts).
 
+import { abilityOf, cardStuff, tableStuff } from "./stuff.js";
+
 /** A name: its height in rows, the first row of its capitals in it, and its largest width. In the bars it is drawn at that size. */
 export const ROWS = 26, CAP = 3.6, WIDEST = 190;
 /** On the cards the letters are larger. */
@@ -164,6 +166,17 @@ const apart = (a, b) => Math.abs(((angle(a) - angle(b) + 540) % 360) - 180);
 export class Cards {
   /** @type {Map<string, { sum: Float32Array, n: number }>} */
   list = new Map();
+  /** The three discs of each card, summed the same way (stuff.js). @type {Map<string, { sum: Float32Array[], n: number }>} */
+  discs = new Map();
+  /** @param {string} key @param {Float32Array[]} three */
+  put(key, three) {
+    const had = this.discs.get(key);
+    if (!had) this.discs.set(key, { sum: three, n: 1 });
+    else if (had.n < 16) {
+      had.n++;
+      three.forEach((s, i) => s.forEach((v, q) => (had.sum[i][q] += v)));
+    }
+  }
   /** @param {ArrayLike<number> | null} px the whole picture @param {([number, number, number] | null)[] | null} [inks] of the two sides, as far as they are known */
   add(px, inks = null) {
     const c = px && cardsIn(px);
@@ -172,13 +185,15 @@ export class Cards {
     const sides = c.kind === "own" || !inks?.[0] || !inks[1] ? null : [0, 1].map((s) => c.inks.slice(s * 4, s * 4 + 4).reduce((v, k) => (k ? v + Math.sign(apart(k, inks[1 - s]) - apart(k, inks[s])) : v), 0)), turned = !!sides && sides[0] + sides[1] < 0;
     c.lines.forEach((line, i) => {
       if (!line) return;
-      const key = c.kind === "own" ? `own${i}` : `cast${turned ? (i + 4) % 8 : i}`, had = this.list.get(key);
+      const key = c.kind === "own" ? `own${i}` : `cast${turned ? (i + 4) % 8 : i}`, had = this.list.get(key), at = CARDS[c.kind][i];
+      this.put(key, cardStuff(px, at.x, at.y));
       if (!had) this.list.set(key, { sum: Float32Array.from(line), n: 1 });
       else if (had.n < 40) {
         for (let q = 0; q < line.length; q++) had.sum[q] += line[q];
         had.n++;
       }
     });
+    if (c.kind === "own") tableStuff(px).forEach((three, i) => this.put(`them${i}`, three));
     return c.kind;
   }
   /** @param {string} key @returns {Pic | null} */
@@ -187,6 +202,19 @@ export class Cards {
     if (!c) return null;
     const line = c.sum.map((v) => v / c.n), at = letters(line);
     return at && pack(line, at[0], at[1]);
+  }
+  /**
+   * The main abilities of each of the eight, from the head down; null for one that was not seen well. @param {number | null} me the place whose own map it is
+   * @param {Map<string, Float32Array>} art the abilities, ready to be compared @returns {((string | null)[] | null)[]}
+   */
+  stuff(me, art) {
+    const read = (key) => {
+      const d = this.discs.get(key), three = d && art.size ? d.sum.map((s) => abilityOf(s.map((v) => v / d.n), art)) : [];
+      return three.some(Boolean) ? three : null;
+    }, out = Array.from({ length: 8 }, (_, k) => read(`cast${k}`)), mates = [0, 1, 2, 3].filter((k) => k !== me);
+    if (me !== null && me < 4) [mates[0], mates[1], mates[2], me].forEach((k, i) => (out[k] ??= read(`own${i}`)));
+    for (let k = 4; k < 8; k++) out[k] ??= read(`them${k - 4}`);
+    return out;
   }
   /**
    * The name of each of the eight. @param {number | null} me the place whose own map it is, when it is a player's

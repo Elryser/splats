@@ -131,7 +131,8 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
   // What a picture is compared with: every weapon whose picture is on this PC, then every match of the history.
   if (p === "/api/films/weapons" && get) {
     const loc = new Localizer(app.repo.lexicon(), app.settings().lang), info = app.repo.weaponInfo(), kit = app.repo.kitOf(acc);
-    return json({ weapons: loc.known("weapon").flatMap((id) => (loc.img("weapon", id) ? [{ weaponId: id, weaponName: loc.name("weapon", id, ""), weaponImg: loc.img("weapon", id), role: weaponRole(id, info), style: weaponStyle(id), special: named(loc, kit(id)?.specialId), range: info.get(weaponNumber(id) ?? -1)?.range ?? null }] : [])) });
+    return json({ weapons: loc.known("weapon").flatMap((id) => (loc.img("weapon", id) ? [{ weaponId: id, weaponName: loc.name("weapon", id, ""), weaponImg: loc.img("weapon", id), role: weaponRole(id, info), style: weaponStyle(id), special: named(loc, kit(id)?.specialId), range: info.get(weaponNumber(id) ?? -1)?.range ?? null }] : [])),
+      powers: loc.known("power").flatMap((id) => (loc.img("power", id) ? [{ id, name: loc.name("power", id, ""), img: loc.img("power", id) }] : [])) });
   }
   // Who the names on the picture are, as far as this PC knows: for a match that is on (1.9.6).
   if (p === "/api/films/names" && req.method === "POST") {
@@ -265,6 +266,8 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
   const guns = app.repo.weaponInfo(), kit = app.repo.kitOf(acc), sp = (s: Seat) => s.specialId ?? kit(s.weaponId)?.specialId ?? null, player = (s: Seat) => ({
     ord: s.ord, team: s.team === "mine" ? "us" : "them", isSelf: s.isSelf, name: s.name, weaponId: s.weaponId, weaponName: loc.name("weapon", s.weaponId, s.weaponName), weaponImg: loc.img("weapon", s.weaponId),
     kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials, role: role.get(s.ord) ?? null, style: weaponStyle(s.weaponId), special: named(loc, sp(s), s.specialName), range: guns.get(weaponNumber(s.weaponId) ?? -1)?.range ?? null,
+    // The main abilities, as the opened map showed them (1.9.6).
+    ...(watched?.gear[s.ord] ? { gear: watched.gear[s.ord]!.map((id) => (id ? { name: loc.name("power", id, ""), img: loc.img("power", id) } : null)) } : {}),
     // As the game wrote it, where nobody knows what it says yet.
     ...(watched && !s.name && watched.tags[s.ord] ? { tag: watched.tags[s.ord] } : {}),
   });

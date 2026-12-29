@@ -117,3 +117,18 @@ Deno.test("anybody next to anybody: two players watched, a teammate, two teams, 
   assertEquals([ours.against, ours.teams[1].films, ours.teams[1].weapons.map((w: { id: string }) => w.id).sort()], [{ ref: `o:${team}`, name: "Night Reef" }, 1, [...new Set(seats.filter((s) => s.team === "mine").map((s) => s.weaponId))].sort()]);
   app.close();
 });
+
+Deno.test("the main abilities seen on the opened map: kept with the match, gathered on the player's page, nothing else let in (1.9.6)", async () => {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  const call = async (path: string, body?: unknown) => (await handle(new Request(`http://127.0.0.1:47391${path}`, { method: body ? "POST" : "GET", headers: { host: "127.0.0.1:47391", ...(body ? { "x-splats": "1", "content-type": "application/json", origin: "http://127.0.0.1:47391" } : {}) }, body: body ? JSON.stringify(body) : undefined }), app, 47391, { readOnly: false })).json();
+  const save = async (gear: unknown) => (await call("/api/watched", { title: "VOD", duration: 300, weapons: [...LEFT, ...RIGHT], who: 0, kind: "box", film: film(), names: names({ 0: "Kiri" }), gear })).key as string;
+  const swim = ["swim_0", "ink_0", null], jump = ["swim_0", "jump_0", "jump_0"];
+  const key = await save([swim, null, "swim", [1, {}, "<b>"], null, null, null, jump, jump]);
+  const players = (await call(`/api/film/${key}`)).players as { gear?: ({ name: string } | null)[] }[];
+  assertEquals(players.map((p) => p.gear?.map((g) => !!g) ?? null), [[true, true, false], null, null, null, null, null, null, [true, true, true]]);
+  await save([swim]);
+  await save([jump]);
+  const page = await call("/api/pros/player?who=p:kiri");
+  assertEquals(page.gear.map((g: { n: number; mains: unknown[] }) => [g.n, g.mains.filter(Boolean).length]).sort(), [[1, 3], [2, 2]]);
+  app.close();
+});

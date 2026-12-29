@@ -6155,8 +6155,6 @@
     "weak": "Was Punkte kostet",
     "plays": "Waffen und Modi",
     "list": "Angesehene Kämpfe",
-    "kds": "{k} Erled., {d} Tode, {s} Spezialwaffen",
-    "ds": "{d} Tode, {s} Spezialwaffen",
     "opponents": "Ihre Gegner",
     "sets": "{n} angesehene Sets",
     "setsOne": "{n} angesehenes Set",
@@ -6179,6 +6177,10 @@
     "right": "Rechts",
     "often": "Oft mit dir",
     "myTeams": "Deine Teams",
-    "weapons": "Waffen"
+    "weapons": "Waffen",
+    "gear": "Seine Ausrüstung, im Bild gesehen",
+    "gearHelp": "Die drei Haupteffekte, gelesen, wenn die Karte geöffnet ist.",
+    "kds": "Kills {k} · Tode {d} · Spezial {s}",
+    "ds": "Tode {d} · Spezial {s}"
   }
 }

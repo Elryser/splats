@@ -355,6 +355,9 @@ export function figures(d) {
     d.specials ? box(t("film.special"), d.held === null ? "–" : t("film.sec", { n: num(d.held, 0) }), h("span", { class: "muted" }, t(d.lost ? "film.specialLost" : "film.specialHelp", { n: d.specials, lost: d.lost }))) : null);
 }
 
+/** The three main abilities read on the opened map (1.9.6). @param {({ name: string, img: string | null } | null)[] | undefined} gear */
+export const mains = (gear, size = 24) => (gear?.length ? h("span", { class: "fm-mains" }, gear.map((g) => (g ? weaponIcon(g.img, g.name, size) : h("i", {})))) : null);
+
 /** The eight players: who falls first, who keeps the special, whom you splatted. A line gives the page their side. */
 export function eight(d, who, onWho) {
   const film = d.film, c = cast(d), fs = fights(film), cell = (v) => h("td", { class: "num" }, v), mine = film.eyes?.kills ?? [];
@@ -362,7 +365,7 @@ export function eight(d, who, onWho) {
     const ord = film.who[k], p = c.player(ord), sp = specials(film, k), group = fs.filter((f) => (side ? f.them : f.us) > 1 && f.list.some((x) => x.k === k)), traded = deathsOf(film, ord).filter((x) => x.traded).length;
     const first = group.filter((f) => f.list.find((x) => x.side === side).k === k).length;
     return h("tr", { class: [p?.isSelf ? "self" : null, "clickable"], tabindex: "0", "aria-current": ord === who ? "true" : null, onClick: () => onWho(ord), onKeydown: (e) => e.key === "Enter" && onWho(ord) },
-      h("td", {}, h("span", { class: "with-thumb" }, weaponIcon(p?.weaponImg, p?.weaponName ?? "?", 26), p?.special?.img ? weaponIcon(p.special.img, p.special.name, 20) : null, nameTag(p?.tag, c.name(ord)) ?? h("span", {}, c.name(ord)), p?.role ? h("span", { class: "muted fm-style" }, t(`role.${p.role}`)) : null)),
+      h("td", {}, h("span", { class: "with-thumb" }, weaponIcon(p?.weaponImg, p?.weaponName ?? "?", 26), p?.special?.img ? weaponIcon(p.special.img, p.special.name, 20) : null, nameTag(p?.tag, c.name(ord)) ?? h("span", {}, c.name(ord)), p?.role ? h("span", { class: "muted fm-style" }, t(`role.${p.role}`)) : null, mains(p?.gear))),
       cell(film.down[k].length), cell(group.length ? `${first}/${group.length}` : "–"), cell(film.down[k].length ? `${traded}/${film.down[k].length}` : "–"), cell(sp.avg === null ? "–" : t("film.sec", { n: num(sp.avg, 0) })), cell(sp.n ? sp.lost : "–"),
       mine.length ? cell(side ? mine.filter(([, v]) => v === k).length || "–" : "") : null);
   });

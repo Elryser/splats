@@ -14,6 +14,7 @@ import { blame, CAUSE, Causes, moreBlame } from "./vision/cause.js";
 import { lengthOf, settle, trusted } from "./vision/settle.js";
 import { Cards, namesOf } from "./vision/names.js";
 import { WHOLE } from "./vision/watcher.js";
+import { readyAbility } from "./vision/stuff.js";
 
 /** Pictures wanted per second of match, and how fast the video goes for it. */
 const EVERY = 0.24, FAST = 16, SLOW = 2;
@@ -189,6 +190,21 @@ export async function pictures(players) {
       out.set(p.weaponId, prepare(g.getImageData(0, 0, bmp.width, bmp.height)));
       bmp.close();
     } catch { /* not on this PC yet: the deaths alone will tell */ }
+  }));
+  return out;
+}
+
+/** The pictures of the abilities, made ready to be compared with those of the opened map. @param {{ id: string, img: string | null }[]} powers @returns {Promise<Map<string, Float32Array>>} */
+export async function abilities(powers) {
+  const out = new Map();
+  await Promise.all(powers.map(async (p) => {
+    if (!p.img) return;
+    try {
+      const bmp = await createImageBitmap(await (await fetch(p.img)).blob()), g = canvas(bmp.width, bmp.height);
+      g.drawImage(bmp, 0, 0);
+      out.set(p.id, readyAbility(g.getImageData(0, 0, bmp.width, bmp.height)));
+      bmp.close();
+    } catch { /* not on this PC yet */ }
   }));
   return out;
 }

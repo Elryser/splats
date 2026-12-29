@@ -6155,8 +6155,6 @@
     "weak": "Quello che gli costa",
     "plays": "Armi e modalità",
     "list": "Le sue partite guardate",
-    "kds": "{k} elim., {d} morti, {s} speciali",
-    "ds": "{d} morti, {s} speciali",
     "opponents": "I loro avversari",
     "sets": "{n} set guardati",
     "setsOne": "{n} set guardato",
@@ -6179,6 +6177,10 @@
     "right": "A destra",
     "often": "Spesso con te",
     "myTeams": "Le tue squadre",
-    "weapons": "Armi"
+    "weapons": "Armi",
+    "gear": "Il suo equipaggiamento, visto a schermo",
+    "gearHelp": "Le tre abilità principali, lette quando la mappa è aperta.",
+    "kds": "Elim. {k} · Morti {d} · Speciali {s}",
+    "ds": "Morti {d} · Speciali {s}"
   }
 }

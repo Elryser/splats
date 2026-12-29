@@ -6155,8 +6155,6 @@
     "weak": "Wat duur uitvalt",
     "plays": "Wapens en modi",
     "list": "Bekeken gevechten",
-    "kds": "{k} uitsch., {d} doden, {s} specials",
-    "ds": "{d} doden, {s} specials",
     "opponents": "Hun tegenstanders",
     "sets": "{n} bekeken sets",
     "setsOne": "{n} bekeken set",
@@ -6179,6 +6177,10 @@
     "right": "Rechts",
     "often": "Vaak met jou",
     "myTeams": "Jouw teams",
-    "weapons": "Wapens"
+    "weapons": "Wapens",
+    "gear": "De uitrusting, gezien in beeld",
+    "gearHelp": "De drie hoofdvermogens, gelezen als de kaart open is.",
+    "kds": "Uitsch. {k} · Doden {d} · Specials {s}",
+    "ds": "Doden {d} · Specials {s}"
   }
 }

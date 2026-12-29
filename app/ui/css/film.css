@@ -1,5 +1,5 @@
 /* The film of a match (1.9.5): a strip of time, the moments, and the recording when there is one. */
-.fm { display: grid; gap: 18px; }
+.fm { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
 .fm > div:empty { display: none; }
 .fm-head h2 { margin: 0; }
 /* One line until it is opened (1.9.6). */
@@ -21,7 +21,7 @@
 .fm-under-video { grid-area: time; min-width: 0; }
 .fm-body { grid-template-areas: "time" "side"; }
 .fm-body.video { grid-template-columns: minmax(0, 1.9fr) minmax(290px, 1fr); grid-template-areas: "video side" "time time"; }
-.fm-more { display: grid; gap: 18px; }
+.fm-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .fm-more:empty { display: none; }
 .fm-reel { align-self: stretch; justify-content: center; }
 .fm-reel[aria-pressed="true"] { background: var(--win); color: var(--ink); border-color: var(--win); }
@@ -55,6 +55,8 @@
 .fm-tip-sp > i { width: 8px; }
 .fm-tip-sp:not(:has(.wicon)) { display: none; }
 .fm-style { font-size: 13px; }
+.pr-plays.pr-gear { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 14px 40px; } .pr-gear li > div { min-width: 0; display: grid; gap: 2px; } .pr-gear li > div .muted { font-size: 13px; } .pr-gear strong .muted { font-weight: 500; white-space: nowrap; }
+.fm-mains { display: inline-flex; gap: 4px; align-items: center; } .fm-mains .wicon { border-radius: 50%; background: #111; } .fm-mains i { width: 24px; }
 .ntag { display: block; height: 18px; width: auto; max-width: 100%; object-fit: contain; object-position: left; flex: none; }
 .fm-name .ntag, .fm-label .ntag { height: 15px; min-width: 0; flex: 0 1 auto; }
 .fm-eyes .ntag { height: 22px; }

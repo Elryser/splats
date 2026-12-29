@@ -166,7 +166,7 @@ function ownMatches(repo: Repo, acc: string, id: number): One[] {
   const keys = teamMatchKeys(repo, acc, id);
   return !keys ? [] : repo.films(acc, "").filter((f) => keys.has(f.key)).flatMap((f) => {
     const m = repo.getMatch(acc, f.key), seats = repo.seats(acc, f.key), guns = Array.from({ length: 8 }, (_, k) => seats.find((s) => s.ord === k)?.weaponId ?? null);
-    return m ? [{ key: f.key, at: m.playedAt, film: f.film as Film, seats, w: { title: "", rule: m.rule, outcome: m.outcome === "win" || m.outcome === "loss" ? m.outcome : "draw", duration: m.durationSec, weapons: guns, names: Array(8).fill(""), who: 0, roles: Array(8).fill(null), video: null, set: { id: "", a: "", b: "", flip: false }, stage: null, tags: Array(8).fill(null), auto: [] } }] : [];
+    return m ? [{ key: f.key, at: m.playedAt, film: f.film as Film, seats, w: { title: "", rule: m.rule, outcome: m.outcome === "win" || m.outcome === "loss" ? m.outcome : "draw", duration: m.durationSec, weapons: guns, names: Array(8).fill(""), who: 0, roles: Array(8).fill(null), video: null, set: { id: "", a: "", b: "", flip: false }, stage: null, tags: Array(8).fill(null), auto: [], gear: Array(8).fill(null) } }] : [];
   });
 }
 /** The player's own teams that can stand next to a team watched: those with a match read on video. */

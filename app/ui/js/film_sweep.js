@@ -138,7 +138,7 @@ export async function keep(src, one, file, { name = "", place = null, chosen = n
     return followMatch(key, only(k?.view.who));
   }
   const made = await api.post("/api/watched", {
-    title: file.name.replace(/\.[^.]+$/, ""), duration: r.len, turf: r.turf, kind: r.kind, weapons: r.weapons, who: place ?? 0, tags: r.tags, film: r.film, stage: one.stage ? stageIdOf(one.stage) : null, video: file.id ? { id: file.id, start: r.start, eyes: r.who !== null } : null,
+    title: file.name.replace(/\.[^.]+$/, ""), duration: r.len, turf: r.turf, kind: r.kind, weapons: r.weapons, who: place ?? 0, tags: r.tags, gear: r.gear, film: r.film, stage: one.stage ? stageIdOf(one.stage) : null, video: file.id ? { id: file.id, start: r.start, eyes: r.who !== null } : null,
     ...(name && place !== null ? { names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")) } : {}),
   });
   Object.assign(one, { key: made.key, own: false, state: "kept" });

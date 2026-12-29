@@ -9,7 +9,7 @@ import { glyph } from "../glyphs.js";
 import { nameTag } from "../name_tag.js";
 import { failure } from "../film_queue.js";
 import { nameView, readMatch, readView } from "../film_reader.js";
-import { at, cast } from "./film_parts.js";
+import { at, cast, mains } from "./film_parts.js";
 
 /** The eight as buttons, yours first. `wall`: null when there is one view at most. */
 const ROLES = ["aggro", "mid", "support", "back"];
@@ -29,6 +29,7 @@ export function eyesBar(d, who, { onWho, onWall, wall, onAdd, adding, onRole, on
     !role ? null : onRole ? h("select", { class: "input fm-role", "aria-label": t("film.role"), title: t("film.roleHelp"), onChange: (e) => onRole(who, e.target.value) }, ROLES.map((r) => h("option", { value: r, selected: r === role }, t(`role.${r}`)))) : h("span", { class: "muted" }, t(`role.${role}`)),
     // How this weapon and its kit are usually played, in a few words.
     style ? h("span", { class: "muted fm-style" }, t(`film.styles.${style}`)) : null,
+    mains(c.player(who)?.gear, 28),
     h("div", { class: "fm-eyes-more" },
       onPlan ? h("button", { type: "button", class: "btn-small", "aria-pressed": String(plan), onClick: onPlan }, glyph("plan", 16), t("plan.onPlan")) : null,
       wall === null ? null : h("button", { type: "button", class: "btn-small", "aria-pressed": String(wall), onClick: onWall }, t("film.wall")),

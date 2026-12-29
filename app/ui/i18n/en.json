@@ -6155,8 +6155,6 @@
     "weak": "What costs them",
     "plays": "Weapons and modes",
     "list": "Their matches watched",
-    "kds": "{k} splats, {d} deaths, {s} specials",
-    "ds": "{d} deaths, {s} specials",
     "opponents": "Their opponents",
     "sets": "{n} sets watched",
     "setsOne": "{n} set watched",
@@ -6179,6 +6177,10 @@
     "right": "On the right",
     "often": "Often with you",
     "myTeams": "Your teams",
-    "weapons": "Weapons"
+    "weapons": "Weapons",
+    "gear": "Their gear, seen on screen",
+    "gearHelp": "The three main abilities, read when the map is opened.",
+    "kds": "Splats {k} · Deaths {d} · Specials {s}",
+    "ds": "Deaths {d} · Specials {s}"
   }
 }

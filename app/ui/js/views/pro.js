@@ -8,7 +8,7 @@ import { emptyState } from "./states.js";
 import { weaponIcon } from "../img.js";
 import { glyph } from "../glyphs.js";
 import { MEASURES, SHARES } from "../vision/player.js";
-import { phaseRows } from "./film_parts.js";
+import { phaseRows, mains } from "./film_parts.js";
 import { faceToFace, matchRows, playedList, proLink, teamCard } from "./stream.js";
 import { videoTabs } from "./video_tabs.js";
 
@@ -94,6 +94,7 @@ async function player(root, ctx, ref, next) {
     strong.length || weak.length ? h("section", { class: "card fr" }, h("h2", {}, t("pro.habits", who)), h("div", { class: "fm-coach" },
       h("div", {}, strong.length ? h("section", { class: "fm-work" }, h("h3", {}, t("pro.strong")), h("div", { class: "fr-lines" }, strong.map(line))) : null),
       h("div", {}, weak.length ? h("section", { class: "fm-work" }, h("h3", {}, t("pro.weak")), h("div", { class: "fr-lines" }, weak.map(line))) : null)), phaseRows(d.phases, true)) : null,
+    d.gear?.length ? h("section", { class: "card" }, h("h2", {}, t("pro.gear")), h("p", { class: "muted small-note" }, t("pro.gearHelp")), h("ul", { class: "pr-plays pr-gear" }, d.gear.map((g) => h("li", {}, weaponIcon(g.weapon?.img, g.weapon?.name ?? "?", 34), h("div", {}, h("strong", {}, g.weapon?.name || "?", " ", h("span", { class: "muted num" }, t("common.matches", { n: g.n }))), h("span", { class: "muted" }, g.mains.map((m) => m?.name ?? "?").join(" · "))), mains(g.mains, 30))))) : null,
     d.list.length ? h("section", { class: "card" }, h("h2", {}, t("pro.list")), playedList(d.list)) : null);
 }
 
