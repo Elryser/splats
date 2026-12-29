@@ -143,7 +143,8 @@ CE QUE FAIT SPLATS
 NOUVEAU DANS LA 1.9.8
 - Un stream : le match à l'image est toujours montré, même quand ta Switch joue en même temps.
 - « Prochain match » : les huit noms sont lus sur les bannières, avec la map et le mode, avant que le chrono parte. SPLATS te dit qui tu
-  as déjà croisé, et avec quel bilan. Un nom jamais vu s'affiche d'abord comme le jeu l'écrit.
+  as déjà croisé, et avec quel bilan. Un nom jamais vu s'affiche d'abord comme le jeu l'écrit. Et il trouve la vidéo dans la fenêtre en une
+  ou deux secondes, sans attendre le chrono.
 - « Où ils sont » : à côté du stream, le plan de la map montre les joueurs chaque fois que la carte du jeu est ouverte, et ceux d'en face
   autour du joueur suivi. Une marque ancienne pâlit puis s'efface : un adversaire n'apparaît que si la carte le montre, ou quand il tombe.
 - « À faire maintenant », sur un stream et dans « En direct » : pendant le match, une consigne par équipe selon qui est en vie, les spéciaux

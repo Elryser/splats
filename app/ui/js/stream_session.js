@@ -51,7 +51,7 @@ let last = null, swapped = null, guns = null, called = { of: null, n: 0, names: 
 /** Who won each match, as the judges showed it (1.9.7): 0 for the places 0 to 3. @type {(0 | 1 | null)[]} */
 let verdicts = [];
 /** What was seen, for the support zip (1.9.8): numbers and names of the game, never a player nor the title of a window. */
-let journal = [], noted = { of: null, at: 0, told: "" };
+let journal = [], noted = { of: null, at: 0, told: "" }, placed = "";
 const note = (what, v = {}) => void journal.push(`${what} ${JSON.stringify(v)}`);
 function sendJournal() {
   if (journal.length) api.post("/api/watched/journal", { lines: journal.splice(0).slice(-150) }).catch(() => {});
@@ -186,6 +186,11 @@ function beat() {
 /** The film of the match so far, once per second. */
 async function follow() {
   const r = session.reader, w = r?.watcher, raw = w?.sofar(), shelf = await art, pics = shelf?.art;
+  if (r?.rect) {
+    // Where the game is in the window, guessed or read.
+    const at = JSON.stringify({ x: +r.rect.x.toFixed(3), y: +r.rect.y.toFixed(3), w: +r.rect.w.toFixed(3), sure: r.sure, size: r.size });
+    if (at !== placed) note("place", JSON.parse(placed = at));
+  }
   if (!r || r !== session.reader || !raw) {
     if (session.cur && !w?.cur) {
       session.cur = null;

@@ -10,6 +10,7 @@ import { CAUSE } from "./vision/cause.js";
 import { H, W } from "./vision/above.js";
 import { Motion } from "./vision/motion.js";
 import { NAME, StageName } from "./vision/stage_name.js";
+import { better, Field } from "./vision/field.js";
 import { fitted } from "./vision/under.js";
 import { Watcher, WHOLE } from "./vision/watcher.js";
 import { SIZE } from "./vision/steps.js";
@@ -22,8 +23,8 @@ const QUICK = { apart: 0.42, pictures: 4 };
 const GONE = 14, AGAIN = [4, 6, 9, 14, 20, 30];
 /** The picture that is compared with the 25 stages, and seconds between two of them. */
 const ABOVE = { w: W, h: H }, WIDE = 0.8;
-/** Between two looks at the name of the next map, while no match is on. */
-const NAMED = 0.4;
+/** Between two looks at the name of the next map, while no match is on; between two looks at what moves in the window, while no clock has said where the game is (1.9.8). */
+const NAMED = 0.4, MOVES = { soon: 0.25, first: 48, later: 1 };
 /** Between two pictures for whoever follows the way of the player (1.9.8): under twelve a second the eye turns too much from one to the next. */
 const STEP = 0.07;
 const SMALL = { w: 960, h: 540 }, TINY = { w: 64, h: 36 }, LARGE = 1920;
@@ -81,6 +82,10 @@ export class StreamReader {
     this.motion = null;
     /** @type {{ x: number, y: number, w: number } | null} */
     this.rect = null;
+    this.kept = null;
+    /** Whether a clock was read there. Until then the place is only a guess: the video of the window, or where the game was the last time. */
+    this.sure = false;
+    this.field = new Field();
     this.size = { w: 0, h: 0 };
     /** "off", then "search" until the game is found, "wait" when no match is on, "read". */
     this.state = "off";
@@ -166,6 +171,7 @@ export class StreamReader {
       this.motion?.see(now, this.tiny.getImageData(0, 0, TINY.w, TINY.h).data);
     }
     if (this.preview && now - (this.shown ?? -9) > 0.9) this.show(f, w, h, now);
+    if (!this.sure && now - (this.guessed ?? -9) > (this.field.n < MOVES.first ? MOVES.soon : MOVES.later)) this.guess(f, now, w, h);
     if (this.rect) {
       const there = this.watcher.look(now, (a) => this.crop(f, a)), at = this.watcher.wide(now), fresh = at === "start" && this.wideWas !== "start", wide = this.on.onWide && (fresh || now - this.wideAt > WIDE) ? at : null;
       this.wideWas = at;
@@ -178,6 +184,7 @@ export class StreamReader {
       this.title(f, now, there);
       this.settle(w, h);
       if (there) {
+        if (!this.sure) this.sure = true, this.field.clear(), keep(w, h, this.rect);
         this.seen = now;
         this.tries = 0;
         this.state = "read";
@@ -217,9 +224,25 @@ export class StreamReader {
     const was = name.no, no = name.see(this.crop(f, NAME));
     if (no !== null && no !== was) this.on.onNamed?.(no, this.watcher.done.length);
   }
+  /** Before the first clock, the game is where the video is (1.9.8): the names on the banners and the one of the stage come seconds before it. */
+  guess(f, now, w, h) {
+    this.guessed = now;
+    const k = SMALL.w / frameOf(w, h), g = this.small;
+    g.fillStyle = "#000";
+    g.fillRect(0, 0, SMALL.w, SMALL.h);
+    g.drawImage(f, 0, 0, w * k, h * k);
+    this.field.add(g.getImageData(0, 0, SMALL.w, SMALL.h).data);
+    const at = this.field.place(), to = at && better(this.kept, at);
+    if (!to) return;
+    this.rect = to;
+    this.drawn = false;
+  }
   resized(w, h) {
     this.size = { w, h };
-    this.rect = kept(w, h);
+    this.sure = false;
+    this.field.clear();
+    /** Where it was the last time in a window like this one. */
+    this.rect = this.kept = kept(w, h);
     this.seen = this.rect ? clock() - GONE + 2 : -1e9;
     this.next = this.tries = 0;
     this.shots = null;
@@ -267,6 +290,8 @@ export class StreamReader {
       const hit = frames.length >= 3 ? await locate(frames, SMALL.w, SMALL.h, { first: this.rect ?? kept(w, h), rest, live: true }) : null;
       if (hit && this.size.w === w && this.size.h === h) {
         this.rect = hit.rect;
+        this.sure = true;
+        this.field.clear();
         keep(w, h, hit.rect);
         this.seen = clock();
       }
@@ -283,7 +308,9 @@ export class StreamReader {
     if (this.state !== "read") {
       this.seen = -1e9;
       forget(this.size.w, this.size.h);
-      this.rect = null;
+      this.rect = this.kept = null;
+      this.sure = false;
+      this.field.clear();
     }
   }
 
