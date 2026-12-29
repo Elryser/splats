@@ -5669,7 +5669,8 @@
       "home": "Côté base",
       "away": "Côté adverse",
       "falls": "Morts : {a} côté base, {b} au milieu, {c} côté adverse."
-    }
+    },
+    "partly": "Match vu en partie ({seen}) : les chiffres ne parlent que de ce qui a été vu."
   },
   "role": {
     "aggro": "Aggro",
@@ -5725,7 +5726,11 @@
     "every": "Tous",
     "dropN": "Supprimer ({n})",
     "droppedN": "{n} matchs supprimés",
-    "droppedNOne": "{n} match supprimé"
+    "droppedNOne": "{n} match supprimé",
+    "onlyShort": "Cette vidéo enchaîne {n} passages trop courts. Il faut au moins {sec} secondes d'un même match pour l'analyser.",
+    "onlyShortOne": "Cette vidéo ne montre qu'un court passage d'un match. Il faut au moins {sec} secondes d'affilée pour l'analyser.",
+    "someShort": "{n} passages trop courts, laissés de côté",
+    "someShortOne": "{n} passage trop court, laissé de côté"
   },
   "videos": {
     "title": "Vidéos",

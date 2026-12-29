@@ -1,5 +1,6 @@
 // The second looks at the recordings (1.9.6): one at a time, whatever page is open, and never while a match is being read. Each gives the way of whoever films
 // on the plan; and the stage first, for a match watched whose map nobody said.
+import { seenPart } from "./vision/pieces.js";
 import { api } from "./api.js";
 import { readClock } from "./vision/hud.js";
 import { followReading, onceRead, reading } from "./film_queue.js";
@@ -27,9 +28,9 @@ export function takesOf(d, mine = null) {
   if (!d?.film) return [];
   const all = [], add = (who, src, segs, length = null) => {
     if (d.film.who.includes(who) && !(who in (d.trails ?? {})) && !all.some((x) => x.who === who)) all.push({ who, src, segs, length });
-  }, self = d.players.find((p) => p.isSelf)?.ord, v = d.video;
-  if (mine) add(mine.who, mine.src, [[mine.start, mine.start + d.duration, 0]]);
-  if (v?.plays && v.found && self !== undefined && (d.own !== false || v.eyes)) add(self, `/api/videos/${v.id}`, [[v.at, v.at + d.duration, 0]]);
+  }, self = d.players.find((p) => p.isSelf)?.ord, v = d.video, [a, b] = seenPart(d.film), seen = (start) => [[start + a, start + b, a]];
+  if (mine) add(mine.who, mine.src, seen(mine.start));
+  if (v?.plays && v.found && self !== undefined && (d.own !== false || v.eyes)) add(self, `/api/videos/${v.id}`, seen(v.at));
   for (const x of d.views ?? []) if (typeof x.who === "number" && !x.clip) add(x.who, `/api/videos/${x.id}`, x.segs);
   return all;
 }
@@ -37,14 +38,17 @@ export function takesOf(d, mine = null) {
 export const canFollow = (d) => takesOf(d, own.get(d?.key)).length > 0;
 
 async function stageOf(d, mine, check) {
+  // The view from above is before the start and behind the result: those of this match, when its recording has them.
+  const [a, b] = d.film ? seenPart(d.film) : [0, d.duration], cut = mine?.cut ?? d.video?.cut ?? false, ends = !cut && b > d.duration - 3;
   const src = mine?.src ?? (d.video?.plays ? `/api/videos/${d.video.id}` : null), start = mine?.start ?? d.video?.at;
-  if (!src || start === undefined) return null;
+  if (!src || start === undefined || (a > 3 && !ends)) return null;
   const v = await openVideo(src);
   try {
     let rect = lastRect();
-    await seek(v, start + d.duration * 0.3);
-    if (!rect || (readClock(stripOf(v, rect))?.sure ?? 0) < 0.8) rect = (await clockAround(v, start + d.duration * 0.3, check))?.rect ?? rect;
-    return rect ? await findStage(v, rect, start, start + d.duration, d.rule, check, (x) => (part = x * 0.1)) : null;
+    const in3 = start + a + (b - a) * 0.3;
+    await seek(v, in3);
+    if (!rect || (readClock(stripOf(v, rect))?.sure ?? 0) < 0.8) rect = (await clockAround(v, in3, check))?.rect ?? rect;
+    return rect ? await findStage(v, rect, a > 3 ? null : start, ends ? start + d.duration : null, d.rule, check, (x) => (part = x * 0.1)) : null;
   } finally {
     closeVideo(v);
   }

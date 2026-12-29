@@ -22,10 +22,11 @@ const SMALL = { w: 640, h: 360 };
 const RECT_KEY = "splats.gameRect", WORDS_KEY = "splats.barWords";
 
 export class ReadError extends Error {
-  /** @param {"cant_play" | "no_match" | "not_seen" | "stopped" | "writing"} code */
-  constructor(code) {
+  /** @param {"cant_play" | "no_match" | "not_seen" | "stopped" | "writing" | "short"} code @param {number | null} [until] where the match it is about stops, in the recording */
+  constructor(code, until = null) {
     super(code);
     this.code = code;
+    this.until = until;
   }
 }
 

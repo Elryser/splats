@@ -18,6 +18,9 @@ Deno.test("film: who stands, step by step", () => {
   assertEquals(wipes(film), [{ t: 64, side: 0 }]);
   const b = balance(film);
   assertEquals(b.more + b.even + b.fewer, 120);
+  // What nobody saw is neither even nor anything else (1.9.6).
+  const part = balance({ ...film, blind: [[0, 18], [21, 22]] });
+  assertEquals([b.even - part.even, b.fewer - part.fewer, part.more], [18, 1, b.more]);
 });
 
 Deno.test("film: the fights, who won them and who fell first", () => {

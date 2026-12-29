@@ -5669,7 +5669,8 @@
       "home": "Lato proprio",
       "away": "Lato avversario",
       "falls": "Morti: {a} nel lato proprio, {b} al centro, {c} nel lato avversario."
-    }
+    },
+    "partly": "Si è vista solo una parte della partita ({seen}): i numeri parlano solo di quella."
   },
   "role": {
     "aggro": "Prima linea",
@@ -5725,7 +5726,11 @@
     "every": "Tutte",
     "dropN": "Elimina ({n})",
     "droppedN": "{n} partite eliminate",
-    "droppedNOne": "{n} partita eliminata"
+    "droppedNOne": "{n} partita eliminata",
+    "onlyShort": "Questo video mette in fila {n} spezzoni troppo brevi. Servono almeno {sec} secondi di una stessa partita per analizzarla.",
+    "onlyShortOne": "Questo video mostra solo un breve tratto di una partita. Servono almeno {sec} secondi di fila per analizzarla.",
+    "someShort": "{n} spezzoni troppo brevi, lasciati da parte",
+    "someShortOne": "{n} spezzone troppo breve, lasciato da parte"
   },
   "videos": {
     "title": "Video",

@@ -145,11 +145,11 @@ export function specials(film, k) {
   return out;
 }
 
-/** Seconds spent with more, as many and fewer players than them. @param {Film} film */
+/** Seconds spent with more, as many and fewer players than them, over what was seen. @param {Film} film */
 export function balance(film) {
   const s = aliveSteps(film), out = { more: 0, even: 0, fewer: 0 };
   s.forEach(([t, u, v], i) => {
-    const d = (s[i + 1]?.[0] ?? film.len) - t;
+    const next = s[i + 1]?.[0] ?? film.len, d = next - t - unseen(film, t, next);
     out[u > v ? "more" : u < v ? "fewer" : "even"] += d;
   });
   return out;

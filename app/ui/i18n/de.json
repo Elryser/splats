@@ -5669,7 +5669,8 @@
       "home": "Eigene Seite",
       "away": "Gegnerseite",
       "falls": "Tode: {a} auf der eigenen Seite, {b} in der Mitte, {c} auf der Gegnerseite."
-    }
+    },
+    "partly": "Nur ein Teil des Kampfes war zu sehen ({seen}): Die Zahlen gelten nur für diesen Teil."
   },
   "role": {
     "aggro": "Front",
@@ -5725,7 +5726,11 @@
     "every": "Alle",
     "dropN": "Löschen ({n})",
     "droppedN": "{n} Kämpfe gelöscht",
-    "droppedNOne": "{n} Kampf gelöscht"
+    "droppedNOne": "{n} Kampf gelöscht",
+    "onlyShort": "Dieses Video reiht {n} zu kurze Ausschnitte aneinander. Für eine Analyse braucht es mindestens {sec} Sekunden aus einem Kampf.",
+    "onlyShortOne": "Dieses Video zeigt nur einen kurzen Teil eines Kampfes. Für eine Analyse braucht es mindestens {sec} Sekunden am Stück.",
+    "someShort": "{n} zu kurze Ausschnitte, nicht ausgewertet",
+    "someShortOne": "{n} zu kurzer Ausschnitt, nicht ausgewertet"
   },
   "videos": {
     "title": "Videos",

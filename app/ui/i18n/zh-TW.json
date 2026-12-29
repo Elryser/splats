@@ -5669,7 +5669,8 @@
       "home": "己方半場",
       "away": "對方半場",
       "falls": "陣亡位置：己方 {a}、中場 {b}、對方 {c}。"
-    }
+    },
+    "partly": "只看到對戰的一部分（{seen}），數字只針對這一部分。"
   },
   "role": {
     "aggro": "前排",
@@ -5725,7 +5726,11 @@
     "every": "全部",
     "dropN": "刪除（{n}）",
     "droppedN": "已刪除 {n} 場對戰",
-    "droppedNOne": "已刪除 {n} 場對戰"
+    "droppedNOne": "已刪除 {n} 場對戰",
+    "onlyShort": "這個影片由 {n} 個過短的片段拼成。至少需要同一場對戰的 {sec} 秒畫面才能分析。",
+    "onlyShortOne": "這個影片只拍到對戰的一小段。至少需要連續 {sec} 秒才能分析。",
+    "someShort": "{n} 個過短的片段已略過",
+    "someShortOne": "{n} 個過短的片段已略過"
   },
   "videos": {
     "title": "影片",

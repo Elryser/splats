@@ -5669,7 +5669,8 @@
       "home": "Lado propio",
       "away": "Lado rival",
       "falls": "Muertes: {a} en el lado propio, {b} en el centro, {c} en el lado rival."
-    }
+    },
+    "partly": "Solo se vio una parte de la partida ({seen}): las cifras solo hablan de lo que se vio."
   },
   "role": {
     "aggro": "Vanguardia",
@@ -5725,7 +5726,11 @@
     "every": "Todos",
     "dropN": "Eliminar ({n})",
     "droppedN": "{n} combates eliminados",
-    "droppedNOne": "{n} combate eliminado"
+    "droppedNOne": "{n} combate eliminado",
+    "onlyShort": "Este vídeo encadena {n} fragmentos demasiado cortos. Hacen falta al menos {sec} segundos de una misma partida para analizarla.",
+    "onlyShortOne": "Este vídeo solo muestra un trozo corto de una partida. Hacen falta al menos {sec} segundos seguidos para analizarla.",
+    "someShort": "{n} fragmentos demasiado cortos, descartados",
+    "someShortOne": "{n} fragmento demasiado corto, descartado"
   },
   "videos": {
     "title": "Vídeos",

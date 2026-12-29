@@ -5,8 +5,9 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { copyText } from "./common.js";
-import { placeOf } from "../vision/facts.js";
-import { trusted } from "../vision/settle.js";
+import { fmtDuration } from "../format.js";
+import { placeOf, unseen } from "../vision/facts.js";
+import { partly, trusted } from "../vision/settle.js";
 import { glyph } from "../glyphs.js";
 import { createPlayer } from "../film_player.js";
 import { footage } from "../footage.js";
@@ -74,7 +75,9 @@ export function filmBlock(ctx, m, o = {}) {
     // Opened, a recording nobody read yet is read at once.
     if (!film && d.video?.plays && pc && !started && !reading().failed.has(m.key)) started = true, readFilms([m.key]);
     warn.hidden = !film || ok;
-    warn.textContent = t("film.unsure");
+    const part = !!film && partly(film);
+    warn.classList.toggle("muted", part);
+    warn.textContent = part ? t("film.partly", { seen: fmtDuration(film.len - unseen(film, 0, film.len)) }) : t("film.unsure");
     mount(eyes, film || long.length > 1 || panel ? eyesBar(d, who, { onWho: look, wall: long.length > 1 ? wall : null, onWall: () => {
       wall = !wall;
       draw(d);

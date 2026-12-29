@@ -5669,7 +5669,8 @@
       "home": "Own side",
       "away": "Far side",
       "falls": "Deaths: {a} on their own side, {b} in the middle, {c} on the far side."
-    }
+    },
+    "partly": "Only part of the match was seen ({seen}): the figures only speak of that part."
   },
   "role": {
     "aggro": "Frontline",
@@ -5725,7 +5726,11 @@
     "every": "All",
     "dropN": "Delete ({n})",
     "droppedN": "{n} matches deleted",
-    "droppedNOne": "{n} match deleted"
+    "droppedNOne": "{n} match deleted",
+    "onlyShort": "This video strings together {n} clips that are too short. It takes at least {sec} seconds of one match to analyse it.",
+    "onlyShortOne": "This video only shows a short part of a match. It takes at least {sec} seconds in a row to analyse it.",
+    "someShort": "{n} clips too short, left aside",
+    "someShortOne": "{n} clip too short, left aside"
   },
   "videos": {
     "title": "Videos",

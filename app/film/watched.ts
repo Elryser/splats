@@ -14,7 +14,7 @@ import type { Localizer } from "../lexicon/localize.ts";
 /** The set a match watched belongs to: two teams, always in the same order; `flip` when the first one is on the right in this film. */
 export type SetOf = { id: string; a: string; b: string; flip: boolean };
 /** `stage`: the map, told by a view from above or chosen by whoever watches. `tags`: the names as the game wrote them, and `auto` the places whose name comes from there. */
-export type Watched = { title: string; rule: Rule; outcome: "win" | "loss" | "draw"; duration: number; weapons: (string | null)[]; names: string[]; who: number; roles: (Role | null)[]; video: { id: string; start: number; /** the recording is through the eyes of the one followed */ eyes?: true } | null; set: SetOf | null; stage: string | null; tags: (Pic | null)[]; auto: number[]; /** the three main abilities of each, read on the opened map */ gear: ((string | null)[] | null)[] };
+export type Watched = { title: string; rule: Rule; outcome: "win" | "loss" | "draw"; duration: number; weapons: (string | null)[]; names: string[]; who: number; roles: (Role | null)[]; video: { id: string; start: number; /** the match was left before its end (1.9.6) */ cut?: true; /** the recording is through the eyes of the one followed */ eyes?: true } | null; set: SetOf | null; stage: string | null; tags: (Pic | null)[]; auto: number[]; /** the three main abilities of each, read on the opened map */ gear: ((string | null)[] | null)[] };
 /** What the rest of the film's code asks of a match, whether it is in the history or not. */
 export type Subject = Pick<MatchRow, "key" | "rule" | "outcome" | "durationSec" | "playedAt" | "stageId" | "stageName"> & { own: boolean; watched: Watched | null };
 
@@ -38,7 +38,7 @@ export function cleanWatched(raw: unknown): Watched | null {
     weapons: r.weapons.map((w) => (typeof w === "string" && weaponNumber(w) !== null ? w : null)), names: Array.from({ length: 8 }, (_, k) => word((r.names as unknown[] | undefined)?.[k], 24)),
     roles: Array.from({ length: 8 }, (_, k) => (ROLES.includes((r.roles as Role[] | undefined)?.[k] as Role) ? (r.roles as Role[])[k] : null)),
     who: Number.isInteger(r.who) && (r.who as number) >= 0 && (r.who as number) < 8 ? r.who as number : 0,
-    video: v && typeof v.id === "string" && /^[0-9a-f]{18}$/.test(v.id) && typeof v.start === "number" && Number.isFinite(v.start) ? { id: v.id, start: Math.round(v.start * 100) / 100, ...(v.eyes === true ? { eyes: true as const } : {}) } : null,
+    video: v && typeof v.id === "string" && /^[0-9a-f]{18}$/.test(v.id) && typeof v.start === "number" && Number.isFinite(v.start) ? { id: v.id, start: Math.round(v.start * 100) / 100, ...(v.eyes === true ? { eyes: true as const } : {}), ...(v.cut === true ? { cut: true as const } : {}) } : null,
     set: cleanSet(r.set), stage: stageNo(r.stage as string) === null ? null : r.stage as string,
     gear: Array.from({ length: 8 }, (_, k) => {
       const l = (r.gear as unknown[] | undefined)?.[k], three = Array.isArray(l) ? [0, 1, 2].map((i) => (typeof l[i] === "string" && /^[\w=+/ .-]{1,90}$/.test(l[i]) ? l[i] as string : null)) : [];

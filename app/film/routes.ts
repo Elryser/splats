@@ -51,9 +51,9 @@ async function videoFor(app: App, playedAt: string, sec: number, shifts = readSh
 }
 
 /** The recording a match watched was read in, when it is still there. */
-async function watchedVideo(app: App, v: { id: string; start: number; eyes?: true } | null) {
+async function watchedVideo(app: App, v: { id: string; start: number; eyes?: true; cut?: true } | null) {
   const file = v ? (await recordings(app)).find((x) => x.id === v.id) : null;
-  return v && file ? { id: v.id, name: file.name, plays: file.plays, base: v.start, at: v.start, found: true, by: "name" as const, ends: file.to, eyes: v.eyes === true } : null;
+  return v && file ? { id: v.id, name: file.name, plays: file.plays, base: v.start, at: v.start, found: true, by: "name" as const, ends: file.to, eyes: v.eyes === true, cut: v.cut === true } : null;
 }
 
 /** A special with its name and its picture in the player's language; null when nothing says which one it is. */

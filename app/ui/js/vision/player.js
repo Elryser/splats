@@ -16,10 +16,11 @@ export function playerCounts(film, ord, eyes = null) {
   const k = placeOf(film, ord);
   if (k === null) return null;
   const own = k < 4 ? 0 : 1, side = own ? "them" : "us", d = deathsOf(film, ord), sp = specials(film, k), fs = fights(film), kills = eyes?.kills ?? [], theirs = fs.filter((f) => f.list[0].side !== own), sum = (l) => l.reduce((n, [a, b]) => n + b - a, 0);
+  const sec = Math.round(film.len - unseen(film, 0, film.len));
   return {
-    n: 1, sec: Math.round(film.len - unseen(film, 0, film.len)), gone: Math.round(sum(film.down[k])), deaths: d.length, first: d.filter((x) => x.first).length, group: fs.filter((f) => f[side] > 1 && f.list.some((x) => x.k === k)).length,
+    n: 1, sec, gone: Math.round(sum(film.down[k])), deaths: d.length, first: d.filter((x) => x.first).length, group: fs.filter((f) => f[side] > 1 && f.list.some((x) => x.k === k)).length,
     traded: d.filter((x) => x.traded).length, out: d.filter((x) => x.us < x.them).length, specials: sp.n, lost: sp.lost, held: Math.round(sp.held.reduce((a, b) => a + b, 0) * 10) / 10, heldN: sp.held.length, ready: Math.round(sum(film.ready[k])),
-    eyes: eyes ? Math.round(film.len) : 0, kills: kills.length, paid: kills.filter(([t]) => d.some((x) => x.t > t && x.t - t <= 5)).length,
+    eyes: eyes ? sec : 0, kills: kills.length, paid: kills.filter(([t]) => d.some((x) => x.t > t && x.t - t <= 5)).length,
     // The fights whose first fall is on the other side, and those where it was theirs to claim.
     opens: eyes ? theirs.filter((f) => inside(kills, f.from, 1.5)).length : 0, opened: eyes ? theirs.length : 0,
   };

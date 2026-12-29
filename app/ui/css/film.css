@@ -7,6 +7,7 @@
 .fm-fold { margin-left: auto; }
 .fm-head > .muted { font-size: 14px; }
 .fm-warn { margin: 0; color: var(--loss); font-weight: 600; }
+.fm-warn.muted { color: var(--muted); }
 .fm-ask { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
 .fm-ask p { margin: 0; width: 100%; }
 .fm-reading[hidden], .fm-warn[hidden] { display: none; }

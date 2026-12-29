@@ -5669,7 +5669,8 @@
       "home": "Eigen kant",
       "away": "Overkant",
       "falls": "Doden: {a} aan de eigen kant, {b} in het midden, {c} aan de overkant."
-    }
+    },
+    "partly": "Maar een deel van het gevecht was te zien ({seen}): de cijfers gaan alleen over dat deel."
   },
   "role": {
     "aggro": "Frontline",
@@ -5725,7 +5726,11 @@
     "every": "Alle",
     "dropN": "Verwijderen ({n})",
     "droppedN": "{n} gevechten verwijderd",
-    "droppedNOne": "{n} gevecht verwijderd"
+    "droppedNOne": "{n} gevecht verwijderd",
+    "onlyShort": "Deze video rijgt {n} te korte fragmenten aaneen. Er zijn minstens {sec} seconden van één gevecht nodig om het te analyseren.",
+    "onlyShortOne": "Deze video toont maar een kort stuk van een gevecht. Er zijn minstens {sec} seconden achter elkaar nodig om het te analyseren.",
+    "someShort": "{n} te korte fragmenten, overgeslagen",
+    "someShortOne": "{n} te kort fragment, overgeslagen"
   },
   "videos": {
     "title": "Video's",

@@ -7,6 +7,7 @@ import { RAIL } from "./vision/rail.js";
 import { GAUGE } from "./vision/gauge.js";
 import { FEED } from "./vision/feed.js";
 import { CAUSE, Causes } from "./vision/cause.js";
+import { filmOf, leftEarly, PIECE, sameClock, seenOf } from "./vision/pieces.js";
 import { filmOfAny, ruleSeen } from "./vision/watcher.js";
 import { finish, Tracker } from "./vision/track.js";
 import { Eyes, victims, whoseEyes } from "./vision/eyes.js";
@@ -40,9 +41,10 @@ export const weaponsOf = (like) => like.map((l) => {
 /**
  * Reads one of these matches from its start to its end, whoever plays it. Tells at last whether it is in the history: with the deaths of
  * each place and its length, matches played in a row by the same eight are told apart.
- * @param {string} src @param {{ zero: number, L: number, turf: boolean | null, from: number, to: number }} m where its clock shows 0:00, and how long it is @param {any} rect @param {{ onProgress?: (share: number) => void, signal?: AbortSignal, at?: number | null }} o
+ * @param {string} src @param {{ zero: number, L: number, turf: boolean | null, from: number, to: number }} m where its clock shows 0:00, and how long it is @param {any} rect @param {{ onProgress?: (share: number) => void, signal?: AbortSignal, at?: number | null, after?: number }} o
+ *   `after`: what comes before that second of the recording is another match's
  */
-export async function readAny(src, m, rect, { onProgress, onFirst = null, signal, at = null, length = null } = {}) {
+export async function readAny(src, m, rect, { onProgress, onFirst = null, signal, at = null, length = null, after = 0 } = {}) {
   const check = () => {
     if (signal?.aborted) throw new ReadError("stopped");
   };
@@ -55,7 +57,9 @@ export async function readAny(src, m, rect, { onProgress, onFirst = null, signal
       const raw = finish(tracker.cur);
       onFirst({ weapons: weaponsOf(likes(raw, art)), rule: ruleSeen(raw) });
     };
-    const { art, stuff } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), causes = new Causes(), map = mapWatch(v, rect, tracker), from = Math.max(0, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
+    const { art, stuff } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), causes = new Causes(), map = mapWatch(v, rect, tracker), from = Math.max(after, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
+    /** When its own clock was there, first and last. @type {[number, number] | null} */
+    let end = from, ours = null;
     await watch(v, rect, from, to, (t) => {
       const now = tracker.add(t, stripOf(v, rect), partOf(v, rect, RAIL));
       eyes.add(t, partOf(v, rect, GAUGE), partOf(v, rect, FEED));
@@ -63,18 +67,25 @@ export async function readAny(src, m, rect, { onProgress, onFirst = null, signal
       map.look(t, now);
       tellEarly(t);
       onProgress?.(Math.min(1, (t - from) / Math.max(30, m.to - from)));
-      return !films.length;
+      end = t;
+      if (tracker.cur && sameClock(tracker.cur.zero, m.zero)) ours = [ours?.[0] ?? t, t];
+      // In a recording made of pieces the one before may come first: only the match that was found ends the reading.
+      return !filmOf(films, m.zero);
     }, check);
+    const going = tracker.cur, next = going && !sameClock(going.zero, m.zero) ? going.rows[0]?.t ?? null : null;
     tracker.end();
-    const raw = films.sort((a, b) => b.to - b.from - (a.to - a.from))[0];
-    if (!raw) throw new ReadError("not_seen");
+    const raw = filmOf(films, m.zero);
+    if (!raw) throw new ReadError(ours && ours[1] - ours[0] < PIECE ? "short" : "not_seen", ours?.[1] ?? null);
+    const cut = leftEarly(raw, { end, next }), until = raw.zero + raw.to;
+    if (seenOf(raw) < PIECE) throw new ReadError("short", until);
     raw.eyes = eyes.between(raw.zero, raw.from, raw.to);
     raw.causes = causes.all().map((c) => ({ ...c, t: c.t - raw.zero }));
     const turf = raw.top <= 180 && (m.turf ?? raw.top > 170), like = likes(raw, art), made = filmOfAny(raw, { turf, guns: weaponsOf(like), art });
     if (!made) throw new ReadError("not_seen");
     const { film, len, who, L } = made, start = raw.zero - L, deaths = film.down.map((l) => l.length);
-    const told = await api.post("/api/films/recognise", { like, deaths, len, turf, at: at === null ? null : at + start * 1000 }).catch(() => ({ found: [], sure: false }));
-    return { raw, like, film, start, len, turf, kind: raw.kind, who, weapons: weaponsOf(like), tags: tagsOf({ words: eyes.words(raw.zero, raw.from, raw.to), cards: map.cards }, film, who, L), gear: map.cards.stuff(who, stuff), ...told };
+    // Left before its end, neither its length nor all its deaths are known.
+    const told = await api.post("/api/films/recognise", { like, ...(cut || raw.from + L > 5 ? {} : { deaths }), ...(cut ? {} : { len }), turf, at: at === null ? null : at + start * 1000 }).catch(() => ({ found: [], sure: false }));
+    return { raw, like, film, start, len, cut, first: raw.zero + raw.from, until, turf, kind: raw.kind, who, weapons: weaponsOf(like), tags: tagsOf({ words: eyes.words(raw.zero, raw.from, raw.to), cards: map.cards }, film, who, L), gear: map.cards.stuff(who, stuff), ...told };
   } finally {
     closeVideo(v);
   }

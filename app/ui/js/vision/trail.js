@@ -271,16 +271,17 @@ export function trailOf({ ground: g, base, centre, lives, steps, known = [] }) {
   return out;
 }
 
-/** The lives of one place, from the film. @param {{ len: number, down: [number, number][][] }} film @param {number} k @returns {[number, number][]} */
+/** The lives of one place, from the film. @param {{ len: number, down: [number, number][][], blind?: [number, number][] }} film @param {number} k @returns {[number, number][]} */
 export function livesOf(film, k) {
-  const out = [];
+  const out = [], lost = film.blind ?? [];
   let from = 0;
   for (const [a, b] of film.down[k]) {
     if (a > from) out.push([from, a]);
     from = b;
   }
   if (film.len > from) out.push([from, film.len]);
-  return out.filter(([a, b]) => b - a > 1.5);
+  // A life whose start nobody saw has no place to be followed from.
+  return out.filter(([a, b]) => b - a > 1.5 && !lost.some(([x, y]) => x <= a + 0.5 && y > a + 3));
 }
 
 /** As it is kept: five whole numbers for each place, one list for each stretch. @param {Place[][]} trail @returns {number[][]} */

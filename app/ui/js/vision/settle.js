@@ -114,5 +114,7 @@ export function settle(raw, match, like = null, anySide = false) {
   };
 }
 
+/** Every death where SplatNet says it is, but only part of the match was in the recording. */
+export const partly = (film) => film.check.covered < 0.85 && film.check.off <= Math.max(2, film.check.of * 0.12);
 /** Good enough to talk about: nearly all the match seen, and nearly every death where SplatNet says it is. */
 export const trusted = (film) => film.check.covered >= 0.85 && film.check.off <= Math.max(2, film.check.of * 0.12);

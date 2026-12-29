@@ -1,5 +1,6 @@
 // Any recording (1.9.5): choose one, SPLATS finds the matches in it, says which are yours, and reads the others as well. A match that is
 // not in the history has its page here, with the same film, notes, drawings and views.
+import { PIECE } from "../vision/pieces.js";
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
@@ -94,13 +95,15 @@ function readBox(ctx, box, set, again) {
     job?.abort();
     const mine = job = new AbortController(), src = f.id ? `/api/videos/${f.id}` : link, view = h("video", { controls: true, playsinline: true, preload: "auto", src }), word = h("span", { role: "status" }), bar = h("i", {}), rows = h("ul", { class: "wt-rows" }), film = h("div", {}), stage = h("div", {}, view);
     const cancel = h("button", { type: "button", class: "btn-small", onClick: () => mine.abort() }, t("watch.stop")), state = h("div", { class: "fm-reading" }, h("div", { class: "between" }, word, cancel), h("div", { class: "fm-bar" }, bar));
+    // A file that is not in the folders SPLATS looks at: what is read is kept, not the video.
+    const away = f.id ? null : h("p", { class: "muted small-note" }, t("watch.lost"));
     let moved = false, shown = null, art = new Map(), said = {};
     view.addEventListener("seeking", () => (moved ||= view.currentTime > 0.5 && !view.dataset.set));
     view.play().catch(() => {});
     mount(box, h("div", { class: "wt-now" }, h("div", { class: "wt-name" }, h("strong", {}, f.name), h("button", { type: "button", class: "btn-small", onClick: () => {
       quit();
       again();
-    } }, t("watch.other"))), stage, state, f.id ? null : h("p", { class: "muted small-note" }, t("watch.lost")), rows), film);
+    } }, t("watch.other"))), stage, state, away, rows), film);
     const names = (l) => h("div", { class: "wt-weapons" }, [0, 4].map((s) => h("span", {}, l.slice(s, s + 4).map((id) => {
       const w = art.get(id);
       return weaponIcon(w?.weaponImg, w?.weaponName ?? "?", 30);
@@ -110,14 +113,16 @@ function readBox(ctx, box, set, again) {
     const maps = new Map(), early = (m) => [m.rule ? t(`rulesShort.${m.rule}`) : null, maps.get(m.stage) ?? null].filter(Boolean).join(" · ");
     stagesWithPlan(ctx).then((l) => l.forEach((s) => maps.set(stageNo(s.id), s.name))).catch(() => {});
 
+    // Where the match itself starts: before the recording, when its beginning is missing.
+    const zeroOf = (m) => m.start ?? m.from;
     /** The film of a match under its line; its recording goes on from where the first player was. */
     function open(m, go = false) {
       shown = m.key;
       openFilm(m.key);
-      const at = view.isConnected ? view.currentTime - m.from : 0, inIt = view.isConnected && at > -20 && at < (m.r?.len ?? 0) + 5, play = inIt && !view.paused;
+      const at = view.isConnected ? view.currentTime - zeroOf(m) : 0, inIt = view.isConnected && view.currentTime > m.from - 20 && at < (m.r?.len ?? 0) + 5, play = inIt && !view.paused;
       block?.stop();
       const x = m.r?.found?.find((y) => y.key === m.key);
-      block = filmBlock(ctx, { key: m.key, stageName: x?.stage ?? t("watch.match"), rule: x?.rule ?? "zones" }, { at: inIt ? Math.max(0, at) : 0, play: play || go, tape: f.id ? null : { now: () => view.currentTime - m.from, go: (s) => (view.currentTime = m.from + s), pause: () => view.pause() } });
+      block = filmBlock(ctx, { key: m.key, stageName: x?.stage ?? t("watch.match"), rule: x?.rule ?? "zones" }, { at: inIt ? Math.max(0, at) : 0, play: play || go, tape: f.id ? null : { now: () => view.currentTime - zeroOf(m), go: (s) => (view.currentTime = zeroOf(m) + s), pause: () => view.pause() } });
       // The film has its own player, with the drawings, the plan and the moments: one is enough.
       if (f.id) view.pause(), stage.hidden = true;
       else follow(m, block);
@@ -128,7 +133,7 @@ function readBox(ctx, box, set, again) {
     function follow(m, one) {
       const tick = () => {
         if (block !== one || !view.isConnected) return;
-        if (!view.paused || view.seeking) one.time(view.currentTime - m.from);
+        if (!view.paused || view.seeking) one.time(view.currentTime - zeroOf(m));
         requestAnimationFrame(tick);
       };
       tick();
@@ -164,9 +169,11 @@ function readBox(ctx, box, set, again) {
     };
     const draw = () => {
       const { step, list = [], t: at = 0, total = 0 } = said, on = list.at(-1);
-      word.textContent = step === "done" ? t(list.length ? "watch.foundN" : "watch.nothing", { n: list.length }) : step === "read" ? t("watch.readTo", { n: on?.n ?? 1, p: Math.round((on?.share ?? 0) * 100) }) : t(list.length ? "watch.nextOne" : "watch.firstOne", { at: fmtDuration(at) });
+      const { short = 0 } = said;
+      word.textContent = step === "done" ? (list.length ? [t("watch.foundN", { n: list.length }), short ? t("watch.someShort", { n: short }) : null].filter(Boolean).join(" · ") : short ? t("watch.onlyShort", { n: short, sec: PIECE }) : t("watch.nothing")) : step === "read" ? t("watch.readTo", { n: on?.n ?? 1, p: Math.round((on?.share ?? 0) * 100) }) : t(list.length ? "watch.nextOne" : "watch.firstOne", { at: fmtDuration(at) });
       bar.style.width = `${step === "done" ? 100 : total ? Math.round((at / total) * 100) : 0}%`;
       cancel.hidden = step === "done";
+      if (away) away.hidden = step === "done" && !list.length;
       if (step === "done" && list.length && of.value.trim() && !state.querySelector("a")) state.append(h("a", { class: "btn-small", href: proLink("p", of.value.trim()) }, t("pro.page")));
       const live = document.activeElement?.closest?.("select, button");
       if (live && rows.contains(live)) return;
@@ -188,7 +195,7 @@ function readBox(ctx, box, set, again) {
         setTimeout(() => delete view.dataset.set, 800);
       }
       const now = s.list.find((m) => m.state === "kept" && !m.gone);
-      if (!shown && now && view.currentTime < now.from + (now.r?.len ?? 0) + 5) open(now);
+      if (!shown && now && view.currentTime < zeroOf(now) + (now.r?.len ?? 0) + 5) open(now);
       draw();
     } }).catch((e) => {
       if (job !== mine) return;
