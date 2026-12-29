@@ -13,11 +13,12 @@ import { RAIL } from "./vision/rail.js";
 import { blame, CAUSE, Causes, moreBlame } from "./vision/cause.js";
 import { lengthOf, settle, trusted } from "./vision/settle.js";
 import { Cards, namesOf } from "./vision/names.js";
+import { Speed } from "./vision/speed.js";
 import { WHOLE } from "./vision/watcher.js";
 import { readyAbility } from "./vision/stuff.js";
 
 /** Pictures wanted per second of match, and how fast the video goes for it. */
-const EVERY = 0.24, FAST = 16, SLOW = 2;
+const EVERY = 0.24;
 const SMALL = { w: 640, h: 360 };
 const RECT_KEY = "splats.gameRect", WORDS_KEY = "splats.barWords";
 
@@ -213,19 +214,13 @@ export async function abilities(powers) {
 /** Plays from `from` to `to` as fast as the PC follows, calling `see` about four times per second of the video. */
 export async function watch(v, rect, from, to, see, check) {
   await seek(v, from);
-  let last = -1, rate = FAST, slow = 0;
-  v.playbackRate = rate;
+  const speed = new Speed();
+  let last = -1;
+  v.playbackRate = speed.rate;
   const step = (t) => {
-    if (t - last < EVERY * 0.9) return;
-    if (last >= 0 && t - last > 0.6) slow++;
     last = t;
     // Nothing more to see: the match is over.
     if (see(t) === false) last = to;
-    // The PC does not follow: slower, so that enough pictures are seen.
-    if (slow >= 4 && rate > SLOW) {
-      slow = 0;
-      v.playbackRate = rate = Math.max(SLOW, rate / 2);
-    }
   };
   while (last < to && !v.ended) {
     check();
@@ -247,12 +242,17 @@ export async function watch(v, rect, from, to, see, check) {
         ok(m.mediaTime);
       });
     });
-    if (t === null) {
-      v.pause();
-      await seek(v, Math.max(last, from) + EVERY);
-      if (v.currentTime <= last) break;
-      step(v.currentTime);
-    } else step(t);
+    if (t !== null && t - last < EVERY * 0.9) continue;
+    const followed = t !== null && (last < 0 || speed.came(t - last));
+    if (v.playbackRate !== speed.rate) v.playbackRate = speed.rate;
+    if (followed) {
+      step(t);
+      continue;
+    }
+    v.pause();
+    await seek(v, Math.max(last, from) + EVERY);
+    if (v.currentTime <= last) break;
+    step(v.currentTime);
   }
   v.pause();
 }
