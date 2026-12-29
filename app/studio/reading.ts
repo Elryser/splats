@@ -17,6 +17,7 @@ import { namesOf } from "../ui/js/vision/names.js";
 import { stageIdOf } from "../ui/js/plans.js";
 import { filmOfAny, ruleSeen, sameMatch } from "../ui/js/vision/watcher.js";
 import { inkHex } from "../ui/js/vision/ink.js";
+import { gunOf } from "../ui/js/vision/icons.js";
 import { airLang, knownNames } from "./studio_api.ts";
 import { cleanCard, currentGame, fillFromPicture, leftTeam, onMap, type Seen, setFromHistory, type Show, type Side, turnRead, withGame, wonBy } from "./show.ts";
 
@@ -29,7 +30,7 @@ const rest = () => new Promise<void>((ok) => setTimeout(ok));
 const other = (s: Side): Side => (s === "a" ? "b" : "a");
 
 export type Fact = { id: string; t: number; side: Side | null; text: string; weight: number; good: boolean };
-type Four = { side: Side; weapons: ({ name: string; img: string | null } | null)[]; names: string[]; up: number; ready: number; left: number | null };
+type Four = { side: Side; weapons: ({ name: string; img: string | null; special: string | null } | null)[]; names: string[]; up: number; ready: number; left: number | null };
 export type Match = { t: number; still: boolean; rule: Rule | null; stageName: string | null; four: [Four, Four]; sure: boolean };
 /** A match read on the picture and put on the score, until the history has it; `won`: which four of the picture won, the ones on the left being 0. */
 type Counted = { at: string; key: string | null; raw: Over["raw"]; like: (Record<string, number> | null)[]; deaths: number[]; len: number; turf: boolean; won: 0 | 1 | null };
@@ -70,6 +71,12 @@ export class Reading {
   casting() {
     const s = this.show();
     return !!s?.onAir && s.kind === "set" && (!s.own || s.watch);
+  }
+  /** Another set: its teams wear their own colours until its first match is on the picture. */
+  fresh() {
+    this.inks = this.asked = null;
+    this.turned = false;
+    this.counted = [];
   }
   /** Whose team is on the left. */
   private first(s: Show, m: Pick<Seen, "players">, known: { a: string[]; b: string[] }) {
@@ -170,7 +177,8 @@ export class Reading {
     // The line is the same in two modes: what was planned decides, until a goal is seen.
     const now = i === null ? null : s.games[i], rule = sc.rule, sureRule = !sc.key && rule === "tower" && now?.rule === "rainmaker" ? null : rule;
     if (i !== null && now && sureRule && !now.rule && s.look.auto && s.onAir) this.studio.write(acc, onMap(s, i, { rule: sureRule, stageId: null }));
-    const weapon = (id: string | null) => (id ? { name: loc.name("weapon", id, ""), img: loc.img("weapon", id) } : null), stageId = sc.stageId ?? now?.stageId ?? null;
+    const kit = this.app.repo.kitOf(acc), special = (id: string) => loc.name("special", kit(id)?.specialId ?? "", "") || null;
+    const weapon = (id: string | null) => (id ? { name: loc.name("weapon", id, ""), img: loc.img("weapon", id), special: special(id) } : null), stageId = sc.stageId ?? now?.stageId ?? null;
     const four = ([0, 1] as const).map((k): Four => {
       const at = [0, 1, 2, 3].map((n) => k * 4 + n);
       return { side: side(k), weapons: at.map((p) => weapon(guns[p])), names: at.map((p) => names[p]), up: at.filter((p) => !v.places[p].down).length, ready: at.filter((p) => v.places[p].ready).length, left: v.counts[k] };
@@ -190,9 +198,11 @@ export class Reading {
   private wear(s: Show, ink: (number[] | null)[], first: Side) {
     const [l, r] = [inkHex(ink[0]), inkHex(ink[1])];
     if (!l || !r) return;
-    const next = first === "a" ? { a: l, b: r } : { a: r, b: l }, same = this.inks?.a === next.a && this.inks.b === next.b;
+    const next = first === "a" ? { a: l, b: r } : { a: r, b: l };
+    // Read again, an ink moves by a shade: the screen on air only changes for another one.
+    if (this.inks && alikeInks(this.inks.a, next.a) && alikeInks(this.inks.b, next.b)) return;
     this.inks = next;
-    if (!same && s.look.inks) this.studio.tell();
+    if (s.look.inks) this.studio.tell();
   }
   /** The strongest facts go on air by themselves, when the caster wants it: one at a time, never over a card they chose. */
   private onAir(acc: string, s: Show, facts: Fact[]) {
@@ -201,7 +211,7 @@ export class Reading {
     const f = fresh.filter((x) => x.weight >= STRONG).sort((a, b) => b.weight - a.weight)[0], busy = s.card && (!s.card.until || Date.parse(s.card.until) > now);
     if (!f || !s.look.facts || s.scene !== "live" || busy || now - this.saidAt < FACT_GAP_MS) return;
     this.saidAt = now;
-    this.studio.write(acc, { ...s, card: cleanCard({ id: f.id, value: "", text: f.text }, new Date(now + s.look.cardSec * 1000).toISOString()) });
+    this.studio.write(acc, { ...(this.show() ?? s), card: cleanCard({ id: f.id, value: "", text: f.text }, new Date(now + s.look.cardSec * 1000).toISOString()) });
     Deno.unrefTimer(setTimeout(() => this.studio.tell(), s.look.cardSec * 1000 + 60));
   }
 
@@ -212,7 +222,7 @@ export class Reading {
     if (!acc || !s || !this.wanted || s.scene === "end") return;
     // Shown again between two maps, it is on the score already.
     if (this.counted.some((c) => sameMatch(c.raw, m.raw) && s.games.some((g) => (c.key ? g.key === c.key : g.at === c.at)))) return;
-    const art = await this.app.live.pictures(), like = await this.app.live.live.likes(m.raw), guns = like.map((l) => bestOf(l)), made = filmOfAny(m.raw, { turf: m.turf, guns, art });
+    const art = await this.app.live.pictures(), like = await this.app.live.live.likes(m.raw), guns = like.map((l) => gunOf(l)), made = filmOfAny(m.raw, { turf: m.turf, guns, art });
     if (!made) return;
     const { film, len, who, L } = made, loc = new Localizer(this.app.repo.lexicon(), this.app.settings().lang), tags = namesOf({ cards: m.cards, words: m.commented ? [] : m.words }, { kills: film.eyes?.kills ?? [], who: m.commented ? null : who, L }).tags, names = this.names(tags);
     const counts: Seen["left"] = m.turf ? [null, null] : [left(film, 0, len) ?? (m.raw.kind ? 100 : null), left(film, 1, len) ?? (m.raw.kind ? 100 : null)], i = currentGame(s), planned = i === null ? null : s.games[i].rule, rule = ruleSeen(m.raw) as Rule | null;
@@ -312,7 +322,7 @@ export class Reading {
     // Somebody looks at it: what is watched is followed, on air or not.
     if (v.mode === "watch" && s?.kind === "set") this.follow();
     const m = this.match, now = v.mode === "watch" && m ? {
-      ...m, t: v.t, still: v.still, away: v.away, moments: v.moments, places: v.places, turned: this.turned,
+      ...m, t: v.t, still: v.still, again: v.again, away: v.away, moments: v.moments, places: v.places, turned: this.turned, hold: v.hold, at: v.at, bear: v.bear,
       four: m.four.map((x, k) => ({ ...x, up: [0, 1, 2, 3].filter((n) => !v.places[k * 4 + n].down).length, ready: [0, 1, 2, 3].filter((n) => v.places[k * 4 + n].ready).length, left: v.counts[k] ?? x.left })),
     } : null;
     return {
@@ -323,8 +333,8 @@ export class Reading {
     };
   }
 }
-/** The weapon an icon looks like the most, when it does. */
-const bestOf = (l: Record<string, number> | null) => {
-  const [id, v] = l ? Object.entries(l).reduce((x, y) => (y[1] > x[1] ? y : x), ["", 0] as [string, number]) : ["", 0];
-  return v >= 0.5 ? id : null;
+/** The same ink, read twice. @param a @param b as #rrggbb */
+const alikeInks = (a: string, b: string) => {
+  const c = (x: string) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)), p = c(a), q = c(b);
+  return Math.hypot(...p.map((v, i) => v - q[i])) < 28;
 };

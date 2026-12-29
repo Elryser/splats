@@ -77,6 +77,8 @@ export class LiveApp {
   }
   save(p: LivePrefs) {
     saveLive(this.app.repo, p);
+    // The studio's page shows whether the picture is read, wherever that was changed.
+    this.app.studio.tell();
     this.apply();
   }
   stop() {

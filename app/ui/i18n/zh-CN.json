@@ -3145,9 +3145,6 @@
     "readWait": "等待对战开始",
     "readDark": "OBS 中没有显示游戏的来源。",
     "readPlay": "你正在对战：结束前不显示任何内容。",
-    "readUp": "存活",
-    "readReady": "{n} 个特殊武器就绪",
-    "readReadyOne": "1 个特殊武器就绪",
     "readTurn": "左右反了",
     "readUnsure": "左边是哪队？SPLATS 没看到线索，如果反了请在这里更正。",
     "readAsk": "对战已结束，但从计数看不出胜方。谁赢了？",
@@ -3155,7 +3152,12 @@
     "readLast": "第 {n} 张地图（读自画面）：{team} 获胜，{score}，用时 {time}。",
     "readFacts": "自动在直播画面显示精彩时刻",
     "factsTitle": "正在发生",
-    "autoScene": "自动切换场景：对战开始时显示游戏，结束时显示玩家"
+    "autoScene": "自动切换场景：对战开始时显示游戏，结束时显示玩家",
+    "readLost": "OBS 没有响应。恢复后 SPLATS 会继续。",
+    "readNotAir": "对局组未在播出：这场对战不会计入。",
+    "readNotAuto": "自动计分已关闭：这场对战不会计入。",
+    "readAuto": "自动计分",
+    "readNotEnd": "正在播出结束画面：这场对战不会计入。"
   },
   "ach": {
     "n": {

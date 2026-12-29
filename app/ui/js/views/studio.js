@@ -8,12 +8,14 @@ import { copyText, L, tintPage } from "./common.js";
 import { chapterLines, stamp } from "../studio_view.js";
 import { known, paint, tagOf } from "../onair_view.js";
 import { fmtDuration } from "../format.js";
-import { weaponIcon } from "../img.js";
 import { input, mapPhoto, S, SCENES, scenesOf, select } from "./studio_parts.js";
 import { prepTab } from "./studio_prep.js";
 import { lookTab } from "./studio_look.js";
 import { obsTab } from "./studio_obs.js";
+import { readPart } from "./studio_read.js";
 
+/** Between two looks at the match on the picture, while there is one and while there is none, in milliseconds. */
+const PULL = { on: 220, off: 900 };
 const WAITS = [0, 2, 5, 10, 15, 30], TABS = ["live", "prep", "look", "obs"];
 const ERRORS = ["obs_off", "obs_refused", "replay_off", "replay_started", "replay_failed", "no_browser", "lan_off", "read_only", "no_result", "known_result", "no_place", "counted"];
 
@@ -75,11 +77,13 @@ export async function render(root, ctx, arg) {
   } });
   /** A result needs its two teams: SPLATS asks only when no name tells it. */
   const askTeams = () => h("section", { class: "card st-ask" }, h("p", {}, S("resultWho", { names: new Intl.ListFormat(L(), { type: "conjunction" }).format(d.pending.teams[0]) })),
-    h("div", { class: "st-inline" }, ["a", "b"].map((k) => h("button", { type: "button", class: "btn-small st-team-btn", style: paint(d.show[k]), onClick: () => act("/result", { side: k }, S("resultDone")) }, teamName(k))),
+    h("div", { class: "st-inline" }, ["a", "b"].map((k) => h("button", { type: "button", class: "btn-small st-team-btn", style: worn(k), onClick: () => act("/result", { side: k }, S("resultDone")) }, teamName(k))),
       h("button", { type: "button", class: "link-btn", onClick: () => act("/result", { cancel: true }) }, S("resultSkip"))));
 
   const lit = (id) => d.show.card && d.show.card.id === id && (!d.show.card.until || Date.parse(d.show.card.until) > Date.now());
   const teamName = (k) => d.show[k].shown;
+  /** The ink of the match on the picture when the teams wear it, else the colour the player gave them. */
+  const colorOf = (k) => (d.show.look.inks && d.read.inks?.[k]) || d.show[k].color, worn = (k) => paint({ ...d.show[k], color: colorOf(k) });
   const mapText = (g) => [g.rule ? t(`rulesShort.${g.rule}`) : null, d.stages.find((s) => s.id === g.stageId)?.name].filter(Boolean).join(" · ");
   const mark = async () => {
     if (await act("/mark", { text: markText.value }, S("marked"))) markText.value = "";
@@ -133,7 +137,7 @@ export async function render(root, ctx, arg) {
 
   // ---------------------------------------------------------------- the set
   function drawSet() {
-    const s = d.show, side = (k) => h("div", { class: "st-side", style: paint(s[k]) }, h("span", { class: ["st-crest", s[k].logo ? "pic" : null] }, s[k].logo ? h("img", { src: s[k].logo, alt: "" }) : tagOf(teamName(k))), h("strong", {}, teamName(k)),
+    const s = d.show, side = (k) => h("div", { class: "st-side", style: worn(k) }, h("span", { class: ["st-crest", s[k].logo ? "pic" : null] }, s[k].logo ? h("img", { src: s[k].logo, alt: "" }) : tagOf(teamName(k))), h("strong", {}, teamName(k)),
       d.canDrive ? h("div", { class: "st-pm" },
         h("button", { type: "button", "aria-label": S("minus", { team: teamName(k) }), disabled: !d.score[k], onClick: () => act("/game", { side: k, undo: true }) }, "−"),
         h("button", { type: "button", "aria-label": S("plus", { team: teamName(k) }), disabled: d.current === null, onClick: () => act("/game", { side: k }) }, "+")) : null);
@@ -146,45 +150,27 @@ export async function render(root, ctx, arg) {
       s.games.some((g) => g.rule || g.stageId || g.winner) ? h("ol", { class: "st-maps" }, s.games.map((g, i) => {
         const at = d.stages.find((x) => x.id === g.stageId);
         return h("li", { class: [i === d.current ? "now" : null, !g.winner && d.winner ? "off" : null] }, h("span", { class: "st-thumb" }, mapPhoto(at?.img), h("i", { class: "num" }, i + 1)), h("div", {}, h("strong", {}, at?.name ?? "—"), h("small", {}, g.rule ? t(`rules.${g.rule}`) : S("ruleAny"))),
-          g.winner ? h("b", { class: "num", style: paint(s[g.winner]) }, g.a !== null && g.b !== null ? (g.ko ? t("outcome.ko") : `${g.a} – ${g.b}`) : tagOf(teamName(g.winner))) : i === d.current ? h("span", { class: "st-best" }, S(s.onAir && s.scene === "live" ? "playing" : "air.next")) : null);
+          g.winner ? h("b", { class: "num", style: worn(g.winner) }, g.a !== null && g.b !== null ? (g.ko ? t("outcome.ko") : `${g.a} – ${g.b}`) : tagOf(teamName(g.winner))) : i === d.current ? h("span", { class: "st-best" }, S(s.onAir && s.scene === "live" ? "playing" : "air.next")) : null);
       })) : h("div", { class: "st-none" }, h("p", {}, S("nothing")), d.canDrive && !d.onPhone ? h("button", { type: "button", class: "btn-small primary", onClick: () => go("prep") }, S("prepare")) : null),
       watching() ? h("div", { class: "st-watch" }, d.read.on ? null : h("p", { class: "muted small-note" }, S("neutral")), d.canDrive ? [paste, pasteNote, h("p", { class: "muted small-note" }, S("resultHow"))] : null)
         : h("p", { class: "muted small-note" }, S(s.look.auto ? "autoOn" : "autoOff")));
     const tb = d.table, cols = tb ? known(tb) : [];
     mount(tableCard, tb ? h("section", { class: "card" }, h("h2", {}, S("players", { n: tb.n })), h("div", { class: "st-tables" }, ["a", "b"].map((k) =>
-      h("table", { class: "data st-table", style: { "--c": s[k].color } }, h("thead", {}, h("tr", {}, h("th", {}, teamName(k)), cols.map((c) => h("th", { class: "num" }, S(`air.${c}`))))),
+      h("table", { class: "data st-table", style: { "--c": colorOf(k) } }, h("thead", {}, h("tr", {}, h("th", {}, teamName(k)), cols.map((c) => h("th", { class: "num" }, S(`air.${c}`))))),
         h("tbody", {}, tb[k].map((p) => h("tr", {}, h("td", {}, h("strong", {}, p.name), h("small", { class: "muted" }, p.weaponName)), cols.map((c) => h("td", { class: ["num", p[c].best ? "st-best" : null] }, p[c].v ?? "—"))))))))) : null);
   }
 
   // ---------------------------------------------------------------- the match on screen, counted by itself (1.9.6)
   const facts = h("div", { class: "st-says st-facts" });
-  function drawRead() {
-    const r = d.read, m = r.match, s = d.show, drive = d.canDrive;
-    const four = (x) => h("div", { class: "st-side4", style: { "--c": s[x.side].color } }, h("strong", {}, teamName(x.side)),
-      h("div", { class: "st-guns" }, x.weapons.map((w, k) => h("span", { title: x.names[k] || w?.name || null }, weaponIcon(w?.img, w?.name ?? "?", 36), x.names[k] ? h("small", {}, x.names[k]) : null))),
-      h("p", {}, h("b", { class: "num" }, x.up), " ", S("readUp"), h("span", { class: "muted" }, S("readReady", { n: x.ready }))));
-    const turn = drive ? h("button", { type: "button", class: "btn-small", onClick: () => act("/read", { turn: true }) }, S("readTurn")) : null;
-    if (!r.on || d.obs.state !== "on") {
-      return mount(readCard, h("h2", {}, S("readTitle")), h("p", { class: "muted set-help" }, S("readHelp")), d.obs.state !== "on" ? h("p", { class: "muted small-note" }, S("readNeeds")) : null,
-        drive && !d.onPhone ? h("button", { type: "button", class: "btn-small primary", disabled: d.obs.state !== "on", onClick: () => act("/read", { on: true }) }, S("readOn")) : null);
-    }
-    const word = { no_picture: "readDark", no_obs: "readNeeds", play: "readPlay" }[r.mode] ?? "readWait", last = r.last, score = last && (last.ko ? t("outcome.ko") : last.a !== null && last.b !== null ? `${last.a} – ${last.b}` : "");
-    mount(readCard, h("div", { class: "between" }, h("h2", {}, S("readTitle")), m ? h("span", { class: "tag-pill num" }, fmtDuration(m.t)) : null),
-      m ? [h("p", { class: "st-what" }, [m.rule ? t(`rulesShort.${m.rule}`) : null, m.stageName].filter(Boolean).join(" · ") || "…"),
-        h("div", { class: "st-duel" }, four(m.four[0]), h("div", { class: "st-counts num" }, m.four.map((x) => h("b", { style: { "--c": s[x.side].color } }, x.left ?? "–"))), four(m.four[1])),
-        h("div", { class: "st-inline" }, turn), m.sure ? null : h("p", { class: "muted small-note" }, S("readUnsure"))]
-        : r.asked ? h("div", { class: "st-askwin" }, h("p", {}, S("readAsk")), drive ? h("div", { class: "st-inline" }, ["a", "b"].map((k) => h("button", { type: "button", class: "btn-small st-team-btn", style: paint(s[k]), onClick: () => act("/read", { side: k }) }, teamName(k))),
-          h("button", { type: "button", class: "link-btn", onClick: () => act("/read", { skip: true }) }, S("readSkip"))) : null)
-        : h("p", { class: "st-wait1" }, S(word)),
-      !m && !r.asked && last?.winner ? h("div", { class: "st-lastread" }, h("p", {}, S("readLast", { n: last.n, team: teamName(last.winner), score, time: fmtDuration(last.sec ?? 0) })), drive ? h("div", { class: "st-inline" }, turn, h("button", { type: "button", class: "btn-small", onClick: () => act("/game", { side: last.winner, undo: true }) }, S("readSkip"))) : null) : null,
-      drive && !d.onPhone ? h("div", { class: "st-readfoot" }, watching() ? h("label", { class: "check" }, h("input", { type: "checkbox", checked: s.look.facts, onChange: (e) => act("", { look: { facts: e.target.checked } }) }), S("readFacts")) : null,
-        h("button", { type: "button", class: "link-btn", onClick: () => act("/read", { on: false }) }, S("readOff"))) : null);
-  }
+  const reader = readPart(readCard, { S, get: () => d, act, teamName: (k) => teamName(k), colorOf: (k) => colorOf(k), paint, watching, replaying: async () => {
+    await ctx.api.post("/api/live/say", {}).catch(() => {});
+    pull();
+  } });
   /** What the match on screen has just shown, each fact one touch away from the air. */
   function drawFacts() {
     const l = (d.read.on && d.show.kind === "set" ? d.read.facts : []).slice(0, 5);
     facts.hidden = !l.length;
-    mount(facts, l.length ? h("h3", {}, S("factsTitle")) : null, l.map((f) => h("div", { class: ["st-say", lit(f.id) ? "on" : null], style: f.side ? { "--c": d.show[f.side].color } : null },
+    mount(facts, l.length ? h("h3", {}, S("factsTitle")) : null, l.map((f) => h("div", { class: ["st-say", lit(f.id) ? "on" : null], style: f.side ? { "--c": colorOf(f.side) } : null },
       h("div", {}, h("b", { class: "num" }, fmtDuration(f.t)), h("p", {}, f.text)), d.canDrive ? h("button", { type: "button", class: "btn-small", onClick: () => (lit(f.id) ? act("/card", { clear: true }) : act("/card", { id: f.id, text: f.text, pin: own.pin.checked })) }, S(lit(f.id) ? "hide" : "show")) : null)));
   }
 
@@ -260,7 +246,7 @@ export async function render(root, ctx, arg) {
     drawScenes();
     if (kind === "set") {
       drawSet();
-      drawRead();
+      reader.draw();
     }
     drawSay();
     drawGear();
@@ -296,19 +282,25 @@ export async function render(root, ctx, arg) {
     drawHead();
     if (tab === "live") drawSay();
   }, 3000);
-  // The match on screen, once a second while it is read.
-  let asking = false, shown = "";
-  const follow = setInterval(async () => {
-    if (asking || closed || document.hidden || tab !== "live" || d.show.kind !== "set" || !d.show.onAir || !d.read.on) return;
-    asking = true;
-    const r = await ctx.api.get("/api/studio/read").catch(() => null), key = r && JSON.stringify(r);
-    asking = false;
-    if (!r || closed || key === shown) return;
-    shown = key;
-    d.read = r;
-    drawRead();
-    drawFacts();
-  }, 1000);
+  // The match on screen, as it goes (1.9.7): asked again as soon as it is drawn while there is one.
+  let shown = "", pulling = 0;
+  async function pull() {
+    clearTimeout(pulling);
+    const idle = closed || document.hidden || tab !== "live" || d.show.kind !== "set" || !d.read.on, r = idle ? null : await ctx.api.get("/api/studio/read").catch(() => null), key = r && JSON.stringify(r);
+    if (closed) return;
+    if (r && key !== shown) {
+      const ink = JSON.stringify(d.read.inks) !== JSON.stringify(r.inks);
+      shown = key;
+      d.read = r;
+      if (tab === "live") {
+        if (ink) drawSet();
+        reader.draw();
+        drawFacts();
+      }
+    } else if (r) reader.draw();
+    pulling = setTimeout(pull, r?.match ? PULL.on : PULL.off);
+  }
+  pull();
   const onKey = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !d.canDrive || tab !== "live" || e.target.closest?.("input, select, textarea, [role=dialog]") || document.body.classList.contains("modal-open")) return;
     const k = e.key.toLowerCase();
@@ -333,7 +325,7 @@ export async function render(root, ctx, arg) {
     pages.look?.stop();
     live.close();
     clearInterval(slow);
-    clearInterval(follow);
+    clearTimeout(pulling);
     clearTimeout(msgTimer);
     clearTimeout(noteTimer);
     document.removeEventListener("keydown", onKey);

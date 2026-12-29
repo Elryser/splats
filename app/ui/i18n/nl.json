@@ -3145,9 +3145,6 @@
     "readWait": "Wachten op het gevecht",
     "readDark": "Geen enkele bron in OBS toont het spel.",
     "readPlay": "Je speelt: er verschijnt niets voor het einde van het gevecht.",
-    "readUp": "in leven",
-    "readReady": "{n} specials klaar",
-    "readReadyOne": "1 special klaar",
     "readTurn": "Andersom",
     "readUnsure": "Wie staat links? SPLATS zag niets dat het verraadt: pas het hier aan als het andersom is.",
     "readAsk": "Het gevecht is klaar, maar de tellers zeggen niet wie wint. Wie heeft gewonnen?",
@@ -3155,7 +3152,12 @@
     "readLast": "Map {n} van het beeld gelezen: {team} wint, {score}, in {time}.",
     "readFacts": "Grote momenten vanzelf in beeld tonen",
     "factsTitle": "Wat er gebeurt",
-    "autoScene": "Zelf van scène wisselen: het spel als een gevecht begint, de spelers als het klaar is"
+    "autoScene": "Zelf van scène wisselen: het spel als een gevecht begint, de spelers als het klaar is",
+    "readLost": "OBS reageert niet meer. SPLATS gaat verder zodra het terug is.",
+    "readNotAir": "De set is niet live: dit gevecht wordt niet geteld.",
+    "readNotAuto": "De automatische score staat uit: dit gevecht wordt niet geteld.",
+    "readAuto": "Automatisch tellen",
+    "readNotEnd": "Het eindscherm is live: dit gevecht wordt niet geteld."
   },
   "ach": {
     "n": {

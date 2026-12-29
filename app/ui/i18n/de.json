@@ -3145,9 +3145,6 @@
     "readWait": "Warten auf das Match",
     "readDark": "Keine Quelle in OBS zeigt das Spiel.",
     "readPlay": "Du spielst: Vor dem Ende des Matches wird nichts angezeigt.",
-    "readUp": "am Leben",
-    "readReady": "{n} Spezialwaffen bereit",
-    "readReadyOne": "1 Spezialwaffe bereit",
     "readTurn": "Andersherum",
     "readUnsure": "Wer ist links? SPLATS hat nichts gesehen, das es verrät: Korrigiere es hier, wenn es andersherum ist.",
     "readAsk": "Das Match ist vorbei, aber die Zähler verraten den Sieger nicht. Wer hat gewonnen?",
@@ -3155,7 +3152,12 @@
     "readLast": "Map {n} vom Bild gelesen: {team} gewinnt, {score}, in {time}.",
     "readFacts": "Große Momente von selbst auf Sendung zeigen",
     "factsTitle": "Was gerade passiert",
-    "autoScene": "Szenen von selbst wechseln: das Spiel, wenn ein Match beginnt, die Spieler, wenn es endet"
+    "autoScene": "Szenen von selbst wechseln: das Spiel, wenn ein Match beginnt, die Spieler, wenn es endet",
+    "readLost": "OBS antwortet nicht mehr. SPLATS macht weiter, sobald es zurück ist.",
+    "readNotAir": "Das Set ist nicht auf Sendung: Dieses Match wird nicht gezählt.",
+    "readNotAuto": "Der automatische Spielstand ist aus: Dieses Match wird nicht gezählt.",
+    "readAuto": "Automatisch zählen",
+    "readNotEnd": "Der Endbildschirm ist auf Sendung: Dieses Match wird nicht gezählt."
   },
   "ach": {
     "n": {

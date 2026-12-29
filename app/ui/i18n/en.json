@@ -3145,9 +3145,6 @@
     "readWait": "Waiting for the match",
     "readDark": "No source in OBS shows the game.",
     "readPlay": "You are playing: nothing shows before the match ends.",
-    "readUp": "alive",
-    "readReady": "{n} specials ready",
-    "readReadyOne": "1 special ready",
     "readTurn": "Other way round",
     "readUnsure": "Who is on the left? Nothing on screen told SPLATS: fix it here if it is the other way round.",
     "readAsk": "The match is over, but the counters do not say who won. Who did?",
@@ -3155,7 +3152,12 @@
     "readLast": "Map {n} read on screen: {team} wins, {score}, in {time}.",
     "readFacts": "Show the great moments on air by itself",
     "factsTitle": "What is going on",
-    "autoScene": "Change scenes by itself: the game when a match starts, the players when it ends"
+    "autoScene": "Change scenes by itself: the game when a match starts, the players when it ends",
+    "readLost": "OBS no longer answers. SPLATS goes on as soon as it is back.",
+    "readNotAir": "The set is not on air: this match will not be counted.",
+    "readNotAuto": "The automatic score is off: this match will not be counted.",
+    "readAuto": "Count by itself",
+    "readNotEnd": "The end screen is on air: this match will not be counted."
   },
   "ach": {
     "n": {

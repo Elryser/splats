@@ -3145,9 +3145,6 @@
     "readWait": "En attente du match",
     "readDark": "Aucune source d'OBS ne montre le jeu.",
     "readPlay": "Tu joues : rien ne s'affiche avant la fin du match.",
-    "readUp": "en vie",
-    "readReady": "{n} spéciaux prêts",
-    "readReadyOne": "1 spécial prêt",
     "readTurn": "C'est l'inverse",
     "readUnsure": "Qui est à gauche ? SPLATS n'a rien vu qui le dise : corrige ici si c'est l'inverse.",
     "readAsk": "Match fini, mais les compteurs ne disent pas qui gagne. Qui a gagné ?",
@@ -3155,7 +3152,12 @@
     "readLast": "Map {n} lue à l'écran : {team} gagne, {score}, en {time}.",
     "readFacts": "Montrer tout seul les grands moments à l'antenne",
     "factsTitle": "Ce qui se passe",
-    "autoScene": "Changer de scène tout seul : le jeu quand un match démarre, les joueurs quand il finit"
+    "autoScene": "Changer de scène tout seul : le jeu quand un match démarre, les joueurs quand il finit",
+    "readLost": "OBS ne répond plus. SPLATS reprend dès qu'il revient.",
+    "readNotAir": "Le set n'est pas à l'antenne : ce match ne sera pas compté.",
+    "readNotAuto": "Le score automatique est coupé : ce match ne sera pas compté.",
+    "readAuto": "Compter tout seul",
+    "readNotEnd": "L'écran de fin est à l'antenne : ce match ne sera pas compté."
   },
   "ach": {
     "n": {

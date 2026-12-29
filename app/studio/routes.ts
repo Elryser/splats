@@ -53,6 +53,7 @@ export async function studioRoute(app: App, acc: string, req: Request, url: URL,
   if (p === "/new") {
     // Another set: the look, your side and the casters stay; the score, the maps and the opponent start again.
     const s = st.show(acc), e = emptyShow();
+    st.reading.fresh();
     st.write(acc, { ...s, games: Array.from({ length: s.bo }, () => ({ ...e.games[0] })), b: s.own === "b" ? s.b : { ...s.b, name: "", logo: null, players: [] }, a: s.own === "b" ? { ...s.a, name: "", logo: null, players: [] } : s.a, opponentId: null, card: null, scene: s.onAir ? "start" : e.scene });
     return await done();
   }

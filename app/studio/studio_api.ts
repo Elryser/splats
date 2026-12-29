@@ -217,7 +217,9 @@ export function airPayload(app: App, acc: string, now = new Date(), o: { example
   }
   const games = played(app, acc, s), sc = score(s), cur = currentGame(s), won = winnerOf(s);
   const names = new Map(app.repo.allMatches({ accountId: acc }).map((m) => [m.stageId, m.stageName]));
-  const team = (side: Side) => ({ ...s[side], name: nameOf(s, side, lang), score: sc[side] });
+  // The two teams wear the inks of the match on the picture, or of the last one (1.9.7).
+  const worn = s.look.inks && !o.example ? app.studio.reading.inks : null;
+  const team = (side: Side) => ({ ...s[side], color: worn?.[side] ?? s[side].color, name: nameOf(s, side, lang), score: sc[side] });
   return {
     ...base, bo: s.bo, needed: needed(s.bo), a: team("a"), b: team("b"), current: cur, winner: won,
     games: s.games.map((g, i) => ({

@@ -32,7 +32,7 @@ const GLIMPSE = 25;
 /** Pictures from which a match can be shown. */
 const ENOUGH = 6;
 /** The clock shows the same second for longer than this: the video is on pause. */
-const STILL = 1.5;
+const STILL = 2;
 /** The very same picture for this long with the time up: the video stopped on its last one (1.9.7). */
 const FROZEN = 6;
 /** The whole picture, looked at this often while the strip is away: the map may be open (1.9.6). */

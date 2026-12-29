@@ -3145,9 +3145,6 @@
     "readWait": "Esperando la partida",
     "readDark": "Ninguna fuente de OBS muestra el juego.",
     "readPlay": "Estás jugando: no se muestra nada hasta que acabe la partida.",
-    "readUp": "en pie",
-    "readReady": "{n} especiales listos",
-    "readReadyOne": "1 especial listo",
     "readTurn": "Es al revés",
     "readUnsure": "¿Quién está a la izquierda? SPLATS no ha visto nada que lo diga: corrígelo aquí si es al revés.",
     "readAsk": "La partida ha acabado, pero los contadores no dicen quién gana. ¿Quién ha ganado?",
@@ -3155,7 +3152,12 @@
     "readLast": "Mapa {n} leído en pantalla: gana {team}, {score}, en {time}.",
     "readFacts": "Mostrar solos los grandes momentos en antena",
     "factsTitle": "Lo que está pasando",
-    "autoScene": "Cambiar de escena solo: el juego cuando empieza una partida, los jugadores cuando acaba"
+    "autoScene": "Cambiar de escena solo: el juego cuando empieza una partida, los jugadores cuando acaba",
+    "readLost": "OBS ya no responde. SPLATS sigue en cuanto vuelva.",
+    "readNotAir": "El set no está en antena: esta partida no se contará.",
+    "readNotAuto": "El marcador automático está apagado: esta partida no se contará.",
+    "readAuto": "Contar automáticamente",
+    "readNotEnd": "La pantalla final está en antena: esta partida no se contará."
   },
   "ach": {
     "n": {
