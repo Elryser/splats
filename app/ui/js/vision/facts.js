@@ -37,6 +37,22 @@ export function left(film, side, t) {
   return v ?? c[0][1];
 }
 
+/** Nearly there on the counter, in points: with all of the judges' bar, it was a knockout. */
+const NEARLY = 20;
+/**
+ * What is left to each side once it is known who won (1.9.8): the last points of a match, those of overtime above all, come with the whistle, and the counters are not seen any more. Whoever was behind or level has
+ * just passed in front, by one point; in Clam Blitz a basket brings many at once, and nobody knows how many.
+ * @param {(number | null)[]} l @param {0 | 1 | null} won @param {string | null} rule @param {boolean} [ko] the winner has all of the judges' bar @returns {[number | null, number | null]}
+ */
+export function lastPoints(l, won, rule, ko = false) {
+  const [a, b] = l, put = (/** @type {number | null} */ x, /** @type {number | null} */ y) => /** @type {[number | null, number | null]} */ (won ? [y, x] : [x, y]);
+  if (won === null || a === null || b === null) return [a, b];
+  const x = won ? b : a, y = won ? a : b;
+  if (ko && x <= NEARLY) return put(0, y);
+  if (x < y) return [a, b];
+  return y > 0 && (rule === "zones" || rule === "tower" || rule === "rainmaker") ? put(y - 1, y) : [null, null];
+}
+
 /** The two sides over the match: one entry each time somebody goes down or comes back. @param {Film} film @returns {[number, number, number][]} */
 export function aliveSteps(film) {
   const ts = new Set([0]);

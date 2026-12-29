@@ -12,7 +12,7 @@ import { whoIs } from "../film/names.ts";
 import { dict, fill } from "../i18n_server.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { Above, dotsOf } from "../ui/js/vision/above.js";
-import { left, thrown } from "../ui/js/vision/facts.js";
+import { left, lastPoints, thrown } from "../ui/js/vision/facts.js";
 import { namesOf } from "../ui/js/vision/names.js";
 import { stageIdOf } from "../ui/js/plans.js";
 import { complete, filmOfAny, ruleSeen, sameMatch } from "../ui/js/vision/watcher.js";
@@ -330,14 +330,14 @@ export class Reading {
     const w = this.waiting.find((x) => x.seen.at === c.at), n = s.games.findIndex((g) => g.open && g.at === c.at);
     if (w && n >= 0) {
       // All of the bar is a knockout, or a side without a point.
-      const left = w.seen.left, ko = share > 0.99 || share < 0.01;
-      return await this.count(acc, s, { ...w.seen, winner: won, left: ko && left[won] !== null && left[won]! <= 20 ? (won ? [left[0], 0] : [0, left[1]]) : left }, w.first, n);
+      return await this.count(acc, s, { ...w.seen, winner: won, left: lastPoints(w.seen.left, won, w.seen.rule, share > 0.99 || share < 0.01) }, w.first, n);
     }
     if (c.won === null || c.won === won) return;
     const i = s.games.findIndex((g) => g.read && g.at === c.at), g = s.games[i];
     if (!g) return;
     c.won = won;
-    this.studio.write(acc, withGame(s, i, { winner: other(g.winner!) }));
+    const lost = g.winner!, winner = other(lost), back = (n: number | null) => (n === null ? null : 100 - n), [x, y] = lastPoints([back(g[winner]), back(g[lost])], 0, g.rule).map(back);
+    this.studio.write(acc, withGame(s, i, { winner, ko: x === 100, ...(winner === "a" ? { a: x, b: y } : { a: y, b: x }) }));
   }
   /** `n`: the map it was read for, when it waited for its winner. */
   private async count(acc: string, s: Show, seen: Seen, first: Side, n: number | null = null) {

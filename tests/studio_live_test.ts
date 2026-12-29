@@ -201,9 +201,24 @@ Deno.test("what was read gives way to the match of the history, at once or as so
   assertEquals([s.show().games[1].open, r.asked.n], [true, 1]);
   await r.judged(tie, 0, 1);
   assertEquals([r.asked, s.show().games[1].winner, s.show().games[1].rule], [null, "b", "clams"]);
+  // Nobody knows how many points the last basket brought: no score is made up (1.9.8).
+  assertEquals([s.show().games[1].a, s.show().games[1].b], [null, null]);
   // They showed the other side for a map already counted: it changes hands.
   await r.judged(tie, 1, 0.3);
   assertEquals(s.show().games[1].winner, "a");
+  s.app.close();
+});
+
+Deno.test("the points of a map follow the judges: whoever won is ahead (1.9.8)", async () => {
+  const s = await studio(() => null, { own: null }), r = s.r as Any, raw = { down: Array(8).fill([]), from: -300, to: 0 }, at = new Date(1_800_000_000_000).toISOString();
+  await s.ask("/api/studio/scene", { scene: "live" });
+  r.counted.push({ at, key: null, raw, like: [], deaths: [], len: 330, turf: false, won: null });
+  await r.wait(s.acc, s.show(), { at, rule: "zones", stageId: null, sec: 320, left: [18, 18], winner: null, players: [] }, "a");
+  await r.judged(raw, 0, 0.51);
+  assertEquals([s.show().games[0].winner, s.show().games[0].a, s.show().games[0].b], ["a", 83, 82]);
+  // Read again, they show the other side.
+  await r.judged(raw, 1, 0.49);
+  assertEquals([s.show().games[0].winner, s.show().games[0].a, s.show().games[0].b], ["b", 83, 84]);
   s.app.close();
 });
 

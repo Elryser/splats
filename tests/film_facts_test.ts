@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { alive, aliveSteps, balance, battles, deathsOf, digest, fights, left, myDeaths, specials, teamwork, thrown, turning, uses, wipes } from "../app/ui/js/vision/facts.js";
+import { alive, aliveSteps, balance, battles, deathsOf, digest, fights, left, myDeaths, lastPoints, specials, teamwork, thrown, turning, uses, wipes } from "../app/ui/js/vision/facts.js";
 
 /** You are in the second place. */
 const film: Parameters<typeof alive>[0] = {
@@ -92,4 +92,16 @@ Deno.test("a special goes down with its player when the icon turns black at once
   const f = { ...film, len: 100, down: [[[20, 28], [50.4, 58], [80.8, 88]], [], [], [], [], [], [], []], ready: [[[10, 20.2], [40, 50.1], [70, 80.1]], [], [], [], [], [], [], []] } as typeof film;
   assertEquals([thrown(f, 0), thrown(f, 0, 45), thrown({ ...f, len: 50.3 }, 0)], [1, 0, 0]);
   assertEquals([specials(f, 0).lost, specials(f, 0).held.length, uses(f).filter((u) => u.k === 0).length], [2, 1, 1]);
+});
+
+Deno.test("the last points come with the whistle: the counters are settled by who won (1.9.8)", () => {
+  // Clear already, whoever won; nobody said who did.
+  assertEquals([lastPoints([18, 42], 0, "zones"), lastPoints([42, 18], 1, "clams"), lastPoints([42, 18], null, "zones")], [[18, 42], [42, 18], [42, 18]]);
+  // In overtime they have just passed in front: by one point.
+  assertEquals([lastPoints([18, 18], 0, "zones"), lastPoints([25, 40], 1, "tower"), lastPoints([61, 60], 0, "rainmaker")], [[17, 18], [25, 24], [59, 60]]);
+  // A basket brings many at once: nobody knows how many.
+  assertEquals([lastPoints([100, 100], 0, "clams"), lastPoints([30, 55], 1, null)], [[null, null], [null, null]]);
+  // All of the bar for them, and nearly there on the counter: a knockout.
+  assertEquals([lastPoints([12, 60], 0, "zones", true), lastPoints([100, 6], 1, "clams", true), lastPoints([70, 100], 0, "tower", true)], [[0, 60], [100, 0], [70, 100]]);
+  assertEquals(lastPoints([null, 40], 0, "zones"), [null, 40]);
 });

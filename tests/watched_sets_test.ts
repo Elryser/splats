@@ -54,6 +54,18 @@ Deno.test("three matches of a stream make a set: each team's score, faults and w
   assertEquals((await call("/api/watched/sets/nothing-here")).status, 404);
 });
 
+Deno.test("level when the whistle blows, won by the last point: the line of the match says who was ahead (1.9.8)", async () => {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false }), level: [number, number][] = [[0, 100], [200, 18]];
+  await app.sync!.runOnce();
+  const ask = async (path: string, body?: unknown) => (await handle(new Request(`http://127.0.0.1:47391${path}`, { method: body ? "POST" : "GET", headers: { host: "127.0.0.1:47391", ...(body ? { "x-splats": "1", "content-type": "application/json", origin: "http://127.0.0.1:47391" } : {}) }, body: body ? JSON.stringify(body) : undefined }), app, 47391)).json();
+  await ask("/api/watched", { title: "", duration: 320, weapons: [...A, ...B], who: 0, kind: "box", via: "stream", set: { id: "s-87654321", a: "Night Reef", b: "Nautilus", flip: true }, film: { ...film("win"), counts: [level, level] } });
+  // The judges show it: the left of the picture won, which is the second team of the set.
+  await ask(`/api/watched/${(await ask("/api/watched")).sets[0].matches[0].key}`, { outcome: "win" });
+  const [m] = (await ask("/api/watched")).sets[0].matches;
+  assertEquals([m.won, m.left], [1, [18, 17]]);
+  app.close();
+});
+
 Deno.test("a set with names on it: each player whatever they took and whichever side they were on, and the specials thrown two by two", async () => {
   const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
   await app.sync!.runOnce();
