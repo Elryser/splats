@@ -12,11 +12,13 @@ import { FEED } from "./vision/feed.js";
 import { RAIL } from "./vision/rail.js";
 import { blame, CAUSE, Causes, moreBlame } from "./vision/cause.js";
 import { lengthOf, settle, trusted } from "./vision/settle.js";
+import { Cards, namesOf } from "./vision/names.js";
+import { WHOLE } from "./vision/watcher.js";
 
 /** Pictures wanted per second of match, and how fast the video goes for it. */
 const EVERY = 0.24, FAST = 16, SLOW = 2;
 const SMALL = { w: 640, h: 360 };
-const RECT_KEY = "splats.gameRect";
+const RECT_KEY = "splats.gameRect", WORDS_KEY = "splats.barWords";
 
 export class ReadError extends Error {
   /** @param {"cant_play" | "no_match" | "not_seen" | "stopped" | "writing"} code */
@@ -61,7 +63,7 @@ export function closeVideo(v) {
   v.load();
 }
 
-const boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE].map((a) => [a, canvas(a.w, a.h)]));
+const boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE, WHOLE].map((a) => [a, canvas(a.w, a.h)]));
 /** A part of what the video shows (the strip, the gauge, the bars), for a game placed at `rect` in it. */
 export function partOf(v, rect, a) {
   const W = v.videoWidth, H = v.videoHeight, k = (rect.w * W) / 1280, kv = (rect.w * H) / 720, g = boards.get(a);
@@ -69,6 +71,28 @@ export function partOf(v, rect, a) {
   return g.getImageData(0, 0, a.w, a.h).data;
 }
 export const stripOf = (v, rect) => partOf(v, rect, STRIP);
+/** Looks at the whole picture while the strip is away: the opened map says who is who (1.9.6). `look(t, now)`: after each picture, `now` what the tracker made of it. */
+export function mapWatch(v, rect, tracker) {
+  const cards = new Cards();
+  let last = -9;
+  return { cards, look(t, now) {
+    if (now || !tracker.cur?.running || t - last < 0.35) return;
+    last = t;
+    cards.add(partOf(v, rect, WHOLE), tracker.cur.inks);
+  } };
+}
+/** The names of a match by place, with what earlier matches said of the words around them. @param {any} raw @param {any} film @param {number | null} who whose eyes it was, by place @param {number} L */
+export function tagsOf(raw, film, who, L) {
+  let known = null;
+  try {
+    known = JSON.parse(localStorage.getItem(WORDS_KEY));
+  } catch { /* told by this match alone */ }
+  const { tags, words } = namesOf(raw, { kills: film.eyes?.kills ?? [], who, L }, Number.isFinite(known?.pre) && Number.isFinite(known?.post) ? known : null);
+  try {
+    if (words) localStorage.setItem(WORDS_KEY, JSON.stringify(words));
+  } catch { /* private window */ }
+  return tags.some(Boolean) ? tags : null;
+}
 /** The modes whose counters are on a line under the strip, or a mode nobody told. */
 const LINE = new Set(["tower", "rainmaker", undefined, null]);
 /** The bubble that says who did it is only looked for while somebody is down on the side of the camera. @param {any} now what the tracker has just seen */
@@ -253,11 +277,12 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
     }
     keepRect(hit.rect);
     const start = hit.zero - L, shift = start - m.video.base, films = [], tracker = new Tracker({ onMatch: (f) => films.push(f), rule: m.rule }), line = LINE.has(m.rule);
-    const art = pictures(m.players), end = start + m.duration, eyes = new Eyes(), causes = new Causes();
+    const art = pictures(m.players), end = start + m.duration, eyes = new Eyes(), causes = new Causes(), map = mapWatch(v, hit.rect, tracker);
     await watch(v, hit.rect, Math.max(0, start - 1.5), Math.min(end + 2.5, v.total - 0.1), (t) => {
       const now = tracker.add(t, stripOf(v, hit.rect), line ? partOf(v, hit.rect, RAIL) : null);
       eyes.add(t, partOf(v, hit.rect, GAUGE), partOf(v, hit.rect, FEED));
       if (lookFor(now)) causes.add(t, partOf(v, hit.rect, CAUSE));
+      map.look(t, now);
       onProgress?.({ step: "read", part: Math.min(1, Math.max(0, (t - start) / m.duration)) });
     }, check);
     tracker.end();
@@ -274,9 +299,10 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
     if (!film) throw new ReadError("not_seen");
     const by = blame(causes.all().map((c) => ({ ...c, t: c.t - raw.zero + L })), film, (k) => lib.get(m.players.find((p) => p.ord === film.who[k])?.weaponId));
     if (by.length) film.by = by;
+    const me = m.players.find((p) => p.isSelf)?.ord ?? null, tags = replay ? null : tagsOf({ words: eyes.words(raw.zero, raw.from, raw.to), cards: map.cards }, film, me === null ? null : film.who.indexOf(me), L);
     // The clock seen all along the match places it to a few hundredths of a second.
     const exact = Math.abs(raw.zero - L - start) < 2 ? raw.zero - L : start;
-    return { film, shift: Math.round((exact - m.video.base) * 100) / 100, start: exact, length: Number.isFinite(v.duration) ? Math.round(v.duration) : null, trusted: trusted(film) };
+    return { film, tags, shift: Math.round((exact - m.video.base) * 100) / 100, start: exact, length: Number.isFinite(v.duration) ? Math.round(v.duration) : null, trusted: trusted(film) };
   } finally {
     closeVideo(v);
   }

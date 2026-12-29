@@ -43,7 +43,7 @@ export async function openStreamMini() {
     for (const [k, v] of Object.entries(inks(c.flip && !solo ? flip(c.film) : c.film))) root.style.setProperty(k, v);
     b.guns(c.weapons, c.flip, guns);
     // A picture that has stopped comes first: nothing else is new.
-    const [last] = s.reader.stopped ? [] : sayings(c, false, 1), text = s.reader.stopped ? t("stream.stillHelp") : last ? t(`sit.${last.y.id}`, { ...last.y.v, name: last.y.k === null ? "" : guns.get(c.weapons[last.y.k])?.weaponName ?? t("stream.someone") }) : "";
+    const [last] = s.reader.stopped ? [] : sayings(c, false, 1), text = s.reader.stopped ? t("stream.stillHelp") : last ? t(`sit.${last.y.id}`, { ...last.y.v, name: last.y.k === null ? "" : c.names?.[last.y.k] || (guns.get(c.weapons[last.y.k])?.weaponName ?? t("stream.someone")) }) : "";
     // With its time: what was true a moment ago may not be any more.
     const when = last ? fmtDuration(Math.min(last.y.known, c.film.len)) : "";
     if (text + when !== line) {

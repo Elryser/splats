@@ -1,7 +1,7 @@
 // Any match of any recording (1.9.5): which one of the player's history it is, told by the eight weapons on the strip; the others are read all the same,
 // somebody else's match or a tournament. Everything happens in this page. film_sweep.js finds the matches.
 import { api } from "./api.js";
-import { closeVideo, lookFor, openVideo, partOf, pictures, ReadError, stripOf, watch } from "./film_reader.js";
+import { closeVideo, lookFor, mapWatch, openVideo, partOf, pictures, ReadError, stripOf, tagsOf, watch } from "./film_reader.js";
 import { likeness } from "./vision/icons.js";
 import { RAIL } from "./vision/rail.js";
 import { GAUGE } from "./vision/gauge.js";
@@ -48,11 +48,12 @@ export async function readAny(src, m, rect, { onProgress, signal, at = null, len
   };
   const v = await openVideo(src, length);
   try {
-    const { art } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), causes = new Causes(), from = Math.max(0, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
+    const { art } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), causes = new Causes(), map = mapWatch(v, rect, tracker), from = Math.max(0, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
     await watch(v, rect, from, to, (t) => {
       const now = tracker.add(t, stripOf(v, rect), partOf(v, rect, RAIL));
       eyes.add(t, partOf(v, rect, GAUGE), partOf(v, rect, FEED));
       if (lookFor(now)) causes.add(t, partOf(v, rect, CAUSE));
+      map.look(t, now);
       onProgress?.(Math.min(1, (t - from) / Math.max(30, m.to - from)));
       return !films.length;
     }, check);
@@ -65,11 +66,14 @@ export async function readAny(src, m, rect, { onProgress, signal, at = null, len
     if (!made) throw new ReadError("not_seen");
     const { film, len, who, L } = made, start = raw.zero - L, deaths = film.down.map((l) => l.length);
     const told = await api.post("/api/films/recognise", { like, deaths, len, turf, at: at === null ? null : at + start * 1000 }).catch(() => ({ found: [], sure: false }));
-    return { raw, like, film, start, len, turf, kind: raw.kind, who, weapons: weaponsOf(like), ...told };
+    return { raw, like, film, start, len, turf, kind: raw.kind, who, weapons: weaponsOf(like), tags: tagsOf({ words: eyes.words(raw.zero, raw.from, raw.to), cards: map.cards }, film, who, L), ...told };
   } finally {
     closeVideo(v);
   }
 }
+
+/** The names of a match read, by the places of its film: those of the history have the player's team on the left. @param {{ tags: any[] | null, sure?: boolean }} r @param {boolean} swapped */
+export const tagsFor = (r, swapped) => (r.tags && swapped ? [...r.tags.slice(4), ...r.tags.slice(0, 4)] : r.tags);
 
 /**
  * What was read, as a match of the history: its film when it had none, and this recording as one more view of it.

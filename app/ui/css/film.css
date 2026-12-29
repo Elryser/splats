@@ -55,6 +55,9 @@
 .fm-tip-sp > i { width: 8px; }
 .fm-tip-sp:not(:has(.wicon)) { display: none; }
 .fm-style { font-size: 13px; }
+.ntag { display: block; height: 18px; width: auto; max-width: 100%; object-fit: contain; object-position: left; flex: none; }
+.fm-name .ntag, .fm-label .ntag { height: 15px; min-width: 0; flex: 0 1 auto; }
+.fm-eyes .ntag { height: 22px; }
 .fm-tags .bad { color: var(--loss); }
 .fm-tags .good { color: var(--win); }
 .fm-edit { position: absolute; right: 6px; top: 6px; display: flex; gap: 2px; opacity: 0; background: var(--surface-2); border-radius: 12px; }

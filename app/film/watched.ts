@@ -7,13 +7,14 @@ import { type Film, left } from "../ui/js/vision/facts.js";
 import { type Role, ROLES } from "../analyze/roles.ts";
 import { weaponNumber } from "../analyze/weapon_class.ts";
 import { stageNo } from "../ui/js/plans.js";
+import { cleanTags, type Pic } from "./pic.ts";
 import { withReplay } from "../analyze/replay_status.ts";
 import type { Localizer } from "../lexicon/localize.ts";
 
 /** The set a match watched belongs to: two teams, always in the same order; `flip` when the first one is on the right in this film. */
 export type SetOf = { id: string; a: string; b: string; flip: boolean };
-/** `stage`: the map, chosen by whoever watches: the picture does not say it. */
-export type Watched = { title: string; rule: Rule; outcome: "win" | "loss" | "draw"; duration: number; weapons: (string | null)[]; names: string[]; who: number; roles: (Role | null)[]; video: { id: string; start: number; /** the recording is through the eyes of the one followed */ eyes?: true } | null; set: SetOf | null; stage: string | null };
+/** `stage`: the map, told by a view from above or chosen by whoever watches. `tags`: the names as the game wrote them, and `auto` the places whose name comes from there. */
+export type Watched = { title: string; rule: Rule; outcome: "win" | "loss" | "draw"; duration: number; weapons: (string | null)[]; names: string[]; who: number; roles: (Role | null)[]; video: { id: string; start: number; /** the recording is through the eyes of the one followed */ eyes?: true } | null; set: SetOf | null; stage: string | null; tags: (Pic | null)[]; auto: number[] };
 /** What the rest of the film's code asks of a match, whether it is in the history or not. */
 export type Subject = Pick<MatchRow, "key" | "rule" | "outcome" | "durationSec" | "playedAt" | "stageId" | "stageName"> & { own: boolean; watched: Watched | null };
 
@@ -39,6 +40,7 @@ export function cleanWatched(raw: unknown): Watched | null {
     who: Number.isInteger(r.who) && (r.who as number) >= 0 && (r.who as number) < 8 ? r.who as number : 0,
     video: v && typeof v.id === "string" && /^[0-9a-f]{18}$/.test(v.id) && typeof v.start === "number" && Number.isFinite(v.start) ? { id: v.id, start: Math.round(v.start * 100) / 100, ...(v.eyes === true ? { eyes: true as const } : {}) } : null,
     set: cleanSet(r.set), stage: stageNo(r.stage as string) === null ? null : r.stage as string,
+    tags: cleanTags(r.tags), auto: Array.isArray(r.auto) ? [...new Set(r.auto.filter((k) => Number.isInteger(k) && k >= 0 && k < 8) as number[])] : [],
   };
 }
 /** Who won, from the counters: nobody says it otherwise. */

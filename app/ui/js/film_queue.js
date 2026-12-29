@@ -35,6 +35,8 @@ async function work() {
         if (!near) tell();
       } });
       saved = await api.post(`/api/film/${encodeURIComponent(now)}`, { film: r.film, video: { id: d.video.id, shift: r.shift, length: r.length } });
+      // SplatNet says who they are: the way the game writes their names is learned, for the videos of others.
+      if (r.tags) await api.post("/api/films/names", { key: now, tags: r.tags }).catch(() => {});
       failed.delete(now);
       after.forEach((fn) => fn(saved));
     } catch (e) {

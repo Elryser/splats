@@ -2,7 +2,7 @@
 // then comes the next one, to the end. Nothing to look for first, nothing to click match after match.
 import { api } from "./api.js";
 import { clockAround, closeVideo, keepRect, lastRect, openVideo, ReadError, seek, stripOf } from "./film_reader.js";
-import { asKnown, readAny } from "./film_scan.js";
+import { asKnown, readAny, tagsFor } from "./film_scan.js";
 import { followMatch } from "./film_follow.js";
 import { readClock } from "./vision/hud.js";
 import { holds } from "./vision/teams.js";
@@ -116,6 +116,8 @@ export async function keep(src, one, file, { name = "", place = null, chosen = n
   if (key) {
     const path = `/api/film/${encodeURIComponent(key)}`, d = await api.get(path), k = asKnown(r, d, file.id ?? "");
     if (k?.film) await api.post(path, { film: k.film });
+    const met = r.found.find((x) => x.key === key);
+    if (r.tags && k && met) await api.post("/api/films/names", { key, tags: tagsFor(r, met.swapped) }).catch(() => {});
     Object.assign(one, { key, own: true, d, view: k?.view ?? null, state: "kept" });
     // The player's own recording, found by its time: nothing to add. A file the disk does not have cannot be shown again.
     if (k && file.id && d.video?.id !== file.id) {
@@ -125,7 +127,7 @@ export async function keep(src, one, file, { name = "", place = null, chosen = n
     return followMatch(key, only(k?.view.who));
   }
   const made = await api.post("/api/watched", {
-    title: file.name.replace(/\.[^.]+$/, ""), duration: r.len, turf: r.turf, kind: r.kind, weapons: r.weapons, who: place ?? 0, film: r.film, video: file.id ? { id: file.id, start: r.start, eyes: r.who !== null } : null,
+    title: file.name.replace(/\.[^.]+$/, ""), duration: r.len, turf: r.turf, kind: r.kind, weapons: r.weapons, who: place ?? 0, tags: r.tags, film: r.film, video: file.id ? { id: file.id, start: r.start, eyes: r.who !== null } : null,
     ...(name && place !== null ? { names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")) } : {}),
   });
   Object.assign(one, { key: made.key, own: false, state: "kept" });

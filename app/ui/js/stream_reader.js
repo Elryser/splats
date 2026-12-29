@@ -8,7 +8,7 @@ import { FEED } from "./vision/feed.js";
 import { RAIL } from "./vision/rail.js";
 import { CAUSE } from "./vision/cause.js";
 import { Motion } from "./vision/motion.js";
-import { Watcher } from "./vision/watcher.js";
+import { Watcher, WHOLE } from "./vision/watcher.js";
 
 /** Seconds between two looks, and between the pictures of a search. */
 const EVERY = 0.12, APART = 0.85, PICTURES = 5;
@@ -47,7 +47,7 @@ export class StreamReader {
   constructor(on = {}) {
     this.on = on;
     this.watcher = new Watcher({ onMatch: (r) => this.give(r, this.watcher.done.length - 1), onBetter: (r, i) => this.give(r, i, true) });
-    this.boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE].map((a) => [a, canvas(a.w, a.h)]));
+    this.boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE, WHOLE].map((a) => [a, canvas(a.w, a.h)]));
     this.small = canvas(SMALL.w, SMALL.h);
     this.tiny = canvas(TINY.w, TINY.h);
     /** Whether the window still shows something new. @type {Motion | null} */

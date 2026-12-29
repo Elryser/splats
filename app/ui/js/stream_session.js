@@ -2,7 +2,8 @@
 // two teams; one of the player's own is recognised and its film goes to it. While the player is in a session of their own, nothing of the match on
 // the picture is said before its end: it could be theirs.
 import { api } from "./api.js";
-import { armoury, likes, weaponsOf } from "./film_scan.js";
+import { armoury, likes, tagsFor, weaponsOf } from "./film_scan.js";
+import { tagsOf } from "./film_reader.js";
 import { StreamReader } from "./stream_reader.js";
 import { filmOfAny, isTurf } from "./vision/watcher.js";
 import { situations } from "./vision/situations.js";
@@ -43,7 +44,7 @@ const session = {
   /** A match seen for too short a time to be kept. */ short: false,
   quiet: false,
 };
-let last = null, swapped = null, guns = null, art = null, timers = [], alone = false, kept = [], work = Promise.resolve();
+let last = null, swapped = null, guns = null, called = { of: null, n: 0, names: null }, art = null, timers = [], alone = false, kept = [], work = Promise.resolve();
 const watchers = new Set();
 const tell = () => watchers.forEach((fn) => fn(session));
 
@@ -175,7 +176,14 @@ async function follow() {
   }
   const turf = isTurf(raw), made = filmOfAny({ ...raw, eyes: null, charge: r.fine ? raw.charge : null }, { turf, guns: guns.list, art: pics ?? new Map() }), rule = ruleSeen(raw);
   if (!made) return tell();
-  session.cur = { film: made.film, L: made.L, weapons: guns.list, rule, flip: swapped ?? crossed(guns.list, last), list: situations(made.film, { live: true, rule, roles: guns.list.map((id) => shelf?.weapons.find((x) => x.weaponId === id)?.role ?? null) }) };
+  // The map was opened: whose names are known on this PC (1.9.6).
+  if (called.of !== m) called = { of: m, n: 0, names: null };
+  if (w.cards.list.size > called.n) {
+    called.n = w.cards.list.size;
+    const mine = called, tags = tagsOf({ cards: w.cards }, made.film, null, made.L);
+    if (tags) api.post("/api/films/names", { tags }).then((x) => (mine.names = x.names), () => {});
+  }
+  session.cur = { film: made.film, L: made.L, weapons: guns.list, names: called.names, rule, flip: swapped ?? crossed(guns.list, last), list: situations(made.film, { live: true, rule, roles: guns.list.map((id) => shelf?.weapons.find((x) => x.weaponId === id)?.role ?? null) }) };
   tell();
 }
 
@@ -186,10 +194,11 @@ async function keep(raw, i) {
   session.short = !made || made.film.check.covered < SEEN || made.len < SHORT;
   if (session.short) return tell();
   const { film, len, who } = made, deaths = film.down.map((l) => l.length), old = kept[i];
-  const told = await api.post("/api/films/recognise", { like, deaths, len, turf }).catch(() => ({ found: [], sure: false }));
+  const told = await api.post("/api/films/recognise", { like, deaths, len, turf }).catch(() => ({ found: [], sure: false })), tags = tagsOf(raw, film, raw.turns ? null : who, made.L);
   if (told.sure) {
     const key = told.found[0].key, d = await api.get(`/api/film/${encodeURIComponent(key)}`).catch(() => null), own = d && !d.film ? settle({ ...raw, eyes: null }, d, (k, p) => like[k]?.[p.weaponId] ?? null, true) : null;
     if (own) await api.post(`/api/film/${encodeURIComponent(key)}`, { film: own }).catch(() => {});
+    if (tags) await api.post("/api/films/names", { key, tags: tagsFor({ tags }, told.found[0].swapped) }).catch(() => {});
     if (!session.own.some((x) => x.key === key)) session.own.push(told.found[0]);
     return tell();
   }
@@ -197,7 +206,7 @@ async function keep(raw, i) {
     // Whose screen it is: the special gauge tells, else the weapon they always play, else whoever watches.
     const place = old?.place ?? (raw.turns ? null : who) ?? holds(list, session.report?.weapons?.[0]?.id), name = session.follow.name;
     if (old) await api.del(`/api/watched/${old.key}`).catch(() => {});
-    const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: place ?? 0, names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")), film, via: "stream" }).catch(() => null);
+    const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: place ?? 0, names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")), tags, film, via: "stream" }).catch(() => null);
     if (!r) return;
     kept[i] = { key: r.key, place, solo: true };
     session.which = [...session.which.filter((x) => x.key !== old?.key), ...(place === null ? [{ key: r.key, weapons: list }] : [])];
@@ -206,7 +215,7 @@ async function keep(raw, i) {
   }
   const flip = old?.flip ?? swapped ?? crossed(list, last), { id, a, b } = session.set;
   if (old) await api.del(`/api/watched/${old.key}`).catch(() => {});
-  const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: raw.turns ? 0 : who ?? 0, film, via: "stream", set: { id, a, b, flip } }).catch(() => null);
+  const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: raw.turns ? 0 : who ?? 0, tags, film, via: "stream", set: { id, a, b, flip } }).catch(() => null);
   if (!r) return;
   kept[i] = { key: r.key, flip };
   if (!old) {

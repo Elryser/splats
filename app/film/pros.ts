@@ -28,10 +28,14 @@ const other = (o: Side): Side => (o === "win" ? "loss" : o === "loss" ? "win" : 
 /** How the match ended for one of the eight: those of the left win when it is won. */
 const endFor = (s: Seen): Side => (s.ord < 4 ? s.w.outcome : other(s.w.outcome));
 
+/** Those with a page: followed at least once, or named by the player. The others of a match, whose names were read on the picture (1.9.6), would fill the list. */
 export function playersWatched(repo: Repo, acc: string, loc: Localizer) {
+  const all = named(repo, acc), kept = new Set(all.filter((s) => s.w.who === s.ord || !s.w.auto.includes(s.ord)).map((s) => plainName(s.w.names[s.ord])));
   const by = new Map<string, { name: string; at: string; matches: number; wins: number; guns: (string | null)[] }>();
-  for (const s of named(repo, acc)) {
-    const k = plainName(s.w.names[s.ord]), e = by.get(k) ?? { name: s.w.names[s.ord], at: s.at, matches: 0, wins: 0, guns: [] };
+  for (const s of all) {
+    const k = plainName(s.w.names[s.ord]);
+    if (!kept.has(k)) continue;
+    const e = by.get(k) ?? { name: s.w.names[s.ord], at: s.at, matches: 0, wins: 0, guns: [] };
     e.matches++;
     if (endFor(s) === "win") e.wins++;
     e.guns.push(s.w.weapons[s.ord]);

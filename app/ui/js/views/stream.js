@@ -127,7 +127,7 @@ function watching(ctx, box, again) {
         for (const [k, v] of Object.entries(inks(f))) box.style.setProperty(k, v);
         rule.textContent = c.rule ? t(`rulesShort.${c.rule}`) : "…";
         b.guns(c.weapons, c.flip, guns);
-        const team = (i) => (solo ? (i ? t("film.theirTeam") : x.follow.name ? t("pro.teamOf", { name: x.follow.name }) : t("stream.teamA")) : x.set[i ? "b" : "a"] || t(i ? "stream.teamB" : "stream.teamA")), gun = (k) => guns.get(c.weapons[k])?.weaponName ?? t("stream.someone");
+        const team = (i) => (solo ? (i ? t("film.theirTeam") : x.follow.name ? t("pro.teamOf", { name: x.follow.name }) : t("stream.teamA")) : x.set[i ? "b" : "a"] || t(i ? "stream.teamB" : "stream.teamA")), gun = (k) => c.names?.[k] || (guns.get(c.weapons[k])?.weaponName ?? t("stream.someone"));
         const lines = sayings(c, all, LINES), key = JSON.stringify([lines.map(({ y }) => [y.id, y.t, y.v]), x.set.a, x.set.b, c.flip]);
         if (key !== shown) {
           shown = key;
@@ -137,7 +137,7 @@ function watching(ctx, box, again) {
             return h("li", { class: [i === null ? "both" : i ? "them" : "us", y.good ? "good" : "bad", y.weight >= 0.7 ? "big" : null, performance.now() - first.get(id) < 2500 ? "new" : null] },
               h("b", { class: "num" }, fmtDuration(Math.min(y.known, f.len))), h("span", { class: "sm-who" }, i === null ? "" : team(i)), h("strong", {}, t(`sit.${y.id}`, { ...y.v, name: y.k === null ? "" : gun(y.k) })), spLine((y.ks ?? []).flatMap((k) => {
                 const w = guns.get(c.weapons[k]), them = c.flip ? k < 4 : k > 3;
-                return w?.special?.name ? [{ ...w.special, side: them ? "them" : "us", of: w.weaponName }] : [];
+                return w?.special?.name ? [{ ...w.special, side: them ? "them" : "us", of: gun(k) }] : [];
               })));
           }) : h("li", { class: "none" }, h("span", { class: "muted" }, t("stream.nothing"))));
         }

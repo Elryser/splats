@@ -6,6 +6,7 @@ import { fmtDateTime } from "../format.js";
 import { L } from "./common.js";
 import { weaponIcon } from "../img.js";
 import { glyph } from "../glyphs.js";
+import { nameTag } from "../name_tag.js";
 import { failure } from "../film_queue.js";
 import { nameView, readMatch, readView } from "../film_reader.js";
 import { at, cast } from "./film_parts.js";
@@ -21,6 +22,8 @@ export function eyesBar(d, who, { onWho, onWall, wall, onAdd, adding, onRole, on
   };
   const side = (team) => h("div", { class: ["fm-eyes4", team], role: "group", "aria-label": t(team === "us" ? "film.yourTeam" : "film.theirTeam") }, d.players.filter((p) => p.team === team).map((p) => one(p.ord)));
   return h("div", { class: "fm-eyes" }, h("span", { class: "muted" }, t("film.eyes")), side("us"), side("them"),
+    // The name as the game writes it, next to where the player can say what it reads: from then on it is known everywhere.
+    onName ? nameTag(c.player(who)?.tag, t("watch.player")) : null,
     onName ? h("input", { class: "input fm-role fm-namer", value: c.player(who)?.name ?? "", placeholder: c.name(who), maxlength: "24", "aria-label": t("watch.player"), onChange: (e) => onName(who, e.target.value) }) : h("strong", {}, c.name(who)),
     // The part this player has with this weapon: a starting point, corrected here for good.
     !role ? null : onRole ? h("select", { class: "input fm-role", "aria-label": t("film.role"), title: t("film.roleHelp"), onChange: (e) => onRole(who, e.target.value) }, ROLES.map((r) => h("option", { value: r, selected: r === role }, t(`role.${r}`)))) : h("span", { class: "muted" }, t(`role.${role}`)),

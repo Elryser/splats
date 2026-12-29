@@ -11,6 +11,7 @@ import { clipType, fileName, joined, recordClip, save } from "../film_clip.js";
 import { num } from "./common.js";
 import { AFTER, BEFORE } from "../film_player.js";
 import { glyph } from "../glyphs.js";
+import { nameTag } from "../name_tag.js";
 
 export const at = (sec) => fmtDuration(sec);
 /** Points given within fifteen seconds of a death, from which it is worth saying. */
@@ -102,8 +103,8 @@ export function timeline(d, who, { onPick, onWho, notes = [] } = {}) {
     const label = h("button", { type: "button", class: "fm-name", "aria-pressed": String(full), title: name, onClick: (e) => {
       e.stopPropagation();
       onWho?.(ord);
-    } }, weaponIcon(p?.weaponImg, p?.weaponName ?? "?", 22), h("span", {}, name));
-    return row(onWho ? label : [weaponIcon(p?.weaponImg, p?.weaponName ?? "?", 22), h("span", { class: "fm-short" }, name)], ["one", k < 4 ? "us" : "them", full ? "full" : null],
+    } }, weaponIcon(p?.weaponImg, p?.weaponName ?? "?", 22), nameTag(p?.tag, name) ?? h("span", {}, name));
+    return row(onWho ? label : [weaponIcon(p?.weaponImg, p?.weaponName ?? "?", 22), nameTag(p?.tag, name) ?? h("span", { class: "fm-short" }, name)], ["one", k < 4 ? "us" : "them", full ? "full" : null],
       svg(20, h("path", { class: "fm-gone", d: `M0 0H${W}V20H0Z` }), h("path", { class: "fm-up", d: boxes(outside(film.down[k], len), 0, 20) }),
         gauge ? h("path", { class: "fm-gauge", d: eyes.cover.map(([a, b]) => {
           // Only where it was seen.
@@ -343,7 +344,7 @@ export function eight(d, who, onWho) {
     const ord = film.who[k], p = c.player(ord), sp = specials(film, k), group = fs.filter((f) => (side ? f.them : f.us) > 1 && f.list.some((x) => x.k === k)), traded = deathsOf(film, ord).filter((x) => x.traded).length;
     const first = group.filter((f) => f.list.find((x) => x.side === side).k === k).length;
     return h("tr", { class: [p?.isSelf ? "self" : null, "clickable"], tabindex: "0", "aria-current": ord === who ? "true" : null, onClick: () => onWho(ord), onKeydown: (e) => e.key === "Enter" && onWho(ord) },
-      h("td", {}, h("span", { class: "with-thumb" }, weaponIcon(p?.weaponImg, p?.weaponName ?? "?", 26), h("span", {}, c.name(ord)))),
+      h("td", {}, h("span", { class: "with-thumb" }, weaponIcon(p?.weaponImg, p?.weaponName ?? "?", 26), p?.special?.img ? weaponIcon(p.special.img, p.special.name, 20) : null, nameTag(p?.tag, c.name(ord)) ?? h("span", {}, c.name(ord)), p?.role ? h("span", { class: "muted fm-style" }, t(`role.${p.role}`)) : null)),
       cell(film.down[k].length), cell(group.length ? `${first}/${group.length}` : "–"), cell(film.down[k].length ? `${traded}/${film.down[k].length}` : "–"), cell(sp.avg === null ? "–" : t("film.sec", { n: num(sp.avg, 0) })), cell(sp.n ? sp.lost : "–"),
       mine.length ? cell(side ? mine.filter(([, v]) => v === k).length || "–" : "") : null);
   });

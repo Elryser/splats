@@ -10,6 +10,7 @@ import { finish, Tracker } from "./track.js";
 import { Eyes, victims, whoseEyes } from "./eyes.js";
 import { Flow } from "./flow.js";
 import { settle } from "./settle.js";
+import { Cards } from "./names.js";
 
 /** A clock less sure than this is not one. */
 const SURE = 0.85;
@@ -21,6 +22,9 @@ const COMPARED = 24, AGREE = 0.6;
 const GLIMPSE = 25;
 /** The clock shows the same second for longer than this: the video is on pause. */
 const STILL = 1.5;
+/** The whole picture, looked at this often while the strip is away: the map may be open (1.9.6). */
+export const WHOLE = { x: 0, y: 0, w: 1280, h: 720 };
+const CARDS = 0.35;
 
 /** A match nobody told about: its places are its players. @param {any} raw what the tracker gives @param {{ turf: boolean, guns?: (string | null)[], art?: Map<string, Float32Array> }} o */
 export function filmOfAny(raw, { turf, guns = [], art }) {
@@ -71,6 +75,8 @@ export class Watcher {
     this.tracker = new Tracker({ onMatch: (f) => this.ended(f), lost: 1e9 });
     this.eyes = new Eyes();
     this.causes = new Causes();
+    this.cards = new Cards();
+    this.opened = -9;
     this.compared = [0, 0];
   }
   get cur() {
@@ -84,6 +90,10 @@ export class Watcher {
    */
   look(wall, crop) {
     const strip = crop(STRIP), c = readClock(strip), sec = c && c.sure > SURE ? c.sec : null, had = this.flow.sec;
+    if (sec === null && this.cur?.running && wall - this.opened > CARDS) {
+      this.opened = wall;
+      this.cards.add(crop(WHOLE), this.cur.inks);
+    }
     const f = this.flow.add(wall, sec, () => this.same(strip));
     if (sec !== null) {
       this.lastSeen = wall;
@@ -168,7 +178,7 @@ export class Watcher {
   }
   /** @param {any} film */
   with(film) {
-    return { ...film, eyes: this.eyes.between(film.zero, film.from, film.to), causes: this.causes.all().map((c) => ({ ...c, t: c.t - film.zero })) };
+    return { ...film, eyes: this.eyes.between(film.zero, film.from, film.to), words: this.eyes.words(film.zero, film.from, film.to), cards: this.cards, causes: this.causes.all().map((c) => ({ ...c, t: c.t - film.zero })) };
   }
 
   /** The match so far, as the tracker would give it if it ended now; null before there is enough of it. */

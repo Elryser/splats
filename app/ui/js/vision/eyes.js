@@ -35,6 +35,10 @@ export class Eyes {
     });
     return { gauge: gauge.slice(0, 600), ready: ready.filter(([a, b]) => b - a >= 0.4), kills: this.feed.kills.filter((t) => t >= zero + from && t <= zero + to + 0.5).map((t) => round(t - zero)) };
   }
+  /** The words of each bar over the same stretch, as they look. @param {number} zero @param {number} from @param {number} to @returns {{ t: number, line: Float32Array | null }[]} */
+  words(zero, from, to) {
+    return this.feed.kills.flatMap((t, i) => (t >= zero + from && t <= zero + to + 0.5 ? [{ t: round(t - zero), line: this.feed.line(i) }] : []));
+  }
 }
 
 /** The gauge falls back when the player is splatted, on the spot or once they are back. */

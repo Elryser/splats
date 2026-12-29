@@ -10,7 +10,9 @@ import { cleanFolders, findFile, otherPlaces, readVideos, serveVideo, usualFolde
 import { filmSummary } from "./summary.ts";
 import { twins } from "./twins.ts";
 import { type Known, recognise, type Seen } from "./recognise.ts";
-import { cleanWatched, outcomeOf, recognised, ruleOf, seatsOf, subject, watchedSeats } from "./watched.ts";
+import { cleanTags } from "./pic.ts";
+import { learnNames, nameOf, readNames, spreadNames } from "./names.ts";
+import { cleanWatched, isWatched, outcomeOf, recognised, ruleOf, seatsOf, subject, watchedSeats } from "./watched.ts";
 import { changeSet, plainName, setReport, watchedSets } from "./watched_sets.ts";
 import type { Film } from "../ui/js/vision/facts.js";
 
@@ -131,6 +133,19 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     const loc = new Localizer(app.repo.lexicon(), app.settings().lang), info = app.repo.weaponInfo(), kit = app.repo.kitOf(acc);
     return json({ weapons: loc.known("weapon").flatMap((id) => (loc.img("weapon", id) ? [{ weaponId: id, weaponName: loc.name("weapon", id, ""), weaponImg: loc.img("weapon", id), role: weaponRole(id, info), style: weaponStyle(id), special: named(loc, kit(id)?.specialId), range: info.get(weaponNumber(id) ?? -1)?.range ?? null }] : [])) });
   }
+  // Who the names on the picture are, as far as this PC knows: for a match that is on (1.9.6).
+  if (p === "/api/films/names" && req.method === "POST") {
+    const b = await body(), tags = cleanTags(b.tags);
+    // Those of a match of the history: SplatNet says who they are, and the way the game writes them is learned for the videos of others.
+    const film = typeof b.key === "string" && KEY.test(b.key) && !isWatched(b.key) ? app.repo.film(acc, b.key)?.film as Film | undefined : undefined;
+    if (film) {
+      const seats = app.repo.seats(acc, b.key as string);
+      learnNames(app.repo, b.key as string, film.who.map((ord, k) => ({ name: seats.find((s) => s.ord === ord)?.name ?? "", pic: tags[k] })));
+      spreadNames(app.repo, acc, "");
+    }
+    const known = app.repo.namePics();
+    return json({ names: tags.map((x) => nameOf(known, x)) });
+  }
   if (p === "/api/films/recognise" && req.method === "POST") {
     const seen = cleanSeen(await body());
     if (!seen) return json({ code: "bad_request" }, 400);
@@ -166,6 +181,14 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     const film = old ? app.repo.film(acc, id!)!.film as Film : cleanFilm(b.film, watchedSeats(w, null), w.duration);
     if (!film) return json({ code: "bad_request" }, 400);
     if (!old && b.outcome === undefined) w.outcome = outcomeOf(film);
+    // The names: what the player types is learned with the way the game writes it, and what is already known is filled in.
+    if (old && b.names !== undefined) {
+      const typed = w.names.map((name, k) => ({ name, pic: name && name !== old.names[k] ? w.tags[k] : null }));
+      w.auto = w.auto.filter((k) => w.names[k] === old.names[k]);
+      learnNames(app.repo, id!, typed, true);
+      if (typed.some((x) => x.pic)) spreadNames(app.repo, acc, id!);
+    }
+    if (!old) Object.assign(w, readNames(app.repo, w) ?? {});
     const key = id ?? `w-${crypto.randomUUID()}`, seats = watchedSeats(w, film), d = count(film, w.who, w.outcome, seats, teamOf(app.repo, acc, w.rule, seats, w.roles));
     if (old) {
       app.repo.saveWatched(acc, key, w);
@@ -242,6 +265,8 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
   const guns = app.repo.weaponInfo(), kit = app.repo.kitOf(acc), sp = (s: Seat) => s.specialId ?? kit(s.weaponId)?.specialId ?? null, player = (s: Seat) => ({
     ord: s.ord, team: s.team === "mine" ? "us" : "them", isSelf: s.isSelf, name: s.name, weaponId: s.weaponId, weaponName: loc.name("weapon", s.weaponId, s.weaponName), weaponImg: loc.img("weapon", s.weaponId),
     kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials, role: role.get(s.ord) ?? null, style: weaponStyle(s.weaponId), special: named(loc, sp(s), s.specialName), range: guns.get(weaponNumber(s.weaponId) ?? -1)?.range ?? null,
+    // As the game wrote it, where nobody knows what it says yet.
+    ...(watched && !s.name && watched.tags[s.ord] ? { tag: watched.tags[s.ord] } : {}),
   });
   return json({
     key: m.key, own: m.own, title: watched?.title ?? null, set: watched?.set ?? null, stageId: m.stageId || null, rule: m.rule, duration: m.durationSec, outcome: m.outcome, playedAt: m.playedAt, readable: !!sides, players: sides ? seats.map(player) : [],

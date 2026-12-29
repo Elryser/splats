@@ -1,0 +1,311 @@
+// The names the game writes (1.9.6): on the cards of the opened map, and in the bars that say who was splatted. A name is kept as a small
+// picture of its letters, never read here: the same name looks the same in every match and in every recording, whatever its language. What it
+// says comes from the history, or from the player who types it once (app/film/names.ts).
+
+/** A name: its height in rows, the first row of its capitals in it, and its largest width. In the bars it is drawn at that size. */
+export const ROWS = 26, CAP = 3.6, WIDEST = 190;
+/** On the cards the letters are larger. */
+const CARD = 0.876;
+/** Where names start on the cards of the opened map, in a 1280 x 720 picture: the eight of a spectator from top to bottom, left then right; the four of a player. */
+export const CARDS = {
+  cast: [133, 1033].flatMap((x) => [0, 1, 2, 3].map((i) => ({ x, y: 209 + 80.4 * i }))),
+  own: [{ x: 133, y: 335 }, { x: 583, y: 35 }, { x: 1033, y: 335 }, { x: 85, y: 635 }],
+};
+const WHOLE = { w: 1280, h: 720 };
+
+/** @typedef {{ w: number, px: string }} Pic a name: `px` has two bits per point, column after column, in base64 */
+
+/**
+ * A line of white letters, brought to the height of a name. @param {ArrayLike<number>} px RGBA @param {number} W its width
+ * @param {number} x @param {number} y where its first row is @param {number} step points of the picture per point of the name @param {number} cols
+ * @returns {Float32Array} light of each point, column after column
+ */
+export function lineAt(px, W, x, y, step, cols) {
+  const out = new Float32Array(cols * ROWS);
+  for (let i = 0, q = 0; i < cols; i++) {
+    const u = x + (i + 0.5) * step - 0.5, ui = Math.max(0, Math.min(W - 2, Math.floor(u))), fu = u - ui;
+    for (let j = 0; j < ROWS; j++, q++) {
+      const v = y + (j + 0.5) * step - 0.5, vi = Math.max(0, Math.floor(v)), fv = v - vi, p = (vi * W + ui) * 4, r = p + W * 4;
+      const at = (o) => Math.min(px[o], px[o + 1], px[o + 2]) || 0;
+      out[q] = (at(p) * (1 - fu) + at(p + 4) * fu) * (1 - fv) + (at(r) * (1 - fu) + at(r + 4) * fu) * fv;
+    }
+  }
+  return out;
+}
+
+const DARK = 96, WHITE = 165;
+/** Wider than any space inside a name: what comes after it is something else. */
+const FAR = 20;
+/** From where to where there are letters, in columns; null when there are none, or too many. @param {ArrayLike<number>} line */
+export function letters(line) {
+  const cols = line.length / ROWS;
+  let a = -1, b = -1, ink = 0;
+  for (let i = 0; i < cols; i++) {
+    let n = 0;
+    for (let j = 1; j < ROWS - 1; j++) if (line[i * ROWS + j] > WHITE) n++;
+    if (!n) continue;
+    if (b >= 0 && i - b > FAR) break;
+    ink += n;
+    if (a < 0) a = i;
+    b = i;
+  }
+  return a < 0 || ink < 14 || b - a < 3 ? null : [a, b + 1];
+}
+/** @param {ArrayLike<number>} line @param {number} a @param {number} b @returns {Pic} */
+export function pack(line, a, b) {
+  const w = Math.min(WIDEST, b - a), bytes = new Uint8Array(Math.ceil((w * ROWS) / 4));
+  for (let q = 0; q < w * ROWS; q++) {
+    const v = Math.max(0, Math.min(3, Math.round(((line[a * ROWS + q] - DARK) / (235 - DARK)) * 3)));
+    bytes[q >> 2] |= v << ((q & 3) * 2);
+  }
+  return { w, px: btoa(String.fromCharCode(...bytes)) };
+}
+/** @param {Pic} p @returns {Uint8Array} 0 to 3, column after column */
+export function unpack(p) {
+  const s = atob(p.px), out = new Uint8Array(p.w * ROWS);
+  for (let q = 0; q < out.length; q++) out[q] = (s.charCodeAt(q >> 2) >> ((q & 3) * 2)) & 3;
+  return out;
+}
+
+const memo = new Map();
+const dots = (p) => {
+  let v = memo.get(p.px);
+  if (!v) {
+    if (memo.size > 2000) memo.clear();
+    memo.set(p.px, v = unpack(p));
+  }
+  return v;
+};
+/** Where the word that ends a name starts, when what comes before it could be a tag; null when it has a single word. */
+function lastWord(p, w) {
+  let run = 0;
+  for (let i = w - 1; i > 0; i--) {
+    let ink = false;
+    for (let j = 1; j < ROWS - 1 && !ink; j++) ink = p[i * ROWS + j] > 1;
+    if (!ink) run++;
+    else if (run >= 4) return i + run + 1;
+    else run = 0;
+  }
+  return null;
+}
+/**
+ * How much two names look the same, 0 to 1, one of them up to three columns and two rows aside. A tag before one of them does not count: a
+ * team that shares one hides it in the bars. @param {Pic} a @param {Pic} b @returns {number}
+ */
+export function sameName(a, b) {
+  if (Math.abs(a.w - b.w) > 4) {
+    const [long, short] = a.w > b.w ? [a, b] : [b, a], p = dots(long), at = lastWord(p, long.w);
+    return at === null || short.w < 18 || Math.abs(long.w - at - short.w) > 4 ? 0 : close(p.subarray(at * ROWS), long.w - at, dots(short), short.w);
+  }
+  return close(dots(a), a.w, dots(b), b.w);
+}
+function close(p, pw, q, qw) {
+  let best = 0;
+  for (let d = -3; d <= 3; d++) {
+    for (let e = -2; e <= 2; e++) {
+      let n = 0, sp = 0, sq = 0, spp = 0, sqq = 0, spq = 0;
+      for (let i = Math.min(0, d); i < Math.max(pw, qw + d); i++) {
+        for (let j = 0; j < ROWS; j++) {
+          const u = i >= 0 && i < pw ? p[i * ROWS + j] : 0, k = i - d, l = j - e, v = k >= 0 && k < qw && l >= 0 && l < ROWS ? q[k * ROWS + l] : 0;
+          n++;
+          sp += u;
+          sq += v;
+          spp += u * u;
+          sqq += v * v;
+          spq += u * v;
+        }
+      }
+      const c = (spq - (sp * sq) / n) / Math.sqrt((spp - (sp * sp) / n) * (sqq - (sq * sq) / n) || 1);
+      if (c > best) best = c;
+    }
+  }
+  return Math.round(best * 1000) / 1000;
+}
+/** From there on it is the same name. */
+export const SAME_NAME = 0.84;
+
+/** The cards of the opened map, when it is: whose it is told by their places. @param {ArrayLike<number>} px the whole picture, 1280 x 720, RGBA
+ * @returns {{ kind: "cast" | "own", lines: (Float32Array | null)[], inks: ([number, number, number] | null)[] } | null} */
+export function cardsIn(px) {
+  for (const kind of /** @type {const} */ (["cast", "own"])) {
+    const lines = CARDS[kind].map(({ x, y }) => {
+      const line = lineAt(px, WHOLE.w, x, y - CAP / CARD, 1 / CARD, WIDEST);
+      // White on dark, and nothing else: the ground of a match has every light in between.
+      let dark = 0, white = 0;
+      for (const v of line) v < DARK ? dark++ : v > WHITE ? white++ : 0;
+      return dark / line.length > 0.62 && dark + white > line.length * 0.86 && white / line.length > 0.012 && white / line.length < 0.36 ? line : null;
+    });
+    const n = lines.filter(Boolean).length;
+    if (kind === "cast" ? n < 6 : !lines[3] || n < 3) continue;
+    return { kind, lines, inks: CARDS[kind].map(({ x, y }) => inkAt(px, x + 82.5, y + 42)) };
+  }
+  return null;
+}
+/** The ink of a card: its special is drawn with it. */
+function inkAt(px, x, y) {
+  let n = 0;
+  const s = [0, 0, 0];
+  for (let v = -11; v <= 11; v++) for (let u = -11; u <= 11; u++) {
+    const p = (Math.round(y + v) * WHOLE.w + Math.round(x + u)) * 4, hi = Math.max(px[p], px[p + 1], px[p + 2]), lo = Math.min(px[p], px[p + 1], px[p + 2]);
+    if (hi < 110 || hi - lo < 60) continue;
+    for (let c = 0; c < 3; c++) s[c] += px[p + c];
+    n++;
+  }
+  return n < 12 ? null : /** @type {[number, number, number]} */ (s.map((v) => v / n));
+}
+
+const angle = (c) => {
+  const [r, g, b] = c, hi = Math.max(r, g, b), d = hi - Math.min(r, g, b) || 1;
+  return 60 * (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4);
+};
+const apart = (a, b) => Math.abs(((angle(a) - angle(b) + 540) % 360) - 180);
+
+/** The names seen on the opened map all along a match, each one the sum of its pictures. */
+export class Cards {
+  /** @type {Map<string, { sum: Float32Array, n: number }>} */
+  list = new Map();
+  /** @param {ArrayLike<number> | null} px the whole picture @param {([number, number, number] | null)[] | null} [inks] of the two sides, as far as they are known */
+  add(px, inks = null) {
+    const c = px && cardsIn(px);
+    if (!c) return null;
+    // The cards of a side are where its strip is: they change sides with the camera, so the ink tells.
+    const sides = c.kind === "own" || !inks?.[0] || !inks[1] ? null : [0, 1].map((s) => c.inks.slice(s * 4, s * 4 + 4).reduce((v, k) => (k ? v + Math.sign(apart(k, inks[1 - s]) - apart(k, inks[s])) : v), 0)), turned = !!sides && sides[0] + sides[1] < 0;
+    c.lines.forEach((line, i) => {
+      if (!line) return;
+      const key = c.kind === "own" ? `own${i}` : `cast${turned ? (i + 4) % 8 : i}`, had = this.list.get(key);
+      if (!had) this.list.set(key, { sum: Float32Array.from(line), n: 1 });
+      else if (had.n < 40) {
+        for (let q = 0; q < line.length; q++) had.sum[q] += line[q];
+        had.n++;
+      }
+    });
+    return c.kind;
+  }
+  /** @param {string} key @returns {Pic | null} */
+  pic(key) {
+    const c = this.list.get(key);
+    if (!c) return null;
+    const line = c.sum.map((v) => v / c.n), at = letters(line);
+    return at && pack(line, at[0], at[1]);
+  }
+  /**
+   * The name of each of the eight. @param {number | null} me the place whose own map it is, when it is a player's
+   * @returns {(Pic | null)[]}
+   */
+  names(me) {
+    const out = Array(8).fill(null), mates = [0, 1, 2, 3].filter((k) => k !== me);
+    for (let k = 0; k < 8; k++) out[k] = this.pic(`cast${k}`);
+    // On a player's own map the others stand left, up and right, in the order of the strip.
+    if (me !== null && me < 4) [mates[0], mates[1], mates[2], me].forEach((k, i) => (out[k] ??= this.pic(`own${i}`)));
+    return out;
+  }
+}
+
+/** A gap this wide between two letters is a space; as wide as a tag can be; how far the words of two bars are still the same. */
+const SPACE = 5, TAG = 45, WINDOW = 7, OTHER = 0.36, START = 14;
+/** How different two stretches of `n` columns are, 0 to 1, the second one moved by `dy` rows. */
+const differ = (a, b, i, j, dy, n = WINDOW) => {
+  let d = 0, s = 0;
+  for (let u = 0; u < n; u++) for (let v = 0; v < ROWS; v++) {
+    const w = v + dy, p = Math.max(0, (a[(i + u) * ROWS + v] ?? 0) - DARK), q = w < 0 || w >= ROWS ? 0 : Math.max(0, (b[(j + u) * ROWS + w] ?? 0) - DARK);
+    d += Math.abs(p - q);
+    s += p + q;
+  }
+  return s < 400 ? 0 : d / s;
+};
+/** Columns that are the same at the start of two lines, or at their end; null when they are the same all along. A bar that comes in is not quite in its place yet. */
+function shared(a, b, end) {
+  const n = Math.min(a.length, b.length) / ROWS, at = (l, i, w = WINDOW) => (end ? l.length / ROWS - i - w : i), few = end ? 5 : START;
+  let best = 9, dx = 0, dy = 0;
+  for (let x = -1; x <= 1; x++) for (let y = -2; y <= 2; y++) {
+    const d = differ(a, b, at(a, 1, few), at(b, 1, few) + x, y, few);
+    if (d < best) best = d, dx = x, dy = y;
+  }
+  if (best > OTHER) return 0;
+  // Each letter falls where it falls, a point more or less to the side.
+  let i = 0;
+  for (; i + WINDOW < n; i++) {
+    const l = [dx, dx - 1, dx + 1].map((x) => ({ x, d: Math.abs(x) > 3 ? 9 : differ(a, b, at(a, i), at(b, i) + x, dy) })).sort((p, q) => p.d - q.d)[0];
+    if (l.d >= OTHER) break;
+    dx = l.x;
+  }
+  // The window sees the change before it stands in the middle of it.
+  return i >= n - WINDOW - 1 ? null : i ? i + 4 : 0;
+}
+const blank = (l, i) => {
+  for (let v = 1; v < ROWS - 1; v++) if ((l[i * ROWS + v] ?? 0) > 130) return false;
+  return true;
+};
+/** Back to the last space before `i`, when there is one close enough: a name starts after it. */
+const afterSpace = (l, i, end) => {
+  const n = l.length / ROWS, at = (k) => (end ? n - 1 - k : k);
+  let run = 0;
+  for (let k = Math.min(i + 1, n - 1); k >= Math.max(0, i - 24); k--) {
+    if (blank(l, at(k))) run++;
+    else {
+      if (run >= SPACE) return k + run + 1;
+      run = 0;
+    }
+  }
+  return i;
+};
+const typical = (list) => {
+  const count = new Map();
+  for (const v of list) for (const d of [-1, 0, 1]) count.set(v + d, (count.get(v + d) ?? 0) + (d ? 1 : 1.01));
+  return [...count].sort((p, q) => q[1] - p[1] || p[0] - q[0])[0]?.[0] ?? null;
+};
+
+/**
+ * The names in the bars "X was splatted": what changes from one bar to another, between words that never do.
+ * @param {(Float32Array | null)[]} bars one per splat, the light of a whole line @param {{ pre: number, post: number } | null} [known] how wide those words are, from
+ *   earlier matches: a team that shares a tag would hide it otherwise
+ * @returns {{ pics: (Pic | null)[], words: { pre: number, post: number } | null }}
+ */
+export function namesInBars(bars, known = null) {
+  const lines = bars.map((l) => {
+    const at = l && letters(l);
+    return at ? l.slice(at[0] * ROWS, at[1] * ROWS) : null;
+  }), pre = [], post = [];
+  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < Math.min(lines.length, i + 12); j++) {
+    const a = lines[i], b = lines[j];
+    if (!a || !b) continue;
+    const p = shared(a, b, false), q = shared(a, b, true);
+    // The same name twice says nothing.
+    if (p === null || q === null) continue;
+    pre.push(afterSpace(a, p, false));
+    post.push(afterSpace(a, q, true));
+  }
+  const near = (v, k) => (k !== undefined && k !== null && v !== null && k <= v + 1 && v - k <= TAG ? k : v), words = pre.length ? { pre: near(typical(pre), known?.pre), post: near(typical(post), known?.post) } : known;
+  if (!words) return { pics: lines.map(() => null), words: null };
+  return { words, pics: lines.map((l) => {
+    if (!l) return null;
+    const cut = l.slice(words.pre * ROWS, l.length - words.post * ROWS), at = letters(cut);
+    return at && pack(cut, at[0], at[1]);
+  }) };
+}
+
+/**
+ * One name for each of the eight, from the cards and from the bars of whoever films. @param {(Pic | null)[]} cards @param {[number, Pic | null][]} fell the place that
+ * went down with each bar, and the name in it
+ */
+export function eightNames(cards, fell) {
+  return cards.map((c, k) => {
+    if (c) return c;
+    // The name that comes back the most for this place: one bar can be somebody else's.
+    const l = fell.flatMap(([p, pic]) => (p === k && pic ? [pic] : [])), votes = l.map((a) => l.reduce((n, b) => n + (a === b || sameName(a, b) >= SAME_NAME ? 1 : 0), 0)), top = Math.max(0, ...votes);
+    return top && (l.length < 3 || top >= l.length * 0.5) ? l[votes.indexOf(top)] : null;
+  });
+}
+
+/**
+ * The names of a match, one for each of the eight places. @param {{ words?: { t: number, line: Float32Array | null }[], cards?: Cards | null }} raw what the reading kept, times from the
+ * clock's 0:00 @param {{ kills: [number, number | null][], who: number | null, L: number }} o who fell with each bar, in seconds of the match; whose eyes it was; how long the match is @param {{ pre: number, post: number } | null} [known]
+ */
+export function namesOf(raw, { kills, who, L }, known = null) {
+  const l = raw.words ?? [], r = namesInBars(l.map((x) => x.line), known);
+  const fell = l.flatMap((x, i) => {
+    const k = kills.find(([t]) => Math.abs(t - x.t - L) < 0.35)?.[1] ?? null;
+    return k === null ? [] : [/** @type {[number, Pic | null]} */ ([k, r.pics[i]])];
+  });
+  return { tags: eightNames(raw.cards?.names(who) ?? Array(8).fill(null), fell), words: r.words };
+}

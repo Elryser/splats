@@ -1,6 +1,8 @@
 // The splats of the player whose eyes the picture shows (1.9.5): each one is announced by a black bar at the bottom of the picture,
 // two rows at most, the new one under the old one. The bars are followed by what they look like and never read, so it works in every
-// language; who went down at that moment is told by the strip at the top.
+// language; who went down at that moment is told by the strip at the top. The words of each bar are kept as they look, the sum of its
+// pictures: the name of who was splatted is in them (names.js, 1.9.6).
+import { CAP, lineAt } from "./names.js";
 
 /** The rectangle read, in a 1280 x 720 picture, and the two rows of bars in it. */
 export const FEED = { x: 440, y: 606, w: 400, h: 110 };
@@ -9,6 +11,8 @@ const ROWS = [11, 54], X0 = 74, X1 = 364, CW = 5, CH = 5, GX = Math.floor((X1 - 
 const SAME = 0.92, RISEN = 0.8;
 /** A bar stays about five seconds; not seen for this long, it has left (the map was open, or the match is another one). */
 const LIFE = 5.6, AWAY = 0.9;
+/** Where the words of a bar are: its first column, how many of them, and the top of its capitals under the row's. */
+const WORDS = { x: 66, cols: 300, cap: 7.4, most: 24 };
 
 /** What the bar of a row looks like, or null when there is none: black, with white letters and the white mark on its left. */
 export function readBar(px, row) {
@@ -70,9 +74,11 @@ const alike = (a, b) => {
 export class Feed {
   constructor() {
     this.kills = [];
-    /** @type {{ sig: Float32Array, at: number, seen: number } | null} */
+    /** The light of the words of each bar, one per splat. @type {{ sum: Float32Array | null, n: number }[]} */
+    this.words = [];
+    /** @type {{ sig: Float32Array, at: number, seen: number, id: number } | null} */
     this.low = null;
-    /** @type {{ sig: Float32Array, at: number, seen: number } | null} */
+    /** @type {{ sig: Float32Array, at: number, seen: number, id: number } | null} */
     this.high = null;
     /** The row above, one picture before. @type {Float32Array | null} */
     this.above = null;
@@ -82,7 +88,22 @@ export class Feed {
   }
   /** One picture of the rectangle (RGBA) at time `t`. */
   add(t, px) {
-    this.see(t, readBar(px, 0), readBar(px, 1));
+    const up = readBar(px, 0), down = readBar(px, 1);
+    this.see(t, up, down);
+    // Each bar in its row, as long as it stands still there.
+    [[0, this.high, up], [1, this.low, down]].forEach(([row, bar, sig]) => {
+      const w = bar && sig && this.words[bar.id];
+      if (!w || w.n >= WORDS.most || alike(sig, bar.sig) <= SAME) return;
+      const line = lineAt(px, FEED.w, WORDS.x, ROWS[row] + WORDS.cap - CAP, 1, WORDS.cols);
+      if (!w.sum) w.sum = line;
+      else for (let i = 0; i < line.length; i++) w.sum[i] += line[i];
+      w.n++;
+    });
+  }
+  /** The words of the bar of a splat, as light, column after column; null when it was not seen well enough. @param {number} i */
+  line(i) {
+    const w = this.words[i];
+    return w?.sum && w.n > 1 ? w.sum.map((v) => v / w.n) : null;
   }
   /** @param {number} t @param {Float32Array | null} up @param {Float32Array | null} down */
   see(t, up, down) {
@@ -121,8 +142,9 @@ export class Feed {
   /** @param {{ sig: Float32Array, at: number }} n @param {number} t */
   keep(n, t) {
     this.kills.push(Math.round(n.at * 10) / 10);
+    this.words.push({ sum: null, n: 0 });
     this.high = this.low;
-    this.low = { sig: n.sig, at: n.at, seen: t };
+    this.low = { sig: n.sig, at: n.at, seen: t, id: this.kills.length - 1 };
     this.next = null;
     this.rise = -9;
   }

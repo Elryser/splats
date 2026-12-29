@@ -712,6 +712,16 @@ export class Repo {
     if (who === null) return void this.db.prepare("DELETE FROM film_trails WHERE account_id = ? AND match_key = ?").run(accountId, key);
     this.db.prepare("INSERT OR REPLACE INTO film_trails (account_id, match_key, trails) VALUES (?, ?, ?)").run(accountId, key, JSON.stringify({ ...this.trails(accountId, key), [who]: trail }));
   }
+  /** The names known by the way the game writes them (1.9.6): in how many matches, `last` the latest one; a hundred for one the player typed. */
+  namePics(): { id: number; name: string; w: number; px: string; n: number; last: string }[] {
+    return this.db.prepare("SELECT id, name, w, px, n, last FROM name_pics").all() as never;
+  }
+  /** Keeps a name as it is written, or counts one more match for it; `id` null for a new one. The oldest ones go when there are too many. */
+  saveNamePic(id: number | null, p: { name: string; w: number; px: string; n: number; last: string }, at: string) {
+    if (id !== null) return void this.db.prepare("UPDATE name_pics SET name = ?, n = ?, last = ?, at = ? WHERE id = ?").run(p.name, p.n, p.last, at, id);
+    this.db.prepare("INSERT INTO name_pics (name, w, px, n, last, at) VALUES (?, ?, ?, ?, ?, ?)").run(p.name, p.w, p.px, p.n, p.last, at);
+    this.db.prepare("DELETE FROM name_pics WHERE id NOT IN (SELECT id FROM name_pics ORDER BY n > 1 DESC, at DESC LIMIT 700)").run();
+  }
   dropFilm(accountId: string, key: string): boolean {
     this.saveTrail(accountId, key, null);
     return Number(this.db.prepare("DELETE FROM films WHERE account_id = ? AND match_key = ?").run(accountId, key).changes) > 0;
