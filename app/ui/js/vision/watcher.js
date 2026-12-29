@@ -43,6 +43,9 @@ export function filmOfAny(raw, { turf, guns = [], art }) {
 }
 /** Whether the match is a Turf War: three minutes on the clock and nothing under it. @param {any} raw */
 export const isTurf = (raw) => raw.top <= 180 && raw.top > 170 && raw.kind === null;
+const RULE = { box: "zones", clams: "clams", rail: "tower", rainmaker: "rainmaker" };
+/** The mode told by the counters; null while they say nothing. @param {any} raw */
+export const ruleSeen = (raw) => (isTurf(raw) ? "turf" : RULE[raw.kind] ?? null);
 
 /** Two films of the same match, or of parts of it: over what both show, the falls are at the same times. @param {any} a @param {any} b */
 export function sameMatch(a, b) {
@@ -69,6 +72,11 @@ export class Watcher {
     /** When the strip was last there, and when the clock last changed, in seconds of this PC. */
     this.lastSeen = -1e9;
     this.moved = -1e9;
+    /** The clock waits before the start; when the last match ended. */
+    this.waits = false;
+    this.over = -1e9;
+    /** Which of the matches ended last. */
+    this.latest = -1;
     this.fresh();
   }
   fresh() {
@@ -99,6 +107,7 @@ export class Watcher {
       this.lastSeen = wall;
       if (sec !== had) this.moved = wall;
     }
+    this.waits = (sec === 300 || sec === 180) && !this.cur?.running;
     if (f?.jump === "new") {
       this.close(false);
       this.fresh();
@@ -120,6 +129,11 @@ export class Watcher {
     return !!now;
   }
 
+  /** Whether the game may be showing the whole stage from above (1.9.6): before the start, or behind the result. @param {number} wall @returns {"start" | "end" | null} */
+  wide(wall) {
+    if (this.waits) return "start";
+    return wall - this.over < 18 && wall - this.over > 3 && wall - this.lastSeen > 2 ? "end" : null;
+  }
   /** The end of the match was near when the strip went away: the time was up, or a counter was at zero. */
   near() {
     const r = this.cur?.rows.at(-1);
@@ -159,6 +173,7 @@ export class Watcher {
 
   /** The match being followed is over, or nothing more of it will come: the next clock belongs to another one. `next`: false when it is already there. */
   close(next = true) {
+    if (this.cur && next) this.over = this.lastSeen;
     if (this.cur) this.tracker.end();
     if (next) this.flow.zero = null;
     this.now = null;
@@ -168,6 +183,7 @@ export class Watcher {
   ended(film) {
     const raw = this.with(film), at = this.done.findIndex((x) => sameMatch(x, raw));
     if (seen(raw) < GLIMPSE) return;
+    this.latest = at < 0 ? this.done.length : at;
     if (at < 0) {
       this.done.push(raw);
       return this.onMatch(raw);

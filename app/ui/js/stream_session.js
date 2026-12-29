@@ -4,13 +4,14 @@
 import { api } from "./api.js";
 import { armoury, likes, tagsFor, weaponsOf } from "./film_scan.js";
 import { tagsOf } from "./film_reader.js";
+import { Above, groundPlans } from "./film_trail.js";
+import { stageIdOf } from "./plans.js";
 import { StreamReader } from "./stream_reader.js";
-import { filmOfAny, isTurf } from "./vision/watcher.js";
+import { filmOfAny, isTurf, ruleSeen } from "./vision/watcher.js";
 import { situations } from "./vision/situations.js";
 import { settle } from "./vision/settle.js";
 import { crossed, holds, teamsOf } from "./vision/teams.js";
 
-const RULE = { box: "zones", clams: "clams", rail: "tower", rainmaker: "rainmaker" };
 /** Between two writings of the film so far, and two looks at whether the player is playing, in milliseconds. */
 const FILM = 1000, PLAYS = 12_000;
 /** The weapons are looked at again when that many pictures of the match were seen. */
@@ -19,9 +20,6 @@ const GUNS = [30, 70, 150, 400, 900, 1600];
 const SEEN = 0.35, SHORT = 60;
 /** After this long without a match, the next one begins another set. */
 const SET_MS = 45 * 60_000;
-
-/** The mode told by the counters; null while they say nothing. @param {any} raw */
-export const ruleSeen = (raw) => (isTurf(raw) ? "turf" : RULE[raw.kind] ?? null);
 
 const FOLLOW = "splats.follow";
 /** What is followed, as the last time: the set of two teams, or one player from match to match. @returns {{ kind: "set" | "player", name: string }} */
@@ -56,12 +54,13 @@ export function followStream(fn) {
 }
 
 export async function startStream() {
-  const reader = new StreamReader({ onLook: beat, onMatch: (raw, i) => later(() => keep(raw, i)), onBetter: (raw, i) => later(() => keep(raw, i)), onEnd: ended });
+  const reader = new StreamReader({ onLook: beat, onMatch: (raw, i) => later(() => keep(raw, i)), onBetter: (raw, i) => later(() => keep(raw, i)), onWide: fromAbove, onEnd: ended });
   // The window is asked for first: the browser wants the player's touch for it.
   if (!await reader.start()) return false;
   session.reader?.stop(true);
   session.reader = reader;
   kept = [];
+  grounds = [];
   session.short = false;
   art ??= armoury().then((x) => x, () => (art = null));
   if (!session.set || Date.now() - session.set.at > SET_MS) await freshSet(true);
@@ -183,9 +182,30 @@ async function follow() {
     const mine = called, tags = tagsOf({ cards: w.cards }, made.film, null, made.L);
     if (tags) api.post("/api/films/names", { tags }).then((x) => (mine.names = x.names), () => {});
   }
-  session.cur = { film: made.film, L: made.L, weapons: guns.list, names: called.names, rule, flip: swapped ?? crossed(guns.list, last), list: situations(made.film, { live: true, rule, roles: guns.list.map((id) => shelf?.weapons.find((x) => x.weaponId === id)?.role ?? null) }) };
+  session.cur = { film: made.film, L: made.L, weapons: guns.list, names: called.names, stage: grounds[w.done.length]?.no ?? null, rule, flip: swapped ?? crossed(guns.list, last), list: situations(made.film, { live: true, rule, roles: guns.list.map((id) => shelf?.weapons.find((x) => x.weaponId === id)?.role ?? null) }) };
   tell();
 }
+
+/** The stage of each match seen, told by the views from above; one picture at a time. @type {Above[]} */
+let grounds = [], looking = false;
+/** @param {Uint8ClampedArray} px @param {"start" | "end"} when @param {number} i which match @param {boolean} fresh the clock has just started to wait: whatever was said before belongs to another match */
+async function fromAbove(px, when, i, fresh) {
+  if (fresh) grounds[i] = new Above();
+  const a = grounds[i] ??= new Above();
+  if (looking || a.no || i < 0) return;
+  looking = true;
+  try {
+    if (!(await a.see(px, await groundPlans(session.cur?.rule ?? null), when)) || grounds[i] !== a) return;
+    // Kept without its stage already: told now.
+    if (kept[i]?.key) later(() => api.post(`/api/watched/${kept[i].key}`, { stage: stageIdOf(a.no) }));
+    tell();
+  } catch (e) {
+    console.error("the stage was not looked for", e);
+  } finally {
+    looking = false;
+  }
+}
+const stageAt = (i) => (grounds[i]?.no ? stageIdOf(grounds[i].no) : null);
 
 /** One thing after the other: a match is written before the next one. */
 const later = (fn) => (work = work.then(fn).catch((e) => console.error("a match of the stream was not kept", e)));
@@ -206,7 +226,7 @@ async function keep(raw, i) {
     // Whose screen it is: the special gauge tells, else the weapon they always play, else whoever watches.
     const place = old?.place ?? (raw.turns ? null : who) ?? holds(list, session.report?.weapons?.[0]?.id), name = session.follow.name;
     if (old) await api.del(`/api/watched/${old.key}`).catch(() => {});
-    const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: place ?? 0, names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")), tags, film, via: "stream" }).catch(() => null);
+    const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: place ?? 0, names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")), tags, film, stage: stageAt(i), via: "stream" }).catch(() => null);
     if (!r) return;
     kept[i] = { key: r.key, place, solo: true };
     session.which = [...session.which.filter((x) => x.key !== old?.key), ...(place === null ? [{ key: r.key, weapons: list }] : [])];
@@ -215,7 +235,7 @@ async function keep(raw, i) {
   }
   const flip = old?.flip ?? swapped ?? crossed(list, last), { id, a, b } = session.set;
   if (old) await api.del(`/api/watched/${old.key}`).catch(() => {});
-  const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: raw.turns ? 0 : who ?? 0, tags, film, via: "stream", set: { id, a, b, flip } }).catch(() => null);
+  const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: raw.turns ? 0 : who ?? 0, tags, film, stage: stageAt(i), via: "stream", set: { id, a, b, flip } }).catch(() => null);
   if (!r) return;
   kept[i] = { key: r.key, flip };
   if (!old) {

@@ -14,6 +14,7 @@ import { keep, placeView, sweep } from "../film_sweep.js";
 import { videoSetup } from "./video_setup.js";
 import { videoTabs } from "./video_tabs.js";
 import { stagesWithPlan } from "./film_plan.js";
+import { stageNo } from "../plans.js";
 import { proLink } from "./stream.js";
 
 const RULES = ["turf", "zones", "tower", "rainmaker", "clams"];
@@ -105,6 +106,9 @@ function readBox(ctx, box, set, again) {
       return weaponIcon(w?.weaponImg, w?.weaponName ?? "?", 30);
     }))));
     const name = (x) => [t(`rulesShort.${x.rule}`), x.stage, fmtDateTime(x.playedAt, L())].join(" · ");
+    // What the first pictures said of a match still being read: the mode and the map.
+    const maps = new Map(), early = (m) => [m.rule ? t(`rulesShort.${m.rule}`) : null, maps.get(m.stage) ?? null].filter(Boolean).join(" · ");
+    stagesWithPlan(ctx).then((l) => l.forEach((s) => maps.set(stageNo(s.id), s.name))).catch(() => {});
 
     /** The film of a match under its line; its recording goes on from where the first player was. */
     function open(m, go = false) {
@@ -168,7 +172,7 @@ function readBox(ctx, box, set, again) {
       if (live && rows.contains(live)) return;
       mount(rows, list.filter((m) => !m.gone).map((m) => {
         const x = m.own ? m.r.found.find((y) => y.key === m.key) : null;
-        return h("li", { class: shown && shown === m.key ? "on" : null }, h("b", { class: "num" }, fmtDuration(m.from)), h("div", { class: "wt-what" }, m.r ? names(m.r.weapons) : null, x ? [h("strong", {}, name(x)), replayLine(x)] : h("span", { class: "muted" }, m.r ? t(m.state === "ask" ? "watch.maybe" : "watch.unknown") : t("watch.matchN", { n: m.n }))), h("div", { class: "wt-act" }, act(m)));
+        return h("li", { class: shown && shown === m.key ? "on" : null }, h("b", { class: "num" }, fmtDuration(m.from)), h("div", { class: "wt-what" }, m.r?.weapons ?? m.weapons ? names(m.r?.weapons ?? m.weapons) : null, x ? [h("strong", {}, name(x)), replayLine(x)] : [early(m) ? h("strong", {}, early(m)) : null, h("span", { class: "muted" }, m.r ? t(m.state === "ask" ? "watch.maybe" : "watch.unknown") : t("watch.matchN", { n: m.n }))]), h("div", { class: "wt-act" }, act(m)));
       }));
     };
     draw();

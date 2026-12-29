@@ -4,6 +4,8 @@ import { api } from "./api.js";
 import { clockAround, closeVideo, keepRect, lastRect, openVideo, ReadError, seek, stripOf } from "./film_reader.js";
 import { asKnown, readAny, tagsFor } from "./film_scan.js";
 import { followMatch } from "./film_follow.js";
+import { findStage } from "./film_trail.js";
+import { stageIdOf } from "./plans.js";
 import { readClock } from "./vision/hud.js";
 import { holds } from "./vision/teams.js";
 
@@ -46,7 +48,7 @@ async function lengthAt(v, rect, { zero, sec }, check) {
 }
 
 /**
- * @typedef {{ n: number, from: number, state: "reading" | "keeping" | "ask" | "whose" | "kept" | "failed", share: number, r?: any, key?: string, own?: boolean, code?: string, d?: any, view?: any }} Found one match of the recording: `from`, where it begins in it
+ * @typedef {{ n: number, from: number, state: "reading" | "keeping" | "ask" | "whose" | "kept" | "failed", share: number, stage?: number | null, weapons?: (string | null)[], rule?: string | null, r?: any, key?: string, own?: boolean, code?: string, d?: any, view?: any }} Found one match of the recording: `from`, where it begins in it
  */
 /**
  * @param {string} src @param {{ file: { id: string | null, name: string, at?: string | null, len?: number | null }, of?: () => string, signal: AbortSignal, onState: (s: { step: "search" | "read" | "done", t: number, total: number, list: Found[] }) => void }} o
@@ -80,7 +82,16 @@ export async function sweep(src, { file, of = () => "", signal, onState }) {
       list.push(one);
       tell({ step: "read", t: one.from });
       try {
-        one.r = await readAny(src, { zero: m.zero, L, turf: long === null ? null : long === 180, from: one.from, to: Math.min(D, m.zero) }, rect, { signal, at, length: file.len ?? null, onProgress: (share) => {
+        // The stage first: the game shows all of it from above while the clock waits.
+        one.stage = await findStage(v, rect, one.from, null, null, check).catch((e) => {
+          if (e?.code === "stopped") throw e;
+          return null;
+        });
+        if (one.stage) tell();
+        one.r = await readAny(src, { zero: m.zero, L, turf: long === null ? null : long === 180, from: one.from, to: Math.min(D, m.zero) }, rect, { signal, at, length: file.len ?? null, onFirst: (x) => {
+          Object.assign(one, { weapons: x.weapons, rule: x.rule });
+          tell();
+        }, onProgress: (share) => {
           one.share = share;
           tell({ t: one.from + share * L });
         } });
@@ -127,7 +138,7 @@ export async function keep(src, one, file, { name = "", place = null, chosen = n
     return followMatch(key, only(k?.view.who));
   }
   const made = await api.post("/api/watched", {
-    title: file.name.replace(/\.[^.]+$/, ""), duration: r.len, turf: r.turf, kind: r.kind, weapons: r.weapons, who: place ?? 0, tags: r.tags, film: r.film, video: file.id ? { id: file.id, start: r.start, eyes: r.who !== null } : null,
+    title: file.name.replace(/\.[^.]+$/, ""), duration: r.len, turf: r.turf, kind: r.kind, weapons: r.weapons, who: place ?? 0, tags: r.tags, film: r.film, stage: one.stage ? stageIdOf(one.stage) : null, video: file.id ? { id: file.id, start: r.start, eyes: r.who !== null } : null,
     ...(name && place !== null ? { names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")) } : {}),
   });
   Object.assign(one, { key: made.key, own: false, state: "kept" });

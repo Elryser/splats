@@ -35,7 +35,7 @@ function shot(W: number, H: number, at: Rect, sec: number) {
   }
   return { small, strip: sampler(px, W, H, V) };
 }
-const look = (W: number, H: number, at: Rect, live: boolean) => locate([0, 1, 2, 3].map((t) => ({ t, ...shot(W, H, at, 200 - t) })), 960, 540, { live });
+const look = (W: number, H: number, at: Rect, live: boolean, sec = (t: number) => 200 - t) => locate([0, 1, 2, 3].map((t) => ({ t, ...shot(W, H, at, sec(t)) })), 960, 540, { live });
 const right = (r: { rect: Rect } | null, at: Rect) => assert_(!!r && Math.abs(r.rect.x - at.x) < 0.006 && Math.abs(r.rect.y - at.y) < 0.008 && Math.abs(r.rect.w - at.w) < 0.012, JSON.stringify({ found: r?.rect, at }));
 
 Deno.test("the game is found in a recording, whole or inside a scene", async () => {
@@ -49,4 +49,10 @@ Deno.test("the game is found in the window of a stream, among a page, large or s
 Deno.test("a video whose bottom and side go out of the window is found all the same: the clock and the eight icons are there", async () => {
   const at = { x: 0.001, y: 0.06, w: 0.98 };
   right(await look(1280, 812, at, true), at);
+});
+
+Deno.test("the clock that waits at five minutes is one: the game is found before the match starts; the same clock on pause at another time is not", async () => {
+  const at = { x: 0.03, y: 0.12, w: 0.6 };
+  right(await look(1920, 1080, at, true, () => 300), at);
+  assert_(await look(1920, 1080, at, true, () => 212) === null);
 });

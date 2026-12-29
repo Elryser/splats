@@ -7,6 +7,7 @@ import { GAUGE } from "./vision/gauge.js";
 import { FEED } from "./vision/feed.js";
 import { RAIL } from "./vision/rail.js";
 import { CAUSE } from "./vision/cause.js";
+import { H, W } from "./vision/above.js";
 import { Motion } from "./vision/motion.js";
 import { Watcher, WHOLE } from "./vision/watcher.js";
 
@@ -14,6 +15,8 @@ import { Watcher, WHOLE } from "./vision/watcher.js";
 const EVERY = 0.12, APART = 0.85, PICTURES = 5;
 /** Without a clock for this long the game may have moved in the window; then how long before the next search, further apart each time. */
 const GONE = 14, AGAIN = [4, 6, 9, 14, 20, 30];
+/** The picture that is compared with the 25 stages, and seconds between two of them. */
+const ABOVE = { w: W, h: H }, WIDE = 0.8;
 const SMALL = { w: 960, h: 540 }, TINY = { w: 64, h: 36 }, LARGE = 1920;
 /** Under this width, in dots of the window, the small numbers above the icons are not read. */
 export const FINE = 1000;
@@ -43,13 +46,17 @@ export const canWatch = () => !!navigator.mediaDevices?.getDisplayMedia;
 export const frameOf = (w, h) => Math.max(w, (h * 16) / 9);
 
 export class StreamReader {
-  /** @param {{ onLook?: () => void, onMatch?: (raw: any, i: number) => void, onBetter?: (raw: any, i: number) => void, onEnd?: () => void }} on */
+  /** `onWide`: the whole stage may be on the picture, seen from above; `i`: the match it belongs to. @param {{ onLook?: () => void, onWide?: (px: Uint8ClampedArray, when: "start" | "end", i: number, fresh: boolean) => void, onMatch?: (raw: any, i: number) => void, onBetter?: (raw: any, i: number) => void, onEnd?: () => void }} on */
   constructor(on = {}) {
     this.on = on;
     this.watcher = new Watcher({ onMatch: (r) => this.give(r, this.watcher.done.length - 1), onBetter: (r, i) => this.give(r, i, true) });
     this.boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE, WHOLE].map((a) => [a, canvas(a.w, a.h)]));
     this.small = canvas(SMALL.w, SMALL.h);
     this.tiny = canvas(TINY.w, TINY.h);
+    this.above = canvas(ABOVE.w, ABOVE.h);
+    this.wideAt = -9;
+    /** @type {"start" | "end" | null} */
+    this.wideWas = null;
     /** Whether the window still shows something new. @type {Motion | null} */
     this.motion = null;
     /** @type {{ x: number, y: number, w: number } | null} */
@@ -137,7 +144,14 @@ export class StreamReader {
     }
     if (this.preview && now - (this.shown ?? -9) > 0.9) this.show(f, w, h, now);
     if (this.rect) {
-      const there = this.watcher.look(now, (a) => this.crop(f, a));
+      const there = this.watcher.look(now, (a) => this.crop(f, a)), at = this.watcher.wide(now), fresh = at === "start" && this.wideWas !== "start", wide = this.on.onWide && (fresh || now - this.wideAt > WIDE) ? at : null;
+      this.wideWas = at;
+      if (wide) {
+        this.wideAt = now;
+        const V = frameOf(w, h), g = this.above, r = this.rect;
+        g.drawImage(f, r.x * V, (r.y * V * 9) / 16, r.w * V, (r.w * V * 9) / 16, 0, 0, ABOVE.w, ABOVE.h);
+        this.on.onWide(g.getImageData(0, 0, ABOVE.w, ABOVE.h).data, wide, wide === "end" ? this.watcher.latest : this.watcher.done.length, fresh);
+      }
       if (there) {
         this.seen = now;
         this.tries = 0;

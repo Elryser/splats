@@ -15,6 +15,8 @@ import { flip } from "../vision/coach.js";
 import { canMini } from "../mini.js";
 import { openStreamMini } from "../stream_mini.js";
 import { spLine, timeline } from "./film_parts.js";
+import { stagesWithPlan } from "./film_plan.js";
+import { stageNo } from "../plans.js";
 import { weakList } from "./prep.js";
 import { board, inks, modeOf, sayings } from "./stream_board.js";
 import { videoTabs } from "./video_tabs.js";
@@ -45,6 +47,8 @@ export async function render(root, ctx, id) {
 function watching(ctx, box, again) {
   let kind = "", now = null, all = false, guns = new Map(), report = null, asking = false;
   armoury().then((x) => (guns = new Map(x.weapons.map((w) => [w.weaponId, w])))).catch(() => {});
+  const maps = new Map();
+  stagesWithPlan(ctx).then((l) => l.forEach((s) => maps.set(stageNo(s.id), s.name))).catch(() => {});
   const preview = h("canvas", { width: 640, height: 360, class: "sm-preview", "aria-label": t("stream.preview") });
 
   async function begin() {
@@ -125,7 +129,7 @@ function watching(ctx, box, again) {
         if (!b || !c) return;
         const f = c.flip && !solo ? flip(c.film) : c.film;
         for (const [k, v] of Object.entries(inks(f))) box.style.setProperty(k, v);
-        rule.textContent = c.rule ? t(`rulesShort.${c.rule}`) : "…";
+        rule.textContent = [c.rule ? t(`rulesShort.${c.rule}`) : null, maps.get(c.stage)].filter(Boolean).join(" · ") || "…";
         b.guns(c.weapons, c.flip, guns);
         const team = (i) => (solo ? (i ? t("film.theirTeam") : x.follow.name ? t("pro.teamOf", { name: x.follow.name }) : t("stream.teamA")) : x.set[i ? "b" : "a"] || t(i ? "stream.teamB" : "stream.teamA")), gun = (k) => c.names?.[k] || (guns.get(c.weapons[k])?.weaponName ?? t("stream.someone"));
         const lines = sayings(c, all, LINES), key = JSON.stringify([lines.map(({ y }) => [y.id, y.t, y.v]), x.set.a, x.set.b, c.flip]);

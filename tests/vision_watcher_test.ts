@@ -63,3 +63,16 @@ Deno.test("the next match comes back at once after a knockout: a second match, n
   const { got } = watch((x) => (x < 100 ? { m: A, t: x } : x < 107 ? null : x < 109 ? { m: B, t: 0 } : x < 199 ? { m: B, t: x - 109 } : null), 206);
   assertEquals(got.map(falls), [A.down, B.down].map((d) => d.map((l) => l.map(([a]) => a))));
 });
+
+Deno.test("the whole stage is looked for while the clock waits and behind the result, and never during the match", () => {
+  const said: (string | null)[] = [], w = new Watcher(), m = A;
+  for (let i = 0; i < 125 * 5; i++) {
+    const wall = 50 + i / 5, x = i / 5, on = x < 4 ? 0 : x < 104 ? x - 4 : null;
+    const strip = on === null ? null : draw({ sec: Math.max(0, 299 - Math.floor(on) + (on === 0 ? 1 : 0)), places: m.down.map((l) => (ins(l, on) ? "down" : "up") as Place), inks: m.inks, counts: [Math.round(100 - on), 100], seed: Math.floor(i / 2) + 1 });
+    w.look(wall, (a) => (a === STRIP ? strip ?? new Uint8ClampedArray(STRIP.w * STRIP.h * 4).fill(150) : a === RAIL ? drawRail(null, { seed: 3 }) : nothing.get(a)!) as Uint8ClampedArray<ArrayBuffer>);
+    said.push(w.wide(wall));
+  }
+  const at = (x: number) => said[Math.round(x * 5)];
+  assertEquals([at(1), at(3), at(6), at(50), at(103), at(110), at(124)], ["start", "start", null, null, null, "end", null]);
+  assertEquals([w.done.length, w.latest], [1, 0]);
+});

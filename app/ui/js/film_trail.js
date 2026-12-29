@@ -86,33 +86,59 @@ export class Stroll {
   }
 }
 
+const drawings = new Map();
+/** The 25 stages as they are compared with a view from above, in the mode given. @param {string | null} rule */
+export function groundPlans(rule) {
+  const key = rule ?? "turf";
+  if (!drawings.has(key)) drawings.set(key, (async () => {
+    const index = await planIndex(), plans = [];
+    for (const no of Object.keys(index)) {
+      const r = index[no].rules[key] ? key : "turf";
+      plans.push({ no: Number(no), dots: dotsOf(await shapesOf(Number(no), r, index[no].rules[r].states[0]), index[no]) });
+    }
+    return plans;
+  })().catch((e) => {
+    drawings.delete(key);
+    throw e;
+  }));
+  return drawings.get(key);
+}
+/** The views from above of one match, one after the other: far ahead of the others, or seen twice, it is that stage. */
+export class Above {
+  said = new Map();
+  /** @type {number | null} */
+  no = null;
+  /** @param {Uint8ClampedArray} px a picture of `W` by `H` @param {any[]} plans @param {"start" | "end"} when */
+  async see(px, plans, when) {
+    const got = await stageFromAbove(px, plans, when, rest);
+    if (!got) return this.no;
+    const n = (this.said.get(got.no) ?? 0) + (got.note > 1.6 * got.second && got.note > 18 ? 2 : 1);
+    this.said.set(got.no, n);
+    if (n >= 2) this.no = got.no;
+    return this.no;
+  }
+  /** The only one that was ever said, when nothing better came. */
+  get only() {
+    return this.no ?? (this.said.size === 1 ? [...this.said.keys()][0] : null);
+  }
+}
 /**
  * The stage of a match nobody named, from the pictures where all of it is seen from above.
- * @param {HTMLVideoElement} v @param {{ x: number, y: number, w: number }} rect @param {number} start when the match begins in the recording @param {number} end when it ends
- * @param {string} rule @returns {Promise<number | null>} its number
+ * @param {HTMLVideoElement} v @param {{ x: number, y: number, w: number }} rect @param {number | null} start when the match begins in the recording @param {number | null} end when it ends; null
+ * for one of them: not looked at @param {string | null} rule @returns {Promise<number | null>} its number
  */
 export async function findStage(v, rect, start, end, rule, check, onProgress) {
-  const index = await planIndex(), plans = [], g = canvas(W, H);
-  for (const no of Object.keys(index)) {
-    const r = index[no].rules[rule] ? rule : "turf";
-    plans.push({ no: Number(no), dots: dotsOf(await shapesOf(Number(no), r, index[no].rules[r].states[0]), index[no]) });
-  }
+  const plans = await groundPlans(rule), g = canvas(W, H), above = new Above();
   // Before the start the clock waits while the stage is shown; the result comes a few seconds after the last whistle.
-  const looks = [...[-0.7, -1.4, -2.1, -0.2, -3].map((d) => [start + d, "start"]), ...[4, 5.5, 7, 8.5, 10, 12, 14].map((d) => [end + d, "end"])];
-  const said = new Map();
+  const looks = [...(start === null ? [] : [-0.7, -1.4, -2.1, -0.2, -3].map((d) => [start + d, "start"])), ...(end === null ? [] : [4, 5.5, 7, 8.5, 10, 12, 14].map((d) => [end + d, "end"]))];
   for (const [i, [t, when]] of looks.entries()) {
     if (t < 0 || t > v.total - 0.05) continue;
     check();
     await seek(v, t);
     onProgress?.(i / looks.length);
-    const got = await stageFromAbove(drawn(g, v, rect, W, H), plans, when, rest);
-    if (!got) continue;
-    // Far ahead of the others, or seen twice: it is that one.
-    const n = (said.get(got.no) ?? 0) + (got.note > 1.6 * got.second && got.note > 18 ? 2 : 1);
-    if (n >= 2) return got.no;
-    said.set(got.no, n);
+    if (await above.see(drawn(g, v, rect, W, H), plans, when)) return above.no;
   }
-  return said.size === 1 ? [...said.keys()][0] : null;
+  return above.only;
 }
 
 /** Seconds of the match between two looks at the clock: while it is hidden, the map is open or something else is on the screen. */

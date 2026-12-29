@@ -125,10 +125,12 @@ const CLOCK_Y = 50 / 720;
 const middle = (r) => [r.x + r.w / 2, r.y + r.w * CLOCK_Y];
 const near = (a, b, k = 1) => Math.abs(a.w - b.w) < 0.035 * k && Math.abs(a.x + a.w / 2 - b.x - b.w / 2) < 0.012 * k && Math.abs(a.y - b.y) < 0.014 * k;
 
-/** The clocks read at several moments could be those of a video being watched, whatever its speed: they go down, and not faster than one can watch. */
+/** Where a clock waits before a match: five minutes, three in Turf War. */
+const TOPS = [300, 180];
+/** The clocks read at several moments could be those of a video being watched, whatever its speed: they go down, and not faster than one can watch; or they wait for the start. */
 export function runs(reads) {
   const l = reads.filter((r) => r.sec !== null).sort((a, b) => a.t - b.t), ok = l.slice(1).filter((r, i) => l[i].sec >= r.sec && l[i].sec - r.sec <= (r.t - l[i].t) * 3.2 + 1).length;
-  return l.length >= 3 && l.length >= reads.length * 0.6 && ok === l.length - 1 && l[0].sec > l.at(-1).sec ? l.at(-1).t + l.at(-1).sec + 0.5 : null;
+  return l.length >= 3 && l.length >= reads.length * 0.6 && ok === l.length - 1 && (l[0].sec > l.at(-1).sec || TOPS.includes(l[0].sec)) ? l.at(-1).t + l.at(-1).sec + 0.5 : null;
 }
 /** The clocks read at several moments agree: what each shows plus its time gives the same sum. */
 export function agree(reads) {

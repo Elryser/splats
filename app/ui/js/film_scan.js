@@ -7,8 +7,8 @@ import { RAIL } from "./vision/rail.js";
 import { GAUGE } from "./vision/gauge.js";
 import { FEED } from "./vision/feed.js";
 import { CAUSE, Causes } from "./vision/cause.js";
-import { filmOfAny } from "./vision/watcher.js";
-import { Tracker } from "./vision/track.js";
+import { filmOfAny, ruleSeen } from "./vision/watcher.js";
+import { finish, Tracker } from "./vision/track.js";
 import { Eyes, victims, whoseEyes } from "./vision/eyes.js";
 import { settle } from "./vision/settle.js";
 
@@ -42,18 +42,26 @@ export const weaponsOf = (like) => like.map((l) => {
  * each place and its length, matches played in a row by the same eight are told apart.
  * @param {string} src @param {{ zero: number, L: number, turf: boolean | null, from: number, to: number }} m where its clock shows 0:00, and how long it is @param {any} rect @param {{ onProgress?: (share: number) => void, signal?: AbortSignal, at?: number | null }} o
  */
-export async function readAny(src, m, rect, { onProgress, signal, at = null, length = null } = {}) {
+export async function readAny(src, m, rect, { onProgress, onFirst = null, signal, at = null, length = null } = {}) {
   const check = () => {
     if (signal?.aborted) throw new ReadError("stopped");
   };
   const v = await openVideo(src, length);
   try {
+    // What the first pictures say: the weapons and the mode, long before the end (1.9.6).
+    const early = [8, 20, 45, 90], tellEarly = (t) => {
+      if (!onFirst || !early.length || t - from < early[0] || !tracker.cur?.rows.length) return;
+      early.shift();
+      const raw = finish(tracker.cur);
+      onFirst({ weapons: weaponsOf(likes(raw, art)), rule: ruleSeen(raw) });
+    };
     const { art } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), causes = new Causes(), map = mapWatch(v, rect, tracker), from = Math.max(0, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
     await watch(v, rect, from, to, (t) => {
       const now = tracker.add(t, stripOf(v, rect), partOf(v, rect, RAIL));
       eyes.add(t, partOf(v, rect, GAUGE), partOf(v, rect, FEED));
       if (lookFor(now)) causes.add(t, partOf(v, rect, CAUSE));
       map.look(t, now);
+      tellEarly(t);
       onProgress?.(Math.min(1, (t - from) / Math.max(30, m.to - from)));
       return !films.length;
     }, check);
