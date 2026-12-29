@@ -314,9 +314,14 @@ span.du-pic { display: none; }
   .du-xp strong { font-size: 22px; }
   .du-band { height: 112px; padding: 14px 18px; border-radius: 20px; }
   .du-team { font-size: 11px; }
-  .du-num { gap: 10px; }
+  /* How it ended goes under the score: beside it, it ran over the ink of the other team. */
+  .du-num, .du-score.b .du-num { flex-direction: column; gap: 5px; align-items: inherit; }
+  .du-band:has(strong.num):has(.du-how) .du-score { justify-content: flex-start; gap: 9px; }
   .du-num strong { font-size: 54px; } .du-num strong.word { font-size: 28px; }
-  .du-how { font-size: 15px; }
+  .du-how, .du-band.slim .du-how { font-size: 13px; line-height: 1.1; }
+  .du-band.slim { height: 104px; padding: 12px 16px; }
+  .du-band.slim .du-num strong { font-size: 42px; } .du-band.slim .du-num strong.word { font-size: 26px; }
+  .du-band.slim .du-team { letter-spacing: 0.03em; }
   .du-lines { justify-content: flex-start; }
   .du-face { padding: 18px 12px; }
   .du-row { gap: 8px; }
