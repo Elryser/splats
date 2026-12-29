@@ -5289,7 +5289,14 @@
       "normKills": "{n} eliminazioni. In questo ruolo, la media dei giocatori che incontri è {m}.",
       "normQuiet": "{n} eliminazioni. In questo ruolo, la media dei giocatori che incontri è {m}.",
       "normSp": "{n} speciali. In questo ruolo, la media dei giocatori che incontri è {m}.",
-      "normSpGood": "{n} speciali. In questo ruolo, la media dei giocatori che incontri è {m}."
+      "normSpGood": "{n} speciali. In questo ruolo, la media dei giocatori che incontri è {m}.",
+      "farBack": "{n} morti su {of} oltre il centro.",
+      "sameSpot": "{n} morti su {of} nello stesso punto.",
+      "sameWay": "{n} rientri su {of} per la stessa strada.",
+      "homeStay": "{p}% del tempo nel tuo primo terzo dello scenario.",
+      "still": "{n} volte oltre {sec} s senza muoverti.",
+      "deep": "{p}% del tempo nel loro lato, senza cadere più del solito.",
+      "backSafe": "Nessuna delle tue {n} morti oltre il centro."
     },
     "tradedT": "Scambiate",
     "byYou": "Da te",
@@ -5364,7 +5371,12 @@
       "hitYou": "Quando parte una loro speciale, prima arretra, poi rispondi.|Individua le due speciali che ti costano di più e decidi in anticipo dove ripararti.|Tieni un muro o un blocco tra te e loro quando brilla una delle loro icone.",
       "normDeaths": "Guarda le morti una per una e classificale: troppo avanti, troppo da solo o troppa fretta?|Due in meno sono circa venti secondi in più in quattro.|Scegli un solo tipo di morte da togliere nella prossima partita.",
       "normQuiet": "Cerca gli avversari già colpiti o già occupati: sono i più facili.|Resta più vicino allo scontro, un passo dietro chi apre.|Aspetta che sparino a un altro, poi spara.",
-      "normSp": "Colora in ogni tempo morto: è quello che riempie l'indicatore, più dei duelli.|Ogni morte ne toglie una parte. Restare in vita è già caricare.|Al rientro, riempi la tua metà dello scenario prima di tornare allo scontro."
+      "normSp": "Colora in ogni tempo morto: è quello che riempie l'indicatore, più dei duelli.|Ogni morte ne toglie una parte. Restare in vita è già caricare.|Al rientro, riempi la tua metà dello scenario prima di tornare allo scontro.",
+      "farBack": "La tua arma tiene da lontano: resta una linea dietro ai compagni, il primo urto lo prendono loro.|Avanza solo quando tre avversari sono a terra. Prima, la tua gittata basta dal tuo lato.",
+      "sameSpot": "Lì ti aspettano. Passa altrove le prossime due volte, anche se è più lungo.|Prima di tornarci, lancia una bomba o dell'inchiostro: saprai se qualcuno tiene il posto.",
+      "sameWay": "Gli avversari hanno un solo angolo da sorvegliare. Cambia uscita una volta su due.|Guarda la mappa mentre rientri: parti dal lato dove non c'è nessuno.",
+      "homeStay": "La tua arma serve davanti: appena la base è inchiostrata una volta, lasciala e raggiungi il centro.|L'inchiostro in base può aspettare. Al centro dai fastidio a quattro giocatori, un angolo colorato a casa a nessuno.",
+      "still": "Un posto tenuto troppo a lungo è un posto conosciuto. Muoviti appena hai sparato o ti hanno visto.|Aspetti qualcosa? Intanto inchiostra attorno: la speciale sale e la via d'uscita è pronta."
     },
     "well": "Quello che ha funzionato",
     "team": "Squadra",
@@ -5629,6 +5641,14 @@
       "zone": "blocca una zona",
       "far": "tiene da lontano",
       "cover": "avanza al riparo"
+    },
+    "place": {
+      "title": "Sullo scenario",
+      "mid": "Centro",
+      "help": "dal percorso",
+      "home": "Lato proprio",
+      "away": "Lato avversario",
+      "falls": "Morti: {a} nel lato proprio, {b} al centro, {c} nel lato avversario."
     }
   },
   "role": {

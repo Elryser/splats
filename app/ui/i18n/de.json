@@ -5289,7 +5289,14 @@
       "normKills": "{n} Erledigungen. Spieler in dieser Rolle, denen du begegnest, haben im Schnitt {m}.",
       "normQuiet": "{n} Erledigungen. Spieler in dieser Rolle, denen du begegnest, haben im Schnitt {m}.",
       "normSp": "{n} Spezialwaffen. Spieler in dieser Rolle, denen du begegnest, haben im Schnitt {m}.",
-      "normSpGood": "{n} Spezialwaffen. Spieler in dieser Rolle, denen du begegnest, haben im Schnitt {m}."
+      "normSpGood": "{n} Spezialwaffen. Spieler in dieser Rolle, denen du begegnest, haben im Schnitt {m}.",
+      "farBack": "{n} von {of} Toden jenseits der Mitte.",
+      "sameSpot": "{n} von {of} Toden an derselben Stelle.",
+      "sameWay": "{n} von {of} Rückwegen über denselben Weg.",
+      "homeStay": "{p} % der Zeit im eigenen ersten Drittel der Arena.",
+      "still": "{n}-mal länger als {sec} s nicht bewegt.",
+      "deep": "{p} % der Zeit auf der Gegnerseite, ohne öfter zu fallen als sonst.",
+      "backSafe": "Keiner deiner {n} Tode jenseits der Mitte."
     },
     "tradedT": "Vergolten",
     "byYou": "Von dir",
@@ -5364,7 +5371,12 @@
       "hitYou": "Wenn drüben eine Spezialwaffe kommt: erst zurück, dann antworten.|Finde die zwei Spezialwaffen, die dich am meisten kosten, und leg vorher fest, wo du Deckung suchst.|Halte eine Wand oder einen Block zwischen dir und ihnen, wenn eines ihrer Symbole leuchtet.",
       "normDeaths": "Schau dir die Tode einzeln an und sortiere sie: zu weit vorne, zu allein oder zu hastig?|Zwei weniger bedeuten ungefähr zwanzig Sekunden mehr zu viert.|Such dir eine einzige Todesart aus, die im nächsten Kampf wegfallen soll.",
       "normQuiet": "Such Gegner, die schon getroffen oder beschäftigt sind: Das sind die leichtesten.|Bleib näher am Gefecht, einen Schritt hinter dem, der eröffnet.|Warte, bis sie auf jemand anderen schießen, dann schieß.",
-      "normSp": "Färbe in jeder Pause: Das füllt die Anzeige, mehr als Duelle.|Jeder Tod nimmt einen Teil weg. Am Leben bleiben heißt schon laden.|Fülle nach der Rückkehr deine Hälfte der Arena, bevor du ins Gefecht gehst."
+      "normSp": "Färbe in jeder Pause: Das füllt die Anzeige, mehr als Duelle.|Jeder Tod nimmt einen Teil weg. Am Leben bleiben heißt schon laden.|Fülle nach der Rückkehr deine Hälfte der Arena, bevor du ins Gefecht gehst.",
+      "farBack": "Deine Waffe hält aus der Ferne: Bleib eine Linie hinter deinem Team, es fängt den ersten Stoß ab.|Rück erst vor, wenn drei Gegner liegen. Vorher reicht deine Reichweite von deiner Seite.",
+      "sameSpot": "Dort warten sie auf dich. Geh die nächsten zwei Male anders, auch wenn es länger dauert.|Wirf vorher eine Bombe oder Tinte hin: Dann weißt du, ob jemand die Stelle hält.",
+      "sameWay": "Der Gegner muss nur einen Winkel beobachten. Nimm jedes zweite Mal einen anderen Ausgang.|Schau beim Zurückkommen auf die Karte: Geh auf der Seite los, wo niemand steht.",
+      "homeStay": "Deine Waffe gehört nach vorn: Ist die Basis einmal gefärbt, lass sie und geh in die Mitte.|Die Farbe in der Basis kann warten. In der Mitte störst du vier Gegner, eine gefärbte Ecke zu Hause keinen.",
+      "still": "Ein zu lange gehaltener Platz ist bekannt. Beweg dich, sobald du geschossen hast oder gesehen wurdest.|Du wartest? Färbe solange um dich herum: Deine Spezialwaffe lädt und dein Rückweg steht."
     },
     "well": "Was geklappt hat",
     "team": "Team",
@@ -5629,6 +5641,14 @@
       "zone": "macht einen Bereich dicht",
       "far": "hält aus der Ferne",
       "cover": "rückt hinter Deckung vor"
+    },
+    "place": {
+      "title": "Auf der Arena",
+      "mid": "Mitte",
+      "help": "nach dem Laufweg",
+      "home": "Eigene Seite",
+      "away": "Gegnerseite",
+      "falls": "Tode: {a} auf der eigenen Seite, {b} in der Mitte, {c} auf der Gegnerseite."
     }
   },
   "role": {

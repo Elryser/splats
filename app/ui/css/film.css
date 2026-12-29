@@ -253,6 +253,7 @@
 .fm-phase strong { margin-right: 8px; }
 .fm-phase .fm-share { height: 10px; margin: 0; }
 .fm-phases p { margin: 0; font-size: 14px; }
+.fm-places { margin-top: 12px; } .fm-places .fm-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; } .fm-places .pl-us { background: var(--win); } .fm-places .pl-even { background: var(--border-strong); } .fm-places .pl-them { background: var(--loss); }
 .fm-twins li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
 .fm-twins .won strong { color: var(--win); }
 .fm-twins .lost strong { color: var(--loss); }

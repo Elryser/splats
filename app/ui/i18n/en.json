@@ -5289,7 +5289,14 @@
       "normKills": "{n} splats. In this role, the players you meet average {m}.",
       "normQuiet": "{n} splats. In this role, the players you meet average {m}.",
       "normSp": "{n} specials. In this role, the players you meet average {m}.",
-      "normSpGood": "{n} specials. In this role, the players you meet average {m}."
+      "normSpGood": "{n} specials. In this role, the players you meet average {m}.",
+      "farBack": "{n} deaths out of {of} past the middle.",
+      "sameSpot": "{n} deaths out of {of} in the same place.",
+      "sameWay": "{n} ways back out of {of} along the same path.",
+      "homeStay": "{p}% of the time on your own first third of the stage.",
+      "still": "{n} times over {sec} s without moving.",
+      "deep": "{p}% of the time on their side, without falling more than usual.",
+      "backSafe": "None of your {n} deaths past the middle."
     },
     "tradedT": "Traded",
     "byYou": "By you",
@@ -5364,7 +5371,12 @@
       "hitYou": "When one of their specials goes off, step back first, answer next.|Find the two specials that cost you most, and decide beforehand where to take cover.|Keep a wall or a block between them and you while one of their icons shines.",
       "normDeaths": "Look at the deaths one by one and sort them: too far forward, too alone, or too hurried?|Two fewer is about twenty more seconds as four.|Choose one single kind of death to remove in the next match.",
       "normQuiet": "Look for opponents already hit or already busy: they are the easiest.|Stay closer to the fight, one step behind whoever opens.|Wait until they shoot at somebody else, then shoot.",
-      "normSp": "Ink in every quiet moment: that is what fills the gauge, more than duels.|Each death takes a part of it away. Staying alive is already charging.|Once back, fill your half of the map before joining the fight."
+      "normSp": "Ink in every quiet moment: that is what fills the gauge, more than duels.|Each death takes a part of it away. Staying alive is already charging.|Once back, fill your half of the map before joining the fight.",
+      "farBack": "Your weapon holds from afar: stay a line behind your teammates, they take the first hit.|Move up only once three of them are down. Before that, your range is enough from your side.",
+      "sameSpot": "They wait for you there. Go another way the next two times, even if it is longer.|Before going back, throw a bomb or some ink: you will know whether somebody holds it.",
+      "sameWay": "They have a single angle to watch. Take another way out every other time.|Look at the map while you come back: leave on the side where nobody stands.",
+      "homeStay": "Your weapon is for the front: once the base is inked, leave it and join the middle.|Ink at home can wait. Standing in the middle bothers four players, a painted corner at home bothers none.",
+      "still": "A place held for too long is a place they know. Move as soon as you have shot or been seen.|Waiting for something? Ink around you meanwhile: your special charges and your way out is ready."
     },
     "well": "What worked",
     "team": "Team",
@@ -5629,6 +5641,14 @@
       "zone": "shuts a place",
       "far": "holds from afar",
       "cover": "moves behind a cover"
+    },
+    "place": {
+      "title": "On the stage",
+      "mid": "Middle",
+      "help": "from the way taken",
+      "home": "Own side",
+      "away": "Far side",
+      "falls": "Deaths: {a} on their own side, {b} in the middle, {c} on the far side."
     }
   },
   "role": {

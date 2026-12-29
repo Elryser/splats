@@ -5289,7 +5289,14 @@
       "normKills": "{n} derribos. En este puesto, la media de los jugadores que te cruzas es {m}.",
       "normQuiet": "{n} derribos. En este puesto, la media de los jugadores que te cruzas es {m}.",
       "normSp": "{n} especiales. En este puesto, la media de los jugadores que te cruzas es {m}.",
-      "normSpGood": "{n} especiales. En este puesto, la media de los jugadores que te cruzas es {m}."
+      "normSpGood": "{n} especiales. En este puesto, la media de los jugadores que te cruzas es {m}.",
+      "farBack": "{n} muertes de {of} más allá del centro.",
+      "sameSpot": "{n} muertes de {of} en el mismo sitio.",
+      "sameWay": "{n} regresos de {of} por el mismo camino.",
+      "homeStay": "El {p} % del tiempo en tu primer tercio del escenario.",
+      "still": "{n} veces más de {sec} s sin moverte.",
+      "deep": "El {p} % del tiempo en su lado, sin caer más de lo normal.",
+      "backSafe": "Ninguna de tus {n} muertes más allá del centro."
     },
     "tradedT": "Vengadas",
     "byYou": "Por ti",
@@ -5364,7 +5371,12 @@
       "hitYou": "Cuando sale un especial enfrente, primero retrocede y luego responde.|Localiza los dos especiales que más te cuestan y decide de antemano dónde cubrirte.|Mantén un muro o un bloque entre ellos y tú cuando brille uno de sus iconos.",
       "normDeaths": "Mira las muertes una a una y clasifícalas: ¿demasiado adelantado, demasiado solo o con demasiada prisa?|Dos menos son unos veinte segundos más con cuatro.|Elige un solo tipo de muerte para quitarlo en el próximo combate.",
       "normQuiet": "Busca a los rivales ya tocados o ya ocupados: son los más fáciles.|Quédate más cerca de la pelea, un paso detrás de quien abre.|Espera a que disparen a otro y entonces dispara.",
-      "normSp": "Entinta en cada tiempo muerto: es lo que llena el medidor, más que los duelos.|Cada muerte quita una parte. Seguir en vida ya es cargar.|Al volver, llena tu mitad del mapa antes de unirte a la pelea."
+      "normSp": "Entinta en cada tiempo muerto: es lo que llena el medidor, más que los duelos.|Cada muerte quita una parte. Seguir en vida ya es cargar.|Al volver, llena tu mitad del mapa antes de unirte a la pelea.",
+      "farBack": "Tu arma controla desde lejos: quédate una línea por detrás de tus compañeros, ellos reciben el primer golpe.|Avanza solo cuando haya tres rivales abatidos. Antes, tu alcance basta desde tu lado.",
+      "sameSpot": "Te esperan ahí. Ve por otro sitio las dos próximas veces, aunque sea más largo.|Antes de volver, lanza una bomba o tinta: sabrás si alguien defiende el lugar.",
+      "sameWay": "Los rivales solo tienen un ángulo que vigilar. Cambia de salida una de cada dos veces.|Mira el mapa mientras vuelves: sal por el lado donde no haya nadie.",
+      "homeStay": "Tu arma sirve delante: en cuanto la base esté entintada una vez, déjala y ve al centro.|La tinta de casa puede esperar. En el centro molestas a cuatro jugadores; un rincón pintado en casa, a ninguno.",
+      "still": "Un sitio mantenido demasiado tiempo es un sitio conocido. Muévete en cuanto dispares o te vean.|¿Esperas algo? Entinta alrededor mientras tanto: tu especial sube y tu salida queda lista."
     },
     "well": "Lo que ha funcionado",
     "team": "Equipo",
@@ -5629,6 +5641,14 @@
       "zone": "bloquea una zona",
       "far": "controla desde lejos",
       "cover": "avanza a cubierto"
+    },
+    "place": {
+      "title": "En el escenario",
+      "mid": "Centro",
+      "help": "según el recorrido",
+      "home": "Lado propio",
+      "away": "Lado rival",
+      "falls": "Muertes: {a} en el lado propio, {b} en el centro, {c} en el lado rival."
     }
   },
   "role": {

@@ -8,7 +8,8 @@ import { aliveSteps, battles, deathsOf, fights, gaugeAt, left, placeOf, specials
 import { against, findings, pick, runs, wording } from "../vision/coach.js";
 import { PLAIN, situations } from "../vision/situations.js";
 import { clipType, fileName, joined, recordClip, save } from "../film_clip.js";
-import { num } from "./common.js";
+import { num, pct } from "./common.js";
+import { AWAY, HOME, placeFindings, whereabouts } from "../vision/whereabouts.js";
 import { AFTER, BEFORE } from "../film_player.js";
 import { glyph } from "../glyphs.js";
 import { nameTag } from "../name_tag.js";
@@ -248,7 +249,24 @@ export function told(x, key, name) {
   return { fact, advice: all[wording(key, x.id, all.length)] };
 }
 /** What was found for a player and the team. @param {any} d what /api/film/<match> gives */
-export const found = (d, who) => findings({ ...d.film, eyes: cast(d).eyes(who) }, who, d.outcome, { players: d.players, norms: d.norms });
+export const found = (d, who) => {
+  const list = findings({ ...d.film, eyes: cast(d).eyes(who) }, who, d.outcome, { players: d.players, norms: d.norms }), w = placesOf(d, who);
+  return w ? [...list, ...placeFindings(w, cast(d).player(who)?.role ?? null)].sort((a, b) => b.weight - a.weight) : list;
+};
+/** Where this player was during the match (1.9.6), when their way was read and the plan of the map is there (`d.ground`, put by the page). */
+export function placesOf(d, who) {
+  const trail = d.trails?.[who], k = placeOf(d.film, who);
+  return d.ground && trail?.length && k !== null ? whereabouts(trail, d.ground, d.film, k) : null;
+}
+/** The three parts of the map and the time spent in each, with where they fell. */
+export function placeRow(d, who) {
+  const w = placesOf(d, who);
+  if (!w || w.sec < 40) return null;
+  const parts = [["us", "home"], ["even", "mid"], ["them", "away"]], n = (from, to) => w.falls.filter((x) => x.p >= from && x.p < to).length;
+  return h("div", { class: "fm-phases fm-places" }, h("div", { class: "fm-phase" }, h("div", {}, h("strong", {}, t("film.place.title")), h("span", { class: "muted" }, t("film.place.help"))),
+    share(parts.map(([c, key]) => ({ v: w[key], c }))), h("span", { class: "num" }, "")), h("p", { class: "fm-legend" }, parts.map(([c, key]) => h("span", {}, h("i", { class: `pl-${c}` }), `${t(`film.place.${key}`)} ${pct(w[key] / w.sec)}`))),
+    w.falls.length ? h("p", { class: "muted" }, t("film.place.falls", { a: n(-9, HOME), b: n(HOME, AWAY), c: n(AWAY, 9) })) : null);
+}
 
 /** What to work on, for the team and for the player chosen, each with a button that plays the moments that show it; then what went well.
  * `play(parts)`: how many of these moments were filmed, and what plays them; null when none was. */

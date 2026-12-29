@@ -5289,7 +5289,14 @@
       "normKills": "{n} éliminations. À ce poste, la moyenne des joueurs que tu croises est de {m}.",
       "normQuiet": "{n} éliminations. À ce poste, la moyenne des joueurs que tu croises est de {m}.",
       "normSp": "{n} spéciaux. À ce poste, la moyenne des joueurs que tu croises est de {m}.",
-      "normSpGood": "{n} spéciaux. À ce poste, la moyenne des joueurs que tu croises est de {m}."
+      "normSpGood": "{n} spéciaux. À ce poste, la moyenne des joueurs que tu croises est de {m}.",
+      "farBack": "{n} morts sur {of} au-delà du milieu.",
+      "sameSpot": "{n} morts sur {of} au même endroit.",
+      "sameWay": "{n} retours sur {of} par le même chemin.",
+      "homeStay": "{p} % du temps sur ton premier tiers de terrain.",
+      "still": "{n} fois plus de {sec} s sans bouger.",
+      "deep": "{p} % du temps chez eux, sans tomber plus que d'habitude.",
+      "backSafe": "Aucune de tes {n} morts au-delà du milieu."
     },
     "tradedT": "Échangé",
     "byYou": "Par toi",
@@ -5364,7 +5371,12 @@
       "hitYou": "Quand un spécial part en face, recule d'abord, réponds ensuite.|Repère les deux spéciaux qui te coûtent le plus, et décide à l'avance où te mettre à l'abri.|Garde un mur ou un bloc entre eux et toi quand une de leurs icônes brille.",
       "normDeaths": "Regarde les morts une par une et classe-les : trop avancé, trop seul, ou trop pressé ?|Deux de moins, c'est à peu près vingt secondes de plus à quatre.|Choisis un seul type de mort à enlever au prochain match.",
       "normQuiet": "Cherche les adversaires déjà touchés ou déjà occupés : ce sont les plus faciles.|Reste plus près du combat, un cran derrière celui qui ouvre.|Attends qu'ils tirent sur un autre, puis tire.",
-      "normSp": "Encre à chaque temps mort : c'est ce qui remplit la jauge, plus que les duels.|Chaque mort en retire une partie. Rester en vie, c'est déjà charger.|Au retour, remplis ta moitié de map avant de rejoindre le combat."
+      "normSp": "Encre à chaque temps mort : c'est ce qui remplit la jauge, plus que les duels.|Chaque mort en retire une partie. Rester en vie, c'est déjà charger.|Au retour, remplis ta moitié de map avant de rejoindre le combat.",
+      "farBack": "Ton arme tient de loin : reste une ligne derrière tes équipiers, ils prennent le premier choc.|Avance seulement quand trois d'en face sont à terre. Avant, ta portée suffit depuis ton côté.",
+      "sameSpot": "Ils t'y attendent. Passe ailleurs les deux prochaines fois, même si c'est plus long.|Avant d'y retourner, envoie une bombe ou de l'encre : tu sauras si quelqu'un tient l'endroit.",
+      "sameWay": "En face, ils n'ont qu'un seul angle à surveiller. Change de sortie une fois sur deux.|Regarde la map pendant ton retour : pars du côté où il n'y a personne en face.",
+      "homeStay": "Ton arme sert devant : dès que la base est encrée une fois, laisse-la et rejoins le milieu.|L'encre de la base peut attendre. Une place au milieu gêne quatre joueurs, un coin encré chez toi n'en gêne aucun.",
+      "still": "Une place tenue trop longtemps est une place connue. Bouge dès que tu as tiré ou été vu.|Tu attends quelque chose ? Encre autour pendant ce temps : ton spécial monte et ta sortie est prête."
     },
     "well": "Ce qui a marché",
     "team": "Équipe",
@@ -5629,6 +5641,14 @@
       "zone": "bloque un endroit",
       "far": "tient de loin",
       "cover": "avance à couvert"
+    },
+    "place": {
+      "title": "Sur le terrain",
+      "mid": "Milieu",
+      "help": "d'après le trajet",
+      "home": "Côté base",
+      "away": "Côté adverse",
+      "falls": "Morts : {a} côté base, {b} au milieu, {c} côté adverse."
     }
   },
   "role": {

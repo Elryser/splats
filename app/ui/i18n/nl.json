@@ -5289,7 +5289,14 @@
       "normKills": "{n} uitschakelingen. In deze rol halen de spelers die je tegenkomt gemiddeld {m}.",
       "normQuiet": "{n} uitschakelingen. In deze rol halen de spelers die je tegenkomt gemiddeld {m}.",
       "normSp": "{n} specials. In deze rol halen de spelers die je tegenkomt gemiddeld {m}.",
-      "normSpGood": "{n} specials. In deze rol halen de spelers die je tegenkomt gemiddeld {m}."
+      "normSpGood": "{n} specials. In deze rol halen de spelers die je tegenkomt gemiddeld {m}.",
+      "farBack": "{n} van de {of} doden voorbij het midden.",
+      "sameSpot": "{n} van de {of} doden op dezelfde plek.",
+      "sameWay": "{n} van de {of} terugwegen langs dezelfde route.",
+      "homeStay": "{p}% van de tijd in je eigen eerste derde van de arena.",
+      "still": "{n} keer langer dan {sec} s stilgestaan.",
+      "deep": "{p}% van de tijd aan hun kant, zonder vaker uitgeschakeld te worden dan normaal.",
+      "backSafe": "Geen van je {n} doden voorbij het midden."
     },
     "tradedT": "Gewroken",
     "byYou": "Door jou",
@@ -5364,7 +5371,12 @@
       "hitYou": "Als er bij hen een special komt: eerst terug, dan antwoorden.|Zoek de twee specials die je het meest kosten en bepaal vooraf waar je dekking zoekt.|Houd een muur of blok tussen jou en hen als een van hun iconen oplicht.",
       "normDeaths": "Bekijk de doden één voor één en deel ze in: te ver naar voren, te alleen of te gehaast?|Twee minder is ongeveer twintig seconden langer met vier.|Kies één soort dood die je in het volgende gevecht wilt schrappen.",
       "normQuiet": "Zoek tegenstanders die al geraakt of al bezig zijn: dat zijn de makkelijkste.|Blijf dichter bij de confrontatie, een stap achter wie opent.|Wacht tot ze op een ander schieten en schiet dan.",
-      "normSp": "Inkt bij elke rustpauze: dat vult de meter, meer dan duels.|Elke dood haalt er een deel af. In leven blijven is al laden.|Vul na terugkeer jouw helft van de arena voor je weer gaat vechten."
+      "normSp": "Inkt bij elke rustpauze: dat vult de meter, meer dan duels.|Elke dood haalt er een deel af. In leven blijven is al laden.|Vul na terugkeer jouw helft van de arena voor je weer gaat vechten.",
+      "farBack": "Je wapen houdt van ver: blijf een lijn achter je team, zij vangen de eerste klap op.|Ga pas naar voren als er drie van hen uit zijn. Daarvoor volstaat je bereik vanaf jouw kant.",
+      "sameSpot": "Daar wachten ze je op. Ga de volgende twee keer ergens anders langs, ook al duurt het langer.|Gooi er eerst een bom of inkt heen: dan weet je of iemand de plek bezet.",
+      "sameWay": "Ze hoeven maar één hoek in de gaten te houden. Neem om de andere keer een andere uitgang.|Kijk op de kaart terwijl je terugkomt: vertrek aan de kant waar niemand staat.",
+      "homeStay": "Je wapen hoort voorin: zodra de basis één keer geïnkt is, laat haar en ga naar het midden.|Inkt thuis kan wachten. In het midden hinder je vier spelers, een geverfde hoek thuis niemand.",
+      "still": "Een plek die je te lang houdt, kennen ze. Beweeg zodra je hebt geschoten of gezien bent.|Wacht je ergens op? Inkt intussen om je heen: je special laadt en je uitweg is klaar."
     },
     "well": "Wat goed ging",
     "team": "Team",
@@ -5629,6 +5641,14 @@
       "zone": "sluit een plek af",
       "far": "houdt van ver vast",
       "cover": "rukt op achter dekking"
+    },
+    "place": {
+      "title": "In de arena",
+      "mid": "Midden",
+      "help": "volgens de route",
+      "home": "Eigen kant",
+      "away": "Overkant",
+      "falls": "Doden: {a} aan de eigen kant, {b} in het midden, {c} aan de overkant."
     }
   },
   "role": {

@@ -12,10 +12,11 @@ import { createPlayer } from "../film_player.js";
 import { footage } from "../footage.js";
 import { videoSetup } from "./video_setup.js";
 import { failure, followReading, readFilms, reading, stopReading } from "../film_queue.js";
-import { at, cast, clipMaker, deathItems, eight, fightItems, figures, killItems, momentList, moments, phaseRows, runItems, seen, sitItems, specialItems, timeline, workOn } from "./film_parts.js";
+import { at, cast, clipMaker, deathItems, eight, fightItems, figures, killItems, momentList, moments, phaseRows, placeRow, runItems, seen, sitItems, specialItems, timeline, workOn } from "./film_parts.js";
 import { eyesBar, viewPanel } from "./film_views.js";
 import { twinPanel } from "./film_twins.js";
 import { filmPlan, hasPlan, stagesWithPlan } from "./film_plan.js";
+import { planOf, stageNo } from "../plans.js";
 
 const NO_KEY = "splats.noVideos";
 const declined = () => {
@@ -57,6 +58,7 @@ export function filmBlock(ctx, m, o = {}) {
     d = next;
     const { film } = d, c = cast(d), notes = d.notes ?? [];
     tape = footage(d, { me: c.me, name: (w) => (w === "top" ? t("film.top") : c.name(w)) });
+    if (d.film && d.ground === undefined && Object.keys(d.trails ?? {}).length) ground(d);
     const { all, long } = tape;
     if (!d.readable || (!film && !all.length && !panel)) return invite();
     box.hidden = false;
@@ -101,9 +103,20 @@ export function filmBlock(ctx, m, o = {}) {
         player.run(list);
         player.scrollIntoView({ block: "nearest", behavior: "smooth" });
       } };
-    } : null), figures(who === c.me ? d.digest : seatFigures(d, who)), phaseRows(d.digest.phases), eight(d, who, look)] : null, film && d.own !== false && film.sure[0] === false && placeOf(film, c.me) !== null ? whoAmI() : null,
+    } : null), figures(who === c.me ? d.digest : seatFigures(d, who)), phaseRows(d.digest.phases), placeRow(d, who), eight(d, who, look)] : null, film && d.own !== false && film.sure[0] === false && placeOf(film, c.me) !== null ? whoAmI() : null,
       film && d.own !== false && d.video?.plays && pc ? h("p", { class: "fm-again" }, h("button", { type: "button", class: "btn-small", onClick: () => readFilms([m.key]) }, t("film.readAgain")), progress()) : null,
       film && d.own !== false && pc ? h("p", { class: "fm-again" }, dropFilm()) : null);
+  }
+
+  /** The two starts of the map: with them, the way of whoever films says where they were, and what to do about it (1.9.6). */
+  function ground(x) {
+    x.ground = null;
+    planOf(stageNo(x.stageId)).then((info) => {
+      const r = info?.rules[x.rule];
+      if (!r) return;
+      x.ground = { base: r.base, line: info.line };
+      if (d === x) draw(x);
+    }).catch(() => {});
   }
 
   /** One line, or everything. Shut, the recording stops and the plan goes away. */
