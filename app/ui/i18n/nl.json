@@ -2825,6 +2825,26 @@
     "scrim": {
       "t": "De scrim, van loting tot verslag",
       "x": "SPLATS loot de arena's, vinkt ze af zodra ze gespeeld zijn en rangschikt de rest. Aan het eind een afbeelding voor de coach, waarop de tegenstander nooit wordt genoemd."
+    },
+    "pick": {
+      "t": "Kies een video, hij wordt meteen gelezen",
+      "x": "Geen map meer in te stellen: pak een bestand op je pc. Het lezen start met de video, en SPLATS noemt de arena, de modus en de acht wapens al in de eerste seconden."
+    },
+    "trail": {
+      "t": "De plattegrond volgt je route",
+      "x": "SPLATS volgt de beweging van het beeld, ook zonder geopende kaart: je route op de plattegrond, waar je je tijd doorbrengt, en de doden die steeds op dezelfde plek vallen."
+    },
+    "eight": {
+      "t": "De acht spelers, één voor één",
+      "x": "Hun naam zoals het spel die schrijft, de special van hun wapen en hun rol, van voor tot achter. Is de kaart open, dan ook hun drie hoofdvermogens."
+    },
+    "tenmore": {
+      "t": "Tien situaties erbij",
+      "x": "Een backline die als eerste valt, een aanval zonder ruil, het team opgesloten in de basis, een afgewende knock-out: SPLATS vindt het moment. Na een set toont het ook welke specials goed samengaan."
+    },
+    "selfcount": {
+      "t": "De regie telt de set vanzelf",
+      "x": "Gekoppeld aan OBS ziet hij het begin en het einde van het gevecht, de arena en de modus, en geeft het punt aan het juiste team. Eén klik om te verbeteren of te annuleren."
     }
   },
   "studio": {

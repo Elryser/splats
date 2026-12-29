@@ -2825,6 +2825,26 @@
     "scrim": {
       "t": "Le scrim, du tirage au rapport",
       "x": "SPLATS tire les maps, les coche quand elles sont jouées et classe celles qui restent. À la fin, une image pour le coach, où l'adversaire n'est jamais nommé."
+    },
+    "pick": {
+      "t": "Choisis une vidéo, elle se lit aussitôt",
+      "x": "Plus de dossier à régler : prends un fichier sur ton PC. La lecture part avec la vidéo, et SPLATS dit la map, le mode et les huit armes dès les premières secondes."
+    },
+    "trail": {
+      "t": "Le plan suit ton chemin",
+      "x": "SPLATS suit le mouvement de l'image, même sans la map ouverte : ton trajet sur le plan, où tu passes ton temps, et les morts qui arrivent toujours au même endroit."
+    },
+    "eight": {
+      "t": "Les huit joueurs, un par un",
+      "x": "Leur nom comme le jeu l'écrit, le spécial de leur arme et leur poste, du front jusqu'au back. Quand la map est ouverte, leurs trois bonus principaux aussi."
+    },
+    "tenmore": {
+      "t": "Dix situations de plus",
+      "x": "Un back qui tombe en premier, une entrée sans échange, l'équipe enfermée à la base, un KO évité : SPLATS trouve le moment. Après un set, il montre aussi les spéciaux qui vont bien ensemble."
+    },
+    "selfcount": {
+      "t": "La régie compte le set toute seule",
+      "x": "Reliée à OBS, elle voit le début et la fin du match, la map et le mode, puis ajoute le point à la bonne équipe. Un clic suffit pour corriger ou annuler."
     }
   },
   "studio": {

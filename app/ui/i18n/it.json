@@ -2825,6 +2825,26 @@
     "scrim": {
       "t": "Lo scrim, dal sorteggio al rapporto",
       "x": "SPLATS estrae gli scenari, li spunta quando sono giocati e ordina quelli rimasti. Alla fine, un'immagine per il coach in cui l'avversario non è mai nominato."
+    },
+    "pick": {
+      "t": "Scegli un video, si legge subito",
+      "x": "Niente cartelle da impostare: prendi un file dal tuo PC. La lettura parte con il video, e SPLATS dice lo scenario, la modalità e le otto armi già nei primi secondi."
+    },
+    "trail": {
+      "t": "La pianta segue il tuo percorso",
+      "x": "SPLATS segue il movimento dell'immagine, anche senza aprire la mappa: il tuo percorso sulla pianta, dove passi il tempo e le morti che arrivano sempre nello stesso punto."
+    },
+    "eight": {
+      "t": "Gli otto giocatori, uno per uno",
+      "x": "Il loro nome come lo scrive il gioco, la speciale della loro arma e il loro ruolo, dalla prima linea alla retroguardia. Con la mappa aperta, anche le tre abilità principali."
+    },
+    "tenmore": {
+      "t": "Dieci situazioni in più",
+      "x": "Una retroguardia che cade per prima, un'entrata senza scambio, la squadra chiusa in base, un KO evitato: SPLATS trova il momento. Dopo un set mostra anche le speciali che funzionano bene insieme."
+    },
+    "selfcount": {
+      "t": "La regia conta il set da sola",
+      "x": "Collegata a OBS, vede l'inizio e la fine della partita, lo scenario e la modalità, poi aggiunge il punto alla squadra giusta. Basta un clic per correggere o annullare."
     }
   },
   "studio": {

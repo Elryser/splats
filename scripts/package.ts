@@ -140,6 +140,25 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.9.6
+- Lire une vidéo : choisis le fichier sur ton PC, ou glisse-le dans la page. La lecture part avec la vidéo, depuis le début, et SPLATS dit
+  la map, le mode et les huit armes dès les premières secondes. Les dossiers restent là pour qui les préfère.
+- Le plan ne clignote plus. SPLATS suit celui qui filme au mouvement de l'image, sans que la map soit ouverte : son trajet, où il passe
+  son temps, les morts qui arrivent toujours au même endroit. C'est une estimation (une ligne du stand environ), et après un grand saut
+  SPLATS attend le retour à la base. Les autres joueurs apparaissent là où ils tombent.
+- Un match de ton historique : son film est replié, il s'ouvre quand tu cliques dessus.
+- Matchs regardés : supprime ceux que tu veux, un par un ou plusieurs à la fois, avec quelques secondes pour annuler.
+- Les huit joueurs : leur nom comme le jeu l'écrit, lu sur la map ouverte et sur les bandes d'élimination. SPLATS l'écrit en toutes
+  lettres quand il l'a appris dans deux de tes matchs, ou quand tu l'as tapé une fois. Leurs trois bonus principaux aussi, quand la map est ouverte.
+- Les spéciaux : celui de chaque arme, nommé sur la frise et dans les situations.
+- Les postes : selon l'arme et son kit, comme les joueurs de compétition les jouent, et plus selon la seule portée. Tu peux toujours changer.
+- Dix situations de plus : un back qui tombe en premier, un combat pris sans lui, une entrée sans échange, un combat gagné malgré leurs
+  spéciaux, un joueur qui tient seul, l'équipe enfermée à la base, une zone gardée, un KO évité, une reprise à plusieurs spéciaux, des
+  spéciaux prêts et pas lancés.
+- Bilan d'un set regardé : chaque joueur, quelle que soit son arme, et les spéciaux qui vont bien ensemble.
+- Régie OBS : « Le match compté tout seul ». SPLATS lit ton jeu dans OBS, remplit la map et le mode, montre qui est en vie et le compteur,
+  change d'écran et ajoute le point à la fin. Un clic pour dire « C'est l'inverse » ou « Ne pas compter ». Coupé tant que tu ne l'allumes pas.
+
 NOUVEAU DANS LA 1.9.5
 - Tes vidéos : montre à SPLATS le dossier où OBS (ou ta carte d'acquisition) enregistre, dans Réglages, Vidéos. Chaque match retrouve
   la sienne à son heure. Rien n'est copié, rien n'est envoyé.

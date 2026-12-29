@@ -2825,6 +2825,26 @@
     "scrim": {
       "t": "The scrim, from the draw to the report",
       "x": "SPLATS draws the maps, ticks them once played and ranks those that are left. At the end, an image for the coach, where the opponent is never named."
+    },
+    "pick": {
+      "t": "Pick a video, it is read at once",
+      "x": "No folder to set up: take a file on your PC. The reading starts with the video, and SPLATS tells the map, the mode and the eight weapons within the first seconds."
+    },
+    "trail": {
+      "t": "The plan follows your way",
+      "x": "SPLATS follows the movement of the picture, even without the map open: your way on the plan, where you spend your time, and the deaths that always happen in the same place."
+    },
+    "eight": {
+      "t": "The eight players, one by one",
+      "x": "Their name as the game writes it, their weapon's special and their role, from the front to the back. When the map is opened, their three main abilities too."
+    },
+    "tenmore": {
+      "t": "Ten more situations",
+      "x": "A backline falling first, an entry without a trade, the team locked in its base, a knockout avoided: SPLATS finds the moment. After a set, it also shows the specials that go well together."
+    },
+    "selfcount": {
+      "t": "The studio counts the set by itself",
+      "x": "Linked to OBS, it sees the start and the end of the match, the map and the mode, then adds the point to the right team. One click corrects or cancels it."
     }
   },
   "studio": {

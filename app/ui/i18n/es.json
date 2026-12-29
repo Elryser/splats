@@ -2825,6 +2825,26 @@
     "scrim": {
       "t": "El scrim, del sorteo al informe",
       "x": "SPLATS sortea los mapas, los marca cuando se han jugado y ordena los que quedan. Al final, una imagen para el coach en la que nunca se nombra al rival."
+    },
+    "pick": {
+      "t": "Elige un vídeo y se lee al momento",
+      "x": "Sin carpetas que configurar: coge un archivo de tu PC. La lectura empieza con el vídeo, y SPLATS dice el escenario, el modo y las ocho armas en los primeros segundos."
+    },
+    "trail": {
+      "t": "El plano sigue tu recorrido",
+      "x": "SPLATS sigue el movimiento de la imagen, incluso sin abrir el mapa: tu recorrido en el plano, dónde pasas el tiempo y las muertes que llegan siempre en el mismo sitio."
+    },
+    "eight": {
+      "t": "Los ocho jugadores, uno a uno",
+      "x": "Su nombre tal como lo escribe el juego, el especial de su arma y su puesto, de la vanguardia a la retaguardia. Con el mapa abierto, también sus tres habilidades principales."
+    },
+    "tenmore": {
+      "t": "Diez situaciones más",
+      "x": "Una retaguardia que cae primero, una entrada sin intercambio, el equipo encerrado en la base, un KO evitado: SPLATS encuentra el momento. Tras un set, muestra también los especiales que combinan bien."
+    },
+    "selfcount": {
+      "t": "La realización cuenta el set sola",
+      "x": "Conectada a OBS, ve el principio y el final de la partida, el escenario y el modo, y suma el punto al equipo correcto. Un clic basta para corregir o anular."
     }
   },
   "studio": {

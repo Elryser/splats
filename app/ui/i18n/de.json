@@ -2825,6 +2825,26 @@
     "scrim": {
       "t": "Der Scrim, von der Auslosung bis zum Bericht",
       "x": "SPLATS lost die Arenen aus, hakt sie nach dem Spielen ab und sortiert die übrigen. Am Ende gibt es ein Bild für den Coach, auf dem der Gegner nie genannt wird."
+    },
+    "pick": {
+      "t": "Video wählen, und es wird gleich gelesen",
+      "x": "Kein Ordner mehr einzustellen: Nimm eine Datei von deinem PC. Das Lesen startet mit dem Video, und SPLATS nennt Arena, Modus und die acht Waffen schon in den ersten Sekunden."
+    },
+    "trail": {
+      "t": "Der Plan folgt deinem Weg",
+      "x": "SPLATS folgt der Bewegung des Bildes, auch ohne geöffnete Karte: dein Weg auf dem Plan, wo du deine Zeit verbringst, und die Tode, die immer an derselben Stelle passieren."
+    },
+    "eight": {
+      "t": "Die acht Spieler im Einzelnen",
+      "x": "Ihr Name, wie ihn das Spiel schreibt, die Spezialwaffe und ihre Rolle, von vorne bis hinten. Ist die Karte geöffnet, auch ihre drei Haupteffekte."
+    },
+    "tenmore": {
+      "t": "Zehn weitere Situationen",
+      "x": "Ein Back, der zuerst fällt, ein Vorstoß ohne Tausch, das Team in der Basis eingesperrt, ein verhindertes K.o.: SPLATS findet den Moment. Nach einem Set zeigt es auch, welche Spezialwaffen gut zusammenpassen."
+    },
+    "selfcount": {
+      "t": "Die Regie zählt das Set von allein",
+      "x": "Mit OBS verbunden sieht sie Anfang und Ende des Matches, Arena und Modus und gibt dem richtigen Team den Punkt. Ein Klick genügt zum Korrigieren oder Zurücknehmen."
     }
   },
   "studio": {
