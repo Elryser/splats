@@ -5799,7 +5799,8 @@
     "nothing": "Plus rien à signaler jusqu'à la fin.",
     "here": "À travailler, c'est ici",
     "kept": "Tu viens de regarder un match qui n'est pas dans ton historique.",
-    "keep": "Le garder et le lire"
+    "keep": "Le garder et le lire",
+    "playLine": "Tu joues : rien ne s'affiche avant la fin."
   },
   "wmap": {
     "help": "Touche une case pour choisir ton arme sur cette map. La page Rotations te la rappelle.",
@@ -6207,5 +6208,25 @@
     "gearHelp": "Les trois bonus principaux, lus quand la map est ouverte.",
     "kds": "Élim. {k} · Morts {d} · Spéciaux {s}",
     "ds": "Morts {d} · Spéciaux {s}"
+  },
+  "now": {
+    "title": "À l'instant",
+    "wait": "SPLATS reconnaît les huit armes…",
+    "away": "La carte est ouverte, ou l'image montre autre chose. SPLATS reprend dès que le match revient.",
+    "left": "Équipe de gauche",
+    "right": "Équipe de droite",
+    "down": "{name} tombe",
+    "downLost": "{name} tombe, spécial perdu",
+    "ready": "{name} : spécial prêt",
+    "used": "{name} lance {special}",
+    "usedAny": "{name} lance son spécial",
+    "wipe": "{team} : les quatre à terre",
+    "hold_zones": "{team} : zone prise",
+    "hold_tower": "{team} : tour prise",
+    "hold_rainmaker": "{team} : Bazookarpe pris",
+    "hold_clams": "{team} : panier d'en face ouvert",
+    "free": "{team} : objectif perdu",
+    "free_clams": "{team} : panier d'en face refermé",
+    "lead": "{team} passe devant"
   }
 }

@@ -5799,7 +5799,8 @@
     "nothing": "Bis zum Ende nichts Besonderes mehr.",
     "here": "Genau hier kannst du dich verbessern",
     "kept": "Du hast gerade einen Kampf angesehen, der nicht in deinem Verlauf ist.",
-    "keep": "Behalten und lesen"
+    "keep": "Behalten und lesen",
+    "playLine": "Du spielst gerade: Vor dem Ende wird nichts angezeigt."
   },
   "wmap": {
     "help": "Tippe ein Feld an, um deine Waffe für diese Arena zu wählen. Die Seite Rotationen erinnert dich daran.",
@@ -6207,5 +6208,25 @@
     "gearHelp": "Die drei Haupteffekte, gelesen, wenn die Karte geöffnet ist.",
     "kds": "Kills {k} · Tode {d} · Spezial {s}",
     "ds": "Tode {d} · Spezial {s}"
+  },
+  "now": {
+    "title": "Gerade eben",
+    "wait": "SPLATS erkennt die acht Waffen…",
+    "away": "Die Karte ist offen, oder das Bild zeigt etwas anderes. SPLATS macht weiter, sobald der Kampf wieder da ist.",
+    "left": "Linkes Team",
+    "right": "Rechtes Team",
+    "down": "{name} fällt",
+    "downLost": "{name} fällt, Spezialwaffe verloren",
+    "ready": "{name}: Spezialwaffe bereit",
+    "used": "{name} setzt {special} ein",
+    "usedAny": "{name} setzt die Spezialwaffe ein",
+    "wipe": "{team}: alle vier am Boden",
+    "hold_zones": "{team}: Zone erobert",
+    "hold_tower": "{team}: Turm übernommen",
+    "hold_rainmaker": "{team}: Goldfisch geschnappt",
+    "hold_clams": "{team}: gegnerischer Korb offen",
+    "free": "{team}: Ziel verloren",
+    "free_clams": "{team}: gegnerischer Korb wieder zu",
+    "lead": "{team}: in Führung"
   }
 }

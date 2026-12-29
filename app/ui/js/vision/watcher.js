@@ -26,9 +26,11 @@ const JUDGES = 30, TWICE = 0.5;
 /** Pictures of a part already seen that must agree with what was read before it is believed to be the same match, and the share of them. */
 const COMPARED = 24, AGREE = 0.6;
 /** How much the icons look like those of the match: from here on they are, up to there they are another match's. Measured: 0.6 at least, 0.35 at most. */
-const OURS = 0.5, OTHERS = 0.4;
+const OURS = 0.5, OTHERS = 0.47;
 /** A film shorter than this is a glimpse. */
 const GLIMPSE = 25;
+/** Pictures from which a match can be shown. */
+const ENOUGH = 6;
 /** The clock shows the same second for longer than this: the video is on pause. */
 const STILL = 1.5;
 /** The very same picture for this long with the time up: the video stopped on its last one (1.9.7). */
@@ -95,6 +97,8 @@ export class Watcher {
     /** When the strip was last there, and when the clock last changed, in seconds of this PC. */
     this.lastSeen = -1e9;
     this.moved = -1e9;
+    /** Pictures since then: few of them say nothing of a pause, the PC may only be slow. */
+    this.held = 0;
     /** The clock waits before the start; when the last match ended. */
     this.waits = false;
     this.over = -1e9;
@@ -151,7 +155,8 @@ export class Watcher {
     const f = this.flow.add(wall, sec, () => this.same(strip, sec));
     if (sec !== null) {
       this.lastSeen = wall;
-      if (sec !== had) this.moved = wall;
+      this.held++;
+      if (sec !== had) this.moved = wall, this.held = 0;
     }
     this.waits = (sec === 300 || sec === 180) && !this.cur?.running;
     if (f?.jump === "new") {
@@ -159,12 +164,14 @@ export class Watcher {
       this.fresh();
     }
     if (!f) return sec !== null;
-    this.again = f.again && !!this.cur;
+    if (f.jump) this.eyes.elsewhere();
+    // Wound back to what nobody has read yet: it is not "again".
+    this.again = f.again && !!this.cur && this.tracker.had(f.t);
     // Seen before, or on pause: nothing to write down, and what the picture shows all the same.
-    if (this.again || (sec !== null && this.cur?.running && f.t - this.cur.last < 0.005)) {
+    if (this.again || (sec !== null && this.cur?.running && Math.abs(f.t - this.cur.last) < 0.005)) {
       if (sec === null) return true;
       this.now = this.tracker.glance(f.t, sec, strip, crop(RAIL));
-      this.instant.add(this.now, this.cur);
+      this.instant.add(this.now, this.cur, false);
       if (this.again) this.compare(f.t, strip);
       else this.stopped(wall, sum);
       return true;
@@ -196,13 +203,18 @@ export class Watcher {
     if (this.waits) return "start";
     return wall - this.over < 18 && wall - this.over > 3 && wall - this.lastSeen > 2 ? "end" : null;
   }
-  /** The match had come to its end when the strip went away: the time was up, or a counter was at zero. @param {boolean} [about] or was about to */
-  near(about = false) {
-    const m = this.cur, sec = this.flow.sec ?? 99;
+  /** The match had come to its end when the strip went away: the time was up, or a counter was at zero. @param {boolean} [about] or was about to
+   * @param {boolean} [last] at the farthest it was seen, wherever the video is now */
+  near(about = false, last = false) {
+    const m = this.cur;
     if (!m?.rows.length) return false;
+    const end = last ? m.rows.at(-1).t : m.at ?? m.last, sec = last ? Math.round(m.zero - end - 0.5) : this.flow.sec ?? 99;
     if (sec <= (about ? LATE : 1)) return true;
     // A counter badly read once says nothing: the two last times it was, in the last seconds.
-    const end = m.rows.at(-1).t, last = m.rows.slice(-LAST).filter((r) => end - r.t < 3), most = about ? FEW : 1;
+    return this.short(m.rows.filter((r) => r.t > end - 3 && r.t <= end + 0.05).slice(-LAST), about ? FEW : 1);
+  }
+  /** A counter was that low on the last of these pictures. @param {any[]} last @param {number} most */
+  short(last, most) {
     return [0, 1].some((s) => {
       const n = last.filter((r) => r.n[s] >= 0).map((r) => r.n[s]);
       return n.length > last.length / 3 && n.at(-1) <= most && (n.at(-2) ?? n.at(-1)) <= most + 3;
@@ -211,9 +223,10 @@ export class Watcher {
   /** The icons are still those of the match being followed: its eight weapons at their places, else its two inks. @param {any} strip @param {number | null} sec what the clock shows */
   same(strip, sec) {
     const m = this.cur;
-    if (!m?.inks?.[0] || !m.inks[1]) return true;
+    if (!m) return true;
     const e = spacingScores(strip), s = SPACINGS[e.indexOf(Math.max(...e))], icons = readIcons(strip, s), v = this.tracker.guns(strip, icons, s);
-    if (!v) return this.tracker.same(icons, m);
+    // Too few icons to compare: the inks, once they are known.
+    if (!v) return !m.inks?.[0] || !m.inks[1] || this.tracker.same(icons, m);
     if (v.mid <= OTHERS) return false;
     // The next map of a set may be played by the same eight, in other inks.
     if (v.low >= OURS) return !this.tracker.otherInks(icons, m);
@@ -258,7 +271,7 @@ export class Watcher {
   /** The match being followed is over, or nothing more of it will come: the next clock belongs to another one. `next`: false when it is already there. */
   close(next = true) {
     /** Its end was seen, or was about to come. */
-    this.whole = this.near(true);
+    this.whole = this.near(true, true);
     if (this.cur && next) this.over = this.lastSeen;
     if (this.cur) this.tracker.end();
     if (next) this.flow.zero = null;
@@ -296,7 +309,7 @@ export class Watcher {
 
   /** The match so far, as the tracker would give it if it ended now; null before there is enough of it. */
   sofar() {
-    return this.cur && this.cur.rows.length > 12 && this.cur.running ? this.with(finish(this.cur)) : null;
+    return this.cur && this.cur.rows.length > ENOUGH && this.cur.running ? this.with(finish(this.cur)) : null;
   }
   /** Where the picture is in the match, in seconds from the clock's 0:00 (minus three hundred at the start); null when no match is on. @param {number} wall */
   time(wall) {
@@ -304,6 +317,6 @@ export class Watcher {
   }
   /** @param {number} wall */
   still(wall) {
-    return !!this.cur && (this.flow.sec ?? 0) > 0 && this.flow.ran && wall - this.moved > STILL / Math.min(1, this.flow.rate);
+    return !!this.cur && (this.flow.sec ?? 0) > 0 && this.flow.ran && this.held > 3 && wall - this.moved > STILL / Math.min(1, this.flow.rate);
   }
 }

@@ -13,6 +13,8 @@ import { Watcher, WHOLE } from "./vision/watcher.js";
 
 /** Seconds between two looks, and between the pictures of a search. */
 const EVERY = 0.12, APART = 0.85, PICTURES = 5;
+/** The first search does with less (1.9.7): enough for the clock to change once. */
+const QUICK = { apart: 0.42, pictures: 4 };
 /** Without a clock for this long the game may have moved in the window; then how long before the next search, further apart each time. */
 const GONE = 14, AGAIN = [4, 6, 9, 14, 20, 30];
 /** The picture that is compared with the 25 stages, and seconds between two of them. */
@@ -50,7 +52,11 @@ export class StreamReader {
   constructor(on = {}) {
     this.on = on;
     this.watcher = new Watcher({ onMatch: (r) => this.give(r, this.watcher.done.length - 1), onBetter: (r, i) => this.give(r, i, true) });
-    this.boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE, WHOLE].map((a) => [a, canvas(a.w, a.h)]));
+    /** The game's picture, brought once per look to the size everything is read at (1.9.7): its parts are taken from there. */
+    this.game = canvas(WHOLE.w, WHOLE.h);
+    this.drawn = false;
+    /** How long the last look took, in seconds. */
+    this.spent = 0;
     this.small = canvas(SMALL.w, SMALL.h);
     this.tiny = canvas(TINY.w, TINY.h);
     this.above = canvas(ABOVE.w, ABOVE.h);
@@ -134,8 +140,10 @@ export class StreamReader {
   /** What the window shows now. @param {any} f @param {number} w @param {number} h */
   see(f, w, h) {
     const now = clock();
-    if (now - this.last < EVERY * 0.85) return;
+    // The page rests as long as it works: on a slow PC it stays quick to answer.
+    if (now - this.last < Math.max(EVERY * 0.85, Math.min(0.4, this.spent * 2))) return;
     this.last = now;
+    this.drawn = false;
     if (w !== this.size.w || h !== this.size.h) this.resized(w, h);
     if (now - (this.felt ?? -9) > 0.9) {
       this.felt = now;
@@ -148,8 +156,8 @@ export class StreamReader {
       this.wideWas = at;
       if (wide) {
         this.wideAt = now;
-        const V = frameOf(w, h), g = this.above, r = this.rect;
-        g.drawImage(f, r.x * V, (r.y * V * 9) / 16, r.w * V, (r.w * V * 9) / 16, 0, 0, ABOVE.w, ABOVE.h);
+        const g = this.above;
+        g.drawImage(this.game.canvas, 0, 0, ABOVE.w, ABOVE.h);
         this.on.onWide(g.getImageData(0, 0, ABOVE.w, ABOVE.h).data, wide, wide === "end" ? this.watcher.latest : this.watcher.done.length, fresh);
       }
       if (there) {
@@ -159,6 +167,7 @@ export class StreamReader {
       } else if (this.state === "read" && now - this.seen > 6) this.state = "wait";
     }
     if (!this.busy && now >= this.next && (!this.rect || now - this.seen > GONE)) this.shot(f, now, w, h);
+    this.spent = clock() - now;
     this.on.onLook?.();
   }
   resized(w, h) {
@@ -169,11 +178,14 @@ export class StreamReader {
     this.shots = null;
   }
   /** A part of the game's picture, as large as in a 1280 x 720 one. */
-  crop(f, a, rect = /** @type {any} */ (this.rect)) {
-    const V = frameOf(this.size.w, this.size.h), k = (rect.w * V) / 1280, g = this.boards.get(a);
-    g.clearRect(0, 0, a.w, a.h);
-    g.drawImage(f, rect.x * V + a.x * k, (rect.y * V * 9) / 16 + a.y * k, a.w * k, a.h * k, 0, 0, a.w, a.h);
-    return g.getImageData(0, 0, a.w, a.h).data;
+  crop(f, a) {
+    if (!this.drawn) {
+      this.drawn = true;
+      const V = frameOf(this.size.w, this.size.h), r = /** @type {any} */ (this.rect);
+      this.game.clearRect(0, 0, WHOLE.w, WHOLE.h);
+      this.game.drawImage(f, r.x * V, (r.y * V * 9) / 16, r.w * V, (r.w * V * 9) / 16, 0, 0, WHOLE.w, WHOLE.h);
+    }
+    return this.game.getImageData(a.x, a.y, a.w, a.h).data;
   }
   /** Whether the picture has stopped: a video on pause, or a window wholly behind another one, that the browser no longer draws. */
   get stopped() {
@@ -187,7 +199,8 @@ export class StreamReader {
   /** One more picture for the search of the game, which starts once there are enough. */
   shot(f, now, w, h) {
     this.shots ??= [];
-    if (now - (this.shots.at(-1)?.t ?? -9) < APART) return;
+    const quick = !this.tries;
+    if (now - (this.shots.at(-1)?.t ?? -9) < (quick ? QUICK.apart : APART)) return;
     // The window whole, never larger than needed, and small for the first look.
     const V = frameOf(w, h), q = Math.min(1, LARGE / w), bw = Math.round(w * q), bh = Math.round(h * q), k = SMALL.w / V, g = this.small;
     if (this.large?.canvas.width !== bw || this.large.canvas.height !== bh) this.large = canvas(bw, bh);
@@ -196,7 +209,7 @@ export class StreamReader {
     g.fillRect(0, 0, SMALL.w, SMALL.h);
     g.drawImage(this.large.canvas, 0, 0, w * k, h * k);
     this.shots.push({ t: now, small: g.getImageData(0, 0, SMALL.w, SMALL.h).data, strip: sampler(this.large.getImageData(0, 0, bw, bh).data, bw, bh, V * q), size: `${w}x${h}` });
-    if (this.shots.length >= PICTURES) this.search(this.shots.splice(0));
+    if (this.shots.length >= (quick ? QUICK.pictures : PICTURES)) this.search(this.shots.splice(0));
   }
   async search(shots) {
     this.busy = true;

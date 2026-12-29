@@ -7,6 +7,8 @@ import { PALE, SHINES } from "./track.js";
 const KEPT = 1, MOST = 400;
 /** Pictures further apart than this may have missed the rest of a special thrown at once. */
 const APART = 0.15;
+/** Pictures further apart than this: something else was on screen, or the video has gone elsewhere. The same thing is not told twice within this long. */
+const CUT = 4, TWIN = 1.2;
 const sideOf = (k) => /** @type {0 | 1} */ (k < 4 ? 0 : 1);
 
 export class Instant {
@@ -34,13 +36,15 @@ export class Instant {
   }
 
   /**
-   * One picture. @param {any} now what the tracker says of it @param {any} m the match it belongs to @returns {Moment[]} what is new
+   * One picture. @param {any} now what the tracker says of it @param {any} m the match it belongs to @param {boolean} [fresh] false for a moment that was
+   * read before, or a pause @returns {Moment[]} what is new
    */
-  add(now, m) {
+  add(now, m, fresh = true) {
     if (!now || !m) return [];
     if (m !== this.of) this.clear(m);
-    if (this.last !== null && now.t <= this.last) return this.seen(now), [];
+    if (!fresh) return this.seen(now), [];
     const gap = this.last === null ? 0 : now.t - this.last, t = now.t - now.zero, out = [];
+    if (this.last === null || gap < 0 || gap > CUT) this.join(now);
     this.last = now.t;
     if (!now.running) return [];
     const say = (id, k, side, more = {}) => out.push({ id, t, k, side, ...more });
@@ -83,11 +87,29 @@ export class Instant {
     }
     for (const s of /** @type {const} */ ([0, 1])) if (out.some((x) => x.id === "down" && x.side === s) && this.down.slice(s * 4, s * 4 + 4).every(Boolean)) say("wipe", null, s);
     this.objective(now, say);
-    this.list = [...this.list, ...out].slice(-MOST);
-    return out;
+    // The edge of a part read before: already told.
+    const more = out.filter((x) => !this.list.some((y) => y.id === x.id && y.k === x.k && y.side === x.side && Math.abs(y.t - x.t) < TWIN));
+    if (more.length) this.list = [...this.list, ...more].sort((a, b) => a.t - b.t).slice(-MOST);
+    return more;
+  }
+  /** The match is joined, or the video has gone elsewhere: whoever is down fell when nobody was looking, and a special may have been ready for long. */
+  join(now) {
+    for (let k = 0; k < 8; k++) {
+      const down = now.down[k], lit = !down && now.running && now.shine[k] > PALE && now.sec < 290;
+      this.down[k] = down;
+      this.ready[k] = lit;
+      this.each[k] = { dead: down ? 9 : 0, up: down ? 0 : 9, shine: lit ? 9 : 0, dull: 0, since: now.t, top: lit ? now.shine[k] : 0, said: lit };
+    }
+    const [a, b] = now.hold ?? [null, null], [x, y] = now.counts;
+    this.holds = a === b ? null : a ? 0 : 1;
+    this.leads = x < 0 || y < 0 || x === y ? null : x < y ? 0 : 1;
+    this.may = { hold: this.holds, n: 0, lead: this.leads, m: 0 };
   }
   /** A part seen again, or a pause: who is down and whose special is ready, and nothing new to tell. */
   seen(now) {
+    if (this.last === null || Math.abs(now.t - this.last) > CUT) this.join(now);
+    this.last = now.t;
+    this.objective(now, () => {});
     for (let k = 0; k < 8; k++) {
       const e = this.each[k], lit = !now.down[k] && now.shine[k] > PALE;
       e.dead = now.down[k] ? e.dead + 1 : 0;

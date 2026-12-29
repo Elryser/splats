@@ -5799,7 +5799,8 @@
     "nothing": "Più niente da segnalare fino alla fine.",
     "here": "Da migliorare, proprio qui",
     "kept": "Hai appena guardato una partita che non è nella tua cronologia.",
-    "keep": "Conservala e leggila"
+    "keep": "Conservala e leggila",
+    "playLine": "Stai giocando: non appare nulla prima della fine."
   },
   "wmap": {
     "help": "Tocca una casella per scegliere la tua arma in quello scenario. La pagina Rotazioni te la ricorda.",
@@ -6207,5 +6208,25 @@
     "gearHelp": "Le tre abilità principali, lette quando la mappa è aperta.",
     "kds": "Elim. {k} · Morti {d} · Speciali {s}",
     "ds": "Morti {d} · Speciali {s}"
+  },
+  "now": {
+    "title": "Proprio ora",
+    "wait": "SPLATS sta riconoscendo le otto armi…",
+    "away": "La mappa è aperta, o l'immagine mostra altro. SPLATS riprende appena torna la partita.",
+    "left": "Squadra a sinistra",
+    "right": "Squadra a destra",
+    "down": "{name} cade",
+    "downLost": "{name} cade, speciale persa",
+    "ready": "{name}: speciale pronta",
+    "used": "{name} usa {special}",
+    "usedAny": "{name} usa la speciale",
+    "wipe": "{team}: tutti e quattro a terra",
+    "hold_zones": "{team}: zona presa",
+    "hold_tower": "{team}: torre presa",
+    "hold_rainmaker": "{team}: Bazookarp preso",
+    "hold_clams": "{team}: canestro avversario aperto",
+    "free": "{team}: obiettivo perso",
+    "free_clams": "{team}: canestro avversario chiuso",
+    "lead": "{team}: in vantaggio"
   }
 }

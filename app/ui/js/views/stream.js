@@ -14,16 +14,17 @@ import { followStream, followWhom, freshSet, nameTeams, notPlaying, startStream,
 import { flip } from "../vision/coach.js";
 import { canMini } from "../mini.js";
 import { openStreamMini } from "../stream_mini.js";
-import { spLine, timeline } from "./film_parts.js";
+import { timeline } from "./film_parts.js";
 import { stagesWithPlan } from "./film_plan.js";
 import { nameTag } from "../name_tag.js";
 import { stageNo } from "../plans.js";
 import { weakList } from "./prep.js";
-import { board, inks, modeOf, sayings } from "./stream_board.js";
+import { board, chips, eightNow, feedNow, nowOf } from "./match_now.js";
+import { inks, modeOf } from "./stream_board.js";
 import { videoTabs } from "./video_tabs.js";
 
 /** Between two drawings of the board, and of the strip of time, in milliseconds. */
-const DRAW = 200, STRIP = 2500;
+const DRAW = 100, STRIP = 2500;
 /** How many lines of what is happening are shown at once. */
 const LINES = 9;
 /** How many of your own matches, recognised on the way, are listed. */
@@ -87,7 +88,7 @@ function watching(ctx, box, again) {
   }
 
   function page(s, m) {
-    const b = m === "read" ? board() : null, feed = h("ol", { class: "sm-feed" }), time = h("div", { class: "sm-time" }), rule = h("span", { class: "tag-pill" }), clock = h("span", { class: "sm-clock num" }), tip = h("p", { class: "sm-tip", role: "status", hidden: true });
+    const b = m === "read" ? board() : null, just = chips(), table = eightNow(), feed = feedNow(LINES), time = h("div", { class: "sm-time" }), rule = h("span", { class: "tag-pill" }), clock = h("span", { class: "sm-clock num" }), tip = h("p", { class: "sm-tip", role: "status", hidden: true });
     const name = (i) => h("input", { class: "input sm-name", value: s.set[i ? "b" : "a"], maxlength: "40", placeholder: t(i ? "stream.teamB" : "stream.teamA"), "aria-label": t(i ? "stream.teamB" : "stream.teamA"), onChange: () => nameTeams(names[0].value.trim(), names[1].value.trim()) }), names = [name(0), name(1)];
     const solo = s.follow.kind === "player", score = s.report?.score ?? [0, 0], box1 = h("section", { class: "card sm-live" });
     const ask = s.which[0], title = !solo ? h("div", { class: "sm-teams" }, names[0], h("strong", { class: "sm-score num", "aria-label": t("stream.score") }, `${score[0]} – ${score[1]}`), names[1])
@@ -95,7 +96,7 @@ function watching(ctx, box, again) {
         ask ? h("div", { class: "sm-which" }, h("strong", {}, t("pro.which", { name: s.follow.name || t("stream.someone") })), h("div", {}, ask.weapons.map((id, k) => h("button", { type: "button", "aria-label": guns.get(id)?.weaponName ?? String(k + 1), onClick: () => thisOne(ask.key, k) }, weaponIcon(guns.get(id)?.weaponImg ?? null, guns.get(id)?.weaponName ?? "?", 40))))) : null];
     const plain = { search: ["zoom", "search"], wait: ["play", "wait"], still: ["pause", "still"], quiet: ["pause", "quiet"] }[m];
     mount(box1, title,
-      b ? [b.el, h("div", { class: "sm-under" }, rule, clock, solo ? null : h("button", { type: "button", class: "btn-small", onClick: swapSides }, t("stream.swap")))] : h("div", { class: "sm-plain", role: "status" }, h("span", { class: "lw-sign", "aria-hidden": "true" }, glyph(plain[0], 34)), h("div", {}, h("h2", {}, t(`stream.${plain[1]}`)), h("p", { class: "muted" }, t(`stream.${plain[1]}Help`)), m === "quiet" ? h("button", { type: "button", class: "btn-small", onClick: notPlaying }, t("stream.notMe")) : null)),
+      b ? [b.el, just.el, h("div", { class: "sm-under" }, rule, clock, solo ? null : h("button", { type: "button", class: "btn-small", onClick: swapSides }, t("stream.swap")))] : h("div", { class: "sm-plain", role: "status" }, h("span", { class: "lw-sign", "aria-hidden": "true" }, glyph(plain[0], 34)), h("div", {}, h("h2", {}, t(`stream.${plain[1]}`)), h("p", { class: "muted" }, t(`stream.${plain[1]}Help`)), m === "quiet" ? h("button", { type: "button", class: "btn-small", onClick: notPlaying }, t("stream.notMe")) : null)),
       time);
     const show = h("label", { class: "sm-all" }, h("input", { type: "checkbox", checked: all, onChange: (e) => {
       all = e.target.checked;
@@ -109,10 +110,12 @@ function watching(ctx, box, again) {
         again();
       } }, t("stream.stop")))));
     const said = h("div", { class: "sm-owns", role: "status" });
-    mount(box, h("div", { class: "sm-grid" }, h("div", { class: "sm-main" }, box1, m === "read" ? h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("stream.feed")), show), feed) : null,
+    mount(box, h("div", { class: "sm-grid" }, h("div", { class: "sm-main" }, box1, m === "read" ? h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("stream.feed")), show), feed.el) : null, m === "read" ? h("section", { class: "card" }, h("h2", {}, t("film.eight")), table.el) : null,
       solo ? (s.report ? h("section", { class: "card" }, h("h2", {}, t("stream.playerMatches")), playedList(s.report.list.slice(0, 8))) : null)
         : s.report?.matches?.length ? h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("stream.matches")), h("a", { class: "btn-small", href: `#/stream/${s.set.id}` }, t("stream.report"))), matchRows(s.report)) : null, said), side));
-    let drawn = 0, shown = "", first = new Map();
+    let drawn = 0, clocked = "";
+    /** What the two teams and the eight are called. */
+    const words = (x, c) => ({ team: (i) => (solo ? (i ? t("film.theirTeam") : x.follow.name ? t("pro.teamOf", { name: x.follow.name }) : t("stream.teamA")) : x.set[i ? "b" : "a"] || t(i ? "stream.teamB" : "stream.teamA")), name: (k) => c.names?.[k] || (guns.get(c.weapons[k])?.weaponName ?? t("stream.someone")) });
     return {
       state(x) {
         const r = x.reader, c = x.cur, why = !r || m === "still" ? "" : r.stopped ? "still" : r.rect && !r.fine && r.state === "read" ? "small" : "";
@@ -131,32 +134,26 @@ function watching(ctx, box, again) {
         const f = c.flip && !solo ? flip(c.film) : c.film;
         for (const [k, v] of Object.entries(inks(f))) box.style.setProperty(k, v);
         rule.textContent = [c.rule ? t(`rulesShort.${c.rule}`) : null, maps.get(c.stage)].filter(Boolean).join(" · ") || "…";
-        b.guns(c.weapons, c.flip, guns);
-        const team = (i) => (solo ? (i ? t("film.theirTeam") : x.follow.name ? t("pro.teamOf", { name: x.follow.name }) : t("stream.teamA")) : x.set[i ? "b" : "a"] || t(i ? "stream.teamB" : "stream.teamA")), gun = (k) => c.names?.[k] || (guns.get(c.weapons[k])?.weaponName ?? t("stream.someone"));
-        const lines = sayings(c, all, LINES), key = JSON.stringify([lines.map(({ y }) => [y.id, y.t, y.v]), x.set.a, x.set.b, c.flip]);
-        if (key !== shown) {
-          shown = key;
-          mount(feed, lines.length ? lines.map(({ y, side: i }) => {
-            const id = `${y.id}${y.side}${y.t}`;
-            if (!first.has(id)) first.set(id, performance.now());
-            return h("li", { class: [i === null ? "both" : i ? "them" : "us", y.good ? "good" : "bad", y.weight >= 0.7 ? "big" : null, performance.now() - first.get(id) < 2500 ? "new" : null] },
-              h("b", { class: "num" }, fmtDuration(Math.min(y.known, f.len))), h("span", { class: "sm-who" }, i === null ? "" : team(i)), h("strong", {}, t(`sit.${y.id}`, { ...y.v, name: y.k === null ? "" : gun(y.k) })), spLine((y.ks ?? []).flatMap((k) => {
-                const w = guns.get(c.weapons[k]), them = c.flip ? k < 4 : k > 3;
-                return w?.special?.name ? [{ ...w.special, side: them ? "them" : "us", of: gun(k) }] : [];
-              })));
-          }) : h("li", { class: "none" }, h("span", { class: "muted" }, t("stream.nothing"))));
-        }
+        b.guns(c, guns);
+        const { team, name } = words(x, c);
+        feed.set(c, { all, team, name, guns });
+        table.set(c, guns, f.len);
         if (performance.now() - drawn > STRIP) {
           drawn = performance.now();
-          mount(time, timeline(asMatch(f, c.weapons, guns), -1));
+          mount(time, timeline(asMatch(f, c.weapons, guns, c.names), -1));
         }
       },
       tick() {
-        const x = streamNow(), c = x.cur, r = x.reader, w = r?.watcher.now;
+        const x = streamNow(), c = x.cur, r = x.reader;
         if (!b || !c || !r) return;
-        const at = r.time(), sec = at === null ? 0 : Math.max(0, at + c.L);
-        mount(clock, fmtDuration(sec), r.watcher.again ? h("em", {}, t("stream.seen")) : r.still() ? h("em", {}, t("live.paused")) : null);
-        b.set(c, w, r.watcher.cur, sec, r.fine);
+        const at = r.time(), sec = at === null ? 0 : Math.max(0, at + c.L), w = nowOf(r.watcher, r.fine, c.L), word = r.still() ? t("live.paused") : r.watcher.again ? t("stream.seen") : "", text = `${fmtDuration(sec)}|${word}`;
+        if (text !== clocked) {
+          clocked = text;
+          mount(clock, fmtDuration(sec), word ? h("em", {}, word) : null);
+        }
+        b.set(c, w, sec);
+        const { team, name } = words(x, c);
+        just.set(c, w?.moments ?? [], { name, team, rule: c.rule, special: (k) => guns.get(c.weapons[k])?.special?.name ?? null, icon: (k) => weaponIcon(guns.get(c.weapons[k])?.weaponImg ?? null, name(k), 26) });
       },
     };
   }
@@ -172,10 +169,10 @@ function watching(ctx, box, again) {
 }
 
 /** A film as the pages of the films want it: eight places without names, each with its weapon. */
-export function asMatch(film, weapons, guns, outcome = "draw") {
+export function asMatch(film, weapons, guns, names = null, outcome = "draw") {
   return { film, outcome, own: false, views: [], duration: film.len, players: Array.from({ length: 8 }, (_, ord) => {
     const w = guns.get(weapons[ord]);
-    return { ord, team: film.who.indexOf(ord) < 4 ? "us" : "them", isSelf: false, name: "", weaponId: weapons[ord] ?? "", weaponName: w?.weaponName ?? "?", weaponImg: w?.weaponImg ?? null, role: w?.role ?? null, special: w?.special ?? null };
+    return { ord, team: film.who.indexOf(ord) < 4 ? "us" : "them", isSelf: false, name: names?.[ord] || "", weaponId: weapons[ord] ?? "", weaponName: w?.weaponName ?? "?", weaponImg: w?.weaponImg ?? null, role: w?.role ?? null, special: w?.special ?? null };
   }) };
 }
 

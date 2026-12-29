@@ -5799,7 +5799,8 @@
     "nothing": "到结束都没什么特别的了。",
     "here": "要改进的地方就在这里",
     "kept": "你刚看完一场不在你历史里的对战。",
-    "keep": "保存并读取"
+    "keep": "保存并读取",
+    "playLine": "你正在对战：结束前不会显示任何内容。"
   },
   "wmap": {
     "help": "点一下格子，选择你在该场地用的武器。轮换页面会提醒你。",
@@ -6207,5 +6208,25 @@
     "gearHelp": "打开地图时读取的三个主要装备能力。",
     "kds": "击倒 {k} · 阵亡 {d} · 特殊 {s}",
     "ds": "阵亡 {d} · 特殊 {s}"
+  },
+  "now": {
+    "title": "刚刚",
+    "wait": "SPLATS 正在识别八把武器…",
+    "away": "地图已打开，或画面显示其他内容。对战一回来，SPLATS 就继续。",
+    "left": "左侧队伍",
+    "right": "右侧队伍",
+    "down": "{name} 阵亡",
+    "downLost": "{name} 阵亡，特殊武器损失",
+    "ready": "{name}：特殊武器就绪",
+    "used": "{name} 使用 {special}",
+    "usedAny": "{name} 使用特殊武器",
+    "wipe": "{team}：四人全部阵亡",
+    "hold_zones": "{team}：占领区域",
+    "hold_tower": "{team}：占领塔楼",
+    "hold_rainmaker": "{team}：拿到鱼虎",
+    "hold_clams": "{team}：对方篮筐已打开",
+    "free": "{team}：失去目标",
+    "free_clams": "{team}：对方篮筐已关闭",
+    "lead": "{team}：取得领先"
   }
 }

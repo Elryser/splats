@@ -18,14 +18,14 @@ const bmp = (strip: Uint8ClampedArray) => {
 /** SPLATS and OBS in front of a game: `at(t)` says what the picture shows at each second. */
 async function studio(at: (t: number) => Partial<Look> | null, show: Record<string, unknown>) {
   const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false }), acc = app.accountId!, r = app.studio.reading;
-  let t = 0, seed = 0;
+  let t = 0, seed = 0, told: Promise<void> | null = null;
   const live = new Live({
     shot: () => {
       const look = at(t);
       return Promise.resolve(bmp(draw({ sec: 0, places: UP, map: !look, seed: ++seed, ...(look ?? {}) } as Look)));
     },
     sources: () => Promise.resolve([{ name: "Switch", kind: "dshow_input" }]), linked: () => true, prefs: () => cleanLive({ on: true, source: "Switch" }), known: () => [], film: () => null, art: () => Promise.resolve(new Map()),
-    now: () => t, wall: () => 1_800_000_000_000 + t * 1000, casting: () => r.casting(), onBegin: (start) => r.begin(start), onJudged: (raw, won, share) => void r.judged(raw, won, share), onWide: (px, when) => void r.wide(px, when), onOver: (m) => void r.over(m),
+    now: () => t, wall: () => 1_800_000_000_000 + t * 1000, casting: () => r.casting(), onBegin: (start) => r.begin(start), onJudged: (raw, won, share) => void r.judged(raw, won, share), onWide: (px, when) => void r.wide(px, when), onOver: (m) => void (told = r.over(m)),
   });
   Object.assign(app.live as Any, { live });
   const ask = async (path: string, body?: unknown) => {
@@ -39,6 +39,8 @@ async function studio(at: (t: number) => Partial<Look> | null, show: Record<stri
       await live.look();
       await each?.(t);
     }
+    // The end of a match is told once its weapons were compared, one after the other.
+    await told;
     await new Promise((ok) => setTimeout(ok, 30));
   } };
 }

@@ -5799,7 +5799,8 @@
     "nothing": "到結束都沒什麼特別的了。",
     "here": "要改進的地方就在這裡",
     "kept": "你剛看完一場不在你歷史裡的對戰。",
-    "keep": "儲存並讀取"
+    "keep": "儲存並讀取",
+    "playLine": "你正在對戰：結束前不會顯示任何內容。"
   },
   "wmap": {
     "help": "點一下格子，選擇你在該場地用的武器。輪換頁面會提醒你。",
@@ -6207,5 +6208,25 @@
     "gearHelp": "打開地圖時讀取的三個主要裝備能力。",
     "kds": "擊倒 {k} · 陣亡 {d} · 特殊 {s}",
     "ds": "陣亡 {d} · 特殊 {s}"
+  },
+  "now": {
+    "title": "剛剛",
+    "wait": "SPLATS 正在辨識八把武器…",
+    "away": "地圖已打開，或畫面顯示其他內容。對戰一回來，SPLATS 就繼續。",
+    "left": "左側隊伍",
+    "right": "右側隊伍",
+    "down": "{name} 陣亡",
+    "downLost": "{name} 陣亡，特殊武器損失",
+    "ready": "{name}：特殊武器就緒",
+    "used": "{name} 使用 {special}",
+    "usedAny": "{name} 使用特殊武器",
+    "wipe": "{team}：四人全部陣亡",
+    "hold_zones": "{team}：佔領區域",
+    "hold_tower": "{team}：佔領塔樓",
+    "hold_rainmaker": "{team}：拿到魚虎",
+    "hold_clams": "{team}：對方籃框已打開",
+    "free": "{team}：失去目標",
+    "free_clams": "{team}：對方籃框已關閉",
+    "lead": "{team}：取得領先"
   }
 }

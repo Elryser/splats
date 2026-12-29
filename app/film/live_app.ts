@@ -13,6 +13,7 @@ import { mediaLength, readPng } from "./pixels.ts";
 import { knownMatches } from "./routes.ts";
 import { cleanViews, type FilmView, keepFilm, sidesOf } from "./store.ts";
 import { lengthOf } from "../ui/js/vision/settle.js";
+import { Scenes } from "./scene.ts";
 import { idOf, type Video } from "./videos.ts";
 
 const RETRY_MS = 15_000, SHOT = { imageFormat: "bmp", imageWidth: 1280, imageHeight: 720 };
@@ -25,7 +26,8 @@ export type Clip = { path: string; id: string; at: number; size: number; key: st
 export class LiveApp {
   readonly link: ObsLink;
   readonly live: Live;
-  private art: { n: number; map: Map<string, Float32Array> } | null = null;
+  readonly scenes: Scenes;
+  private art: { n: number; map: Promise<Map<string, Float32Array>> } | null = null;
   private known: { n: number; list: ReturnType<typeof knownMatches> } | null = null;
   private syncAt = 0;
   private sweeper: ReturnType<typeof setInterval> | null = null;
@@ -33,6 +35,7 @@ export class LiveApp {
 
   constructor(private app: App) {
     this.link = new ObsLink({ retryMs: RETRY_MS });
+    this.scenes = new Scenes(app);
     this.live = new Live({
       linked: () => this.link.state === "on", prefs: () => this.prefs(), log: (text, e) => app.log.warn(text, e),
       shot: async (sourceName) => {
@@ -62,6 +65,7 @@ export class LiveApp {
     } else {
       this.link.configure({ ...obs, enabled: true });
       this.live.start();
+      this.pictures().catch(() => {});
     }
     if (this.sweeper !== null) clearInterval(this.sweeper);
     this.sweeper = null;
@@ -100,16 +104,24 @@ export class LiveApp {
     if (this.known?.n !== n) this.known = { n, list: knownMatches(this.app, acc) };
     return this.known.list;
   }
-  /** The weapons' pictures already on this PC, made ready once. */
-  async pictures(): Promise<Map<string, Float32Array>> {
+  /** The weapons' pictures already on this PC, made ready once: whoever asks meanwhile waits for the same ones. */
+  pictures(): Promise<Map<string, Float32Array>> {
     const all = [...this.app.repo.lexicon().images].filter(([k]) => k.startsWith("weapon|"));
-    if (this.art?.n === all.length) return this.art.map;
+    if (this.art?.n !== all.length) this.art = { n: all.length, map: this.drawn(all) };
+    return this.art!.map;
+  }
+  private async drawn(all: [string, string][]) {
     const map = new Map<string, Float32Array>();
+    let since = performance.now();
     for (const [k, file] of all) {
       const png = await Deno.readFile(this.app.images.file(file)).then(readPng).catch(() => null);
       if (png) map.set(k.slice(7), prepare(png));
+      // The pages and the reading go on meanwhile.
+      if (performance.now() - since > 25) {
+        await new Promise((r) => setTimeout(r, 5));
+        since = performance.now();
+      }
     }
-    this.art = { n: all.length, map };
     return map;
   }
 

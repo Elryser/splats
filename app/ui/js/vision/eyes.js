@@ -19,12 +19,16 @@ export class Eyes {
     if (g) this.rows.push([t, g.fill, g.ready]);
     this.feed.add(t, feed);
   }
+  /** The video has gone elsewhere: what stood on the picture a moment ago is no longer there. */
+  elsewhere() {
+    this.feed.elsewhere();
+  }
   /**
    * What was seen between `from` and `to`, in seconds from `zero`.
    * @returns {{ gauge: [number, number][], ready: [number, number][], kills: number[] }}
    */
   between(zero, from, to) {
-    const rows = this.rows.filter(([t]) => t >= zero + from && t <= zero + to), gauge = [], ready = [];
+    const rows = this.rows.filter(([t]) => t >= zero + from && t <= zero + to).sort((a, b) => a[0] - b[0]), gauge = [], ready = [];
     rows.forEach(([t, f, r], i) => {
       // One picture alone does not move the needle.
       const v = Math.round(100 * [rows[i - 1]?.[1] ?? f, f, rows[i + 1]?.[1] ?? f].sort((a, b) => a - b)[1]), last = gauge.at(-1), at = round(t - zero);
@@ -33,11 +37,11 @@ export class Eyes {
       if (r && s && at - s[1] <= 1.2) s[1] = at;
       else if (r) ready.push([at, at]);
     });
-    return { gauge: gauge.slice(0, 600), ready: ready.filter(([a, b]) => b - a >= 0.4), kills: this.feed.kills.filter((t) => t >= zero + from && t <= zero + to + 0.5).map((t) => round(t - zero)) };
+    return { gauge: gauge.slice(0, 600), ready: ready.filter(([a, b]) => b - a >= 0.4), kills: this.feed.kills.filter((t) => t >= zero + from && t <= zero + to + 0.5).map((t) => round(t - zero)).sort((a, b) => a - b) };
   }
   /** The words of each bar over the same stretch, as they look. @param {number} zero @param {number} from @param {number} to @returns {{ t: number, line: Float32Array | null }[]} */
   words(zero, from, to) {
-    return this.feed.kills.flatMap((t, i) => (t >= zero + from && t <= zero + to + 0.5 ? [{ t: round(t - zero), line: this.feed.line(i) }] : []));
+    return this.feed.kills.flatMap((t, i) => (t >= zero + from && t <= zero + to + 0.5 ? [{ t: round(t - zero), line: this.feed.line(i) }] : [])).sort((a, b) => a.t - b.t);
   }
 }
 

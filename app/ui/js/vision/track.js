@@ -116,7 +116,7 @@ export class Tracker {
       }
     }
     this.odd = [];
-    const cur = this.cur ??= { zero, zeros: [], last: t, top: hud.clock.sec, running: false, rows: [], inks: null, votes: {}, art: Array.from({ length: 8 }, () => ({ n: 0, at: -9, sum: new Float32Array(ICON * ICON * 3) })) };
+    const cur = this.cur ??= { zero, zeros: [], last: t, top: hud.clock.sec, running: false, rows: [], inks: null, votes: {}, art: noArt(), veiled: noArt() };
     if (hud.clock.sec < cur.top) cur.running = true;
     if (cur.running && !over && cur.zeros.length < 400) {
       cur.zeros.push(zero);
@@ -157,7 +157,7 @@ export class Tracker {
     if (!m || up.filter(Boolean).length < 3) return null;
     const of = (turn) => {
       const l = up.flatMap((a, k) => {
-        const p = turn ? (k + 4) % 8 : k, b = m.art[p];
+        const p = turn ? (k + 4) % 8 : k, b = artOf(m, p, 2);
         return a && b.n >= 2 ? [likePictures(a, b.sum)] : [];
       }).sort((x, y) => x - y);
       return l.length < 3 ? null : { mid: l[l.length >> 1], low: l[Math.floor(l.length * 0.3)] };
@@ -217,19 +217,44 @@ export class Tracker {
     const cur = this.cur, t = row.t, over = sec === null;
     return { t, sec: sec ?? Math.max(0, Math.round(cur.zero - t - 0.5)), zero: cur.zero, over: over && t > cur.zero - 1.5, running: cur.running, down: row.dead.map((v) => v > 0.45), shine: row.ink.map((c, k) => (row.dead[k] > 0.45 ? 0 : paler(c, cur.inks?.[k < 4 ? 0 : 1] ?? null))), counts: row.shown, hold: row.hold, at: row.at, bear: row.bear, turned };
   }
-  /** A picture that belongs to the match: what it shows is written down. `sec`: the clock, null in overtime. */
+  /** Whether that moment of the match was read already (1.9.7): not when it lies before all of it, or in a hole. @param {number} t */
+  had(t) {
+    const rows = this.cur?.rows ?? [], i = placeIn(rows, t), a = rows[i - 1]?.t ?? -1e9, b = rows[i]?.t ?? 1e9;
+    return t - a < 0.05 || b - t < 0.05 || b - a < HOLE;
+  }
+  /** The video has just gone elsewhere in the match: the counters are not those of a moment ago. */
+  moved(t) {
+    const m = this.cur, far = t - (m.at ?? t);
+    m.at = t;
+    if (far < -1 || far > 5) m.falls = [new Falling(), new Falling()];
+  }
+  /** A picture that belongs to the match: what it shows is written down, at its place. `sec`: the clock, null in overtime. */
   keep(t, px, rail, icons, spacing, sec) {
+    this.moved(t);
     const cur = this.cur, { row, turned, place } = this.row(t, px, rail, icons, spacing);
     cur.last = t;
     cur.spacing = spacing;
-    cur.rows.push(row);
+    if (t >= (cur.rows.at(-1)?.t ?? -1e9)) cur.rows.push(row);
+    else cur.rows.splice(placeIn(cur.rows, t), 0, row);
+    // Opened in the middle, then put back to its start.
+    if (sec !== null && sec > cur.top) cur.top = sec;
     if (cur.rows.length === INKS || cur.rows.length % AGAIN === 0) cur.inks = [inkOf(cur.rows, [0, 1, 2, 3]), inkOf(cur.rows, [4, 5, 6, 7])];
-    for (let k = 0; k < 8; k++) if (row.dead[k] < -0.5 && t - cur.art[k].at > 0.45 && cur.art[k].n < 60) if (row.bear !== k) addArt(cur.art[k], px, place(k), spacing, t);
+    // The first three pictures of each weapon as soon as they come: it is known within a second or two (1.9.7).
+    for (let k = 0; k < 8; k++) {
+      const clear = row.dead[k] < -0.5, a = (clear ? cur.art : cur.veiled)[k];
+      if (a.n < 60 && Math.abs(t - a.at) > (a.n < 3 ? 0.18 : 0.45) && row.bear !== k && (clear || this.veiled(row, k))) addArt(a, px, place(k), spacing, t);
+    }
     return this.now = this.told(row, turned, sec);
+  }
+  /** A weapon that covers its icon hides the ink (1.9.7): its player is up all the same, and no special shines. */
+  veiled(row, k) {
+    const ink = (this.cur.inks ?? this.cur.hues)?.[k < 4 ? 0 : 1];
+    return row.dead[k] < -0.05 && !!ink && toInk(row.ink[k], ink).p < 0.16;
   }
   /** A moment of the match that was seen before, or a video on pause (1.9.7): what the picture shows, without writing it down again. @param {number} t @param {number | null} sec @param {ArrayLike<number>} px @param {ArrayLike<number> | null} [rail] */
   glance(t, sec, px, rail = null) {
     if (!this.cur) return null;
+    this.moved(t);
     const scores = spacingScores(px), spacing = SPACINGS[scores.indexOf(Math.max(...scores))], { row, turned } = this.row(t, px, rail, readIcons(px, spacing), spacing);
     return this.told(row, turned, sec);
   }
@@ -241,7 +266,7 @@ export class Tracker {
       const ink = (m.inks ?? m.hues)?.[k < 4 ? 0 : 1];
       // In a yellow ink nothing tells the fish from the icon.
       if (row.dead[k] > -0.1 || !ink || isGold(ink[0], ink[1], ink[2])) continue;
-      const a = m.art[k], usual = a.n >= 3 ? (a.gold ??= { n: 0, v: 0 }).n === a.n ? a.gold.v : (a.gold = { n: a.n, v: goldOf(a.sum, a.n) }).v : null;
+      const a = artOf(m, k, 3), usual = a.n >= 3 ? (a.gold ??= { n: 0, v: 0 }).n === a.n ? a.gold.v : (a.gold = { n: a.n, v: goldOf(a.sum, a.n) }).v : null;
       if (usual === null) continue;
       const g = goldAt(px, place(k), spacing);
       if (g - usual > GOLD && (!best || g - usual > best.v)) best = { k, v: g - usual };
@@ -279,6 +304,18 @@ export class Tracker {
   }
 }
 
+/** A stretch longer than this between two pictures was not read. */
+const HOLE = 2.4;
+/** The first of the pictures that does not come before `t`. @param {{ t: number }[]} rows @param {number} t */
+function placeIn(rows, t) {
+  let i = 0, j = rows.length;
+  while (i < j) {
+    const m = (i + j) >> 1;
+    if (rows[m].t < t) i = m + 1;
+    else j = m;
+  }
+  return i;
+}
 /** Where a colour is on the way from an ink to white (0: the ink, 1: white), and how far from that way. */
 function toInk(c, ink) {
   const d = ink.map((v) => 255 - v), dd = d.reduce((x, v) => x + v * v, 1), p = c.reduce((x, v, q) => x + (v - ink[q]) * d[q], 0) / dd;
@@ -307,6 +344,9 @@ function goldAt(px, slot, spacing) {
   return c / HANDS.length;
 }
 
+const noArt = () => Array.from({ length: 8 }, () => ({ n: 0, at: -9, sum: new Float32Array(ICON * ICON * 3) }));
+/** The picture of a place: the clear ones once there are enough of them, else those where the weapon hides the ink. @param {any} m @param {number} k @param {number} least */
+const artOf = (m, k, least) => (m.art[k].n >= least || !m.veiled || m.veiled[k].n < least ? m.art[k] : m.veiled[k]);
 /** The icon of a player at rest, brought to the same size whatever the spacing, added to the ones before. */
 function addArt(a, px, slot, spacing, t) {
   const { x, s } = iconAt(slot, spacing), half = 0.52 * s, bottom = 74 - (64 - s) * 0.25, W = STRIP.w;
@@ -540,7 +580,7 @@ export function finish(m) {
   const blind = rows.slice(1).flatMap((r, i) => (r.t - rows[i].t > Math.max(1.5, pace * 4) ? [at([rows[i].t, r.t])] : []));
   return {
     zero: z, from: r1(rows[0].t - z), to: r1(end - z), top: m.top, turns: m.turns ?? 0, down, ready, counts, hold, blind, ink: inks, kind: kindOf(m.votes ?? {}, rows.length, goals), carry: carry.sort((a, b) => a[0] - b[0]), line, charge: charge.some((l) => l.length) ? charge : null,
-    art: m.art.map((a) => (a.n >= 3 ? { n: a.n, px: Uint8ClampedArray.from(a.sum, (v) => v / a.n) } : null)),
+    art: m.art.map((_, k) => artOf(m, k, 3)).map((a) => (a.n >= 3 ? { n: a.n, px: Uint8ClampedArray.from(a.sum, (v) => v / a.n) } : null)),
   };
 }
 /** The kind of counter most pictures showed; with the goals of the Rainmaker or somebody carrying it, that mode for sure. */

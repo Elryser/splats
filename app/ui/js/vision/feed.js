@@ -86,6 +86,11 @@ export class Feed {
     /** Seen once: the next picture says whether it is a bar. @type {{ sig: Float32Array, at: number, seen: number } | null} */
     this.next = null;
   }
+  /** The video has gone elsewhere: the bars that stood there are not those that come. */
+  elsewhere() {
+    this.low = this.high = this.above = this.next = null;
+    this.rise = -9;
+  }
   /** One picture of the rectangle (RGBA) at time `t`. */
   add(t, px) {
     const up = readBar(px, 0), down = readBar(px, 1);

@@ -5799,7 +5799,8 @@
     "nothing": "Tot het einde niets bijzonders meer.",
     "here": "Hier valt aan te werken",
     "kept": "Je hebt net een gevecht bekeken dat niet in je geschiedenis staat.",
-    "keep": "Bewaren en lezen"
+    "keep": "Bewaren en lezen",
+    "playLine": "Je speelt: er verschijnt niets voor het einde."
   },
   "wmap": {
     "help": "Tik op een vakje om je wapen voor die arena te kiezen. De pagina Rotaties herinnert je eraan.",
@@ -6207,5 +6208,25 @@
     "gearHelp": "De drie hoofdvermogens, gelezen als de kaart open is.",
     "kds": "Uitsch. {k} · Doden {d} · Specials {s}",
     "ds": "Doden {d} · Specials {s}"
+  },
+  "now": {
+    "title": "Zojuist",
+    "wait": "SPLATS herkent de acht wapens…",
+    "away": "De kaart is open, of het beeld toont iets anders. SPLATS gaat verder zodra het gevecht terug is.",
+    "left": "Linker team",
+    "right": "Rechter team",
+    "down": "{name} gaat neer",
+    "downLost": "{name} gaat neer, special kwijt",
+    "ready": "{name}: special klaar",
+    "used": "{name} gebruikt {special}",
+    "usedAny": "{name} gebruikt de special",
+    "wipe": "{team}: alle vier uitgeschakeld",
+    "hold_zones": "{team}: zone veroverd",
+    "hold_tower": "{team}: toren veroverd",
+    "hold_rainmaker": "{team}: Bazookarper gepakt",
+    "hold_clams": "{team}: korf van de tegenstander open",
+    "free": "{team}: doel kwijt",
+    "free_clams": "{team}: korf van de tegenstander dicht",
+    "lead": "{team}: op voorsprong"
   }
 }

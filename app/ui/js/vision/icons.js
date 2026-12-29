@@ -63,3 +63,34 @@ export function likeness(px, ink, art) {
   for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) best = Math.max(best, scoreAt(px, ink, art, dx, dy));
   return best;
 }
+
+/** Shifts tried for every weapon; how many are then looked at closely, and those this near the best of them. */
+const NEAR = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]], CLOSELY = 14, WITHIN = 0.12;
+/** How much an icon looks like each weapon (1.9.7): all of them a first time, then closely those it could be. @param {ArrayLike<number>} px @param {number[]} ink @param {Iterable<[string, Float32Array]>} art @returns {Record<string, number>} */
+export function likeEach(px, ink, art) {
+  const l = [...art].map(([id, pic]) => ({ id, pic, v: Math.max(...NEAR.map(([dx, dy]) => scoreAt(px, ink, pic, dx, dy))) })).sort((a, b) => b.v - a.v), most = l[0]?.v ?? 0;
+  l.forEach((x, i) => (i < CLOSELY || most - x.v < WITHIN) && (x.v = likeness(px, ink, x.pic)));
+  return Object.fromEntries(l.map((x) => [x.id, Math.round(x.v * 1000) / 1000]));
+}
+
+/** Under this an icon is nobody's weapon; from there on it is the one it looks like the most; in between that one must be ahead of the others by this much. */
+const SEEN = 0.5, PLAIN = 0.62, AHEAD = 0.04;
+/** The same weapon with other bombs has another number, ten apart from the next one. @param {string} id */
+const mainOf = (id) => {
+  try {
+    return Math.floor(Number(atob(id).split("-").at(-1)) / 10) || id;
+  } catch {
+    return id;
+  }
+};
+/** The weapon of an icon, null while it could as well be another one. @param {Record<string, number> | null | undefined} like @returns {string | null} */
+export function gunOf(like) {
+  if (!like) return null;
+  let id = "", v = 0;
+  for (const k in like) if (like[k] > v) v = like[id = k];
+  if (v < SEEN) return null;
+  if (v >= PLAIN) return id;
+  const main = mainOf(id);
+  for (const k in like) if (v - like[k] < AHEAD && mainOf(k) !== main) return null;
+  return id;
+}

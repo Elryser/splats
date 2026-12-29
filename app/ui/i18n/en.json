@@ -5799,7 +5799,8 @@
     "nothing": "Nothing more to point out until the end.",
     "here": "To work on, right here",
     "kept": "You have just watched a match that is not in your history.",
-    "keep": "Keep it and read it"
+    "keep": "Keep it and read it",
+    "playLine": "You are playing: nothing shows before the end."
   },
   "wmap": {
     "help": "Touch a square to choose your weapon on that map. The Rotations page reminds you.",
@@ -6207,5 +6208,25 @@
     "gearHelp": "The three main abilities, read when the map is opened.",
     "kds": "Splats {k} · Deaths {d} · Specials {s}",
     "ds": "Deaths {d} · Specials {s}"
+  },
+  "now": {
+    "title": "Just now",
+    "wait": "SPLATS is recognising the eight weapons…",
+    "away": "The map is open, or the picture shows something else. SPLATS goes on as soon as the match is back.",
+    "left": "Team on the left",
+    "right": "Team on the right",
+    "down": "{name} goes down",
+    "downLost": "{name} goes down, special lost",
+    "ready": "{name}: special ready",
+    "used": "{name} uses {special}",
+    "usedAny": "{name} uses their special",
+    "wipe": "{team}: all four down",
+    "hold_zones": "{team}: zone taken",
+    "hold_tower": "{team}: tower taken",
+    "hold_rainmaker": "{team}: Rainmaker taken",
+    "hold_clams": "{team}: opponents' basket open",
+    "free": "{team}: objective lost",
+    "free_clams": "{team}: opponents' basket closed",
+    "lead": "{team} takes the lead"
   }
 }

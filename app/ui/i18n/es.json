@@ -5799,7 +5799,8 @@
     "nothing": "Nada más que señalar hasta el final.",
     "here": "Para trabajar, justo aquí",
     "kept": "Acabas de ver un combate que no está en tu historial.",
-    "keep": "Guardarlo y leerlo"
+    "keep": "Guardarlo y leerlo",
+    "playLine": "Estás jugando: no se muestra nada hasta el final."
   },
   "wmap": {
     "help": "Toca una casilla para elegir tu arma en ese mapa. La página Rotaciones te la recuerda.",
@@ -6207,5 +6208,25 @@
     "gearHelp": "Las tres habilidades principales, leídas cuando se abre el mapa.",
     "kds": "Derribos {k} · Muertes {d} · Especiales {s}",
     "ds": "Muertes {d} · Especiales {s}"
+  },
+  "now": {
+    "title": "Ahora mismo",
+    "wait": "SPLATS está reconociendo las ocho armas…",
+    "away": "El mapa está abierto, o la imagen muestra otra cosa. SPLATS sigue en cuanto vuelve la partida.",
+    "left": "Equipo de la izquierda",
+    "right": "Equipo de la derecha",
+    "down": "{name} cae",
+    "downLost": "{name} cae, especial perdido",
+    "ready": "{name}: especial listo",
+    "used": "{name} usa {special}",
+    "usedAny": "{name} usa su especial",
+    "wipe": "{team}: los cuatro caídos",
+    "hold_zones": "{team}: zona tomada",
+    "hold_tower": "{team}: torre tomada",
+    "hold_rainmaker": "{team}: pez dorado recogido",
+    "hold_clams": "{team}: canasta rival abierta",
+    "free": "{team}: objetivo perdido",
+    "free_clams": "{team}: canasta rival cerrada",
+    "lead": "{team}: por delante"
   }
 }

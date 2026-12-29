@@ -2,7 +2,7 @@
 // somebody else's match or a tournament. Everything happens in this page. film_sweep.js finds the matches.
 import { api } from "./api.js";
 import { abilities, closeVideo, lookFor, mapWatch, openVideo, partOf, pictures, ReadError, stripOf, tagsOf, watch } from "./film_reader.js";
-import { likeness } from "./vision/icons.js";
+import { gunOf, likeEach, likeness } from "./vision/icons.js";
 import { RAIL } from "./vision/rail.js";
 import { GAUGE } from "./vision/gauge.js";
 import { FEED } from "./vision/feed.js";
@@ -12,9 +12,6 @@ import { filmOfAny, ruleSeen } from "./vision/watcher.js";
 import { finish, Tracker } from "./vision/track.js";
 import { Eyes, victims, whoseEyes } from "./vision/eyes.js";
 import { settle } from "./vision/settle.js";
-
-/** Under this, an icon is nobody's weapon. */
-const SEEN = 0.5;
 
 let shelf = null;
 /** Every weapon whose picture is on this PC, once. */
@@ -31,12 +28,23 @@ export function likes(raw, art) {
     return Object.fromEntries([...art].map(([id, pic]) => [id, Math.round(likeness(a.px, ink, pic) * 1000) / 1000]));
   });
 }
-const best = (l) => (l ? Object.entries(l).reduce((a, b) => (b[1] > a[1] ? b : a), ["", 0]) : ["", 0]);
 /** The weapon of each place, null where no icon was clear enough. */
-export const weaponsOf = (like) => like.map((l) => {
-  const [id, v] = best(l);
-  return v >= SEEN ? id : null;
-});
+export const weaponsOf = (like) => like.map(gunOf);
+/** The same while the match goes on (1.9.7): one icon after the other, the page breathes in between. @param {any} raw @param {Map<string, Float32Array>} art @param {(string | null)[]} known @returns {Promise<(string | null)[]>} */
+export async function gunsNow(raw, art, known) {
+  const out = [...known];
+  for (let k = 0; k < 8; k++) {
+    const a = raw.art[k], ink = raw.ink[k < 4 ? 0 : 1];
+    if (!a || !ink) continue;
+    out[k] = gunOf(likeEach(a.px, ink, art)) ?? out[k];
+    await new Promise((ok) => {
+      const c = new MessageChannel();
+      c.port1.onmessage = () => (c.port1.close(), ok(null));
+      c.port2.postMessage(0);
+    });
+  }
+  return out;
+}
 
 /**
  * Reads one of these matches from its start to its end, whoever plays it. Tells at last whether it is in the history: with the deaths of

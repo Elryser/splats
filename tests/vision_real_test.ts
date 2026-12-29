@@ -103,3 +103,29 @@ Deno.test("the end of a counter: nothing comes after to say that the last pictur
   const l = (v: number[]) => v.map((n, i) => ({ t: i / 5, n, sure: 0.9 })), last = (v: number[]) => descent(l(v))!.at(-1)![1], plain = Array(60).fill(49);
   assertEquals([last([...plain, 44, 44, 44, 44]), last([...plain, 48, 47, 46]), last([...Array(60).fill(4), 0]), last([...plain, ...Array(12).fill(41)])], [49, 46, 0, 41]);
 });
+
+Deno.test("a video opened in the middle, then put back to its start: what nobody had read is written down, at its place", () => {
+  // Opened at 1:40 for eight seconds, back to 4:50 for forty, then again where it was.
+  const down = (left: number) => UP.map((_, k) => ((k === 2 && left < 280 && left > 272) || (k === 6 && left < 97 && left > 94) ? "down" : "up")) as Place[];
+  const seen: string[] = [], at = (t: number) => (t < 8 ? 100 - t : t < 48 ? 290 - (t - 8) : 100 - (t - 48));
+  const got: { from: number; to: number; top: number; down: number[][][]; blind: number[][] }[] = [];
+  const w = new Watcher({ onMatch: (r) => got.push(r) });
+  for (let i = 0; i < 60 * 5; i++) {
+    const left = at(i / 5), strip = draw({ sec: Math.floor(left), counts: [100, 100], places: down(left), inks: INKS, guns: GUNS, seed: Math.floor(i / 2) + 1 } as Look);
+    w.look(50 + i / 5, (a) => (a === STRIP ? strip : a === RAIL ? drawRail(null, { seed: 3 }) : a === WHOLE ? whole({}) : nothing.get(a)!) as Uint8ClampedArray<ArrayBuffer>);
+    if (i % 5 === 0) seen.push(w.again ? "again" : "new");
+  }
+  // Read while it is new, "seen" once it is back where it had been.
+  assertEquals([seen.slice(12, 46).includes("again"), seen.slice(51, 54).every((x) => x === "again")], [false, true]);
+  // What happens there is told as it comes, not when the video gets back to where it was.
+  assertEquals(w.instant!.list.map((x) => [x.id, x.k, Math.round(-x.t)]), [["down", 2, 280], ["down", 6, 97]]);
+  w.close();
+  assertEquals([got.length, got[0].top > 280, got[0].down.map((l) => l.length)], [1, true, [0, 0, 1, 0, 0, 0, 1, 0]]);
+  assert_(got[0].from < -285 && got[0].to > -90 && got[0].blind.some(([a, b]) => a < -248 && b > -102), JSON.stringify([got[0].from, got[0].to, got[0].blind]));
+});
+
+Deno.test("another video put on a few seconds after the first one: another match, even before the inks are known", () => {
+  // Two seconds of a match, then the middle of another one with other weapons.
+  const { got } = watch((t) => (t < 2 ? sec(200 - t) : t < 40 ? sec(250 - (t - 2), { guns: [9, 10, 11, 12, 13, 14, 15, 16] }) : { look: null }), 90);
+  assertEquals(got.map((r) => [Math.round(r.from / 5) * 5, Math.round(r.to / 5) * 5]), [[-250, -210]]);
+});

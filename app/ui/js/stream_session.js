@@ -2,7 +2,7 @@
 // two teams; one of the player's own is recognised and its film goes to it. While the player is in a session of their own, nothing of the match on
 // the picture is said before its end: it could be theirs.
 import { api } from "./api.js";
-import { armoury, likes, tagsFor, weaponsOf } from "./film_scan.js";
+import { armoury, gunsNow, likes, tagsFor, weaponsOf } from "./film_scan.js";
 import { tagsOf } from "./film_reader.js";
 import { groundPlans, rest } from "./film_trail.js";
 import { Above } from "./vision/above.js";
@@ -16,7 +16,7 @@ import { crossed, holds, teamsOf } from "./vision/teams.js";
 /** Between two writings of the film so far, and two looks at whether the player is playing, in milliseconds. */
 const FILM = 1000, PLAYS = 12_000;
 /** The weapons are looked at again when that many pictures of the match were seen. */
-const GUNS = [30, 70, 150, 400, 900, 1600];
+const GUNS = [7, 14, 24, 40, 70, 150, 400, 900, 1600];
 /** Seen for less than this part, or shorter than this in seconds, a match is not kept. */
 const SEEN = 0.35, SHORT = 60;
 /** After this long without a match, the next one begins another set. */
@@ -172,7 +172,8 @@ async function follow() {
   if (guns?.of !== m) guns = { of: m, step: 0, list: Array(8).fill(null) };
   if (pics && n >= (GUNS[guns.step] ?? Infinity)) {
     while (n >= (GUNS[guns.step] ?? Infinity)) guns.step++;
-    guns.list = weaponsOf(likes(raw, pics)).map((id, k) => id ?? guns.list[k]);
+    const mine = guns;
+    gunsNow(raw, pics, guns.list).then((l) => (mine.list = l));
   }
   const turf = isTurf(raw), made = filmOfAny({ ...raw, eyes: null, charge: r.fine ? raw.charge : null }, { turf, guns: guns.list, art: pics ?? new Map() }), rule = ruleSeen(raw);
   if (!made) return tell();

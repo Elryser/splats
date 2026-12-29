@@ -55,7 +55,7 @@ export class Causes {
   }
   /** What was seen, ready to be compared. @returns {{ t: number, px: Uint8ClampedArray, back: number[] }[]} */
   all() {
-    return this.list.filter((b) => b.n >= LEAST).map((b) => ({ t: b.t, px: Uint8ClampedArray.from(b.sum, (v) => v / b.n), back: b.back.map((v) => v / b.n) }));
+    return this.list.filter((b) => b.n >= LEAST).sort((a, b) => a.t - b.t).map((b) => ({ t: b.t, px: Uint8ClampedArray.from(b.sum, (v) => v / b.n), back: b.back.map((v) => v / b.n) }));
   }
 }
 

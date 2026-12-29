@@ -12,15 +12,19 @@ const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { sta
 /** The player is at it: a match is on in OBS, or the last one ended a moment ago and the next one may have begun. */
 const PLAYS_MS = 8 * 60_000;
 const playing = (app: App, acc: string) => app.live.live.view().mode === "play" || Date.now() - Date.parse(app.repo.lastMatchEnd(acc) ?? "") < PLAYS_MS;
-/** What is on screen, with names and pictures. Of a match being played: that it is being played, nothing else. */
-export function livePayload(app: App, acc: string, remote: boolean) {
+/** What is on screen, with names and pictures. Of a match being played: that it is being played, nothing else. `n`: the film so far the page has already. */
+export async function livePayload(app: App, acc: string, remote: boolean, n = -1) {
   const v: LiveState = app.live.live.view(), p = app.live.prefs(), base = { on: p.on, kept: !!app.live.live.last, playing: playing(app, acc), ...(remote ? {} : { prefs: p, obs: app.live.link.state }) };
   if (v.mode !== "watch") return { ...base, ...v };
   const loc = new Localizer(app.repo.lexicon(), app.settings().lang), row = (key: string) => {
     const m = app.repo.matchRows(acc, [key])[0];
     return m && recognised(app, m, loc);
   };
-  return { ...base, ...v, match: v.key ? row(v.key) ?? null : null, guesses: v.key ? [] : v.guesses.map((g) => row(g.key)).filter(Boolean), weapons: v.weapons.map((id) => (id ? { name: loc.name("weapon", id, ""), img: loc.img("weapon", id) } : null)) };
+  const scene = await app.live.scenes.now(), stage = scene?.stageId ?? null;
+  return {
+    ...base, ...v, match: v.key ? row(v.key) ?? null : null, guesses: v.key ? [] : v.guesses.map((g) => row(g.key)).filter(Boolean), stage: stage ? loc.name("stage", stage, "") || null : null,
+    n: scene?.n ?? null, ...(scene && scene.n !== n ? { scene } : {}),
+  };
 }
 
 /** The replay that has just ended, kept as a match watched. */
@@ -40,7 +44,10 @@ export function keepLast(app: App, acc: string): string | null {
 
 export async function liveRoute(app: App, acc: string, req: Request, url: URL, remote: boolean, body: () => Promise<Record<string, unknown>>): Promise<Response | null> {
   const p = url.pathname;
-  if (req.method === "GET" && p === "/api/live") return json(livePayload(app, acc, remote));
+  if (req.method === "GET" && p === "/api/live") {
+    app.live.live.ask();
+    return json(await livePayload(app, acc, remote, Number(url.searchParams.get("n") ?? -1)));
+  }
   if (remote) return json({ code: "read_only" }, 403);
   if (req.method === "GET" && p === "/api/live/sources") return json({ sources: app.live.link.state === "on" ? await app.live.sources().catch(() => []) : [] });
   if (req.method !== "POST") return null;
@@ -51,5 +58,5 @@ export async function liveRoute(app: App, acc: string, req: Request, url: URL, r
     const key = keepLast(app, acc);
     return key ? json({ key }) : json({ code: "not_found" }, 404);
   } else return null;
-  return json(livePayload(app, acc, remote));
+  return json(await livePayload(app, acc, remote));
 }

@@ -11,7 +11,7 @@ import { blame, type Causes } from "../ui/js/vision/cause.js";
 import { finish } from "../ui/js/vision/track.js";
 import { whoseEyes } from "../ui/js/vision/eyes.js";
 import { Pace } from "../ui/js/vision/pace.js";
-import { likeness } from "../ui/js/vision/icons.js";
+import { gunOf, likeEach } from "../ui/js/vision/icons.js";
 import { lengthOf, settle } from "../ui/js/vision/settle.js";
 import { deaths, type Film } from "../ui/js/vision/facts.js";
 import type { Cards } from "../ui/js/vision/names.js";
@@ -38,6 +38,12 @@ export const saveLive = (repo: Repo, p: LivePrefs) => repo.setMeta(KEY, JSON.str
 
 /** Between two looks: nothing on screen, nothing for long, a match; while a set is commented, the next match may start at any moment. */
 const IDLE_MS = 2500, ASLEEP_MS = 6000, PLAY_MS = 230, NEXT_MS = 400, CAST_MS = 600, LONG_S = 900;
+/** A match being watched is looked at more often (1.9.7): what happens is told at once. Never without a rest as long as the look itself. */
+const WATCH_MS = 90;
+/** Between two looks at which weapons these are, until the eight are known, then after. */
+const GUESS_S = 1.2, SURE_S = 4;
+/** A page that has not asked for this long is closed. */
+const ASKED_S = 5;
 /** No source gives a picture any more, once this long has passed. */
 const DARK_S = 12;
 /** Without the strip for this long, the picture has left the match. */
@@ -111,6 +117,10 @@ export type LiveState =
 export class Live {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private busy = false;
+  /** When a page last asked what is on the picture: the next match is looked for more often while one does (1.9.7). */
+  private asked = -1e9;
+  /** How long OBS took to give the last picture, in seconds. */
+  private spent = 0;
   private stopped = true;
   private found: Source | null = null;
   private list: Source[] = [];
@@ -175,11 +185,13 @@ export class Live {
   }
   private wait() {
     const quiet = this.now() - this.lastSeen;
-    if (this.mode === "play" || this.mode === "watch") return PLAY_MS;
+    if (this.mode === "play") return PLAY_MS;
+    if (this.mode === "watch") return Math.min(PLAY_MS, Math.max(WATCH_MS, this.spent * 1000));
     if (this.mode === "no_obs") return NEXT_MS * 2;
     if (this.found && this.d.casting?.()) return CAST_MS;
     // Looking for the source that has the game: one after the other, then a rest.
     if (!this.found && this.list.length > 1 && this.turn % this.list.length) return NEXT_MS;
+    if (this.now() - this.asked < ASKED_S) return CAST_MS;
     return quiet > LONG_S ? ASLEEP_MS : IDLE_MS;
   }
   private clear() {
@@ -203,6 +215,10 @@ export class Live {
   }
   private get cur() {
     return this.w.cur as Cur | null;
+  }
+  /** The match on the picture, to tell one from the next. */
+  get match(): unknown {
+    return this.w.cur;
   }
 
   /** The player says this is a replay: true for those that follow it closely as well. */
@@ -231,6 +247,7 @@ export class Live {
       const src = await this.source(p.source);
       if (!src) return void (this.mode = "no_picture");
       const a = this.now(), bytes = await this.d.shot(src.name).catch(() => null), t = (a + this.now()) / 2, bmp = bytes && readBmp(bytes);
+      this.spent = Math.max(0, this.now() - a);
       if (!bmp) {
         if (this.found?.name === src.name) this.found = null;
         if (!this.cur) this.mode = t - this.lastPicture > DARK_S ? "no_picture" : "idle";
@@ -289,7 +306,7 @@ export class Live {
     this.mode = this.watching ? "watch" : "play";
     if (this.mode === "play") return;
     if (!w.still(t)) this.balance(t);
-    if (t - this.guessAt > 4) {
+    if (t - this.guessAt > (this.weapons.every(Boolean) ? SURE_S : GUESS_S)) {
       this.guessAt = t;
       this.guess().catch((e) => this.d.log?.("recognising failed", e));
     }
@@ -307,7 +324,7 @@ export class Live {
   }
 
   private balance(t: number) {
-    const dead = this.cur!.rows.at(-1)!.dead.map((d) => d > 0.45), us = 4 - dead.slice(0, 4).filter(Boolean).length, them = 4 - dead.slice(4).filter(Boolean).length, v = `${us}|${them}`, b = this.said1;
+    const dead = this.w.instant!.down, us = 4 - dead.slice(0, 4).filter(Boolean).length, them = 4 - dead.slice(4).filter(Boolean).length, v = `${us}|${them}`, b = this.said1;
     if (v !== b.v) return void (this.said1 = { ...b, v, since: t });
     if (us === them) return void (b.told = v);
     if (v === b.told || t - b.since < HELD || t - b.at < SAY_GAP) return;
@@ -319,9 +336,10 @@ export class Live {
   /** Which match of the history it is, from the eight weapons, then from who went down when. */
   private async guess() {
     const cur = this.cur;
-    if (!cur || this.key || cur.rows.length < 20) return;
+    if (!cur || this.key || cur.rows.length < 6) return;
     const raw = finish(cur) as Raw, like = await this.likes(raw);
-    this.weapons = like.map((l) => best(l));
+    if (this.cur !== cur) return;
+    this.weapons = like.map((l, k) => gunOf(l) ?? this.weapons[k]);
     if (like.filter(Boolean).length < 5) return;
     const known = this.d.known(), r = recognise({ like, turf: this.L === 300 ? false : null }, known, 400), near = r.found.filter((x) => x.score > 0.7);
     this.guesses = near.slice(0, 5);
@@ -333,11 +351,14 @@ export class Live {
     if (told) this.choose(told);
   }
   async likes(raw: Raw): Promise<(Record<string, number> | null)[]> {
-    const art = await this.d.art();
-    return raw.art.map((a: Raw["art"][number], k: number) => {
-      const ink = raw.ink[k < 4 ? 0 : 1];
-      return a && ink ? Object.fromEntries([...art].map(([id, pic]) => [id, likeness(a.px, ink, pic)])) : null;
-    });
+    const art = await this.d.art(), out: (Record<string, number> | null)[] = [];
+    for (let k = 0; k < 8; k++) {
+      const a = raw.art[k], ink = raw.ink[k < 4 ? 0 : 1];
+      out.push(a && ink ? likeEach(a.px, ink, art) : null);
+      // One icon after the other: the pages are answered in between.
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    return out;
   }
 
   // ---------------------------------------------------------------- moments kept through OBS's own replay buffer
@@ -392,7 +413,7 @@ export class Live {
     if (again) return;
     if (key) return this.d.onWatched?.(key, raw);
     this.last = { raw, weapons, like: null, turf };
-    this.likes(raw).then((like) => this.last?.raw === raw && (this.last = { ...this.last, like: like as Record<string, number>[], weapons: like.map((l) => best(l)) })).catch(() => {});
+    this.likes(raw).then((like) => this.last?.raw === raw && (this.last = { ...this.last, like: like as Record<string, number>[], weapons: like.map((l) => gunOf(l)) })).catch(() => {});
   }
 
   /** The reading put aside for a match SplatNet has just given, taken out; null when nobody saw it. */
@@ -407,15 +428,24 @@ export class Live {
   /** The match being watched or commented, as it is so far; null for one being played. */
   sofar(): { raw: Raw; turf: boolean; cards: Cards } | null {
     const cur = this.cur, raw = this.mode === "watch" ? this.w.sofar() : null;
-    return cur && raw ? { raw: raw as Raw, turf: this.L !== 300 && cur.top <= 180 && !cur.rows.some((r) => r.n.some((n) => n >= 0)), cards: this.w.cards! } : null;
+    return cur && raw ? { raw: raw as Raw, turf: this.turf, cards: this.w.cards! } : null;
+  }
+  /** Three minutes at most on the clock, and no counter so far: joined on the way, a match of another mode shows its counters at once. */
+  private get turf() {
+    const cur = this.cur;
+    return !!cur && this.L !== 300 && cur.top <= 180 && !cur.rows.some((r) => r.n.some((n) => n >= 0));
   }
 
+  /** A page is open on what the picture shows. */
+  ask() {
+    this.asked = this.now();
+  }
   /** What a page may know: nothing at all of a match being played. */
   view(): LiveState {
     const cur = this.cur, t = this.now();
     if (this.mode !== "watch" || !cur) return { mode: this.mode === "watch" ? "idle" : this.mode } as LiveState;
     if (this.shown && t - this.shown.t < 0.15) return this.shown.view;
-    const w = this.w, L = this.L ?? (cur.top > 170 ? 180 : 300), at = w.time(t) ?? -L, now = w.now, on = w.instant!;
+    const w = this.w, L = this.L ?? (this.turf ? 180 : 300), at = w.time(t) ?? -L, now = w.now, on = w.instant!;
     const view: LiveState = {
       mode: "watch", t: Math.round(Math.max(0, at + L) * 10) / 10, still: w.still(t), again: w.again, away: t - this.lastSeen > GONE_S, key: this.key, guesses: this.guesses, bear: now?.bear ?? null, at: now?.at ?? null, hold: (now?.hold ?? [null, null]).map((x: boolean | null) => x === true),
       places: on.down.map((down, k) => ({ down, ready: on.ready[k], charge: charged(cur, k, now?.t) })), moments: on.upTo(at, MOMENTS).map((m) => ({ ...m, t: Math.round((m.t + L) * 10) / 10 })),
@@ -450,11 +480,6 @@ export function alike(raw: Pick<Raw, "down" | "from" | "to">, film: Film, L: num
   };
   return Math.max(score(false), score(true));
 }
-const best = (l: Record<string, number> | null) => {
-  const b = l && Object.entries(l).reduce((x, y) => (y[1] > x[1] ? y : x), ["", 0] as [string, number]);
-  return b && b[1] >= 0.5 ? b[0] : null;
-};
-
 /** A reading put aside, as the film of the match SplatNet gave. `art`: the pictures of the weapons, to know who put the player down. */
 export function filmOf(a: Aside, m: Pick<MatchRow, "durationSec"> & { rule: Rule }, seats: Seat[], like: (Record<string, number> | null)[], art?: Map<string, Float32Array>): Film | null {
   const players = seats.map((s) => ({ ord: s.ord, team: s.team === "mine" ? "us" : "them", deaths: s.deaths, kills: s.kills, isSelf: s.isSelf, weaponId: s.weaponId }));

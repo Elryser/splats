@@ -7,7 +7,6 @@ import type { App } from "../app.ts";
 import type { Rule } from "../types.ts";
 import type { Studio } from "./service.ts";
 import type { Over } from "../film/live.ts";
-import { weaponRole } from "../analyze/roles.ts";
 import { recognise } from "../film/recognise.ts";
 import { nameOf } from "../film/names.ts";
 import { dict, fill } from "../i18n_server.ts";
@@ -16,7 +15,6 @@ import { Above, dotsOf } from "../ui/js/vision/above.js";
 import { left } from "../ui/js/vision/facts.js";
 import { namesOf } from "../ui/js/vision/names.js";
 import { stageIdOf } from "../ui/js/plans.js";
-import { situations } from "../ui/js/vision/situations.js";
 import { filmOfAny, ruleSeen, sameMatch } from "../ui/js/vision/watcher.js";
 import { inkHex } from "../ui/js/vision/ink.js";
 import { airLang, knownNames } from "./studio_api.ts";
@@ -25,8 +23,6 @@ import { cleanCard, currentGame, fillFromPicture, leftTeam, onMap, type Seen, se
 const PLANS = new URL("../ui/plans/", import.meta.url), json = async (f: string) => JSON.parse(await Deno.readTextFile(new URL(f, PLANS)));
 /** The film of the match is looked at this often while it is commented. */
 const TICK_MS = 1000;
-/** Pictures read before the mode is believed. */
-const RULE_ROWS = 40;
 /** A fact goes on air by itself from this weight on, and not more often than this. */
 const STRONG = 0.74, FACT_GAP_MS = 25_000, FACTS = 12;
 const rest = () => new Promise<void>((ok) => setTimeout(ok));
@@ -95,9 +91,13 @@ export class Reading {
       throw e;
     });
   }
+  /** The stage of the match on the picture, once a view from above has told it. */
+  get stageId(): string | null {
+    return this.ground.no ? stageIdOf(this.ground.no) : null;
+  }
   /** The stage may be on the picture, whole and from above. */
   async wide(px: Uint8ClampedArray, when: "start" | "end") {
-    if (!this.wanted || this.looking) return;
+    if (this.looking) return;
     if (when === "start" && this.started) {
       this.ground = new Above(rest);
       this.started = false;
@@ -108,7 +108,7 @@ export class Reading {
     try {
       if (!(await g.see(px, await this.stages(), when)) || g !== this.ground) return;
       const acc = this.app.accountId, s = this.show(), stageId = stageIdOf(g.no!);
-      if (!acc || !s) return;
+      if (!acc || !s || !this.wanted) return;
       if (when === "start") {
         const i = currentGame(s);
         if (i !== null) this.studio.write(acc, onMap(s, i, { rule: null, stageId }));
@@ -126,6 +126,8 @@ export class Reading {
   /** Another match is on the picture; `start`: seen from its first second. */
   begin(start = true) {
     this.started = true;
+    // Joined on the way: the stage seen before was another match's.
+    if (!start) this.ground = new Above(rest);
     this.turned = false;
     this.asked = null;
     this.facts = [];
@@ -159,26 +161,24 @@ export class Reading {
   private known = (s: Show) => knownNames(this.app, this.app.accountId!, s);
 
   async tick() {
-    const acc = this.app.accountId, live = this.app.live.live, s = this.show(), v = live.view();
-    if (!acc || !s || s.kind !== "set" || v.mode !== "watch") return void (this.match = null);
-    const m = live.sofar();
-    if (!m) return; // it has only just started
-    const loc = new Localizer(this.app.repo.lexicon(), this.app.settings().lang), info = this.app.repo.weaponInfo(), guns = v.weapons, made = filmOfAny({ ...m.raw, eyes: null }, { turf: m.turf, guns, art: await this.app.live.pictures() });
-    if (!made || live.view().mode !== "watch") return;
-    const rule = m.raw.to - m.raw.from > RULE_ROWS * 0.23 ? ruleSeen(m.raw) as Rule | null : null, names = this.names(m.cards.names(null)), i = currentGame(s);
+    const acc = this.app.accountId, live = this.app.live.live, s = this.show();
+    if (!acc || !s || s.kind !== "set" || live.view().mode !== "watch") return void (this.match = null);
+    const sc = await this.app.live.scenes.now(), v = live.view();
+    if (!sc || v.mode !== "watch") return; // it has only just started, or it has just ended
+    const loc = new Localizer(this.app.repo.lexicon(), this.app.settings().lang), guns = sc.weapons, names = sc.names, i = currentGame(s);
     const players = guns.map((weaponId, place) => ({ place, name: names[place], weaponId })), first = this.first(s, { players: players as Seen["players"] }, this.known(s)), side = (k: 0 | 1) => (k ? other(first.side) : first.side);
     // The line is the same in two modes: what was planned decides, until a goal is seen.
-    const now = i === null ? null : s.games[i], sureRule = rule === "tower" && now?.rule === "rainmaker" ? null : rule;
-    if (i !== null && now && sureRule && !now.rule && s.look.auto) this.studio.write(acc, onMap(s, i, { rule: sureRule, stageId: null }));
-    const weapon = (id: string | null) => (id ? { name: loc.name("weapon", id, ""), img: loc.img("weapon", id) } : null), stageId = this.ground.no ? stageIdOf(this.ground.no) : now?.stageId ?? null;
+    const now = i === null ? null : s.games[i], rule = sc.rule, sureRule = !sc.key && rule === "tower" && now?.rule === "rainmaker" ? null : rule;
+    if (i !== null && now && sureRule && !now.rule && s.look.auto && s.onAir) this.studio.write(acc, onMap(s, i, { rule: sureRule, stageId: null }));
+    const weapon = (id: string | null) => (id ? { name: loc.name("weapon", id, ""), img: loc.img("weapon", id) } : null), stageId = sc.stageId ?? now?.stageId ?? null;
     const four = ([0, 1] as const).map((k): Four => {
       const at = [0, 1, 2, 3].map((n) => k * 4 + n);
-      return { side: side(k), weapons: at.map((p) => weapon(guns[p])), names: at.map((p) => names[p]), up: at.filter((p) => !v.places[p].down).length, ready: at.filter((p) => v.places[p].ready && !v.places[p].down).length, left: v.counts[k] };
+      return { side: side(k), weapons: at.map((p) => weapon(guns[p])), names: at.map((p) => names[p]), up: at.filter((p) => !v.places[p].down).length, ready: at.filter((p) => v.places[p].ready).length, left: v.counts[k] };
     });
-    this.wear(s, m.raw, first.side);
-    this.match = { t: v.t, still: v.still, rule: rule === "tower" && now?.rule === "rainmaker" ? "rainmaker" : rule, stageName: stageId ? loc.name("stage", stageId, "") || null : null, four: four as [Four, Four], sure: first.sure };
+    this.wear(s, sc.film.ink ?? [null, null], first.side);
+    this.match = { t: v.t, still: v.still, rule: !sc.key && rule === "tower" && now?.rule === "rainmaker" ? "rainmaker" : rule, stageName: stageId ? loc.name("stage", stageId, "") || null : null, four: four as [Four, Four], sure: first.sure };
     const air = new Localizer(this.app.repo.lexicon(), airLang(this.app, s)), words = dict(air.lang).sit as Record<string, string>, team = (k: Side) => s[k].name || dict(air.lang).studio[k === "a" ? "teamA" : "teamB"];
-    const facts = situations(made.film, { live: true, rule, roles: guns.map((id) => (id ? weaponRole(id, info) : null)) }).filter((x) => x.weight >= 0.42).map((x): Fact => {
+    const facts = sc.list.filter((x) => x.weight >= 0.42).map((x): Fact => {
       const of = x.side === null ? null : side(x.side as 0 | 1), who = x.k === null ? "" : names[x.k] || (guns[x.k] ? air.name("weapon", guns[x.k]!, "") : ""), one = words[`${x.id}One`];
       const text = fill(x.v.n === 1 && one ? one : words[x.id] ?? "", { ...x.v, name: who });
       return { id: `f:${x.id}${x.side ?? ""}${Math.round(x.t)}`, t: x.known, side: of, text: of ? `${team(of)}${air.lang.startsWith("fr") ? " : " : air.lang.startsWith("ja") || air.lang.startsWith("zh") ? "：" : ": "}${text}` : text, weight: x.weight, good: x.good };
@@ -187,8 +187,8 @@ export class Reading {
     this.onAir(acc, s, facts);
   }
   /** The two teams take the colours of the match on the picture. @param first whose team is on the left */
-  private wear(s: Show, raw: Over["raw"], first: Side) {
-    const [l, r] = [inkHex(raw.ink[0]), inkHex(raw.ink[1])];
+  private wear(s: Show, ink: (number[] | null)[], first: Side) {
+    const [l, r] = [inkHex(ink[0]), inkHex(ink[1])];
     if (!l || !r) return;
     const next = first === "a" ? { a: l, b: r } : { a: r, b: l }, same = this.inks?.a === next.a && this.inks.b === next.b;
     this.inks = next;
@@ -221,7 +221,7 @@ export class Reading {
       players: guns.map((weaponId, place) => ({ place, name: names[place] || loc.name("weapon", weaponId ?? "", ""), weaponId, weaponName: loc.name("weapon", weaponId ?? "", ""), deaths: film.down[place].length, specials: film.ready[place].length })),
     };
     const first = this.first(s, { players: guns.map((weaponId, place) => ({ place, name: names[place], weaponId })) as Seen["players"] }, this.known(s)).side;
-    this.wear(s, m.raw, first);
+    this.wear(s, m.raw.ink, first);
     const c: Counted = { at: seen.at, key: null, raw: m.raw, like, deaths: film.down.map((l: unknown[]) => l.length), len, turf: m.turf, won: seen.winner }, hit = m.commented ? this.find(acc, c, m.key) : null;
     this.counted = [...this.counted, c].slice(-WAITING);
     // One of the history already, watched again: nothing has to be guessed.
