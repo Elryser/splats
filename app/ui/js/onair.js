@@ -7,6 +7,8 @@ import { getLang, setLang, t } from "./i18n.js";
 import { BUILT, keepFresh } from "./fresh.js";
 import { achPill } from "./ach_badge.js";
 import { corners, countdown, glow, headline, known, layers, paint, sayWidth, tagOf, topOf, viewed } from "./onair_view.js";
+import { dressed, fitTexts } from "./onair_skin.js";
+import { screenOf } from "./skin.js";
 
 const params = new URLSearchParams(location.search), part = params.get("part"), preview = params.has("preview"), example = preview && params.has("example");
 const root = document.getElementById("air");
@@ -86,6 +88,7 @@ const ahead = (d) => {
 };
 const vs = (d) => h("div", { class: "oa-vs" }, ["a", "b"].map((k) => h("div", { style: paint(d[k]) }, d[k].logo ? h("img", { src: d[k].logo, alt: "" }) : null, h("h2", {}, d[k].name))), h("span", { class: "oa-x" }, "VS"));
 const clock = () => h("div", { class: "oa-clock num", "data-clock": "" });
+const leaders = (d) => h("div", { class: "oa-leaders" }, d.leaders.map((l) => h("div", { style: paint(d[l.side]) }, h("small", {}, T(`lead_${l.stat}`)), h("b", {}, l.name), h("em", { class: "num" }, num(l.v)))));
 
 function fullSet(d) {
   const lastDone = d.games.findLastIndex((g) => g.winner), head = headline(d), next = d.current === null ? null : d.games[d.current];
@@ -104,7 +107,7 @@ function fullSet(d) {
   if (d.scene === "end") {
     const w = d.winner ? d[d.winner] : null;
     return [back, top, h("div", { class: ["oa-win", w ? "won" : null], style: w ? paint(w) : null }, w?.logo ? h("img", { src: w.logo, alt: "" }) : null, h("h1", {}, T(head.key, head.vars))),
-      d.leaders.length ? h("div", { class: "oa-leaders" }, d.leaders.map((l) => h("div", { style: paint(d[l.side]) }, h("small", {}, T(`lead_${l.stat}`)), h("b", {}, l.name), h("em", { class: "num" }, num(l.v))))) : null, mapStrip(d)];
+      d.leaders.length ? leaders(d) : null, mapStrip(d)];
   }
   if (d.scene === "pause") return [back, top, h("h1", {}, d.note || T("pause")), h("p", { class: "oa-sub" }, T(head.key, head.vars)), clock(), mapStrip(d)];
   return [back, top, vs(d), d.note ? h("p", { class: "oa-sub" }, d.note) : null, clock(), mapStrip(d)];
@@ -148,11 +151,60 @@ function fullSolo(d) {
   return [back, top, h("h1", {}, d.scene === "end" ? T("bye") : d.scene === "hide" ? T("search") : d.note || T("pause")), clock(), sum, d.scene === "end" ? null : rotation(d)];
 }
 
+// ---------------------------------------------------------------- the player's own pictures (1.9.7)
+/** What each named place of a drawing says now. */
+function texts(d, name) {
+  if (d.kind === "solo") {
+    const s = d.solo, x = s.xp, scene = d.scene;
+    return {
+      event: d.round, round: "", name: d.title || s.name, session: `${s.session.wins} – ${s.session.losses}`, xp: x.value === null ? "" : num(x.value, 1), delta: x.value === null ? "" : signed(x.delta),
+      goal: !x.goal || x.value === null ? "" : x.value >= x.goal ? T("goalDone") : T("goalLeft", { n: num(x.goal - x.value, 1) }), last: s.last ? t(`outcome.${s.last.outcome}Long`) : "", value: d.card?.value, text: d.card?.text,
+      message: scene === "start" ? d.title || s.name : scene === "end" ? T("bye") : scene === "hide" ? T("search") : d.note || T("pause"), detail: scene === "start" ? d.note : "",
+    };
+  }
+  const g = d.current === null ? null : d.games[d.current], head = headline(d), last = d.games.findLastIndex((x) => x.winner), [x, y] = sides(d, name), won = head.key === "wins" ? T("wins", head.vars) : "";
+  return {
+    "name-a": x.name, "name-b": y.name, "score-a": x.score, "score-b": y.score, map: g ? T("map", { n: d.current + 1 }) : won, mode: g?.rule ? t(`rules.${g.rule}`) : "", stage: g?.stageName, where: g ? mapName(g) : "",
+    event: d.title, round: d.round, bo: `BO${d.bo}`, value: d.card?.value, text: d.card?.text,
+    message: d.scene === "start" ? d.note : d.scene === "pause" ? d.note || T("pause") : T(head.key, head.vars), detail: d.scene === "between" ? (last < 0 ? "" : mapLine(d, last)) : d.scene === "pause" ? T(head.key, head.vars) : "",
+    ...Object.fromEntries([0, 1, 2, 3].flatMap((i) => [[`caster-${i + 1}`, d.casters[i]?.name], [`role-${i + 1}`, [d.casters[i]?.role, d.casters[i]?.at].filter(Boolean).join(" · ")]])),
+  };
+}
+/** In play the spectator may have changed side: the two teams follow. */
+const sides = (d, name) => (d.look.flip && (name === "live" || name === "score") ? [d.b, d.a] : [d.a, d.b]);
+/** SPLATS's own pieces, for the places that hold one. */
+function piece(d, id) {
+  if (id === "maps") return d.kind === "solo" ? { el: rotation(d), w: 1776 } : { el: mapStrip(d), w: 1776 };
+  if (d.kind === "solo") return null;
+  if (id === "next") return { el: ahead(d), w: 1180 };
+  if (id === "leaders") return d.leaders.length ? { el: leaders(d), w: 1400 } : null;
+  const k = /** @type {"a" | "b"} */ (id.slice(-1)), last = d.games.findLastIndex((g) => g.winner), g = d.games[last];
+  if (d.scene === "teams") return d.rosters?.[k].length ? { el: roster(d[k], d.rosters[k], [...d.rosters.a, ...d.rosters.b].some((p) => p.sub)), w: 874 } : null;
+  return d.table?.n === last + 1 ? { el: playersTable(d[k], d.table[k], g ? num(g[k]) : null, known(d.table)), w: 874 } : null;
+}
+function dress(d, name, p) {
+  const said = texts(d, name), [x, y] = d.kind === "solo" ? [null, null] : sides(d, name), won = d.kind === "set" && d.winner ? d[d.winner] : null, g = d.kind === "solo" || d.current === null ? null : d.games[d.current];
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--win").trim() || "#D6F53D";
+  return dressed(name, p, {
+    say: (id) => said[id], team: (id) => (id === "logo-winner" ? won : id === "logo-a" ? x : y), wins: (id) => (id === "wins-a" ? x : y)?.score ?? 0, needed: d.needed ?? 0, piece: (id) => piece(d, id), photo: photo(g?.stageImg), tag: tagOf,
+    inks: { a: x?.color ?? accent, b: y?.color ?? "#5B3BE8", winner: won?.color ?? null, accent },
+  });
+}
+const own = (d, name) => d.skin?.parts[name] ?? null;
+/** A full screen: the player's drawing, SPLATS's own places over their picture, or SPLATS's screen. */
+function full(d) {
+  const name = screenOf(d.skin?.parts, d.scene, d.kind), rest = () => (d.kind === "solo" ? fullSolo(d) : fullSet(d));
+  if (!name) return rest();
+  const p = own(d, name), it = dress(d, name, p);
+  return Object.keys(p.zones).length ? it : [h("div", { class: "oa-bg own" }, it), rest().slice(1)];
+}
+
 // ---------------------------------------------------------------- the screen
-const make = { score: scoreBox, casters: castersBox, card: cardBox, build: buildBox, full: (d) => (d.kind === "solo" ? fullSolo(d) : fullSet(d)), bar: barBox, pop: popBox, ach: (d) => achPill(d.solo.ach, 150), replay: () => [h("i"), T("replay")] };
+const worn = (name, draw) => (d) => (own(d, name) ? dress(d, name, own(d, name)) : draw(d));
+const make = { frame: (d) => dress(d, d.kind === "solo" ? "solo" : "live", own(d, d.kind === "solo" ? "solo" : "live")), score: worn("score", scoreBox), casters: worn("casters", castersBox), card: worn("card", cardBox), build: buildBox, full, bar: barBox, pop: popBox, ach: (d) => achPill(d.solo.ach, 150), replay: () => [h("i"), T("replay")] };
 const els = Object.fromEntries(Object.keys(make).map((k) => [k, h("div", { class: `oa oa-${k}`, "data-layer": k })]));
 const intro = h("div", { class: "oa oa-intro" }), wipe = h("div", { class: "oa-wipe", "aria-hidden": "true" }, h("i"), h("i"), h("i"));
-const stage = h("div", { class: ["oa-stage", preview ? "preview" : null] }, els.full, els.score, els.bar, els.casters, els.card, els.build, els.pop, els.ach, intro, els.replay, wipe);
+const stage = h("div", { class: ["oa-stage", preview ? "preview" : null] }, els.full, els.frame, els.score, els.bar, els.casters, els.card, els.build, els.pop, els.ach, intro, els.replay, wipe);
 // A picture that cannot be read leaves its place to the colours, never a broken frame on air.
 stage.addEventListener("error", (e) => e.target.matches?.("img") && (e.target.hidden = true), true);
 mount(root, stage);
@@ -163,7 +215,7 @@ fit();
 let last = null, introTimer = 0;
 const drawn = {};
 function draw(d) {
-  const on = layers(d, { part, preview }), at = corners(d.look.place, d.kind === "set" ? d.look.style : "block"), was = last;
+  const on = layers(d, { part, preview }), at = corners(d.look.place, d.kind === "set" && !own(d, "score") ? d.look.style : "block"), was = last;
   Object.assign(document.documentElement.dataset, { theme: d.theme, colors: d.colors });
   stage.style.setProperty("--size", d.look.size / 100);
   stage.style.setProperty("--bar", d.look.size / 100);
@@ -171,7 +223,11 @@ function draw(d) {
   // Alone: the colour of a win, and SPLATS's purple.
   const [a, b] = d.kind === "set" ? [d.a.color, d.b.color] : [getComputedStyle(document.documentElement).getPropertyValue("--win").trim(), "#5B3BE8"];
   for (const [k, v] of Object.entries({ "--a": a, "--b": b, "--a-glow": glow(a, 0.36), "--b-glow": glow(b, 0.3) })) stage.style.setProperty(k, v);
-  els.score.dataset.style = d.look.style;
+  stage.style.setProperty("--round", `${d.look.round / 100}`);
+  stage.style.setProperty("--pane", `rgba(12, 12, 15, ${d.look.solid / 100})`);
+  els.score.dataset.style = own(d, "score") ? "own" : d.look.style;
+  for (const k of ["score", "casters", "card"]) els[k].classList.toggle("own", !!own(d, k));
+  els.full.classList.toggle("own", !!screenOf(d.skin?.parts, d.scene, d.kind));
   for (const [k, el] of Object.entries(els)) {
     if (on[k]) {
       // Redrawn only when its own content changes, so that nothing blinks.
@@ -198,7 +254,9 @@ function draw(d) {
   const g = d.kind === "set" && d.current !== null ? d.games[d.current] : null;
   const begins = !example && on.score && !on.card && g && was && (was.scene !== "live" || was.current !== d.current) && !d.replay && !was.replay;
   if (begins || (d.intro && g)) {
-    mount(intro, photo(g.stageImg), h("div", {}, h("small", {}, T("map", { n: d.current + 1 })), h("b", {}, g.rule ? t(`rules.${g.rule}`) : ""), h("span", {}, g.stageName ?? "")),
+    intro.classList.toggle("own", !!own(d, "intro"));
+    if (own(d, "intro")) mount(intro, dress(d, "intro", own(d, "intro")));
+    else mount(intro, photo(g.stageImg), h("div", {}, h("small", {}, T("map", { n: d.current + 1 })), h("b", {}, g.rule ? t(`rules.${g.rule}`) : ""), h("span", {}, g.stageName ?? "")),
       h("em", { class: "num" }, h("i", { style: { background: d.a.color } }), d.a.score, " – ", d.b.score, h("i", { style: { background: d.b.color } })));
     intro.classList.add("on");
     clearTimeout(introTimer);
@@ -212,12 +270,17 @@ function draw(d) {
   last = d;
   tick();
   root.hidden = false;
+  fitTexts(stage);
 }
+document.fonts?.ready.then(() => fitTexts(stage));
 function tick() {
-  const el = root.querySelector("[data-clock]");
-  if (!el || !last) return;
+  if (!last) return;
   const left = countdown(last.until, Date.now());
-  mount(el, left ? [h("small", {}, last.scene === "start" ? T("startsIn") : T("backIn")), left] : last.until ? h("small", {}, T("soon")) : null);
+  for (const el of root.querySelectorAll("[data-clock]")) {
+    // At a place of the player's drawing, the time alone.
+    if (el.dataset.clock === "bare") el.textContent = left ?? (last.until ? T("soon") : "");
+    else mount(el, left ? [h("small", {}, last.scene === "start" ? T("startsIn") : T("backIn")), left] : last.until ? h("small", {}, T("soon")) : null);
+  }
 }
 setInterval(tick, 500);
 

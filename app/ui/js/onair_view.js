@@ -4,13 +4,15 @@
 /** The layers on for a show; `part` keeps a single one (?part=score), `preview` ignores that the show is off air. */
 export function layers(d, { part = null, preview = false } = {}) {
   const on = d.onAir || preview, live = d.scene === "live" || d.replay;
+  // A drawing of the player's own for the whole screen in play holds the score and the casters itself (1.9.7).
+  const frame = live && !!d.skin?.parts[d.kind === "solo" ? "solo" : "live"];
   // The gear is a card of its own, in the same corner.
   const build = !!d.build && d.card?.id === "build";
   const all = d.kind === "solo"
-    ? { bar: live && ["session", "xp", "last", "goal"].some((k) => d.look[k]), // In a corner, and never on a message: the next match may have started when SplatNet sends this one.
+    ? { frame, bar: live && !frame && ["session", "xp", "last", "goal"].some((k) => d.look[k]), // In a corner, and never on a message: the next match may have started when SplatNet sends this one.
       pop: live && !!d.solo?.pop && d.look.pop && !d.card, ach: live && !!d.solo?.ach && d.look.ach, card: !!d.card && !build, build, full: !live }
-    : { score: live && d.look.score, casters: live && d.look.casters && d.casters.length > 0, card: !!d.card && !build, build, full: !live };
-  const out = { score: false, casters: false, card: false, full: false, bar: false, pop: false, ach: false, build: false, replay: !!d.replay, ...all };
+    : { frame, score: live && !frame && d.look.score, casters: live && !frame && d.look.casters && d.casters.length > 0, card: !!d.card && !build, build, full: !live };
+  const out = { frame: false, score: false, casters: false, card: false, full: false, bar: false, pop: false, ach: false, build: false, replay: !!d.replay, ...all };
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, on && v && (!part || part === k)]));
 }
 

@@ -1,5 +1,6 @@
 // The studio (1.6): one per SPLATS. Holds the show of each account, the link with OBS and the pages that follow it
 // live (the studio itself, the phone, the screen given to OBS). Every change goes through `write`, which tells them.
+import { join } from "node:path";
 import type { App } from "../app.ts";
 import type { Repo } from "../db/repo.ts";
 import { Localizer } from "../lexicon/localize.ts";
@@ -7,6 +8,7 @@ import { isCoopStage, versusTwin } from "../lexicon/stages.ts";
 import { cleanObs, type ObsConfig, ObsLink } from "./obs_ws.ts";
 import { addAir, goToScene, type ObsHealth, obsHealth, obsPicture, obsScenes, playReplay, renewPages } from "./obs_actions.ts";
 import { Reading } from "./reading.ts";
+import { Skins } from "./skins.ts";
 import { firstSide, type Result } from "./result.ts";
 import { cleanShow, currentGame, dropRead, emptyShow, fillFromMatch, fillFromResult, hasResult, moment, type Scene, SCENES, setScene, type Show, type Side } from "./show.ts";
 
@@ -46,6 +48,8 @@ export class Studio {
   readonly link: ObsLink;
   /** The match on screen, counted by itself (1.9.6). */
   readonly reading: Reading;
+  /** The player's own pictures for the screen given to OBS (1.9.7). */
+  readonly skins: Skins;
   v = 1;
   /** A slow motion is on air. */
   replaying = false;
@@ -68,6 +72,8 @@ export class Studio {
 
   constructor(private app: App) {
     this.reading = new Reading(app, this);
+    this.skins = new Skins(join(app.paths.data, "skins"));
+    this.skins.list().then((l) => l.length && this.tell(), (e) => app.log.warn("the skins were not read", e));
     this.link = new ObsLink({
       onState: (s) => {
         if (s === "on") {

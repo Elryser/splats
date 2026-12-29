@@ -217,7 +217,10 @@ export async function render(root, ctx, arg) {
   const sayTitle = h("h2", {});
   const sayCard = h("section", { class: "card st-saycard" }, sayTitle, facts, sayList, ownForm);
   const grid = h("div", { class: "st-grid" }), body = h("div", { class: "st-body" });
-  const now = () => d, pages = d.onPhone ? {} : { prep: prepTab(now, act), look: lookTab(now, act), obs: obsTab(now, act, ctx) };
+  const now = () => d, pages = d.onPhone ? {} : { prep: prepTab(now, act), look: lookTab(now, act, (next) => {
+    d = next;
+    draw();
+  }), obs: obsTab(now, act, ctx) };
   let kind = null, tab = d.onPhone ? "live" : ctx.studioSet ? "prep" : TABS.includes(arg) ? arg : "live", open = null;
   ctx.studioSet = null;
   function go(k) {

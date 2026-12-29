@@ -14,6 +14,7 @@ import { sessionsOf } from "../coach/coach_api.ts";
 import { goalsPayload } from "../analyze/analysis_api.ts";
 import type { NormalizedPlayer, Rule } from "../types.ts";
 import { rosterOf } from "./rosters.ts";
+import { drawnAt } from "./skins.ts";
 import { type PlayedGame, type PlayedPlayer, type Point, type PointsIn, talkingPoints } from "./points.ts";
 import { chapters, currentGame, needed, score, type Show, type Side, winnerOf } from "./show.ts";
 
@@ -207,7 +208,8 @@ function example(app: App, acc: string, s: Show, loc: Localizer): Show {
 /** OBS's screen: only what is meant to be seen. */
 export function airPayload(app: App, acc: string, now = new Date(), o: { example?: boolean } = {}) {
   const s0 = app.studio.show(acc), s = o.example && s0.kind === "set" ? example(app, acc, s0, new Localizer(app.repo.lexicon(), airLang(app, s0))) : s0, lang = airLang(app, s), loc = new Localizer(app.repo.lexicon(), lang);
-  const base = { v: app.studio.v, kind: s.kind, onAir: s.onAir, scene: s.scene, until: s.until, note: s.note, title: s.title, round: s.round, look: s.look, lang, theme: app.settings().theme, colors: app.settings().colors, replay: app.studio.replaying,
+  const skin = app.studio.skins.peek(s.look.skin);
+  const base = { v: app.studio.v, kind: s.kind, skin: skin && Object.keys(skin.parts).length ? { parts: drawnAt(skin) } : null, onAir: s.onAir, scene: s.scene, until: s.until, note: s.note, title: s.title, round: s.round, look: s.look, lang, theme: app.settings().theme, colors: app.settings().colors, replay: app.studio.replaying,
     card: s.card && (!s.card.until || s.card.until > now.toISOString()) ? s.card : null, casters: s.casters,
     build: o.example || s.card?.id === "build" ? gearOf(app, acc, loc) : null };
   if (s.kind === "solo") {
@@ -245,6 +247,7 @@ export async function studioPayload(app: App, acc: string, o: { remote: boolean;
       return g ? gearText(g) : null;
     })(), table: table(games, loc), chapters: chapters(s),
     rules: RULES, stages: stageList(app.repo, acc, loc).map((x) => ({ ...x, img: loc.stagePhoto(x.id, has) })), prep: prepFor(app.repo, acc, loc),
+    skins: (await app.studio.skins.list()).map((x) => ({ id: x.id, name: x.name, bytes: app.studio.skins.bytes(x.id), parts: drawnAt(x) })),
     teams: app.repo.teams(acc).map((t) => ({ id: t.id, name: t.name })), opponents: opponentsNamed(app.repo, acc).list.slice(0, 40).map(({ id, name, lead, matches }) => ({ id, name, lead, matches })),
     /** 1.8: results waiting for the player to say whose team is whose; the names of the first one. */
     pending: app.studio.pending.length ? { n: app.studio.pending.length, teams: app.studio.pending[0].teams.map((t) => t.map((p) => p.name)) } : null,

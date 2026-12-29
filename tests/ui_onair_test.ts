@@ -91,3 +91,9 @@ Deno.test("1.7.1: in play, what goes in a top corner stays under the game's own 
   // The score is narrow enough to stay beside the players; a full screen hides the game.
   assertEquals([topOf("tl", "score", true), topOf("tr", "card", false), topOf("br", "card", true)], [null, null, null]);
 });
+
+Deno.test("a drawing for the whole screen in play holds the score and the casters itself (1.9.7)", () => {
+  assertEquals(on(show({ skin: { parts: { live: {} } } })), ["frame"]);
+  assertEquals([on(show({ skin: { parts: { score: {}, solo: {} } } })), on(show({ skin: { parts: { live: {} } }, scene: "between" }))], [["casters", "score"], ["full"]]);
+  assertEquals(on(show({ kind: "solo", casters: [], solo: { pop: { key: "k" } }, skin: { parts: { solo: {}, live: {} } } })), ["frame", "pop"]);
+});

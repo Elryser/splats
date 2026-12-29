@@ -45,6 +45,8 @@ export type Look = {
   facts: boolean;
   /** The two teams wear the inks of the match on the picture (1.9.7). */
   inks: boolean;
+  /** The player's own pictures (skins.ts, 1.9.7); null for the screens of SPLATS. How round the corners of those are, and how solid their panels, in %. */
+  skin: string | null; round: number; solid: number;
   /** Alone: what the bar shows. */
   session: boolean; xp: boolean; last: boolean; goal: boolean; pop: boolean; set: boolean; ach: boolean;
   /** Language on air; "" for the app's. */
@@ -78,7 +80,7 @@ const MAX_MOMENTS = 200;
 export const needed = (bo: number) => (bo + 1) / 2;
 const noGame = (): ShowGame => ({ rule: null, stageId: null, winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null, read: false });
 const LOOK: Look = {
-  style: "block", photo: true, flip: false, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, facts: false, inks: true, session: true, xp: true, last: true, goal: true, pop: true, set: true, ach: true, lang: "",
+  style: "block", photo: true, flip: false, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, facts: false, inks: true, skin: null, round: 100, solid: 94, session: true, xp: true, last: true, goal: true, pop: true, set: true, ach: true, lang: "",
 };
 
 export function emptyShow(): Show {
@@ -114,6 +116,7 @@ const cleanLook = (raw: unknown, cur: Look): Look => {
   return {
     style: one(STYLES, l.style, cur.style), photo: bool(l.photo, cur.photo), flip: bool(l.flip, cur.flip), place: one(PLACES, l.place, cur.place), size: between(l.size, 70, 150, cur.size), cardSec: between(l.cardSec, 5, 60, cur.cardSec),
     score: bool(l.score, cur.score), casters: bool(l.casters, cur.casters), auto: bool(l.auto, cur.auto), autoScene: bool(l.autoScene, cur.autoScene), facts: bool(l.facts, cur.facts), inks: bool(l.inks, cur.inks),
+    skin: l.skin === null ? null : typeof l.skin === "string" && /^[a-z0-9]{8}$/.test(l.skin) ? l.skin : cur.skin, round: between(l.round, 0, 200, cur.round), solid: between(l.solid, 30, 100, cur.solid),
     session: bool(l.session, cur.session), xp: bool(l.xp, cur.xp), last: bool(l.last, cur.last), goal: bool(l.goal, cur.goal), pop: bool(l.pop, cur.pop), set: bool(l.set, cur.set), ach: bool(l.ach, cur.ach),
     lang: typeof l.lang === "string" && /^([a-z]{2}-[A-Z]{2})?$/.test(l.lang) ? l.lang : cur.lang,
   };

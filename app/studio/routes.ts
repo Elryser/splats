@@ -8,6 +8,7 @@ import { ObsError } from "./obs_ws.ts";
 import { cleanCard, emptyShow, giveGame, patchShow, SCENES, type Side, swap, undoGame } from "./show.ts";
 import { unpackResults } from "./result.ts";
 import { airPayload, knownNames, studioPayload } from "./studio_api.ts";
+import { skinRoute } from "./skin_routes.ts";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
@@ -15,6 +16,7 @@ export const phoneMayDrive = (method: string, path: string) => method === "POST"
 
 export async function studioRoute(app: App, acc: string, req: Request, url: URL, o: { port: number; remote: boolean }, body: () => Promise<Record<string, unknown>>): Promise<Response | null> {
   const p = url.pathname.slice("/api/studio".length), st = app.studio, now = new Date();
+  if (/^\/(skins|template)/.test(p)) return await skinRoute(app, acc, req, p, o, body);
   if (req.method === "GET") {
     if (p === "" || p === "/air") app.schedules.refresh().catch(() => {}); // the maps of the moment; it asks no more than it must
     if (p === "") return json(await studioPayload(app, acc, o, now));
