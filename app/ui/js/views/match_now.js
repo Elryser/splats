@@ -92,17 +92,18 @@ export function momentText(m, { name, special, team, rule }) {
 /** What has just happened, the latest first: said as soon as the picture shows it. */
 export function chips() {
   const el = h("ol", { class: "mn-chips", "aria-label": t("now.title") });
-  let was = [], born = new Map();
-  return { el, /** @param {any} c @param {any[]} moments the latest last @param {any} o see momentText, with `icon` */ set(c, moments, o) {
-    const ids = moments.map((m) => `${m.id}${m.k}${m.side}${Math.round(m.t * 5)}`);
-    if (ids.join() === was.join()) return;
-    const first = !was.length;
-    was = ids;
+  let was = null, born = new Map();
+  return { el, /** @param {any} c @param {any[]} moments the latest last @param {any} o see momentText, with `icon`, and `n`: how many weapons are known */ set(c, moments, o) {
+    // The name of a player or their weapon may be read a moment after what they did: it is written then (1.9.8).
+    const ids = moments.map((m) => `${m.id}${m.k}${m.side}${Math.round(m.t * 5)}`), said = moments.map((m) => momentText(m, o)), key = JSON.stringify([ids, said, moments.map((m) => c.weapons?.[m.k] ?? null), o.n ?? 0, !!c.flip]);
+    if (key === was) return;
+    const first = was === null;
+    was = key;
     for (const k of born.keys()) if (!ids.includes(k)) born.delete(k);
     mount(el, moments.map((m, i) => {
       if (!born.has(ids[i])) born.set(ids[i], first ? -1e9 : performance.now());
       const side = c.flip ? 1 - m.side : m.side;
-      return h("li", { class: [side ? "them" : "us", m.id, m.lost ? "lost" : null, performance.now() - born.get(ids[i]) < FRESH ? "new" : null] }, m.k === null ? null : o.icon(m.k), h("i", { "aria-hidden": "true" }, SIGN[m.id]), h("span", {}, momentText(m, o)), h("b", { class: "num" }, fmtDuration(Math.max(0, m.t))));
+      return h("li", { class: [side ? "them" : "us", m.id, m.lost ? "lost" : null, performance.now() - born.get(ids[i]) < FRESH ? "new" : null] }, m.k === null ? null : o.icon(m.k), h("i", { "aria-hidden": "true" }, SIGN[m.id]), h("span", {}, said[i]), h("b", { class: "num" }, fmtDuration(Math.max(0, m.t))));
     }).reverse());
   } };
 }

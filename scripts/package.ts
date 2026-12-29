@@ -146,8 +146,9 @@ NOUVEAU DANS LA 1.9.8
   as déjà croisé, et avec quel bilan. Un nom jamais vu s'affiche d'abord comme le jeu l'écrit.
 - « Où ils sont » : à côté du stream, le plan de la map montre les joueurs chaque fois que la carte du jeu est ouverte, et ceux d'en face
   autour du joueur suivi. Une marque ancienne pâlit puis s'efface : un adversaire n'apparaît que si la carte le montre, ou quand il tombe.
-- « À faire maintenant » : pendant le match, une consigne par équipe selon qui est en vie, les spéciaux prêts, l'objectif et le temps. Dès
-  la fin, ce que chaque équipe doit travailler et ce qui a marché.
+- « À faire maintenant », sur un stream et dans « En direct » : pendant le match, une consigne par équipe selon qui est en vie, les spéciaux
+  prêts, l'objectif et le temps. Jamais pendant un match que tu joues. À la fin d'un match de stream, ce que chaque équipe doit travailler
+  et ce qui a marché.
 - Le plan d'un enregistrement est posé sur la carte ouverte du jeu : les places et les morts sont les vraies. Un super saut au retour est
   reconnu, la prolongation est suivie, et quand SPLATS n'est pas sûr, il ne place personne.
 - Le mode est reconnu à ce que le jeu garde sous le chrono, sur plusieurs images : une Tour n'est plus prise pour des Zones. Une vidéo
@@ -156,7 +157,7 @@ NOUVEAU DANS LA 1.9.8
 - Régie OBS : si rien ne dit qui a gagné, le set passe quand même à la map suivante, et tu donnes le gagnant quand tu veux. Le score suit
   ce que montrent les juges. Le jeu est trouvé dans une fenêtre de n'importe quelle forme.
 - Régie OBS, « À dire maintenant » : dès qu'une map finit, le tournant, le retard remonté, la tête qui change et la prolongation.
-- Un set regardé : la map est écrite sur la ligne de chaque match.
+- Les icônes et les noms des armes s'affichent dès l'ouverture de la page. Un set regardé : la map est écrite sur la ligne de chaque match.
 - L'assistant lit aussi Match X, l'historique, un match et la Régie OBS.
 - Le fichier de diagnostic contient un journal de la lecture des vidéos, sans nom de joueur ni titre de fenêtre.
 

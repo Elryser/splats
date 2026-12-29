@@ -18,10 +18,17 @@ import { readClock } from "./vision/hud.js";
 let shelf = null;
 /** Some pictures are still on their way: they are looked for again that long after, in milliseconds. */
 const MISSING = 45_000;
-/** Every weapon whose picture is on this PC, once. */
-export const armoury = () => (shelf ??= api.get("/api/films/weapons").then(async ({ weapons, powers }) => {
+/** @type {Promise<any> | null} */
+let listed = null;
+/** Every weapon of the game with its name and the address of its picture: the pages have them at once, long before the pictures are read (1.9.8). */
+export const arms = () => (listed ??= api.get("/api/films/weapons").catch((e) => {
+  listed = null;
+  throw e;
+}));
+/** Every weapon whose picture is on this PC, once, with what its picture looks like. */
+export const armoury = () => (shelf ??= arms().then(async ({ weapons, powers }) => {
   const art = await pictures(weapons);
-  if (weapons.some((w) => !art.has(w.weaponId))) setTimeout(() => (shelf = null), MISSING);
+  if (weapons.some((w) => !art.has(w.weaponId))) setTimeout(() => (shelf = listed = null), MISSING);
   return { weapons, powers, art, stuff: await abilities(powers ?? []) };
 }).catch((e) => {
   shelf = null;

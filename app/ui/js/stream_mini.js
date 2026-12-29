@@ -3,7 +3,7 @@
 import { h, mount } from "./dom.js";
 import { t } from "./i18n.js";
 import { fmtDuration } from "./format.js";
-import { armoury } from "./film_scan.js";
+import { arms } from "./film_scan.js";
 import { dress } from "./mini.js";
 import { followStream, streamNow } from "./stream_session.js";
 import { board, nowOf } from "./views/match_now.js";
@@ -20,7 +20,7 @@ export async function openStreamMini() {
   dress(w, "sm sv");
   const root = w.document.body, title = h("div", { class: "sv-top" }), clock = h("b", { class: "sm-clock num" }), said = h("p", {}), now = h("div", { class: "sv-now" }, clock, said);
   let b = board(), guns = new Map(), kind = "", names = "", line = "", halted = false;
-  armoury().then((x) => (guns = new Map(x.weapons.map((g) => [g.weaponId, g])))).catch(() => {});
+  arms().then((x) => (guns = new Map(x.weapons.map((g) => [g.weaponId, g])))).catch(() => {});
 
   /** Who plays, and the score of the set; or the player followed. */
   function head(s) {

@@ -8,7 +8,7 @@ import { L, num, replayLine } from "./common.js";
 import { emptyState } from "./states.js";
 import { weaponIcon } from "../img.js";
 import { glyph } from "../glyphs.js";
-import { armoury } from "../film_scan.js";
+import { armoury, arms } from "../film_scan.js";
 import { canWatch } from "../stream_reader.js";
 import { followStream, followWhom, freshSet, nameTeams, startStream, stopStream, streamNow, swapSides, thisOne } from "../stream_session.js";
 import { flip } from "../vision/coach.js";
@@ -50,7 +50,9 @@ export async function render(root, ctx, id) {
 /** What the page shows while a stream is read, and before. */
 function watching(ctx, box, again) {
   let kind = "", now = null, all = false, guns = new Map(), report = null, asking = false;
-  armoury().then((x) => (guns = new Map(x.weapons.map((w) => [w.weaponId, w])))).catch(() => {});
+  arms().then((x) => (guns = new Map(x.weapons.map((w) => [w.weaponId, w])))).catch(() => {});
+  // Their pictures are read meanwhile: the eight are known as soon as a match shows them.
+  armoury().catch(() => {});
   const maps = new Map();
   stagesWithPlan(ctx).then((l) => l.forEach((s) => maps.set(stageNo(s.id), s.name))).catch(() => {});
   const preview = h("canvas", { width: 640, height: 360, class: "sm-preview", "aria-label": t("stream.preview") });
@@ -161,7 +163,7 @@ function watching(ctx, box, again) {
         map?.tick(sec);
         const { team, name } = words(x, c);
         todo.set(c, c.flip && !solo ? flip(c.film) : c.film, sec, { team, name, only: solo ? (c.place !== null && c.place > 3 ? 1 : 0) : null });
-        just.set(c, w?.moments ?? [], { name, team, rule: c.rule, special: (k) => guns.get(c.weapons[k])?.special?.name ?? null, icon: (k) => weaponIcon(guns.get(c.weapons[k])?.weaponImg ?? null, name(k), 26) });
+        just.set(c, w?.moments ?? [], { n: guns.size, name, team, rule: c.rule, special: (k) => guns.get(c.weapons[k])?.special?.name ?? null, icon: (k) => weaponIcon(guns.get(c.weapons[k])?.weaponImg ?? null, name(k), 26) });
       },
     };
   }

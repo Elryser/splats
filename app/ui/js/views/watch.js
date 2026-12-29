@@ -202,7 +202,7 @@ function readBox(ctx, box, set, again) {
       }));
     };
     draw();
-    import("../film_scan.js").then(({ armoury }) => armoury()).then((a) => (art = new Map(a.weapons.map((w) => [w.weaponId, w])))).catch(() => {});
+    import("../film_scan.js").then(({ arms }) => arms()).then((a) => (art = new Map(a.weapons.map((w) => [w.weaponId, w])))).catch(() => {});
     sweep(src, { file: f, of: () => of.value, signal: mine.signal, onState: (s) => {
       if (job !== mine) return;
       const first = s.list[0], had = said.first;

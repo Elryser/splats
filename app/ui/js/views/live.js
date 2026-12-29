@@ -9,11 +9,11 @@ import { weaponIcon } from "../img.js";
 import { glyph } from "../glyphs.js";
 import { placeOf } from "../vision/facts.js";
 import { pick } from "../vision/coach.js";
-import { armoury } from "../film_scan.js";
+import { arms } from "../film_scan.js";
 import { cast, found, moments, timeline, told } from "./film_parts.js";
 import { eyesBar } from "./film_views.js";
 import { liveSetup } from "./live_setup.js";
-import { board, chips, eightNow, feedNow, nextNow } from "./match_now.js";
+import { board, chips, eightNow, feedNow, nextNow, ordersNow } from "./match_now.js";
 import { asMatch } from "./stream.js";
 import { inks } from "./stream_board.js";
 import { videoTabs } from "./video_tabs.js";
@@ -91,8 +91,8 @@ const named = (m) => [t(`rulesShort.${m.rule}`), m.stage, fmtDateTime(m.playedAt
 
 /** The match on the picture. Drawn once: only what changes in it is written again. */
 function match(ctx, body, get, time, pc, choose) {
-  const s0 = get(), m = s0.match, b = board(), just = chips(), table = eightNow(), feed = feedNow(LINES), clock = h("span", { class: "lw-clock" }), rule = h("span", { class: "muted" }), strip = h("div", { class: "sm-time" }), ask = h("div", { class: "lw-ask" }), gone = h("p", { class: "muted lw-away", role: "status", hidden: true }, t("now.away"));
-  const extra = m ? h("div", { class: "lw-extra" }) : null, wait = h("p", { class: "muted" }, t("now.wait")), main = h("div", { class: "lw-main", hidden: true }, b.el, just.el, gone);
+  const s0 = get(), m = s0.match, b = board(), todo = ordersNow(), just = chips(), table = eightNow(), feed = feedNow(LINES), clock = h("span", { class: "lw-clock" }), rule = h("span", { class: "muted" }), strip = h("div", { class: "sm-time" }), ask = h("div", { class: "lw-ask" }), gone = h("p", { class: "muted lw-away", role: "status", hidden: true }, t("now.away"));
+  const extra = m ? h("div", { class: "lw-extra" }) : null, wait = h("p", { class: "muted" }, t("now.wait")), main = h("div", { class: "lw-main", hidden: true }, b.el, todo.el, just.el, gone);
   const more = h("div", { class: "lw-more", hidden: true }, h("section", { class: "card" }, h("h2", {}, t("film.eight")), table.el), h("section", { class: "card" }, h("h2", {}, t("stream.feed")), feed.el));
   mount(body, h("section", { class: "card lw-watch" },
     h("div", { class: "between" }, m ? h("div", {}, h("span", { class: "tag-pill win" }, t("live.yours")), h("h2", {}, h("a", { href: `#/match/${encodeURIComponent(m.key)}` }, named(m))), replayLine(m)) : h("div", {}, h("h2", {}, t("live.unknown")), rule), clock),
@@ -100,7 +100,11 @@ function match(ctx, body, get, time, pc, choose) {
   if (!m && pc && s0.guesses.length) mount(ask, h("strong", {}, t("live.which")), s0.guesses.map((g) => h("button", { type: "button", class: "btn-small", onClick: () => choose(g.key) }, named(g))));
 
   let guns = new Map(), drawn = 0, clocked = "", along = null, off = false;
-  armoury().then((x) => (guns = new Map(x.weapons.map((w) => [w.weaponId, w])))).catch(() => {});
+  arms().then((x) => {
+    guns = new Map(x.weapons.map((w) => [w.weaponId, w]));
+    drawn = 0;
+    if (!off) state();
+  }).catch(() => {});
   if (m) ctx.api.get(`/api/film/${encodeURIComponent(m.key)}`).then((d) => {
     const who = d.players.find((p) => p.isSelf)?.ord ?? 0;
     // The whole film takes the place of the strip that was being drawn: never the two of them.
@@ -120,7 +124,9 @@ function match(ctx, body, get, time, pc, choose) {
     b.set(c, s, s.t);
     gone.hidden = !s.away;
     main.classList.toggle("away", s.away);
-    just.set(c, s.moments, { name: name(c), special: (k) => guns.get(c.weapons[k])?.special?.name ?? null, team: team(c), rule: c.rule, icon: (k) => weaponIcon(guns.get(c.weapons[k])?.weaponImg ?? null, name(c)(k), 26) });
+    // What each team should do now (1.9.8): of a match that is watched, never of one being played.
+    todo.set(c, c.film, s.t, { team: team(c), name: name(c) });
+    just.set(c, s.moments, { n: guns.size, name: name(c), special: (k) => guns.get(c.weapons[k])?.special?.name ?? null, team: team(c), rule: c.rule, icon: (k) => weaponIcon(guns.get(c.weapons[k])?.weaponImg ?? null, name(c)(k), 26) });
     table.set(c, guns, s.t + 0.5);
     feed.set(c, { all: false, team: team(c), name: name(c), guns });
     if (performance.now() - drawn > STRIP && !along) {
