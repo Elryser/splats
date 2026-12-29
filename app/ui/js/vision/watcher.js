@@ -1,7 +1,7 @@
 // Following whatever is being watched (1.9.5): a stream, a tournament's cast, a video on pause, wound back or played twice as fast. One picture
 // after the other, it says which second of which match is on screen, writes each second down once, and gives each match when it is over. Nothing
 // here knows where the pictures come from.
-import { readClock, readIcons, SPACINGS, spacingScores, STRIP } from "./hud.js";
+import { readClock, STRIP } from "./hud.js";
 import { RAIL } from "./rail.js";
 import { GAUGE } from "./gauge.js";
 import { FEED } from "./feed.js";
@@ -87,7 +87,7 @@ function sumOf(px) {
 export function sameEight(tracker, strip, back = false) {
   const m = tracker.cur;
   if (!m) return true;
-  const e = spacingScores(strip), s = SPACINGS[e.indexOf(Math.max(...e))], icons = readIcons(strip, s), v = tracker.guns(strip, icons, s);
+  const { icons, guns: v } = tracker.placed(strip);
   // Too few icons to compare: the inks, once they are known.
   if (!v) return !m.inks?.[0] || !m.inks[1] || tracker.same(icons, m);
   if (v.mid <= OTHERS) return false;
@@ -245,7 +245,7 @@ export class Watcher {
   }
   /** Seen again, or another match in the same colours? Who is down tells. */
   compare(t, strip) {
-    const e = spacingScores(strip), s = SPACINGS[e.indexOf(Math.max(...e))], icons = readIcons(strip, s), v = t - this.checked > 0.9 || t < this.checked ? this.tracker.guns(strip, icons, s) : null, n = [0, 4].map((a) => icons.slice(a, a + 4).filter((i) => i.dead > 0.45).length), rows = this.cur.rows;
+    const { icons, guns } = this.tracker.placed(strip), v = t - this.checked > 0.9 || t < this.checked ? guns : null, n = [0, 4].map((a) => icons.slice(a, a + 4).filter((i) => i.dead > 0.45).length), rows = this.cur.rows;
     if (v !== null) {
       this.checked = t;
       // Other weapons, twice in a row: another match, whatever its colours.

@@ -28,6 +28,8 @@ export const between = (s, z) => Math.max(Math.abs(s - z), Math.abs(across(s) - 
 export const SPACINGS = [];
 for (let s = 48; s < 67; s = Math.round((s + (s >= 59 && s < 61 ? 0.2 : 0.5)) * 10) / 10) SPACINGS.push(s);
 const NS = SPACINGS.length;
+/** Those the game stops at. */
+export const STOPS = LAYOUTS.map(([l]) => SPACINGS.reduce((a, b) => (Math.abs(b - l) < Math.abs(a - l) ? b : a)));
 
 /** The centre of an icon: 0 to 3 are your side, from the edge to the clock; 4 to 7 theirs, from the clock to the edge. */
 export function iconAt(slot, s) {

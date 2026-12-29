@@ -33,9 +33,9 @@ function team(m, list, name, own) {
   const kad = (p) => (p.kills === null ? null : `${p.kills} / ${p.assists} / ${p.deaths}`), hits = !own && m.players.some((p) => p.kills !== null);
   const cols = own
     ? [[t("match.kam"), kad, () => `${sum(list, (p) => p.kills)} / ${sum(list, (p) => p.assists)} / ${sum(list, (p) => p.deaths)}`], [t("match.specials"), (p) => p.specials, () => sum(list, (p) => p.specials)], [t("match.paint"), (p) => (p.paint === null ? null : num(p.paint)), () => num(sum(list, (p) => p.paint))]]
-    : [...(hits ? [[t("analysis.kills"), (p) => p.kills, () => ""]] : []), [t("film.deaths"), (p) => p.deaths, () => sum(list, (p) => p.deaths)], [t("bench.specials"), (p) => p.specials, () => sum(list, (p) => p.specials)]];
+    : [...(hits ? [[t("analysis.kills"), (p) => p.kills, () => ""]] : []), [t("film.deaths"), (p) => p.deaths, () => sum(list, (p) => p.deaths)], [t("match.specials"), (p) => p.specials, () => sum(list, (p) => p.specials), t("bench.specials")]];
   return h("table", { class: ["data", "ms-team", list[0]?.team === "mine" ? "us" : "them"] },
-    h("thead", {}, h("tr", {}, h("th", {}, name), cols.map(([title]) => h("th", { class: "num" }, title)))),
+    h("thead", {}, h("tr", {}, h("th", {}, name), cols.map(([title, , , whole]) => h("th", { class: "num", title: whole ?? null }, title)))),
     h("tbody", {}, list.map((p) => h("tr", { class: p.isSelf ? "self" : null }, h("td", {}, h("span", { class: "with-thumb" }, weaponIcon(p.weaponImg, p.weaponName || "?", 30),
       h("span", { class: "mn-name" }, h("span", { class: "ms-line" }, h("strong", {}, p.isSelf && own ? t("duel.you") : p.name || nameTag(p.tag) || p.weaponName || "?"), p.crown || p.crownInfo ? crownChip(p.crownInfo, { compact: true, listed: !p.crown }) : null),
         h("small", { class: "muted" }, [p.name || p.tag || (p.isSelf && own) ? p.weaponName : null, p.role ? t(`role.${p.role}`) : null].filter(Boolean).join(" · "))))),

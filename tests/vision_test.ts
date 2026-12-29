@@ -34,6 +34,25 @@ Deno.test("the icons are looked for where the game puts them: as large on both s
   }
 });
 
+Deno.test("icons looked for in the wrong place at first are found again once the picture says so; one picture alone finds the match's weapons", () => {
+  const guns = [1, 2, 3, 4, 5, 6, 7, 8], tr = new Tracker({}), at = (t: number, spacing: number, places = UP, lines = false) => {
+    const px = draw({ sec: 300 - Math.floor(t), places, spacing, guns, seed: 2 });
+    // Things behind the strip, with upright sides where those of another layout would be.
+    if (lines) for (let k = 0; k < 8; k++) for (const e of [-0.363, 0.363]) for (let y = 60; y < 71; y++) for (let i = -2; i < 2; i++) {
+      const { x, s } = seat(k, 54), p = (y * 800 + Math.round(x + e * s) + i) * 4;
+      px[p] = px[p + 1] = px[p + 2] = i < 0 ? 0 : 255;
+    }
+    return px;
+  };
+  for (let t = 0; t < 12; t += 0.25) tr.add(t, at(t, 59, UP, true));
+  assert_(Math.abs(tr.cur!.spacing - 54) < 1.1, `it was meant to be misled: ${tr.cur!.spacing}`);
+  const out = UP.map((_, k) => (k === 0 || k === 7 ? "down" : "up")) as Place[];
+  let now = null;
+  for (let t = 12; t < 20; t += 0.25) now = tr.add(t, at(t, 59, out));
+  assert_(Math.abs(tr.cur!.spacing - 59) < 0.7, `still beside them: ${tr.cur!.spacing}`);
+  assertEquals((now as unknown as { down: boolean[] }).down, out.map((p) => p === "down"));
+});
+
 Deno.test("the larger digits of the last seconds", () => {
   for (const sec of [0, 7, 14, 20, 23, 36, 48, 59]) {
     const c = readClock(draw({ sec, places: UP, late: true, seed: sec + 3 }))!;

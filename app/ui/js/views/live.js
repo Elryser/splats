@@ -97,7 +97,8 @@ function match(ctx, body, get, time, pc, choose) {
   armoury().then((x) => (guns = new Map(x.weapons.map((w) => [w.weaponId, w])))).catch(() => {});
   if (m) ctx.api.get(`/api/film/${encodeURIComponent(m.key)}`).then((d) => {
     const who = d.players.find((p) => p.isSelf)?.ord ?? 0;
-    if (!off && d.film && placeOf(d.film, who) !== null) along = runs(d, who, extra);
+    // The whole film takes the place of the strip that was being drawn: never the two of them.
+    if (!off && d.film && placeOf(d.film, who) !== null) along = runs(d, who, extra), mount(strip);
   }).catch(() => {});
 
   const name = (c) => (k) => c.names?.[k] || (guns.get(c.weapons[k])?.weaponName ?? t("stream.someone"));

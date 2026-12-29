@@ -1,7 +1,7 @@
 // Following a match picture after picture (1.9.5). The clock is the backbone: what it shows plus the time that passes always gives
 // the same sum, so a picture that does not fit (the map is open, a loading screen, something over the strip) is simply not used.
 // Times are in seconds from the moment the clock shows 0:00: -300 at the start of a ranked match, above 0 in overtime.
-import { between, CLAMS, iconAt, onIcon, readClock, readCount, readIcons, SPACINGS, spacingScores, STRIP } from "./hud.js";
+import { between, CLAMS, iconAt, onIcon, readClock, readCount, readIcons, SPACINGS, spacingScores, STOPS, STRIP } from "./hud.js";
 import { hasGoal, hasRail, readFlag, readMarker } from "./rail.js";
 import { readCharge } from "./charge.js";
 
@@ -26,8 +26,8 @@ const LOST = 12;
 /** In overtime the map may stay open for a while: up to this long, the same weapons at the same places are the same match (1.9.7); below that score nothing
  * on the picture looks like the strip. */
 const LATE = 60, SAME = 0.65, STRIPE = 70;
-/** How much better than the usual one a layout has to fit a picture to be its own. */
-const SLIDES = 1.12;
+/** How much better than the usual one a layout has to fit a picture to be its own; from how much of the best one on it could be the right one as well. */
+const SLIDES = 1.12, FITS = 0.9;
 /** Pictures before the two inks are known, and how often they are looked at again. */
 const INKS = 24, AGAIN = 120;
 /** The same for what each head shows when nothing shines (1.9.7). */
@@ -99,8 +99,8 @@ export class Tracker {
     const clock = readClock(px), now = scores.indexOf(Math.max(...scores)), late = this.ema.indexOf(Math.max(...this.ema));
     let spacing = SPACINGS[clock && clock.sure >= SURE && scores[now] > scores[late] * SLIDES ? now : late], icons = readIcons(px, spacing);
     const was = this.cur?.running ? this.cur.spacing : undefined;
-    // What hangs under the icons, clams above all, hides their sides (1.9.7): of two ways to place them, the one that shows the weapons of the match.
-    if (was !== undefined && between(was, spacing) > 0.9) {
+    // What hangs under the icons, clams above all, hides their sides (1.9.7): of two ways to place them that fit the picture as well, the one that shows the weapons of the match.
+    if (was !== undefined && between(was, spacing) > 0.9 && scores[SPACINGS.indexOf(was)] > scores[now] * FITS) {
       const there = readIcons(px, was), a = this.guns(px, icons, spacing), b = this.guns(px, there, was);
       if (b && (!a || b.mid > a.mid + 0.04)) {
         spacing = was;
@@ -269,8 +269,25 @@ export class Tracker {
   glance(t, sec, px, rail = null) {
     if (!this.cur) return null;
     this.moved(t);
-    const scores = spacingScores(px), spacing = SPACINGS[scores.indexOf(Math.max(...scores))], { row, turned } = this.row(t, px, rail, readIcons(px, spacing), spacing);
+    const { icons, spacing } = this.placed(px), { row, turned } = this.row(t, px, rail, icons, spacing);
     return this.told(row, turned, sec);
+  }
+  /**
+   * The icons of one picture alone (1.9.7). What hides a few of their sides can send it astray: of the layouts that fit about as well, the one that shows the weapons of the match.
+   * @param {ArrayLike<number>} px @returns {{ icons: any[], spacing: number, guns: { mid: number, low: number } | null }}
+   */
+  placed(px) {
+    const scores = spacingScores(px), top = Math.max(...scores), own = SPACINGS[scores.indexOf(top)], look = (/** @type {number} */ spacing) => {
+      const icons = readIcons(px, spacing);
+      return { icons, spacing, guns: this.guns(px, icons, spacing) };
+    };
+    let best = look(own);
+    for (const s of STOPS) {
+      if (between(s, own) <= 0.9 || scores[SPACINGS.indexOf(s)] <= top * FITS) continue;
+      const other = look(s);
+      if (other.guns && (!best.guns || other.guns.mid > best.guns.mid + 0.04)) best = other;
+    }
+    return best;
   }
 
   /** Who carries the Rainmaker or the power clam, or null. @param {ArrayLike<number>} px @param {number} spacing @param {any} row @param {any} m @param {(k: number) => number} place */
