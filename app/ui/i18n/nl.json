@@ -2924,7 +2924,6 @@
     "showScore": "Score",
     "showCasters": "Commentatoren",
     "auto": "Invullen met mijn privégevechten",
-    "autoScene": "Spelers tonen zodra een arena klaar is",
     "soloTitle": "Je stream",
     "soloHelp": "Tijdens het spelen een bescheiden balk. Na elk gevecht een kaart met je resultaat. Je hoeft niets te doen.",
     "streamTitle": "Titel van de stream",
@@ -2995,7 +2994,8 @@
       "read_only": "Dit wijzig je op de pc.",
       "no_result": "Er zit geen SPLATS-resultaat in deze tekst. Kopieer hem helemaal.",
       "known_result": "Dit gevecht zit al in de set.",
-      "no_place": "De set is afgelopen: er is geen arena meer om in te vullen."
+      "no_place": "De set is afgelopen: er is geen arena meer om in te vullen.",
+      "counted": "Al geteld: SPLATS las het net van het beeld."
     },
     "air": {
       "map": "Arena {n}",
@@ -3116,7 +3116,26 @@
     "notCopied": "Kopiëren mislukt",
     "solo_ach": "Een prestatie die je behaalt",
     "view_ach": "Een prestatie",
-    "view_build": "Mijn uitrusting"
+    "view_build": "Mijn uitrusting",
+    "readTitle": "Het gevecht telt zichzelf",
+    "readHelp": "SPLATS leest het spel in OBS: de map gaat naar de winnaar zodra ze klaar is, arena en modus worden herkend, wapens en namen genoteerd. Er wordt geen beeld bewaard.",
+    "readOn": "Inschakelen",
+    "readOff": "Stoppen met lezen",
+    "readNeeds": "Koppel eerst OBS, in het tabblad OBS.",
+    "readWait": "Wachten op het gevecht",
+    "readDark": "Geen enkele bron in OBS toont het spel.",
+    "readPlay": "Je speelt: er verschijnt niets voor het einde van het gevecht.",
+    "readUp": "in leven",
+    "readReady": "{n} specials klaar",
+    "readReadyOne": "1 special klaar",
+    "readTurn": "Andersom",
+    "readUnsure": "Wie staat links? SPLATS zag niets dat het verraadt: pas het hier aan als het andersom is.",
+    "readAsk": "Het gevecht is klaar, maar de tellers zeggen niet wie wint. Wie heeft gewonnen?",
+    "readSkip": "Niet tellen",
+    "readLast": "Map {n} van het beeld gelezen: {team} wint, {score}, in {time}.",
+    "readFacts": "Grote momenten vanzelf in beeld tonen",
+    "factsTitle": "Wat er gebeurt",
+    "autoScene": "Zelf van scène wisselen: het spel als een gevecht begint, de spelers als het klaar is"
   },
   "ach": {
     "n": {

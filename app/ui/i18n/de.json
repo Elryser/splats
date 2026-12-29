@@ -2924,7 +2924,6 @@
     "showScore": "Punkte",
     "showCasters": "Kommentatoren",
     "auto": "Mit meinen privaten Kämpfen füllen",
-    "autoScene": "Spieler zeigen, sobald eine Arena endet",
     "soloTitle": "Dein Stream",
     "soloHelp": "Beim Spielen eine dezente Leiste. Nach jedem Kampf eine Karte mit deinem Ergebnis. Du musst nichts tun.",
     "streamTitle": "Titel des Streams",
@@ -2995,7 +2994,8 @@
       "read_only": "Das wird am PC geändert.",
       "no_result": "In diesem Text steckt kein SPLATS-Ergebnis. Kopier ihn vollständig.",
       "known_result": "Dieses Match ist schon im Set.",
-      "no_place": "Das Set ist vorbei: Es gibt keine Arena mehr zu füllen."
+      "no_place": "Das Set ist vorbei: Es gibt keine Arena mehr zu füllen.",
+      "counted": "Schon gezählt: SPLATS hat es gerade vom Bild gelesen."
     },
     "air": {
       "map": "Arena {n}",
@@ -3116,7 +3116,26 @@
     "notCopied": "Kopieren nicht möglich",
     "solo_ach": "Ein Erfolg beim Freischalten",
     "view_ach": "Ein Erfolg",
-    "view_build": "Meine Ausrüstung"
+    "view_build": "Meine Ausrüstung",
+    "readTitle": "Das Match zählt sich selbst",
+    "readHelp": "SPLATS liest das Spiel in OBS: Es gibt dem Sieger die Map, sobald sie endet, erkennt Arena und Modus und notiert Waffen und Namen. Kein Bild wird gespeichert.",
+    "readOn": "Einschalten",
+    "readOff": "Lesen beenden",
+    "readNeeds": "Verbinde zuerst OBS im Tab OBS.",
+    "readWait": "Warten auf das Match",
+    "readDark": "Keine Quelle in OBS zeigt das Spiel.",
+    "readPlay": "Du spielst: Vor dem Ende des Matches wird nichts angezeigt.",
+    "readUp": "am Leben",
+    "readReady": "{n} Spezialwaffen bereit",
+    "readReadyOne": "1 Spezialwaffe bereit",
+    "readTurn": "Andersherum",
+    "readUnsure": "Wer ist links? SPLATS hat nichts gesehen, das es verrät: Korrigiere es hier, wenn es andersherum ist.",
+    "readAsk": "Das Match ist vorbei, aber die Zähler verraten den Sieger nicht. Wer hat gewonnen?",
+    "readSkip": "Nicht zählen",
+    "readLast": "Map {n} vom Bild gelesen: {team} gewinnt, {score}, in {time}.",
+    "readFacts": "Große Momente von selbst auf Sendung zeigen",
+    "factsTitle": "Was gerade passiert",
+    "autoScene": "Szenen von selbst wechseln: das Spiel, wenn ein Match beginnt, die Spieler, wenn es endet"
   },
   "ach": {
     "n": {

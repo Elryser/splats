@@ -2924,7 +2924,6 @@
     "showScore": "比分",
     "showCasters": "解说",
     "auto": "用我的私房对战自动填入",
-    "autoScene": "每局结束后显示选手",
     "soloTitle": "你的直播",
     "soloHelp": "对战时显示简洁的信息栏，每场结束后显示结果卡片，无需操作。",
     "streamTitle": "直播标题",
@@ -2995,7 +2994,8 @@
       "read_only": "此项需在电脑上更改。",
       "no_result": "这段文本里没有 SPLATS 结果，请完整复制。",
       "known_result": "这场对战已经在里面了。",
-      "no_place": "比赛已经结束，没有可填的场次了。"
+      "no_place": "比赛已经结束，没有可填的场次了。",
+      "counted": "已经计入：SPLATS 刚从画面读到。"
     },
     "air": {
       "map": "第 {n} 局",
@@ -3116,7 +3116,26 @@
     "notCopied": "无法复制",
     "solo_ach": "解锁成就时",
     "view_ach": "成就",
-    "view_build": "我的装备"
+    "view_build": "我的装备",
+    "readTitle": "对战自动计分",
+    "readHelp": "SPLATS 会读取 OBS 里的游戏画面：一结束就给胜方记分，识别场地和模式，记下武器和名字。不保存任何画面。",
+    "readOn": "开启",
+    "readOff": "停止读取",
+    "readNeeds": "请先在 OBS 标签页连接 OBS。",
+    "readWait": "等待对战开始",
+    "readDark": "OBS 中没有显示游戏的来源。",
+    "readPlay": "你正在对战：结束前不显示任何内容。",
+    "readUp": "存活",
+    "readReady": "{n} 个特殊武器就绪",
+    "readReadyOne": "1 个特殊武器就绪",
+    "readTurn": "左右反了",
+    "readUnsure": "左边是哪队？SPLATS 没看到线索，如果反了请在这里更正。",
+    "readAsk": "对战已结束，但从计数看不出胜方。谁赢了？",
+    "readSkip": "不计入",
+    "readLast": "第 {n} 张地图（读自画面）：{team} 获胜，{score}，用时 {time}。",
+    "readFacts": "自动在直播画面显示精彩时刻",
+    "factsTitle": "正在发生",
+    "autoScene": "自动切换场景：对战开始时显示游戏，结束时显示玩家"
   },
   "ach": {
     "n": {

@@ -2924,7 +2924,6 @@
     "showScore": "점수",
     "showCasters": "해설진",
     "auto": "프라이빗 매치로 자동 채우기",
-    "autoScene": "경기가 끝나면 선수 표시",
     "soloTitle": "내 방송",
     "soloHelp": "경기 중에는 작은 바, 경기 후에는 결과 카드. 건드릴 것이 없어요.",
     "streamTitle": "방송 제목",
@@ -2995,7 +2994,8 @@
       "read_only": "이 설정은 PC에서 바꿔요.",
       "no_result": "이 글에는 SPLATS 결과가 없어요. 전체를 복사하세요.",
       "known_result": "이 경기는 이미 세트에 있어요.",
-      "no_place": "세트가 끝나서 채울 경기가 없어요."
+      "no_place": "세트가 끝나서 채울 경기가 없어요.",
+      "counted": "이미 집계됨: SPLATS가 방금 화면에서 읽었습니다."
     },
     "air": {
       "map": "{n}경기",
@@ -3116,7 +3116,26 @@
     "notCopied": "복사하지 못했어요",
     "solo_ach": "업적 달성",
     "view_ach": "업적",
-    "view_build": "내 장비"
+    "view_build": "내 장비",
+    "readTitle": "경기 자동 집계",
+    "readHelp": "SPLATS가 OBS의 게임 화면을 읽어 끝나는 즉시 승자에게 맵을 주고, 스테이지와 모드를 알아내며, 무기와 이름을 기록합니다. 이미지는 저장되지 않습니다.",
+    "readOn": "켜기",
+    "readOff": "읽기 중지",
+    "readNeeds": "먼저 OBS 탭에서 OBS를 연결하세요.",
+    "readWait": "경기 대기 중",
+    "readDark": "OBS에서 게임을 보여주는 소스가 없습니다.",
+    "readPlay": "플레이 중: 경기가 끝날 때까지 아무것도 표시하지 않습니다.",
+    "readUp": "생존",
+    "readReady": "스페셜 {n}개 준비",
+    "readReadyOne": "스페셜 1개 준비",
+    "readTurn": "반대예요",
+    "readUnsure": "왼쪽은 어느 팀인가요? 화면에서 알 수 없었습니다. 반대라면 여기서 고치세요.",
+    "readAsk": "경기가 끝났지만 카운트로는 승자를 알 수 없습니다. 누가 이겼나요?",
+    "readSkip": "세지 않기",
+    "readLast": "맵 {n} 화면에서 읽음: {team} 승리, {score}, {time}.",
+    "readFacts": "명장면을 방송에 자동으로 표시",
+    "factsTitle": "지금 벌어지는 일",
+    "autoScene": "장면 자동 전환: 경기가 시작되면 게임, 끝나면 플레이어"
   },
   "ach": {
     "n": {

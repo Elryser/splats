@@ -2924,7 +2924,6 @@
     "showScore": "Score",
     "showCasters": "Casters",
     "auto": "Remplir avec mes matchs privés",
-    "autoScene": "Montrer les joueurs dès qu'une map finit",
     "soloTitle": "Ton stream",
     "soloHelp": "Pendant le jeu, une barre discrète. Après chaque match, une carte avec ton résultat. Rien à toucher.",
     "streamTitle": "Titre du stream",
@@ -2995,7 +2994,8 @@
       "read_only": "Ce réglage se change sur le PC.",
       "no_result": "Il n'y a pas de résultat SPLATS dans ce texte. Copie-le en entier.",
       "known_result": "Ce match est déjà dans le set.",
-      "no_place": "Le set est terminé : il n'y a plus de map à remplir."
+      "no_place": "Le set est terminé : il n'y a plus de map à remplir.",
+      "counted": "Déjà compté : SPLATS vient de le lire à l'écran."
     },
     "air": {
       "map": "Map {n}",
@@ -3116,7 +3116,26 @@
     "notCopied": "Copie impossible",
     "solo_ach": "Un succès qui se débloque",
     "view_ach": "Un succès",
-    "view_build": "Mon stuff"
+    "view_build": "Mon stuff",
+    "readTitle": "Le match compté tout seul",
+    "readHelp": "SPLATS lit le jeu dans OBS : il donne la map au gagnant dès la fin, reconnaît la map et le mode, note les armes et les noms. Aucune image n'est gardée.",
+    "readOn": "Activer",
+    "readOff": "Arrêter la lecture",
+    "readNeeds": "Relie d'abord OBS, dans l'onglet OBS.",
+    "readWait": "En attente du match",
+    "readDark": "Aucune source d'OBS ne montre le jeu.",
+    "readPlay": "Tu joues : rien ne s'affiche avant la fin du match.",
+    "readUp": "en vie",
+    "readReady": "{n} spéciaux prêts",
+    "readReadyOne": "1 spécial prêt",
+    "readTurn": "C'est l'inverse",
+    "readUnsure": "Qui est à gauche ? SPLATS n'a rien vu qui le dise : corrige ici si c'est l'inverse.",
+    "readAsk": "Match fini, mais les compteurs ne disent pas qui gagne. Qui a gagné ?",
+    "readSkip": "Ne pas compter",
+    "readLast": "Map {n} lue à l'écran : {team} gagne, {score}, en {time}.",
+    "readFacts": "Montrer tout seul les grands moments à l'antenne",
+    "factsTitle": "Ce qui se passe",
+    "autoScene": "Changer de scène tout seul : le jeu quand un match démarre, les joueurs quand il finit"
   },
   "ach": {
     "n": {

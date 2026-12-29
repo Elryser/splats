@@ -2924,7 +2924,6 @@
     "showScore": "Score",
     "showCasters": "Casters",
     "auto": "Fill in from my private battles",
-    "autoScene": "Show the players as soon as a map ends",
     "soloTitle": "Your stream",
     "soloHelp": "A discreet bar while you play. After each match, a card with your result. Nothing to touch.",
     "streamTitle": "Stream title",
@@ -2995,7 +2994,8 @@
       "read_only": "This is changed on the PC.",
       "no_result": "There is no SPLATS result in this text. Copy all of it.",
       "known_result": "This match is already in the set.",
-      "no_place": "The set is over: there is no map left to fill."
+      "no_place": "The set is over: there is no map left to fill.",
+      "counted": "Already counted: SPLATS has just read it on screen."
     },
     "air": {
       "map": "Map {n}",
@@ -3116,7 +3116,26 @@
     "notCopied": "Could not copy",
     "solo_ach": "An achievement you unlock",
     "view_ach": "An achievement",
-    "view_build": "My gear"
+    "view_build": "My gear",
+    "readTitle": "The match counted by itself",
+    "readHelp": "SPLATS reads the game in OBS: it gives the map to the winner as soon as it ends, tells the stage and the mode, notes the weapons and the names. No picture is kept.",
+    "readOn": "Turn on",
+    "readOff": "Stop reading",
+    "readNeeds": "Link OBS first, in the OBS tab.",
+    "readWait": "Waiting for the match",
+    "readDark": "No source in OBS shows the game.",
+    "readPlay": "You are playing: nothing shows before the match ends.",
+    "readUp": "alive",
+    "readReady": "{n} specials ready",
+    "readReadyOne": "1 special ready",
+    "readTurn": "Other way round",
+    "readUnsure": "Who is on the left? Nothing on screen told SPLATS: fix it here if it is the other way round.",
+    "readAsk": "The match is over, but the counters do not say who won. Who did?",
+    "readSkip": "Do not count",
+    "readLast": "Map {n} read on screen: {team} wins, {score}, in {time}.",
+    "readFacts": "Show the great moments on air by itself",
+    "factsTitle": "What is going on",
+    "autoScene": "Change scenes by itself: the game when a match starts, the players when it ends"
   },
   "ach": {
     "n": {

@@ -142,3 +142,27 @@ export async function stageFromAbove(rgba, plans, when, rest) {
   const [a, b] = all;
   return a && a.note >= SURE && a.note >= AHEAD * (b?.note ?? 0) ? { ...a, second: b?.note ?? 0 } : null;
 }
+
+/** The views from above of one match, one after the other: far ahead of the others, or seen twice, it is that stage. */
+export class Above {
+  /** @param {() => Promise<void>} [rest] lets the page breathe between two stages */
+  constructor(rest) {
+    this.rest = rest;
+  }
+  said = new Map();
+  /** @type {number | null} */
+  no = null;
+  /** @param {Uint8ClampedArray} px a picture of `W` by `H` @param {{ no: number, dots: ReturnType<typeof dotsOf> }[]} plans @param {"start" | "end"} when */
+  async see(px, plans, when) {
+    const got = await stageFromAbove(px, plans, when, this.rest);
+    if (!got) return this.no;
+    const n = (this.said.get(got.no) ?? 0) + (got.note > 1.6 * got.second && got.note > 18 ? 2 : 1);
+    this.said.set(got.no, n);
+    if (n >= 2) this.no = got.no;
+    return this.no;
+  }
+  /** The only one that was ever said, when nothing better came. */
+  get only() {
+    return this.no ?? (this.said.size === 1 ? [...this.said.keys()][0] : null);
+  }
+}

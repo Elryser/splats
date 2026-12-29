@@ -22,6 +22,8 @@ export type ShowGame = {
   at: string | null;
   /** The eight players, when the battle is not one of this account (1.8: read by a player, sent to the caster). */
   players: SeenPlayer[] | null;
+  /** Counted by SPLATS from the game's picture (1.9.6), until SplatNet has it. */
+  read: boolean;
 };
 export type SeenPlayer = ResultPlayer & { side: Side };
 /** `players`: the names given by hand, none for those of the private battles. */
@@ -38,6 +40,8 @@ export type Look = {
   place: typeof PLACES[number]; size: number; score: boolean; casters: boolean; cardSec: number;
   /** Fill the set from the private battles, and go to "between two maps" when one ends. */
   auto: boolean; autoScene: boolean;
+  /** A great moment of the match read on the picture goes on air by itself (1.9.6). */
+  facts: boolean;
   /** Alone: what the bar shows. */
   session: boolean; xp: boolean; last: boolean; goal: boolean; pop: boolean; set: boolean; ach: boolean;
   /** Language on air; "" for the app's. */
@@ -69,9 +73,9 @@ const LOGO = /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/, LOGO_MAX = 
 const MAX_MOMENTS = 200;
 
 export const needed = (bo: number) => (bo + 1) / 2;
-const noGame = (): ShowGame => ({ rule: null, stageId: null, winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null });
+const noGame = (): ShowGame => ({ rule: null, stageId: null, winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null, read: false });
 const LOOK: Look = {
-  style: "block", photo: true, flip: false, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, session: true, xp: true, last: true, goal: true, pop: true, set: true, ach: true, lang: "",
+  style: "block", photo: true, flip: false, place: "tl", size: 100, score: true, casters: true, cardSec: 12, auto: true, autoScene: true, facts: false, session: true, xp: true, last: true, goal: true, pop: true, set: true, ach: true, lang: "",
 };
 
 export function emptyShow(): Show {
@@ -97,7 +101,7 @@ const cleanGame = (raw: unknown): ShowGame => {
   const players = (Array.isArray(g.players) ? g.players : []).slice(0, 8).map(obj).filter((p) => p.side === "a" || p.side === "b").map((p) => ({ ...cleanPlayer(p as unknown as ResultPlayer), side: p.side as Side }));
   return {
     rule: RULES.find((r) => r === g.rule) ?? null, stageId: text(g.stageId, 80) || null, winner,
-    a: winner ? count(g.a) : null, b: winner ? count(g.b) : null, ko: !!winner && g.ko === true, sec: winner ? count(g.sec) : null, key: winner ? text(g.key, 120) || null : null, at: winner ? date(g.at) : null, players: winner && players.length ? players : null,
+    a: winner ? count(g.a) : null, b: winner ? count(g.b) : null, ko: !!winner && g.ko === true, sec: winner ? count(g.sec) : null, key: winner ? text(g.key, 120) || null : null, at: winner ? date(g.at) : null, players: winner && players.length ? players : null, read: !!winner && g.read === true,
   };
 };
 const fit = (games: ShowGame[], bo: number) => Array.from({ length: bo }, (_, i) => games[i] ?? noGame());
@@ -106,7 +110,7 @@ const cleanLook = (raw: unknown, cur: Look): Look => {
   const l = obj(raw);
   return {
     style: one(STYLES, l.style, cur.style), photo: bool(l.photo, cur.photo), flip: bool(l.flip, cur.flip), place: one(PLACES, l.place, cur.place), size: between(l.size, 70, 150, cur.size), cardSec: between(l.cardSec, 5, 60, cur.cardSec),
-    score: bool(l.score, cur.score), casters: bool(l.casters, cur.casters), auto: bool(l.auto, cur.auto), autoScene: bool(l.autoScene, cur.autoScene),
+    score: bool(l.score, cur.score), casters: bool(l.casters, cur.casters), auto: bool(l.auto, cur.auto), autoScene: bool(l.autoScene, cur.autoScene), facts: bool(l.facts, cur.facts),
     session: bool(l.session, cur.session), xp: bool(l.xp, cur.xp), last: bool(l.last, cur.last), goal: bool(l.goal, cur.goal), pop: bool(l.pop, cur.pop), set: bool(l.set, cur.set), ach: bool(l.ach, cur.ach),
     lang: typeof l.lang === "string" && /^([a-z]{2}-[A-Z]{2})?$/.test(l.lang) ? l.lang : cur.lang,
   };
@@ -170,7 +174,7 @@ export function giveGame(s: Show, side: Side, now: Date): Show {
 /** Takes back the last map won by that side. The map stays in the set, to play again. */
 export function undoGame(s: Show, side: Side): Show {
   const i = s.games.findLastIndex((g) => g.winner === side);
-  return i < 0 ? s : withGame(s, i, { winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null });
+  return i < 0 ? s : withGame(s, i, { winner: null, a: null, b: null, ko: false, sec: null, key: null, at: null, players: null, read: false });
 }
 
 /** The two teams change places on the score, or their colours. */
@@ -186,6 +190,62 @@ export function fillFromMatch(s: Show, m: MatchFacts): Show | null {
   if (m.playedAt < s.startedAt || (m.outcome !== "win" && m.outcome !== "loss") || s.games.some((g) => g.key === m.key)) return null;
   const mine = s.own, winner: Side = (m.outcome === "win") === (mine === "a") ? "a" : "b";
   return place(s, m, { winner, a: mine === "a" ? m.myScore : m.theirScore, b: mine === "a" ? m.theirScore : m.myScore, ko: !!m.knockout, sec: m.durationSec, players: null });
+}
+
+/** A match read on the game's picture (1.9.6): 0 is the four who were on the left when it started, 1 the four on the right. `left`: what the counters still had. */
+export type Seen = {
+  at: string; rule: Rule | null; stageId: string | null; sec: number; left: [number | null, number | null]; winner: 0 | 1 | null;
+  players: { place: number; name: string; weaponId: string | null; weaponName: string; deaths: number; specials: number }[];
+};
+/** Who won, from the counters: the one that went the furthest. Equal, nobody can tell from the picture. */
+export const wonBy = (left: Seen["left"]): Seen["winner"] => (left[0] === null || left[1] === null || left[0] === left[1] ? null : left[0] < left[1] ? 0 : 1);
+
+/**
+ * Which team was on the left: yours when you play; else the one whose names or weapons were there, in this set or typed; else the one the screen puts there.
+ * `sure`: something told it.
+ */
+export function leftTeam(s: Show, m: Pick<Seen, "players">, known: { a: string[]; b: string[] } = { a: [], b: [] }): { side: Side; sure: boolean } {
+  if (s.own && !s.watch) return { side: s.own, sure: true };
+  const low = (l: string[]) => new Set(l.map((x) => x.trim().toLowerCase()).filter(Boolean)), names = { a: low(known.a), b: low(known.b) };
+  const past = s.games.findLast((g) => g.players?.length)?.players ?? [], guns = { a: past.filter((p) => p.side === "a").map((p) => p.weaponId), b: past.filter((p) => p.side === "b").map((p) => p.weaponId) };
+  // A name is worth several weapons: anybody may take the same one.
+  const like = (four: Seen["players"], k: Side) => four.reduce((n, p) => n + (p.name && names[k].has(p.name.trim().toLowerCase()) ? 5 : 0) + (p.weaponId && guns[k].includes(p.weaponId) ? 1 : 0), 0);
+  const l = m.players.filter((p) => p.place < 4), r = m.players.filter((p) => p.place > 3), d = like(l, "a") + like(r, "b") - like(l, "b") - like(r, "a");
+  return d ? { side: d > 0 ? "a" : "b", sure: Math.abs(d) > 1 } : { side: s.look.flip ? "b" : "a", sure: false };
+}
+/** Given by hand this long before the picture told it: the same map. */
+const BY_HAND_MS = 90_000;
+/** A match read on the picture goes on its map. `first`: whose team was on the left. null: not on air, nothing to count, or nobody knows who won. */
+export function fillFromPicture(s: Show, m: Seen, first: Side): Show | null {
+  if (!s.onAir || s.kind !== "set" || !s.look.auto || m.winner === null) return null;
+  const second: Side = first === "a" ? "b" : "a", points = (n: number | null) => (n === null ? null : 100 - n), [x, y] = m.left.map(points);
+  const g: Partial<ShowGame> = {
+    winner: m.winner === 0 ? first : second, a: first === "a" ? x : y, b: first === "a" ? y : x, ko: m.left.includes(0), sec: m.sec, read: true,
+    players: m.players.filter((p) => p.weaponId || p.name).map((p) => ({ name: p.name, nameId: null, weaponId: p.weaponId ?? "", weaponName: p.weaponName, kills: null, assists: null, deaths: p.deaths, specials: p.specials, crown: false, side: p.place < 4 ? first : second })),
+  };
+  // The caster was faster: their word stays, the picture brings the rest.
+  const i = s.games.findIndex((v) => v.winner && !v.key && !v.read && v.at !== null && Math.abs(Date.parse(m.at) - Date.parse(v.at)) < BY_HAND_MS), n = i >= 0 ? i : currentGame(s);
+  if (n === null) return null;
+  const same = i < 0 || s.games[i].winner === g.winner;
+  return withGame(onMap(s, n, m), n, { ...g, ...(same ? {} : { winner: s.games[i].winner, a: g.b, b: g.a, players: g.players!.map((p) => ({ ...p, side: p.side === "a" ? "b" : "a" })) }), at: m.at });
+}
+/** The mode and the stage read, on the map in play: a later map that is the one being played comes first, and what was chosen before is never written over. */
+export function onMap(s: Show, i: number, m: Pick<Seen, "rule" | "stageId">): Show {
+  const g = s.games[i], fits = (x: ShowGame) => (!m.rule || x.rule === m.rule) && (!m.stageId || x.stageId === m.stageId);
+  let games = s.games;
+  const later = (m.rule && g.rule && g.rule !== m.rule) || (m.stageId && g.stageId && g.stageId !== m.stageId) ? games.findIndex((x, k) => k > i && !x.winner && x.rule && x.stageId && fits(x)) : -1;
+  if (later > 0) games = games.map((x, k) => (k === i ? s.games[later] : k === later ? s.games[i] : x));
+  return withGame({ ...s, games }, i, { rule: games[i].rule ?? m.rule, stageId: games[i].stageId ?? m.stageId });
+}
+/** The picture was right about the match, not about whose side it was: the last map it counted goes to the other team. */
+export function turnRead(s: Show): Show {
+  const i = s.games.findLastIndex((g) => g.read), g = s.games[i];
+  return !g ? s : withGame(s, i, { winner: g.winner === "a" ? "b" : "a", a: g.b, b: g.a, players: g.players?.map((p) => ({ ...p, side: p.side === "a" ? "b" : "a" })) ?? null });
+}
+/** A match that turns out not to be one of the set (SplatNet says it was no private battle) comes off the score. */
+export function dropRead(s: Show, endedAt: number): Show {
+  const i = s.games.findIndex((g) => g.read && g.at !== null && Math.abs(Date.parse(g.at) - endedAt) < BY_HAND_MS);
+  return i < 0 ? s : withGame(s, i, { winner: null, a: null, b: null, ko: false, sec: null, at: null, players: null, read: false });
 }
 
 /** When a battle began, from its key ("20261222T200200_…"). */
@@ -213,7 +273,7 @@ function place(s: Show, m: { key: string; playedAt: string; rule: Rule; stageId:
   // Played earlier than planned: the two maps change places.
   const later = same(games[i]) ? -1 : games.findIndex((g, k) => k > i && !g.winner && same(g));
   if (later > 0) games = games.map((g, k) => (k === i ? s.games[later] : k === later ? s.games[i] : g));
-  return withGame({ ...s, games }, i, { ...g, rule: m.rule, stageId: m.stageId, key: m.key, at: null });
+  return withGame({ ...s, games }, i, { ...g, rule: m.rule, stageId: m.stageId, key: m.key, at: null, read: false });
 }
 
 /** Another scene; the first one puts the show on air. `min`: a countdown, on the scenes where nothing is played. */

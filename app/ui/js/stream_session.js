@@ -4,7 +4,8 @@
 import { api } from "./api.js";
 import { armoury, likes, tagsFor, weaponsOf } from "./film_scan.js";
 import { tagsOf } from "./film_reader.js";
-import { Above, groundPlans } from "./film_trail.js";
+import { groundPlans, rest } from "./film_trail.js";
+import { Above } from "./vision/above.js";
 import { stageIdOf } from "./plans.js";
 import { StreamReader } from "./stream_reader.js";
 import { filmOfAny, isTurf, ruleSeen } from "./vision/watcher.js";
@@ -190,8 +191,8 @@ async function follow() {
 let grounds = [], looking = false;
 /** @param {Uint8ClampedArray} px @param {"start" | "end"} when @param {number} i which match @param {boolean} fresh the clock has just started to wait: whatever was said before belongs to another match */
 async function fromAbove(px, when, i, fresh) {
-  if (fresh) grounds[i] = new Above();
-  const a = grounds[i] ??= new Above();
+  if (fresh) grounds[i] = new Above(rest);
+  const a = grounds[i] ??= new Above(rest);
   if (looking || a.no || i < 0) return;
   looking = true;
   try {

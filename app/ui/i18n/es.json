@@ -2924,7 +2924,6 @@
     "showScore": "Marcador",
     "showCasters": "Comentaristas",
     "auto": "Rellenar con mis combates privados",
-    "autoScene": "Mostrar a los jugadores al acabar un mapa",
     "soloTitle": "Tu directo",
     "soloHelp": "Mientras juegas, una barra discreta. Tras cada partida, una tarjeta con tu resultado. Sin tocar nada.",
     "streamTitle": "Título del directo",
@@ -2995,7 +2994,8 @@
       "read_only": "Esto se cambia en el PC.",
       "no_result": "No hay ningún resultado de SPLATS en este texto. Cópialo entero.",
       "known_result": "Este combate ya está en el set.",
-      "no_place": "El set ha terminado: no queda ningún mapa por rellenar."
+      "no_place": "El set ha terminado: no queda ningún mapa por rellenar.",
+      "counted": "Ya contado: SPLATS acaba de leerlo en pantalla."
     },
     "air": {
       "map": "Mapa {n}",
@@ -3116,7 +3116,26 @@
     "notCopied": "No se pudo copiar",
     "solo_ach": "Un logro al desbloquearse",
     "view_ach": "Un logro",
-    "view_build": "Mi equipo"
+    "view_build": "Mi equipo",
+    "readTitle": "La partida se cuenta sola",
+    "readHelp": "SPLATS lee el juego en OBS: da el mapa al ganador en cuanto acaba, reconoce el escenario y el modo, y apunta las armas y los nombres. No se guarda ninguna imagen.",
+    "readOn": "Activar",
+    "readOff": "Dejar de leer",
+    "readNeeds": "Vincula primero OBS, en la pestaña OBS.",
+    "readWait": "Esperando la partida",
+    "readDark": "Ninguna fuente de OBS muestra el juego.",
+    "readPlay": "Estás jugando: no se muestra nada hasta que acabe la partida.",
+    "readUp": "en pie",
+    "readReady": "{n} especiales listos",
+    "readReadyOne": "1 especial listo",
+    "readTurn": "Es al revés",
+    "readUnsure": "¿Quién está a la izquierda? SPLATS no ha visto nada que lo diga: corrígelo aquí si es al revés.",
+    "readAsk": "La partida ha acabado, pero los contadores no dicen quién gana. ¿Quién ha ganado?",
+    "readSkip": "No contar",
+    "readLast": "Mapa {n} leído en pantalla: gana {team}, {score}, en {time}.",
+    "readFacts": "Mostrar solos los grandes momentos en antena",
+    "factsTitle": "Lo que está pasando",
+    "autoScene": "Cambiar de escena solo: el juego cuando empieza una partida, los jugadores cuando acaba"
   },
   "ach": {
     "n": {

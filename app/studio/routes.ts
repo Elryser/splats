@@ -11,7 +11,7 @@ import { airPayload, knownNames, studioPayload } from "./studio_api.ts";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
-export const phoneMayDrive = (method: string, path: string) => method === "POST" && /^\/api\/studio\/(scene|game|card|mark|replay|swap|result)$/.test(path);
+export const phoneMayDrive = (method: string, path: string) => method === "POST" && /^\/api\/studio\/(scene|game|card|mark|replay|swap|result|read)$/.test(path);
 
 export async function studioRoute(app: App, acc: string, req: Request, url: URL, o: { port: number; remote: boolean }, body: () => Promise<Record<string, unknown>>): Promise<Response | null> {
   const p = url.pathname.slice("/api/studio".length), st = app.studio, now = new Date();
@@ -23,6 +23,7 @@ export async function studioRoute(app: App, acc: string, req: Request, url: URL,
       st.seen(req.headers.get("user-agent"), url.searchParams.get("v"));
       return json({ ...airPayload(app, acc, now, { example: url.searchParams.has("example") }), version: APP_VERSION });
     }
+    if (p === "/read") return json(st.reading.state());
     if (p === "/obs") return json({ state: st.link.state, health: st.health, replaying: st.replaying });
     if (p === "/sources") return json({ sources: st.link.state === "on" ? await obsSources(st.link).catch(() => []) : [] });
     if (p === "/pictures.zip" && !o.remote) {
@@ -67,8 +68,19 @@ export async function studioRoute(app: App, acc: string, req: Request, url: URL,
   }
   if (p === "/game") {
     if (b.side !== "a" && b.side !== "b") return json({ code: "bad_side" }, 400);
-    const s = st.show(acc);
+    const s = st.show(acc), last = s.games.findLast((g) => g.winner);
+    // SPLATS has just counted it on the picture: the same point given by hand would count twice.
+    if (b.undo !== true && last?.read && last.winner === b.side && now.getTime() - Date.parse(last.at ?? "") < 30_000) return json({ code: "counted" }, 409);
     st.write(acc, b.undo === true ? undoGame(s, b.side as Side) : giveGame(s, b.side as Side, now));
+    return await done();
+  }
+  if (p === "/read") {
+    // The match on screen (1.9.6): turned on here, or what the caster answers about it.
+    if (typeof b.on === "boolean" && !o.remote) app.live.save({ ...app.live.prefs(), on: b.on });
+    else if (b.side === "a" || b.side === "b") await st.reading.answer(b.side);
+    else if (b.skip === true) st.reading.skip();
+    else if (b.turn === true) st.reading.turn();
+    else return json({ code: "bad_request" }, 400);
     return await done();
   }
   if (p === "/result") {

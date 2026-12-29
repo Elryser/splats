@@ -2924,7 +2924,6 @@
     "showScore": "Punteggio",
     "showCasters": "Commentatori",
     "auto": "Riempi con le mie partite private",
-    "autoScene": "Mostra i giocatori appena finisce una mappa",
     "soloTitle": "Il tuo stream",
     "soloHelp": "Mentre giochi, una barra discreta. Dopo ogni partita, una scheda con il risultato. Non devi toccare nulla.",
     "streamTitle": "Titolo dello stream",
@@ -2995,7 +2994,8 @@
       "read_only": "Questo si cambia sul PC.",
       "no_result": "In questo testo non c'è un risultato di SPLATS. Copialo per intero.",
       "known_result": "Questa partita è già nel set.",
-      "no_place": "Il set è finito: non restano mappe da riempire."
+      "no_place": "Il set è finito: non restano mappe da riempire.",
+      "counted": "Già contata: SPLATS l'ha appena letta a schermo."
     },
     "air": {
       "map": "Mappa {n}",
@@ -3116,7 +3116,26 @@
     "notCopied": "Copia non riuscita",
     "solo_ach": "Un obiettivo che si sblocca",
     "view_ach": "Un obiettivo",
-    "view_build": "La mia attrezzatura"
+    "view_build": "La mia attrezzatura",
+    "readTitle": "La partita si conta da sola",
+    "readHelp": "SPLATS legge il gioco in OBS: assegna la mappa al vincitore appena finisce, riconosce scenario e modalità, annota armi e nomi. Nessuna immagine viene conservata.",
+    "readOn": "Attiva",
+    "readOff": "Interrompi la lettura",
+    "readNeeds": "Collega prima OBS, nella scheda OBS.",
+    "readWait": "In attesa della partita",
+    "readDark": "Nessuna fonte di OBS mostra il gioco.",
+    "readPlay": "Stai giocando: non compare nulla prima della fine della partita.",
+    "readUp": "in vita",
+    "readReady": "{n} speciali pronte",
+    "readReadyOne": "1 speciale pronta",
+    "readTurn": "È il contrario",
+    "readUnsure": "Chi è a sinistra? SPLATS non ha visto nulla che lo dica: correggi qui se è il contrario.",
+    "readAsk": "La partita è finita, ma i contatori non dicono chi vince. Chi ha vinto?",
+    "readSkip": "Non contare",
+    "readLast": "Mappa {n} letta a schermo: vince {team}, {score}, in {time}.",
+    "readFacts": "Mostra da sola i grandi momenti in onda",
+    "factsTitle": "Cosa sta succedendo",
+    "autoScene": "Cambia scena da sola: il gioco quando inizia una partita, i giocatori quando finisce"
   },
   "ach": {
     "n": {

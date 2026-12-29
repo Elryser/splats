@@ -42,6 +42,10 @@ export class LiveApp {
       sources: () => this.sources(),
       known: () => this.matches(), film: (key) => (app.accountId ? app.repo.film(app.accountId, key)?.film as Film | undefined : undefined) ?? null, art: () => this.pictures(),
       onEnd: () => this.soon(), saveClip: () => this.saveClip(),
+      // Asked for each picture of a match: joined on the way, it is followed from there.
+      casting: () => app.studio.reading.casting() && app.studio.reading.follow(), onBegin: () => app.studio.reading.begin(),
+      onWide: (px, when) => void app.studio.reading.wide(px, when).catch((e) => app.log.warn("the stage was not looked for", e)),
+      onOver: (m) => void app.studio.reading.over(m).catch((e) => app.log.warn("the match on screen was not counted", e)),
       onWatched: (key, raw) => void this.watched(key, raw).catch((e) => app.log.warn("the film of a replay was not kept", e)),
       onBalance: (us, them) => this.prefs().voice && app.speak(fill(dict(app.settings().lang).film.vs, { us, them })),
     });

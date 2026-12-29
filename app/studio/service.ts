@@ -6,8 +6,9 @@ import { Localizer } from "../lexicon/localize.ts";
 import { isCoopStage, versusTwin } from "../lexicon/stages.ts";
 import { cleanObs, type ObsConfig, ObsLink } from "./obs_ws.ts";
 import { addAir, goToScene, type ObsHealth, obsHealth, obsPicture, obsScenes, playReplay, renewPages } from "./obs_actions.ts";
+import { Reading } from "./reading.ts";
 import { firstSide, type Result } from "./result.ts";
-import { cleanShow, currentGame, emptyShow, fillFromMatch, fillFromResult, hasResult, moment, type Scene, SCENES, setScene, type Show, type Side } from "./show.ts";
+import { cleanShow, currentGame, dropRead, emptyShow, fillFromMatch, fillFromResult, hasResult, moment, type Scene, SCENES, setScene, type Show, type Side } from "./show.ts";
 
 const OBS_KEY = "obs";
 const showKey = (acc: string) => `studio:${acc}`;
@@ -43,6 +44,8 @@ function cleanPrefs(raw: Record<string, unknown>, cur?: ObsPrefs): ObsPrefs {
 
 export class Studio {
   readonly link: ObsLink;
+  /** The match on screen, counted by itself (1.9.6). */
+  readonly reading: Reading;
   v = 1;
   /** A slow motion is on air. */
   replaying = false;
@@ -64,6 +67,7 @@ export class Studio {
   private pulse: ReturnType<typeof setInterval> | null = null;
 
   constructor(private app: App) {
+    this.reading = new Reading(app, this);
     this.link = new ObsLink({
       onState: (s) => {
         if (s === "on") {
@@ -206,6 +210,7 @@ export class Studio {
     this.pages.clear();
   }
   stop() {
+    this.reading.stop();
     this.dropPages();
     if (this.pulse !== null) clearInterval(this.pulse);
     if (this.linger !== null) clearTimeout(this.linger);
@@ -308,7 +313,7 @@ export class Studio {
     if (!s0.onAir) return this.pages.size ? this.tell() : undefined;
     const ms = keys.map((k) => this.app.repo.getMatch(acc, k)).filter((m) => m !== null).sort((a, b) => a.playedAt.localeCompare(b.playedAt));
     let s = s0;
-    for (const m of ms.filter((m) => m.mode === "private")) s = fillFromMatch(s, m) ?? s;
+    for (const m of ms) s = m.mode === "private" ? fillFromMatch(s, m) ?? s : dropRead(s, Date.parse(m.playedAt) + m.durationSec * 1000);
     if (s !== s0) {
       this.write(acc, s);
       if (s.look.autoScene && s.scene === "live") await this.scene(acc, "between", new Date());

@@ -17,6 +17,9 @@ import { Pace } from "../ui/js/vision/pace.js";
 import { likeness } from "../ui/js/vision/icons.js";
 import { lengthOf, settle } from "../ui/js/vision/settle.js";
 import { deaths, type Film } from "../ui/js/vision/facts.js";
+import { Cards } from "../ui/js/vision/names.js";
+import { WHOLE } from "../ui/js/vision/watcher.js";
+import { H, W } from "../ui/js/vision/above.js";
 
 export type LivePrefs = { on: boolean; source: string | null; clips: "none" | "kills" | "deaths" | "both"; /** "three against four", while watching only */ voice: boolean };
 const KEY = "live";
@@ -49,6 +52,8 @@ const VIDEO = /ffmpeg|vlc|browser/i;
 const CLIP_GAP = 7, AFTER_KILL = 2, AFTER_DEATH = 2.6;
 /** A balance is said once it has held for this long, and not more often than this. */
 const HELD = 0.5, SAY_GAP = 3;
+/** Between two looks at the opened map, and two at the stage seen from above; that one comes behind the result, from here to there after the end. */
+const MAP_S = 0.35, WIDE_S = 0.8, WIDE_FROM = 3, WIDE_TO = 18;
 
 export type Source = { name: string; kind: string };
 type Span = [number, number];
@@ -60,7 +65,9 @@ export type Raw = {
   art: ({ n: number; px: Uint8ClampedArray } | null)[]; eyes?: { gauge: Span[]; ready: Span[]; kills: number[] };
 };
 type Row = { t: number; dead: number[]; n: number[] };
-type Cur = { zero: number; top: number; rows: Row[] };
+type Cur = { zero: number; top: number; rows: Row[]; running: boolean; inks: ([number, number, number] | null)[] | null };
+/** A match that has just ended on the picture (1.9.6), played or commented; `words`: those of the bars, for the names. */
+export type Over = { raw: Raw; turf: boolean; cards: Cards; words: { t: number; line: Float32Array | null }[]; commented: boolean; endedAt: number };
 export type Aside = { raw: Raw; zeroAt: number; clips: { path: string; at: number }[] };
 export type Deps = {
   /** One picture of a source as a BMP of 1280 x 720; null when OBS does not give it. */
@@ -78,6 +85,14 @@ export type Deps = {
   onWatched?: (key: string, raw: Raw) => void;
   /** While watching: how many are left on each side, when it changes and somebody is down. */
   onBalance?: (us: number, them: number) => void;
+  /** Whoever is at this PC comments the match instead of playing it (1.9.6): it is followed as it plays. */
+  casting?: () => boolean;
+  /** The whole stage may be on the picture, seen from above: 640 x 360, before the start or behind the result. */
+  onWide?: (px: Uint8ClampedArray, when: "start" | "end") => void;
+  /** A match starts, seen from its first second. */
+  onBegin?: () => void;
+  /** A match has ended, played or commented; never a replay of the history. */
+  onOver?: (m: Over) => void;
   /** Asks OBS for the last seconds; the path of the file, or null. */
   saveClip?: () => Promise<string | null>;
   now?: () => number;
@@ -102,6 +117,11 @@ export class Live {
   private tracker = this.fresh();
   private eyes = new Eyes();
   private causes = new Causes();
+  private cards = new Cards();
+  private mapAt = -1e9;
+  private wideAt = -1e9;
+  private overAt = -1e9;
+  private began = false;
   private pace = new Pace();
   /** A replay: known from the clock, from the source, or because the player says so. */
   private watching = false;
@@ -161,6 +181,8 @@ export class Live {
     this.tracker = this.fresh();
     this.eyes = new Eyes();
     this.causes = new Causes();
+    this.cards = new Cards();
+    this.began = false;
     this.pace.clear();
     this.watching = this.said = false;
     this.key = this.L = this.place = null;
@@ -235,8 +257,13 @@ export class Live {
       if (now.down.some((d: boolean, k: number) => d && k > 3 === now.turned)) this.causes.add(t, crop(CAUSE));
       this.lastSeen = t;
       this.found = src;
-      if (replay || VIDEO.test(src.kind)) this.watching = true;
+      if (replay || VIDEO.test(src.kind) || this.d.casting?.()) this.watching = true;
+    } else if (this.cur?.running && t - this.mapAt > MAP_S) {
+      // The strip has gone: the map may be open, with the names on it.
+      this.mapAt = t;
+      this.cards.add(crop(WHOLE), this.cur.inks);
     }
+    this.around(t, clock && clock.sure > SURE ? clock.sec : null, crop);
     if (!this.cur) {
       if ((this.mode === "play" || this.mode === "watch") && t - this.lastSeen > LEFT_S) this.clear();
       this.mode = "idle";
@@ -249,6 +276,25 @@ export class Live {
       this.guessAt = t;
       this.guess().catch((e) => this.d.log?.("recognising failed", e));
     }
+  }
+
+  /** What comes before a match and after it: its first second, and the stage seen from above. */
+  private around(t: number, sec: number | null, crop: (a: typeof STRIP) => Uint8ClampedArray) {
+    const cur = this.cur, top = sec === 300 || sec === 180;
+    if (cur?.running && !this.began) {
+      this.began = true;
+      if (cur.top === 300 || cur.top === 180 || cur.top === 299 || cur.top === 179) this.d.onBegin?.();
+    }
+    const when = top && !cur?.running ? "start" : sec === null && t - this.overAt > WIDE_FROM && t - this.overAt < WIDE_TO ? "end" : null;
+    if (!when || !this.d.onWide || t - this.wideAt < WIDE_S) return;
+    this.wideAt = t;
+    const px = crop(WHOLE), out = new Uint8ClampedArray(W * H * 4);
+    if (!px) return;
+    for (let y = 0, q = 0; y < H; y++) for (let x = 0; x < W; x++) for (let c = 0; c < 4; c++, q++) {
+      const p = (y * 2 * WHOLE.w + x * 2) * 4 + c, r = p + WHOLE.w * 4;
+      out[q] = (px[p] + px[p + 4] + px[r] + px[r + 4]) / 4;
+    }
+    this.d.onWide(out, when);
   }
 
   private balance(t: number) {
@@ -267,7 +313,8 @@ export class Live {
     if (!cur || this.key || cur.rows.length < 20) return;
     const raw = finish(cur) as Raw, like = await this.likes(raw);
     this.weapons = like.map((l) => best(l));
-    if (like.filter(Boolean).length < 5) return;
+    // A match being commented is nobody's history yet.
+    if (like.filter(Boolean).length < 5 || this.d.casting?.()) return;
     const known = this.d.known(), r = recognise({ like, turf: this.L === 300 ? false : null }, known, 400), near = r.found.filter((x) => x.score > 0.7);
     this.guesses = near.slice(0, 5);
     // The same eight several times in a row: who went down, and when, says which one it is, for those already read.
@@ -324,12 +371,17 @@ export class Live {
   private ended(film: Raw) {
     const eyes = this.eyes.between(film.zero, film.from, film.to), causes = this.causes.all().map((c) => ({ ...c, t: c.t - film.zero })), raw: Raw = { ...film, eyes, causes }, watched = this.watching;
     // Still on the picture: the clock has jumped, and it is the same replay.
-    const jump = this.now() - this.lastSeen < JUMP_S;
+    const jump = this.now() - this.lastSeen < JUMP_S, words = this.eyes.words(film.zero, film.from, film.to), cards = this.cards;
     this.eyes = new Eyes();
     this.causes = new Causes();
+    this.cards = new Cards();
+    this.began = false;
     this.kills = this.downs = 0;
     this.place = null;
     if (jump) return;
+    this.overAt = this.lastSeen;
+    // Joined after its second minute, a match still shows by its counters that it is not a Turf War.
+    if (!(watched && this.key) && film.to - film.from > 25) this.d.onOver?.({ raw, turf: film.kind === null && film.top <= 180, cards, words, commented: !!this.d.casting?.(), endedAt: this.wall() - (this.now() - film.zero - film.to) * 1000 });
     if (watched && this.key) this.d.onWatched?.(this.key, raw);
     else if (watched) {
       const weapons = this.weapons;
@@ -356,6 +408,12 @@ export class Live {
     if (!l[0]) return null;
     this.aside.splice(this.aside.indexOf(l[0]), 1);
     return l[0];
+  }
+
+  /** The match being watched or commented, as it is so far; null for one being played. */
+  sofar(): { raw: Raw; turf: boolean; cards: Cards } | null {
+    const cur = this.cur;
+    return this.mode === "watch" && cur?.running && cur.rows.length > 12 ? { raw: finish(cur) as Raw, turf: this.L !== 300 && cur.top <= 180 && !cur.rows.some((r) => r.n.some((n) => n >= 0)), cards: this.cards } : null;
   }
 
   /** What a page may know: nothing at all of a match being played. */

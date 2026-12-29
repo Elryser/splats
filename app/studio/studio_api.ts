@@ -237,7 +237,7 @@ export async function studioPayload(app: App, acc: string, o: { remote: boolean;
   const has = (k: string) => app.images.has(k);
   const { password, ...cfg } = app.studio.prefs(), scenes = await app.studio.scenes(), ph = readPhone(app.repo);
   return {
-    v: app.studio.v, now: now.toISOString(), show: { ...s, a: { ...s.a, shown: nameOf(s, "a", lang) }, b: { ...s.b, shown: nameOf(s, "b", lang) } }, score: score(s), needed: needed(s.bo), current: currentGame(s), winner: winnerOf(s),
+    v: app.studio.v, now: now.toISOString(), read: app.studio.reading.state(), show: { ...s, a: { ...s.a, shown: nameOf(s, "a", lang) }, b: { ...s.b, shown: nameOf(s, "b", lang) } }, score: score(s), needed: needed(s.bo), current: currentGame(s), winner: winnerOf(s),
     points: s.kind === "set" ? pointsOf(app, acc, s, air, games) : [], rosters: s.kind === "set" ? rosters(app, acc, s, loc) : null, gear: (() => {
       const g = gearOf(app, acc, air);
       return g ? gearText(g) : null;

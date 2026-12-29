@@ -4,7 +4,7 @@ import { clockAround, closeVideo, lastRect, openVideo, ReadError, seek, stripOf 
 import { readClock } from "./vision/hud.js";
 import { SIZE, Steps } from "./vision/steps.js";
 import { groundOf, livesOf, packed, trailOf } from "./vision/trail.js";
-import { dotsOf, H, stageFromAbove, W } from "./vision/above.js";
+import { Above, dotsOf, H, W } from "./vision/above.js";
 import { planIndex, planOf, shapesOf } from "./plans.js";
 
 const canvas = (w, h) => {
@@ -13,7 +13,7 @@ const canvas = (w, h) => {
   c.height = h;
   return c.getContext("2d", { willReadFrequently: true });
 };
-const rest = () => new Promise((r) => setTimeout(r));
+export const rest = () => new Promise((r) => setTimeout(r));
 /** The game's picture alone, at the size that is asked. */
 const drawn = (g, v, rect, w, h) => {
   const vw = v.videoWidth, vh = v.videoHeight, k = rect.w * vw;
@@ -103,32 +103,13 @@ export function groundPlans(rule) {
   }));
   return drawings.get(key);
 }
-/** The views from above of one match, one after the other: far ahead of the others, or seen twice, it is that stage. */
-export class Above {
-  said = new Map();
-  /** @type {number | null} */
-  no = null;
-  /** @param {Uint8ClampedArray} px a picture of `W` by `H` @param {any[]} plans @param {"start" | "end"} when */
-  async see(px, plans, when) {
-    const got = await stageFromAbove(px, plans, when, rest);
-    if (!got) return this.no;
-    const n = (this.said.get(got.no) ?? 0) + (got.note > 1.6 * got.second && got.note > 18 ? 2 : 1);
-    this.said.set(got.no, n);
-    if (n >= 2) this.no = got.no;
-    return this.no;
-  }
-  /** The only one that was ever said, when nothing better came. */
-  get only() {
-    return this.no ?? (this.said.size === 1 ? [...this.said.keys()][0] : null);
-  }
-}
 /**
  * The stage of a match nobody named, from the pictures where all of it is seen from above.
  * @param {HTMLVideoElement} v @param {{ x: number, y: number, w: number }} rect @param {number | null} start when the match begins in the recording @param {number | null} end when it ends; null
  * for one of them: not looked at @param {string | null} rule @returns {Promise<number | null>} its number
  */
 export async function findStage(v, rect, start, end, rule, check, onProgress) {
-  const plans = await groundPlans(rule), g = canvas(W, H), above = new Above();
+  const plans = await groundPlans(rule), g = canvas(W, H), above = new Above(rest);
   // Before the start the clock waits while the stage is shown; the result comes a few seconds after the last whistle.
   const looks = [...(start === null ? [] : [-0.7, -1.4, -2.1, -0.2, -3].map((d) => [start + d, "start"])), ...(end === null ? [] : [4, 5.5, 7, 8.5, 10, 12, 14].map((d) => [end + d, "end"]))];
   for (const [i, [t, when]] of looks.entries()) {
