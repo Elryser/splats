@@ -36,11 +36,11 @@ Deno.test("the team in the top 500: kept once a day, told once, shown for one te
 });
 
 Deno.test("against each kind of team: parts of the four in front, weapons met, never on two matches", () => {
-  const id = (n: number) => btoa(`Weapon-${n}`), info = new Map([[2000, { range: 25, family: "Charger" }], [4010, { range: 24, family: "Splatling" }], [0, { range: 9, family: "Shooter" }], [20, { range: 9, family: "Shooter" }], [5010, { range: 12, family: "Maneuver" }], [40, { range: 13, family: "Shooter" }], [10, { range: 10, family: "Shooter" }]]);
-  assertEquals([kindsOf([2000, 4010, 0, 20].map(id), info), kindsOf([0, 20, 5010, 10].map(id), info), kindsOf([0, 20, 5010].map(id), info), kindsOf([0, 20, 5010, 999999].map(id), info)], [["back2", "aggro2", "charger"], ["back0", "aggro3", "support"], [], []]);
+  const id = (n: number) => btoa(`Weapon-${n}`), info = new Map([[2010, { range: 25, family: "Charger" }], [4010, { range: 24, family: "Splatling" }], [0, { range: 9, family: "Shooter" }], [20, { range: 9, family: "Shooter" }], [5010, { range: 12, family: "Maneuver" }], [40, { range: 13, family: "Shooter" }], [10, { range: 10, family: "Shooter" }]]);
+  assertEquals([kindsOf([2010, 4010, 0, 20].map(id), info), kindsOf([0, 20, 5010, 10].map(id), info), kindsOf([0, 20, 5010].map(id), info), kindsOf([0, 20, 5010, 999999].map(id), info)], [["back2", "aggro2", "charger"], ["back0", "aggro3", "support"], [], []]);
   const match = (k: number, win: boolean, them: number[]) => [{ key: `k${k}`, team: "mine", isSelf: true, outcome: win ? "win" : "loss", rule: "zones", weaponId: id(40) }, ...them.map((n) => ({ key: `k${k}`, team: "other1", isSelf: false, outcome: win ? "win" : "loss", rule: "zones", weaponId: id(n), weaponName: `${n}` }))] as unknown as TeamRow[];
-  const f = facing([...match(1, true, [2000, 4010, 0, 20]), ...match(2, false, [2000, 4010, 0, 0]), ...match(3, false, [2000, 40, 0, 20]), ...match(4, true, [0, 20, 5010, 10]), ...match(5, true, [0, 20, 5010]), ...match(6, true, [0, 20, 5010, 10])], info);
+  const f = facing([...match(1, true, [2010, 4010, 0, 20]), ...match(2, false, [2010, 4010, 0, 0]), ...match(3, false, [2010, 40, 0, 20]), ...match(4, true, [0, 20, 5010, 10]), ...match(5, true, [0, 20, 5010]), ...match(6, true, [0, 20, 5010, 10])], info);
   assertEquals([f.n, f.all.wins, f.kinds.map((x) => [x.id, x.wr.wins, x.wr.n])], [5, 3, [["charger", 1, 3], ["aggro3", 2, 3]]]);
   // Twice the same weapon in front is one match met.
-  assertEquals(f.weapons.map((w) => [w.weaponName, w.wr.wins, w.wr.n]), [["0", 3, 5], ["20", 3, 4], ["2000", 1, 3]]);
+  assertEquals(f.weapons.map((w) => [w.weaponName, w.wr.wins, w.wr.n]), [["0", 3, 5], ["20", 3, 4], ["2010", 1, 3]]);
 });
