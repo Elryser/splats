@@ -5600,7 +5600,17 @@
     "open": "Film openen",
     "shut": "Inklappen",
     "drop": "Deze film verwijderen",
-    "dropSure": "Verwijderen? Het gevecht blijft."
+    "dropSure": "Verwijderen? Het gevecht blijft.",
+    "usedSp": "{special} gebruikt, {us} tegen {them}",
+    "usedSpOf": "{name} gebruikt {special}, {us} tegen {them}",
+    "styles": {
+      "kill": "zoekt de uitschakeling",
+      "flank": "komt via de zijkanten",
+      "paint": "inkt en laadt de special",
+      "zone": "sluit een plek af",
+      "far": "houdt van ver vast",
+      "cover": "rukt op achter dekking"
+    }
   },
   "role": {
     "aggro": "Frontline",
@@ -5853,7 +5863,17 @@
     "carry": "{name} draagt de Bazookarper {sec} s",
     "push": "{name} brengt de Bazookarper {n} verder in {sec} s",
     "dropped": "{name} wordt uitgeschakeld met de Bazookarper",
-    "clamLost": "{name} wordt uitgeschakeld met de megaschelp"
+    "clamLost": "{name} wordt uitgeschakeld met de megaschelp",
+    "entry": "Goede opening: {name} valt als eerste, confrontatie gewonnen, {n} tegen {m}",
+    "backDown": "De achterlinie valt als eerste ({name}), confrontatie verloren",
+    "noBack": "Confrontatie aangegaan zonder {name} achterin, en verloren",
+    "against": "Confrontatie gewonnen tegen {n} specials",
+    "held1": "{name} houdt {sec} s stand, alleen tegen {n}, zonder iets te verliezen",
+    "locked": "Opgesloten in de basis: {n} keer binnen {sec} s na terugkeer uitgeschakeld",
+    "held": "Zone {sec} s achter elkaar in handen",
+    "koSaved": "KO voorkomen: tegenstander gestopt op {n}",
+    "retakeSp": "Doel heroverd in {sec} s met {n} specials",
+    "hoard": "{n} specials klaar en {sec} s ongebruikt"
   },
   "stream": {
     "tab": "Een stream",

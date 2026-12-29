@@ -196,7 +196,8 @@ export function turning(film, outcome) {
 /** Seconds after a fight in which it pays off, or does not. */
 export const AFTERMATH = 15;
 /** Seconds between two specials that go together, and between a special and the fight it was for. */
-const TOGETHER = 4, FOR_FIGHT = 9;
+export const TOGETHER = 4;
+const FOR_FIGHT = 9;
 const round = (x) => Math.round(x * 10) / 10;
 
 /**

@@ -5600,7 +5600,17 @@
     "open": "필름 열기",
     "shut": "접기",
     "drop": "이 필름 삭제",
-    "dropSure": "삭제할까요? 경기는 남아요."
+    "dropSure": "삭제할까요? 경기는 남아요.",
+    "usedSp": "{special} 사용, {us} 대 {them}",
+    "usedSpOf": "{name}, {special} 사용, {us} 대 {them}",
+    "styles": {
+      "kill": "처치를 노림",
+      "flank": "옆으로 돌아 들어감",
+      "paint": "칠하며 스페셜을 모음",
+      "zone": "길목을 봉쇄",
+      "far": "멀리서 견제",
+      "cover": "엄폐하며 전진"
+    }
   },
   "role": {
     "aggro": "전위",
@@ -5853,7 +5863,17 @@
     "carry": "{name}, 피시를 {sec}초 듦",
     "push": "{name}, 피시를 {sec}초에 {n} 전진",
     "dropped": "{name}, 피시를 든 채 데스",
-    "clamLost": "{name}, 가치 바지락을 든 채 데스"
+    "clamLost": "{name}, 가치 바지락을 든 채 데스",
+    "entry": "좋은 진입: {name} 먼저 쓰러졌지만 교전 {n} 대 {m} 승리",
+    "backDown": "후위({name})가 먼저 쓰러져 교전 패배",
+    "noBack": "후위 {name} 없이 교전해 패배",
+    "against": "상대 스페셜 {n}개를 버티고 교전 승리",
+    "held1": "{name}, 혼자서 {n}명을 {sec}초 버티고 카운트도 지킴",
+    "locked": "자기 진영에 갇힘: 복귀 후 {sec}초 안에 {n}번 쓰러짐",
+    "held": "영역을 {sec}초 연속 확보",
+    "koSaved": "녹아웃 저지: 상대를 {n}에서 막음",
+    "retakeSp": "스페셜 {n}개로 {sec}초 만에 탈환",
+    "hoard": "스페셜 {n}개를 {sec}초 동안 쓰지 않고 보유"
   },
   "stream": {
     "tab": "방송",

@@ -3,7 +3,7 @@ import type { App } from "../app.ts";
 import type { Seat } from "../db/repo.ts";
 import type { Filters, Outcome } from "../types.ts";
 import { Localizer } from "../lexicon/localize.ts";
-import { chooseRole, type Role, ROLES, weaponRole } from "../analyze/roles.ts";
+import { chooseRole, type Role, ROLES, weaponRole, weaponStyle } from "../analyze/roles.ts";
 import { weaponNumber } from "../analyze/weapon_class.ts";
 import { cleanFilm, cleanNotes, cleanTrail, cleanViews, countAgain, digest as count, type Digest, type FilmView, keepFilm, pastOf, readShifts, saveShift, sidesOf, teamOf } from "./store.ts";
 import { cleanFolders, findFile, otherPlaces, readVideos, serveVideo, usualFolders, type Video, VideoShelf, VIDEOS_KEY } from "./videos.ts";
@@ -53,6 +53,9 @@ async function watchedVideo(app: App, v: { id: string; start: number; eyes?: tru
   const file = v ? (await recordings(app)).find((x) => x.id === v.id) : null;
   return v && file ? { id: v.id, name: file.name, plays: file.plays, base: v.start, at: v.start, found: true, by: "name" as const, ends: file.to, eyes: v.eyes === true } : null;
 }
+
+/** A special with its name and its picture in the player's language; null when nothing says which one it is. */
+const named = (loc: Localizer, id: string | null | undefined, name: string | null = null) => (id ? { id, name: loc.name("special", id, name ?? ""), img: loc.img("special", id) } : null);
 
 /** Every match of the history with its eight weapons, to find the one a picture shows. */
 export function knownMatches(app: App, acc: string): Known[] {
@@ -125,8 +128,8 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
   }
   // What a picture is compared with: every weapon whose picture is on this PC, then every match of the history.
   if (p === "/api/films/weapons" && get) {
-    const loc = new Localizer(app.repo.lexicon(), app.settings().lang), info = app.repo.weaponInfo();
-    return json({ weapons: loc.known("weapon").flatMap((id) => (loc.img("weapon", id) ? [{ weaponId: id, weaponName: loc.name("weapon", id, ""), weaponImg: loc.img("weapon", id), role: weaponRole(id, info), range: info.get(weaponNumber(id) ?? -1)?.range ?? null }] : [])) });
+    const loc = new Localizer(app.repo.lexicon(), app.settings().lang), info = app.repo.weaponInfo(), kit = app.repo.kitOf(acc);
+    return json({ weapons: loc.known("weapon").flatMap((id) => (loc.img("weapon", id) ? [{ weaponId: id, weaponName: loc.name("weapon", id, ""), weaponImg: loc.img("weapon", id), role: weaponRole(id, info), style: weaponStyle(id), special: named(loc, kit(id)?.specialId), range: info.get(weaponNumber(id) ?? -1)?.range ?? null }] : [])) });
   }
   if (p === "/api/films/recognise" && req.method === "POST") {
     const seen = cleanSeen(await body());
@@ -236,9 +239,9 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
   });
   const others = o.remote || watched ? [] : VideoShelf.allHolding(all, t0, t0 + m.durationSec * 1000, readShifts(app.repo)).filter((x) => x.plays && x.by !== "end" && x.id !== video?.id && !views.some((y) => y.id === x.id)).slice(0, 8).map((x) => ({ id: x.id, name: x.name }));
   const team = sides ? teamOf(app.repo, acc, m.rule, seats, watched?.roles) : null, role = new Map(team?.players?.map((x) => [x.ord, x.role]));
-  const guns = app.repo.weaponInfo(), player = (s: Seat) => ({
+  const guns = app.repo.weaponInfo(), kit = app.repo.kitOf(acc), sp = (s: Seat) => s.specialId ?? kit(s.weaponId)?.specialId ?? null, player = (s: Seat) => ({
     ord: s.ord, team: s.team === "mine" ? "us" : "them", isSelf: s.isSelf, name: s.name, weaponId: s.weaponId, weaponName: loc.name("weapon", s.weaponId, s.weaponName), weaponImg: loc.img("weapon", s.weaponId),
-    kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials, role: role.get(s.ord) ?? null, range: guns.get(weaponNumber(s.weaponId) ?? -1)?.range ?? null,
+    kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials, role: role.get(s.ord) ?? null, style: weaponStyle(s.weaponId), special: named(loc, sp(s), s.specialName), range: guns.get(weaponNumber(s.weaponId) ?? -1)?.range ?? null,
   });
   return json({
     key: m.key, own: m.own, title: watched?.title ?? null, set: watched?.set ?? null, stageId: m.stageId || null, rule: m.rule, duration: m.durationSec, outcome: m.outcome, playedAt: m.playedAt, readable: !!sides, players: sides ? seats.map(player) : [],

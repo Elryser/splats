@@ -14,7 +14,7 @@ import { followStream, followWhom, freshSet, nameTeams, notPlaying, startStream,
 import { flip } from "../vision/coach.js";
 import { canMini } from "../mini.js";
 import { openStreamMini } from "../stream_mini.js";
-import { timeline } from "./film_parts.js";
+import { spLine, timeline } from "./film_parts.js";
 import { weakList } from "./prep.js";
 import { board, inks, modeOf, sayings } from "./stream_board.js";
 import { videoTabs } from "./video_tabs.js";
@@ -135,7 +135,10 @@ function watching(ctx, box, again) {
             const id = `${y.id}${y.side}${y.t}`;
             if (!first.has(id)) first.set(id, performance.now());
             return h("li", { class: [i === null ? "both" : i ? "them" : "us", y.good ? "good" : "bad", y.weight >= 0.7 ? "big" : null, performance.now() - first.get(id) < 2500 ? "new" : null] },
-              h("b", { class: "num" }, fmtDuration(Math.min(y.known, f.len))), h("span", { class: "sm-who" }, i === null ? "" : team(i)), h("strong", {}, t(`sit.${y.id}`, { ...y.v, name: y.k === null ? "" : gun(y.k) })));
+              h("b", { class: "num" }, fmtDuration(Math.min(y.known, f.len))), h("span", { class: "sm-who" }, i === null ? "" : team(i)), h("strong", {}, t(`sit.${y.id}`, { ...y.v, name: y.k === null ? "" : gun(y.k) })), spLine((y.ks ?? []).flatMap((k) => {
+                const w = guns.get(c.weapons[k]), them = c.flip ? k < 4 : k > 3;
+                return w?.special?.name ? [{ ...w.special, side: them ? "them" : "us", of: w.weaponName }] : [];
+              })));
           }) : h("li", { class: "none" }, h("span", { class: "muted" }, t("stream.nothing"))));
         }
         if (performance.now() - drawn > STRIP) {
@@ -167,7 +170,7 @@ function watching(ctx, box, again) {
 export function asMatch(film, weapons, guns, outcome = "draw") {
   return { film, outcome, own: false, views: [], duration: film.len, players: Array.from({ length: 8 }, (_, ord) => {
     const w = guns.get(weapons[ord]);
-    return { ord, team: film.who.indexOf(ord) < 4 ? "us" : "them", isSelf: false, name: "", weaponId: weapons[ord] ?? "", weaponName: w?.weaponName ?? "?", weaponImg: w?.weaponImg ?? null };
+    return { ord, team: film.who.indexOf(ord) < 4 ? "us" : "them", isSelf: false, name: "", weaponId: weapons[ord] ?? "", weaponName: w?.weaponName ?? "?", weaponImg: w?.weaponImg ?? null, role: w?.role ?? null, special: w?.special ?? null };
   }) };
 }
 

@@ -5600,7 +5600,17 @@
     "open": "Apri il filmato",
     "shut": "Chiudi",
     "drop": "Elimina questo filmato",
-    "dropSure": "Eliminarlo? La partita resta."
+    "dropSure": "Eliminarlo? La partita resta.",
+    "usedSp": "{special} in azione, {us} contro {them}",
+    "usedSpOf": "{name} lancia {special}, {us} contro {them}",
+    "styles": {
+      "kill": "cerca l'eliminazione",
+      "flank": "passa dai lati",
+      "paint": "inchiostra e carica la speciale",
+      "zone": "blocca una zona",
+      "far": "tiene da lontano",
+      "cover": "avanza al riparo"
+    }
   },
   "role": {
     "aggro": "Prima linea",
@@ -5853,7 +5863,17 @@
     "carry": "{name} porta il Bazookarp per {sec} s",
     "push": "{name} porta avanti il Bazookarp di {n} in {sec} s",
     "dropped": "{name} cade con il Bazookarp",
-    "clamLost": "{name} cade con la grande vongola"
+    "clamLost": "{name} cade con la grande vongola",
+    "entry": "Buona entrata: {name} cade per primo, scontro vinto {n} a {m}",
+    "backDown": "La retroguardia cade per prima ({name}), scontro perso",
+    "noBack": "Scontro preso senza {name} dietro, e perso",
+    "against": "Scontro vinto contro {n} speciali",
+    "held1": "{name} resiste da solo contro {n} per {sec} s, senza perdere nulla",
+    "locked": "Chiusi in base: {n} volte a terra entro {sec} s dal rientro",
+    "held": "Zona tenuta per {sec} s di fila",
+    "koSaved": "KO evitato: avversari fermati a {n}",
+    "retakeSp": "Obiettivo ripreso in {sec} s con {n} speciali",
+    "hoard": "{n} speciali pronte e tenute {sec} s senza usarle"
   },
   "stream": {
     "tab": "Uno stream",

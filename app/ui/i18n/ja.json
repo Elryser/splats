@@ -5600,7 +5600,17 @@
     "open": "記録を開く",
     "shut": "たたむ",
     "drop": "この記録を削除",
-    "dropSure": "削除しますか？試合は残ります。"
+    "dropSure": "削除しますか？試合は残ります。",
+    "usedSp": "{special}使用、{us}対{them}",
+    "usedSpOf": "{name}が{special}を使用、{us}対{them}",
+    "styles": {
+      "kill": "キルを狙う",
+      "flank": "横から裏を取る",
+      "paint": "塗ってスペシャルを溜める",
+      "zone": "場所を抑える",
+      "far": "遠くから抑える",
+      "cover": "傘で守りながら進む"
+    }
   },
   "role": {
     "aggro": "前衛",
@@ -5853,7 +5863,17 @@
     "carry": "{name}がホコを{sec}秒持つ",
     "push": "{name}がホコを{sec}秒で{n}進める",
     "dropped": "{name}がホコを持ったままデス",
-    "clamLost": "{name}がガチアサリを持ったままデス"
+    "clamLost": "{name}がガチアサリを持ったままデス",
+    "entry": "いい入り：{name}が先に倒れるも、{n}対{m}で勝利",
+    "backDown": "後衛（{name}）が先に倒され、戦闘に敗北",
+    "noBack": "後衛の{name}がいないまま戦い、敗北",
+    "against": "相手のスペシャル{n}つをしのいで戦闘に勝利",
+    "held1": "{name}が1人で{n}人相手に{sec}秒耐え、カウントも守る",
+    "locked": "自陣に閉じ込められる：復帰後{sec}秒以内に{n}回デス",
+    "held": "エリアを{sec}秒連続で確保",
+    "koSaved": "ノックアウト回避：相手を{n}で止める",
+    "retakeSp": "スペシャル{n}つで{sec}秒で打開",
+    "hoard": "スペシャル{n}つを{sec}秒使わずに抱える"
   },
   "stream": {
     "tab": "配信",

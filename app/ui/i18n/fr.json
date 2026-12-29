@@ -5600,7 +5600,17 @@
     "open": "Ouvrir le film",
     "shut": "Replier",
     "drop": "Supprimer ce film",
-    "dropSure": "Le supprimer ? Le match reste."
+    "dropSure": "Le supprimer ? Le match reste.",
+    "usedSp": "{special} lancé, {us} contre {them}",
+    "usedSpOf": "{name} lance {special}, {us} contre {them}",
+    "styles": {
+      "kill": "cherche l'élimination",
+      "flank": "passe par les côtés",
+      "paint": "encre et charge son spécial",
+      "zone": "bloque un endroit",
+      "far": "tient de loin",
+      "cover": "avance à couvert"
+    }
   },
   "role": {
     "aggro": "Aggro",
@@ -5853,7 +5863,17 @@
     "carry": "{name} porte le Bazookarpe {sec} s",
     "push": "{name} avance le Bazookarpe de {n} en {sec} s",
     "dropped": "{name} tombe avec le Bazookarpe",
-    "clamLost": "{name} tombe avec la grosse palourde"
+    "clamLost": "{name} tombe avec la grosse palourde",
+    "entry": "Entrée payante : {name} tombe en premier, combat gagné {n} à {m}",
+    "backDown": "La ligne arrière tombe en premier ({name}), combat perdu",
+    "noBack": "Combat pris sans {name} à l'arrière, et perdu",
+    "against": "Combat gagné malgré {n} spéciaux en face",
+    "held1": "{name} tient seul contre {n} pendant {sec} s, sans rien perdre",
+    "locked": "Enfermés à la base : {n} fois à terre moins de {sec} s après leur retour",
+    "held": "Zone gardée {sec} s d'affilée",
+    "koSaved": "KO évité : en face arrêtés à {n}",
+    "retakeSp": "Objectif repris en {sec} s avec {n} spéciaux",
+    "hoard": "{n} spéciaux prêts et gardés {sec} s sans s'en servir"
   },
   "stream": {
     "tab": "Un stream",

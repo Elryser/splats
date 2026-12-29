@@ -5600,7 +5600,17 @@
     "open": "Abrir la película",
     "shut": "Plegar",
     "drop": "Eliminar esta película",
-    "dropSure": "¿Eliminarla? El combate se queda."
+    "dropSure": "¿Eliminarla? El combate se queda.",
+    "usedSp": "{special} en marcha, {us} contra {them}",
+    "usedSpOf": "{name} lanza {special}, {us} contra {them}",
+    "styles": {
+      "kill": "busca la eliminación",
+      "flank": "entra por los lados",
+      "paint": "entinta y carga el especial",
+      "zone": "bloquea una zona",
+      "far": "controla desde lejos",
+      "cover": "avanza a cubierto"
+    }
   },
   "role": {
     "aggro": "Vanguardia",
@@ -5853,7 +5863,17 @@
     "carry": "{name} lleva el pez dorado {sec} s",
     "push": "{name} avanza {n} con el pez dorado en {sec} s",
     "dropped": "{name} cae con el pez dorado",
-    "clamLost": "{name} cae con la megalmeja"
+    "clamLost": "{name} cae con la megalmeja",
+    "entry": "Buena entrada: {name} cae antes, pelea ganada {n} a {m}",
+    "backDown": "La retaguardia cae antes ({name}), pelea perdida",
+    "noBack": "Pelea sin {name} atrás, y perdida",
+    "against": "Pelea ganada contra {n} especiales",
+    "held1": "{name} aguanta solo contra {n} durante {sec} s, sin perder nada",
+    "locked": "Encerrados en la base: {n} veces abatidos en menos de {sec} s tras volver",
+    "held": "Zona controlada {sec} s seguidos",
+    "koSaved": "KO evitado: rivales frenados en {n}",
+    "retakeSp": "Objetivo recuperado en {sec} s con {n} especiales",
+    "hoard": "{n} especiales listos y guardados {sec} s sin usarse"
   },
   "stream": {
     "tab": "Un directo",

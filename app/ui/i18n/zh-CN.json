@@ -5600,7 +5600,17 @@
     "open": "打开影像分析",
     "shut": "收起",
     "drop": "删除这份影像分析",
-    "dropSure": "要删除吗？对战会保留。"
+    "dropSure": "要删除吗？对战会保留。",
+    "usedSp": "放出{special}，{us} 对 {them}",
+    "usedSpOf": "{name} 放出{special}，{us} 对 {them}",
+    "styles": {
+      "kill": "主打击倒",
+      "flank": "从侧面绕后",
+      "paint": "涂地并积攒特殊武器",
+      "zone": "封锁一片区域",
+      "far": "远程压制",
+      "cover": "撑伞掩护推进"
+    }
   },
   "role": {
     "aggro": "前排",
@@ -5853,7 +5863,17 @@
     "carry": "{name} 抱着鱼虎 {sec} 秒",
     "push": "{name} 用 {sec} 秒把鱼虎推进 {n}",
     "dropped": "{name} 抱着鱼虎阵亡",
-    "clamLost": "{name} 抱着大蛤蜊阵亡"
+    "clamLost": "{name} 抱着大蛤蜊阵亡",
+    "entry": "开团成功：{name} 先倒下，交战 {n} 比 {m} 获胜",
+    "backDown": "后排（{name}）先倒下，交战失败",
+    "noBack": "后排 {name} 不在就开战，失败",
+    "against": "顶住对方 {n} 个特殊武器，赢下交战",
+    "held1": "{name} 独自对抗 {n} 人 {sec} 秒，一分未失",
+    "locked": "被压在自家：复活 {sec} 秒内阵亡 {n} 次",
+    "held": "连续占领区域 {sec} 秒",
+    "koSaved": "避免完全胜利：把对方挡在 {n}",
+    "retakeSp": "用 {n} 个特殊武器在 {sec} 秒内夺回目标",
+    "hoard": "{n} 个特殊武器就绪却 {sec} 秒未用"
   },
   "stream": {
     "tab": "直播",

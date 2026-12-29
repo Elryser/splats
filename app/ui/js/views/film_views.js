@@ -13,7 +13,7 @@ import { at, cast } from "./film_parts.js";
 /** The eight as buttons, yours first. `wall`: null when there is one view at most. */
 const ROLES = ["aggro", "mid", "support", "back"];
 export function eyesBar(d, who, { onWho, onWall, wall, onAdd, adding, onRole, onName, onPlan = null, plan = false }) {
-  const c = cast(d), role = c.player(who)?.role, filmed = new Set((d.views ?? []).map((v) => v.who)), own = !!d.video?.plays;
+  const c = cast(d), role = c.player(who)?.role, style = c.player(who)?.style, filmed = new Set((d.views ?? []).map((v) => v.who)), own = !!d.video?.plays;
   const one = (ord) => {
     const p = c.player(ord), seen = ord === c.me ? own : filmed.has(ord);
     return h("button", { type: "button", class: ["fm-eye", seen ? "seen" : null], "aria-pressed": String(ord === who), title: `${c.name(ord)}${seen ? ` · ${t("film.filmed")}` : ""}`, onClick: () => onWho(ord) },
@@ -24,6 +24,8 @@ export function eyesBar(d, who, { onWho, onWall, wall, onAdd, adding, onRole, on
     onName ? h("input", { class: "input fm-role fm-namer", value: c.player(who)?.name ?? "", placeholder: c.name(who), maxlength: "24", "aria-label": t("watch.player"), onChange: (e) => onName(who, e.target.value) }) : h("strong", {}, c.name(who)),
     // The part this player has with this weapon: a starting point, corrected here for good.
     !role ? null : onRole ? h("select", { class: "input fm-role", "aria-label": t("film.role"), title: t("film.roleHelp"), onChange: (e) => onRole(who, e.target.value) }, ROLES.map((r) => h("option", { value: r, selected: r === role }, t(`role.${r}`)))) : h("span", { class: "muted" }, t(`role.${role}`)),
+    // How this weapon and its kit are usually played, in a few words.
+    style ? h("span", { class: "muted fm-style" }, t(`film.styles.${style}`)) : null,
     h("div", { class: "fm-eyes-more" },
       onPlan ? h("button", { type: "button", class: "btn-small", "aria-pressed": String(plan), onClick: onPlan }, glyph("plan", 16), t("plan.onPlan")) : null,
       wall === null ? null : h("button", { type: "button", class: "btn-small", "aria-pressed": String(wall), onClick: onWall }, t("film.wall")),

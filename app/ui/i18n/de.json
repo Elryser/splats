@@ -5600,7 +5600,17 @@
     "open": "Film öffnen",
     "shut": "Einklappen",
     "drop": "Diesen Film löschen",
-    "dropSure": "Löschen? Der Kampf bleibt."
+    "dropSure": "Löschen? Der Kampf bleibt.",
+    "usedSp": "{special} gezündet, {us} gegen {them}",
+    "usedSpOf": "{name} zündet {special}, {us} gegen {them}",
+    "styles": {
+      "kill": "sucht den Abschuss",
+      "flank": "kommt über die Seiten",
+      "paint": "färbt und lädt die Spezialwaffe",
+      "zone": "macht einen Bereich dicht",
+      "far": "hält aus der Ferne",
+      "cover": "rückt hinter Deckung vor"
+    }
   },
   "role": {
     "aggro": "Front",
@@ -5853,7 +5863,17 @@
     "carry": "{name} trägt den Goldfisch {sec} s",
     "push": "{name} bringt den Goldfisch in {sec} s um {n} voran",
     "dropped": "{name} fällt mit dem Goldfisch",
-    "clamLost": "{name} fällt mit der Power-Muschel"
+    "clamLost": "{name} fällt mit der Power-Muschel",
+    "entry": "Guter Einstieg: {name} fällt zuerst, Gefecht {n} zu {m} gewonnen",
+    "backDown": "Die hintere Linie fällt zuerst ({name}), Gefecht verloren",
+    "noBack": "Gefecht ohne {name} hinten angenommen und verloren",
+    "against": "Gefecht trotz {n} gegnerischer Spezialwaffen gewonnen",
+    "held1": "{name} hält {sec} s allein gegen {n} stand, ohne Verlust",
+    "locked": "In der Basis eingesperrt: {n}-mal binnen {sec} s nach der Rückkehr am Boden",
+    "held": "Zone {sec} s am Stück gehalten",
+    "koSaved": "KO verhindert: Gegner bei {n} gestoppt",
+    "retakeSp": "Ziel in {sec} s mit {n} Spezialwaffen zurückgeholt",
+    "hoard": "{n} Spezialwaffen bereit und {sec} s ungenutzt"
   },
   "stream": {
     "tab": "Ein Stream",

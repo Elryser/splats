@@ -159,7 +159,7 @@ function beat() {
 
 /** The film of the match so far, once per second. */
 async function follow() {
-  const r = session.reader, w = r?.watcher, raw = w?.sofar(), pics = (await art)?.art;
+  const r = session.reader, w = r?.watcher, raw = w?.sofar(), shelf = await art, pics = shelf?.art;
   if (!r || r !== session.reader || !raw) {
     if (session.cur && !w?.cur) {
       session.cur = null;
@@ -175,7 +175,7 @@ async function follow() {
   }
   const turf = isTurf(raw), made = filmOfAny({ ...raw, eyes: null, charge: r.fine ? raw.charge : null }, { turf, guns: guns.list, art: pics ?? new Map() }), rule = ruleSeen(raw);
   if (!made) return tell();
-  session.cur = { film: made.film, L: made.L, weapons: guns.list, rule, flip: swapped ?? crossed(guns.list, last), list: situations(made.film, { live: true, rule }) };
+  session.cur = { film: made.film, L: made.L, weapons: guns.list, rule, flip: swapped ?? crossed(guns.list, last), list: situations(made.film, { live: true, rule, roles: guns.list.map((id) => shelf?.weapons.find((x) => x.weaponId === id)?.role ?? null) }) };
   tell();
 }
 

@@ -5600,7 +5600,17 @@
     "open": "Open the film",
     "shut": "Fold",
     "drop": "Delete this film",
-    "dropSure": "Delete it? The match stays."
+    "dropSure": "Delete it? The match stays.",
+    "usedSp": "{special} used, {us} against {them}",
+    "usedSpOf": "{name} uses {special}, {us} against {them}",
+    "styles": {
+      "kill": "looks for splats",
+      "flank": "goes around the sides",
+      "paint": "paints and charges the special",
+      "zone": "shuts a place",
+      "far": "holds from afar",
+      "cover": "moves behind a cover"
+    }
   },
   "role": {
     "aggro": "Frontline",
@@ -5853,7 +5863,17 @@
     "carry": "{name} carries the Rainmaker for {sec} s",
     "push": "{name} moves the Rainmaker {n} in {sec} s",
     "dropped": "{name} goes down with the Rainmaker",
-    "clamLost": "{name} goes down with the power clam"
+    "clamLost": "{name} goes down with the power clam",
+    "entry": "Good entry: {name} goes down first, fight won {n} to {m}",
+    "backDown": "The back line goes down first ({name}), fight lost",
+    "noBack": "Fight taken without {name} at the back, and lost",
+    "against": "Fight won against {n} specials",
+    "held1": "{name} holds alone against {n} for {sec} s and nothing is lost",
+    "locked": "Locked in their base: down {n} times within {sec} s of coming back",
+    "held": "Zone held for {sec} s in a row",
+    "koSaved": "KO avoided: the other side stopped at {n}",
+    "retakeSp": "Objective taken back in {sec} s with {n} specials",
+    "hoard": "{n} specials ready and kept {sec} s without being used"
   },
   "stream": {
     "tab": "A stream",

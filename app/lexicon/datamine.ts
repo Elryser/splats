@@ -91,7 +91,8 @@ export async function refreshDatamine(
   const metaKey = `datamine:${lang}`;
   const last = Date.parse(repo.getMeta(metaKey) ?? "");
   // Once a week, unless the weapon table (1.3.8) or the badges (1.9.1) are still missing: an older install gets them at once.
-  if (isFresh(repo, last, now) && repo.weaponInfo().size && repo.getMeta(`badgeText:${lang}`) !== null) return false;
+  // The kits (1.9.6) came to that table later.
+  if (isFresh(repo, last, now) && [...repo.weaponInfo().values()].some((w) => w.special !== undefined) && repo.getMeta(`badgeText:${lang}`) !== null) return false;
   const v = await latestVersion(fetchJson);
   const [text, main, sub, special, badges] = await Promise.all([
     fetchJson(`${REPO}/language/${DATAMINE_FILES[lang]}.json`),
@@ -105,7 +106,7 @@ export async function refreshDatamine(
   repo.insertMissingNames(lang, names);
   storeTitles(repo, lang, text as Text, now);
   storeAwards(repo, lang, (text ?? {}) as Text, now);
-  storeWeaponInfo(repo, rows(main), now);
+  storeWeaponInfo(repo, rows(main), rows(sub), rows(special), now);
   storeBadges(repo, lang, (text ?? {}) as Text, badges, rows(special), now);
   const news = newsText((text ?? {}) as Text);
   if (Object.keys(news).length) repo.setMeta(`news:${lang}`, JSON.stringify({ at: now.toISOString(), news }));
@@ -117,11 +118,13 @@ export async function refreshDatamine(
  * The game's weapon table for multiplayer (1.3.8): each weapon's Range and family (the start of its row id:
  * Shooter, Charger…), for the composition analysis. Language-free; replaced with each refresh, so it follows patches.
  */
-function storeWeaponInfo(repo: Repo, main: Row[], now: Date) {
-  const weapons: Record<number, { range: number; family: string }> = {};
-  for (const r of main as { Id?: unknown; __RowId?: unknown; Type?: unknown; Range?: unknown }[]) {
+function storeWeaponInfo(repo: Repo, main: Row[], sub: Row[], special: Row[], now: Date) {
+  const weapons: Record<number, { range: number; family: string; sub?: number; special?: number }> = {}, ids = (rows: Row[]) => new Map(rows.map((r) => [r.__RowId, r.Id])), subs = ids(sub), specials = ids(special);
+  // "Work/Gyml/SpUltraShot.spl__WeaponInfoSpecial.gyml": the name is in the middle.
+  const of = (by: Map<string, number>, path: unknown) => by.get(/([^/.]+)\.spl__/.exec(String(path))?.[1] ?? "");
+  for (const r of main as { Id?: unknown; __RowId?: unknown; Type?: unknown; Range?: unknown; SubWeapon?: unknown; SpecialWeapon?: unknown }[]) {
     if (r.Type !== "Versus" || typeof r.Id !== "number" || typeof r.Range !== "number" || typeof r.__RowId !== "string") continue;
-    weapons[r.Id] = { range: r.Range, family: r.__RowId.split("_")[0] };
+    weapons[r.Id] = { range: r.Range, family: r.__RowId.split("_")[0], sub: of(subs, r.SubWeapon), special: of(specials, r.SpecialWeapon) };
   }
   if (Object.keys(weapons).length) repo.setMeta("weaponInfo", JSON.stringify({ at: now.toISOString(), weapons }));
 }

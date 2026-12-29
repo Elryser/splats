@@ -4,7 +4,7 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDuration } from "../format.js";
 import { weaponIcon } from "../img.js";
-import { aliveSteps, battles, deathsOf, fights, gaugeAt, left, placeOf, specials, streaks, turning, uses, wipes } from "../vision/facts.js";
+import { aliveSteps, battles, deathsOf, fights, gaugeAt, left, placeOf, specials, streaks, TOGETHER, turning, uses, wipes } from "../vision/facts.js";
 import { against, findings, pick, runs, wording } from "../vision/coach.js";
 import { PLAIN, situations } from "../vision/situations.js";
 import { clipType, fileName, joined, recordClip, save } from "../film_clip.js";
@@ -25,6 +25,11 @@ export function cast(d) {
     /** The page speaks to them: only the player's own matches do. */
     mine: (ord) => ord === me && d.own !== false,
     at: (place) => (place === null || place === undefined ? null : d.film?.who[place] ?? null),
+    /** The specials of these places (1.9.6), each with whose it is: their picture and their name in the lists. */
+    specials: (ks) => (ks ?? []).flatMap((k) => {
+      const p = by.get(d.film?.who[k] ?? -1);
+      return p?.special?.name ? [{ img: p.special.img, name: p.special.name, side: k < 4 ? "us" : "them", of: p.name || p.weaponName }] : [];
+    }),
     /** What the picture told of this player: their gauge and their splats, when a recording shows their eyes. */
     eyes: (ord) => {
       if (ord === me && d.film?.eyes) return { ...d.film.eyes, cover: [[0, d.duration]] };
@@ -70,11 +75,13 @@ export function timeline(d, who, { onPick, onWho, notes = [] } = {}) {
   // Two scores close to each other: the one behind goes under its line, so that both can be read.
   const under = (s) => counts[1 - s] && (left(film, s, len) - left(film, 1 - s, len) || s - 0.5) > 0 && Math.abs(left(film, s, len) - left(film, 1 - s, len)) < 34;
   const line = h("i", { class: "fm-cursor", hidden: true }), tip = h("span", { class: "fm-tip num", hidden: true });
-  const readyAt = (side, s) => [0, 1, 2, 3].filter((i) => film.ready[side * 4 + i].some(([a, b]) => s >= a && s < b)).length;
+  const readyAt = (side, s) => [0, 1, 2, 3].map((i) => side * 4 + i).filter((k) => film.ready[k].some(([a, b]) => s >= a && s < b));
+  // Which specials are ready, as pictures: what the fight that comes will be made of.
+  const icons = (side, s) => c.specials(readyAt(side, s)).filter((x) => x.img).map((x) => weaponIcon(x.img, x.name, 18));
   const say = (s) => {
     const u = steps.findLast(([x]) => x <= s) ?? steps[0], a = left(film, 0, s), b = left(film, 1, s);
     return [h("b", {}, at(s)), h("span", {}, t("film.vs", { us: u[1], them: u[2] })), a === null && b === null ? null : h("span", { class: "muted" }, `${a ?? "–"} | ${b ?? "–"}`),
-      h("span", { class: "muted fm-tip-more" }, t("film.readyVs", { us: readyAt(0, s), them: readyAt(1, s) }))];
+      h("span", { class: "muted fm-tip-more" }, t("film.readyVs", { us: readyAt(0, s).length, them: readyAt(1, s).length })), h("span", { class: "fm-tip-sp" }, icons(0, s), h("i", {}), icons(1, s))];
   };
   const show = (s, soft) => {
     line.hidden = false;
@@ -106,6 +113,7 @@ export function timeline(d, who, { onPick, onWho, notes = [] } = {}) {
         charge?.length ? h("path", { class: "fm-gauge", d: `M${charge[0][0] * 10} 20${charge.map(([x, v]) => `H${x * 10}V${20 - v * 0.2}`).join("")}H${W}V20Z` }) : null,
         h("path", { class: "fm-ready", d: boxes(film.ready[k], 0, 20) }), gauge || charge?.length ? h("path", { class: "fm-hole", d: boxes(film.down[k], 0, 20) }) : null,
         has.length ? h("path", { class: "fm-carry", d: boxes(has, 14, 6) }) : null),
+      full && p?.special?.img ? uses(film).filter((u) => u.k === k).map((u) => h("span", { class: "fm-spent", style: { left: pc(u.t, len) } }, weaponIcon(p.special.img, p.special.name, 22))) : null,
       full ? film.down[k].map(([s]) => h("i", { class: "fm-x", style: { left: pc(s, len) } }, "×")) : null,
       full ? eyes?.kills?.map(([s]) => h("i", { class: "fm-kill", style: { left: pc(s, len) } })) : null,
       full ? notes.map((n) => h("i", { class: "fm-flag", style: { left: pc(n.t, len) }, title: n.text || null })) : null);
@@ -186,8 +194,10 @@ export function killItems(d, who) {
 }
 /** The fights of the match, always from the side of the player's team: who opened, the specials ready, what came of it. */
 export function fightItems(d) {
-  const c = cast(d);
+  const c = cast(d), spent = uses(d.film);
   return battles(d.film).filter((f) => f.us + f.them > 1).map((f) => ({
+    // The specials thrown into it, just before or during.
+    sp: c.specials(spent.filter((u) => u.t >= f.from - 5 && u.t <= f.to + 1).map((u) => u.k)),
     t: f.from, end: f.to, battle: true, kind: f.result === "won" ? "turn-us" : f.result === "lost" ? "turn-them" : "even", bad: f.result === "lost",
     text: f.result === "even" ? t("film.fightEven", { n: f.us }) : t(f.result === "won" ? "film.fightWon" : "film.fightLost", { us: f.them, them: f.us }),
     tags: [
@@ -209,20 +219,22 @@ export function runItems(d) {
 /** What happens in the match for one team or the other, as whoever comments it would say. */
 export function sitItems(d) {
   const c = cast(d), own = d.own !== false, set = d.set, team = own ? [t("film.yourTeam"), t("film.theirTeam")] : set ? (set.flip ? [set.b, set.a] : [set.a, set.b]) : [t("watch.left"), t("watch.right")];
-  return situations(d.film, { rule: d.rule }).filter((x) => x.weight >= PLAIN).map((x) => {
+  return situations(d.film, { rule: d.rule, roles: d.film.who.map((ord) => c.player(ord)?.role ?? null) }).filter((x) => x.weight >= PLAIN).map((x) => {
     const ours = x.side === null ? null : (x.side === 0) === x.good;
-    return { t: x.t, end: x.to, kind: ours === null ? "even" : ours ? "turn-us" : "turn-them", bad: ours === false, text: t(`sit.${x.id}`, { ...x.v, name: x.k === null ? "" : c.name(d.film.who[x.k]) }), tags: x.side === null ? [] : [[x.side ? "them" : "us", team[x.side]]] };
+    return { t: x.t, end: x.to, kind: ours === null ? "even" : ours ? "turn-us" : "turn-them", bad: ours === false, text: t(`sit.${x.id}`, { ...x.v, name: x.k === null ? "" : c.name(d.film.who[x.k]) }), sp: c.specials(x.ks), tags: x.side === null ? [] : [[x.side ? "them" : "us", team[x.side]]] };
   }).sort((a, b) => a.t - b.t);
 }
 /** The specials of one of the eight: used alone or with others, for which fight, or lost. */
 export function specialItems(d, who) {
-  const c = cast(d), k = placeOf(d.film, who), mine = c.mine(who);
+  const c = cast(d), k = placeOf(d.film, who), mine = c.mine(who), special = c.player(who)?.special?.name, all = uses(d.film);
   if (k === null) return [];
-  const used = uses(d.film).filter((u) => u.k === k).map((u) => ({
-    t: u.t, kind: "special", text: t(mine ? "film.used" : "film.usedOf", { us: u.us, them: u.them, name: c.name(who) }),
+  const used = all.filter((u) => u.k === k).map((u) => ({
+    t: u.t, kind: "special", text: t(`film.used${special ? "Sp" : ""}${mine ? "" : "Of"}`, { us: u.us, them: u.them, name: c.name(who), special }),
+    // Theirs first, then those thrown with it.
+    sp: c.specials([k, ...all.filter((x) => x !== u && x.side === u.side && Math.abs(x.t - u.t) <= TOGETHER).map((x) => x.k)]),
     tags: [["", u.mates ? t("film.withN", { n: u.mates }) : t("film.alone")], ["", t("film.keptFor", { n: Math.round(u.held) })], u.fight === "won" ? ["good", t("film.thenWon")] : u.fight === "lost" ? ["bad", t("film.thenLost")] : null].filter(Boolean),
   }));
-  const gone = deathsOf(d.film, who).filter((x) => x.special).map((x) => ({ t: x.t, kind: "special", bad: true, text: t(mine ? "film.lostIt" : "film.lostItOf", { name: c.name(who) }), tags: [["", t("film.vs", { us: x.us, them: x.them })]] }));
+  const gone = deathsOf(d.film, who).filter((x) => x.special).map((x) => ({ t: x.t, kind: "special", bad: true, text: t(mine ? "film.lostIt" : "film.lostItOf", { name: c.name(who) }), sp: c.specials([k]), tags: [["", t("film.vs", { us: x.us, them: x.them })]] }));
   return [...used, ...gone].sort((a, b) => a.t - b.t);
 }
 
@@ -344,12 +356,15 @@ export function eight(d, who, onWho) {
 /** Eight seconds before a moment: enough to see what led to it. */
 export const seen = (x) => ({ from: Math.max(-2, x.t - (x.kind === "kill" ? BEFORE / 2 : BEFORE)), to: (x.end ?? x.t) + AFTER });
 
+/** Specials as pictures with their names, each on the colour of its side; one thrown twice in a row is told once. */
+export const spLine = (sp) => (sp?.length ? h("span", { class: "fm-sps" }, [...new Map(sp.map((x) => [`${x.side}|${x.of}|${x.name}`, x])).values()].map((x) => h("span", { class: x.side, title: x.of }, x.img ? weaponIcon(x.img, x.name, 20) : null, x.name))) : null);
+
 /** The moments as a list. With a recording: a picture of each, and one touch goes there. */
 export function momentList(list, { player, line, onEdit, onDrop, onClip, onTwin }) {
   return h("ol", { class: "fm-moments" }, list.map((x) => {
     const shot = player && x.clip ? h("canvas", { width: 128, height: 72, "aria-hidden": "true" }) : null;
     if (shot) player.thumbs.later(`/api/videos/${x.clip.id}`, player.fileTime(x.clip, Math.max(0, x.t - (x.kind === "note" ? 0 : 0.8))) ?? 0, shot);
-    const body = [shot, h("span", { class: "fm-what" }, h("span", { class: "fm-line1" }, h("b", { class: "num" }, at(x.t)), h("strong", {}, x.text)), x.where ? h("span", { class: "fm-where" }, x.where) : null,
+    const body = [shot, h("span", { class: "fm-what" }, h("span", { class: "fm-line1" }, h("b", { class: "num" }, at(x.t)), h("strong", {}, x.text)), x.where ? h("span", { class: "fm-where" }, x.where) : null, spLine(x.sp),
       x.tags.length ? h("span", { class: "fm-tags" }, x.tags.map(([c, w]) => h("span", { class: c || null }, w))) : null)];
     const here = { onMouseenter: () => line?.cursor(x.t) };
     return h("li", { class: [x.kind, x.bad ? "bad" : null, shot ? "shot" : null], "data-t": x.t },

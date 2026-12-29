@@ -13,7 +13,8 @@ export const SHORT_RANGE = 12;
 const AVG_GAP = 1.5;
 const PAINT_MIN_SEEN = 20;
 
-export type WeaponInfo = Map<number, { range: number; family: string }>;
+/** `sub`, `special`: the numbers of the kit in the game (1.9.6), once its tables were read again. */
+export type WeaponInfo = Map<number, { range: number; family: string; sub?: number; special?: number }>;
 export type Profile = { long: number; short: number; charger: boolean; avg: number; paint: number };
 type Bucket = { label: string; wr: WinRate; enough: boolean };
 

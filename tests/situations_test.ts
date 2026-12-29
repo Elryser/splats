@@ -92,3 +92,56 @@ Deno.test("before the first picture and after the last one, the film says that n
   // A second or two at the start is nothing.
   assertEquals(settle(raw(-298, 0), { rule: "zones", duration: 300, players })!.blind, []);
 });
+
+Deno.test("the part of each weapon counts: who opened and was answered, the back line down first or away", () => {
+  const roles = ["aggro", "mid", "support", "back", "aggro", "mid", "support", "back"];
+  // Our opener falls, theirs pay for it at once.
+  const entry = situations(film({ down: down([0, 60, 68], [4, 62, 70], [5, 64, 72]) }), { roles }).find((s) => s.id === "entry")!;
+  assertEquals([entry.side, entry.good, entry.k, entry.v], [0, true, 0, { n: 2, m: 1 }]);
+  // Their back line falls first and the fight is lost for them.
+  const back = situations(film({ down: down([7, 60, 68], [5, 62, 70], [4, 63, 71]) }), { roles }).find((s) => s.id === "backDown")!;
+  assertEquals([back.side, back.good, back.k], [1, false, 7]);
+  // Our back line was still away when the fight was taken.
+  const away = situations(film({ down: down([3, 50, 66], [1, 60, 68], [2, 62, 70], [0, 63, 71]) }), { roles }).find((s) => s.id === "noBack");
+  assertEquals([away?.side, away?.k], [0, 3]);
+  // Without the parts, none of that is said.
+  assert_(!ids(film({ down: down([0, 60, 68], [4, 62, 70], [5, 64, 72]) })).includes("entry0"));
+});
+
+Deno.test("specials are told with whose they are: together, kept, spent against us, for the way back", () => {
+  const at = (id: string, f: Film, o = {}) => situations(f, o).find((s) => s.id === id);
+  const ready = none();
+  ready[0] = [[30, 58]], ready[2] = [[36, 59]];
+  const combo = at("comboWon", film({ ready, down: down([4, 60, 68], [5, 61, 69]) }))!;
+  assertEquals(combo.ks, [0, 2]);
+  // Three ready and nobody uses them for half a minute.
+  const kept = none();
+  kept[0] = [[40, 80]], kept[1] = [[45, 82]], kept[3] = [[50, 84]];
+  const hoard = at("hoard", film({ ready: kept }))!;
+  assertEquals([hoard.side, hoard.good, hoard.v, hoard.ks], [0, false, { n: 3, sec: 30 }, [0, 1, 3]]);
+  // They spend two, we spend none and win.
+  const theirs = none();
+  theirs[4] = [[30, 58]], theirs[6] = [[30, 59]];
+  const against = at("against", film({ ready: theirs, down: down([4, 60, 68], [5, 61, 69], [0, 61.5, 70]) }))!;
+  assertEquals([against.side, against.good, against.ks], [0, true, [4, 6]]);
+  // Down one after the other while theirs was ready: the ones that were lost.
+  const lost = none();
+  lost[1] = [[50, 60]], lost[2] = [[50, 62]];
+  assertEquals(at("lost2", film({ ready: lost, down: down([1, 60, 68], [2, 62, 70]) }))!.ks, [1, 2]);
+});
+
+Deno.test("locked in, alone and nothing lost, the KO that did not come, the zone kept", () => {
+  // Each time one of theirs is back, down again within a few seconds.
+  const locked = situations(film({ down: down([4, 50, 58], [4, 63, 71], [5, 52, 60], [5, 66, 74], [6, 54, 62], [6, 70, 78]) })).find((s) => s.id === "locked")!;
+  assertEquals([locked.side, locked.good, locked.v], [1, false, { n: 3, sec: 9 }]);
+  // Alone for thirteen seconds: the other side's counter did not move.
+  const alone = (theirs: [number, number][]) => ids(film({ down: down([0, 80, 95], [1, 81, 96], [2, 82, 97]), counts: [[[0, 100], [40, 60]], theirs] }));
+  assert_(alone([[0, 100], [30, 70]]).includes("held10") && !alone([[0, 100], [30, 70]]).includes("last0"));
+  assert_(alone([[0, 100], [30, 70], [85, 69], [86, 68], [87, 67], [88, 66]]).includes("last0"));
+  // Down to 5, and stopped there.
+  const f = film({ counts: [[[0, 100], ...Array.from({ length: 95 }, (_, i) => [60 + i, 99 - i] as [number, number])], [[0, 100], [240, 90]]] });
+  const saved = situations(f).find((s) => s.id === "koSaved")!;
+  assertEquals([saved.side, saved.good, saved.v.n], [1, true, 5]);
+  const held = situations(film({ hold: [[[30, 90]], []] }), { rule: "zones" }).find((s) => s.id === "held")!;
+  assertEquals([held.side, held.v.sec], [0, 60]);
+});

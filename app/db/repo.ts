@@ -318,10 +318,10 @@ export class Repo {
   }
 
   /** The game's weapon table (meta "weaponInfo"): range and family by weapon number; empty until downloaded. */
-  weaponInfo(): Map<number, { range: number; family: string }> {
+  weaponInfo(): Map<number, { range: number; family: string; sub?: number; special?: number }> {
     try {
       const v = JSON.parse(this.getMeta("weaponInfo") ?? "null");
-      return new Map(Object.entries(v?.weapons ?? {}).map(([k, w]) => [Number(k), w as { range: number; family: string }]));
+      return new Map(Object.entries(v?.weapons ?? {}).map(([k, w]) => [Number(k), w as { range: number; family: string; sub?: number; special?: number }]));
     } catch {
       return new Map();
     }
@@ -459,6 +459,20 @@ export class Repo {
   kits(accountId: string): Map<string, { subId: string | null; specialId: string | null }> {
     const rows = this.db.prepare("SELECT weapon_id, sub_id, special_id, MAX(match_key) FROM players WHERE account_id = ? AND sub_id IS NOT NULL GROUP BY weapon_id").all(accountId) as Row[];
     return new Map(rows.map((r) => [r.weapon_id as string, { subId: (r.sub_id as string) ?? null, specialId: (r.special_id as string) ?? null }]));
+  }
+  /** The sub and the special of any weapon (1.9.6): as SplatNet gave them when it was met, from the game's tables otherwise. */
+  kitOf(accountId: string): (weaponId: string) => { subId: string | null; specialId: string | null } | null {
+    const met = this.kits(accountId), info = this.weaponInfo();
+    return (id) => {
+      const had = met.get(id);
+      if (had) return had;
+      let n = NaN;
+      try {
+        n = Number(/^Weapon-(\d+)$/.exec(atob(id))?.[1]);
+      } catch { /* not one of the game's ids */ }
+      const w = info.get(n);
+      return w?.special === undefined ? null : { subId: w.sub === undefined ? null : btoa(`SubWeapon-${w.sub}`), specialId: btoa(`SpecialWeapon-${w.special}`) };
+    };
   }
 
   private readTeam(f: Filters): TeamRow[] {

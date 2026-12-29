@@ -1,5 +1,5 @@
 import { assert_, assertEquals } from "./_assert.ts";
-import { chooseRole, chosenRoles, mainOf, roleNorms, rolesOf, weaponRole } from "../app/analyze/roles.ts";
+import { chooseRole, chosenRoles, mainOf, roleNorms, rolesOf, ROLES, STYLES, weaponRole, weaponStyle } from "../app/analyze/roles.ts";
 import { createApp } from "../app/app.ts";
 import { handle } from "../app/server/server.ts";
 
@@ -7,10 +7,14 @@ const id = (n: number) => btoa(`Weapon-${n}`);
 const info = new Map([[901, { range: 22.5, family: "Shooter" }], [990, { range: 30, family: "New" }], [991, { range: 9, family: "New" }], [992, { range: 15, family: "New" }]]);
 
 Deno.test("roles: what each weapon is for, whatever its kit or its copy", () => {
-  assertEquals([0, 45, 51, 71, 10, 60, 90, 2032, 4010, 4001, 503 * 10, 7021].map((n) => weaponRole(id(n), info)), ["aggro", "aggro", "aggro", "mid", "support", "support", "back", "back", "back", "support", "support", "support"]);
+  assertEquals([0, 45, 51, 71, 10, 60, 90, 2032, 4010, 4001, 503 * 10, 7021].map((n) => weaponRole(id(n), info)), ["aggro", "aggro", "aggro", "mid", "support", "support", "back", "back", "back", "support", "support", "mid"]);
+  // The kit counts: the same main weapon opens with one, shuts a place or paints with another.
+  assertEquals([[260, 261], [2050, 2051], [3030, 3031], [5030, 5032], [6020, 6021], [20, 22]].map((l) => l.map((n) => weaponRole(id(n), info))), [["mid", "aggro"], ["back", "mid"], ["back", "mid"], ["support", "aggro"], ["aggro", "mid"], ["aggro", "mid"]]);
+  assertEquals([50, 51, 60, 90, 2010, 6010, 990].map((n) => weaponStyle(id(n))), ["kill", "flank", "paint", "zone", "far", "cover", null]);
   // A weapon this version does not know goes by its range; without one, nothing is said.
   assertEquals([990, 991, 992, 993].map((n) => weaponRole(id(n), info)), ["back", "aggro", "mid", null]);
   assertEquals([mainOf(id(51)), weaponRole("???", info)], [5, null]);
+  assertEquals([ROLES.length, STYLES.length], [4, 6]);
 });
 
 Deno.test("roles: corrected by the player, for one player with one weapon; what each role usually does", async () => {

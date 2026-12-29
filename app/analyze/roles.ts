@@ -8,22 +8,39 @@ import { weaponNumber } from "./weapon_class.ts";
 
 export const ROLES = ["aggro", "mid", "support", "back"] as const;
 export type Role = typeof ROLES[number];
-/** The main weapons by their number in the game without its last digit, which is the kit. */
-const MAINS: Record<Role, number[]> = {
-  aggro: [0, 2, 4, 5, 20, 21, 23, 26, 100, 101, 110, 111, 301, 500, 501, 504, 602, 603, 800, 801, 802],
-  mid: [7, 8, 10, 22, 24, 25, 30, 31, 40, 102, 103, 112, 205, 300, 302, 305, 405, 502, 505, 601],
-  support: [1, 3, 6, 104, 303, 400, 503, 600, 702],
-  back: [9, 200, 201, 202, 203, 204, 206, 207, 304, 401, 402, 403, 404, 701, 703],
+/** How a role is played with a weapon (1.9.6): looking for splats, by the sides, painting for the special, shutting a place, holding from afar, behind a cover. */
+export const STYLES = ["kill", "flank", "paint", "zone", "far", "cover"] as const;
+export type Style = typeof STYLES[number];
+/**
+ * What each main weapon is for, by its number in the game without its last digit, which is the kit. Range alone does not say it: this is how competitive players
+ * place them, from the position lists of the Japanese team database (merci-splatoon.com/hensei-db), the paint and splat shares of kanki2kei.com and the
+ * glossary of Inkipedia, checked on 28 December 2026 and brought to the four roles here.
+ */
+const MAINS: Record<number, [Role, Style]> = {
+  0: ["aggro", "flank"], 1: ["support", "paint"], 2: ["aggro", "kill"], 3: ["support", "paint"], 4: ["aggro", "kill"], 5: ["aggro", "kill"], 6: ["support", "paint"], 7: ["mid", "kill"], 8: ["mid", "zone"], 9: ["back", "zone"], 10: ["support", "paint"],
+  20: ["aggro", "flank"], 21: ["aggro", "kill"], 22: ["mid", "kill"], 23: ["aggro", "kill"], 24: ["mid", "zone"], 25: ["mid", "zone"], 26: ["mid", "kill"], 30: ["aggro", "kill"], 31: ["mid", "zone"], 40: ["mid", "kill"],
+  100: ["aggro", "flank"], 101: ["aggro", "kill"], 102: ["mid", "zone"], 103: ["mid", "kill"], 104: ["support", "paint"], 110: ["aggro", "flank"], 111: ["aggro", "flank"], 112: ["mid", "kill"],
+  200: ["mid", "kill"], 201: ["back", "far"], 202: ["back", "far"], 203: ["back", "far"], 204: ["back", "far"], 205: ["back", "far"], 206: ["back", "zone"], 207: ["back", "paint"],
+  300: ["support", "paint"], 301: ["aggro", "kill"], 302: ["mid", "kill"], 303: ["back", "zone"], 304: ["back", "zone"], 305: ["mid", "zone"], 400: ["support", "paint"], 401: ["back", "zone"], 402: ["back", "far"], 403: ["back", "zone"], 404: ["mid", "zone"], 405: ["mid", "zone"],
+  500: ["aggro", "flank"], 501: ["aggro", "kill"], 502: ["aggro", "kill"], 503: ["support", "paint"], 504: ["aggro", "kill"], 505: ["mid", "zone"], 600: ["aggro", "cover"], 601: ["aggro", "cover"], 602: ["aggro", "flank"], 603: ["mid", "cover"],
+  701: ["back", "zone"], 702: ["mid", "zone"], 703: ["mid", "zone"], 800: ["aggro", "kill"], 801: ["aggro", "flank"], 802: ["aggro", "flank"],
 };
-const OF = new Map(ROLES.flatMap((r) => MAINS[r].map((n) => [n, r] as const)));
+/** The kits played another way than the first one: the sub and the special change the job. */
+const KITS: Record<number, [Role, Style]> = {
+  21: ["mid", "paint"], 22: ["mid", "zone"], 51: ["aggro", "flank"], 81: ["mid", "kill"], 82: ["mid", "kill"], 231: ["aggro", "flank"], 252: ["back", "zone"], 261: ["aggro", "kill"], 301: ["mid", "kill"], 1001: ["aggro", "kill"], 1011: ["aggro", "flank"],
+  1121: ["mid", "zone"], 2051: ["mid", "kill"], 3031: ["mid", "zone"], 5002: ["aggro", "kill"], 5012: ["aggro", "flank"], 5021: ["mid", "kill"], 5032: ["aggro", "flank"], 6021: ["mid", "cover"], 6031: ["aggro", "cover"], 7022: ["aggro", "flank"], 7031: ["back", "far"], 8012: ["aggro", "kill"], 8021: ["aggro", "kill"],
+};
+const jobOf = (n: number | null) => (n === null ? undefined : KITS[n] ?? MAINS[Math.floor(n / 10)]);
 
 export const mainOf = (weaponId: string): number | null => {
   const n = weaponNumber(weaponId);
   return n === null ? null : Math.floor(n / 10);
 };
+/** How a weapon is usually played in its role; null for one that came after this list. */
+export const weaponStyle = (weaponId: string): Style | null => jobOf(weaponNumber(weaponId))?.[1] ?? null;
 /** What a weapon is usually for. One that came after this list goes by its range. */
 export function weaponRole(weaponId: string, info: WeaponInfo): Role | null {
-  const n = weaponNumber(weaponId), known = n === null ? undefined : OF.get(Math.floor(n / 10));
+  const n = weaponNumber(weaponId), known = jobOf(n)?.[0];
   if (known || n === null) return known ?? null;
   const range = info.get(n)?.range;
   return range === undefined ? null : range >= LONG_RANGE ? "back" : range <= SHORT_RANGE ? "aggro" : "mid";
