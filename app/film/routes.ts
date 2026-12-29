@@ -248,8 +248,10 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     if (typeof v?.id === "string" && /^[0-9a-f]{18}$/.test(v.id) && typeof v.shift === "number" && Math.abs(v.shift) < 50_000) {
       saveShift(app.repo, v.id, v.shift, typeof v.length === "number" && v.length > 0 && v.length < 200_000 ? v.length : null);
     }
+    const was = app.repo.film(acc, m.key)?.film as Film | undefined, blind = (f: Film) => JSON.stringify({ ...f, eyes: null });
     keepFilm(app.repo, acc, { ...m, outcome: m.outcome as Outcome }, "file", film, new Date(), seats, watched?.roles);
-    app.repo.saveTrail(acc, m.key, null);
+    // The player's own eyes, added to a film that was already there: the ways on the plan are still right (1.9.7).
+    if (!was || was.eyes || !film.eyes || blind(was) !== blind(film)) app.repo.saveTrail(acc, m.key, null);
   } else if (req.method === "DELETE" && !watched) app.repo.dropFilm(acc, m.key);
   else if (!get && !one[2]) return null;
   const kept = app.repo.film(acc, m.key), pref = readVideos(app.repo), video = watched ? await watchedVideo(app, watched.video) : await videoFor(app, m.playedAt, m.durationSec), t0 = Date.parse(m.playedAt);

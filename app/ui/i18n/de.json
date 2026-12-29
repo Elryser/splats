@@ -6032,7 +6032,7 @@
   "stream": {
     "tab": "Ein Stream",
     "title": "Einen Stream lesen",
-    "help": "Ein EBTV-Kampf, eine Liga, ein Streamer: Öffne ihn in deinem Browser, zeig SPLATS das Fenster, und es verfolgt den Kampf für beide Teams.",
+    "help": "Ein Ligakampf, ein Turnier, ein Streamer: Öffne ihn in deinem Browser, zeig SPLATS das Fenster, und es verfolgt den Kampf für beide Teams. Das Overlay ist egal, solange die Uhr und die acht Waffen zu sehen sind.",
     "s1": "Öffne den Stream oder das Video, mit großem Player.",
     "s2": "Wähle sein Fenster in der Liste, die sich öffnet.",
     "s3": "Lass ein Stück dieses Fensters sichtbar: Ganz verdeckt hält der Browser sein Bild an. Mit nur einem Bildschirm hilft das kleine Fenster von SPLATS.",

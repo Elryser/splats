@@ -6032,7 +6032,7 @@
   "stream": {
     "tab": "Een stream",
     "title": "Een stream lezen",
-    "help": "Een EBTV-gevecht, een competitie, een streamer: open het in je browser, laat SPLATS het venster zien, en het volgt het gevecht voor beide teams.",
+    "help": "Een competitiegevecht, een toernooi, een streamer: open het in je browser, laat SPLATS het venster zien, en het volgt het gevecht voor beide teams. De overlay maakt niet uit, zolang de klok en de acht wapens te zien zijn.",
     "s1": "Open de stream of de video, met de speler groot.",
     "s2": "Kies het venster in de lijst die opent.",
     "s3": "Laat een stukje van dat venster zichtbaar: als het helemaal bedekt is, zet de browser het beeld stil. Met één scherm gebruik je het kleine venster van SPLATS.",

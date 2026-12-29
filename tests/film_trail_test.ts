@@ -40,6 +40,9 @@ Deno.test("the ways of a match: one for each player, gone when its film is read 
   assertEquals((await call(path)).body.trails, { 2: WAY, 5: WAY.slice(1) });
   assertEquals((await call(path, { film })).body.trails, {});
   await call(`${path}/trail`, { who: 2, trail: WAY });
+  // The same film, once the player's own eyes are known: nobody has moved.
+  const seen = (await call(path, { film: { ...film, eyes: { gauge: [[0, 0], [10, 50]], kills: [[12, 4]] } } })).body;
+  assertEquals([seen.trails, seen.film.eyes.kills], [{ 2: WAY }, [[12, 4]]]);
   await call(path, undefined, "DELETE");
   assertEquals(app.repo.trails(app.accountId!, m.key), {});
 });

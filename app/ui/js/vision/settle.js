@@ -120,7 +120,7 @@ export const partly = (film) => film.check.covered < 0.85 && film.check.off <= M
 export const trusted = (film) => film.check.covered >= 0.85 && film.check.off <= Math.max(2, film.check.of * 0.12);
 
 /**
- * What was read, as a match of the history: its film when it had none, and this recording as one more view of it.
+ * What was read, as a match of the history: its film when it had none or gains something, and this recording as one more view of it.
  * @param {{ raw: any, like: any[], turf: boolean, segs: number[][] }} r @param {any} d what /api/film/<match> gives @param {string} id the recording's
  */
 export function asKnown(r, d, id) {
@@ -129,7 +129,7 @@ export function asKnown(r, d, id) {
   const e = r.raw.eyes, L = r.turf ? 180 : 300, T = (t) => Math.max(0, t + L), ready = (e?.ready ?? []).map((x) => x.map(T)), gauge = (e?.gauge ?? []).map(([t, v]) => [T(t), v]);
   const place = whoseEyes(film, { ready, gauge }, [[0, d.duration]]), side = place === null || place < 4 ? 0 : 1, who = place === null ? null : film.who[place];
   const eyes = { gauge, kills: victims((e?.kills ?? []).map(T), film.down, side) };
-  // Through the player's own eyes, the gauge and the splats are part of the match: they stay with it even when the file is in no folder (1.9.7).
-  const own = who !== null && d.players.find((p) => p.isSelf)?.ord === who;
-  return { film: d.film ? null : own ? { ...film, eyes } : film, view: { id, who, segs: r.segs, eyes } };
+  // Through the player's own eyes, the gauge and the splats are part of the match: they stay with it even when the file is in no folder, and go into a film that had none (1.9.7).
+  const own = who !== null && !film.eyes && d.players.find((p) => p.isSelf)?.ord === who;
+  return { film: own ? { ...film, eyes } : d.film ? null : film, view: { id, who, segs: r.segs, eyes } };
 }

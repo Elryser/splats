@@ -131,8 +131,9 @@ Deno.test("the gauge and the splats of a match, on its own clock", () => {
   const own = asKnown(read, d, "")!, other = asKnown(read, { ...d, players: guns.map((p) => ({ ...p, isSelf: p.ord === 1 })) }, "")!;
   assertEquals([own.view.who, own.film!.eyes?.kills, own.film!.eyes?.gauge.length], [0, [[20, 4]], film.eyes!.gauge.length]);
   assertEquals([other.view.who, other.film!.eyes, other.view.eyes.kills], [0, null, [[20, 4]]]);
-  // One that has its film already is left as it is.
-  assertEquals(asKnown(read, { ...d, film: other.film }, "")!.film, null);
+  // One that has its film already is left as it is, once it has its eyes.
+  assertEquals(asKnown(read, { ...d, film: other.film }, "")!.film, own.film);
+  assertEquals([asKnown(read, { ...d, film: own.film }, "")!.film, asKnown(read, { ...d, film: other.film, players: guns.map((p) => ({ ...p, isSelf: p.ord === 1 })) }, "")!.film], [null, null]);
 });
 
 Deno.test("splats in a row", () => {
