@@ -36,7 +36,7 @@ export async function openStreamMini() {
       kind = m;
       line = "";
       if (m === "read") b = board();
-      mount(root, title, ...(m === "read" ? [b.el, now] : [h("div", { class: "sv-plain" }, h("strong", {}, t(`stream.${m}`)), h("p", {}, t(`stream.${m}Help`)))]));
+      mount(root, title, ...(m === "read" ? [b.el, now] : [h("div", { class: "sv-plain" }, h("strong", {}, t(m === "next" ? "next.title" : `stream.${m}`)), h("p", {}, t(m === "next" ? "next.soon" : `stream.${m}Help`)))]));
     }
     head(s);
     if (m !== "read") return;

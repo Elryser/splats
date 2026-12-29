@@ -6,13 +6,19 @@ import { settle } from "../ui/js/vision/settle.js";
 import type { Film } from "../ui/js/vision/facts.js";
 import { outcomeOf, recognised, ruleOf, watchedSeats, type Watched } from "./watched.ts";
 import { digest, teamOf } from "./store.ts";
+import { metBefore } from "./met.ts";
+import { modeSaid } from "./modes.ts";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
 /** What is on screen, with names and pictures. Of a match being played: that it is being played, nothing else. `n`: the film so far the page has already. */
 export async function livePayload(app: App, acc: string, remote: boolean, n = -1) {
   const v: LiveState = app.live.live.view(), p = app.live.prefs(), base = { on: p.on, kept: !!app.live.live.last, ...(remote ? {} : { prefs: p, obs: app.live.link.state }) };
-  if (v.mode !== "watch") return { ...base, ...v };
+  if (v.mode !== "watch") {
+    // Between two matches: who plays the one that comes (1.9.8).
+    const next = app.live.live.coming(), tags = next?.tags, said = tags && new Localizer(app.repo.lexicon(), app.settings().lang), names = tags && app.live.scenes.who(tags), stage = app.studio.reading.stageId;
+    return { ...base, ...v, ...(tags && names && said ? { next: { tags, names, met: metBefore(app.repo, acc, names, said), stage: stage ? said.name("stage", stage, "") || null : null, rule: modeSaid(app.repo, next?.look ?? null) } } : {}) };
+  }
   const loc = new Localizer(app.repo.lexicon(), app.settings().lang), row = (key: string) => {
     const m = app.repo.matchRows(acc, [key])[0];
     return m && recognised(app, m, loc);

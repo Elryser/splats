@@ -249,16 +249,24 @@ export class Cards {
     for (let k = 4; k < 8; k++) out[k] ??= read(`them${k - 4}`);
     return out;
   }
+  /** The eight names of the banners before this match, in larger letters (banners.js, 1.9.8); null when they were not seen. @type {(Pic | null)[] | null} */
+  lineup = null;
+  /** How the name of the mode was written with them (mode_name.js). @type {string | null} */
+  mode = null;
   /**
-   * The name of each of the eight. @param {number | null} me the place whose own map it is, when it is a player's
+   * The name of each of the eight, as the opened map writes it. @param {number | null} me the place whose own map it is, when it is a player's
    * @returns {(Pic | null)[]}
    */
-  names(me) {
+  written(me) {
     const out = Array(8).fill(null), mates = [0, 1, 2, 3].filter((k) => k !== me);
     for (let k = 0; k < 8; k++) out[k] = this.pic(`cast${k}`);
     // On a player's own map the others stand left, up and right, in the order of the strip.
     if (me !== null && me < 4) [mates[0], mates[1], mates[2], me].forEach((k, i) => (out[k] ??= this.pic(`own${i}`)));
     return out;
+  }
+  /** The names to show: those of the banners, there from the first second, else those of the map. @param {number | null} me @returns {(Pic | null)[]} */
+  names(me) {
+    return both(this.lineup, this.written(me)).tags;
   }
 }
 
@@ -382,6 +390,24 @@ export function namesInBars(bars, known = null) {
   }) };
 }
 
+/** A name is this much wider on a banner than anywhere else, for the game has other letters there: give or take a few columns, and a part of its width. */
+const WIDER = 1.34, COLS = 3, PART = 0.045;
+/** Places needed to say that the banners were another match's, or the other way round; what share of them is enough, how much better the other way has to be. */
+const SAID_BY = 3, ENOUGH = 0.5, TURNED = 0.35;
+/** Whether these banners were those of this match: where a name was seen elsewhere as well, it has the same length. @param {(Pic | null)[]} lineup @param {(Pic | null)[]} written */
+function fits(lineup, written) {
+  const l = lineup.flatMap((p, k) => (p && written[k] ? [Math.abs(p.w - WIDER * written[k].w) <= COLS + PART * p.w] : []));
+  return { n: l.length, share: l.filter(Boolean).length / (l.length || 1) };
+}
+/** The names of the banners and those seen during the match, by place: one to show, and the other one, for the same name in other letters is learned as well.
+ * @param {(Pic | null)[] | null} lineup @param {(Pic | null)[]} written @returns {{ tags: (Pic | null)[], also: (Pic | null)[] }} */
+export function both(lineup, written) {
+  const other = lineup && [...lineup.slice(4), ...lineup.slice(0, 4)], as = lineup && fits(lineup, written), back = other && fits(other, written);
+  // Filmed from the other side, the two teams have changed places; another match's banners say nothing here.
+  const l = !as || !back || as.n < SAID_BY ? lineup : back.n >= SAID_BY && back.share >= as.share + TURNED ? other : as.share >= ENOUGH ? lineup : null;
+  return { tags: written.map((p, k) => l?.[k] ?? p), also: written.map((p, k) => (l?.[k] ? p : null)) };
+}
+
 /**
  * One name for each of the eight, from the cards and from the bars of whoever films. @param {(Pic | null)[]} cards @param {[number, Pic | null][]} fell the place that
  * went down with each bar, and the name in it
@@ -442,5 +468,5 @@ export function namesOf(raw, { kills, who, L, down }, known = null) {
     return far[i] < 0.35 ? r.pics[i] : null;
   }), told = down ? byName(kills, pics, down) : { kills, pics };
   const fell = told.kills.flatMap(([, k], i) => (k === null ? [] : [/** @type {[number, Pic | null]} */ ([k, told.pics[i]])]));
-  return { tags: eightNames(raw.cards?.names(who) ?? Array(8).fill(null), fell), words: r.words, own: r.own, kills: told.kills };
+  return { ...both(raw.cards?.lineup ?? null, eightNames(raw.cards?.written(who) ?? Array(8).fill(null), fell)), words: r.words, own: r.own, kills: told.kills };
 }

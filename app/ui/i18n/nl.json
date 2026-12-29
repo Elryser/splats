@@ -6315,5 +6315,12 @@
     "free": "{team}: doel kwijt",
     "free_clams": "{team}: korf van de tegenstander dicht",
     "lead": "{team}: op voorsprong"
+  },
+  "next": {
+    "title": "Volgende match",
+    "foe": "Tegen jou: {n}",
+    "mate": "Met jou: {n}",
+    "known": "Spelers die je al tegenkwam: {n}",
+    "soon": "De match begint zo."
   }
 }

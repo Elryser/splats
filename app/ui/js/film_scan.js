@@ -1,7 +1,7 @@
 // Any match of any recording (1.9.5): which one of the player's history it is, told by the eight weapons on the strip; the others are read all the same,
 // somebody else's match or a tournament. Everything happens in this page. film_sweep.js finds the matches.
 import { api } from "./api.js";
-import { abilities, closeVideo, eyeOn, lookFor, mapWatch, openVideo, partOf, pictures, ReadError, stripOf, tagsOf, watch } from "./film_reader.js";
+import { abilities, closeVideo, eyeOn, linesBefore, lookFor, mapWatch, openVideo, partOf, pictures, ReadError, stripOf, tagsOf, watch } from "./film_reader.js";
 import { gunOf, likeEach } from "./vision/icons.js";
 import { RAIL } from "./vision/rail.js";
 import { GAUGE } from "./vision/gauge.js";
@@ -96,6 +96,7 @@ export async function readAny(src, m, rect, { onProgress, onFirst = null, signal
     const { art, stuff } = await armoury(), films = [], tracker = new Tracker({ onMatch: (f) => films.push(f) }), eyes = new Eyes(), causes = new Causes(), eye = eyeOn(v, rect), map = mapWatch(eye, tracker), from = Math.max(after, m.zero - m.L - 2), to = Math.min(v.total - 0.1, m.zero + 200);
     /** When its own clock was there, first and last. @type {[number, number] | null} */
     let end = from, ours = null;
+    Object.assign(map.cards, await linesBefore(v, rect, m.zero - m.L, check, after));
     await watch(v, rect, from, to, (second) => {
       const strip = eye.strip(), mine = tracker.cur?.running && sameClock(tracker.cur.zero, m.zero) ? tracker.cur.zero : null, c = mine === null ? null : readClock(strip), t = skips.at(second, c && c.sure > 0.85 ? c.sec : null, mine, () => sameEight(tracker, strip));
       if (t === null) return true;
@@ -127,11 +128,14 @@ export async function readAny(src, m, rect, { onProgress, onFirst = null, signal
     const told = await api.post("/api/films/recognise", { like, ...(cut || raw.from + L > 5 ? {} : { deaths }), ...(cut ? {} : { len }), turf, at: at === null ? null : at + start * 1000 }).catch(() => ({ found: [], sure: false }));
     // SplatNet says who won the matches of the history, and a counter at zero says it of the others.
     const won = told.sure || cut || [0, 1].some((s) => left(film, s, len) === 0) ? null : await judgesAfter(v, rect, raw, until, check);
-    return { raw, like, film, start, len, cut, won, segs: skips.segs(start, len), first: raw.zero + raw.from, until, turf, kind: raw.kind, who, weapons: weaponsOf(like), tags: tagsOf({ words: eyes.words(raw.zero, raw.from, raw.to), cards: map.cards }, film, who, L), gear: map.cards.stuff(who, stuff), ...told };
+    return { raw, like, film, start, len, cut, won, segs: skips.segs(start, len), first: raw.zero + raw.from, until, turf, kind: raw.kind, who, weapons: weaponsOf(like), ...(tagsOf({ words: eyes.words(raw.zero, raw.from, raw.to), cards: map.cards }, film, who, L) ?? { tags: null, also: null }), gear: map.cards.stuff(who, stuff), look: map.cards.mode, ...told };
   } finally {
     closeVideo(v);
   }
 }
 
-/** The names of a match read, by the places of its film: those of the history have the player's team on the left. @param {{ tags: any[] | null, sure?: boolean }} r @param {boolean} swapped */
-export const tagsFor = (r, swapped) => (r.tags && swapped ? [...r.tags.slice(4), ...r.tags.slice(0, 4)] : r.tags);
+/** The names of a match read, by the places of its film: those of the history have the player's team on the left. @param {{ tags: any[] | null, also?: any[] | null }} r @param {boolean} swapped */
+export function tagsFor(r, swapped) {
+  const turn = (/** @type {any[] | null | undefined} */ l) => (l && swapped ? [...l.slice(4), ...l.slice(0, 4)] : l ?? null);
+  return { tags: turn(r.tags), also: turn(r.also) };
+}

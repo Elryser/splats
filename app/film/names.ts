@@ -5,11 +5,15 @@ import type { Repo } from "../db/repo.ts";
 import { SAME_NAME, sameName } from "../ui/js/vision/names.js";
 import type { Pic } from "./pic.ts";
 import { cleanWatched, type Watched } from "./watched.ts";
+import { Letters } from "./letters.ts";
 
 /** Written by the player's hand: it counts at once, and more than anything else. */
 const TYPED = 100;
-/** Met in this many different matches before it is believed: a stream that hides the names shows made-up ones, never the same for the same person. */
-const SURE = 2;
+/** Met in this many different matches before it is believed: a game that hides the names shows made-up ones, never the same for the same person. Once is enough (1.9.8) when this many names are
+ * known and hardly any goes with two people: this game hides nothing. */
+const SURE = 2, OPEN = 16, TWICE = 0.03;
+/** A name with a letter that is not known is the one of a player met when nobody else can have it, and this much of it was read. */
+const NEARLY = 0.7, LONG = 4;
 /** How far the second best name must be. */
 const CLEAR = 0.03;
 /** Width of a letter, from the narrowest to the widest: a picture that cannot be this name is not. */
@@ -30,19 +34,53 @@ export function learnNames(repo: Repo, key: string, list: { name: string; pic: P
   }
 }
 
+/** What a match of the player's showed of its names, on the banners before it and while it went on: SplatNet says whose they are (1.9.8). */
+export function learnMatch(repo: Repo, key: string, film: { who: (number | null)[] }, seats: { ord: number; name: string }[], lists: (Pic | null)[][]) {
+  for (const l of lists) learnNames(repo, key, film.who.map((ord, k) => ({ name: seats.find((s) => s.ord === ord)?.name ?? "", pic: l[k] ?? null })));
+}
+
 /** What this picture says, as far as it is known. */
 export function nameOf(known: ReturnType<Repo["namePics"]>, pic: Pic | null): string | null {
   if (!pic) return null;
-  const best = new Map<string, number>();
-  for (const k of known) if (k.n >= SURE) best.set(k.name, Math.max(best.get(k.name) ?? 0, sameName(k, pic)));
+  const best = new Map<string, number>(), enough = known.length >= OPEN && known.filter((k) => !k.n).length <= known.length * TWICE ? 1 : SURE;
+  for (const k of known) if (k.n >= enough) best.set(k.name, Math.max(best.get(k.name) ?? 0, sameName(k, pic)));
   const [one, two] = [...best].sort((a, b) => b[1] - a[1]);
   return one && one[1] >= SAME_NAME && one[1] - (two?.[1] ?? 0) >= CLEAR ? one[0] : null;
+}
+
+/** The letters each history has taught, made again when it has taught more. */
+const read = new WeakMap<Repo, { key: string; letters: Letters }>();
+function lettersOf(repo: Repo, known: ReturnType<Repo["namePics"]>): Letters {
+  // What the player types may not be what is written: the names SplatNet gave, and no other.
+  const sure = known.filter((k) => k.n > 0 && k.n < TYPED), key = `${sure.length}|${sure.at(-1)?.id}|${sure.reduce((n, k) => n + k.n, 0)}`, had = read.get(repo);
+  if (had?.key === key) return had.letters;
+  const letters = new Letters(sure.map((k) => ({ name: k.name, pic: { w: k.w, px: k.px } })));
+  read.set(repo, { key, letters });
+  return letters;
+}
+/** Who these eight are (1.9.8): known by the whole name, else read letter by letter; with a letter missing, the only player met whose name it can be. `also`: the same names in the other letters the game has. */
+export function whoIs(repo: Repo, tags: (Pic | null)[], also: (Pic | null)[] = []): string[] {
+  if (!tags.some(Boolean) && !also.some(Boolean)) return tags.map(() => "");
+  const known = repo.namePics(), letters = lettersOf(repo, known);
+  let met: string[] | null = null;
+  return tags.map((tag, k) => {
+    const both = [tag, also[k] ?? null].filter((p): p is Pic => !!p), whole = both.map((p) => nameOf(known, p)).find(Boolean);
+    if (whole) return whole;
+    const said = both.map((p) => letters.read(p)), text = said.find((r) => r.text)?.text;
+    if (text) return text;
+    for (const r of said) {
+      if (!r.like || r.sure < NEARLY) continue;
+      const can = (met ??= repo.namesMet()).filter((n) => [...n].length >= LONG && r.like!.test(n.normalize("NFC").trim()));
+      if (can.length === 1) return can[0];
+    }
+    return "";
+  });
 }
 
 /** The names of a match watched that its pictures tell, where the player wrote none; `auto` says which ones. Null when there is nothing new. */
 export function readNames(repo: Repo, w: Watched): Watched | null {
   if (!w.tags.some((p, k) => p && !w.names[k])) return null;
-  const known = repo.namePics(), names = w.names.map((n, k) => n || (nameOf(known, w.tags[k]) ?? "")), auto = names.flatMap((n, k) => (n && (!w.names[k] || w.auto.includes(k)) ? [k] : []));
+  const said = whoIs(repo, w.tags), names = w.names.map((n, k) => n || said[k]), auto = names.flatMap((n, k) => (n && (!w.names[k] || w.auto.includes(k)) ? [k] : []));
   return names.some((n, k) => n !== w.names[k]) ? { ...w, names, auto } : null;
 }
 

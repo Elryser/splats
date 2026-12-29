@@ -19,6 +19,8 @@ import { Cards, namesOf, recall, remember } from "./vision/names.js";
 import { Speed } from "./vision/speed.js";
 import { WHOLE } from "./vision/watcher.js";
 import { readyAbility } from "./vision/stuff.js";
+import { Banners, COLUMNS } from "./vision/banners.js";
+import { MODE, modeLook } from "./vision/mode_name.js";
 
 /** Pictures wanted per second of match, and how fast the video goes for it. */
 const EVERY = 0.24;
@@ -75,7 +77,7 @@ export function closeVideo(v) {
   v.load();
 }
 
-const boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE, WHOLE, NAME].map((a) => [a, canvas(a.w, a.h)]));
+const boards = new Map([STRIP, GAUGE, FEED, RAIL, CAUSE, WHOLE, NAME, MODE, ...COLUMNS].map((a) => [a, canvas(a.w, a.h)]));
 /** A part of what the video shows (the strip, the gauge, the bars), for a game placed at `rect` in it. */
 export function partOf(v, rect, a) {
   const W = v.videoWidth, H = v.videoHeight, k = (rect.w * W) / 1280, kv = (rect.w * H) / 720, g = boards.get(a);
@@ -113,18 +115,35 @@ export function mapWatch(eye, tracker) {
     cards.add(eye.part(WHOLE), tracker.cur.inks);
   } };
 }
-/** The names of a match by place, with what earlier matches said of the words around them. @param {any} raw @param {any} film @param {number | null} who whose eyes it was, by place @param {number} L */
+/** When the eight banners are there, in seconds before the clock starts to run: from sixteen to twelve, in every match. */
+const BEFORE = [14.6, 13.8, 13, 12.4, 15.4];
+/** Who plays, as the banners before the match say, and how the name of its mode is written (1.9.8). @param {any} v the open recording @param {any} rect @param {number} start when the clock starts to run @param {() => void} check @param {number} [after] what comes
+ * before that second is another match's */
+export async function linesBefore(v, rect, start, check, after = 0) {
+  const b = new Banners();
+  let mode = null;
+  for (const d of BEFORE) {
+    if (start - d < after || start - d > v.total) continue;
+    check();
+    await seek(v, start - d);
+    // The name of the mode is whole from the second look on.
+    if (b.add(COLUMNS.map((a) => partOf(v, rect, a))) && b.n > 1) mode = modeLook(partOf(v, rect, MODE)) ?? mode;
+  }
+  return { lineup: b.names(), mode };
+}
+/** The names of a match by place, with what earlier matches said of the words around them; `also`: the same ones in the other letters the game has (1.9.8).
+ * @param {any} raw @param {any} film @param {number | null} who whose eyes it was, by place @param {number} L @returns {{ tags: any[], also: any[] } | null} */
 export function tagsOf(raw, film, who, L) {
   let seen = null;
   try {
     seen = JSON.parse(localStorage.getItem(WORDS_KEY));
   } catch { /* told by this match alone */ }
-  const { tags, own, kills } = namesOf(raw, { kills: film.eyes?.kills ?? [], who, L, down: film.down }, recall(seen));
+  const { tags, also, own, kills } = namesOf(raw, { kills: film.eyes?.kills ?? [], who, L, down: film.down }, recall(seen));
   try {
     if (own) localStorage.setItem(WORDS_KEY, JSON.stringify(remember(seen, own)));
   } catch { /* private window */ }
   if (film.eyes) film.eyes.kills = kills;
-  return tags.some(Boolean) ? tags : null;
+  return tags.some(Boolean) ? { tags, also } : null;
 }
 /** The modes whose counters are on a line under the strip, or a mode nobody told. */
 const LINE = new Set(["tower", "rainmaker", undefined, null]);
@@ -325,6 +344,7 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
     keepRect(hit.rect);
     const start = hit.zero - L, shift = start - m.video.base, films = [], tracker = new Tracker({ onMatch: (f) => films.push(f), rule: m.rule }), line = LINE.has(m.rule);
     const art = pictures(m.players), end = start + m.duration, eyes = new Eyes(), causes = new Causes(), eye = eyeOn(v, hit.rect), map = mapWatch(eye, tracker);
+    if (!replay) Object.assign(map.cards, await linesBefore(v, hit.rect, start, check));
     await watch(v, hit.rect, Math.max(0, start - 1.5), Math.min(end + 2.5, v.total - 0.1), (t) => {
       const now = tracker.add(t, eye.strip(), line ? eye.part(RAIL) : null);
       eyes.add(t, eye.part(GAUGE), eye.part(FEED));
@@ -349,7 +369,7 @@ export async function readMatch(m, { onProgress, signal, src = `/api/videos/${m.
     const me = m.players.find((p) => p.isSelf)?.ord ?? null, tags = replay ? null : tagsOf({ words: eyes.words(raw.zero, raw.from, raw.to), cards: map.cards }, film, me === null ? null : film.who.indexOf(me), L);
     // The clock seen all along the match places it to a few hundredths of a second.
     const exact = Math.abs(raw.zero - L - start) < 2 ? raw.zero - L : start;
-    return { film, tags, shift: Math.round((exact - m.video.base) * 100) / 100, start: exact, length: Number.isFinite(v.duration) ? Math.round(v.duration) : null, trusted: trusted(film) };
+    return { film, tags: tags?.tags ?? null, also: tags?.also ?? null, look: map.cards.mode, shift: Math.round((exact - m.video.base) * 100) / 100, start: exact, length: Number.isFinite(v.duration) ? Math.round(v.duration) : null, trusted: trusted(film) };
   } finally {
     closeVideo(v);
   }

@@ -1,13 +1,14 @@
 // The live reading inside SPLATS (1.9.5): its own link with OBS, the films made of what it put aside once SplatNet has the matches, and
 // the moments OBS saved for it, which leave by themselves after a day.
 import type { App } from "../app.ts";
-import type { MatchRow } from "../types.ts";
+import type { MatchRow, Rule } from "../types.ts";
+import type { Seat } from "../db/repo.ts";
 import { ObsLink } from "../studio/obs_ws.ts";
 import { obsSources } from "../studio/obs_actions.ts";
 import { readObs } from "../studio/service.ts";
 import { prepare } from "../ui/js/vision/icons.js";
 import type { Film } from "../ui/js/vision/facts.js";
-import { type Aside, filmOf, Live, type LivePrefs, type Raw, readLive, saveLive } from "./live.ts";
+import { type Aside, filmOf, Live, type LivePrefs, type Over, type Raw, readLive, saveLive } from "./live.ts";
 import { dict, fill } from "../i18n_server.ts";
 import { mediaLength, readPng } from "./pixels.ts";
 import { knownMatches } from "./routes.ts";
@@ -17,6 +18,9 @@ import { Scenes } from "./scene.ts";
 import { idOf, type Video } from "./videos.ts";
 import { settled } from "./watched.ts";
 import { namesFrom } from "../ui/js/vision/stage_name.js";
+import { namesOf } from "../ui/js/vision/names.js";
+import { learnMatch } from "./names.ts";
+import { learnMode, modeSaid } from "./modes.ts";
 
 /** Only the width is asked: with a height as well, OBS stretches any source that is not 16:9 (1.9.8). */
 const RETRY_MS = 15_000, SHOT = { imageFormat: "bmp" };
@@ -55,6 +59,7 @@ export class LiveApp {
       casting: () => app.studio.reading.casting() && app.studio.reading.follow(), onBegin: (start) => app.studio.reading.begin(start), onGoing: () => app.studio.reading.going(),
       onWide: (px, when) => void app.studio.reading.wide(px, when).catch((e) => app.log.warn("the stage was not looked for", e)),
       names: async () => namesFrom(JSON.parse(await Deno.readTextFile(new URL("../ui/names/stages.json", import.meta.url)))), onNamed: (no) => void app.studio.reading.named(no).catch((e) => app.log.warn("the next map was not written", e)),
+      onMode: (look) => void app.studio.reading.announced(modeSaid(app.repo, look)).catch((e) => app.log.warn("the mode was not told to the studio", e)),
       onOver: (m) => void app.studio.reading.over(m).catch((e) => app.log.warn("the match on screen was not counted", e)),
       onJudged: (raw, won, share) => void app.studio.reading.judged(raw, won, share).catch((e) => app.log.warn("the judges were not heard", e)),
       onSettled: (key, won) => app.accountId && settled(app, app.accountId, key, won),
@@ -167,6 +172,7 @@ export class LiveApp {
       const seats = this.app.repo.seats(acc, m.key), a = sidesOf(seats) && this.live.take(m);
       if (!a) continue;
       const had = this.app.repo.film(acc, m.key), film = filmOf(a, m, seats, await this.live.likes(a.raw), await this.pictures());
+      if (film) this.names(m, a.raw, film, seats);
       if (film && !had && film.check.covered >= 0.6) {
         keepFilm(this.app.repo, acc, m, "obs", film);
         done.push(m.key);
@@ -174,6 +180,15 @@ export class LiveApp {
       await this.keepClips(acc, m, a, seats.find((s) => s.isSelf)!.ord);
     }
     return done;
+  }
+
+  /** The way the game writes the names of that match is learned: whoever is met again is known from the banners on (1.9.8). */
+  private names(m: { key: string; rule: Rule }, raw: Raw, film: Film, seats: Seat[]) {
+    const { cards, words } = raw as Raw & Partial<Pick<Over, "cards" | "words">>, me = film.who.indexOf(seats.find((s) => s.isSelf)?.ord ?? -1);
+    if (!cards) return;
+    const { tags, also } = namesOf({ cards, words }, { kills: film.eyes?.kills ?? [], who: me < 0 ? null : me, L: lengthOf(m.rule), down: film.down });
+    learnMatch(this.app.repo, m.key, film, seats, [tags, also]);
+    learnMode(this.app.repo, cards.mode, m.rule);
   }
 
   /** A replay of the history nobody had read yet: watching it to its end was reading it. The gauge and the splats are not the player's. */

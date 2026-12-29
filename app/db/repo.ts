@@ -713,6 +713,17 @@ export class Repo {
     this.db.prepare("INSERT OR REPLACE INTO film_trails (account_id, match_key, trails) VALUES (?, ?, ?)").run(accountId, key, JSON.stringify({ ...this.trails(accountId, key), [who]: trail }));
   }
   /** The names known by the way the game writes them (1.9.6): in how many matches, `last` the latest one; a hundred for one the player typed. */
+  /** The matches of the history with somebody of one of these names: on which side, with what, how it ended. */
+  metAs(accountId: string, names: string[]): { name: string; uid: string | null; mate: boolean; weaponId: string; outcome: string; at: string }[] {
+    if (!names.length) return [];
+    return (this.db.prepare(`SELECT p.name, p.uid, p.team, p.weapon_id, m.outcome, m.played_at FROM players p JOIN matches m ON m.account_id = p.account_id AND m.key = p.match_key
+      WHERE p.account_id = ? AND p.is_self = 0 AND p.name IN (${names.map(() => "?").join(", ")}) ORDER BY m.played_at DESC`).all(accountId, ...names) as Row[])
+      .map((r) => ({ name: r.name as string, uid: (r.uid as string | null) ?? null, mate: r.team === "mine", weaponId: r.weapon_id as string, outcome: r.outcome as string, at: r.played_at as string }));
+  }
+  /** Every name met in the history, each once. */
+  namesMet(): string[] {
+    return (this.db.prepare("SELECT DISTINCT name FROM players WHERE is_self = 0 AND name <> ''").all() as { name: string }[]).map((r) => r.name);
+  }
   namePics(): { id: number; name: string; w: number; px: string; n: number; last: string }[] {
     return this.db.prepare("SELECT id, name, w, px, n, last FROM name_pics").all() as never;
   }

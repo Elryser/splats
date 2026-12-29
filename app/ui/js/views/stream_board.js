@@ -2,8 +2,8 @@
 import { lit } from "../vision/ink.js";
 import { PLAIN } from "../vision/situations.js";
 
-/** What there is to show: the match, all the time (1.9.8), or why there is none. @param {any} s the session (stream_session.js) @returns {"off" | "read" | "still" | "search" | "wait"} */
-export const modeOf = (s) => (!s.reader ? "off" : s.cur ? "read" : s.reader.stopped ? "still" : s.reader.state === "search" ? "search" : "wait");
+/** What there is to show: the match, all the time (1.9.8), or why there is none. @param {any} s the session (stream_session.js) @returns {"off" | "read" | "next" | "still" | "search" | "wait"} */
+export const modeOf = (s) => (!s.reader ? "off" : s.cur ? "read" : s.next ? "next" : s.reader.stopped ? "still" : s.reader.state === "search" ? "search" : "wait");
 
 /** What happens in the match, the latest first, with the team it is about: the set's first one is 0. @param {any} c the film so far @param {boolean} all the small things too @param {number} most @returns {{ y: any, side: 0 | 1 | null }[]} */
 export const sayings = (c, all, most) => c.list.filter((y) => all || y.weight >= PLAIN).sort((p, q) => q.known - p.known || q.weight - p.weight).slice(0, most).map((y) => ({ y, side: y.side === null ? null : c.flip ? 1 - y.side : y.side }));

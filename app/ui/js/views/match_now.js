@@ -129,6 +129,26 @@ export function eightNow() {
   } };
 }
 
+/** What your own matches say of somebody you have met: on which side, with what, how it ended. */
+const metLine = (m) => [m.n > m.mates ? t("next.foe", { n: m.n - m.mates }) : null, m.mates ? t("next.mate", { n: m.mates }) : null, t("player.record", { w: m.won, l: m.lost })].filter(Boolean).join(" · ");
+/** Who plays the match that comes, as its banners have just said (1.9.8): both teams from top to bottom, like on the picture, and whoever of them you have met. */
+export function nextNow() {
+  const el = h("div", { class: "nx", role: "status" });
+  let was = "";
+  return { el, /** @param {{ tags: any[], names: (string | null)[] | null, met: any[] | null, stage: string | null, rule?: string | null }} x @param {(side: number) => string} team */ set(x, team) {
+    const key = JSON.stringify([x.tags.map((p) => p?.px.length ?? 0), x.names, x.met?.map((m) => m?.n ?? 0), x.stage, x.rule, team(0), team(1)]);
+    if (key === was) return;
+    was = key;
+    const where = [x.rule ? t(`rules.${x.rule}`) : null, x.stage].filter(Boolean).join(" · "), known = x.met?.filter(Boolean).length ?? 0;
+    const one = (k) => {
+      const m = x.met?.[k], who = h("strong", {}, x.names?.[k] || nameTag(x.tags[k]) || "–");
+      return h("li", { class: m ? "met" : null }, m?.weapon ? weaponIcon(m.weapon.img, m.weapon.name, 34) : null, h("div", {}, m?.uid ? h("a", { href: `#/player/${encodeURIComponent(m.uid)}` }, who) : who, m ? h("small", { class: "muted" }, metLine(m)) : null));
+    };
+    mount(el, h("div", { class: "between" }, h("div", {}, h("h2", {}, t("next.title")), h("p", { class: "muted" }, known ? t("next.known", { n: known }) : t("next.soon"))), where ? h("span", { class: "tag-pill" }, where) : null),
+      h("div", { class: "nx-teams" }, [0, 1].map((s) => h("section", { class: s ? "them" : "us" }, h("b", { class: "nx-team" }, team(s)), h("ol", {}, [0, 1, 2, 3].map((i) => one(s * 4 + i)))))));
+  } };
+}
+
 /** What is going on and what it is worth, the latest first. */
 export function feedNow(lines) {
   const el = h("ol", { class: "sm-feed" }), first = new Map();

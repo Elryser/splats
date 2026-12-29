@@ -1,42 +1,7 @@
 import { assert_, assertEquals } from "./_assert.ts";
-import { Cards, CARDS, cardsIn, eightNames, letters, lineAt, mapOpen, namesInBars, namesOf, type Pic, recall, remember, ROWS, SAME_NAME, sameName, unpack } from "../app/ui/js/vision/names.js";
+import { both, Cards, CARDS, cardsIn, eightNames, letters, lineAt, mapOpen, namesInBars, namesOf, type Pic, recall, remember, ROWS, SAME_NAME, sameName, unpack } from "../app/ui/js/vision/names.js";
+import { glyph, page, write } from "./name_draw.ts";
 
-/** Letters invented for the tests: strokes on a grid of 3 x 5, always the same ones for a letter, some of them going under the line. */
-const glyph = (c: string) => {
-  let n = c.charCodeAt(0) * 2654435761 % 4294967296;
-  const cells = Array.from({ length: 15 }, () => (n = (n * 48271 + 11) % 2147483647, (n >> 12) % 100 < 50));
-  for (let y = 0; y < 5; y++) {
-    cells[y * 3] ||= y === n % 5;
-    cells[y * 3 + 2] ||= y === (n >> 4) % 5;
-  }
-  return cells;
-};
-/** Draws a line of these letters, white, `h` high, and says how wide it is. */
-function write(px: Uint8ClampedArray, W: number, text: string, x: number, y: number, h: number) {
-  const cell = h / 5, wide = (c: string) => (c === " " ? h * 0.42 : cell * 2.6);
-  let u = x;
-  for (const c of text) {
-    const g = c === " " ? null : glyph(c), w = wide(c);
-    if (g) for (let j = Math.floor(y); j < y + h + 1; j++) for (let i = Math.floor(u); i < u + w + 1; i++) {
-      // Four tries per point, so that edges are grey as in a real picture.
-      let v = 0;
-      for (const [a, b] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
-        const cx = Math.floor((i + a - u) / (w / 3)), cy = Math.floor((j + b - y) / cell);
-        if (cx >= 0 && cx < 3 && cy >= 0 && cy < 5 && g[cy * 3 + cx]) v++;
-      }
-      const p = (j * W + i) * 4;
-      for (let k = 0; k < 3 && v; k++) px[p + k] = Math.max(px[p + k], 22 + (v / 4) * 228);
-    }
-    // As far apart as the letters of the game are, in a picture 720 points high.
-    u += w + (g ? 2.4 : 0);
-  }
-  return u - x;
-}
-const page = (w: number, h: number, v = 22) => {
-  const px = new Uint8ClampedArray(w * h * 4);
-  for (let i = 0; i < px.length; i++) px[i] = i % 4 === 3 ? 255 : v;
-  return px;
-};
 const wide = (text: string, h: number) => write(page(600, 60), 600, text, 4, 10, h);
 /** A bar: its words in the middle of it. */
 const bar = (text: string, dy = 0) => {
@@ -218,4 +183,19 @@ Deno.test("each of the eight gets one name: from the cards first, else the one t
   const out = eightNames(cards, [[4, p[4]], [5, p[5]], [4, p[4]], [4, p[6]], [1, p[0]], [7, null]]);
   assertEquals(out.map((x) => (x ? p.indexOf(x) : null)), [null, 1, null, null, 4, 5, null, null]);
   assert_(show(p[0]) > 100 && p[0].px.length < 1700 && ROWS === 26);
+});
+
+Deno.test("the names of the banners are the ones shown, unless their lengths say they were another match's; the same names seen in the match are kept beside them", () => {
+  const written = namesInBars(["Kirimel", "Sen", "Oravexoki", "Mi", "Vexa", "Junotalrhe", "Tal", "Rheadu"].map((w) => bar(`Zqtt ${w}!`))).pics as Pic[], large = written.map((p) => ({ w: Math.round(p.w * 1.34), px: `large ${p.w}` })), cards = Object.assign(new Cards(), { lineup: large });
+  assertEquals(cards.names(null), large, "from the first second, before anything else is seen");
+  const only = (...at: number[]) => written.map((p, k) => (at.includes(k) ? p : null)), said = both(large, only(0, 5, 6));
+  assertEquals([said.tags, said.also], [large, only(0, 5, 6)]);
+  // Filmed from the other side, the two teams have changed places.
+  const turned = [...large.slice(4), ...large.slice(0, 4)];
+  assertEquals(both(turned, only(0, 1, 5, 6)).tags, large);
+  // Another match's: what is written in this one counts. One name or two say too little.
+  const others = [170, 20, 60, 90, 150, 18, 165, 22].map((w) => ({ w, px: "other" }));
+  assertEquals(both(others, only(0, 1, 5, 6)), { tags: only(0, 1, 5, 6), also: Array(8).fill(null) });
+  assertEquals(both(others, only(0, 1)).tags, others);
+  assertEquals(both(null, written), { tags: written, also: Array(8).fill(null) });
 });

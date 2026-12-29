@@ -8,6 +8,7 @@ import { FEED } from "../app/ui/js/vision/feed.js";
 import { ruleSeen } from "../app/ui/js/vision/watcher.js";
 import type { Film } from "../app/ui/js/vision/facts.js";
 import { draw, drawFeed, drawGauge, drawTop, type Look, type Mode, type Place } from "./vision_draw.ts";
+import { COLUMNS, drawBanners } from "./name_draw.ts";
 import { deflateSync } from "node:zlib";
 
 // deno-lint-ignore no-explicit-any
@@ -27,7 +28,7 @@ function bmp(parts: [Uint8ClampedArray, { x: number; y: number; w: number; h: nu
   return out;
 }
 const UP: Place[] = Array(8).fill("up"), inside = (l: [number, number][], t: number) => l.some(([a, b]) => t >= a && t < b);
-type Scene = { look: Partial<Look> | null; gauge?: number; feed?: [string | null, string | null]; still?: boolean };
+type Scene = { /** the banners before a match */ names?: string[]; look: Partial<Look> | null; gauge?: number; feed?: [string | null, string | null]; still?: boolean };
 
 /** SPLATS in front of a screen: `at(t)` says what it shows at each second. */
 function room(at: (t: number) => Scene, over: Partial<Deps> = {}) {
@@ -38,7 +39,8 @@ function room(at: (t: number) => Scene, over: Partial<Deps> = {}) {
     shot: (s) => {
       asked.push(s);
       const c = at(t), seed = c.still ? 5 : ++n, strip = draw({ sec: 0, places: UP, map: !c.look, seed, ...(c.look ?? {}) } as Look);
-      return Promise.resolve(bmp([[strip, STRIP], [drawGauge(c.gauge ?? 0.3, { seed: 1 + (seed >> 3) % 9, none: !c.look }), GAUGE], [drawFeed(c.feed ?? [null, null], { seed: 1 + (seed >> 3) % 9 }), FEED]]));
+      const lines = c.names && drawBanners(c.names);
+      return Promise.resolve(bmp([...(lines ? COLUMNS.map((a) => [lines(a), a] as [Uint8ClampedArray, typeof a]) : []), [strip, STRIP], [drawGauge(c.gauge ?? 0.3, { seed: 1 + (seed >> 3) % 9, none: !c.look }), GAUGE], [drawFeed(c.feed ?? [null, null], { seed: 1 + (seed >> 3) % 9 }), FEED]]));
     },
     sources: () => Promise.resolve([{ name: "Micro", kind: "x" }, { name: "Switch", kind: "dshow_input" }] as Source[]), linked: () => true, prefs: () => cleanLive({ on: true, source: "Switch", clips: "both" }), known: () => [], film: () => null,
     art: () => Promise.resolve(new Map()), onEnd: (a) => ends.push(a), onOver: (o) => overs.push(o), onBegin: () => begins++, now: () => t, wall: () => 1_800_000_000_000 + t * 1000, saveClip: () => (clips.push(t), Promise.resolve(`clip${clips.length}.mkv`)), ...over,
@@ -125,6 +127,21 @@ Deno.test("live: the player may say it is a replay, and those right after it are
   }
 });
 
+Deno.test("1.9.8: live: who plays is told before a match being watched or commented, and nothing before one the player is about to play", async () => {
+  const eight = ["Kiri", "Senavo", "Ora", "Milomel", "Vex", "Junoab", "Tal", "Rheadux"], scene = match(12, 60, []), show = (t: number) => ({ look: t < 5 ? null : scene(t), names: t > 1 && t < 5 ? eight : undefined });
+  const seen = async (over: Partial<Deps>) => {
+    const r = room(show, over), out: (number | null)[] = [];
+    let named = null as number | null;
+    await r.go(20, (t) => {
+      if ([0.5, 3, 7].includes(t)) out.push(r.live.coming()?.tags.filter(Boolean).length ?? null);
+      if (t === 14) named = r.live.sofar()?.cards.names(null).filter(Boolean).length ?? null;
+    });
+    return [out, r.live.coming(), named];
+  };
+  assertEquals(await seen({}), [[null, null, null], null, null], "their own match");
+  assertEquals(await seen({ casting: () => true }), [[null, 8, 8], null, 8]);
+  assertEquals(await seen({ sources: () => Promise.resolve([{ name: "Switch", kind: "browser_source" }]) }), [[null, 8, 8], null, 8]);
+});
 Deno.test("live: the video stops on its last picture: the match is over all the same, once", async () => {
   // From 0:40 to the end of the time, then the same picture for a minute; and the video is started again.
   const last = { sec: 0, places: UP, counts: [30, 60] as [number, number], seed: 5 };

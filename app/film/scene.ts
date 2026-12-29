@@ -8,7 +8,8 @@ import type { LiveState, Raw } from "./live.ts";
 import type { Cards, Pic } from "../ui/js/vision/names.js";
 import type { Film } from "../ui/js/vision/facts.js";
 import { weaponRole } from "../analyze/roles.ts";
-import { nameOf } from "./names.ts";
+import { whoIs } from "./names.ts";
+import { learnMode } from "./modes.ts";
 import { likeness } from "../ui/js/vision/icons.js";
 import { lengthOf, settle } from "../ui/js/vision/settle.js";
 import { situations } from "../ui/js/vision/situations.js";
@@ -73,13 +74,27 @@ export class Scenes {
       stats: at.map((s) => (s ? { kills: s.kills, assists: s.assists, deaths: s.deaths, specials: s.specials } : null)), me: me < 0 ? null : me,
     };
   }
-  /** Anybody's: the weapons told by their icons, the names by the map when it was opened. */
+  /** Whose names these are: asked again only when there is something new to read. */
+  who(tags: (Pic | null)[]): string[] {
+    const key = tags.map((x) => (x ? `${x.w}${x.px}` : "")).join();
+    if (this.called.key !== key) this.called = { key, names: whoIs(this.app.repo, tags) };
+    return this.called.names;
+  }
+  /** The match whose mode has taught how its name is written. */
+  private taught: unknown = null;
+  private called = { key: "", names: Array(8).fill("") as string[] };
+  /** Anybody's: the weapons told by their icons, the names by the banners before the match (1.9.8), or by the map when it was opened. */
   private anyone(m: { raw: Raw; turf: boolean; cards: Cards | null }, v: Watch, art: Map<string, Float32Array>): Omit<Scene, "n"> | null {
     const made = filmOfAny({ ...m.raw, eyes: null }, { turf: m.turf, guns: v.weapons, art });
     if (!made) return null;
-    const rule = ruleSeen(m.raw) as Rule | null, tags = (m.cards?.names(null) ?? Array(8).fill(null)) as (Pic | null)[], pics = tags.some(Boolean) ? this.app.repo.namePics() : [];
+    const rule = ruleSeen(m.raw) as Rule | null;
+    if (rule && this.taught !== this.of) {
+      this.taught = this.of;
+      learnMode(this.app.repo, m.cards?.mode ?? null, rule);
+    }
+    const tags = (m.cards?.names(null) ?? Array(8).fill(null)) as (Pic | null)[];
     return {
-      key: null, L: made.L, turf: m.turf, rule, film: made.film, list: situations(made.film, { live: true, rule, roles: this.roles(v.weapons) }), weapons: v.weapons, names: tags.map((x) => (x && nameOf(pics, x)) || ""), tags,
+      key: null, L: made.L, turf: m.turf, rule, film: made.film, list: situations(made.film, { live: true, rule, roles: this.roles(v.weapons) }), weapons: v.weapons, names: this.who(tags), tags,
       stats: Array(8).fill(null), me: null, stageId: this.app.studio.reading.stageId,
     };
   }

@@ -421,6 +421,20 @@
 .lw-more { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .lw-more[hidden], .lw-main[hidden] { display: none; }
 @media (max-width: 1080px) { .lw-more { grid-template-columns: minmax(0, 1fr); } }
+/* Who plays the match that comes (1.9.8, match_now.js): both teams, and whoever of them was met before. */
+.nx { display: grid; gap: 18px; }
+.nx h2, .nx p { margin: 0; }
+.nx-teams { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.nx-teams ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.nx-team { font-size: 13px; color: var(--muted); }
+.nx-teams li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border-radius: 14px; background: var(--surface-2); }
+.nx-teams li > div { display: grid; gap: 3px; min-width: 0; }
+.nx-teams li strong { display: block; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-teams li a { color: var(--text); }
+.nx-teams li small { font-size: 13px; }
+.nx-teams li.met { box-shadow: inset 3px 0 0 var(--win); }
+.nx .ntag { height: 22px; }
+@media (max-width: 620px) { .nx-teams { gap: 10px; } .nx-teams li { padding: 8px 10px; gap: 8px; } .nx-teams li strong { font-size: 15px; } .nx .ntag { height: 18px; } }
 /* The match on the picture, from a stream or from OBS (1.9.7, match_now.js): the names under the eight, what has just happened, the eight players. */
 .sm-seat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; justify-items: center; flex: 0 1 64px; min-width: 0; }
 .sm-seat .sm-one { max-width: 100%; }

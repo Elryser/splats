@@ -6315,5 +6315,12 @@
     "free": "{team}: objetivo perdido",
     "free_clams": "{team}: canasta rival cerrada",
     "lead": "{team}: por delante"
+  },
+  "next": {
+    "title": "Próximo combate",
+    "foe": "Contra ti: {n}",
+    "mate": "Contigo: {n}",
+    "known": "Jugadores que ya conoces: {n}",
+    "soon": "El combate está a punto de empezar."
   }
 }

@@ -14,6 +14,8 @@ import { Cards, mapOpen } from "./names.js";
 import { JUDGES, Jury } from "./judge.js";
 import { Instant } from "./instant.js";
 import { Light } from "./light.js";
+import { Banners, COLUMNS } from "./banners.js";
+import { MODE, modeLook, sameMode } from "./mode_name.js";
 
 /** A clock less sure than this is not one. */
 const SURE = 0.85;
@@ -37,6 +39,10 @@ const FROZEN = 6;
 /** The whole picture, looked at this often while the strip is away: the map may be open (1.9.6). */
 export const WHOLE = { x: 0, y: 0, w: 1280, h: 720 };
 const CARDS = 0.35;
+/** The banners before a match (1.9.8): how often they are looked for while no match is on; without the strip for how long one can be over; until when they are those of the match that comes. */
+const LINES = 0.3, OFFSTAGE = 2, LINED = 75;
+/** The name of the mode comes in on a splash that grows: read once two pictures in a row are this much alike. */
+const STEADY = 0.93;
 
 /** The last points of a knockout go all at once (1.9.7): the strip leaves before its counter shows zero. Over before the time was up, the match ended that way. @param {any} film @param {any} raw */
 function knockout(film, raw) {
@@ -130,6 +136,14 @@ export class Watcher {
     this.verdict = null;
     /** What a pale or a dark video does to every picture (1.9.8). */
     this.light = new Light();
+    /** Who plays the next match, as its banners said (1.9.8), when, and over how many pictures; `mode`: how the name of its mode is written. @type {{ at: number, pics: (import("./names.js").Pic | null)[], n: number, mode: string | null } | null} */
+    this.lineup = null;
+    this.banners = new Banners();
+    this.lined = this.showed = -1e9;
+    /** The name of the mode on the last picture. @type {string | null} */
+    this.wrote = null;
+    /** The match whose names were given. @type {any} */
+    this.named = null;
     /** How long the match may leave the picture before it is over (1.9.7): less when nobody can cut to something else. */
     this.left = LEFT;
     /** The picture does not change at all: since when, what it is, and the one a match ended on. */
@@ -178,6 +192,10 @@ export class Watcher {
       const whole = crop(WHOLE);
       if (whole && (this.cards.add(whole, this.cur.inks) || mapOpen(whole))) this.mapped = wall;
     }
+    if (sec === null && wall - this.lined > LINES && (!this.cur || wall - Math.max(this.lastSeen, this.mapped) > OFFSTAGE)) {
+      this.lined = wall;
+      this.before(wall, given);
+    }
     const f = this.flow.add(wall, sec, () => this.same(strip, sec));
     if (sec !== null) {
       this.lastSeen = wall;
@@ -203,6 +221,12 @@ export class Watcher {
       return true;
     }
     const now = this.tracker.add(f.t, strip, crop(RAIL));
+    if (this.cur && this.cur !== this.named) {
+      this.named = this.cur;
+      if (this.lineup && wall - this.lineup.at < LINED) Object.assign(this.cards, { lineup: this.lineup.pics, mode: this.lineup.mode });
+      this.lineup = null;
+      this.banners.clear();
+    }
     if (now) {
       this.now = now;
       // In overtime there is no clock any more, and the match goes on.
@@ -216,6 +240,20 @@ export class Watcher {
     } else if (this.cur && wall - Math.max(this.lastSeen, this.mapped) > (this.near() ? OVER : this.near(true) ? SOON : this.left)) this.close();
     if (now) this.stopped(wall, sum);
     return !!now;
+  }
+  /** Before a match, its eight banners: who plays is known before the clock is even there. @param {number} wall @param {(area: any) => Uint8ClampedArray} given */
+  before(wall, given) {
+    const px = COLUMNS.map(given);
+    if (!px.every(Boolean)) return;
+    if (!this.banners.add(px)) return void (wall - this.showed > OFFSTAGE && this.banners.clear());
+    this.showed = wall;
+    const pics = this.banners.names();
+    if (!pics) return;
+    const look = modeLook(given(MODE)), mode = look && this.wrote && sameMode(look, this.wrote) > STEADY ? look : null;
+    this.wrote = look;
+    this.lineup = { at: wall, pics, n: this.banners.n, mode: mode ?? this.lineup?.mode ?? null };
+    // Nobody shows them in the middle of a match: the one that had left the picture is over.
+    if (this.cur) this.close();
   }
   /** The video stopped on its last picture, once the time was up or a counter at zero: the match is over. */
   stopped(wall, sum) {

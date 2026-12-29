@@ -8,7 +8,7 @@ import type { Rule } from "../types.ts";
 import type { Studio } from "./service.ts";
 import type { Over } from "../film/live.ts";
 import { recognise } from "../film/recognise.ts";
-import { nameOf } from "../film/names.ts";
+import { whoIs } from "../film/names.ts";
 import { dict, fill } from "../i18n_server.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { Above, dotsOf } from "../ui/js/vision/above.js";
@@ -145,6 +145,13 @@ export class Reading {
     const acc = this.app.accountId, s = this.show(), i = s && this.wanted ? currentGame(s) : null;
     if (acc && i !== null && this.ground === ground) this.on(acc, i, { rule: null, stageId: stageIdOf(no) });
   }
+  /** The name of the next match's mode was written between its banners (1.9.8): its map has it before the clock is even there. */
+  async announced(rule: Rule | null) {
+    if (!rule) return;
+    await this.work;
+    const acc = this.app.accountId, s = this.show(), i = s && this.wanted ? currentGame(s) : null;
+    if (acc && i !== null) this.on(acc, i, { rule, stageId: null });
+  }
   /** The stage may be on the picture, whole and from above. */
   async wide(px: Uint8ClampedArray, when: "start" | "end") {
     if (this.looking) return;
@@ -214,10 +221,6 @@ export class Reading {
     this.match = null;
   }
 
-  private names(tags: Parameters<typeof nameOf>[1][]) {
-    const known = this.app.repo.namePics();
-    return tags.map((x) => nameOf(known, x) ?? "");
-  }
   private known = (s: Show) => knownNames(this.app, this.app.accountId!, s);
 
   async tick() {
@@ -282,7 +285,7 @@ export class Reading {
     if (this.counted.some((c) => sameMatch(c.raw, m.raw) && (c.out || s.games.some((g) => (c.key ? g.key === c.key : g.at === c.at))))) return void (await this.rest(acc, s));
     const art = await this.app.live.pictures(), like = await this.app.live.live.likes(m.raw), guns = like.map((l) => gunOf(l)), made = filmOfAny(m.raw, { turf: m.turf, guns, art });
     if (!made) return;
-    const { film, len, who, L } = made, loc = new Localizer(this.app.repo.lexicon(), this.app.settings().lang), tags = namesOf({ cards: m.cards, words: m.commented ? [] : m.words }, { kills: film.eyes?.kills ?? [], who: m.commented ? null : who, L, down: film.down }).tags, names = this.names(tags);
+    const { film, len, who, L } = made, loc = new Localizer(this.app.repo.lexicon(), this.app.settings().lang), { tags, also } = namesOf({ cards: m.cards, words: m.commented ? [] : m.words }, { kills: film.eyes?.kills ?? [], who: m.commented ? null : who, L, down: film.down }), names = whoIs(this.app.repo, tags, also);
     const counts: Seen["left"] = m.turf ? [null, null] : [left(film, 0, len) ?? (m.raw.kind ? 100 : null), left(film, 1, len) ?? (m.raw.kind ? 100 : null)], rule = ruleSeen(m.raw) as Rule | null;
     const seen: Seen = {
       at: new Date(m.endedAt).toISOString(), rule, stageId, sec: Math.round(len), left: counts, winner: wonBy(counts),

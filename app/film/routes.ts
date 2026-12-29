@@ -11,7 +11,9 @@ import { filmSummary } from "./summary.ts";
 import { twins } from "./twins.ts";
 import { type Known, recognise, type Seen } from "./recognise.ts";
 import { cleanTags } from "./pic.ts";
-import { learnNames, nameOf, readNames, spreadNames } from "./names.ts";
+import { learnMatch, learnNames, readNames, spreadNames, whoIs } from "./names.ts";
+import { metBefore } from "./met.ts";
+import { cleanLook, cleanRule, learnMode, modeSaid } from "./modes.ts";
 import { cleanWatched, isWatched, outcomeOf, recognised, ruleOf, seatsOf, subject, type Watched, watchedSeats } from "./watched.ts";
 import { changeSet, plainName, setReport, watchedSets } from "./watched_sets.ts";
 import type { Film } from "../ui/js/vision/facts.js";
@@ -141,16 +143,17 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
   }
   // Who the names on the picture are, as far as this PC knows: for a match that is on (1.9.6).
   if (p === "/api/films/names" && req.method === "POST") {
-    const b = await body(), tags = cleanTags(b.tags);
+    const b = await body(), tags = cleanTags(b.tags), also = cleanTags(b.also), look = cleanLook(b.look), rule = cleanRule(b.rule);
     // Those of a match of the history: SplatNet says who they are, and the way the game writes them is learned for the videos of others.
     const film = typeof b.key === "string" && KEY.test(b.key) && !isWatched(b.key) ? app.repo.film(acc, b.key)?.film as Film | undefined : undefined;
     if (film) {
-      const seats = app.repo.seats(acc, b.key as string);
-      learnNames(app.repo, b.key as string, film.who.map((ord, k) => ({ name: seats.find((s) => s.ord === ord)?.name ?? "", pic: tags[k] })));
+      learnMatch(app.repo, b.key as string, film, app.repo.seats(acc, b.key as string), [tags, also]);
       spreadNames(app.repo, acc, "");
-    }
-    const known = app.repo.namePics();
-    return json({ names: tags.map((x) => nameOf(known, x)) });
+      learnMode(app.repo, look, app.repo.matchRows(acc, [b.key as string])[0]?.rule ?? null);
+    } else learnMode(app.repo, look, rule);
+    const names = whoIs(app.repo, tags, also);
+    // Asked before a match: who of them was met before (1.9.8).
+    return json({ names: names.map((n) => n || null), rule: rule ?? modeSaid(app.repo, look), ...(b.met ? { met: metBefore(app.repo, acc, names, new Localizer(app.repo.lexicon(), app.settings().lang)) } : {}) });
   }
   if (p === "/api/films/recognise" && req.method === "POST") {
     const seen = cleanSeen(await body());

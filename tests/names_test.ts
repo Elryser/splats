@@ -4,6 +4,8 @@ import { handle } from "../app/server/server.ts";
 import { cleanPic } from "../app/film/pic.ts";
 import { learnNames, nameOf } from "../app/film/names.ts";
 import { pack, ROWS } from "../app/ui/js/vision/names.js";
+import { metBefore } from "../app/film/met.ts";
+import { Localizer } from "../app/lexicon/localize.ts";
 
 /** A name as the game could write it: invented strokes, always the same for the same word. */
 function pic(word: string, blur = 0) {
@@ -65,4 +67,18 @@ Deno.test("matches watched: a name typed once is found again in the others, and 
   assertEquals((await call("/api/films/names", { tags: tags(["Kiri", "Sena", null, null, null, null, null, null]) })).d.names, ["Kiri", null, null, null, null, null, null, null]);
   const { d } = await call("/api/pros");
   assert_(d.players.some((p: { name: string }) => p.name === "Kiri"));
+});
+
+Deno.test("somebody met again: how many times, on which side, how it ended, and their weapon of most of these", async () => {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  const acc = app.accountId!, loc = new Localizer(app.repo.lexicon(), "fr-FR"), all = app.repo.allMatches({ accountId: acc }), seats = all.flatMap((m) => app.repo.seats(acc, m.key).filter((s) => !s.isSelf).map((s) => ({ ...s, m })));
+  const count = new Map<string, number>();
+  for (const s of seats) count.set(s.name, (count.get(s.name) ?? 0) + 1);
+  const name = [...count].sort((a, b) => b[1] - a[1]).map(([n]) => n).find((n) => new Set(seats.filter((s) => s.name === n).map((s) => s.uid)).size === 1)!, of = seats.filter((s) => s.name === name);
+  const [met, nobody, empty] = metBefore(app.repo, acc, [name, "Nobody at all", ""], loc);
+  assertEquals([nobody, empty], [null, null]);
+  assertEquals([met!.n, met!.mates, met!.won, met!.lost, met!.uid], [of.length, of.filter((s) => s.team === "mine").length, of.filter((s) => s.m.outcome === "win").length, of.filter((s) => s.m.outcome === "loss").length, of[0].uid]);
+  assertEquals(met!.at, of.map((s) => s.m.playedAt).sort().at(-1));
+  assert_(!!met!.weapon?.name && of.some((s) => loc.name("weapon", s.weaponId, "") === met!.weapon!.name));
 });

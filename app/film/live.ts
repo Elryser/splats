@@ -6,6 +6,7 @@ import type { MatchRow, Rule } from "../types.ts";
 import type { Known, Match as Guess } from "./recognise.ts";
 import { recognise } from "./recognise.ts";
 import { type Place, readBmp } from "./pixels.ts";
+import type { Pic } from "./pic.ts";
 import { locate, sampler } from "../ui/js/vision/locate.js";
 import { fitted } from "../ui/js/vision/under.js";
 import type { STRIP } from "../ui/js/vision/hud.js";
@@ -51,6 +52,8 @@ const ASKED_S = 5;
 const DARK_S = 12;
 /** A match that stays that long is no glimpse; one that has been away for that long may be over, and the next map announced. */
 const GOING_S = 6, NEXT_S = 3;
+/** The banners before a match are there for four seconds (1.9.8): looked at more often once they are, and what they said is shown until the match is there, never longer than this. */
+const LINES_S = 6, COMING_S = 60;
 /** Without the strip for this long, the picture has left the match. */
 const LEFT_S = 8, GONE_S = 2.5;
 /** While somebody plays, nothing takes the place of the match on the picture but the map, never for this long. */
@@ -112,6 +115,8 @@ export type Deps = {
   /** The names of the maps, to read the one the game writes before a match (1.9.7), and what was read. */
   names?: () => Promise<ConstructorParameters<typeof StageName>[0]>;
   onNamed?: (no: number) => void;
+  /** How the name of the next match's mode is written, between its banners (1.9.8). */
+  onMode?: (look: string) => void;
   /** Another match is on the picture; `start`: seen from its first second. */
   onBegin?: (start: boolean) => void;
   /** It has been there for a few seconds: no glimpse of something else (1.9.8). */
@@ -220,6 +225,7 @@ export class Live {
     if (this.mode === "watch") return Math.min(PLAY_MS, Math.max(WATCH_MS, this.spent * 1000));
     if (this.shots.length) return NEXT_MS;
     if (this.mode === "no_obs") return NEXT_MS * 2;
+    if (this.w.lineup && this.now() - this.w.lineup.at < LINES_S) return NEXT_MS;
     if (this.found && this.d.casting?.()) return CAST_MS;
     // Looking for the source that has the game: one after the other, then a rest.
     if (!this.found && this.list.length > 1 && this.turn % this.list.length) return NEXT_MS;
@@ -247,6 +253,14 @@ export class Live {
   }
   private get cur() {
     return this.w.cur as Cur | null;
+  }
+  /** What the last source is; how the last name of a mode was written. */
+  private kind = "";
+  private moded: string | null = null;
+  /** Who plays the match that comes, as its banners have said (1.9.8): one that is watched or commented, never one the player is about to play. */
+  coming(): { tags: (Pic | null)[]; look: string | null } | null {
+    const l = this.w.lineup;
+    return l && !this.cur && this.now() - l.at < COMING_S && (this.d.casting?.() || VIDEO.test(this.kind)) ? { tags: l.pics, look: l.mode } : null;
   }
   /** The match on the picture, to tell one from the next. */
   get match(): unknown {
@@ -365,12 +379,16 @@ export class Live {
 
   private read(t: number, src: Source, crop: (a: typeof STRIP) => Uint8ClampedArray) {
     const w = this.w, had = w.cur, casting = !!this.d.casting?.();
+    this.kind = src.kind;
     w.left = this.watching ? AWAY_S : ALONE_S;
     const there = w.look(t, crop), cur = this.cur;
     if (there) {
       this.lastSeen = t;
       this.found = src;
     }
+    const mode = w.lineup?.mode ?? null;
+    if (mode && mode !== this.moded) this.d.onMode?.(mode);
+    this.moded = mode;
     // The clock does what it never does in a match: somebody is watching a replay.
     const odd = this.pace.add(t, w.sec);
     if (odd || VIDEO.test(src.kind) || casting) this.watching = true;

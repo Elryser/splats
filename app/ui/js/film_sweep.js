@@ -143,7 +143,7 @@ export async function keep(src, one, file, { name = "", place = null, chosen = n
     const path = `/api/film/${encodeURIComponent(key)}`, d = await api.get(path), k = asKnown(r, d, file.id ?? "");
     if (k?.film) await api.post(path, { film: k.film });
     const met = r.found.find((x) => x.key === key);
-    if (r.tags && k && met) await api.post("/api/films/names", { key, tags: tagsFor(r, met.swapped) }).catch(() => {});
+    if ((r.tags || r.look) && k && met) await api.post("/api/films/names", { key, ...tagsFor(r, met.swapped), look: r.look }).catch(() => {});
     Object.assign(one, { key, own: true, d, view: k?.view ?? null, state: "kept" });
     // The player's own recording, found by its time: nothing to add. A file the disk does not have cannot be shown again.
     if (k && file.id && d.video?.id !== file.id) {

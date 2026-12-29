@@ -19,7 +19,7 @@ import { stagesWithPlan } from "./film_plan.js";
 import { nameTag } from "../name_tag.js";
 import { stageNo } from "../plans.js";
 import { weakList } from "./prep.js";
-import { board, chips, eightNow, feedNow, nowOf } from "./match_now.js";
+import { board, chips, eightNow, feedNow, nextNow, nowOf } from "./match_now.js";
 import { inks, modeOf } from "./stream_board.js";
 import { videoTabs } from "./video_tabs.js";
 
@@ -88,7 +88,7 @@ function watching(ctx, box, again) {
   }
 
   function page(s, m) {
-    const b = m === "read" ? board() : null, just = chips(), table = eightNow(), feed = feedNow(LINES), time = h("div", { class: "sm-time" }), rule = h("span", { class: "tag-pill" }), clock = h("span", { class: "sm-clock num" }), tip = h("p", { class: "sm-tip", role: "status", hidden: true });
+    const b = m === "read" ? board() : null, coming = m === "next" ? nextNow() : null, just = chips(), table = eightNow(), feed = feedNow(LINES), time = h("div", { class: "sm-time" }), rule = h("span", { class: "tag-pill" }), clock = h("span", { class: "sm-clock num" }), tip = h("p", { class: "sm-tip", role: "status", hidden: true });
     const name = (i) => h("input", { class: "input sm-name", value: s.set[i ? "b" : "a"], maxlength: "40", placeholder: t(i ? "stream.teamB" : "stream.teamA"), "aria-label": t(i ? "stream.teamB" : "stream.teamA"), onChange: () => nameTeams(names[0].value.trim(), names[1].value.trim()) }), names = [name(0), name(1)];
     const solo = s.follow.kind === "player", score = s.report?.score ?? [0, 0], box1 = h("section", { class: "card sm-live" });
     const ask = s.which[0], title = !solo ? h("div", { class: "sm-teams" }, names[0], h("strong", { class: "sm-score num", "aria-label": t("stream.score") }, `${score[0]} – ${score[1]}`), names[1])
@@ -96,7 +96,7 @@ function watching(ctx, box, again) {
         ask ? h("div", { class: "sm-which" }, h("strong", {}, t("pro.which", { name: s.follow.name || t("stream.someone") })), h("div", {}, ask.weapons.map((id, k) => h("button", { type: "button", "aria-label": guns.get(id)?.weaponName ?? String(k + 1), onClick: () => thisOne(ask.key, k) }, weaponIcon(guns.get(id)?.weaponImg ?? null, guns.get(id)?.weaponName ?? "?", 40))))) : null];
     const plain = { search: ["zoom", "search"], wait: ["play", "wait"], still: ["pause", "still"] }[m];
     mount(box1, title,
-      b ? [b.el, just.el, h("div", { class: "sm-under" }, rule, clock, solo ? null : h("button", { type: "button", class: "btn-small", onClick: swapSides }, t("stream.swap")))] : h("div", { class: "sm-plain", role: "status" }, h("span", { class: "lw-sign", "aria-hidden": "true" }, glyph(plain[0], 34)), h("div", {}, h("h2", {}, t(`stream.${plain[1]}`)), h("p", { class: "muted" }, t(`stream.${plain[1]}Help`)))),
+      b ? [b.el, just.el, h("div", { class: "sm-under" }, rule, clock, solo ? null : h("button", { type: "button", class: "btn-small", onClick: swapSides }, t("stream.swap")))] : coming ? coming.el : h("div", { class: "sm-plain", role: "status" }, h("span", { class: "lw-sign", "aria-hidden": "true" }, glyph(plain[0], 34)), h("div", {}, h("h2", {}, t(`stream.${plain[1]}`)), h("p", { class: "muted" }, t(`stream.${plain[1]}Help`)))),
       time);
     const show = h("label", { class: "sm-all" }, h("input", { type: "checkbox", checked: all, onChange: (e) => {
       all = e.target.checked;
@@ -130,6 +130,7 @@ function watching(ctx, box, again) {
           said.dataset.met = met;
           mount(said, x.own.slice(-OWNS).reverse().map((m) => h("div", { class: "sm-own" }, h("span", { class: "tag-pill win" }, t("live.yours")), h("a", { href: `#/match/${encodeURIComponent(m.key)}`, title: t("stream.own") }, [t(`rulesShort.${m.rule}`), m.stage, fmtDateTime(m.playedAt, L())].join(" · ")), replayLine(m))), x.short ? h("p", { class: "muted small-note" }, t("stream.short")) : null);
         }
+        if (coming && x.next) coming.set({ ...x.next, stage: maps.get(x.next.stage) ?? null }, words(x, { weapons: [] }).team);
         if (!b || !c) return;
         const f = c.flip && !solo ? flip(c.film) : c.film;
         for (const [k, v] of Object.entries(inks(f))) box.style.setProperty(k, v);
@@ -140,7 +141,7 @@ function watching(ctx, box, again) {
         table.set(c, guns, f.len);
         if (performance.now() - drawn > STRIP) {
           drawn = performance.now();
-          mount(time, timeline(asMatch(f, c.weapons, guns, c.names), -1));
+          mount(time, timeline(asMatch(f, c.weapons, guns, c.names, "draw", c.tags), -1));
         }
       },
       tick() {
@@ -169,10 +170,10 @@ function watching(ctx, box, again) {
 }
 
 /** A film as the pages of the films want it: eight places without names, each with its weapon. */
-export function asMatch(film, weapons, guns, names = null, outcome = "draw") {
+export function asMatch(film, weapons, guns, names = null, outcome = "draw", tags = null) {
   return { film, outcome, own: false, views: [], duration: film.len, players: Array.from({ length: 8 }, (_, ord) => {
     const w = guns.get(weapons[ord]);
-    return { ord, team: film.who.indexOf(ord) < 4 ? "us" : "them", isSelf: false, name: names?.[ord] || "", weaponId: weapons[ord] ?? "", weaponName: w?.weaponName ?? "?", weaponImg: w?.weaponImg ?? null, role: w?.role ?? null, special: w?.special ?? null };
+    return { ord, team: film.who.indexOf(ord) < 4 ? "us" : "them", isSelf: false, name: names?.[ord] || "", ...(!names?.[ord] && tags?.[ord] ? { tag: tags[ord] } : {}), weaponId: weapons[ord] ?? "", weaponName: w?.weaponName ?? "?", weaponImg: w?.weaponImg ?? null, role: w?.role ?? null, special: w?.special ?? null };
   }) };
 }
 

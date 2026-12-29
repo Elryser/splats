@@ -13,7 +13,7 @@ import { armoury } from "../film_scan.js";
 import { cast, found, moments, timeline, told } from "./film_parts.js";
 import { eyesBar } from "./film_views.js";
 import { liveSetup } from "./live_setup.js";
-import { board, chips, eightNow, feedNow } from "./match_now.js";
+import { board, chips, eightNow, feedNow, nextNow } from "./match_now.js";
 import { asMatch } from "./stream.js";
 import { inks } from "./stream_board.js";
 import { videoTabs } from "./video_tabs.js";
@@ -39,7 +39,7 @@ export async function render(root, ctx) {
     if (next.mode === "watch" && !next.scene && next.n !== null && next.n === before?.scene?.n) next.scene = before.scene;
     s = next;
     got = performance.now();
-    if (!before || before.mode !== s.mode || before.obs !== s.obs || before.kept !== s.kept || before.on !== s.on || before.match?.key !== s.match?.key || (before.guesses?.length ?? 0) !== (s.guesses?.length ?? 0)) draw();
+    if (!before || before.mode !== s.mode || before.obs !== s.obs || before.kept !== s.kept || before.on !== s.on || before.match?.key !== s.match?.key || (before.guesses?.length ?? 0) !== (s.guesses?.length ?? 0) || !before.next !== !s.next) draw();
     else now?.state();
   }
   async function ask() {
@@ -56,6 +56,12 @@ export async function render(root, ctx) {
     now?.stop?.();
     now = null;
     if (s.mode === "watch") return (now = match(ctx, body, () => s, time, pc, (key) => say("/choose", { key })));
+    // Who plays the match that comes (1.9.8).
+    const coming = s.next ? nextNow() : null, side = (i) => t(i ? "now.right" : "now.left");
+    if (coming) {
+      coming.set(s.next, side);
+      now = { tick() {}, state: () => s.next && coming.set(s.next, side) };
+    }
     const plain = (name, icon, ...more) => h("section", { class: ["card lw-plain", s.mode] }, h("span", { class: "lw-sign", "aria-hidden": "true" }, glyph(icon, 40)), h("div", { role: "status" }, h("h2", {}, t(`live.${name}`)), h("p", { class: "muted" }, t(`live.${name}Help`))), more);
     const kept = s.kept && pc && s.mode !== "play" ? h("section", { class: "card lw-kept" }, h("p", {}, h("strong", {}, t("live.kept"))), h("button", { type: "button", class: "btn-small primary", onClick: async (e) => {
       e.target.disabled = true;
@@ -63,7 +69,7 @@ export async function render(root, ctx) {
       if (r?.key) ctx.navigate(`#/watch/${r.key}`);
     } }, t("live.keep"))) : null;
     // A match being played takes one line, never the page: nothing of it is shown.
-    const state = s.mode === "play" ? h("p", { class: "lw-line muted", role: "status" }, t("live.playLine"), pc ? h("button", { type: "button", class: "btn-small", onClick: () => say("/say") }, t("live.replay")) : null)
+    const state = coming ? h("section", { class: "card" }, coming.el) : s.mode === "play" ? h("p", { class: "lw-line muted", role: "status" }, t("live.playLine"), pc ? h("button", { type: "button", class: "btn-small", onClick: () => say("/say") }, t("live.replay")) : null)
       : PLAIN.includes(s.mode) ? {
         no_obs: () => plain(s.obs === "bad_password" ? "badPassword" : "noObs", "studio", pc ? h("a", { class: "btn-small", href: "#/studio/obs" }, t("live.link")) : null),
         no_picture: () => plain("noPicture", "mute"), idle: () => plain("idle", "play"),
@@ -119,7 +125,7 @@ function match(ctx, body, get, time, pc, choose) {
     feed.set(c, { all: false, team: team(c), name: name(c), guns });
     if (performance.now() - drawn > STRIP && !along) {
       drawn = performance.now();
-      mount(strip, timeline(asMatch(c.film, c.weapons, guns, c.names), -1));
+      mount(strip, timeline(asMatch(c.film, c.weapons, guns, c.names, "draw", c.tags), -1));
     }
   }
   function tick() {

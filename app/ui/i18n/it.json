@@ -6315,5 +6315,12 @@
     "free": "{team}: obiettivo perso",
     "free_clams": "{team}: canestro avversario chiuso",
     "lead": "{team}: in vantaggio"
+  },
+  "next": {
+    "title": "Prossima partita",
+    "foe": "Contro di te: {n}",
+    "mate": "Con te: {n}",
+    "known": "Giocatori già incontrati: {n}",
+    "soon": "La partita sta per iniziare."
   }
 }

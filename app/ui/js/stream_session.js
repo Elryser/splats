@@ -38,11 +38,12 @@ const session = {
   /** @type {StreamReader | null} */ reader: null,
   /** @type {{ id: string, a: string, b: string, at: number } | null} */ set: null,
   /** The match on the picture: its film so far. @type {any} */ cur: null,
+  /** Who plays the match that comes, as its banners have just said (1.9.8). @type {{ tags: any[], names: (string | null)[] | null, met: any[] | null, stage: number | null, rule: string | null } | null} */ next: null,
   /** What the engine says of the set: its score, its matches, both teams. @type {any} */ report: null,
   /** The player's own matches met on the way, with their replay codes. @type {any[]} */ own: [],
   /** A match seen for too short a time to be kept. */ short: false,
 };
-let last = null, swapped = null, guns = null, called = { of: null, n: 0, names: null }, art = null, timers = [], kept = [], work = Promise.resolve();
+let last = null, swapped = null, guns = null, called = { of: null, n: 0, names: null, tags: null, rule: null }, art = null, timers = [], kept = [], work = Promise.resolve();
 /** Who won each match, as the judges showed it (1.9.7): 0 for the places 0 to 3. @type {(0 | 1 | null)[]} */
 let verdicts = [];
 const watchers = new Set();
@@ -82,7 +83,7 @@ export function stopStream() {
 function ended() {
   for (const t of timers) clearInterval(t);
   timers = [];
-  session.cur = null;
+  session.cur = session.next = null;
   session.reader = null;
   tell();
 }
@@ -131,6 +132,24 @@ export function swapSides() {
   tell();
 }
 
+/** The banners before a match: asked about once they are there, and again when more pictures have made them clearer. @type {{ of: any, n: number, names: any, met: any, rule: any }} */
+let lines = { of: null, n: 0, names: null, met: null, rule: null };
+/** How long they are shown while the match does not come, in seconds. */
+const COMING = 60;
+/** @param {any} w the watcher */
+function soon(w) {
+  const l = w.lineup;
+  if (!l || performance.now() / 1000 - l.at > COMING) return null;
+  const i = w.done.length;
+  if (lines.of !== i || l.n > lines.n) {
+    const had = lines.of === i ? lines : null, mine = lines = { of: i, n: l.n, names: had?.names ?? null, met: had?.met ?? null, rule: had?.rule ?? null };
+    api.post("/api/films/names", { tags: l.pics, met: true, look: l.mode }).then((x) => {
+      if (lines === mine) Object.assign(mine, { names: x.names, met: x.met, rule: x.rule ?? mine.rule }), beat();
+    }, () => {});
+  }
+  return { tags: l.pics, names: lines.names, met: lines.met, stage: grounds[i]?.no ?? null, rule: lines.rule };
+}
+
 let told = 0;
 /** Each picture sets the pace, or a clock when none comes: the browser may let the timers of a hidden page run once a minute only. */
 function beat() {
@@ -150,8 +169,10 @@ async function follow() {
       session.cur = null;
       guns = swapped = null;
     }
+    session.next = r && r === session.reader && !w?.cur ? soon(w) : null;
     return tell();
   }
+  session.next = null;
   const m = w.cur, n = m?.rows.length ?? 0;
   if (guns?.of !== m) guns = { of: m, step: 0, list: Array(8).fill(null) };
   if (pics && n >= (GUNS[guns.step] ?? Infinity)) {
@@ -161,14 +182,23 @@ async function follow() {
   }
   const turf = isTurf(raw), made = filmOfAny({ ...raw, eyes: null, charge: r.fine ? raw.charge : null }, { turf, guns: guns.list, art: pics ?? new Map() }), rule = ruleSeen(raw);
   if (!made) return tell();
-  // The map was opened: whose names are known on this PC (1.9.6).
-  if (called.of !== m) called = { of: m, n: 0, names: null };
-  if (w.cards.list.size > called.n) {
-    called.n = w.cards.list.size;
-    const mine = called, tags = tagsOf({ cards: w.cards }, made.film, null, made.L);
-    if (tags) api.post("/api/films/names", { tags }).then((x) => (mine.names = x.names), () => {});
+  // The banners said who plays, or the map was opened: whose names are known on this PC (1.9.6).
+  const heard = w.cards.list.size + (w.cards.lineup ? 1 : 0);
+  if (called.of !== m) called = { of: m, n: 0, names: null, tags: null, rule: null };
+  // The counters have said the mode: the way its name is written is known for the next time.
+  if (rule && w.cards.mode && called.rule !== rule) {
+    called.rule = rule;
+    api.post("/api/films/names", { look: w.cards.mode, rule }).catch(() => {});
   }
-  session.cur = { film: made.film, L: made.L, weapons: guns.list, names: called.names, stage: grounds[w.done.length]?.no ?? null, rule, flip: swapped ?? crossed(guns.list, last), list: situations(made.film, { live: true, rule, roles: guns.list.map((id) => shelf?.weapons.find((x) => x.weaponId === id)?.role ?? null) }) };
+  if (heard > called.n) {
+    called.n = heard;
+    const mine = called, seen = tagsOf({ cards: w.cards }, made.film, null, made.L);
+    if (seen) {
+      mine.tags = seen.tags;
+      api.post("/api/films/names", seen).then((x) => (mine.names = x.names), () => {});
+    }
+  }
+  session.cur = { film: made.film, L: made.L, weapons: guns.list, names: called.names, tags: called.tags, stage: grounds[w.done.length]?.no ?? null, rule, flip: swapped ?? crossed(guns.list, last), list: situations(made.film, { live: true, rule, roles: guns.list.map((id) => shelf?.weapons.find((x) => x.weaponId === id)?.role ?? null) }) };
   tell();
 }
 
@@ -222,11 +252,11 @@ async function keep(raw, i) {
   session.short = !made || made.film.check.covered < SEEN || made.len < SHORT;
   if (session.short) return tell();
   const { film, len, who } = made, deaths = film.down.map((l) => l.length), old = kept[i];
-  const told = await api.post("/api/films/recognise", { like, deaths, len, turf }).catch(() => ({ found: [], sure: false })), tags = tagsOf(raw, film, raw.turns ? null : who, made.L), gear = raw.cards.stuff(raw.turns ? null : who, stuff);
+  const told = await api.post("/api/films/recognise", { like, deaths, len, turf }).catch(() => ({ found: [], sure: false })), seen = tagsOf(raw, film, raw.turns ? null : who, made.L), tags = seen?.tags ?? null, gear = raw.cards.stuff(raw.turns ? null : who, stuff);
   if (told.sure) {
     const key = told.found[0].key, d = await api.get(`/api/film/${encodeURIComponent(key)}`).catch(() => null), own = d && !d.film ? settle({ ...raw, eyes: null }, d, (k, p) => like[k]?.[p.weaponId] ?? null, true) : null;
     if (own) await api.post(`/api/film/${encodeURIComponent(key)}`, { film: own }).catch(() => {});
-    if (tags) await api.post("/api/films/names", { key, tags: tagsFor({ tags }, told.found[0].swapped) }).catch(() => {});
+    if (seen) await api.post("/api/films/names", { key, ...tagsFor(seen, told.found[0].swapped), look: raw.cards.mode }).catch(() => {});
     if (!session.own.some((x) => x.key === key)) session.own.push(told.found[0]);
     return tell();
   }

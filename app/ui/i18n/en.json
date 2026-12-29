@@ -6315,5 +6315,12 @@
     "free": "{team}: objective lost",
     "free_clams": "{team}: opponents' basket closed",
     "lead": "{team} takes the lead"
+  },
+  "next": {
+    "title": "Next match",
+    "foe": "Against you: {n}",
+    "mate": "With you: {n}",
+    "known": "Players you have met: {n}",
+    "soon": "The match is about to start."
   }
 }

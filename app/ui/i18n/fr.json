@@ -6315,5 +6315,12 @@
     "free": "{team} : objectif perdu",
     "free_clams": "{team} : panier d'en face refermé",
     "lead": "{team} passe devant"
+  },
+  "next": {
+    "title": "Prochain match",
+    "foe": "Contre toi : {n}",
+    "mate": "Avec toi : {n}",
+    "known": "Joueurs déjà croisés : {n}",
+    "soon": "Le match va commencer."
   }
 }

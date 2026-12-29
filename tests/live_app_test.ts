@@ -8,6 +8,7 @@ import { STRIP } from "../app/ui/js/vision/hud.js";
 import { draw, type Place } from "./vision_draw.ts";
 import { deaths, type Film } from "../app/ui/js/vision/facts.js";
 import { join } from "node:path";
+import { Cards } from "../app/ui/js/vision/names.js";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -68,11 +69,18 @@ Deno.test("live, in the app: the film and the moments of a match arrive with it;
   const path = join(dir, "Replay 1.mp4"), other = join(dir, "Replay 2.mp4"), mine = join(dir, "à moi.mp4");
   await Deno.writeFile(path, mp4(20)), await Deno.writeFile(other, mp4(20)), await Deno.writeFile(mine, mp4(9));
   repo.setMeta("liveClips", JSON.stringify([{ path, id: "0123456789abcdef01", at: Date.now(), size: 156, key: null }, { path: other, id: "0123456789abcdef02", at: Date.now() - 25 * 3600_000, size: 156, key: null }]));
+  // The banners were seen before it (1.9.8): eight pictures of names, each as wide as nobody else's.
+  const pics = seats.map((_, k) => ({ w: 50 + k, px: btoa(String.fromCharCode(...new Uint8Array(Math.ceil(((50 + k) * 26) / 4)).map((_, i) => (i * 37 + k * 11) % 251))) }));
+  Object.assign(raw, { cards: Object.assign(new Cards(), { lineup: pics }), words: [] });
   // Saved 40 s into the match, then 8 s into it: the twelve seconds before the match stay out.
   app.live.live.aside.push({ raw, zeroAt: Date.parse(m.playedAt) + L * 1000 + 4000, clips: [{ path, at: 1000 - L + 40 }, { path: other, at: 1000 - L + 8 }, { path: mine, at: 1000 }] });
   assertEquals(await app.live.onMatches(acc, [repo.allMatches({ accountId: acc }).find((x) => x.key !== m.key)!.key]), []);
   assertEquals(await app.live.onMatches(acc, [m.key]), [m.key]);
   const kept = repo.film(acc, m.key)!, film = kept.film as Film, d = (await ask(`/api/film/${m.key}`)).d;
+  const learned = new Map(repo.namePics().map((x) => [x.w, x.name]));
+  assertEquals(pics.map((p) => learned.get(p.w)), film.who.map((ord) => seats.find((s) => s.ord === ord)!.name), "how the game writes these names is known from now on");
+  const said = (await ask("/api/films/names", { body: { tags: pics, met: true } })).d as { names: (string | null)[]; met: ({ n: number; won: number; lost: number } | null)[] };
+  assertEquals([said.names.length, said.met.length, said.met.every((x, k) => (x === null) === !said.names[k] || (x && x.n > 0))], [8, 8, true]);
   assertEquals([kept.via, deaths(film).length, d.views.length], ["obs", seats.reduce((n, s) => n + (s.deaths ?? 0), 0), 2]);
   assertEquals((repo.filmExtra(acc, m.key, "views") as FilmView[]).map((v) => [v.id.at(-1), v.who, v.segs, v.clip]), [["1", me, [[0, 20, 20]], true], ["2", me, [[12, 20, 0]], true]]);
   assertEquals([(await ask("/api/videos/0123456789abcdef01")).d.length, (await ask("/api/videos/0123456789abcdef0f")).status], [156, 404]);
