@@ -64,6 +64,7 @@ import { forecast } from "./analyze/forecast.ts";
 import { SET_GAP_MIN } from "./team/sets.ts";
 import type { Speaker } from "./news/deepcut.ts";
 import { Studio } from "./studio/service.ts";
+import { Journal } from "./diag/journal.ts";
 import { VideoShelf } from "./film/videos.ts";
 import { LiveApp } from "./film/live_app.ts";
 import { knownNames } from "./studio/studio_api.ts";
@@ -248,6 +249,8 @@ export type App = {
   shelf: VideoShelf;
   /** The game read while it is on screen, through OBS (1.9.5). */
   live: LiveApp;
+  /** What was read on a stream or in OBS, for the support zip (1.9.8). */
+  journal: Journal;
   /** One sentence the player asked for, aloud (1.9.5). */
   speak(text: string): void;
   /** The phone server (set by startServer). */
@@ -746,6 +749,7 @@ export async function createApp(
     studio: null as unknown as Studio, // just below: they need the app
     live: null as unknown as LiveApp,
     shelf: new VideoShelf(),
+    journal: new Journal(paths.logs),
     micro: null as unknown as Micro,
     bot: null as unknown as Bot,
     updatedFrom: () => repo.getMeta("updatedFrom"),

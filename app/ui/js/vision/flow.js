@@ -8,6 +8,8 @@ const LOOSE = 0.55, TIGHT = 0.15, TOLD = 4;
 const FASTEST = 3.2, SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 /** Pictures that agree with each other before the clock is believed to have jumped, over how long, and how old they may be. */
 const TIMES = 3, OVER = 0.3, OLD = 4;
+/** A digit misread is misread as long as it shows (1.9.8): the clock is only a few seconds away once it has changed there, or stood there for longer than a digit does. */
+const NEAR = 10, STOOD = 1.4;
 /** Without the clock for this long, a clock at its start is another match. */
 const GONE = 9;
 /** What the clock shows at the start of a match. */
@@ -92,7 +94,13 @@ export class Flow {
     const last = this.odd.at(-1);
     if (last && !(last.sec - sec >= 0 && last.sec - sec <= (wall - last.wall) * FASTEST + 1)) this.odd = [];
     this.odd.push({ wall, sec });
-    if (this.odd.length < TIMES || wall - this.odd[0].wall < OVER) return null;
+    const since = wall - this.odd[0].wall;
+    if (this.odd.length < TIMES || since < OVER || (Math.abs(before - sec) <= NEAR && this.odd[0].sec === sec && since < STOOD)) {
+      // Not believed yet: the match goes on meanwhile.
+      this.t = next;
+      this.lost += dt;
+      return null;
+    }
     const start = STARTS.includes(sec) || STARTS.includes(this.odd[0].sec), back = sec > before;
     if ((same && !same()) || (back && start && this.lost + (wall - this.odd[0].wall) > GONE)) {
       this.open(sec);

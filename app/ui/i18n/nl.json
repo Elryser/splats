@@ -6338,5 +6338,43 @@
     "reach": "binnen bereik",
     "away": "verder weg",
     "ago": "{n} s geleden"
+  },
+  "order": {
+    "title": "Nu doen",
+    "none": "Niemand meer aan de overkant, jullie hebben {sec} s.",
+    "more": "{us} tegen {them}, jullie hebben {sec} s.",
+    "less": "{us} tegen {them}. {who} is over {sec} s terug.",
+    "end": "Nog {sec} s.",
+    "ready": "Speciale wapens klaar: {who}.",
+    "theirs": "Speciale wapens klaar aan de overkant: {n}.",
+    "held": "Het doel is van hen.",
+    "holding": "Het doel is van jullie.",
+    "even": "Aan beide kanten evenveel.",
+    "take": {
+      "zones": "Pak nu de zone.",
+      "tower": "Nu op de toren.",
+      "rainmaker": "Pak de Bazookarper en ga vooruit.",
+      "clams": "Ga erin en scoor nu.",
+      "turf": "Verf meteen hun kant."
+    },
+    "push": {
+      "zones": "Schuif op en houd ze weg van de zone.",
+      "tower": "Eén op de toren, de rest maakt de weg vrij.",
+      "rainmaker": "Begeleid de drager tot het einde.",
+      "clams": "Gooi alle schelpen erin voor ze terug zijn.",
+      "turf": "Schuif op en houd ze in hun basis."
+    },
+    "back": "Trek terug, geen duels, en ga samen weer.",
+    "wait": "Houd tot dan afstand.",
+    "together": "Zet ze na elkaar in en ga samen naar binnen.",
+    "spread": "Ga uit elkaar en houd een uitweg.",
+    "retake": "Bereid samen de herovering voor, eerst een speciaal wapen.",
+    "hold": "Bewaak de ingangen, maar één op het doel.",
+    "ink": "Verf om je speciale wapens te laden en blijf in leven.",
+    "all": "Iedereen naar het doel.",
+    "clock": "Jullie staan voor: blijf in leven, de tijd werkt voor jullie.",
+    "after": "Wat dit gevecht over beide teams zegt",
+    "nothing": "Niets duidelijks om te verbeteren in dit gevecht.",
+    "open": "Gevecht in detail bekijken"
   }
 }

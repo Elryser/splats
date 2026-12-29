@@ -1,5 +1,5 @@
 import { assert_, assertEquals } from "./_assert.ts";
-import { drawTop, type Look, type Mode, type Place, type Shot } from "./vision_draw.ts";
+import { drawRail, drawTop, type Look, type Mode, type Place, type Shot } from "./vision_draw.ts";
 import { STRIP } from "../app/ui/js/vision/hud.js";
 import { RAIL } from "../app/ui/js/vision/rail.js";
 import { fitted, Under } from "../app/ui/js/vision/under.js";
@@ -51,8 +51,31 @@ Deno.test("the game's place in a window is put right by its line, and left alone
     const was = { w: real.w / (1 + z), x: 0, y: 0 };
     was.x = real.x - ((dx - 640 * z) * was.w) / 1280;
     was.y = real.y - ((dy - 103.5 * z) * was.w) / 720;
-    const now = fitted(was, { v: 0.8, z, dx, dy })!;
+    const now = fitted(was, { v: 0.8, z, dx, dy, ends: 90, here: 12 })!;
     for (const [x, y] of [[0, 0], [640, 103], [1280, 720]]) assert_(Math.hypot(...on(now, x, y).map((v, i) => v - on(real, x, y)[i])) < 0.05, JSON.stringify([z, dx, dy, x, y]));
   }
-  assertEquals([fitted(real, { v: 0.8, z: 0.001, dx: 0.3, dy: 0 }), fitted(real, { v: 0.45, z: 0.02, dx: 0, dy: 0 }), fitted(real, null)], [null, null, null]);
+  assertEquals([fitted(real, { v: 0.8, z: 0.001, dx: 0.3, dy: 0, ends: 90, here: 88 }), fitted(real, { v: 0.45, z: 0.02, dx: 0, dy: 0, ends: 90, here: 12 }), fitted(real, null)], [null, null, null]);
+  // Black dots in the middle of the line and light ones at its ends agree on a place that is not the right one: the ring at one end is not there. Read on a real match.
+  assertEquals([fitted(real, { v: 0.68, z: -0.021, dx: 4.8, dy: -1, ends: -46, here: 29 }), fitted(real, { v: 0.78, z: 0.01, dx: -3.1, dy: 0, ends: 8, here: 92 })], [null, null]);
+});
+
+Deno.test("the rings at the two ends say whether the line is where it is said to be", () => {
+  for (const mode of ["tower", "rainmaker"] as Mode[]) for (const [shot, moves] of [[{}, false], [{ z: 0.012, dx: 0.6 }, true], [{ z: -0.015, dx: -1, dy: 1 }, true]] as [Shot, boolean][]) {
+    const u = new Under();
+    for (let i = 0; i < 8; i++) {
+      const crop = drawTop(mode, { sec: 280 - i, places: UP, seed: i * 7 + 2 }, shot);
+      u.add(i / 4, crop(STRIP), crop(RAIL));
+    }
+    const { fit } = u.say(), now = fitted({ x: 0, y: 0, w: 1 }, fit);
+    assert_(!!fit && fit.ends > 30 && !!now === moves, JSON.stringify([mode, shot, fit, now]));
+  }
+});
+
+Deno.test("Rainmaker has a goal on each side: what looks like one on a single side of the line says nothing yet", () => {
+  const after = (n: number, o: Parameters<typeof drawRail>[1]) => {
+    const u = new Under();
+    for (let i = 0; i < n; i++) u.add(i / 4, drawTop("tower", { sec: 280 - i, places: UP, seed: i * 7 + 2 }, {})(STRIP), drawRail([100, 100], { seed: i * 7 + 5, ...o }));
+    return u.say().mode;
+  };
+  assertEquals([after(6, { goalsAt: 148 }), after(6, {}), after(6, { goalsAt: 148, only: 1 }), after(20, { goalsAt: 148, only: 1 })], ["rainmaker", "tower", null, "rainmaker"]);
 });

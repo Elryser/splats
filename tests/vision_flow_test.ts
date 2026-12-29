@@ -58,3 +58,19 @@ Deno.test("overtime: the clock stays at 0:00 and time goes on", () => {
   assertEquals(r.jumps, ["new 0"]);
   assert_(Math.abs(r.out.at(-1)!.t! - r.out.at(-1)!.m!) < 1);
 });
+
+Deno.test("a digit misread as long as it shows does not wind the match back (1.9.8)", () => {
+  // 2:40 read as 2:46, then 2:30 as 2:36, one second each.
+  const r = run((w) => 100 + w, 60, { bad: (_, sec) => (sec === 160 || sec === 150 ? sec + 6 : sec) });
+  assertEquals(r.jumps, ["new 0"]);
+  assert_(r.off(1, 60) < 0.8, String(r.off(1, 60)));
+  assertEquals(r.out.some((x) => x.again), false);
+});
+
+Deno.test("five seconds back or ahead with an arrow key: followed within two seconds, on pause as well (1.9.8)", () => {
+  const r = run((w) => (w < 30 ? 60 + w : w < 50 ? 55 + w : 60 + w), 70);
+  assertEquals(r.jumps.map((x) => x.split(" ")[0]), ["new", "back", "ahead"]);
+  assert_(r.off(32.2, 50) < 1.2 && r.off(52.2, 70) < 1.2, `${r.off(32.2, 50)} ${r.off(52.2, 70)}`);
+  const still = run((w) => (w < 30 ? 60 + w : 84.5), 40);
+  assertEquals(still.jumps.map((x) => x.split(" ")[0]), ["new", "back"]);
+});

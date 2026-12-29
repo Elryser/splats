@@ -6338,5 +6338,43 @@
     "reach": "in Reichweite",
     "away": "weiter weg",
     "ago": "vor {n} s"
+  },
+  "order": {
+    "title": "Jetzt zu tun",
+    "none": "Drüben steht niemand mehr, ihr habt {sec} s.",
+    "more": "{us} gegen {them}, ihr habt {sec} s.",
+    "less": "{us} gegen {them}. {who} ist in {sec} s zurück.",
+    "end": "Noch {sec} s.",
+    "ready": "Spezialwaffen bereit: {who}.",
+    "theirs": "Spezialwaffen drüben bereit: {n}.",
+    "held": "Das Ziel gehört ihnen.",
+    "holding": "Das Ziel gehört euch.",
+    "even": "Auf beiden Seiten gleich viele.",
+    "take": {
+      "zones": "Holt euch jetzt die Zone.",
+      "tower": "Jetzt auf den Turm.",
+      "rainmaker": "Schnappt euch den Goldfisch und los.",
+      "clams": "Rein und jetzt punkten.",
+      "turf": "Färbt sofort ihre Seite ein."
+    },
+    "push": {
+      "zones": "Rückt vor und haltet sie von der Zone fern.",
+      "tower": "Einer auf den Turm, die anderen machen den Weg frei.",
+      "rainmaker": "Begleitet den Träger bis ans Ziel.",
+      "clams": "Werft alle Muscheln rein, bevor sie zurück sind.",
+      "turf": "Rückt vor und haltet sie in ihrer Basis."
+    },
+    "back": "Zurückziehen, keine Duelle, dann gemeinsam los.",
+    "wait": "Bis dahin auf Abstand halten.",
+    "together": "Setzt sie nacheinander ein und geht gemeinsam rein.",
+    "spread": "Verteilt euch und haltet einen Ausweg offen.",
+    "retake": "Bereitet den Gegenstoß gemeinsam vor, erst eine Spezialwaffe.",
+    "hold": "Bewacht die Zugänge, nur einer am Ziel.",
+    "ink": "Färbt, um die Spezialwaffen zu laden, und bleibt am Leben.",
+    "all": "Alle zum Ziel.",
+    "clock": "Ihr führt: am Leben bleiben, die Uhr spielt für euch.",
+    "after": "Was dieser Kampf über beide Teams sagt",
+    "nothing": "Nichts Klares zu verbessern in diesem Kampf.",
+    "open": "Kampf im Detail ansehen"
   }
 }

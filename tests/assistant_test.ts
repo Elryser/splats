@@ -18,7 +18,7 @@ import { callings, isForIt } from "../voice/ear.ts";
 import { Figures } from "../voice/figures.ts";
 import { figureOf, fromEnglish, SPEECH, speechOf, tell } from "../voice/langs.ts";
 import { type Meant, Mind } from "../voice/mind.ts";
-import { Pages } from "../voice/pages.ts";
+import { Pages, TOUR } from "../voice/pages.ts";
 import { phrases } from "../voice/phrases.ts";
 import { between, cut, list, type Named, sentences, shortNames, simple, type Speech, spoken, Understanding, units, wakeWords, ways } from "../voice/understand.ts";
 import { dict } from "../app/i18n_server.ts";
@@ -528,6 +528,24 @@ Deno.test("what the pages show is read, and can be asked for", async () => {
       await server.close();
     }
     void now;
+  });
+});
+
+Deno.test("every page of the tour can be read: none asks for what the reader does not have (1.9.8)", async () => {
+  await withApp(async (app) => {
+    await app.saveSettings({ lang: "fr-FR", micro: { ...app.settings().micro, coach: 0 } });
+    const server = await startServer({ app, basePort: 47885 }), pages = new Pages({ base: () => `http://127.0.0.1:${server.port}`, lang: () => "fr-FR", log: app.log }), bad: string[] = [];
+    try {
+      const last = app.repo.allMatches({ accountId: app.accountId! }).at(-1)!;
+      for (const page of TOUR(last.key, null)) {
+        const seen = await pages.tour(page).catch((e) => void bad.push(`${page}: ${String(e).split("\n")[0]}`));
+        if (seen && !seen.some((x) => x.blocks.length)) bad.push(`${page}: nothing on it`);
+      }
+      assertEquals(bad, []);
+    } finally {
+      pages.close();
+      await server.close();
+    }
   });
 });
 

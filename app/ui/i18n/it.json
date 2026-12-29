@@ -6338,5 +6338,43 @@
     "reach": "a tiro",
     "away": "più lontano",
     "ago": "{n} s fa"
+  },
+  "order": {
+    "title": "Cosa fare ora",
+    "none": "Nessuno rimasto di fronte, avete {sec} s.",
+    "more": "{us} contro {them}, avete {sec} s.",
+    "less": "{us} contro {them}. {who} torna tra {sec} s.",
+    "end": "Mancano {sec} s.",
+    "ready": "Speciali pronte: {who}.",
+    "theirs": "Speciali pronte di fronte: {n}.",
+    "held": "L'obiettivo è loro.",
+    "holding": "L'obiettivo è vostro.",
+    "even": "Pari da entrambe le parti.",
+    "take": {
+      "zones": "Prendete la zona adesso.",
+      "tower": "Salite sulla torre adesso.",
+      "rainmaker": "Prendete il Bazookarp e avanzate.",
+      "clams": "Entrate e segnate adesso.",
+      "turf": "Inchiostrate subito il loro lato."
+    },
+    "push": {
+      "zones": "Avanzate e teneteli lontani dalla zona.",
+      "tower": "Uno sulla torre, gli altri aprono la strada.",
+      "rainmaker": "Scortate il portatore fino in fondo.",
+      "clams": "Mettete dentro tutte le vongole prima che tornino.",
+      "turf": "Avanzate e teneteli nella loro base."
+    },
+    "back": "Arretrate, niente duelli, e ripartite insieme.",
+    "wait": "Tenete a distanza fino ad allora.",
+    "together": "Lanciatele una dopo l'altra ed entrate insieme.",
+    "spread": "Allargatevi e tenete una via d'uscita.",
+    "retake": "Preparate insieme la riconquista, prima una speciale.",
+    "hold": "Controllate gli accessi, uno solo sull'obiettivo.",
+    "ink": "Inchiostrate per caricare le speciali e restate vivi.",
+    "all": "Tutti sull'obiettivo.",
+    "clock": "Siete avanti: restate vivi, il tempo gioca per voi.",
+    "after": "Cosa dice questa partita delle due squadre",
+    "nothing": "Niente di chiaro da correggere in questa partita.",
+    "open": "Vedi la partita nel dettaglio"
   }
 }

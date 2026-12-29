@@ -161,6 +161,13 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     const r = recognise(seen, knownMatches(app, acc)), loc = new Localizer(app.repo.lexicon(), app.settings().lang), by = new Map(app.repo.matchRows(acc, r.found.map((x) => x.key)).map((m) => [m.key, m]));
     return json({ sure: r.sure, found: r.found.map((x) => ({ ...x, ...recognised(app, by.get(x.key)!, loc) })) });
   }
+  // What the page of the streams saw, for the support zip (1.9.8).
+  if (p === "/api/watched/journal" && req.method === "POST") {
+    const { lines } = await body();
+    if (!Array.isArray(lines) || !lines.every((x) => typeof x === "string")) return json({ code: "bad_request" }, 400);
+    app.journal.add(lines.map((x) => `stream ${x}`));
+    return json({ ok: true });
+  }
   const setOne = /^\/api\/watched\/sets\/([\w-]{8,40})$/.exec(p);
   if (setOne) {
     if (req.method === "POST" && !changeSet(app.repo, acc, setOne[1], await body())) return json({ code: "not_found" }, 404);

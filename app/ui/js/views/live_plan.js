@@ -15,7 +15,7 @@ const inside = (list, s) => (list ?? []).some(([a, b]) => s >= a && s < b);
 /** @returns {{ el: HTMLElement, set: (c: any, film: any, o: { guns: Map<string, any>, name: (k: number) => string }) => void, tick: (sec: number) => void, stop: () => void }} */
 export function livePlan() {
   const v = planView({ label: t("where.title") }), near = h("div", { class: "lp-near" }), note = h("p", { class: "muted small-note", role: "status" }), el = h("section", { class: "card lp fp-in" }, h("h2", {}, t("where.title")), v.el, near, note, credit());
-  let key = "", info = null, cur = null, film = null, words = null, spots = null, told = "", said = 0, last = 0;
+  let key = "", info = null, mode = "", cur = null, film = null, words = null, spots = null, told = "", said = 0, last = 0;
   v.el.hidden = true;
 
   /** The plan of the stage, once it is known, in its mode; the two teams may have been swapped on the page. */
@@ -25,12 +25,13 @@ export function livePlan() {
     const shapes = await shapesOf(no, rule, i.rules[rule].states[0]).catch(() => null);
     if (mine !== key || !shapes) return;
     info = i;
+    mode = rule;
     v.el.hidden = false;
     v.load({ info, shapes, rule, turn: 0, ours });
     known();
     draw(last);
   }
-  const known = () => info && cur && (spots = new Spots({ film: cur.film, trails: cur.trails, line: info.line, base: info.rules[cur.rule].base, reach }));
+  const known = () => info && cur && (spots = new Spots({ film: cur.film, trails: cur.trails, line: info.line, base: info.rules[mode].base, reach }));
   const reach = (k) => rangeOn(info, words?.guns.get(cur.weapons[k])?.range) ?? 40;
   function draw(sec) {
     last = sec;

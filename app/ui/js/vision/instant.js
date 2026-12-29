@@ -105,6 +105,26 @@ export class Instant {
     this.leads = x < 0 || y < 0 || x === y ? null : x < y ? 0 : 1;
     this.may = { hold: this.holds, n: 0, lead: this.leads, m: 0 };
   }
+  /** The map hides the strip: its cards say who is down (1.9.8), two looks in a row as well. @param {(number | null)[]} dead of each place, null where nobody knows @param {number} t as the tracker counts it @param {any} m */
+  told(dead, t, m) {
+    if (m !== this.of || this.last === null || t < this.last) return;
+    this.last = t;
+    const at = t - m.zero, fell = dead.flatMap((d, k) => {
+      const e = this.each[k];
+      if (d === null) return [];
+      e.dead = d ? e.dead + 1 : 0;
+      e.up = d ? 0 : e.up + 1;
+      if (e.up > 1) this.down[k] = false;
+      if (e.dead < 2 || this.down[k]) return [];
+      const lost = this.ready[k];
+      this.down[k] = true;
+      this.ready[k] = false;
+      Object.assign(e, { shine: 0, dull: 0, top: 0, said: false });
+      return [/** @type {Moment} */ ({ id: "down", t: at, k, side: sideOf(k), ...(lost ? { lost } : {}) })];
+    });
+    for (const s of /** @type {const} */ ([0, 1])) if (fell.some((x) => x.side === s) && this.down.slice(s * 4, s * 4 + 4).every(Boolean)) fell.push({ id: "wipe", t: at, k: null, side: s });
+    if (fell.length) this.list = [...this.list, ...fell].sort((a, b) => a.t - b.t).slice(-MOST);
+  }
   /** A part seen again, or a pause: who is down and whose special is ready, and nothing new to tell. */
   seen(now) {
     if (this.last === null || Math.abs(now.t - this.last) > CUT) this.join(now);

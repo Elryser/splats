@@ -51,7 +51,9 @@ async function open({ base, uiUrl, lang }) {
   await i18n.setLang(lang);
   ctx = {
     api, status: await api.get("/api/status"), group: "x", weaponId: null, season: null, patch: "", weapons: null, seasons: null,
-    setGroup: (g) => (ctx.group = g), setWeapon: (id) => (ctx.weaponId = id), navigate: () => {}, refreshStatus: async () => {}, icon: new Proxy({}, { get: () => () => null }),
+    setGroup: (g) => (ctx.group = g), setWeapon: (id) => (ctx.weaponId = id), navigate: () => {}, refreshStatus: async () => {}, setLang: async () => {},
+    // The way from a match to the next one, and back to where one came from (1.9.4): here nobody goes anywhere.
+    swap: async () => {}, matchList: () => {}, origin: () => null, icon: new Proxy({}, { get: () => () => null }),
   };
 }
 

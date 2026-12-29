@@ -280,11 +280,11 @@ export class Reading {
   }
   private async ended(m: Over, stageId: string | null) {
     const acc = this.app.accountId, s = this.show();
-    if (!acc || !s || !this.wanted || s.scene === "end") return;
+    if (!acc || !s || !this.wanted || s.scene === "end") return void this.app.journal.note("obs", "not for the studio", { wanted: this.wanted, scene: s?.scene ?? null });
     // Shown again between two maps, it is on the score already, or the caster said it was none of them.
-    if (this.counted.some((c) => sameMatch(c.raw, m.raw) && (c.out || s.games.some((g) => (c.key ? g.key === c.key : g.at === c.at))))) return void (await this.rest(acc, s));
+    if (this.counted.some((c) => sameMatch(c.raw, m.raw) && (c.out || s.games.some((g) => (c.key ? g.key === c.key : g.at === c.at))))) return void (this.app.journal.note("obs", "already on the score"), await this.rest(acc, s));
     const art = await this.app.live.pictures(), like = await this.app.live.live.likes(m.raw), guns = like.map((l) => gunOf(l)), made = filmOfAny(m.raw, { turf: m.turf, guns, art });
-    if (!made) return;
+    if (!made) return void this.app.journal.note("obs", "too little of it", { from: m.raw.from, to: m.raw.to });
     const { film, len, who, L } = made, loc = new Localizer(this.app.repo.lexicon(), this.app.settings().lang), { tags, also } = namesOf({ cards: m.cards, words: m.commented ? [] : m.words }, { kills: film.eyes?.kills ?? [], who: m.commented ? null : who, L, down: film.down }), names = whoIs(this.app.repo, tags, also);
     const counts: Seen["left"] = m.turf ? [null, null] : [left(film, 0, len) ?? (m.raw.kind ? 100 : null), left(film, 1, len) ?? (m.raw.kind ? 100 : null)], rule = ruleSeen(m.raw) as Rule | null;
     const seen: Seen = {
@@ -293,6 +293,7 @@ export class Reading {
     };
     const first = this.first(s, { players: guns.map((weaponId, place) => ({ place, name: names[place], weaponId })) as Seen["players"] }, this.known(s)).side;
     this.wear(s, m.raw.ink, first);
+    this.app.journal.note("obs", "a map is over", { rule, kind: m.raw.kind, stage: stageId, sec: seen.sec, left: counts, won: seen.winner, whole: m.whole, commented: m.commented, first, guns: guns.filter(Boolean).length, names: names.filter(Boolean).length, seen: film.check.covered, map: currentGame(s) });
     const c: Counted = { at: seen.at, key: null, raw: m.raw, like, deaths: film.down.map((l: unknown[]) => l.length), len, turf: m.turf, won: seen.winner }, hit = m.commented ? this.find(acc, c, m.key) : null;
     this.counted = [...this.counted, c].slice(-WAITING);
     // One of the history already, watched again: nothing has to be guessed.
@@ -314,6 +315,7 @@ export class Reading {
   /** Nobody can tell who won: the map was played all the same (1.9.8). The set goes on with the next one, and this one waits for its winner. */
   private async wait(acc: string, s: Show, seen: Seen, first: Side) {
     const i = currentGame(s);
+    this.app.journal.note("obs", "it waits for its winner", { map: i });
     if (i === null) return this.studio.tell();
     const g = fillFromPicture(this.on(acc, i, seen), { ...seen, winner: 0 }, first, i)?.games[i];
     if (!g) return;
@@ -323,6 +325,7 @@ export class Reading {
   /** The judges have shown who won (1.9.7): they answer the question, or put the point where it belongs when the counters were badly read. */
   async judged(raw: Over["raw"], won: 0 | 1 | null, share: number) {
     const acc = this.app.accountId, s = this.show(), c = this.counted.find((x) => x.raw === raw);
+    this.app.journal.note("obs", "the judges", { won, share: Math.round(share * 100), known: !!c, history: !!c?.key });
     if (!acc || !s || !c || c.key || won === null) return;
     const w = this.waiting.find((x) => x.seen.at === c.at), n = s.games.findIndex((g) => g.open && g.at === c.at);
     if (w && n >= 0) {
@@ -339,6 +342,7 @@ export class Reading {
   /** `n`: the map it was read for, when it waited for its winner. */
   private async count(acc: string, s: Show, seen: Seen, first: Side, n: number | null = null) {
     const i = n ?? currentGame(s), next = fillFromPicture(i === null ? s : this.loose(s, i, seen), seen, first, n);
+    this.app.journal.note("obs", next ? "counted" : "not counted", { map: i, winner: seen.winner, first });
     if (!next) return this.studio.tell();
     const c = this.counted.find((x) => x.at === seen.at);
     if (c) c.won = seen.winner;

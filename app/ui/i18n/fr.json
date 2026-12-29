@@ -6338,5 +6338,43 @@
     "reach": "à portée de tir",
     "away": "plus loin",
     "ago": "il y a {n} s"
+  },
+  "order": {
+    "title": "À faire maintenant",
+    "none": "Plus personne en face, {sec} s devant vous.",
+    "more": "À {us} contre {them}, {sec} s devant vous.",
+    "less": "À {us} contre {them}. {who} revient dans {sec} s.",
+    "end": "Plus que {sec} s.",
+    "ready": "Spéciaux prêts : {who}.",
+    "theirs": "Spéciaux prêts en face : {n}.",
+    "held": "L'objectif est à eux.",
+    "holding": "L'objectif est à vous.",
+    "even": "Autant des deux côtés.",
+    "take": {
+      "zones": "Prenez la zone maintenant.",
+      "tower": "Montez sur la tour maintenant.",
+      "rainmaker": "Prenez le Bazookarpe et avancez.",
+      "clams": "Entrez et marquez maintenant.",
+      "turf": "Encrez leur côté tout de suite."
+    },
+    "push": {
+      "zones": "Avancez d'un cran et bloquez-les loin de la zone.",
+      "tower": "Un sur la tour, les autres ouvrent la route.",
+      "rainmaker": "Escortez le porteur jusqu'au bout.",
+      "clams": "Rentrez toutes vos palourdes avant leur retour.",
+      "turf": "Avancez et tenez-les dans leur base."
+    },
+    "back": "Reculez, pas de duel, et repartez ensemble.",
+    "wait": "Tenez à distance jusqu'à son retour.",
+    "together": "Lancez-les l'un après l'autre et entrez ensemble.",
+    "spread": "Écartez-vous et gardez une sortie.",
+    "retake": "Préparez la reprise ensemble, un spécial d'abord.",
+    "hold": "Gardez les entrées, un seul sur l'objectif.",
+    "ink": "Encrez pour charger vos spéciaux et restez en vie.",
+    "all": "Tout le monde sur l'objectif.",
+    "clock": "Vous menez : restez en vie, le chrono joue pour vous.",
+    "after": "Ce que ce match dit des deux équipes",
+    "nothing": "Rien de net à corriger dans ce match.",
+    "open": "Voir le match en détail"
   }
 }

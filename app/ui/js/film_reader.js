@@ -15,7 +15,8 @@ import { FEED } from "./vision/feed.js";
 import { RAIL } from "./vision/rail.js";
 import { blame, CAUSE, Causes, moreBlame } from "./vision/cause.js";
 import { lengthOf, settle, trusted } from "./vision/settle.js";
-import { Cards, namesOf, recall, remember } from "./vision/names.js";
+import { Cards, mapOpen, namesOf, recall, remember } from "./vision/names.js";
+import { crossedOn } from "./vision/crossed.js";
 import { Speed } from "./vision/speed.js";
 import { WHOLE } from "./vision/watcher.js";
 import { readyAbility } from "./vision/stuff.js";
@@ -112,7 +113,9 @@ export function mapWatch(eye, tracker) {
     if (!tracker.cur?.running || t - last < 0.35) return;
     last = t;
     of = tracker.cur;
-    cards.add(eye.part(WHOLE), tracker.cur.inks);
+    const px = eye.part(WHOLE), c = cards.add(px, of.inks) || mapOpen(px) ? crossedOn(px, of.inks) : null;
+    // The cards say who is down while the strip is hidden (1.9.8).
+    if (c && t > of.last) (of.mapped ??= []).push({ t, ...c });
   } };
 }
 /** When the eight banners are there, in seconds before the clock starts to run: from sixteen to twelve, in every match. */

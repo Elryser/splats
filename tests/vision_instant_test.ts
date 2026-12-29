@@ -52,3 +52,20 @@ Deno.test("the weapon of an icon: close to another one, it is said only when it 
   assertEquals(gunOf({ [id(1020)]: 0.63, [id(1000)]: 0.61 }), id(1020));
   assertEquals(likeEach(new Uint8ClampedArray(32 * 32 * 3), [200, 40, 40], new Map()), {});
 });
+
+Deno.test("while the map hides the strip its cards say who falls, and nothing is told twice once it is back (1.9.8)", () => {
+  const on = new Instant(), one = { top: 300, zero: ZERO }, nobody = Array(8).fill(0);
+  play(on, one, 20, 30, () => ({}));
+  const cards = (t: number, down: number[], own = true) => on.told(nobody.map((_, k) => (k < 4 && !own ? null : down.includes(k) ? 1 : 0)), t, one);
+  // Six down: seen once, then again.
+  cards(30.4, [6]);
+  assertEquals(on.down[6], false);
+  cards(30.8, [6]), cards(31.2, [6]);
+  assertEquals([on.down[6], on.upTo(0, 9).map((x) => [x.id, x.k, Math.round((x.t + ZERO) * 10) / 10])], [true, [["down", 6, 30.8]]]);
+  // Whose map it is is not known: nothing is said of the four on that side.
+  cards(31.6, [1, 6], false), cards(32, [1, 6], false);
+  assertEquals(on.down[1], false);
+  // The strip is back after ten seconds, with the same player down: no news.
+  for (let t = 32.4; t < 40; t += 0.4) cards(t, t < 38 ? [6] : []);
+  assertEquals([on.down[6], play(on, one, 40, 42, () => ({}))], [false, []]);
+});

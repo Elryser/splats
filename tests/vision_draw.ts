@@ -172,7 +172,7 @@ export function drawSpawn(seed = 5, under: Uint8ClampedArray | null = null): Uin
 }
 
 /** The line of Tower Control and Rainmaker: what is left to each side, 100 for a side without a flag; null for no line at all. `goalsAt`: the goals of the Rainmaker still on the way, that far from the middle; `squares`: the stops of the tower. */
-export function drawRail(left: [number, number] | null, o: { seed?: number; inks?: [C, C]; tower?: number; /** the side that has it */ held?: 0 | 1; /** the ends taken by the goals of the Rainmaker */ goals?: boolean; goalsAt?: number; squares?: number[] } = {}): Uint8ClampedArray {
+export function drawRail(left: [number, number] | null, o: { seed?: number; inks?: [C, C]; tower?: number; /** the side that has it */ held?: 0 | 1; /** the ends taken by the goals of the Rainmaker */ goals?: boolean; goalsAt?: number; /** only the goal of that side shows */ only?: 0 | 1; squares?: number[] } = {}): Uint8ClampedArray {
   const { px, put } = board(RAIL.w, RAIL.h, o.seed ?? 5), inks = o.inks ?? [[225, 107, 54], [62, 64, 196]];
   if (!left) return px;
   const disc = (cx: number, cy: number, rx: number, ry: number, c: C, hole = 0) => {
@@ -192,6 +192,7 @@ export function drawRail(left: [number, number] | null, o: { seed?: number; inks
   });
   if (o.goals || o.goalsAt) {
     (o.goalsAt ? [310 - o.goalsAt, 310 + o.goalsAt] : [12.6, 606.4]).forEach((x, i) => {
+      if (o.only !== undefined && o.only !== i) return;
       for (let y = 5; y < 31; y++) for (let u = -16; u <= 16; u++) if (Math.abs(u) < 9.5 + (y - 5) * 0.27) put(x + u, y, y < 10 || y > 27 ? [250, 250, 250] : inks[i].map((v) => v + (255 - v) * 0.25) as C);
     });
   }

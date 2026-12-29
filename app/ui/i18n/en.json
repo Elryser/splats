@@ -6338,5 +6338,43 @@
     "reach": "in range",
     "away": "further away",
     "ago": "{n} s ago"
+  },
+  "order": {
+    "title": "What to do now",
+    "none": "Nobody left on their side, you have {sec} s.",
+    "more": "{us} against {them}, you have {sec} s.",
+    "less": "{us} against {them}. {who} is back in {sec} s.",
+    "end": "{sec} s left.",
+    "ready": "Specials ready: {who}.",
+    "theirs": "Specials ready on their side: {n}.",
+    "held": "They have the objective.",
+    "holding": "You have the objective.",
+    "even": "As many on both sides.",
+    "take": {
+      "zones": "Take the zone now.",
+      "tower": "Get on the tower now.",
+      "rainmaker": "Take the Rainmaker and push.",
+      "clams": "Go in and score now.",
+      "turf": "Ink their side right away."
+    },
+    "push": {
+      "zones": "Step up and keep them away from the zone.",
+      "tower": "One on the tower, the others clear the way.",
+      "rainmaker": "Escort the carrier all the way.",
+      "clams": "Throw in every clam before they are back.",
+      "turf": "Move up and pin them in their base."
+    },
+    "back": "Fall back, no duels, and go again together.",
+    "wait": "Hold from a distance until then.",
+    "together": "Use them one after the other and go in together.",
+    "spread": "Spread out and keep a way out.",
+    "retake": "Get ready to retake together, a special first.",
+    "hold": "Watch the ways in, only one on the objective.",
+    "ink": "Ink to charge your specials and stay alive.",
+    "all": "Everybody on the objective.",
+    "clock": "You lead: stay alive, the clock is on your side.",
+    "after": "What this match says about both teams",
+    "nothing": "Nothing plain to fix in this match.",
+    "open": "See the match in detail"
   }
 }

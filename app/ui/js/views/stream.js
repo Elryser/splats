@@ -19,7 +19,8 @@ import { stagesWithPlan } from "./film_plan.js";
 import { nameTag } from "../name_tag.js";
 import { stageNo } from "../plans.js";
 import { weakList } from "./prep.js";
-import { board, chips, eightNow, feedNow, nextNow, nowOf } from "./match_now.js";
+import { board, chips, eightNow, feedNow, nextNow, nowOf, ordersNow } from "./match_now.js";
+import { afterMatch } from "./after_match.js";
 import { livePlan } from "./live_plan.js";
 import { inks, modeOf } from "./stream_board.js";
 import { videoTabs } from "./video_tabs.js";
@@ -62,7 +63,7 @@ function watching(ctx, box, again) {
     if (ok) again();
   }
   function draw() {
-    const s = streamNow(), next = modeOf(s), key = `${next}|${s.set?.id ?? ""}|${s.follow.kind}|${s.which.length}`;
+    const s = streamNow(), next = modeOf(s), key = `${next}|${s.set?.id ?? ""}|${s.follow.kind}|${s.which.length}|${next === "read" ? "" : s.after?.key ?? ""}`;
     if (s.reader && s.reader.preview !== preview) s.reader.preview = preview;
     if (key !== kind || s.report !== report) {
       kind = key;
@@ -90,7 +91,7 @@ function watching(ctx, box, again) {
   }
 
   function page(s, m) {
-    const b = m === "read" ? board() : null, coming = m === "next" ? nextNow() : null, just = chips(), table = eightNow(), feed = feedNow(LINES), map = m === "read" ? livePlan() : null, time = h("div", { class: "sm-time" }), rule = h("span", { class: "tag-pill" }), clock = h("span", { class: "sm-clock num" }), tip = h("p", { class: "sm-tip", role: "status", hidden: true });
+    const b = m === "read" ? board() : null, coming = m === "next" ? nextNow() : null, just = chips(), table = eightNow(), feed = feedNow(LINES), map = m === "read" ? livePlan() : null, todo = m === "read" ? ordersNow() : null, time = h("div", { class: "sm-time" }), rule = h("span", { class: "tag-pill" }), clock = h("span", { class: "sm-clock num" }), tip = h("p", { class: "sm-tip", role: "status", hidden: true });
     const name = (i) => h("input", { class: "input sm-name", value: s.set[i ? "b" : "a"], maxlength: "40", placeholder: t(i ? "stream.teamB" : "stream.teamA"), "aria-label": t(i ? "stream.teamB" : "stream.teamA"), onChange: () => nameTeams(names[0].value.trim(), names[1].value.trim()) }), names = [name(0), name(1)];
     const solo = s.follow.kind === "player", score = s.report?.score ?? [0, 0], box1 = h("section", { class: "card sm-live" });
     const ask = s.which[0], title = !solo ? h("div", { class: "sm-teams" }, names[0], h("strong", { class: "sm-score num", "aria-label": t("stream.score") }, `${score[0]} – ${score[1]}`), names[1])
@@ -98,7 +99,7 @@ function watching(ctx, box, again) {
         ask ? h("div", { class: "sm-which" }, h("strong", {}, t("pro.which", { name: s.follow.name || t("stream.someone") })), h("div", {}, ask.weapons.map((id, k) => h("button", { type: "button", "aria-label": guns.get(id)?.weaponName ?? String(k + 1), onClick: () => thisOne(ask.key, k) }, weaponIcon(guns.get(id)?.weaponImg ?? null, guns.get(id)?.weaponName ?? "?", 40))))) : null];
     const plain = { search: ["zoom", "search"], wait: ["play", "wait"], still: ["pause", "still"] }[m];
     mount(box1, title,
-      b ? [b.el, just.el, h("div", { class: "sm-under" }, rule, clock, solo ? null : h("button", { type: "button", class: "btn-small", onClick: swapSides }, t("stream.swap")))] : coming ? coming.el : h("div", { class: "sm-plain", role: "status" }, h("span", { class: "lw-sign", "aria-hidden": "true" }, glyph(plain[0], 34)), h("div", {}, h("h2", {}, t(`stream.${plain[1]}`)), h("p", { class: "muted" }, t(`stream.${plain[1]}Help`)))),
+      b ? [b.el, todo.el, just.el, h("div", { class: "sm-under" }, rule, clock, solo ? null : h("button", { type: "button", class: "btn-small", onClick: swapSides }, t("stream.swap")))] : coming ? coming.el : h("div", { class: "sm-plain", role: "status" }, h("span", { class: "lw-sign", "aria-hidden": "true" }, glyph(plain[0], 34)), h("div", {}, h("h2", {}, t(`stream.${plain[1]}`)), h("p", { class: "muted" }, t(`stream.${plain[1]}Help`)))),
       time);
     const show = h("label", { class: "sm-all" }, h("input", { type: "checkbox", checked: all, onChange: (e) => {
       all = e.target.checked;
@@ -112,7 +113,7 @@ function watching(ctx, box, again) {
         again();
       } }, t("stream.stop")))));
     const said = h("div", { class: "sm-owns", role: "status" });
-    mount(box, h("div", { class: "sm-grid" }, h("div", { class: "sm-main" }, box1, map?.el, m === "read" ? h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("stream.feed")), show), feed.el) : null, m === "read" ? h("section", { class: "card" }, h("h2", {}, t("film.eight")), table.el) : null,
+    mount(box, h("div", { class: "sm-grid" }, h("div", { class: "sm-main" }, box1, m !== "read" && s.after ? afterMatch(s.after, solo ? [s.follow.name ? t("pro.teamOf", { name: s.follow.name }) : t("stream.teamA"), t("film.theirTeam")] : [s.set.a || t("stream.teamA"), s.set.b || t("stream.teamB")]) : null, map?.el, m === "read" ? h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("stream.feed")), show), feed.el) : null, m === "read" ? h("section", { class: "card" }, h("h2", {}, t("film.eight")), table.el) : null,
       solo ? (s.report ? h("section", { class: "card" }, h("h2", {}, t("stream.playerMatches")), playedList(s.report.list.slice(0, 8))) : null)
         : s.report?.matches?.length ? h("section", { class: "card" }, h("div", { class: "between" }, h("h2", {}, t("stream.matches")), h("a", { class: "btn-small", href: `#/stream/${s.set.id}` }, t("stream.report"))), matchRows(s.report)) : null, said), side));
     let drawn = 0, clocked = "";
@@ -159,6 +160,7 @@ function watching(ctx, box, again) {
         b.set(c, w, sec);
         map?.tick(sec);
         const { team, name } = words(x, c);
+        todo.set(c, c.flip && !solo ? flip(c.film) : c.film, sec, { team, name, only: solo ? (c.place !== null && c.place > 3 ? 1 : 0) : null });
         just.set(c, w?.moments ?? [], { name, team, rule: c.rule, special: (k) => guns.get(c.weapons[k])?.special?.name ?? null, icon: (k) => weaponIcon(guns.get(c.weapons[k])?.weaponImg ?? null, name(k), 26) });
       },
     };

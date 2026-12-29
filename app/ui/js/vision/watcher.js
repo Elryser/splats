@@ -11,6 +11,7 @@ import { Eyes, victims, whoseEyes } from "./eyes.js";
 import { Flow } from "./flow.js";
 import { settle } from "./settle.js";
 import { Cards, mapOpen } from "./names.js";
+import { crossedOn, deadOf, whoseMap } from "./crossed.js";
 import { JUDGES, Jury } from "./judge.js";
 import { Instant } from "./instant.js";
 import { Light } from "./light.js";
@@ -61,7 +62,9 @@ export function filmOfAny(raw, { turf, guns = [], art }) {
     const by = blame(raw.causes.map((c) => ({ ...c, t: c.t + L })), film, (k) => art.get(guns[k] ?? ""));
     if (by.length) film.by = by;
   }
-  const T = ([a, b]) => [Math.max(0, a + L), b + L], who = whoseEyes({ ready: film.ready, down: film.down }, { gauge: film.eyes?.gauge ?? [], ready: (raw.eyes?.ready ?? []).map(T) }, [[0, len]]);
+  const T = ([a, b]) => [Math.max(0, a + L), b + L], eyes = whoseEyes({ ready: film.ready, down: film.down }, { gauge: film.eyes?.gauge ?? [], ready: (raw.eyes?.ready ?? []).map(T) }, [[0, len]]);
+  // Their opened map says it better than their gauge; a player is always on the left of their own screen (1.9.8).
+  const who = raw.mine?.place ?? (raw.mine && eyes !== null && eyes > 3 ? null : eyes);
   // Whose eyes it was could not be told before now: the splats go to the other side of whoever is followed.
   if (film.eyes && who !== null) film.eyes.kills = victims((raw.eyes?.kills ?? []).map((t) => t + L), film.down, who < 4 ? 0 : 1);
   return { film, len, who, L };
@@ -199,6 +202,15 @@ export class Watcher {
       this.before(wall, given);
     }
     const f = this.flow.add(wall, sec, () => this.same(strip, sec));
+    if (open && f && !f.again && !f.jump && this.cur) {
+      // The strip is hidden: the cards say who is down (1.9.8).
+      const c = crossedOn(open, this.cur.inks);
+      if (c && f.t > this.cur.last && f.t > (this.cur.mapped?.at(-1)?.t ?? -1e9)) {
+        const look = { t: f.t, ...c }, all = this.cur.mapped ??= [];
+        all.push(look);
+        this.instant.told(deadOf(look, c.cast ? null : whoseMap(this.cur.rows, all)), f.t, this.cur);
+      }
+    }
     if (open && this.onOpened && !f?.again) {
       const t = this.time(wall);
       if (t !== null) this.onOpened(open, t);

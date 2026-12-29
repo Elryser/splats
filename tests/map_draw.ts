@@ -25,7 +25,7 @@ export type Shown = { x: number; y: number; side: 0 | 1; down?: boolean; mate?: 
 const names = ["Kiri", "Sena", "Vex", "Juno"];
 
 /** One picture. @param kind whose map it is; the cards of a player's are left, up, right and their own */
-export function openedMap(p: Plan, lay: Lay, inks: [Ink, Ink], shown: Shown[], { kind = "own", seed = 1, chosen = null }: { kind?: "own" | "cast"; seed?: number; /** the card of the mate they jump to */ chosen?: 0 | 1 | 2 | null } = {}): Uint8ClampedArray<ArrayBuffer> {
+export function openedMap(p: Plan, lay: Lay, inks: [Ink, Ink], shown: Shown[], { kind = "own", seed = 1, chosen = null, struck = [] }: { kind?: "own" | "cast"; seed?: number; /** the cards crossed out: left, above, right, their own, then the four rows of the other side */ struck?: boolean[]; /** the card of the mate they jump to */ chosen?: 0 | 1 | 2 | null } = {}): Uint8ClampedArray<ArrayBuffer> {
   const px = new Uint8ClampedArray(W * H * 4), [a, b, c, d, e, f] = lay, det = a * e - b * d;
   const areas = strokes(p.shapes.f ?? "").filter((l) => l.length > 2), dot = (x: number, y: number, v: number[], part = 1) => {
     if (x < 0 || y < 0 || x >= W || y >= H) return;
@@ -77,12 +77,26 @@ export function openedMap(p: Plan, lay: Lay, inks: [Ink, Ink], shown: Shown[], {
     line(bx + ((ex - bx) * 14) / long, by + ((ey - by) * 14) / long, ex, ey, [252, 252, 252], 1.1, 6);
     for (let i = 0; i < 3; i++) line(three[i][0], three[i][1], three[(i + 1) % 3][0], three[(i + 1) % 3][1], [255, 255, 255], 1);
   }
-  // The cards.
+  // The cards, crossed out from corner to corner for whoever is down.
+  const bars = (x: number, y: number, w: number, hgt: number, ink: Ink) => {
+    for (const way of [0, 1]) {
+      const y0 = way ? y + hgt : y, y1 = way ? y : y + hgt;
+      line(x, y0, x + w, y1, [225, 225, 225], 3.4);
+      line(x, y0, x + w, y1, ink.map((v) => v * 0.7 + 60), 2.2);
+    }
+  };
   const at = CARDS[kind], who = kind === "own" ? names : [...names, "Ora", "Milo", "Tal", "Rhea"];
   at.forEach(({ x, y }, i) => {
     const x0 = kind === "own" && i === 3 ? 20 : x - 113, w = kind === "own" && i === 3 ? 295 : 340;
     for (let v = y - 12; v < y + 60; v++) for (let u = x0; u < x0 + w; u++) dot(u, v, i === chosen && (v < y - 9 || v > y + 56 || u < x0 + 3 || u > x0 + w - 4) ? [205, 116, 25] : [16, 16, 18]);
     write(px, W, who[i], x + 2, y, 20);
+    if (struck[i]) bars(x - 26, y - 2, 220, 54, inks[i < 4 ? 0 : 1]);
   });
+  // The table of the other side, one row for each of its four.
+  if (kind === "own") for (let i = 0; i < 4; i++) {
+    for (let v = 36 + i * 44; v < 74 + i * 44; v++) for (let u = 1020; u < 1236; u++) dot(u, v, [22, 26, 20]);
+    for (const u of [1060, 1090, 1150, 1185, 1215]) for (let v = 45 + i * 44; v < 65 + i * 44; v++) for (let j = 0; j < 18; j++) dot(u + j, v, (j + v) % 7 < 3 ? [240, 200, 60] : [30, 30, 40]);
+    if (struck[4 + i]) bars(1060, 38 + i * 44, 136, 33, inks[1]);
+  }
   return px as Uint8ClampedArray<ArrayBuffer>;
 }

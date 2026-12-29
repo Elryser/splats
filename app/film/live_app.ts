@@ -56,7 +56,10 @@ export class LiveApp {
       known: () => this.history(), film: (key) => (app.accountId ? app.repo.film(app.accountId, key)?.film as Film | undefined : undefined) ?? null, art: () => this.pictures(),
       onEnd: () => this.soon(), saveClip: () => this.saveClip(),
       // Asked for each picture of a match: joined on the way, it is followed from there.
-      casting: () => app.studio.reading.casting() && app.studio.reading.follow(), onBegin: (start) => app.studio.reading.begin(start), onGoing: () => app.studio.reading.going(),
+      casting: () => app.studio.reading.casting() && app.studio.reading.follow(), onBegin: (start) => {
+        app.journal.note("obs", "a match begins", { start });
+        app.studio.reading.begin(start);
+      }, onGoing: () => app.studio.reading.going(),
       onWide: (px, when) => void app.studio.reading.wide(px, when).catch((e) => app.log.warn("the stage was not looked for", e)),
       names: async () => namesFrom(JSON.parse(await Deno.readTextFile(new URL("../ui/names/stages.json", import.meta.url)))), onNamed: (no) => void app.studio.reading.named(no).catch((e) => app.log.warn("the next map was not written", e)),
       onMode: (look) => void app.studio.reading.announced(modeSaid(app.repo, look)).catch((e) => app.log.warn("the mode was not told to the studio", e)),

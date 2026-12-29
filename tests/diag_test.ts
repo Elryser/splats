@@ -23,7 +23,7 @@ Deno.test("diagnostics zip is readable, anonymized and token-free", async () => 
 
   const zip = await buildDiagnostics({ paths, repo, archive, accountId: "acc", status: sync.status(), version: "0.1.0" });
   const files = readZip(zip);
-  assertEquals(Object.keys(files).sort(), ["engine.log", "info.json", "sample.json"]);
+  assertEquals(Object.keys(files).sort(), ["engine.log", "info.json", "sample.json", "watch.log"]);
   const text = new TextDecoder().decode(zip);
   assertEquals(text.includes("SECRET-SESSION-123"), false);
   const sample = new TextDecoder().decode(files["sample.json"]);

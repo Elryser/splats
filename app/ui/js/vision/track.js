@@ -1,6 +1,7 @@
 // Following a match picture after picture (1.9.5). The clock is the backbone: what it shows plus the time that passes always gives
 // the same sum, so a picture that does not fit (the map is open, a loading screen, something over the strip) is simply not used.
 // Times are in seconds from the moment the clock shows 0:00: -300 at the start of a ranked match, above 0 in overtime.
+import { whoseMap, woven } from "./crossed.js";
 import { between, CLAMS, iconAt, onIcon, readClock, readCount, readIcons, SPACINGS, spacingScores, STOPS, STRIP } from "./hud.js";
 import { hasGoal, hasRail, readFlag, readMarker } from "./rail.js";
 import { readCharge } from "./charge.js";
@@ -643,11 +644,14 @@ export function finish(m) {
   const pace = median(rows.slice(1).map((r, i) => r.t - rows[i].t));
   const inks = [inkOf(rows, [0, 1, 2, 3]), inkOf(rows, [4, 5, 6, 7])];
   const down = [], ready = shinesOf(rows, m.top === 300 || m.top === 180 ? z - m.top : -Infinity, pace).map((l) => l.map(([a, b]) => at([a, Math.min(b + pace, end)])));
-  // Down for a second, then nothing more is seen: the recording was cut there, or the map opened (1.9.7).
-  const cuts = new Map(rows.flatMap((r, i) => (i && r.t - rows[i - 1].t > UNSEEN ? [[rows[i - 1].t, r.t]] : [])));
+  const seen = woven(rows, m.mapped);
   for (let k = 0; k < 8; k++) {
+    // What the strip showed of them, and the map when it hid it (1.9.8).
+    const own = seen === rows ? rows : seen.filter((r) => r.dead[k] !== null);
+    // Down for a second, then nothing more is seen: the recording was cut there, or the map opened (1.9.7).
+    const cuts = new Map(own.flatMap((r, i) => (i && r.t - own[i - 1].t > UNSEEN ? [[own[i - 1].t, r.t]] : [])));
     // Down until the picture where the player is back.
-    const raw = stretches(rows, (r) => r.dead[k] > 0.45, { hole: MIN_UP, least: 0 });
+    const raw = stretches(own, (r) => r.dead[k] > 0.45, { hole: MIN_UP, least: 0 });
     down.push(raw.filter(([a, b]) => b + pace - a >= MIN_DOWN || b + pace >= end - 0.01 || a <= rows[0].t + 0.01 || (b - a >= SEEN_DOWN && cuts.has(b)))
       // Back while nobody was looking: when they usually are, at the latest when they are seen again.
       .map(([a, b]) => at([a, Math.min(Math.max(b + pace, Math.min(cuts.get(b) ?? 0, a + BACK)), end)])));
@@ -668,6 +672,8 @@ export function finish(m) {
   const goals = (m.votes?.goal ?? 0) > (m.votes?.rail ?? 0) * 0.3 || (m.votes?.rail && carry.reduce((n, [a, b]) => n + b - a, 0) > 4);
   const blind = rows.slice(1).flatMap((r, i) => (r.t - rows[i].t > Math.max(1.5, pace * 4) ? [at([rows[i].t, r.t])] : []));
   return {
+    // A player's own map was open (1.9.8): these are their eyes, and their team is the one on the left.
+    mine: m.mapped?.some((x) => !x.cast) ? { place: whoseMap(rows, m.mapped) } : null,
     zero: z, from: r1(rows[0].t - z), to: r1(end - z), top: m.top, turns: m.turns ?? 0, down, ready, counts, hold, blind, ink: inks, kind: m.mode ? SEEN[m.mode] : rows.length < UNTOLD ? null : kindOf(m.votes ?? {}, rows.length, goals), carry: carry.sort((a, b) => a[0] - b[0]), line, charge: charge.some((l) => l.length) ? charge : null,
     art: m.art.map((_, k) => artOf(m, k, 3)).map((a) => (a.n >= 3 ? { n: a.n, px: Uint8ClampedArray.from(a.sum, (v) => v / a.n) } : null)),
   };

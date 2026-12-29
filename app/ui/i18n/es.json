@@ -6338,5 +6338,43 @@
     "reach": "a tiro",
     "away": "más lejos",
     "ago": "hace {n} s"
+  },
+  "order": {
+    "title": "Qué hacer ahora",
+    "none": "No queda nadie enfrente, tenéis {sec} s.",
+    "more": "{us} contra {them}, tenéis {sec} s.",
+    "less": "{us} contra {them}. {who} vuelve en {sec} s.",
+    "end": "Quedan {sec} s.",
+    "ready": "Especiales listos: {who}.",
+    "theirs": "Especiales listos enfrente: {n}.",
+    "held": "El objetivo es suyo.",
+    "holding": "El objetivo es vuestro.",
+    "even": "Los mismos en ambos lados.",
+    "take": {
+      "zones": "Id a por la zona ahora.",
+      "tower": "Subid a la torre ahora.",
+      "rainmaker": "Coged el pez dorado y avanzad.",
+      "clams": "Entrad y marcad ahora.",
+      "turf": "Entintad su lado ya mismo."
+    },
+    "push": {
+      "zones": "Avanzad un poco y mantenedlos lejos de la zona.",
+      "tower": "Uno en la torre, los demás abren camino.",
+      "rainmaker": "Escoltad al portador hasta el final.",
+      "clams": "Meted todas las almejas antes de que vuelvan.",
+      "turf": "Avanzad y encerradlos en su base."
+    },
+    "back": "Retroceded, nada de duelos, y volved juntos.",
+    "wait": "Aguantad a distancia hasta entonces.",
+    "together": "Lanzadlos uno tras otro y entrad juntos.",
+    "spread": "Separaos y guardad una salida.",
+    "retake": "Preparad juntos la recuperación, primero un especial.",
+    "hold": "Vigilad los accesos, solo uno en el objetivo.",
+    "ink": "Entintad para cargar los especiales y seguid vivos.",
+    "all": "Todos al objetivo.",
+    "clock": "Vais ganando: seguid vivos, el reloj juega a vuestro favor.",
+    "after": "Lo que dice este combate de los dos equipos",
+    "nothing": "Nada claro que corregir en este combate.",
+    "open": "Ver el combate en detalle"
   }
 }

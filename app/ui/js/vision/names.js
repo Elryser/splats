@@ -181,6 +181,13 @@ const angle = (c) => {
 };
 const apart = (a, b) => Math.abs(((angle(a) - angle(b) + 540) % 360) - 180);
 
+/** The cards of a side are where its strip is: they change sides with the camera, so the ink tells. @param {NonNullable<ReturnType<typeof cardsIn>>} c @param {([number, number, number] | null)[] | null} inks */
+export function sidesOf(c, inks) {
+  if (c.kind === "own" || !inks?.[0] || !inks[1]) return false;
+  const [a, b] = [0, 1].map((s) => c.inks.slice(s * 4, s * 4 + 4).reduce((v, k) => (k ? v + Math.sign(apart(k, inks[1 - s]) - apart(k, inks[s])) : v), 0));
+  return a + b < 0;
+}
+
 /** Cards that wait for the match to come back: a page left open for an hour does not fill the memory. */
 const MOST = 150;
 /** The names seen on the opened map all along a match, each one the sum of its pictures. */
@@ -219,8 +226,7 @@ export class Cards {
   add(px, inks = null) {
     const c = px && cardsIn(px);
     if (!c) return null;
-    // The cards of a side are where its strip is: they change sides with the camera, so the ink tells.
-    const sides = c.kind === "own" || !inks?.[0] || !inks[1] ? null : [0, 1].map((s) => c.inks.slice(s * 4, s * 4 + 4).reduce((v, k) => (k ? v + Math.sign(apart(k, inks[1 - s]) - apart(k, inks[s])) : v), 0)), turned = !!sides && sides[0] + sides[1] < 0;
+    const turned = sidesOf(c, inks);
     if (this.wait.length > MOST) return c.kind;
     c.lines.forEach((line, i) => {
       const at = CARDS[c.kind][i];

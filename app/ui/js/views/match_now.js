@@ -5,6 +5,7 @@ import { t } from "../i18n.js";
 import { fmtDuration } from "../format.js";
 import { weaponIcon } from "../img.js";
 import { left, thrown } from "../vision/facts.js";
+import { Orders } from "../vision/orders.js";
 import { nameTag } from "../name_tag.js";
 import { sayings } from "./stream_board.js";
 import { spLine } from "./film_parts.js";
@@ -130,6 +131,24 @@ export function eightNow() {
 }
 
 /** What your own matches say of somebody you have met: on which side, with what, how it ended. */
+/** What each team should do now (1.9.8), under the board: one line for each, or for the one that is followed. */
+export function ordersNow() {
+  const el = h("div", { class: "od", role: "status" }), rows = [0, 1].map((x) => ({ el: h("section", { class: x ? "them" : "us" }), was: "", now: new Orders() }));
+  mount(el, rows.map((r) => r.el));
+  return { el, /** @param {any} c the match so far @param {any} film the same, the team on the left of the page first @param {number} sec @param {{ team: (side: number) => string, name: (k: number) => string, only?: 0 | 1 | null }} o */ set(c, film, sec, { team, name, only = null }) {
+    rows.forEach((r, i) => {
+      const x = /** @type {0 | 1} */ (i), hide = only !== null && only !== x;
+      r.el.hidden = hide;
+      if (hide) return;
+      const o = r.now.next(film, x, sec, { rule: c.rule, total: c.rule === "turf" ? 180 : 300 }), of = (k) => name(placeAt(c, k)), v = { ...o.v, who: Array.isArray(o.v.who) ? o.v.who.map(of).join(", ") : o.v.who === undefined ? "" : of(o.v.who) }, key = JSON.stringify([o.say, o.act, v, team(x)]);
+      if (key === r.was) return;
+      r.was = key;
+      r.el.dataset.press = String(o.press);
+      mount(r.el, h("small", {}, team(x)), h("strong", {}, t(`order.${o.act}`)), h("span", {}, t(`order.${o.say}`, v)));
+    });
+  } };
+}
+
 const metLine = (m) => [m.n > m.mates ? t("next.foe", { n: m.n - m.mates }) : null, m.mates ? t("next.mate", { n: m.mates }) : null, t("player.record", { w: m.won, l: m.lost })].filter(Boolean).join(" · ");
 /** Who plays the match that comes, as its banners have just said (1.9.8): both teams from top to bottom, like on the picture, and whoever of them you have met. */
 export function nextNow() {

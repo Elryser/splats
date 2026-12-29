@@ -45,10 +45,25 @@ const session = {
   /** What the engine says of the set: its score, its matches, both teams. @type {any} */ report: null,
   /** The player's own matches met on the way, with their replay codes. @type {any[]} */ own: [],
   /** A match seen for too short a time to be kept. */ short: false,
+  /** The match that has just ended, with its film: what it says of both teams is shown until the next one is on (1.9.8). @type {any} */ after: null,
 };
 let last = null, swapped = null, guns = null, called = { of: null, n: 0, names: null, tags: null, rule: null }, art = null, timers = [], kept = [], work = Promise.resolve();
 /** Who won each match, as the judges showed it (1.9.7): 0 for the places 0 to 3. @type {(0 | 1 | null)[]} */
 let verdicts = [];
+/** What was seen, for the support zip (1.9.8): numbers and names of the game, never a player nor the title of a window. */
+let journal = [], noted = { of: null, at: 0, told: "" };
+const note = (what, v = {}) => void journal.push(`${what} ${JSON.stringify(v)}`);
+function sendJournal() {
+  if (journal.length) api.post("/api/watched/journal", { lines: journal.splice(0).slice(-150) }).catch(() => {});
+}
+/** The match on the picture: when it is first seen, each time what is known of it changes, and once in a while. */
+function noteMatch(m, raw, w, r) {
+  const c = session.cur, len = Math.round(c.film.len), known = { rule: c.rule, kind: raw.kind, stage: c.stage, guns: c.weapons.filter(Boolean).length, names: (c.names ?? []).filter(Boolean).length, eyes: c.place, flip: !!c.flip }, now = JSON.stringify(known);
+  if (noted.of === m && (now === noted.told ? len - noted.at < 60 : len - noted.at < 2)) return;
+  noted = { of: m, at: len, told: now };
+  const counts = c.film.counts?.map((l) => l?.at(-1)?.[1] ?? null) ?? null, spots = Object.entries(c.trails ?? {}).map(([k, l]) => `${k}:${l.length}`).join(" ");
+  note("match", { n: w.done.length, len, ...known, counts, down: c.film.down.flat().length, seen: c.film.check.covered, light: w.light.was ?? null, spots, look: Math.round(r.spent * 1000), step: Math.round(where.cost) });
+}
 const watchers = new Set();
 const tell = () => watchers.forEach((fn) => fn(session));
 
@@ -76,7 +91,8 @@ export async function startStream() {
   session.which = [];
   if (session.follow.kind === "player") session.report = await playerSoFar();
   for (const t of timers) clearInterval(t);
-  timers = [setInterval(beat, FILM)];
+  timers = [setInterval(beat, FILM), setInterval(sendJournal, 30_000)];
+  note("start", { follow: session.follow.kind });
   tell();
   return true;
 }
@@ -88,12 +104,15 @@ function ended() {
   timers = [];
   session.cur = session.next = null;
   session.reader = null;
+  note("stop");
+  sendJournal();
   tell();
 }
 /** Another set; `again`: the last one goes on when it was watched a moment ago. */
 export async function freshSet(again = false) {
   const old = again ? (await api.get("/api/watched").catch(() => null))?.sets?.[0] : null, on = old && Date.now() - Date.parse(old.matches.at(-1).at) < SET_MS;
   session.set = on ? { id: old.id, a: old.a, b: old.b, at: Date.parse(old.matches.at(-1).at) } : { id: `s-${crypto.randomUUID().slice(0, 13)}`, a: "", b: "", at: Date.now() };
+  session.after = null;
   session.report = session.follow.kind === "player" ? await playerSoFar() : on ? await api.get(`/api/watched/sets/${old.id}`).catch(() => null) : null;
   // A set that goes on: its teams are known by the weapons of its last match.
   last = on ? teamsOf(old.guns) : null;
@@ -177,13 +196,13 @@ async function follow() {
   }
   session.next = null;
   const m = w.cur, n = m?.rows.length ?? 0, i = w.done.length;
-  if (guns?.of !== m) guns = { of: m, step: 0, list: Array(8).fill(null) };
+  if (guns?.of !== m) guns = { of: m, step: 0, list: Array(8).fill(null), rule: null };
   if (pics && n >= (GUNS[guns.step] ?? Infinity)) {
     while (n >= (GUNS[guns.step] ?? Infinity)) guns.step++;
     const mine = guns;
     gunsNow(raw, pics, guns.list).then((l) => (mine.list = l));
   }
-  const turf = isTurf(raw), made = filmOfAny({ ...raw, eyes: null, charge: r.fine ? raw.charge : null }, { turf, guns: guns.list, art: pics ?? new Map() }), rule = ruleSeen(raw);
+  const turf = isTurf(raw), made = filmOfAny({ ...raw, eyes: null, charge: r.fine ? raw.charge : null }, { turf, guns: guns.list, art: pics ?? new Map() }), rule = guns.rule = ruleSeen(raw) ?? guns.rule;
   if (!made) return tell();
   // The banners said who plays, or the map was opened: whose names are known on this PC (1.9.6).
   const heard = w.cards.list.size + (w.cards.lineup ? 1 : 0);
@@ -202,6 +221,7 @@ async function follow() {
     }
   }
   session.cur = { film: made.film, L: made.L, weapons: guns.list, names: called.names, tags: called.tags, stage: grounds[i]?.no ?? null, rule, ...places(m, raw, made, rule, grounds[i]?.no ?? null, turf), flip: swapped ?? crossed(guns.list, last), list: situations(made.film, { live: true, rule, roles: guns.list.map((id) => shelf?.weapons.find((x) => x.weaponId === id)?.role ?? null) }) };
+  noteMatch(m, raw, w, r);
   tell();
 }
 
@@ -313,6 +333,7 @@ async function fromAbove(px, when, i, fresh) {
 }
 /** The game wrote the name of the map of the match to come (1.9.7). @param {number} no @param {number} i which match */
 function byName(no, i) {
+  note("stage", { n: i, no });
   grounds[i] = Object.assign(new Above(rest), { no });
   titled = i;
   tell();
@@ -321,6 +342,7 @@ const stageAt = (i) => (grounds[i]?.no ? stageIdOf(grounds[i].no) : null);
 
 /** The judges come a few seconds after the end, once the match is written: they are right where the counters were equal, or badly read. @param {0 | 1 | null} won @param {number} i which match */
 function heard(won, i) {
+  note("judges", { n: i, won });
   if (won === null || i < 0) return;
   verdicts[i] = won;
   later(async () => {
@@ -333,11 +355,17 @@ function heard(won, i) {
 /** How that match ended for the four on the left; nothing when only the counters can tell. */
 const end = (i) => (typeof verdicts[i] === "number" ? { outcome: verdicts[i] ? "loss" : "win" } : {});
 
+/** What was kept of a match, for the advice to both teams. @param {string} key */
+async function ending(key) {
+  const d = await api.get(`/api/film/${encodeURIComponent(key)}`).catch(() => null);
+  if (d?.film) session.after = { ...d, key };
+}
 /** One thing after the other: a match is written before the next one. */
 const later = (fn) => (work = work.then(fn).catch((e) => console.error("a match of the stream was not kept", e)));
 async function keep(raw, i) {
   const { art: pics, stuff } = await armoury(), turf = isTurf(raw), like = likes(raw, pics), list = weaponsOf(like), made = filmOfAny({ ...raw, eyes: raw.turns ? null : raw.eyes }, { turf, guns: list, art: pics });
   session.short = !made || made.film.check.covered < SEEN || made.len < SHORT;
+  note("over", { n: i, kept: !session.short, kind: raw.kind, from: Math.round(raw.from), to: Math.round(raw.to), whole: raw.whole, turns: raw.turns, len: made && Math.round(made.len), seen: made?.film.check.covered ?? null, eyes: made?.who ?? null, guns: list.filter(Boolean).length, counts: made?.film.counts?.map((l) => l?.at(-1)?.[1] ?? null) ?? null });
   if (session.short) return tell();
   const { film, len, who } = made, deaths = film.down.map((l) => l.length), old = kept[i];
   const told = await api.post("/api/films/recognise", { like, deaths, len, turf }).catch(() => ({ found: [], sure: false })), seen = tagsOf(raw, film, raw.turns ? null : who, made.L), tags = seen?.tags ?? null, gear = raw.cards.stuff(raw.turns ? null : who, stuff);
@@ -355,6 +383,7 @@ async function keep(raw, i) {
     const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: place ?? 0, names: Array.from({ length: 8 }, (_, k) => (k === place ? name : "")), tags, gear, film, stage: stageAt(i), via: "stream", ...end(i) }).catch(() => null);
     if (!r) return;
     kept[i] = { key: r.key, place, solo: true };
+    await ending(r.key);
     session.which = [...session.which.filter((x) => x.key !== old?.key), ...(place === null ? [{ key: r.key, weapons: list }] : [])];
     session.report = await playerSoFar();
     return tell();
@@ -364,6 +393,7 @@ async function keep(raw, i) {
   const r = await api.post("/api/watched", { title: "", duration: len, turf, kind: raw.kind, weapons: list, who: raw.turns ? 0 : who ?? 0, tags, gear, film, stage: stageAt(i), via: "stream", set: { id, a, b, flip }, ...end(i) }).catch(() => null);
   if (!r) return;
   kept[i] = { key: r.key, flip };
+  await ending(r.key);
   if (!old) {
     last = teamsOf(flip ? [...list.slice(4), ...list.slice(0, 4)] : list);
     swapped = null;

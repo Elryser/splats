@@ -25,10 +25,12 @@ const LINE = 0.42, BOXED = 0.065;
 const INKED = 0.09, LOWER = -1, UPPER = -2;
 /** Pictures before anything is said, and before nothing at all is. */
 const LEAST = 4, NOTHING = 12;
+/** Pictures before a single goal is enough: measured on four matches, both show nearly nine times in ten in Rainmaker by then, and one alone once in sixty in Tower Control. */
+const ONE = 13;
 /** A dot counts for one once it stands out this much, as a part of how strong its row is. */
 const CLIP = 1.2, FULL = 1.3;
 
-const W = RAIL.w, TALL = 40;
+const W = RAIL.w, TALL = 40, HERE = { z: 0, dx: 0, dy: 0 };
 
 export class Under {
   constructor() {
@@ -149,8 +151,8 @@ export class Under {
     const l = [-3, -2, -1, 0, 1, 2, 3].map((j) => dx + (j * PITCH * (1 + z)) / 2).filter((x) => Math.abs(x) <= SIDE).map((x) => ({ x, v: this.rings({ z, dx: x, dy }) })), best = l.reduce((a, b) => (b.v > a.v ? b : a));
     return best.v > RINGS ? best.x : l.reduce((a, b) => (Math.abs(b.x) < Math.abs(a.x) ? b : a)).x;
   }
-  /** How dark the rings at the two ends are, between what is inside and what is outside of them. */
-  rings({ z, dx, dy }) {
+  /** How dark the rings at the two ends are, between what is inside and what is outside of them: the clearer one, or with `both` the other one. */
+  rings({ z, dx, dy }, both = false) {
     const light = (x, y) => {
       const u = Math.min(Math.max(Math.round(MID + (x - MID) * (1 + z) + dx - 0.5), 0), W - 1), v = Math.min(Math.max(Math.round(ROW + (y - ROW) * (1 + z) + dy - 0.5), 0), TALL - 1), q = (v * W + u) * 3;
       return Math.max(this.whole[q], this.whole[q + 1], this.whole[q + 2]) / this.lines;
@@ -159,7 +161,8 @@ export class Under {
       for (let i = 0; i < 16; i++) v += light(x + r * Math.cos((i * Math.PI) / 8), ROW + r * Math.sin((i * Math.PI) / 8)) / 16;
       return v;
     };
-    return Math.max(...[MID - END, MID + END].map((x) => Math.min(round(x, 3), round(x, 17)) - round(x, 10.6)));
+    const l = [MID - END, MID + END].map((x) => Math.min(round(x, 3), round(x, 17)) - round(x, 10.6));
+    return both ? Math.min(...l) : Math.max(...l);
   }
   /** Three rows together around a height; how strong what is on them is. */
   band(out, y) {
@@ -174,13 +177,17 @@ export class Under {
   }
 
   /**
-   * What the pictures so far say, null while they do not. `fit`: where the line stands, when there is one.
-   * @returns {{ mode: "tower" | "rainmaker" | "zones" | "clams" | "none" | null, fit: { v: number, z: number, dx: number, dy: number } | null }}
+   * What the pictures so far say, null while they do not. `fit`: where the line stands, when there is one; `ends`: how dark both of its rings are there, `here`: how dark where the game was looked for.
+   * @returns {{ mode: "tower" | "rainmaker" | "zones" | "clams" | "none" | null, fit: { v: number, z: number, dx: number, dy: number, ends: number, here: number } | null }}
    */
   say() {
     if (this.n < LEAST) return { mode: null, fit: null };
     const d = this.dots(), b = this.boxes();
-    if (d.v >= LINE && d.v / LINE > b.v / BOXED) return { mode: hasGoals(this.picture(d)).some((x) => x >= 0) ? "rainmaker" : "tower", fit: d };
+    if (d.v >= LINE && d.v / LINE > b.v / BOXED) {
+      // Rainmaker has a goal on each side. Only one: the other is covered, or something behind the line looks like one; more pictures tell.
+      const fit = { ...d, ends: this.rings(d, true), here: this.rings(HERE, true) }, goals = hasGoals(this.picture(fit.ends < fit.here ? { ...d, ...HERE } : d)).filter((x) => x >= 0).length;
+      return { mode: goals === 2 || (goals && this.n >= ONE) ? "rainmaker" : goals ? null : "tower", fit };
+    }
     if (b.v < BOXED) return { mode: this.n >= NOTHING && d.v < LINE * 0.9 && b.v < BOXED * 0.8 ? "none" : null, fit: null };
     return { mode: b.ink >= INKED || b.at > LOWER ? "zones" : b.at < UPPER ? "clams" : null, fit: null };
   }
@@ -226,12 +233,17 @@ export class Under {
 /** The line is believed from here on, and the game is only moved for more than that many dots at one of its ends. */
 const TRUSTED = 0.6, OFF = 1.2;
 /**
+ * Its dots are black in the middle and light at its ends: one time in five they agree on a place half a step away on one side. The rings at both ends do not, they are dark there
+ * and darker than where the game was looked for, or the game stays where it is. Measured on 454 looks at two matches: no game that was in its place is moved any more.
+ */
+const BOTH = 30, DARKER = 8;
+/**
  * The game's place in a window, put right by where its line really is (1.9.8): the dots tell its size to a thousandth, better than its clock and its icons can.
- * @param {{ x: number, y: number, w: number }} rect parts of the width (x, w) and of the height (y) @param {{ v: number, z: number, dx: number, dy: number } | null | undefined} fit
+ * @param {{ x: number, y: number, w: number }} rect parts of the width (x, w) and of the height (y) @param {{ v: number, z: number, dx: number, dy: number, ends: number, here: number } | null | undefined} fit
  * @returns {{ x: number, y: number, w: number } | null} null when it was right already, or when the line does not say
  */
 export function fitted(rect, fit) {
-  if (!fit || fit.v < TRUSTED) return null;
+  if (!fit || fit.v < TRUSTED || fit.ends < BOTH || fit.ends < fit.here + DARKER) return null;
   const { z, dx, dy } = fit;
   if (Math.max(Math.abs(dx - z * END), Math.abs(dx + z * END), Math.abs(dy)) <= OFF) return null;
   const row = RAIL.y + ROW;

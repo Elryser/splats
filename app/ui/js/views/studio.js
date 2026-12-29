@@ -32,7 +32,7 @@ export async function render(root, ctx, arg) {
   };
   const act = async (path, body = {}, done = null) => {
     try {
-      d = await ctx.api.post(`/api/studio${path}`, body);
+      d = await ctx.api.post(`/api/studio${path}`, body) ?? d;
       draw();
       say(done ?? "");
       return true;

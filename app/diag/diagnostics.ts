@@ -160,6 +160,7 @@ export async function buildDiagnostics(opts: {
   return makeZip({
     "info.json": enc.encode(redact(JSON.stringify(info, null, 2))),
     "engine.log": enc.encode(redact(await tail(join(paths.logs, "engine.log")))),
+    "watch.log": enc.encode(redact(await tail(join(paths.logs, "watch.log")))),
     "sample.json": enc.encode(redact(JSON.stringify(sample, null, 2))),
   });
 }
