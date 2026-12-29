@@ -3047,7 +3047,8 @@
       "then": "Danach, um {time}",
       "search": "Wir suchen ein Match",
       "perMap": "{k} Elim. · {d} Tode pro Arena",
-      "set": "Laufendes Set"
+      "set": "Laufendes Set",
+      "subs": "Ersatz"
     },
     "say": {
       "decider": "Letzte Arena: Wer sie gewinnt, holt das Set.",
@@ -3157,7 +3158,8 @@
     "readNotAir": "Das Set ist nicht auf Sendung: Dieses Match wird nicht gezählt.",
     "readNotAuto": "Der automatische Spielstand ist aus: Dieses Match wird nicht gezählt.",
     "readAuto": "Automatisch zählen",
-    "readNotEnd": "Der Endbildschirm ist auf Sendung: Dieses Match wird nicht gezählt."
+    "readNotEnd": "Der Endbildschirm ist auf Sendung: Dieses Match wird nicht gezählt.",
+    "subs4": "Ersatzspieler, bis zu 4"
   },
   "ach": {
     "n": {

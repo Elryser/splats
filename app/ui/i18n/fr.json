@@ -3047,7 +3047,8 @@
       "then": "Ensuite, à {time}",
       "search": "On cherche un match",
       "perMap": "{k} élim. · {d} morts par map",
-      "set": "Set en cours"
+      "set": "Set en cours",
+      "subs": "Remplaçants"
     },
     "say": {
       "decider": "Dernière map : qui la gagne remporte le set.",
@@ -3157,7 +3158,8 @@
     "readNotAir": "Le set n'est pas à l'antenne : ce match ne sera pas compté.",
     "readNotAuto": "Le score automatique est coupé : ce match ne sera pas compté.",
     "readAuto": "Compter tout seul",
-    "readNotEnd": "L'écran de fin est à l'antenne : ce match ne sera pas compté."
+    "readNotEnd": "L'écran de fin est à l'antenne : ce match ne sera pas compté.",
+    "subs4": "Remplaçants, jusqu'à 4"
   },
   "ach": {
     "n": {

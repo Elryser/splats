@@ -89,7 +89,7 @@ function rosters(app: App, acc: string, s: Show, loc: Localizer) {
     const mine = own === k, theirs = s.opponentId && own ? opponentsNamed(app.repo, acc).rowsOf(s.opponentId) : [];
     return rosterOf({
       auto: own !== null || !!seen, typed: s[k].players, rows: own === null ? rows : mine ? rows.filter((r) => r.team === "mine" && (!keys || keys.has(r.key))) : theirs,
-      starters: mine && team ? team.members.filter((x) => !x.sub).map((x) => x.name) : [],
+      starters: mine && team ? team.members.filter((x) => !x.sub).map((x) => x.name) : [], bench: mine && team ? team.members.filter((x) => x.sub).map((x) => x.name) : [],
       playing: seen ? seen.filter((p) => p.side === k) : own && m ? m.players.filter((p) => (p.team === "mine") === mine).map(({ name, weaponId, weaponName }) => ({ name, weaponId, weaponName })) : [],
     }).map((p) => ({ ...p, weapons: p.weapons.map((w) => ({ name: loc.name("weapon", w.weaponId, w.weaponName), img: loc.img("weapon", w.weaponId) })) }));
   };

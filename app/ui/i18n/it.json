@@ -3047,7 +3047,8 @@
       "then": "Poi, alle {time}",
       "search": "Cerchiamo una partita",
       "perMap": "{k} elim. · {d} morti per mappa",
-      "set": "Set in corso"
+      "set": "Set in corso",
+      "subs": "Riserve"
     },
     "say": {
       "decider": "Ultima mappa: chi la vince si prende il set.",
@@ -3157,7 +3158,8 @@
     "readNotAir": "Il set non è in onda: questa partita non sarà contata.",
     "readNotAuto": "Il punteggio automatico è spento: questa partita non sarà contata.",
     "readAuto": "Conta da solo",
-    "readNotEnd": "La schermata finale è in onda: questa partita non sarà contata."
+    "readNotEnd": "La schermata finale è in onda: questa partita non sarà contata.",
+    "subs4": "Riserve, fino a 4"
   },
   "ach": {
     "n": {

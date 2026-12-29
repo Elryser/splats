@@ -75,9 +75,10 @@ const mapLine = (d, i) => {
   const g = d.games[i];
   return [T("map", { n: i + 1 }), mapName(g), points(g), g.sec ? `${Math.floor(g.sec / 60)}:${String(g.sec % 60).padStart(2, "0")}` : null].filter(Boolean).join(" · ");
 };
-/** The four players of a side: their weapons, and what they do on a map when it is known. */
-const roster = (s, list) => h("section", { class: "oa-tab oa-roster", style: paint(s) }, h("header", {}, s.logo ? crest(s, 52) : null, h("h2", {}, s.name), h("em", { class: "num" }, s.score)),
-  list.map((p) => h("div", { class: "oa-player" }, h("div", { class: "oa-who" }, h("b", {}, p.name), p.kills === null ? null : h("small", {}, T("perMap", { k: num(p.kills, 1), d: num(p.deaths, 1) }))), h("span", { class: "oa-guns" }, p.weapons.map((w, i) => weapon({ weaponImg: w.img, weaponName: w.name }, i ? 64 : 88))))));
+/** The players of a side: their weapons, and what they do on a map when it is known; the substitutes under them, smaller (1.9.7). */
+const roster = (s, list, more) => h("section", { class: ["oa-tab oa-roster", more ? "more" : null], style: paint(s) }, h("header", {}, s.logo ? crest(s, 52) : null, h("h2", {}, s.name), h("em", { class: "num" }, s.score)),
+  list.filter((p) => !p.sub).map((p) => h("div", { class: "oa-player" }, h("div", { class: "oa-who" }, h("b", {}, p.name), p.kills === null ? null : h("small", {}, T("perMap", { k: num(p.kills, 1), d: num(p.deaths, 1) }))), h("span", { class: "oa-guns" }, p.weapons.map((w, i) => weapon({ weaponImg: w.img, weaponName: w.name }, i ? (more ? 54 : 64) : more ? 74 : 88))))),
+  more ? h("div", { class: "oa-bench" }, list.some((p) => p.sub) ? [h("small", {}, T("subs")), list.filter((p) => p.sub).map((p) => h("span", {}, p.weapons[0] ? weapon({ weaponImg: p.weapons[0].img, weaponName: p.weapons[0].name }, 40) : null, h("b", {}, p.name)))] : null) : null);
 /** What comes next, in large: on the cover, and before the set. */
 const ahead = (d) => {
   const g = d.current === null ? null : d.games[d.current];
@@ -97,7 +98,7 @@ function fullSet(d) {
   }
   if (d.scene === "teams") {
     const r = d.rosters;
-    return [back, top, r && (r.a.length || r.b.length) ? h("div", { class: "oa-two oa-line-up" }, roster(d.a, r.a), roster(d.b, r.b)) : vs(d), mapStrip(d)];
+    return [back, top, r && (r.a.length || r.b.length) ? h("div", { class: "oa-two oa-line-up" }, roster(d.a, r.a, [...r.a, ...r.b].some((p) => p.sub)), roster(d.b, r.b, [...r.a, ...r.b].some((p) => p.sub))) : vs(d), mapStrip(d)];
   }
   if (d.scene === "hide") return [back, top, h("h1", {}, T(head.key, head.vars)), ahead(d) ?? h("p", { class: "oa-sub" }, T("soon"))];
   if (d.scene === "end") {

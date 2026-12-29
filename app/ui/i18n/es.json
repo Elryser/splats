@@ -3047,7 +3047,8 @@
       "then": "Después, a las {time}",
       "search": "Buscando partida",
       "perMap": "{k} elim. · {d} muertes por mapa",
-      "set": "Set en curso"
+      "set": "Set en curso",
+      "subs": "Suplentes"
     },
     "say": {
       "decider": "Último mapa: quien lo gane se lleva el set.",
@@ -3157,7 +3158,8 @@
     "readNotAir": "El set no está en antena: esta partida no se contará.",
     "readNotAuto": "El marcador automático está apagado: esta partida no se contará.",
     "readAuto": "Contar automáticamente",
-    "readNotEnd": "La pantalla final está en antena: esta partida no se contará."
+    "readNotEnd": "La pantalla final está en antena: esta partida no se contará.",
+    "subs4": "Suplentes, hasta 4"
   },
   "ach": {
     "n": {

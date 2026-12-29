@@ -3047,7 +3047,8 @@
       "then": "Daarna, om {time}",
       "search": "We zoeken een match",
       "perMap": "{k} elim. · {d} dood per arena",
-      "set": "Lopende set"
+      "set": "Lopende set",
+      "subs": "Wissels"
     },
     "say": {
       "decider": "Laatste arena: wie die wint, pakt de set.",
@@ -3157,7 +3158,8 @@
     "readNotAir": "De set is niet live: dit gevecht wordt niet geteld.",
     "readNotAuto": "De automatische score staat uit: dit gevecht wordt niet geteld.",
     "readAuto": "Automatisch tellen",
-    "readNotEnd": "Het eindscherm is live: dit gevecht wordt niet geteld."
+    "readNotEnd": "Het eindscherm is live: dit gevecht wordt niet geteld.",
+    "subs4": "Wisselspelers, tot 4"
   },
   "ach": {
     "n": {

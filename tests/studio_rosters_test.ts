@@ -53,3 +53,17 @@ Deno.test("the gear in one line: the heaviest ability first, mains and subs coun
     ".52 Gal (Splash Wall, Killer Wail 5.1) · Jauge (1 + 2), Gambit (1 + 0), Nage (0 + 1)",
   );
 });
+
+Deno.test("up to eight players: four who play, then the substitutes, typed or those of the team", () => {
+  const s = patchShow(emptyShow(), { a: { players: ["Kiri", "Sena", "Vex", "Juno", "Ora", "Milo", "Tal", "Rhea", "One too many"] } });
+  assertEquals(s.a.players, ["Kiri", "Sena", "Vex", "Juno", "Ora", "Milo", "Tal", "Rhea"]);
+  const list = (o: Record<string, unknown>) => rosterOf({ ...base, ...o } as Parameters<typeof rosterOf>[0]).map((p) => `${p.name}${p.sub ? " (sub)" : ""}`);
+  assertEquals(list({ typed: s.a.players }), ["Kiri", "Sena", "Vex", "Juno", "Ora (sub)", "Milo (sub)", "Tal (sub)", "Rhea (sub)"]);
+  // The team's own: its starters, then its substitutes; whoever plays this set takes a starter's place.
+  const four = { starters: ["Sora", "Rin", "Taro", "Bloop"], bench: ["Nova", "Pip"] };
+  assertEquals(list(four), ["Sora", "Rin", "Taro", "Bloop", "Nova (sub)", "Pip (sub)"]);
+  const playing = ["Sora", "Nova", "Taro", "Bloop"].map((name) => ({ name, weaponId: "w1", weaponName: "Splattershot" }));
+  assertEquals(list({ ...four, playing }), ["Sora", "Nova", "Taro", "Bloop", "Rin (sub)", "Pip (sub)"]);
+  // One substitute typed: only that one. Two teams that are not yours: only what is typed.
+  assertEquals([list({ ...four, typed: ["", "", "", "", "", "Zed"] }), list({ ...four, auto: false, typed: ["", "", "", "", "Zed"] })], [["Sora", "Rin", "Taro", "Bloop", "Zed (sub)"], ["Zed (sub)"]]);
+});

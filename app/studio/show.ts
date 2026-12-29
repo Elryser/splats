@@ -27,7 +27,7 @@ export type ShowGame = {
   read: boolean;
 };
 export type SeenPlayer = ResultPlayer & { side: Side };
-/** `players`: the names given by hand, none for those of the private battles. */
+/** `players`: the names given by hand, none for those of the private battles; the four who start, then the substitutes (1.9.7). */
 export type ShowTeam = { name: string; color: string; logo: string | null; players: string[] };
 export type Moment = { at: string; kind: "start" | "map" | "between" | "end" | "mark"; n?: number; text?: string; ms: number | null };
 /** What the caster puts on air for a few seconds. */
@@ -95,7 +95,7 @@ const cleanTeam = (raw: unknown, cur: ShowTeam): ShowTeam => {
   const r = obj(raw);
   return {
     name: text(r.name, 40, cur.name), color: color(r.color, cur.color),
-    players: Array.isArray(r.players) ? r.players.slice(0, 4).map((x) => text(x, 24)) : cur.players,
+    players: Array.isArray(r.players) ? r.players.slice(0, 8).map((x) => text(x, 24)) : cur.players,
     logo: r.logo === undefined ? cur.logo : typeof r.logo === "string" && r.logo.length <= LOGO_MAX && LOGO.test(r.logo) ? r.logo : null,
   };
 };

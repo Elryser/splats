@@ -76,7 +76,8 @@ export function prepTab(now, act) {
       if (!swatches.contains(document.activeElement)) mount(swatches, COLORS.map((c) => h("button", { type: "button", role: "radio", "aria-checked": String(c === x.color), "aria-label": c, style: { background: c }, onClick: () => send({ color: c }) })), h("label", { class: ["st-other", known ? null : "on"] }, other));
       else for (const b of swatches.querySelectorAll("button")) b.setAttribute("aria-checked", String(b.getAttribute("aria-label") === x.color));
       // Who SPLATS will show when nothing is typed.
-      four.forEach((x, i) => (x.placeholder = d.rosters?.[k][i]?.name ?? "—"));
+      const [plays, waits] = [false, true].map((sub) => (d.rosters?.[k] ?? []).filter((y) => y.sub === sub));
+      eight.forEach((x, i) => (x.placeholder = (i < 4 ? plays[i] : waits[i - 4])?.name ?? "—"));
       if (who.contains(document.activeElement)) return;
       const pick = (sel, list, value, all, done) => select(sel, [["", all], ...list], value ?? "", done);
       mount(who, d.show.own === null ? null : mine
@@ -86,10 +87,11 @@ export function prepTab(now, act) {
           act("", { opponentId: v || null, ...(o ? { [k]: { name: o.name ?? oppName(o) } } : {}) });
         })) : null);
     };
-    const four = Array.from({ length: 4 }, (_, i) => live(input(s[k].players[i] ?? "", { maxlength: 24, "aria-label": `${S("players4")} ${i + 1}`, onChange: () => send({ players: four.map((x) => x.value.trim()) }) }), () => now().show[k].players[i] ?? null));
+    // The four who start, then up to four substitutes (1.9.7).
+    const eight = Array.from({ length: 8 }, (_, i) => live(input(s[k].players[i] ?? "", { maxlength: 24, "aria-label": `${S(i < 4 ? "players4" : "subs4")} ${i % 4 + 1}`, onChange: () => send({ players: eight.map((x) => x.value.trim()) }) }), () => now().show[k].players[i] ?? null));
     const logo = h("div", { class: "st-inline" });
     const drawLogo = () => mount(logo, fileButton(S("logo"), (data) => send({ logo: data }), () => mount(warn, S("logoBad"))), now().show[k].logo ? h("button", { type: "button", class: "link-btn", onClick: () => send({ logo: null }) }, S("noLogo")) : null);
-    mount(box, top, h("div", { class: "st-team-in" }, field(S("name"), name), who, group(S("color"), swatches), logo, group(S("players4"), h("div", { class: "st-four" }, four), S("players4Help"))));
+    mount(box, top, h("div", { class: "st-team-in" }, field(S("name"), name), who, group(S("color"), swatches), logo, group(S("players4"), h("div", { class: "st-four" }, eight.slice(0, 4)), S("players4Help")), group(S("subs4"), h("div", { class: "st-four" }, eight.slice(4)))));
     return { el: box, draw: () => { draw(); drawLogo(); } };
   }
 

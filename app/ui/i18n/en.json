@@ -3047,7 +3047,8 @@
       "then": "Next, at {time}",
       "search": "Looking for a match",
       "perMap": "{k} splats · {d} deaths per map",
-      "set": "Current set"
+      "set": "Current set",
+      "subs": "Substitutes"
     },
     "say": {
       "decider": "Last map: whoever wins it takes the set.",
@@ -3157,7 +3158,8 @@
     "readNotAir": "The set is not on air: this match will not be counted.",
     "readNotAuto": "The automatic score is off: this match will not be counted.",
     "readAuto": "Count by itself",
-    "readNotEnd": "The end screen is on air: this match will not be counted."
+    "readNotEnd": "The end screen is on air: this match will not be counted.",
+    "subs4": "Substitutes, up to 4"
   },
   "ach": {
     "n": {
