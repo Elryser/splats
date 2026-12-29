@@ -5981,7 +5981,10 @@
     "twoHelp": "Un torneo, una lega, uno scrim: SPLATS tiene il punteggio del set e confronta le due squadre.",
     "soloHelp": "Il video di un pro, uno streamer: SPLATS segue il giocatore di cui si vede lo schermo, raccoglie le sue partite e le mette accanto alle tue.",
     "player": "Nome del giocatore",
-    "playerMatches": "Le sue partite lette"
+    "playerMatches": "Le sue partite lette",
+    "players": "I giocatori",
+    "playersHelp": "Letti a schermo. Un nome in immagine: apri una delle sue partite e scrivilo, sarà riconosciuto ovunque.",
+    "pairs": "Speciali lanciate insieme"
   },
   "plan": {
     "title": "Piante degli scenari",

@@ -5981,7 +5981,10 @@
     "twoHelp": "A tournament, a league, a scrim: SPLATS keeps the score of the set and compares the two teams.",
     "soloHelp": "A pro's video, a streamer: SPLATS follows the player whose screen is shown, keeps their matches together and puts them next to yours.",
     "player": "Name of the player",
-    "playerMatches": "Their matches read"
+    "playerMatches": "Their matches read",
+    "players": "The players",
+    "playersHelp": "Read on screen. A name shown as a picture: open one of their matches and type it, it will be known everywhere.",
+    "pairs": "Specials used together"
   },
   "plan": {
     "title": "Map plans",

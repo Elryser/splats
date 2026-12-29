@@ -5981,7 +5981,10 @@
     "twoHelp": "Een toernooi, een competitie, een scrim: SPLATS houdt de stand van de set bij en vergelijkt de twee teams.",
     "soloHelp": "De video van een pro, een streamer: SPLATS volgt de speler van wie je het scherm ziet, bewaart de gevechten bij elkaar en zet ze naast de jouwe.",
     "player": "Naam van de speler",
-    "playerMatches": "Gelezen gevechten"
+    "playerMatches": "Gelezen gevechten",
+    "players": "De spelers",
+    "playersHelp": "Van het beeld gelezen. Een naam als afbeelding: open een van hun gevechten en typ hem in, dan wordt hij overal herkend.",
+    "pairs": "Samen gebruikte specials"
   },
   "plan": {
     "title": "Plattegronden van de arena's",

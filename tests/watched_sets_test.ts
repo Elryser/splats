@@ -48,3 +48,21 @@ Deno.test("three matches of a stream make a set: each team's score, faults and w
   assertEquals([p.name, p.watched.films, p.watched.wins, p.watched.weapons.length], ["Nautilus", 3, 1, 4]);
   assertEquals((await call("/api/watched/sets/nothing-here")).status, 404);
 });
+
+Deno.test("a set with names on it: each player whatever they took and whichever side they were on, and the specials thrown two by two", async () => {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  const call = async (path: string, body?: unknown) => {
+    const r = await handle(new Request(`http://127.0.0.1:47391${path}`, { method: body ? "POST" : "GET", headers: { host: "127.0.0.1:47391", ...(body ? { "x-splats": "1", "content-type": "application/json", origin: "http://127.0.0.1:47391" } : {}) }, body: body ? JSON.stringify(body) : undefined }), app, 47391);
+    return { status: r.status, body: await r.json() };
+  };
+  const names = ["Kiri", "Sena", "", "", "Vex", "", "", ""], turn = <T>(l: T[]) => [...l.slice(4), ...l.slice(0, 4)];
+  // Kiri takes another weapon in the second match, where the first team is on the right.
+  const guns = [...A, ...B], again = [A[1], A[0], A[2], A[3], ...B], f = film("win"), pairs = { ...f, ready: f.ready.map((l: unknown, k: number) => (k < 2 ? [[60, 80 + k], [150, 170 + k]] : l)) };
+  await call("/api/watched", { title: "", duration: 300, weapons: guns, names, who: 0, kind: "box", set: { id: "s-87654321", a: "Reef", b: "Nautilus", flip: false }, film: pairs });
+  await call("/api/watched", { title: "", duration: 300, weapons: turn(again), names: turn(names), who: 0, kind: "box", set: { id: "s-87654321", a: "Reef", b: "Nautilus", flip: true }, film: film("loss") });
+  const [a, b] = (await call("/api/watched/sets/s-87654321")).body.teams;
+  assertEquals(a.players.map((p: { name: string; n: number; weapons: unknown[] }) => [p.name, p.n, p.weapons.length]), [["Kiri", 2, 2], ["Sena", 2, 2]]);
+  assertEquals(b.players.map((p: { name: string; n: number }) => [p.name, p.n]), [["Vex", 2]]);
+  assert_(a.pairs.every((p: { a: { name: string }; won: number; lost: number }) => p.a.name && p.won + p.lost > 1), JSON.stringify(a.pairs));
+});

@@ -5981,7 +5981,10 @@
     "twoHelp": "Un tournoi, une ligue, un scrim : SPLATS tient le score du set et compare les deux équipes.",
     "soloHelp": "La vidéo d'un pro, un streamer : SPLATS suit le joueur dont on voit l'écran, range ses matchs ensemble et les met à côté des tiens.",
     "player": "Nom du joueur",
-    "playerMatches": "Ses matchs lus"
+    "playerMatches": "Ses matchs lus",
+    "players": "Les joueurs",
+    "playersHelp": "Lus à l'écran. Une écriture en image : ouvre un de ses matchs et tape son nom, il sera reconnu partout.",
+    "pairs": "Spéciaux lancés ensemble"
   },
   "plan": {
     "title": "Plans des maps",

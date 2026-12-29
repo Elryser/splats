@@ -16,6 +16,7 @@ import { canMini } from "../mini.js";
 import { openStreamMini } from "../stream_mini.js";
 import { spLine, timeline } from "./film_parts.js";
 import { stagesWithPlan } from "./film_plan.js";
+import { nameTag } from "../name_tag.js";
 import { stageNo } from "../plans.js";
 import { weakList } from "./prep.js";
 import { board, inks, modeOf, sayings } from "./stream_board.js";
@@ -235,6 +236,12 @@ export function faceToFace(a, b) {
 export function teamCard(x, name) {
   return h("section", { class: "card sm-team" }, h("h2", {}, name), h("ul", { class: "sm-guns" }, x.weapons.map((w) => h("li", {}, weaponIcon(w.img, w.name, 40), h("div", {}, h("strong", {}, w.name), h("span", { class: "muted" }, [w.role ? t(`role.${w.role}`) : null, t("common.matches", { n: w.n }), t("stream.perMatch", { d: num(w.deaths / w.n, w.n > 1 ? 1 : 0), s: num(w.specials / w.n, w.n > 1 ? 1 : 0) })].filter(Boolean).join(" · ")),
     w.group >= 3 && w.first / w.group >= 0.4 ? h("span", { class: "sm-first" }, t("stream.first", { n: w.first, of: w.group })) : null)))),
+  // Who they are, when the map was opened or the names are known: the same player whatever they take.
+  x.players?.length ? h("div", { class: "fm-work" }, h("h3", {}, t("stream.players")), h("ul", { class: "sm-guns sm-who4" }, x.players.map((p) => h("li", {}, h("span", { class: "sm-took" }, p.weapons.slice(0, 3).map((w) => weaponIcon(w?.img, w?.name ?? "?", 30))),
+    h("div", {}, p.name ? h("strong", {}, p.name) : nameTag(p.tag, t("stream.someone")), h("span", { class: "muted" }, [t("common.matches", { n: p.n }), t("stream.perMatch", { d: num(p.deaths / p.n, p.n > 1 ? 1 : 0), s: num(p.specials / p.n, p.n > 1 ? 1 : 0) })].join(" · ")),
+      p.group >= 3 && p.first / p.group >= 0.4 ? h("span", { class: "sm-first" }, t("stream.first", { n: p.first, of: p.group })) : null)))), x.players.some((p) => !p.name) ? h("p", { class: "muted small-note" }, t("stream.playersHelp")) : null) : null,
+  x.pairs?.length ? h("div", { class: "fm-work" }, h("h3", {}, t("stream.pairs")), h("div", { class: "fr-pairs" }, x.pairs.map((p) => h("div", { class: "fr-pair" }, h("span", { class: "fr-sp" }, weaponIcon(p.a.img, p.a.name, 32), weaponIcon(p.b.img, p.b.name, 32)),
+    h("div", {}, h("strong", {}, `${p.a.name} + ${p.b.name}`), h("span", { class: "muted" }, t("film.wonOf", { n: p.won, of: p.won + p.lost }))))))) : null,
   x.good.length ? h("div", { class: "fm-work" }, h("h3", {}, t("film.well")), h("ul", { class: "pp-weak" }, x.good.map((f) => h("li", {}, h("strong", {}, t(`film.n.${f.id}`)), x.films > 1 ? h("span", { class: "muted num" }, t("report.of", { n: f.n, of: x.films })) : null)))) : null,
   x.weak.length ? h("div", { class: "fm-work" }, h("h3", {}, t("report.theirs")), weakList(x.weak, x.films)) : null);
 }

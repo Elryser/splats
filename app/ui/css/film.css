@@ -525,6 +525,7 @@
 .sm-plain > div { flex: 1 1 260px; display: grid; gap: 6px; justify-items: start; }
 .sm-plain p { margin: 0; line-height: 1.5; }
 .sm-all { display: inline-flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.sm-took { display: flex; } .sm-took > * + * { margin-left: -10px; }
 .sm-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .sm-feed li { --c: var(--border-strong); display: grid; grid-template-columns: 46px minmax(90px, 170px) minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 16px 10px 12px; border-radius: 12px; border-left: 6px solid var(--c); background: var(--surface-2); }
 .sm-feed li.us { --c: var(--win); }

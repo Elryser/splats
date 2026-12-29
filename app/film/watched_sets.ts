@@ -7,7 +7,9 @@ import { battles, digest, type Film } from "../ui/js/vision/facts.js";
 import { findings, flip, runs } from "../ui/js/vision/coach.js";
 import { type Role, weaponRole } from "../analyze/roles.ts";
 import { shows } from "../team/scrim_report.ts";
-import { teamOf } from "./store.ts";
+import { teamOf, together } from "./store.ts";
+import { SAME_NAME, sameName } from "../ui/js/vision/names.js";
+import type { Pic } from "./pic.ts";
 import { cleanWatched, type Watched, watchedSeats } from "./watched.ts";
 import { teamMatchKeys } from "../team/team_api.ts";
 
@@ -34,9 +36,47 @@ function sideOf(x: One, team: 0 | 1): { film: Film; outcome: Watched["outcome"] 
 }
 
 const sum = <T>(l: T[], f: (x: T) => number) => l.reduce((n, x) => n + f(x), 0);
+type Who = { name: string; tag: Pic | null; n: number; deaths: number; specials: number; first: number; group: number; guns: Map<string, number> };
+/** The four of a team over the matches, whatever they played (1.9.6): by their name, else by the way the game writes it. */
+function whoPlayed(list: One[], team: 0 | 1): (Omit<Who, "guns"> & { weapons: string[] })[] {
+  const all: Who[] = [];
+  for (const x of list) {
+    const { film } = sideOf(x, team), lost = battles(film).filter((f) => f.us > 1 && f.result === "lost");
+    film.who.slice(0, 4).forEach((ord, k) => {
+      const name = ord === null ? "" : x.w.names[ord] ?? "", tag = ord === null ? null : x.w.tags[ord] ?? null, plain = plainName(name);
+      if (ord === null || (!plain && !tag)) return;
+      let p = all.find((y) => (plain && plainName(y.name) === plain) || (tag && y.tag && (!plain || !y.name) && sameName(tag, y.tag) >= SAME_NAME));
+      if (!p) all.push(p = { name, tag, n: 0, deaths: 0, specials: 0, first: 0, group: 0, guns: new Map() });
+      p.name ||= name;
+      p.tag ??= tag;
+      p.n++;
+      p.deaths += film.down[k].length;
+      p.specials += film.ready[k].filter(([, e]) => e < film.len - 0.5).length;
+      p.first += lost.filter((f) => f.list.find((y) => !y.side)?.k === k).length;
+      p.group += lost.length;
+      const gun = x.w.weapons[ord];
+      if (gun) p.guns.set(gun, (p.guns.get(gun) ?? 0) + 1);
+    });
+  }
+  return all.sort((p, q) => q.n - p.n).slice(0, 8).map(({ guns, ...p }) => ({ ...p, weapons: [...guns].sort((p, q) => q[1] - p[1]).map(([id]) => id) }));
+}
+/** The specials of a team thrown two by two, and what became of the fight: those seen at least twice. */
+function specialsTogether(list: One[], team: 0 | 1, special: (weaponId: string) => string | null) {
+  const by = new Map<string, { a: string; b: string; won: number; lost: number }>();
+  for (const x of list) {
+    const { film } = sideOf(x, team), seats = (x.seats ?? watchedSeats(x.w, x.film)).map((s) => ({ ...s, specialId: s.specialId ?? special(s.weaponId) }));
+    for (const [a, b, fight] of together(film, seats)) {
+      if (!b || (fight !== "won" && fight !== "lost")) continue;
+      const e = by.get(`${a}|${b}`) ?? { a, b, won: 0, lost: 0 };
+      e[fight]++;
+      by.set(`${a}|${b}`, e);
+    }
+  }
+  return [...by.values()].filter((p) => p.won + p.lost > 1).sort((p, q) => q.won + q.lost - p.won - p.lost || q.won - p.won).slice(0, 4);
+}
 /** What a team's films show over some matches, in counts; the weapons by their number. */
 export function teamReport(repo: Repo, acc: string, list: One[], team: 0 | 1) {
-  const guns = new Map<string, { id: string; role: Role | null; n: number; sec: number; deaths: number; specials: number; first: number; group: number }>(), info = repo.weaponInfo(), seen = list.map((x) => {
+  const guns = new Map<string, { id: string; role: Role | null; n: number; sec: number; deaths: number; specials: number; first: number; group: number }>(), info = repo.weaponInfo(), kit = repo.kitOf(acc), seen = list.map((x) => {
     const { film, outcome } = sideOf(x, team), seats = x.seats ?? watchedSeats(x.w, x.film), d = digest(film, -1, outcome), b = battles(film);
     film.who.slice(0, 4).forEach((ord, k) => {
       const id = ord === null ? null : x.w.weapons[ord];
@@ -61,7 +101,7 @@ export function teamReport(repo: Repo, acc: string, list: One[], team: 0 | 1) {
     more: sum(seen, (s) => s.d.balance[0]), fewer: sum(seen, (s) => s.d.balance[2]), takes: [takes.length, sum(takes, (r) => r.points)],
     adv: pair((x) => x.adv), regroup: back[1] ? Math.round(back[0] / back[1]) : null, duo: pair((x) => x.duo), solo: pair((x) => x.solo), lost: pair((x) => x.lost),
     weak: shows(seen.map((s) => s.found.filter((f) => !f.good).map((f) => ({ id: f.id, w: f.weight }))), 4), good: shows(seen.map((s) => s.found.filter((f) => f.good).map((f) => ({ id: f.id, w: f.weight }))), 3),
-    weapons: [...guns.values()].sort((a, b) => b.n - a.n || b.sec - a.sec).slice(0, 8),
+    weapons: [...guns.values()].sort((a, b) => b.n - a.n || b.sec - a.sec).slice(0, 8), players: whoPlayed(list, team), pairs: specialsTogether(list, team, (id) => kit(id)?.specialId ?? null),
   };
 }
 export type TeamReport = ReturnType<typeof teamReport>;
@@ -69,6 +109,7 @@ export type TeamReport = ReturnType<typeof teamReport>;
 /** The eight of a match with the set's first team first. */
 const turned = <T>(w: Watched, l: T[]) => (w.set!.flip ? [...l.slice(4), ...l.slice(0, 4)] : l);
 const img = (loc: Localizer, id: string | null) => (id ? { name: loc.name("weapon", id, ""), img: loc.img("weapon", id) } : null);
+const spec = (loc: Localizer, id: string) => ({ name: loc.name("special", id, ""), img: loc.img("special", id) });
 /** One match of a set, the first team on the left whatever the film says. */
 function line(loc: Localizer, x: { key: string; at: string; w: Watched }, film: Film | undefined) {
   const { w } = x, left = [0, 1].map((s) => film?.counts?.[w.set!.flip ? 1 - s : s]?.at(-1)?.[1] ?? null);
@@ -92,7 +133,7 @@ export function setReport(app: App, acc: string, id: string, loc: Localizer) {
   const list = filmed(app.repo, acc, rows(app.repo, acc).filter((x) => x.w.set!.id === id));
   return { ...s, teams: ([0, 1] as const).map((t) => {
     const r = teamReport(app.repo, acc, list, t);
-    return { ...r, weapons: r.weapons.map((g) => ({ ...g, ...img(loc, g.id)! })) };
+    return { ...r, weapons: r.weapons.map((g) => ({ ...g, ...img(loc, g.id)! })), players: r.players.map((p) => ({ ...p, weapons: p.weapons.map((id) => img(loc, id)) })), pairs: r.pairs.map((p) => ({ ...p, a: spec(loc, p.a), b: spec(loc, p.b) })) };
   }) };
 }
 
@@ -140,7 +181,7 @@ export function teamPage(app: App, acc: string, name: string, next: string, loc:
   const against = !other.length ? null : own ? { ref: next, name: own.name } : { ref: met.at(-1)!.w.set!.a, name: met.at(-1)!.w.set!.a };
   return { name: l.at(-1)!.w.set!.a, score: [0, 1].map((s) => all.filter((m) => m.won === s).length), sets: new Set(all.map((m) => m.set)).size, matches: all, against, teams: ([0, 1] as const).map((t) => {
     const r = t && against ? teamReport(app.repo, acc, other, 0) : teamReport(app.repo, acc, list, t);
-    return { ...r, weapons: r.weapons.map((g) => ({ ...g, ...img(loc, g.id)! })) };
+    return { ...r, weapons: r.weapons.map((g) => ({ ...g, ...img(loc, g.id)! })), players: r.players.map((p) => ({ ...p, weapons: p.weapons.map((id) => img(loc, id)) })), pairs: r.pairs.map((p) => ({ ...p, a: spec(loc, p.a), b: spec(loc, p.b) })) };
   }) };
 }
 /** What the films of a team seen elsewhere show, to prepare a match against it; null when it was never watched. */

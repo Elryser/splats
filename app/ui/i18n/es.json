@@ -5981,7 +5981,10 @@
     "twoHelp": "Un torneo, una liga, un scrim: SPLATS lleva el marcador del set y compara los dos equipos.",
     "soloHelp": "El vídeo de un pro, un streamer: SPLATS sigue al jugador cuya pantalla se ve, junta sus combates y los pone al lado de los tuyos.",
     "player": "Nombre del jugador",
-    "playerMatches": "Sus combates leídos"
+    "playerMatches": "Sus combates leídos",
+    "players": "Los jugadores",
+    "playersHelp": "Leídos en pantalla. Un nombre en imagen: abre una de sus partidas y escríbelo, se reconocerá en todas partes.",
+    "pairs": "Especiales lanzados juntos"
   },
   "plan": {
     "title": "Planos de los mapas",
