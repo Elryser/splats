@@ -25,8 +25,8 @@ export function turned([x, y], [cx, cy], a) {
  * a mark was let go somewhere; a mark or the map was touched; something was drawn; somebody was taken. The places are those of the plan, however it is turned
  */
 export function planView({ onDrop, onTap, onDraw, onGrab, label = "" } = {}) {
-  const base = h("g", {}), goal = h("g", {}), top = h("g", {}), ink = h("g", { class: "pm-ink" }), signs = h("g", { class: "pm-signs" }), marks = h("g", {}), ranges = h("g", { class: "pm-ranges" });
-  const el = h("svg", { class: "plan", role: "group", "aria-label": label }, base, goal, top, ranges, ink, signs, marks);
+  const base = h("g", {}), goal = h("g", {}), top = h("g", {}), ink = h("g", { class: "pm-ink" }), signs = h("g", { class: "pm-signs" }), marks = h("g", {}), ranges = h("g", { class: "pm-ranges" }), some = h("g", { class: "pm-some" });
+  const el = h("svg", { class: "plan", role: "group", "aria-label": label }, base, goal, top, ranges, ink, signs, some, marks);
   /** @type {any} */
   let p = null, ones = new Map(), state = {}, strokes = [], ways = [], pen = null, now = null, hold = null, unit = 1, big = 1, tower = null;
   const centre = () => [p.info.box[0] + p.info.box[2] / 2, p.info.box[1] + p.info.box[3] / 2], view = (q) => turned(q, centre(), p.turn), plan = (q) => turned(q, centre(), -p.turn);
@@ -237,6 +237,11 @@ export function planView({ onDrop, onTap, onDraw, onGrab, label = "" } = {}) {
         const [x, y] = view([o.x, o.y]), a = ((o.look + p.turn * 90) * Math.PI) / 180, r = o.reach ?? 40, end = (b) => `${(x + r * Math.cos(b)).toFixed(1)} ${(y + r * Math.sin(b)).toFixed(1)}`;
         return h("path", { class: ["pm-look", o.team ? "them" : "us"], d: `M${x.toFixed(1)} ${y.toFixed(1)}L${end(a - 0.42)}A${r} ${r} 0 0 1 ${end(a + 0.42)}Z` });
       }), list.filter((o) => o.range).map((o) => h("circle", { class: o.team ? "them" : "us", cx: view([o.x, o.y])[0], cy: view([o.x, o.y])[1], r: o.range })));
+    },
+    /** Those the map showed and nobody could name (1.9.8). @param {{ x: number, y: number, side: number, old?: boolean }[]} list */
+    strangers(list) {
+      if (!list.length && !some.childElementCount) return;
+      mount(some, list.map((o) => h("circle", { class: [o.side ? "them" : "us", o.old ? "old" : null], r: 9, transform: `translate(${view([o.x, o.y]).map((v) => v.toFixed(1)).join(" ")}) scale(${(unit * big).toFixed(3)})` })));
     },
     /** Ways walked, under the marks; `fell`: a cross where somebody fell, `all`: a way of long ago. @param {{ team: number, d: number[][], fell?: boolean, all?: boolean }[]} list */
     trails(list) {

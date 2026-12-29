@@ -108,7 +108,8 @@ function dice(seed) {
 /**
  * A stretch of the way, a fifth of a second or so: how far the player went and turned, seen from where they looked at its start.
  * @typedef {{ t: number, dt: number, turn: number, right: number, ahead: number, far: number, sure: number, ways: Float32Array | null }} Leg `far`: how far they went in all, `sure`: from 0 to 1
- * @typedef {{ t: number, x: number, y: number, look: number | null, wide: number, fan: number }} Known a known place: how far off it may be, in units, and the look in radians
+ * @typedef {{ t: number, x: number, y: number, look: number | null, wide: number, fan: number, places?: { x: number, y: number }[] }} Known a known place: how far off it may be, in units, and the
+ * look in radians; `places`: it is one of these, and nobody knows which (1.9.8)
  */
 /** The steps of the eye put together as legs of the player, who is a few units in front of it. @param {import("./steps.js").Step[]} steps @param {number} [every] */
 export function legsOf(steps, every = 0.2) {
@@ -128,12 +129,19 @@ export function legsOf(steps, every = 0.2) {
 }
 
 const MANY = 500, FIRM = 3.2;
+/** Every step of a life may be measured a little too long, or too short, all of them alike (1.9.8): measured against the crosses of the opened map, the way drifts twice as fast as steps that
+ * are wrong each on their own. */
+const SCALE = 0.1;
+/** When the end is known: as many guesses as this have to come this close to it, or they started from the wrong place. */
+const FEW = 0.03, ASTRAY = 10;
 /** The guesses, from a known place on. Keeps where each one was at every leg, so that the ones left at the end tell the whole way. */
 class Guesses {
   constructor(g, from, back, seed) {
-    this.g = g, this.back = back, this.d = dice(seed), this.x = new Float64Array(MANY), this.y = new Float64Array(MANY), this.a = new Float64Array(MANY), this.w = new Float64Array(MANY).fill(1 / MANY), this.all = [];
+    this.g = g, this.back = back, this.d = dice(seed), this.x = new Float64Array(MANY), this.y = new Float64Array(MANY), this.a = new Float64Array(MANY), this.w = new Float64Array(MANY).fill(1 / MANY), this.k = new Float64Array(MANY), this.all = [];
     for (let i = 0; i < MANY; i++) {
-      this.x[i] = from.x + this.d.n() * from.wide, this.y[i] = from.y + this.d.n() * from.wide, this.a[i] = from.look === null ? this.d.r() * 2 * Math.PI : from.look + this.d.n() * from.fan;
+      const p = from.places?.length ? from.places[i % from.places.length] : from;
+      this.k[i] = 1 + SCALE * this.d.n();
+      this.x[i] = p.x + this.d.n() * from.wide, this.y[i] = p.y + this.d.n() * from.wide, this.a[i] = from.look === null ? this.d.r() * 2 * Math.PI : from.look + this.d.n() * from.fan;
     }
     this.#keep(null);
   }
@@ -145,7 +153,7 @@ class Guesses {
     const { d, g, back } = this, lost = 1 - Math.min(1, l.sure / 0.12), wide = 0.13 * l.far + (0.35 + 2.5 * lost) * l.dt, fan = (0.05 + 0.1 * lost) * Math.abs(l.turn) + (0.05 + 0.25 * lost) * l.dt;
     let s = 0, e = 0;
     for (let i = 0; i < MANY; i++) {
-      const turn = l.turn + d.n() * fan, r = l.right + d.n() * wide, a = l.ahead + d.n() * wide, look = back ? this.a[i] - turn : this.a[i], c = Math.cos(look), k = Math.sin(look), way = back ? -1 : 1;
+      const turn = l.turn + d.n() * fan, r = l.right * this.k[i] + d.n() * wide, a = l.ahead * this.k[i] + d.n() * wide, look = back ? this.a[i] - turn : this.a[i], c = Math.cos(look), k = Math.sin(look), way = back ? -1 : 1;
       this.x[i] += way * (a * c - r * k), this.y[i] += way * (a * k + r * c), this.a[i] = back ? look : look + turn;
       const col = Math.floor(this.x[i] - g.x0), row = Math.floor(this.y[i] - g.y0), off = col >= 0 && row >= 0 && col < g.w && row < g.h ? g.off[row * g.w + col] : 99;
       let p = off <= EDGE ? 0 : Math.min(3, 0.5 * (off - EDGE));
@@ -156,24 +164,30 @@ class Guesses {
     this.#keep(1 / e < MANY * 0.4 ? this.#again() : null);
   }
   #again() {
-    const x = this.x.slice(), y = this.y.slice(), a = this.a.slice(), w = this.w.slice(), from = new Int32Array(MANY);
+    const x = this.x.slice(), y = this.y.slice(), a = this.a.slice(), w = this.w.slice(), k = this.k.slice(), from = new Int32Array(MANY);
     let u = this.d.r() / MANY, c = w[0], j = 0;
     for (let i = 0; i < MANY; i++, u += 1 / MANY) {
       while (u > c && j < MANY - 1) c += w[++j];
-      from[i] = j, this.x[i] = x[j], this.y[i] = y[j], this.a[i] = a[j], this.w[i] = 1 / MANY;
+      from[i] = j, this.x[i] = x[j], this.y[i] = y[j], this.a[i] = a[j], this.k[i] = k[j] + 0.01 * this.d.n(), this.w[i] = 1 / MANY;
     }
     return from;
   }
-  /** What is known at the end counts for the whole way. @param {Known} k @returns {number} how far the guesses were from it */
+  /** What is known at the end counts for the whole way. @param {Known} k @returns {boolean} whether enough of the guesses came there at all */
   meet(k) {
-    const best = this.where(), miss = Math.hypot(best.x - k.x, best.y - k.y), wide = Math.max(k.wide, 0.35 * miss, 0.4 * best.wide), fan = Math.max(k.fan, 0.3);
+    const best = this.where(), far = Array.from(this.x, (x, i) => ({ d: k.places ? Math.min(...k.places.map((p) => Math.hypot(x - p.x, this.y[i] - p.y))) : Math.hypot(x - k.x, this.y[i] - k.y), w: this.w[i] })).sort((a, b) => a.d - b.d);
+    let sum = 0, miss = 0;
+    for (const f of far) if (miss = f.d, (sum += f.w) >= FEW) break;
+    if (miss > ASTRAY) return false;
+    // One of several places: whichever they came to.
+    if (k.places) return true;
+    const wide = Math.max(k.wide, 0.35 * miss, 0.4 * best.wide), fan = Math.max(k.fan, 0.3);
     let s = 0;
     for (let i = 0; i < MANY; i++) {
       const d = ((this.x[i] - k.x) ** 2 + (this.y[i] - k.y) ** 2) / (2 * wide * wide), t = k.look === null ? 0 : Math.atan2(Math.sin(this.a[i] - k.look), Math.cos(this.a[i] - k.look));
       s += this.w[i] *= Math.exp(-Math.min(60, d + (t * t) / (2 * fan * fan)));
     }
     for (let i = 0; i < MANY; i++) this.w[i] /= s || 1;
-    return miss;
+    return true;
   }
   where(x = this.x, y = this.y, a = this.a, w = this.w) {
     let mx = 0, my = 0, c = 0, s = 0, v = 0;
@@ -209,12 +223,12 @@ export function wayBetween(g, legs, from, to) {
   let ahead = null, back = null;
   if (from) {
     const q = go(from, false);
-    if (to) q.meet(to);
-    ahead = q.way();
+    // They never came to where they were seen: it did not begin there (1.9.8).
+    if (!to || q.meet(to)) ahead = q.way();
   }
   if (to) {
     const q = go(to, true);
-    if (from) q.meet(from);
+    if (ahead && from) q.meet(from);
     back = q.way().reverse();
   }
   return times.map((t, i) => {
@@ -228,13 +242,30 @@ export function wayBetween(g, legs, from, to) {
 
 /** Seconds without a step that cut a life in two (the map was open); how long the last place still tells where the player is. */
 const GAP = 0.35, STAYS = 2.5;
-/** A jump over the map is always chosen on the open map: it takes so long after it is closed, and nothing can be followed for so much of that time. */
-const JUMP = 4.5, BLIND = 0.5, LOST = 0.35;
+/** A jump over the whole map is chosen on the open map, very often while they wait to come back (1.9.8): it is over so long after that. */
+const JUMP = 5.5, LOST = 0.35;
+/** What the eye sees of it: from high above nothing can be followed for so long in a row, half a second at most in any other moment; or for less, while the lines of the stage, seen from above, look like those of
+ * somebody who looks up. Measured on 25 returns, 9 of them with a jump. */
+const RUN = 0.75, BLIND = 0.8, UP = -0.15, HIGH = 0.4;
+/** @param {import("./steps.js").Step[]} l the steps of its first seconds */
+function leapt(l) {
+  let run = 0, most = 0, miss = 0, blind = 0, up = 0;
+  for (const s of l) {
+    if (s.tilt < UP) up += s.dt;
+    if (s.sure < LOST) run += s.dt + miss, miss = 0, blind += s.dt, most = Math.max(most, run);
+    // One step that holds in between says nothing.
+    else if (run && !miss) miss = s.dt;
+    else run = miss = 0;
+  }
+  return most >= RUN || (blind >= BLIND && up >= HIGH);
+}
+/** Whoever they jump to was seen on the map so long before at most; how far from there they land. */
+const STALE = 4, LANDS = 2.5;
 /**
- * The steps of one life in stretches that hold together. After a jump over the whole map nobody knows where the player lands.
- * @param {import("./steps.js").Step[]} steps @returns {{ steps: import("./steps.js").Step[], flew: boolean }[]}
+ * The steps of one life in stretches that hold together. After a jump over the whole map nobody knows where the player lands, but for whom the map showed.
+ * @param {import("./steps.js").Step[]} steps @param {number} born when that life began @returns {{ steps: import("./steps.js").Step[], flew: boolean, left: number }[]} `left`: when they took off
  */
-function stretches(steps) {
+function stretches(steps, born) {
   const all = [];
   let now = null;
   for (const s of steps) {
@@ -242,27 +273,32 @@ function stretches(steps) {
     now.push(s);
   }
   return all.map((l, i) => {
-    if (!i) return { steps: l, flew: false };
-    const near = l.filter((s) => s.t < l[0].t + JUMP), blind = near.filter((s) => s.sure < LOST);
-    return blind.reduce((n, s) => n + s.dt, 0) >= BLIND ? { steps: l.filter((s) => s.t > blind.at(-1).t), flew: true } : { steps: l, flew: false };
+    // Nobody jumps before the match has begun.
+    const near = !i && born < 1 ? [] : l.filter((s) => s.t < l[0].t + JUMP);
+    if (!leapt(near)) return { steps: l, flew: false, left: l[0].t };
+    const blind = near.filter((s) => s.sure < LOST);
+    return { steps: l.filter((s) => s.t > /** @type {any} */ (blind.at(-1)).t), flew: true, left: blind[0].t };
   }).filter((x) => x.steps.length > 3);
 }
 /**
  * Where one player went during a match, life after life: each begins at the base, and goes on as long as nothing breaks the thread.
- * @param {{ ground: ReturnType<typeof groundOf>, base: [number, number], centre: [number, number], lives: [number, number][], steps: import("./steps.js").Step[], known?: Known[] }} o
+ * @param {{ ground: ReturnType<typeof groundOf>, base: [number, number], centre: [number, number], lives: [number, number][], steps: import("./steps.js").Step[], known?: Known[],
+ *   seats?: { t: number, places: { x: number, y: number }[], sure?: boolean }[] }} o `seats`: where the mates one can jump to were, each time the map was open, in units of the game; `sure`: the one that was chosen
  * `base`, `centre`: on the plan, in its own units; `steps` in seconds of the match; `known`: places read elsewhere (the opened map), in units of the game
  * @returns {Place[][]} one list for each stretch, in units of the plan
  */
-export function trailOf({ ground: g, base, centre, lives, steps, known = [] }) {
+export function trailOf({ ground: g, base, centre, lives, steps, known = [], seats = [] }) {
   const u = g.unit, toward = Math.atan2(centre[1] - base[1], centre[0] - base[0]), out = [];
   for (const [a, b] of lives) {
     // The first moments are a flight from the base to somewhere in front of it.
     let last = { t: a, x: base[0] / u + 5 * Math.cos(toward), y: base[1] / u + 5 * Math.sin(toward), look: toward, wide: 4.5, fan: 0.8 };
-    const parts = stretches(steps.filter((s) => s.t > a && s.t <= b));
-    parts.forEach(({ steps: l, flew }, i) => {
+    const parts = stretches(steps.filter((s) => s.t > a && s.t <= b), a);
+    parts.forEach(({ steps: l, flew, left }, i) => {
       const legs = legsOf(l), t0 = l[0].t - l[0].dt, t1 = l.at(-1).t, next = parts[i + 1]?.steps[0].t ?? b + 0.5, wait = t0 - last?.t;
       let from = flew || !last || (i && wait > STAYS) ? null : i ? { ...last, wide: last.wide + 0.4 + 1.3 * wait, fan: 0.15 + 0.1 * wait } : last;
-      from = known.findLast((k) => k.t <= t0 + 0.2 && k.t > (i ? parts[i - 1].steps.at(-1).t - 0.2 : a)) ?? from;
+      const late = flew ? seats.filter((s) => s.t <= left + 0.3 && s.t > left - STALE && s.places.length) : [], seat = late.findLast((s) => s.sure) ?? late.at(-1);
+      if (seat) from = { t: t0, ...seat.places[0], look: null, wide: LANDS, fan: 3, places: seat.places };
+      from = known.findLast((k) => k.t <= t0 + 0.2 && k.t > (flew ? t0 - 0.3 : i ? parts[i - 1].steps.at(-1).t - 0.2 : a)) ?? from;
       const way = wayBetween(g, legs, from, known.find((k) => k.t >= t1 - 0.2 && k.t < next) ?? null);
       last = way.length ? way.at(-1) : null;
       if (way.length > 1) out.push(way.filter((_, k) => k % 2 === 0 || k === way.length - 1).map((p) => ({ ...p, x: p.x * u, y: p.y * u, wide: p.wide * u })));

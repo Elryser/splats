@@ -38,6 +38,8 @@
 .pm-one.down .pm-dot { stroke: var(--muted); }
 .pm-one.down .pm-cross { display: inline; }
 .pm-one.old { opacity: .45; }
+.pm-some circle { fill: var(--t); stroke: var(--bg-deep); stroke-width: 3; }
+.pm-some .old { opacity: .45; }
 .pm-one.ready .pm-dot { fill: color-mix(in srgb, var(--t) 45%, var(--bg-deep)); stroke: #fff; }
 .plan.draws { cursor: crosshair; touch-action: none; }
 .plan.draws .pm-one { pointer-events: none; }

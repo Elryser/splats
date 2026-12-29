@@ -1,0 +1,77 @@
+// Where each of the eight is at one moment of a match (1.9.8), from everything its recordings said: the way of whoever films (trail.js), whom the opened map showed and where they fell
+// (sightings.js). Nobody is put where nobody saw them, and a place that may be far off is said to be so.
+import { whereAt } from "../plans.js";
+import { onTrail } from "./trail.js";
+
+/** How far off the way of whoever films may be for the place to be theirs, and up to where it is worth being shown, in lines of the range: measured against the crosses of the opened map, it is off by up to
+ * twice what it thinks. */
+const SURE = 1.2, SHOWN = 2.2;
+/** Seconds after which the last place somebody was seen says nothing any more; the same for somebody nobody could name; what was seen in the same picture. */
+const GONE = 14, BRIEF = 2.6, SAME = 0.25;
+/** Whoever is splatted is about that far of the reach of the weapon. */
+const PART = 0.7;
+
+/** @typedef {{ x: number, y: number, look?: number, sure: boolean, down: boolean, read: boolean }} Spot `sure`: false for about there, or a while ago */
+export class Spots {
+  /**
+   * @param {{ film: any, trails: Record<string, number[][]> | null | undefined, line: number, base: [number, number][], ours?: number, me?: number | null, views?: { who: number | string, eyes?: any }[], reach?: (k: number) => number }} o
+   * `trails`: the ways by player, and by `s` and the player whose recording it is, whom their map showed; `line`: one line of the range on this plan; `ours`: 1 when the places 0 to 3 start at the other end;
+   * `me`: whose eyes `film.eyes` are; `reach`: how far the weapon of a place goes, on the plan
+   */
+  constructor({ film, trails, line, base, ours = 0, me = null, views = [], reach = () => 2 * line }) {
+    const mx = base[0][0] + base[1][0], my = base[0][1] + base[1][1], turn = (/** @type {number[]} */ l) => (ours ? l.map((v, i) => (i % 5 === 1 ? Math.round(mx * 10) - v : i % 5 === 2 ? Math.round(my * 10) - v : i % 5 === 3 ? (v + 180) % 360 : v)) : l);
+    this.film = film;
+    this.line = line;
+    /** @type {(number[][] | null)[]} */
+    this.ways = film.who.map((/** @type {number | null} */ ord) => (ord !== null && trails?.[ord]?.length ? trails[ord].map(turn) : null));
+    const rows = film.who.flatMap((/** @type {number | null} */ ord) => (ord === null ? [] : trails?.[`s${ord}`] ?? [])).map((/** @type {number[]} */ [t, who, x, y, fell]) => ({ t: t / 10, who, x: (ours ? Math.round(mx * 10) - x : x) / 10, y: (ours ? Math.round(my * 10) - y : y) / 10, fell }));
+    /** As they are put by hand, and read. @type {[number, number, number, number, number][]} */
+    this.puts = rows.flatMap((/** @type {any} */ r) => {
+      const k = film.who.indexOf(r.who);
+      return k < 0 || r.who < 0 ? [] : [[r.t - (r.fell ? 0.05 : 0), k, r.x, r.y, 1]];
+    });
+    this.some = rows.filter((/** @type {any} */ r) => r.who < 0).sort((/** @type {any} */ a, /** @type {any} */ b) => a.t - b.t);
+    // Whoever films splatted somebody: about where, when they were known to be somewhere themself. @type {[number, number, number, number, number][]}
+    this.near = this.ways.flatMap((w, k) => {
+      const ord = film.who[k], kills = !w ? [] : (ord === me && film.eyes ? film.eyes : views.find((x) => x.who === ord)?.eyes)?.kills ?? [], far = reach(k) * PART;
+      return kills.flatMap((/** @type {[number, number | null]} */ [t, who]) => {
+        const p = onTrail(w, t), fall = who === null ? null : film.down[who]?.find((/** @type {[number, number]} */ [a]) => Math.abs(a - t) < 1.5);
+        return p && fall && p.wide < SURE * line ? [[fall[0] - 0.05, who, p.x + Math.cos((p.look * Math.PI) / 180) * far, p.y + Math.sin((p.look * Math.PI) / 180) * far, 1]] : [];
+      });
+    });
+  }
+  /** @param {number} k one of the eight places @param {number} s second of the match @returns {Spot | null} */
+  at(k, s) {
+    const { film, line } = this, w = this.ways[k], on = w && onTrail(w, s), spot = (/** @type {NonNullable<ReturnType<typeof onTrail>>} */ p, down = false) => (p.wide <= SHOWN * line ? { x: p.x, y: p.y, ...(down ? {} : { look: p.look }), sure: p.wide < SURE * line, down, read: true } : null);
+    if (on && on.wide <= SHOWN * line) return spot(on);
+    const p = whereAt(film, /** @type {any} */ (this.puts), k, s, [0, 0]);
+    if (p) return p.down || s - p.at <= GONE ? { x: p.x, y: p.y, sure: p.sure, down: p.down, read: true } : null;
+    const fell = film.down[k].find((/** @type {[number, number]} */ [a, b]) => s >= a && s < b);
+    if (!fell) return null;
+    const end = w && (onTrail(w, fell[0] - 0.2) ?? onTrail(w, fell[0] - 1));
+    if (end) return spot(end, true);
+    const about = whereAt(film, /** @type {any} */ (this.near), k, s, [0, 0]);
+    return about?.down ? { x: about.x, y: about.y, sure: false, down: true, read: true } : null;
+  }
+  /** The way of whoever films, in the parts that are known well enough to be drawn. @param {number} k @returns {number[][][]} */
+  paths(k) {
+    const most = SHOWN * this.line * 10;
+    /** @type {number[][][]} */
+    const out = [];
+    for (const l of this.ways[k] ?? []) {
+      let now = null;
+      for (let i = 0; i < l.length; i += 5) {
+        if (l[i + 4] > most) now = null;
+        else if (now) now.push([l[i + 1] / 10, l[i + 2] / 10]);
+        else out.push(now = [[l[i + 1] / 10, l[i + 2] / 10]]);
+      }
+    }
+    return out.filter((d) => d.length > 1);
+  }
+  /** Those the map showed a moment ago and nobody could name. @param {number} s @returns {{ x: number, y: number, side: 0 | 1, old: boolean }[]} */
+  strangers(s) {
+    const last = this.some.findLast((/** @type {any} */ r) => r.t <= s + 0.05);
+    if (!last || s - last.t > BRIEF) return [];
+    return this.some.filter((/** @type {any} */ r) => r.t <= last.t && r.t > last.t - SAME).map((/** @type {any} */ r) => ({ x: r.x, y: r.y, side: /** @type {0 | 1} */ (r.who === -1 ? 0 : 1), old: s - last.t > BRIEF / 2 }));
+  }
+}

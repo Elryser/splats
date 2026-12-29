@@ -11,7 +11,7 @@ import { imageBox } from "../recapimg.js";
 import { alive, left } from "../vision/facts.js";
 import { credit, planView } from "../plan_view.js";
 import { planIndex, planOf, putAt, rangeOn, shapesOf, stageNo, whereAt } from "../plans.js";
-import { onTrail } from "../vision/trail.js";
+import { Spots } from "../vision/spots.js";
 import { canFollow, following, followMatch, onFollow, stopFollowing } from "../film_follow.js";
 import { cast } from "./film_parts.js";
 import { planImage } from "./plan.js";
@@ -45,7 +45,9 @@ export function filmPlan(ctx, d, { stageName, now = null, pause = null, go = nul
   const id = `m-${d.key}`, pc = !ctx.status?.readOnly, no = stageNo(d.stageId), film = d.film, c = cast(d), gun = (k) => c.player(film.who[k]);
   const v = planView({ label: t("plan.alt", { map: stageName }), onDrop: pc ? put : null, onTap: pc ? tap : null, onGrab: pc ? () => stopHere() : null });
   const score = h("div", { class: "fp-score" }), bench = h("div", { class: "fp-bench" }), bar = h("div", { class: "fp-bar" }), help = h("p", { class: "muted small-note fp-help" }), clockRow = h("div", { class: "fp-clock" }), el = h("section", { class: "fp", "aria-label": t("plan.onPlan") }, score, v.el, clockRow, bench, bar, help, credit());
-  let board = null, info = null, at = 0, chosen = null, last = [], saving = 0, seen = "", drawn = 0, late = 0, own = { on: 0, rate: 2, from: 0 }, chips = [], ways = [], spots = [], whole = false;
+  let board = null, info = null, at = 0, chosen = null, last = [], saving = 0, seen = "", drawn = 0, late = 0, own = { on: 0, rate: 2, from: 0 }, chips = [], ways = [], whole = false;
+  /** What the recordings say of where everybody was. @type {Spots | null} */
+  let known = null;
 
   const start = (k) => {
     const [x, y] = info.rules[d.rule].base[k < 4 ? board.ours : 1 - board.ours], [dx, dy] = ROOM[k % 4];
@@ -54,25 +56,12 @@ export function filmPlan(ctx, d, { stageName, now = null, pause = null, go = nul
   /** Where one of the eight is: put there by hand, or on their way through their own eyes, or where somebody who films saw them fall. */
   function place(k, s) {
     if (film.who[k] === null) return null;
-    const hand = whereAt(film, board.puts, k, s, start(k));
-    if (hand || !ways[k]) return hand ?? whereAt(film, spots, k, s, start(k));
-    const on = onTrail(ways[k], s);
-    if (on) return { ...on, sure: on.wide < 48, down: false, read: true };
-    const fell = film.down[k].find(([a, b]) => s >= a && s < b), end = fell && (onTrail(ways[k], fell[0] - 0.2) ?? onTrail(ways[k], fell[0] - 1));
-    return end ? { x: end.x, y: end.y, sure: end.wide < 48, down: true, read: true } : null;
+    return whereAt(film, board.puts, k, s, start(k)) ?? known?.at(k, s) ?? null;
   }
-  /** The ways as they are for the side each team is on, and the places where the ones who film saw somebody fall. */
+  /** The ways as they are for the side each team is on, whom the opened map showed, and the places where the ones who film saw somebody fall. */
   function follow() {
-    const base = info.rules[d.rule].base, mx = base[0][0] + base[1][0], my = base[0][1] + base[1][1], turn = (l) => (board.ours ? l.map((v, i) => (i % 5 === 1 ? Math.round(mx * 10) - v : i % 5 === 2 ? Math.round(my * 10) - v : i % 5 === 3 ? (v + 180) % 360 : v)) : l);
-    ways = film.who.map((ord) => (d.trails?.[ord]?.length ? d.trails[ord].map(turn) : null));
-    spots = ways.flatMap((w, k) => {
-      if (!w) return [];
-      const ord = film.who[k], kills = (ord === c.me && film.eyes ? film.eyes : (d.views ?? []).find((x) => x.who === ord)?.eyes)?.kills ?? [], far = (rangeOn(info, gun(k)?.range) ?? 40) * 0.7;
-      return kills.flatMap(([t, who]) => {
-        const p = onTrail(w, t), fall = who === null ? null : film.down[who]?.find(([a]) => Math.abs(a - t) < 1.5);
-        return p && fall ? [[fall[0] - 0.05, who, p.x + Math.cos((p.look * Math.PI) / 180) * far, p.y + Math.sin((p.look * Math.PI) / 180) * far, 1]] : [];
-      });
-    });
+    known = new Spots({ film, trails: d.trails, line: info.line, base: info.rules[d.rule].base, ours: board.ours, me: c.me, views: d.views ?? [], reach: (k) => rangeOn(info, gun(k)?.range) ?? 40 });
+    ways = known.ways;
   }
 
   /** The plan as it is at one second. @param {number} s @param {boolean} [all] even what a glance would not see change */
@@ -84,6 +73,7 @@ export function filmPlan(ctx, d, { stageName, now = null, pause = null, go = nul
       return p ? [{ k, x: p.x, y: p.y, look: p.down ? null : p.look, reach: rangeOn(info, g?.range) ?? 40, team: k < 4 ? 0 : 1, img: g?.weaponImg ?? null, name: c.name(film.who[k]), cls: [p.down ? "down" : !p.sure ? "old" : inside(film.ready[k], at) ? "ready" : null, k === chosen ? "on" : null, (film.carry ?? []).some(([a, b, x]) => x === k && at >= a && at < b) ? "carries" : null].filter(Boolean).join(" ") }] : [];
     });
     v.marks(list);
+    v.strangers(known?.strangers(at) ?? []);
     const hold = [0, 1].find((x) => inside(film.hold[x], at)) ?? null, line = d.rule === "tower" ? film.line?.findLast(([a]) => a <= at)?.[1] ?? null : null;
     v.now({ hold, down: [4 - alive(film, 0, at), 4 - alive(film, 1, at)], tower: line === null ? undefined : { side: line >= 0 ? 0 : 1, left: 100 - Math.min(100, Math.abs(line)) } });
     const time = performance.now();
@@ -116,10 +106,13 @@ export function filmPlan(ctx, d, { stageName, now = null, pause = null, go = nul
 
   /** All the ways of a match, of the one chosen or of everybody who films, with a cross where each life ended. */
   function everywhere() {
-    return ways.flatMap((w, k) => (!w || (chosen !== null && ways[chosen] && k !== chosen) ? [] : w.flatMap((l) => {
-      const n = l.length / 5, d2 = Array.from({ length: n }, (_, i) => [l[i * 5 + 1] / 10, l[i * 5 + 2] / 10]), end = l[(n - 1) * 5] / 10, fell = film.down[k].some(([a]) => Math.abs(a - end) < 1.2);
-      return [{ team: k < 4 ? 0 : 1, d: d2, all: true }, ...(fell ? [{ team: k < 4 ? 0 : 1, d: [d2[n - 1]], fell: true }] : [])];
-    })));
+    return ways.flatMap((w, k) => (!w || !known || (chosen !== null && ways[chosen] && k !== chosen) ? [] : [
+      ...known.paths(k).map((line) => ({ team: k < 4 ? 0 : 1, d: line, all: true })),
+      ...film.down[k].flatMap(([a]) => {
+        const p = known.at(k, a + 0.1);
+        return p?.down && p.sure ? [{ team: k < 4 ? 0 : 1, d: [[p.x, p.y]], fell: true }] : [];
+      }),
+    ]));
   }
 
   // ---- placing

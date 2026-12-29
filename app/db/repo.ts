@@ -702,15 +702,15 @@ export class Repo {
   films(accountId: string, but: string): { key: string; film: unknown }[] {
     return (this.db.prepare("SELECT match_key, film FROM films WHERE account_id = ? AND match_key <> ?").all(accountId, but) as Row[]).map((r) => ({ key: r.match_key as string, film: JSON.parse(r.film as string) }));
   }
-  /** The ways on the plan read in the recordings of a match, by player. */
+  /** The ways on the plan read in the recordings of a match, by player; and by `s` and the player whose recording it is, who the opened map showed (1.9.8). */
   trails(accountId: string, key: string): Record<string, number[][]> {
     const r = this.db.prepare("SELECT trails FROM film_trails WHERE account_id = ? AND match_key = ?").get(accountId, key) as Row | undefined;
     return r ? JSON.parse(r.trails as string) : {};
   }
   /** Keeps the way of one player; `null` for all of them: they go when the film is read again. */
-  saveTrail(accountId: string, key: string, who: number | null, trail: number[][] = []) {
+  saveTrail(accountId: string, key: string, who: number | null, trail: number[][] = [], seen: number[][] | null = null) {
     if (who === null) return void this.db.prepare("DELETE FROM film_trails WHERE account_id = ? AND match_key = ?").run(accountId, key);
-    this.db.prepare("INSERT OR REPLACE INTO film_trails (account_id, match_key, trails) VALUES (?, ?, ?)").run(accountId, key, JSON.stringify({ ...this.trails(accountId, key), [who]: trail }));
+    this.db.prepare("INSERT OR REPLACE INTO film_trails (account_id, match_key, trails) VALUES (?, ?, ?)").run(accountId, key, JSON.stringify({ ...this.trails(accountId, key), [who]: trail, ...(seen ? { [`s${who}`]: seen } : {}) }));
   }
   /** The names known by the way the game writes them (1.9.6): in how many matches, `last` the latest one; a hundred for one the player typed. */
   /** The matches of the history with somebody of one of these names: on which side, with what, how it ended. */

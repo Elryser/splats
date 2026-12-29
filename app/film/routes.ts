@@ -5,7 +5,7 @@ import type { Filters, Outcome } from "../types.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { chooseRole, type Role, ROLES, weaponRole, weaponStyle } from "../analyze/roles.ts";
 import { weaponNumber } from "../analyze/weapon_class.ts";
-import { cleanFilm, cleanNotes, cleanTrail, cleanViews, countAgain, digest as count, type Digest, type FilmView, keepFilm, pastOf, readShifts, saveShift, sidesOf, teamOf } from "./store.ts";
+import { cleanFilm, cleanNotes, cleanSpots, cleanTrail, cleanViews, countAgain, digest as count, type Digest, type FilmView, keepFilm, pastOf, readShifts, saveShift, sidesOf, teamOf } from "./store.ts";
 import { cleanFolders, findFile, otherPlaces, readVideos, serveVideo, usualFolders, type Video, VideoShelf, VIDEOS_KEY } from "./videos.ts";
 import { filmSummary } from "./summary.ts";
 import { twins } from "./twins.ts";
@@ -229,9 +229,9 @@ export async function filmRoute(app: App, acc: string, req: Request, url: URL, o
     if (req.method !== "POST") return null;
     const what = one[2] as "notes" | "views" | "role" | "trail", b = await body();
     if (what === "trail") {
-      const trail = cleanTrail(b.trail, m.durationSec);
-      if (!trail || !Number.isInteger(b.who) || (b.who as number) < 0 || (b.who as number) > 7 || !app.repo.film(acc, m.key)) return json({ code: "bad_request" }, 400);
-      app.repo.saveTrail(acc, m.key, b.who as number, trail);
+      const trail = cleanTrail(b.trail, m.durationSec), seen = b.seen === undefined ? null : cleanSpots(b.seen, m.durationSec);
+      if (!trail || (b.seen !== undefined && !seen) || !Number.isInteger(b.who) || (b.who as number) < 0 || (b.who as number) > 7 || !app.repo.film(acc, m.key)) return json({ code: "bad_request" }, 400);
+      app.repo.saveTrail(acc, m.key, b.who as number, trail, seen);
       return json({ trails: app.repo.trails(acc, m.key) });
     }
     if (what === "role") {

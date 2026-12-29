@@ -70,3 +70,41 @@ Deno.test("the way between two places meets both", () => {
   const { steps, way } = walk(ROUTE.slice(3), 0, 7, 0.4), first = way[0], end = way.at(-1)!, legs = legsOf(steps), k = (p: typeof first) => ({ t: p.t, x: p.x / u, y: p.y / u, look: p.look, wide: 1, fan: 0.2 }), places = wayBetween(g, legs, k(first), k(end));
   assert(Math.hypot(places[0].x * u - first.x, places[0].y * u - first.y) < 12 && Math.hypot(places.at(-1)!.x * u - end.x, places.at(-1)!.y * u - end.y) < 12);
 });
+
+/** A super jump: the eye sees nothing it can follow for most of it. */
+const flight = (t0: number, sec: number): Step[] => Array.from({ length: Math.round(sec * 10) }, (_, i) => ({ t: t0 + (i + 1) / 10, dt: 0.1, turn: 0, right: 0, ahead: 0.3, from: 0.2, tilt: 0.9, sure: i % 7 === 3 ? 0.5 : 0.1, ways: null }));
+const gap = (trail: number[][], way: { t: number; x: number; y: number }[], from: number, to: number) => {
+  const l = way.filter((p) => p.t > from && p.t < to).flatMap((p) => { const q = onTrail(trail, p.t); return q ? [Math.hypot(q.x - p.x, q.y - p.y)] : []; });
+  return l.length ? l.reduce((a, b) => a + b, 0) / l.length : NaN;
+};
+
+Deno.test("a super jump taken as soon as they are back does not begin at the base (1.9.8)", () => {
+  // Back at 30, in the air for two seconds and a half, then on the way next to a mate, far from the base.
+  const b = walk([[470, 300], [520, 300], [560, 300], [600, 280]], 32.6), steps = [...flight(30, 2.6), ...b.steps], lives: [number, number][] = [[30, 60]];
+  assertEquals(packed(trailOf({ ground: g, base, centre, lives, steps })), [], "nobody knows where they landed");
+  // The map they jumped from showed three mates: one of them it was.
+  const seats = [{ t: 29.6, places: [[200, 330], [474, 302], [330, 250]].map(([x, y]) => ({ x: x / u, y: y / u })) }], end = b.way.at(-1)!, known = [{ t: end.t, x: end.x / u, y: end.y / u, look: null, wide: 1, fan: 3 }];
+  const trail = packed(trailOf({ ground: g, base, centre, lives: [[30, end.t]], steps, seats, known }));
+  assert(gap(trail, b.way, 33, 99) < 20, `${gap(trail, b.way, 33, 99).toFixed(0)} units off`);
+  // Old news: whoever was there a long time before the jump may be anywhere.
+  assertEquals(packed(trailOf({ ground: g, base, centre, lives, steps, seats: [{ ...seats[0], t: 12 }] })), []);
+  // The one they chose is worth more than the last look at all of them.
+  const chose = packed(trailOf({ ground: g, base, centre, lives: [[30, end.t]], steps, seats: [{ t: 29.2, places: [seats[0].places[1]], sure: true }, ...seats] }));
+  assert(gap(chose, b.way, 32.6, 33.6) < 20, `${gap(chose, b.way, 32.6, 33.6).toFixed(0)} units off`);
+  // The flight from the base that begins every life is short: they are still followed.
+  const c = walk(ROUTE.slice(0, 5), 31);
+  const off = gap(packed(trailOf({ ground: g, base, centre, lives, steps: [...flight(30.4, 0.5), ...c.steps] })), c.way, 32, 99);
+  assert(off < 60, `${off.toFixed(0)} units off`);
+});
+
+Deno.test("where they fell says the way was another one: what led elsewhere is not told", () => {
+  // The steps look like those of a walk from the base; the cross is at the other end of the stage.
+  const a = walk([[118, 309], [170, 300], [215, 330], [262, 330]], 0), end = { t: a.way.at(-1)!.t, x: 640 / u, y: 290 / u, look: null, wide: 1, fan: 3 }, trail = packed(trailOf({ ground: g, base, centre, lives: [[0, end.t]], steps: a.steps, known: [end] })), last = onTrail(trail, end.t)!, first = onTrail(trail, 1);
+  assert(Math.hypot(last.x - 640, last.y - 290) < 15);
+  assert(!first || first.x > 400, JSON.stringify(first));
+});
+
+Deno.test("the longer nothing says where they are, the wider it may be", () => {
+  const { steps } = walk([...ROUTE, ...[...ROUTE].reverse(), ...ROUTE], 0), trail = packed(trailOf({ ground: g, base, centre, lives: [[0, 400]], steps })), at = [2, 14, 38].map((t) => onTrail(trail, t)?.wide ?? NaN);
+  assert(at[0] < 32 && at[1] > 40 && at[2] > 40, at.map((v) => v.toFixed(0)).join(" < "));
+});

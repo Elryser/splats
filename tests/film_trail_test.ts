@@ -3,7 +3,7 @@ import { assert_ as assert, assertEquals } from "./_assert.ts";
 import { join } from "node:path";
 import { createApp } from "../app/app.ts";
 import { handle } from "../app/server/server.ts";
-import { cleanTrail } from "../app/film/store.ts";
+import { cleanSpots, cleanTrail } from "../app/film/store.ts";
 import { findFile } from "../app/film/videos.ts";
 import { livesOf } from "../app/ui/js/vision/trail.js";
 
@@ -24,6 +24,14 @@ Deno.test("a way on the plan is kept in its bounds", () => {
   for (const bad of [null, [[1, 2, 3]], [[0, 1, 2, 3, 4, 5]], [[0, 1, 2, 3, 4, 1, 1.5, 2, 3, 4]], [[0, 1, 2, 3, 4, 99999, 1, 2, 3, 4]], [[0, 1, 2, 400, 4, 1, 1, 2, 3, 4]], Array(121).fill(WAY[0])]) assertEquals(cleanTrail(bad, 300), null);
 });
 
+Deno.test("what the opened map showed of the others is kept in its bounds as well (1.9.8)", () => {
+  // When, who (the player, or somebody of the side of the places 0 to 3 or of the other), where in tenths, and whether they fell there.
+  const seen = [[120, 3, 2500, 3300, 0], [134, -2, 5000, 2800, 0], [200, 5, 4750, 2500, 1]];
+  assertEquals(cleanSpots(seen, 300), seen);
+  assertEquals(cleanSpots([], 300), []);
+  for (const bad of [null, [[1, 2, 3, 4]], [[1, 8, 3, 4, 0]], [[1, -3, 3, 4, 0]], [[1, 2, 3, 4, 2]], [[4000, 2, 3, 4, 0]], [[1.5, 2, 3, 4, 0]], [[1, 2, 99999, 4, 0]], Array(1201).fill(seen[0])]) assertEquals(cleanSpots(bad, 300), null);
+});
+
 Deno.test("the lives of a place, between its falls", () => {
   assertEquals(livesOf({ len: 180, down: [[[10, 18], [19, 27], [100, 108]]] }, 0), [[0, 10], [27, 100], [108, 180]]);
   assertEquals(livesOf({ len: 60, down: [[]] }, 0), [[0, 60]]);
@@ -38,11 +46,15 @@ Deno.test("the ways of a match: one for each player, gone when its film is read 
   assertEquals((await call(`${path}/trail`, { who: 5, trail: WAY.slice(1) })).body.trails, { 2: WAY, 5: WAY.slice(1) });
   assertEquals([(await call(`${path}/trail`, { who: 9, trail: WAY })).status, (await call(`${path}/trail`, { who: 1, trail: [[1]] })).status, (await call(`${path}/trail`, { who: 1, trail: WAY }, "POST", true)).status], [400, 400, 403]);
   assertEquals((await call(path)).body.trails, { 2: WAY, 5: WAY.slice(1) });
+  // With who that recording showed on the opened map (1.9.8).
+  const seen = [[120, 3, 2500, 3300, 0], [200, 5, 4750, 2500, 1]];
+  assertEquals((await call(`${path}/trail`, { who: 2, trail: WAY, seen })).body.trails, { 2: WAY, 5: WAY.slice(1), s2: seen });
+  assertEquals((await call(`${path}/trail`, { who: 2, trail: WAY, seen: [[1]] })).status, 400);
   assertEquals((await call(path, { film })).body.trails, {});
   await call(`${path}/trail`, { who: 2, trail: WAY });
   // The same film, once the player's own eyes are known: nobody has moved.
-  const seen = (await call(path, { film: { ...film, eyes: { gauge: [[0, 0], [10, 50]], kills: [[12, 4]] } } })).body;
-  assertEquals([seen.trails, seen.film.eyes.kills], [{ 2: WAY }, [[12, 4]]]);
+  const eyes = (await call(path, { film: { ...film, eyes: { gauge: [[0, 0], [10, 50]], kills: [[12, 4]] } } })).body;
+  assertEquals([eyes.trails, eyes.film.eyes.kills], [{ 2: WAY }, [[12, 4]]]);
   await call(path, undefined, "DELETE");
   assertEquals(app.repo.trails(app.accountId!, m.key), {});
 });

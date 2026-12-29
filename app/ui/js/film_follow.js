@@ -21,13 +21,13 @@ export function onFollow(fn) {
 }
 
 /**
- * The recordings of a match that show it through somebody's eyes, and whose way is not known yet.
+ * The recordings of a match that show it through somebody's eyes, and whose way is not known yet, or was read before the opened map set it right (1.9.8).
  * @param {any} d what /api/film/<match> gives @param {{ src: string, start: number, segs?: [number, number, number][], who: number } | null} [mine] the file only this page has
  */
 export function takesOf(d, mine = null) {
   if (!d?.film) return [];
   const all = [], add = (who, src, segs, length = null) => {
-    if (d.film.who.includes(who) && !(who in (d.trails ?? {})) && !all.some((x) => x.who === who)) all.push({ who, src, segs, length });
+    if (d.film.who.includes(who) && !(`s${who}` in (d.trails ?? {})) && !all.some((x) => x.who === who)) all.push({ who, src, segs, length });
   }, self = d.players.find((p) => p.isSelf)?.ord, v = d.video, [a, b] = seenPart(d.film), seen = (start) => [[start + a, start + b, a]];
   if (mine) add(mine.who, mine.src, mine.segs?.length > 1 ? mine.segs : seen(mine.start));
   if (v?.plays && v.found && self !== undefined && (d.own !== false || v.eyes)) add(self, `/api/videos/${v.id}`, v.segs ?? seen(v.at));
@@ -68,11 +68,11 @@ async function one(key) {
   }
   const no = stageNo(d.stageId), takes = no ? takesOf(d, mine) : [];
   for (const [i, x] of takes.entries()) {
-    const trail = await readTrail(x.src, { segs: x.segs, film: d.film, place: d.film.who.indexOf(x.who), stage: no, rule: d.rule, length: x.length }, { signal: stopper.signal, onProgress: (p) => {
+    const { trail, seen } = await readTrail(x.src, { segs: x.segs, film: d.film, place: d.film.who.indexOf(x.who), stage: no, rule: d.rule, length: x.length }, { signal: stopper.signal, onProgress: (p) => {
       part = (i + p) / takes.length;
       tell();
     } });
-    await api.post(`${path}/trail`, { who: x.who, trail });
+    await api.post(`${path}/trail`, { who: x.who, trail, seen });
     tell(d = await api.get(path));
   }
 }

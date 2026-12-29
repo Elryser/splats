@@ -172,6 +172,12 @@ export function cleanTrail(raw: unknown, len: number): number[][] | null {
   const most = [(len + 5) * 10, 9000, 9000, 360, 999], ok = (l: unknown) => Array.isArray(l) && l.length >= 10 && l.length <= 9000 && l.length % 5 === 0 && l.every((v, i) => Number.isInteger(v) && v >= (i % 5 === 0 ? 0 : i % 5 < 3 ? -500 : 0) && v <= most[i % 5]);
   return raw.every(ok) && raw.reduce((n, l) => n + l.length, 0) <= 12_000 ? raw as number[][] : null;
 }
+/** Who the opened map showed, and where somebody fell (1.9.8): tenths of a second, the player (or -1 and -2 for somebody of either side), tenths of a unit twice, 1 for a fall. */
+export function cleanSpots(raw: unknown, len: number): number[][] | null {
+  if (!Array.isArray(raw) || raw.length > 1200) return null;
+  const low = [0, -2, -500, -500, 0], most = [(len + 5) * 10, 7, 9000, 9000, 1];
+  return raw.every((l) => Array.isArray(l) && l.length === 5 && l.every((v, i) => Number.isInteger(v) && v >= low[i] && v <= most[i])) ? raw as number[][] : null;
+}
 export function cleanViews(raw: unknown, len: number): FilmView[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
