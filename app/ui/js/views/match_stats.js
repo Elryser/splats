@@ -6,7 +6,7 @@ import { fmtDateTime, fmtDuration } from "../format.js";
 import { crownChip, delta, L, num, resultPill, xpDelta } from "./common.js";
 import { weaponIcon } from "../img.js";
 import { nameTag } from "../name_tag.js";
-import { left, specials } from "../vision/facts.js";
+import { left, thrown } from "../vision/facts.js";
 import { band } from "./duel.js";
 
 const sum = (l, of) => l.reduce((n, p) => n + (of(p) ?? 0), 0);
@@ -20,7 +20,7 @@ export function watchedMatch(d) {
     players: d.players.map((p) => {
       const k = place(p.ord);
       return {
-        ...p, team: p.team === "us" ? "mine" : "other1", deaths: k < 0 ? p.deaths : f.down[k].length, specials: k < 0 ? p.specials : specials(f, k).held.length,
+        ...p, team: p.team === "us" ? "mine" : "other1", deaths: k < 0 ? p.deaths : f.down[k].length, specials: k < 0 ? p.specials : thrown(f, k),
         // Only whoever films has their splats written on the picture.
         kills: p.isSelf && kills ? kills : null,
       };

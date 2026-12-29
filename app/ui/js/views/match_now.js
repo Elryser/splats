@@ -4,7 +4,7 @@ import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDuration } from "../format.js";
 import { weaponIcon } from "../img.js";
-import { left } from "../vision/facts.js";
+import { left, thrown } from "../vision/facts.js";
 import { nameTag } from "../name_tag.js";
 import { sayings } from "./stream_board.js";
 import { spLine } from "./film_parts.js";
@@ -114,7 +114,7 @@ export function eightNow() {
     const full = c.stats?.some(Boolean), so = (l) => l.filter(([a]) => a <= sec).length, of = (n, all) => (all === null || all === undefined ? String(n) : `${Math.min(n, all)} / ${all}`);
     const rows = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
       const k = placeAt(c, i), s = c.stats?.[k];
-      return { i, k, s, d: of(so(c.film.down[k]), s?.deaths), sp: of(so(c.film.ready[k]), s?.specials) };
+      return { i, k, s, d: of(so(c.film.down[k]), s?.deaths), sp: of(thrown(c.film, k, sec + 0.5), s?.specials) };
     }), key = JSON.stringify([rows.map((r) => [r.k, r.d, r.sp]), c.weapons, c.names, guns.size, c.me]);
     if (key === was) return;
     was = key;

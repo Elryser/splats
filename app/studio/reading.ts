@@ -12,7 +12,7 @@ import { nameOf } from "../film/names.ts";
 import { dict, fill } from "../i18n_server.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { Above, dotsOf } from "../ui/js/vision/above.js";
-import { left } from "../ui/js/vision/facts.js";
+import { left, thrown } from "../ui/js/vision/facts.js";
 import { namesOf } from "../ui/js/vision/names.js";
 import { stageIdOf } from "../ui/js/plans.js";
 import { filmOfAny, ruleSeen, sameMatch } from "../ui/js/vision/watcher.js";
@@ -244,7 +244,7 @@ export class Reading {
     const counts: Seen["left"] = m.turf ? [null, null] : [left(film, 0, len) ?? (m.raw.kind ? 100 : null), left(film, 1, len) ?? (m.raw.kind ? 100 : null)], i = currentGame(s), planned = i === null ? null : s.games[i].rule, rule = ruleSeen(m.raw) as Rule | null;
     const seen: Seen = {
       at: new Date(m.endedAt).toISOString(), rule: rule === "tower" && planned === "rainmaker" ? "rainmaker" : rule, stageId: this.ground.no ? stageIdOf(this.ground.no) : null, sec: Math.round(len), left: counts, winner: wonBy(counts),
-      players: guns.map((weaponId, place) => ({ place, name: names[place] || loc.name("weapon", weaponId ?? "", ""), weaponId, weaponName: loc.name("weapon", weaponId ?? "", ""), deaths: film.down[place].length, specials: film.ready[place].length })),
+      players: guns.map((weaponId, place) => ({ place, name: names[place] || loc.name("weapon", weaponId ?? "", ""), weaponId, weaponName: loc.name("weapon", weaponId ?? "", ""), deaths: film.down[place].length, specials: thrown(film, place) })),
     };
     const first = this.first(s, { players: guns.map((weaponId, place) => ({ place, name: names[place], weaponId })) as Seen["players"] }, this.known(s)).side;
     this.wear(s, m.raw.ink, first);

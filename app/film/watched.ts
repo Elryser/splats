@@ -3,7 +3,7 @@
 import type { App } from "../app.ts";
 import type { Repo, Seat } from "../db/repo.ts";
 import type { MatchRow, Rule } from "../types.ts";
-import { type Film, left } from "../ui/js/vision/facts.js";
+import { type Film, left, thrown } from "../ui/js/vision/facts.js";
 import { type Role, ROLES } from "../analyze/roles.ts";
 import { weaponNumber } from "../analyze/weapon_class.ts";
 import { stageNo } from "../ui/js/plans.js";
@@ -76,7 +76,7 @@ export function settled(app: App, acc: string, key: string, won: 0 | 1) {
 export function watchedSeats(w: Watched, film: Film | null): Seat[] {
   return Array.from({ length: 8 }, (_, k) => ({
     ord: k, team: k < 4 ? "mine" : "other1", isSelf: k === w.who, uid: null, name: w.names[k], weaponId: w.weapons[k] ?? "", weaponName: "", specialId: null, specialName: null,
-    kills: null, assists: null, deaths: film ? film.down[k].length : null, specials: film ? film.ready[k].length : null,
+    kills: null, assists: null, deaths: film ? film.down[k].length : null, specials: film ? thrown(film, k) : null,
   }));
 }
 

@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { alive, aliveSteps, balance, battles, deathsOf, digest, fights, left, myDeaths, specials, teamwork, turning, uses, wipes } from "../app/ui/js/vision/facts.js";
+import { alive, aliveSteps, balance, battles, deathsOf, digest, fights, left, myDeaths, specials, teamwork, thrown, turning, uses, wipes } from "../app/ui/js/vision/facts.js";
 
 /** You are in the second place. */
 const film: Parameters<typeof alive>[0] = {
@@ -90,5 +90,6 @@ Deno.test("film: the eight in the digest", () => {
 
 Deno.test("a special goes down with its player when the icon turns black at once; thrown just before, it was used", () => {
   const f = { ...film, len: 100, down: [[[20, 28], [50.4, 58], [80.8, 88]], [], [], [], [], [], [], []], ready: [[[10, 20.2], [40, 50.1], [70, 80.1]], [], [], [], [], [], [], []] } as typeof film;
+  assertEquals([thrown(f, 0), thrown(f, 0, 45), thrown({ ...f, len: 50.3 }, 0)], [1, 0, 0]);
   assertEquals([specials(f, 0).lost, specials(f, 0).held.length, uses(f).filter((u) => u.k === 0).length], [2, 1, 1]);
 });

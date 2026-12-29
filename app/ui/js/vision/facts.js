@@ -134,6 +134,8 @@ export const myDeaths = (film, me) => (myPlace(film, me) === null ? [] : deathsO
 /** The special that was ready until `b` went down with its player (1.9.7): the icon turns from white to black within a picture or two. Thrown, then splatted a moment later, it was not lost.
  * @param {Film} film @param {number} k @param {number} b */
 export const lostAt = (film, k, b) => film.down[k].some(([t]) => t - b >= -0.3 && t - b <= 0.45);
+/** How many specials a player had thrown by then, as SplatNet counts them (1.9.7): neither those lost with them, nor the one still ready. @param {Film} film @param {number} k @param {number} [t] */
+export const thrown = (film, k, t = Infinity) => film.ready[k].filter(([, b]) => b < Math.min(film.len, t) - 0.5 && !lostAt(film, k, b)).length;
 /** How a player's specials went: how long each stayed ready, and those lost by being splatted with it. @param {Film} film @param {number} k */
 export function specials(film, k) {
   /** @type {{ n: number, lost: number, held: number[], avg: number | null }} */
