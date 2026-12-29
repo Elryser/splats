@@ -42,8 +42,12 @@ Deno.test("the last seconds: everybody on it for those behind, stay alive for th
 Deno.test("a line stays long enough to be read, unless something more pressing happens", () => {
   const o = new Orders(), even = film(), more = film({ len: 104, down: { 4: [[101, 104]], 5: [[102, 104]] } }), one = film({ len: 105, down: { 4: [[103, 105]] } });
   assertEquals(o.next(even, 0, 100, { rule: "zones", total: 300 }).say, "even");
-  // One down for them: said after the line before had its time.
-  assertEquals([o.next(one, 0, 101, { rule: "zones", total: 300 }).say, o.next(one, 0, 103.5, { rule: "zones", total: 300 }).say], ["even", "more"]);
+  // One down for them: said at once, the board right above already shows it.
+  const n = new Orders();
+  assertEquals([n.next(one, 0, 102.5, { rule: "zones", total: 300 }).say, n.next(one, 0, 103.2, { rule: "zones", total: 300 }).say], ["even", "more"]);
+  // Level again a moment later: the line had not been read yet.
+  const back = film({ len: 108, down: { 4: [[103, 104]] } });
+  assertEquals([n.next(back, 0, 104.6, { rule: "zones", total: 300 }).say, n.next(back, 0, 106.5, { rule: "zones", total: 300 }).say], ["more", "even"]);
   const p = new Orders();
   p.next(even, 0, 100, { rule: "zones", total: 300 });
   assertEquals(p.next(more, 0, 102.5, { rule: "zones", total: 300 }).say, "more", "two down: at once");

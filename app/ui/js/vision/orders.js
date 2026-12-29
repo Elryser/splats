@@ -54,7 +54,7 @@ export class Orders {
     const order = orderNow(film, side, s, o), had = this.now;
     // The same line, or another picture of the match altogether: its numbers go on.
     if (!had || s < had.since || (had.order.say === order.say && had.order.act === order.act)) this.now = { order, since: had && s >= had.since && had.order.say === order.say ? had.since : s };
-    else if (s - had.since >= STAYS || order.press > had.order.press + 1 || (order.press === 2 && had.order.press < 2)) this.now = { order, since: s };
+    else if (s - had.since >= STAYS || order.press > had.order.press) this.now = { order, since: s };
     return /** @type {{ order: Order }} */ (this.now).order;
   }
 }
