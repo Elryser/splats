@@ -3091,7 +3091,12 @@
       "crown": "{player} spielt mit der Top-500-Krone.",
       "close": "Arena {n} wurde mit {d} Punkten entschieden: {x} – {y}.",
       "kos": "{k} von {n} Arenen endeten mit K.O.",
-      "fastKo": "Arena {n} endete nach {time} mit K.O."
+      "fastKo": "Arena {n} endete nach {time} mit K.O.",
+      "cameBack": "{team} gewinnt Arena {n} nach {d} Punkten Rückstand.",
+      "turn": "Der Wendepunkt von Arena {n}: Bei {time} holt {team} {d} Punkte am Stück.",
+      "swaps": "Auf Arena {n} hat die Führung {d}-mal gewechselt.",
+      "wipes": "{team} hatte auf Arena {n} {d}-mal alle vier Gegner gleichzeitig ausgeschaltet.",
+      "extra": "Arena {n} ging in die Verlängerung und endete {d} s nach Ablauf der Uhr."
     },
     "soloSay": "Eine Nachricht auf dem Bildschirm",
     "tab_live": "Live",

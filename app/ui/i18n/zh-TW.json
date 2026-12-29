@@ -3091,7 +3091,12 @@
       "crown": "{player} 戴著 Top 500 的王冠。",
       "close": "第 {n} 局僅差 {d} 分：{x} – {y}。",
       "kos": "{n} 局中有 {k} 局以 KO 結束。",
-      "fastKo": "第 {n} 局在 {time} 以 KO 結束。"
+      "fastKo": "第 {n} 局在 {time} 以 KO 結束。",
+      "cameBack": "{team} 在落後 {d} 分的情況下拿下第 {n} 局。",
+      "turn": "第 {n} 局的轉折點：{time} 時，{team} 連續推進 {d} 分。",
+      "swaps": "第 {n} 局領先方更換了 {d} 次。",
+      "wipes": "{team} 在第 {n} 局 {d} 次讓對方四人同時倒下。",
+      "extra": "第 {n} 局進入延長，時間結束 {d} 秒後分出勝負。"
     },
     "soloSay": "在畫面上顯示訊息",
     "tab_live": "直播中",

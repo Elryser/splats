@@ -3091,7 +3091,12 @@
       "crown": "{player} speelt met de Top 500-kroon.",
       "close": "Arena {n} werd beslist met {d} punten verschil: {x} – {y}.",
       "kos": "{k} van de {n} arena's eindigden met een KO.",
-      "fastKo": "Arena {n} eindigde in {time} met een KO."
+      "fastKo": "Arena {n} eindigde in {time} met een KO.",
+      "cameBack": "{team} wint arena {n} na een achterstand van {d} punten.",
+      "turn": "Het keerpunt van arena {n}: bij {time} pakt {team} {d} punten op rij.",
+      "swaps": "Op arena {n} wisselde de voorsprong {d} keer.",
+      "wipes": "{team} had op arena {n} {d} keer alle vier de tegenstanders tegelijk uitgeschakeld.",
+      "extra": "Arena {n} ging naar de verlenging en eindigde {d} s na het einde van de klok."
     },
     "soloSay": "Een bericht op het scherm",
     "tab_live": "Live",

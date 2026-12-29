@@ -1,5 +1,5 @@
 import { assertEquals } from "./_assert.ts";
-import { alive, aliveSteps, balance, battles, deathsOf, digest, fights, left, myDeaths, lastPoints, specials, teamwork, thrown, turning, uses, wipes } from "../app/ui/js/vision/facts.js";
+import { alive, aliveSteps, balance, battles, deathsOf, digest, fights, lastPoints, left, myDeaths, specials, teamwork, thrown, turning, uses, wipes } from "../app/ui/js/vision/facts.js";
 
 /** You are in the second place. */
 const film: Parameters<typeof alive>[0] = {

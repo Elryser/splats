@@ -12,7 +12,9 @@ import { whoIs } from "../film/names.ts";
 import { dict, fill } from "../i18n_server.ts";
 import { Localizer } from "../lexicon/localize.ts";
 import { Above, dotsOf } from "../ui/js/vision/above.js";
-import { left, lastPoints, thrown } from "../ui/js/vision/facts.js";
+import { type Film, lastPoints, left, thrown } from "../ui/js/vision/facts.js";
+import type { PointsIn } from "./points.ts";
+import { storyOf } from "./story.ts";
 import { namesOf } from "../ui/js/vision/names.js";
 import { stageIdOf } from "../ui/js/plans.js";
 import { complete, filmOfAny, ruleSeen, sameMatch } from "../ui/js/vision/watcher.js";
@@ -35,7 +37,7 @@ export type Fact = { id: string; t: number; side: Side | null; text: string; wei
 type Four = { side: Side; weapons: ({ name: string; img: string | null; special: string | null } | null)[]; names: string[]; up: number; ready: number; left: number | null };
 export type Match = { t: number; still: boolean; rule: Rule | null; stageName: string | null; four: [Four, Four]; sure: boolean };
 /** A match read on the picture and put on the score, until the history has it; `won`: which four of the picture won, the ones on the left being 0. */
-type Counted = { at: string; key: string | null; raw: Over["raw"]; like: (Record<string, number> | null)[]; deaths: number[]; len: number; turf: boolean; won: 0 | 1 | null; /** the caster said it was no map of the set */ out?: boolean };
+type Counted = { at: string; key: string | null; raw: Over["raw"]; like: (Record<string, number> | null)[]; deaths: number[]; len: number; turf: boolean; won: 0 | 1 | null; /** the caster said it was no map of the set */ out?: boolean; /** its film when most of it was seen, and whose team was on the left (1.9.8) */ film?: Film | null; first?: Side };
 /** Matches read and still waiting for the history. */
 const WAITING = 12;
 /** The scenes a match that begins puts an end to. */
@@ -270,6 +272,14 @@ export class Reading {
     Deno.unrefTimer(setTimeout(() => this.studio.tell(), s.look.cardSec * 1000 + 60));
   }
 
+  /** What the map that has just ended was made of, until the next match is on the picture (1.9.8). */
+  story(s: Show): PointsIn["story"] {
+    const n = s.games.findLastIndex((g) => g.winner !== null), g = s.games[n], c = g && this.counted.find((x) => (x.key ? x.key === g.key : x.at === g.at));
+    if (this.match || !g?.winner || !c?.film || !c.first) return null;
+    const x = storyOf(c.film, g.winner === c.first ? 0 : 1, c.turf ? 180 : 300), [l, r] = x.wipes;
+    return { ...x, n: n + 1, winner: g.winner, wipes: c.first === "a" ? { a: l, b: r } : { a: r, b: l } };
+  }
+
   /** A match has ended on screen. */
   over(m: Over): Promise<void> {
     this.match = null;
@@ -294,13 +304,14 @@ export class Reading {
     const first = this.first(s, { players: guns.map((weaponId, place) => ({ place, name: names[place], weaponId })) as Seen["players"] }, this.known(s)).side;
     this.wear(s, m.raw.ink, first);
     this.app.journal.note("obs", "a map is over", { rule, kind: m.raw.kind, stage: stageId, sec: seen.sec, left: counts, won: seen.winner, whole: m.whole, commented: m.commented, first, guns: guns.filter(Boolean).length, names: names.filter(Boolean).length, seen: film.check.covered, map: currentGame(s) });
-    const c: Counted = { at: seen.at, key: null, raw: m.raw, like, deaths: film.down.map((l: unknown[]) => l.length), len, turf: m.turf, won: seen.winner }, hit = m.commented ? this.find(acc, c, m.key) : null;
+    const c: Counted = { at: seen.at, key: null, raw: m.raw, like, deaths: film.down.map((l: unknown[]) => l.length), len, turf: m.turf, won: seen.winner, film: complete(m.raw, film) ? film : null, first }, hit = m.commented ? this.find(acc, c, m.key) : null;
     this.counted = [...this.counted, c].slice(-WAITING);
     // One of the history already, watched again: nothing has to be guessed.
     if (hit) {
       const next = setFromHistory(s, null, hit.match, hit.swapped ? other(first) : first);
       if (next) {
         c.key = hit.match.key;
+        if (hit.swapped) c.first = other(first);
         return await this.put(acc, next);
       }
     }

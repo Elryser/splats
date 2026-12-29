@@ -3091,7 +3091,12 @@
       "crown": "{player} joue avec la couronne du Top 500.",
       "close": "La map {n} s'est jouée à {d} points : {x} – {y}.",
       "kos": "{k} maps sur {n} ont fini par un KO.",
-      "fastKo": "La map {n} a fini par un KO en {time}."
+      "fastKo": "La map {n} a fini par un KO en {time}.",
+      "cameBack": "{team} gagne la map {n} après avoir eu {d} points de retard.",
+      "turn": "Le tournant de la map {n} : à {time}, {team} prend {d} points d'affilée.",
+      "swaps": "La tête a changé {d} fois sur la map {n}.",
+      "wipes": "{team} a mis les quatre d'en face au sol {d} fois sur la map {n}.",
+      "extra": "La map {n} s'est finie en prolongation, {d} s après la fin du chrono."
     },
     "soloSay": "Un message à l'écran",
     "tab_live": "En direct",

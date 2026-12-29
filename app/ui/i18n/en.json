@@ -3091,7 +3091,12 @@
       "crown": "{player} plays with the Top 500 crown.",
       "close": "Map {n} came down to {d} points: {x} – {y}.",
       "kos": "{k} maps out of {n} ended in a knockout.",
-      "fastKo": "Map {n} ended in a knockout in {time}."
+      "fastKo": "Map {n} ended in a knockout in {time}.",
+      "cameBack": "{team} won map {n} after being {d} points behind.",
+      "turn": "The turning point of map {n}: at {time}, {team} took {d} points in a row.",
+      "swaps": "The lead changed {d} times on map {n}.",
+      "wipes": "{team} had all four opponents down {d} times on map {n}.",
+      "extra": "Map {n} went to overtime and ended {d} s after the clock ran out."
     },
     "soloSay": "A message on screen",
     "tab_live": "Live",

@@ -63,7 +63,7 @@ function pointsOf(app: App, acc: string, s: Show, loc: Localizer, games: PlayedG
     }
   }
   const list = talkingPoints({
-    bo: s.bo, score: score(s), names, own, self, now: g?.rule && g.stageId ? { rule: g.rule, stageId: g.stageId } : null,
+    bo: s.bo, score: score(s), names, own, self, story: app.studio.reading.story(s), now: g?.rule && g.stageId ? { rule: g.rule, stageId: g.stageId } : null,
     games: games.map((x) => ({ ...x, players: x.players.map((p) => ({ ...p, weaponName: loc.name("weapon", p.weaponId, p.weaponName) })) })),
     ruleName: g?.rule ? d.rulesShort[g.rule as keyof typeof d.rulesShort] ?? g.rule : "", stageName: g?.stageId ? stage(g.stageId) : "",
   });

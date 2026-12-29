@@ -69,6 +69,12 @@ Deno.test("a caster who only watches: the studio follows the match, counts it wh
   const g = s.show().games[0];
   assertEquals([g.winner, g.ko, g.a, g.b, g.rule, g.read, s.show().scene], ["a", true, 100, 12, "zones", true, "between"]);
   assertEquals(g.players, null, "without a weapon nor a name, a player is nobody");
+  // What the map was made of is there to be said, until the next match is on (1.9.8).
+  const say = async () => (await s.ask("/api/studio")).d.points.find((p: Any) => p.id === "turn"), told = await say();
+  assertEquals([told?.value, told?.text.includes("Night Reef"), /à \d:\d\d,/.test(told?.text ?? "")], ["+100", true, true], JSON.stringify(told));
+  (s.r as Any).match = seen.match;
+  assertEquals(await say(), undefined);
+  (s.r as Any).match = null;
   // Shown again between two maps, whole or in part: it is on the score already.
   assertEquals(s.r.asked, null);
   assert_(Math.abs(g.sec! - 70) < 3, String(g.sec));

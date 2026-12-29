@@ -19,6 +19,8 @@ export type PointsIn = {
   own: { side: Side; map: WinRate; best: boolean; vs: { wins: number; losses: number }; rule: WinRate } | null;
   /** You on the map in play with the weapon you hold, in ranked battles. */
   self: { name: string; weaponName: string; wr: WinRate } | null;
+  /** The map that has just ended, as its film tells it, until the next one is on (1.9.8); `wipes`: how many times each side had the four others down at once. */
+  story?: { n: number; winner: Side; behind: number; turn: { time: number; points: number } | null; swaps: number; wipes: { a: number; b: number }; extra: number } | null;
 };
 export type Point = {
   id: string; vars: Record<string, string | number>; weight: number;
@@ -29,6 +31,8 @@ export type Point = {
 };
 
 const MAX = 8, MIN_RATE = 5, SURE_N = 10, CLOSE = 10, FAST_SEC = 150, FEW_DEATHS = 4;
+/** Points behind, points in a row, changes of the lead, sides down at once, seconds of overtime: from there on they are worth a sentence. */
+const FAR = 20, RUN = 15, SWAPS = 3, WIPED = 2, LONG = 10;
 const other = (s: Side): Side => (s === "a" ? "b" : "a");
 const isSure = (w: WinRate) => w.n >= SURE_N && (w.ci.lo > 0.5 || w.ci.hi < 0.5);
 export const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
@@ -65,6 +69,15 @@ export function talkingPoints(i: PointsIn): Point[] {
       for (const g of [...i.games].reverse()) if (g.winner === last.winner) n++; else break;
       if (n >= 2) add("streak", 60, { team: i.names[last.winner], n }, { value: line });
     }
+  }
+
+  if (i.story) {
+    const s = i.story, { n } = s, team = i.names[s.winner], best = s.wipes.a >= s.wipes.b ? "a" : "b";
+    if (s.behind >= FAR) add("cameBack", 89, { team, n, d: s.behind }, { value: `−${s.behind}` });
+    if (s.turn && s.turn.points >= RUN) add("turn", 87, { team, n, d: s.turn.points, time: clock(s.turn.time) }, { value: `+${s.turn.points}` });
+    if (s.swaps >= SWAPS) add("swaps", 75, { n, d: s.swaps }, { value: String(s.swaps) });
+    if (s.wipes[best] >= WIPED) add("wipes", 73, { team: i.names[best], n, d: s.wipes[best] }, { value: `×${s.wipes[best]}` });
+    if (s.extra >= LONG) add("extra", 71, { n, d: s.extra }, { value: `+${s.extra} s` });
   }
 
   if (i.own && i.now) {
