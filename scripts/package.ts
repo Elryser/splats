@@ -142,7 +142,8 @@ CE QUE FAIT SPLATS
 
 NOUVEAU DANS LA 1.9.6
 - Lire une vidéo : choisis le fichier sur ton PC, ou glisse-le dans la page. La lecture part avec la vidéo, depuis le début, et SPLATS dit
-  la map, le mode et les huit armes dès les premières secondes. Les dossiers restent là pour qui les préfère.
+  la map, le mode et les huit armes dès les premières secondes. Un montage ou un enregistrement coupé se lit morceau par morceau (45 secondes
+  au moins d'un même match), avec des chiffres sur ce qui a été vu. Les dossiers restent là pour qui les préfère.
 - Le plan ne clignote plus. SPLATS suit celui qui filme au mouvement de l'image, sans que la map soit ouverte : son trajet, où il passe
   son temps, les morts qui arrivent toujours au même endroit. C'est une estimation (une ligne du stand environ), et après un grand saut
   SPLATS attend le retour à la base. Les autres joueurs apparaissent là où ils tombent.
