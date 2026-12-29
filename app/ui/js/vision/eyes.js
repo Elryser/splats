@@ -45,8 +45,18 @@ export class Eyes {
   }
 }
 
-/** The gauge falls back when the player is splatted, on the spot or once they are back. */
-const DROP = 8, WITHIN = 9;
+/** The gauge falls back when the player is splatted, on the spot or once they are back: it does not move while they are down. */
+const DROP = 8, WITHIN = 9.5;
+/** A gauge gets full and an icon turns pale at the same moment; at the top from there on, when it falls right after. */
+const TOGETHER = 1.2, TOP = 85, SOON = 4, ALONE = 0.8;
+/** How many moments of a list have one of the other near them, each one used once: from `lo` to `hi` seconds after it. */
+const met = (list, others, lo, hi) => {
+  const left = [...others];
+  return list.filter((t) => {
+    const q = left.findIndex((d) => t - d >= lo && t - d <= hi);
+    return q >= 0 && left.splice(q, 1).length;
+  }).length;
+};
 
 /**
  * The place of the player whose gauge it is: their icon turns pale when it is full, and it falls back each time they go down. null
@@ -58,24 +68,20 @@ const DROP = 8, WITHIN = 9;
 export function whoseEyes(film, own, cover) {
   const len = (l) => l.reduce((n, [a, b]) => n + b - a, 0), both = (a, b) => a.reduce((n, [x, y]) => n + b.reduce((m, [u, v]) => m + Math.max(0, Math.min(y, v) - Math.max(x, u)), 0), 0);
   const inside = (t) => cover.some(([a, b]) => t >= a && t <= b);
-  // Falls that are not a special being used: those come from a full gauge.
+  // The moments it got full: read as such, or its tops.
+  const tops = own.gauge.flatMap(([t, v], i, l) => (v >= TOP && (l[i - 1]?.[1] ?? 0) <= v && l[i + 1] && l[i + 1][1] < v && l[i + 1][0] - t < SOON && !own.ready.some(([a, b]) => t > a - 2 && t < b + 3) ? [[t, t]] : []));
+  const used = [...own.ready, ...tops], full = used.map(([a]) => a);
+  // Falls that are not a special being used: those come from a full gauge, a little at a time or down to nothing.
   const falls = own.gauge.slice(1).flatMap(([t, v], i) => {
     const [t0, v0] = own.gauge[i];
-    return v0 - v >= DROP && t - t0 < 2 && !own.ready.some(([a, b]) => t > a && t < b + 8) ? [t] : [];
+    return v0 - v >= DROP && !((t - t0 < SOON || v < v0 / 4) && used.some(([a, b]) => t > a && t < b + 8)) ? [t] : [];
   }).filter((t, i, l) => !i || t - l[i - 1] > 3);
   const score = film.ready.map((l, k) => {
     const seen = l.flatMap(([a, b]) => cover.flatMap(([x, y]) => (Math.min(b, y) - Math.max(a, x) > 0.3 ? [[Math.max(a, x), Math.min(b, y)]] : []))), c = both(seen, own.ready), all = len(seen) + len(own.ready) - c;
-    const down = film.down[k].map(([t]) => t).filter(inside), left = [...down];
-    let hit = 0;
-    for (const t of falls) {
-      const q = left.findIndex((d) => t - d >= -1 && t - d <= WITHIN);
-      if (q >= 0) {
-        left.splice(q, 1);
-        hit++;
-      }
-    }
-    const pale = all > 2 ? c / all : null, drops = falls.length + down.length > 1 ? (2 * hit) / (falls.length + down.length) : null;
-    return { k, v: pale === null ? (drops === null ? 0 : drops * 0.8) : drops === null ? pale : pale * 0.6 + drops * 0.4 };
+    const down = film.down[k].map(([t]) => t).filter(inside), pale = l.map(([a]) => a).filter(inside), n = falls.length + down.length + full.length + pale.length;
+    // Moments say more than how long they last: an icon is crossed out while the gauge stays full on the picture (1.9.7). One alone may be chance.
+    const hit = met(falls, down, -1, WITHIN) + met(full, pale, -TOGETHER, TOGETHER), same = n > 1 ? ((2 * hit) / n) * (hit > 1 ? 1 : ALONE) : 0;
+    return { k, v: all > 2 ? same * 0.85 + (c / all) * 0.15 : same };
   }).sort((a, b) => b.v - a.v);
   return score[0].v >= 0.45 && score[0].v - score[1].v >= 0.15 ? score[0].k : null;
 }

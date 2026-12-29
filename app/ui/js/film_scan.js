@@ -10,11 +10,10 @@ import { CAUSE, Causes } from "./vision/cause.js";
 import { filmOf, leftEarly, PIECE, sameClock, seenOf, Skips } from "./vision/pieces.js";
 import { filmOfAny, ruleSeen, sameEight, WHOLE } from "./vision/watcher.js";
 import { finish, Tracker } from "./vision/track.js";
-import { Eyes, victims, whoseEyes } from "./vision/eyes.js";
+import { Eyes } from "./vision/eyes.js";
 import { left } from "./vision/facts.js";
 import { JUDGES, Jury } from "./vision/judge.js";
 import { readClock } from "./vision/hud.js";
-import { settle } from "./vision/settle.js";
 
 let shelf = null;
 /** Every weapon whose picture is on this PC, once. */
@@ -129,15 +128,3 @@ export async function readAny(src, m, rect, { onProgress, onFirst = null, signal
 
 /** The names of a match read, by the places of its film: those of the history have the player's team on the left. @param {{ tags: any[] | null, sure?: boolean }} r @param {boolean} swapped */
 export const tagsFor = (r, swapped) => (r.tags && swapped ? [...r.tags.slice(4), ...r.tags.slice(0, 4)] : r.tags);
-
-/**
- * What was read, as a match of the history: its film when it had none, and this recording as one more view of it.
- * @param {Awaited<ReturnType<typeof readAny>>} r @param {any} d what /api/film/<match> gives @param {string} id the recording's
- */
-export function asKnown(r, d, id) {
-  const film = d.film ?? settle({ ...r.raw, eyes: null }, d, (k, p) => r.like[k]?.[p.weaponId] ?? null, true);
-  if (!film) return null;
-  const e = r.raw.eyes, L = r.turf ? 180 : 300, T = (t) => Math.max(0, t + L), ready = (e?.ready ?? []).map((x) => x.map(T)), gauge = (e?.gauge ?? []).map(([t, v]) => [T(t), v]);
-  const place = whoseEyes(film, { ready, gauge }, [[0, d.duration]]), side = place === null || place < 4 ? 0 : 1;
-  return { film: d.film ? null : film, view: { id, who: place === null ? null : film.who[place], segs: r.segs, eyes: { gauge, kills: victims((e?.kills ?? []).map(T), film.down, side) } } };
-}

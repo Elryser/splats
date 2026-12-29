@@ -203,6 +203,7 @@ export class Watcher {
       // In overtime there is no clock any more, and the match goes on.
       this.lastSeen = wall;
       this.instant.add(now, this.cur);
+      this.cards.back();
       if (now.running) {
         this.eyes.add(f.t, crop(GAUGE), crop(FEED));
         if (now.down.some((d, k) => d && k > 3 === now.turned)) this.causes.add(f.t, crop(CAUSE));

@@ -141,14 +141,14 @@ export function drawGauge(fill: number, o: { ready?: boolean; seed?: number; non
 }
 
 /** The bars of the splats: a word for each row, the upper one then the lower one; null for no bar. */
-export function drawFeed(rows: [string | null, string | null], o: { seed?: number; slide?: number; /** how far above its row the lower one still is */ up?: number; over?: boolean } = {}): Uint8ClampedArray {
+export function drawFeed(rows: [string | null, string | null], o: { seed?: number; slide?: number; /** how far above its row the lower one still is */ up?: number; over?: boolean; /** how far the white mark goes: some players have a wider one */ mark?: number } = {}): Uint8ClampedArray {
   const { px, put } = board(FEED.w, FEED.h, o.seed ?? 5);
   rows.forEach((word, i) => {
     if (word === null) return;
     const top = i ? 54 - (o.up ?? 0) : 11, dx = i ? -(o.slide ?? 0) : 0;
     for (let y = top; y < top + 36; y++) for (let x = 28; x < 370; x++) put(x + dx, y, [20, 20, 24]);
-    for (let y = top + 9; y < top + 27; y++) for (let x = 44; x < 62; x++) put(x + dx, y, [245, 245, 245]);
-    for (let y = top + 9; y < top + 27; y++) for (let x = 66; x < 82; x++) put(x + dx, y, [225, 107, 54]);
+    for (let y = top + 9; y < top + 27; y++) for (let x = 44; x < (o.mark ?? 62); x++) put(x + dx, y, [245, 245, 245]);
+    for (let y = top + 9; y < top + 27; y++) for (let x = (o.mark ?? 62) + 4; x < 86; x++) put(x + dx, y, [225, 107, 54]);
     // Letters of our own: upright strokes whose places depend on the word, after the part common to all.
     const text = `########${word}`, w = text.length * 13;
     [...text].forEach((ch, n) => {

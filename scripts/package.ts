@@ -148,8 +148,10 @@ NOUVEAU DANS LA 1.9.7
   relue depuis le début.
 - Les huit icônes du haut sont cherchées exactement là où le jeu les met, qu'une équipe mène ou non : les armes, les morts et les spéciaux
   lancés sont bien plus justes. Comparé au tableau de fin d'un vrai match.
-- Les éliminations : ouvrir la map pendant un match n'en ajoute plus. Les noms : deux joueurs qui tombent en même temps ne sont plus
-  confondus, et une vidéo garde un titre lisible à la place du nom du fichier.
+- Les éliminations : ouvrir la map pendant un match n'en ajoute plus. Les noms des huit joueurs sont mieux lus, deux joueurs qui tombent
+  en même temps ne sont plus confondus, et SPLATS sait mieux lequel des huit la vidéo suit.
+- Ta jauge et tes éliminations restent avec ton match, même si la vidéo n'est pas dans un dossier de SPLATS. Une vidéo garde un titre
+  lisible à la place du nom du fichier.
 - Plusieurs matchs dans la même vidéo : les stats et le film passent au match suivant avec la vidéo.
 - La map est lue à son nom, écrit par le jeu avant le match, dans les 11 langues. Si le nom n'est pas à l'image, SPLATS la cherche comme avant.
 - En direct : la page montre tout le match. Les huit armes, les noms, les morts, les spéciaux, le compteur, ce qui vient de se passer et la

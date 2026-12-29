@@ -181,12 +181,17 @@ const angle = (c) => {
 };
 const apart = (a, b) => Math.abs(((angle(a) - angle(b) + 540) % 360) - 180);
 
+/** Cards that wait for the match to come back: a page left open for an hour does not fill the memory. */
+const MOST = 150;
 /** The names seen on the opened map all along a match, each one the sum of its pictures. */
 export class Cards {
   /** @type {Map<string, { sum: Float32Array, n: number }>} */
   list = new Map();
   /** The three discs of each card, summed the same way (stuff.js). @type {Map<string, { sum: Float32Array[], n: number }>} */
   discs = new Map();
+  /** What was read since the map opened. It counts once the match is seen again behind it: the end of a match brings other pages with cards and names on them, its result and the
+   * battles before it (1.9.7). @type {{ key: string, line: Float32Array | null, three: Float32Array[] }[]} */
+  wait = [];
   /** @param {string} key @param {Float32Array[]} three */
   put(key, three) {
     const had = this.discs.get(key);
@@ -196,23 +201,32 @@ export class Cards {
       three.forEach((s, i) => s.forEach((v, q) => (had.sum[i][q] += v)));
     }
   }
+  /** The match is on the picture again. @param {boolean} [same] and not another one */
+  back(same = true) {
+    for (const { key, line, three } of same ? this.wait : []) {
+      this.put(key, three);
+      const had = this.list.get(key);
+      if (!line) continue;
+      if (!had) this.list.set(key, { sum: Float32Array.from(line), n: 1 });
+      else if (had.n < 40) {
+        for (let q = 0; q < line.length; q++) had.sum[q] += line[q];
+        had.n++;
+      }
+    }
+    this.wait = [];
+  }
   /** @param {ArrayLike<number> | null} px the whole picture @param {([number, number, number] | null)[] | null} [inks] of the two sides, as far as they are known */
   add(px, inks = null) {
     const c = px && cardsIn(px);
     if (!c) return null;
     // The cards of a side are where its strip is: they change sides with the camera, so the ink tells.
     const sides = c.kind === "own" || !inks?.[0] || !inks[1] ? null : [0, 1].map((s) => c.inks.slice(s * 4, s * 4 + 4).reduce((v, k) => (k ? v + Math.sign(apart(k, inks[1 - s]) - apart(k, inks[s])) : v), 0)), turned = !!sides && sides[0] + sides[1] < 0;
+    if (this.wait.length > MOST) return c.kind;
     c.lines.forEach((line, i) => {
-      if (!line) return;
-      const key = c.kind === "own" ? `own${i}` : `cast${turned ? (i + 4) % 8 : i}`, had = this.list.get(key), at = CARDS[c.kind][i];
-      this.put(key, cardStuff(px, at.x, at.y));
-      if (!had) this.list.set(key, { sum: Float32Array.from(line), n: 1 });
-      else if (had.n < 40) {
-        for (let q = 0; q < line.length; q++) had.sum[q] += line[q];
-        had.n++;
-      }
+      const at = CARDS[c.kind][i];
+      if (line) this.wait.push({ key: c.kind === "own" ? `own${i}` : `cast${turned ? (i + 4) % 8 : i}`, line, three: cardStuff(px, at.x, at.y) });
     });
-    if (c.kind === "own") tableStuff(px).forEach((three, i) => this.put(`them${i}`, three));
+    if (c.kind === "own") tableStuff(px).forEach((three, i) => this.wait.push({ key: `them${i}`, line: null, three }));
     return c.kind;
   }
   /** @param {string} key @returns {Pic | null} */
@@ -248,8 +262,8 @@ export class Cards {
   }
 }
 
-/** A gap this wide between two letters is a space; as wide as a tag can be; how far the words of two bars are still the same. */
-const SPACE = 5, TAG = 45, WINDOW = 7, OTHER = 0.36, START = 14;
+/** A gap this wide between two letters is a space; as wide as a tag can be; a letter; how far the words of two bars are still the same. */
+const SPACE = 5, TAG = 45, LETTER = 12, WINDOW = 7, OTHER = 0.36, START = 14;
 /** How different two stretches of `n` columns are, 0 to 1, the second one moved by `dy` rows. */
 const differ = (a, b, i, j, dy, n = WINDOW) => {
   let d = 0, s = 0;
@@ -283,18 +297,26 @@ const blank = (l, i) => {
   for (let v = 1; v < ROWS - 1; v++) if ((l[i * ROWS + v] ?? 0) > 130) return false;
   return true;
 };
-/** Back to the last space before `i`, when there is one close enough: a name starts after it. */
+/** Two bars with the same words: nothing changes from one to the other, or no more than a spot on a letter. @param {Float32Array} a @param {Float32Array} b @returns {[number, number] | null} how
+ * much they share at their start and at their end, null when they are the same */
+function unlike(a, b) {
+  const p = shared(a, b, false), q = shared(a, b, true);
+  return p === null || q === null || (Math.abs(a.length - b.length) <= 2 * ROWS && p + q > a.length / ROWS - LETTER) ? null : [p, q];
+}
+/** Back to the last space before `i`, when there is one close enough: a name starts after it, even one whose first letters another one has. Without a space, back to where the letter
+ * that stands there starts: a name is made of whole ones. */
 const afterSpace = (l, i, end) => {
   const n = l.length / ROWS, at = (k) => (end ? n - 1 - k : k);
-  let run = 0;
-  for (let k = Math.min(i + 1, n - 1); k >= Math.max(0, i - 24); k--) {
+  let run = 0, whole = i;
+  for (let k = Math.min(i + 1, n - 1); k >= Math.max(0, i - TAG); k--) {
     if (blank(l, at(k))) run++;
     else {
       if (run >= SPACE) return k + run + 1;
+      if (run && whole === i && i - k <= LETTER + 2) whole = k + run + 1;
       run = 0;
     }
   }
-  return i;
+  return whole;
 };
 /** The value that comes back the most, a column more or less; of two, the smallest one that is not zero: a bar badly seen has nothing in common with the others. */
 const typical = (list) => {
@@ -310,8 +332,8 @@ const sharp = (l) => {
 };
 /** A bar has a say from this share of the sharpness of the others; in every language the words around a name are at least this wide together (1.9.7). */
 const CLEAR = 0.8, LEAST = 30;
-/** Matches whose words are remembered. */
-const PAST = 9;
+/** Matches whose words are remembered; names compared in one match, more than there are players. */
+const PAST = 9, SAID = 12;
 /** @typedef {{ pre: number, post: number }} Words how wide the words around the names are, before and after them */
 /** The words of one more match, after those of the ones before it. @param {any} seen @param {Words | null} own @returns {{ pre: number[], post: number[] } | null} */
 export function remember(seen, own) {
@@ -336,15 +358,20 @@ export function namesInBars(bars, known = null) {
     const at = l && letters(l);
     return at ? l.slice(at[0] * ROWS, at[1] * ROWS) : null;
   }), pre = [], post = [], clear = lines.map((l) => l && sharp(l)), usual = clear.filter(Boolean).sort((a, b) => a - b), middle = usual[usual.length >> 1] ?? 0, says = clear.map((v) => v && v >= middle * CLEAR);
-  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < Math.min(lines.length, i + 12); j++) {
-    const a = lines[i], b = lines[j];
-    if (!a || !b || !says[i] || !says[j]) continue;
-    const p = shared(a, b, false), q = shared(a, b, true);
-    // The same name twice says nothing.
-    if (p === null || q === null) continue;
-    pre.push(afterSpace(a, p, false));
-    post.push(afterSpace(a, q, true));
-  }
+  // The same name twice says nothing: each one is compared with the others once, and two that start alike do not weigh more for coming back (1.9.7).
+  /** @type {Float32Array[]} */
+  const each = [];
+  lines.forEach((a, i) => {
+    if (!a || !says[i] || each.length >= SAID) return;
+    const all = each.map((b) => unlike(b, a));
+    if (all.includes(null)) return;
+    all.forEach((v, k) => {
+      const [p, q] = /** @type {[number, number]} */ (v);
+      pre.push(afterSpace(each[k], p, false));
+      post.push(afterSpace(each[k], q, true));
+    });
+    each.push(a);
+  });
   const told = pre.length ? { pre: typical(pre) ?? 0, post: typical(post) ?? 0 } : null, own = told && told.pre + told.post >= LEAST ? told : null;
   const near = (v, k) => (k !== undefined && k <= v + 1 && v - k <= TAG ? k : v), words = own ? { pre: near(own.pre, known?.pre), post: near(own.post, known?.post) } : known;
   if (!words) return { pics: lines.map(() => null), words: null, own };

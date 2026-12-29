@@ -3,12 +3,13 @@
 import { api } from "./api.js";
 import { videoTitle } from "./format.js";
 import { clockAround, closeVideo, keepRect, lastRect, openVideo, ReadError, seek, stripOf } from "./film_reader.js";
-import { asKnown, readAny, tagsFor } from "./film_scan.js";
+import { readAny, tagsFor } from "./film_scan.js";
 import { followMatch } from "./film_follow.js";
 import { findStage } from "./film_trail.js";
 import { stageIdOf } from "./plans.js";
 import { readClock } from "./vision/hud.js";
 import { sameClock } from "./vision/pieces.js";
+import { asKnown } from "./vision/settle.js";
 import { holds } from "./vision/teams.js";
 
 /** Seconds between two looks for a match, and between the two that tell whether its clock runs. */

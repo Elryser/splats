@@ -454,6 +454,8 @@
 .ms-team td.num { white-space: nowrap; font-size: 15px; font-weight: 700; }
 .ms-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .ms-line strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* As high as a name in letters: the rows of the two teams stay level. */
+.ms-team .ntag { height: 16.3px; }
 .ms-team .mn-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ms-team tfoot td { padding-block: 9px; border-top: 2px solid var(--border-strong); border-bottom: 0; color: var(--muted); font-weight: 800; }
 .ms-team tfoot td.num { color: var(--c); }

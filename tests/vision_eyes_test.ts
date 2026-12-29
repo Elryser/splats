@@ -2,8 +2,9 @@ import { assert_, assertEquals } from "./_assert.ts";
 import { readGauge } from "../app/ui/js/vision/gauge.js";
 import { Feed, readBar } from "../app/ui/js/vision/feed.js";
 import { Eyes, victims, whoseEyes } from "../app/ui/js/vision/eyes.js";
-import { settle } from "../app/ui/js/vision/settle.js";
+import { asKnown, settle } from "../app/ui/js/vision/settle.js";
 import { gaugeAt, streaks } from "../app/ui/js/vision/facts.js";
+import { letters } from "../app/ui/js/vision/names.js";
 import { drawFeed, drawGauge, drawSpawn } from "./vision_draw.ts";
 
 Deno.test("the special gauge: how far it is, and whether it is ready", () => {
@@ -72,6 +73,16 @@ Deno.test("the words of a bar are as sharp, and at the same place, when some of 
   }
 });
 
+Deno.test("the words of a bar start after its marks, whatever their size", () => {
+  const at = (mark: number) => {
+    const f = new Feed();
+    for (let i = 0; i < 5; i++) f.add(i * 0.2, drawFeed([null, "KAZE"], { seed: 1 + i, mark }));
+    return letters(f.line(0)!);
+  };
+  assert_(at(62) !== null && at(62)![1] - at(62)![0] > 140);
+  assertEquals(at(72), at(62));
+});
+
 Deno.test("whose eyes: the icon that is pale when the gauge is full", () => {
   type S = [number, number][];
   const own: S = [[10, 20], [60, 71]], none: S = [], all: S = [[0, 100]], flat = Array<S>(8).fill([]), at = (ready: S, gauge: S = []) => ({ ready, gauge });
@@ -82,6 +93,12 @@ Deno.test("whose eyes: the icon that is pale when the gauge is full", () => {
   assertEquals(whoseEyes({ ready: flat, down }, at([], drops), all), 1);
   assertEquals(whoseEyes({ ready: [own, own, none, none, none, none, none, none], down }, at(own, [[0, 0], [24.8, 72], [25.6, 40], [79.9, 80], [81, 45]]), all), 1);
   assertEquals(whoseEyes({ ready: flat, down: flat }, at([]), all), null, "nothing seen");
+  // As the game does it: nothing moves on the gauge while the player is down, and half of it is gone once they are back; full, it stays full on it when their icon is crossed out at once.
+  const real: S = [[0, 0], [10, 45], [15, 59], [21.7, 29], [30, 62], [42, 87], [44.8, 96], [52.7, 33], [60, 72], [62, 84], [64.6, 96], [66, 80], [67.5, 55], [69, 30], [70.5, 6], [80, 30]], full: S = [[45, 52.5], [64.8, 67.8]];
+  const fell: S[] = [[[30, 38], [70, 78]], [[5, 13]], [[15.2, 23], [45.3, 53.8]], [[50, 58]], [[12, 20], [47, 55]], none, [[33, 41]], none], pale: S[] = [[[48.5, 55.7]], none, [[44.8, 45.3], [64.8, 68]], [[20, 31]], [[83, 90]], [[50, 52]], none, none];
+  assertEquals(whoseEyes({ ready: pale, down: fell }, at(full, real), all), 2);
+  // The moment it was full was not read as such: its top says it all the same.
+  assertEquals(whoseEyes({ ready: pale, down: fell }, at([], real), all), 2);
 });
 
 Deno.test("who went down at each splat: the closest fall of the other side, once", () => {
@@ -107,6 +124,15 @@ Deno.test("the gauge and the splats of a match, on its own clock", () => {
   assertEquals([film.who[2], film.sure[0], film.check.kills], [0, true, [1, 1]]);
   assertEquals(film.eyes!.kills, [[20, 4]]);
   assert_(Math.abs(gaugeAt(film, 21)! - 50) <= 5 && gaugeAt({ ...film, eyes: null }, 21) === null);
+
+  // A match of the history, played in a file that no folder knows: what the player's own eyes say stays with the match, and what somebody else's say does not.
+  const guns = players.map((p) => ({ ...p, weaponId: `w${p.ord}` })), like = [2, 1, 0, 3, 4, 5, 6, 7].map((o) => Object.fromEntries(guns.map((p) => [p.weaponId, p.ord === o ? 1 : 0.2])));
+  const read = { raw, like, turf: false, segs: [[0, 60, 0]] }, d = { rule: "zones", duration: 60, players: guns, film: null };
+  const own = asKnown(read, d, "")!, other = asKnown(read, { ...d, players: guns.map((p) => ({ ...p, isSelf: p.ord === 1 })) }, "")!;
+  assertEquals([own.view.who, own.film!.eyes?.kills, own.film!.eyes?.gauge.length], [0, [[20, 4]], film.eyes!.gauge.length]);
+  assertEquals([other.view.who, other.film!.eyes, other.view.eyes.kills], [0, null, [[20, 4]]]);
+  // One that has its film already is left as it is.
+  assertEquals(asKnown(read, { ...d, film: other.film }, "")!.film, null);
 });
 
 Deno.test("splats in a row", () => {

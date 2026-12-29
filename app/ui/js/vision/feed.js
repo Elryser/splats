@@ -11,8 +11,9 @@ const ROWS = [11, 54], X0 = 74, X1 = 364, CW = 5, CH = 5, GX = Math.floor((X1 - 
 const SAME = 0.92, RISEN = 0.8;
 /** A bar stays about five seconds; not seen for this long, it has left (the map was open, or the match is another one). */
 const LIFE = 5.6, AWAY = 0.9;
-/** Where the words of a bar are: its first column, how many of them, and the top of its capitals under the row's. */
-const WORDS = { x: 66, cols: 300, cap: 7.4, most: 24 };
+/** Where the words of a bar are: its first column, how many of them, and the top of its capitals under the row's. They come after its two marks, and the white one is wider for
+ * some players: its end was taken for the first letter (1.9.7). */
+const WORDS = { x: 88, cols: 278, cap: 7.4, most: 24 };
 
 /** Where a bar starts, before its white mark, and how much of that has to be dark: the ground shows there beside what the opened map or the end of the match write (1.9.7). */
 const EDGE = [34, 42], EDGED = 0.75;

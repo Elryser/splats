@@ -27,7 +27,8 @@ function write(px: Uint8ClampedArray, W: number, text: string, x: number, y: num
       const p = (j * W + i) * 4;
       for (let k = 0; k < 3 && v; k++) px[p + k] = Math.max(px[p + k], 22 + (v / 4) * 228);
     }
-    u += w + (g ? 1.6 : 0);
+    // As far apart as the letters of the game are, in a picture 720 points high.
+    u += w + (g ? 2.4 : 0);
   }
   return u - x;
 }
@@ -88,6 +89,28 @@ Deno.test("names in the bars: one that was badly seen does not say where the nam
   }
 });
 
+Deno.test("names in the bars: two players whose names start alike, splatted more than the others, do not move where names start", () => {
+  // The same two names say the same thing once, however many times they come; a spot on one letter does not make another name of it.
+  const spot = bar("Zqtt Kirima!"), at = letters(spot)!;
+  for (let u = 0; u < 5; u++) for (let v = 8; v < 18; v++) spot[(at[1] - 30 + u) * ROWS + v] = 235;
+  const who = ["Kirilo", "Kirima", "Kirilo", "Kirima", "Kirima", "Kirilo", "Sena"], { pics, words } = namesInBars(who.map((w, i) => (i === 4 ? spot : bar(`Zqtt ${w}!`))));
+  assert_(Math.abs(words!.pre - wide("Zqtt ", 15.8)) < 5 && words!.post < 14, JSON.stringify(words));
+  pics.forEach((p, i) => assert_(Math.abs(p!.w - wide(who[i], 15.8)) < 6, `${who[i]}: ${p!.w} for ${wide(who[i], 15.8)}`));
+});
+
+Deno.test("names in the bars: last letters that end alike are whole letters of the names all the same", () => {
+  // Two letters drawn alike on their right side and not on the other: what two bars share stops in the middle of a letter, and a name does not.
+  const abc = [..."abcdefghijklmnopqrstuvwxyz"].filter((c) => [0, 1, 2].every((x) => glyph(c).some((v, i) => v && i % 3 === x))), right = (c: string) => glyph(c).filter((_, i) => i % 3 === 2).join(), left = (c: string) => glyph(c).filter((_, i) => i % 3 !== 2);
+  const alike = abc.flatMap((a, i) => abc.slice(i + 1).flatMap((b) => (right(a) === right(b) && left(a).filter((v, k) => v !== left(b)[k]).length > 3 ? [[a, b]] : [])));
+  assert_(alike.length > 2, String(alike.length));
+  const mark = namesInBars([bar("Zqtt Kirix!"), bar("Zqtt Senao!"), bar("Zqtt Mild!")]).words!.post;
+  for (const [a, b] of alike) {
+    const { words } = namesInBars([bar(`Zqtt Kir${a}!`), bar(`Zqtt Sena${b}!`)]);
+    // Either letters too much alike to be told apart, or not the same ones: never a part of one.
+    assert_([0, wide("a", 15.8)].some((w) => Math.abs(words!.post - mark - w) <= 1.5), `${a}${b}: ${words!.post}, with ${mark} for what follows the names`);
+  }
+});
+
 Deno.test("the words around the names: what most matches said, and one that was wrong is forgotten", () => {
   let seen = remember(null, { pre: 80, post: 7 });
   assertEquals(recall(seen), { pre: 80, post: 7 });
@@ -122,19 +145,38 @@ Deno.test("names on the opened map: the eight a spectator sees, on the side of t
   assertEquals(cardsIn(cast)?.kind, "cast");
   const c = new Cards(), inks: [number, number, number][] = [[230, 110, 30], [50, 50, 220]];
   c.add(cast, inks);
+  c.back();
   const bars = namesInBars([...TEAM, ...THEIRS].map((w) => bar(`Zqtt ${w}!`))).pics;
   c.names(null).forEach((p, k) => assert_(p && sameName(p, bars[k]!) > SAME_NAME, `${k}: ${p && sameName(p, bars[k]!)}`));
   // Seen from the other team, the cards change sides; the ink does not.
   const back = new Cards();
   back.add(map("cast", [...THEIRS, ...TEAM], [BLUE, ORANGE]), inks);
+  back.back();
   assert_(sameName(back.names(null)[0]!, bars[0]!) > SAME_NAME);
   // A player's own map: the others left, up and right in the order of the strip, and themselves.
   const own = new Cards();
   own.add(map("own", ["Sena", "Ora", "Milo", "Kiri"], [ORANGE]));
+  own.back();
   const four = own.names(0);
   assertEquals(four.map(Boolean), [true, true, true, true, false, false, false, false]);
   [0, 1, 2, 3].forEach((k) => assert_(sameName(four[k]!, bars[k]!) > SAME_NAME, String(k)));
   assert_(sameName(own.names(2)[2]!, bars[0]!) > SAME_NAME, "the third one is the one whose map it is");
+});
+
+Deno.test("the opened map counts once the match is seen again behind it: what comes after its end has cards and names on it too", () => {
+  const c = new Cards(), own = map("own", ["Sena", "Ora", "Milo", "Kiri"], [ORANGE]), four = () => c.names(0).map((p) => p?.w ?? null);
+  for (let i = 0; i < 6; i++) assertEquals(c.add(own), "own");
+  assertEquals(c.names(0), Array(8).fill(null), "the match may be over");
+  c.back();
+  const seen = four();
+  assertEquals(seen.map(Boolean), [true, true, true, true, false, false, false, false]);
+  // Over: the battles of the day, page after page, then another match.
+  const pages = [map("own", ["Vex", "Tal", "Rhea", "Juno"], [BLUE]), map("cast", [...THEIRS, ...TEAM], [BLUE, ORANGE])];
+  for (let i = 0; i < 60; i++) c.add(pages[i % 2]);
+  assertEquals(four(), seen);
+  assert_(c.wait.length <= 160, "a page left open for an hour does not fill the memory");
+  c.back(false);
+  assertEquals([four(), c.wait.length], [seen, 0]);
 });
 
 Deno.test("a picture of the game that is not the opened map says nothing", () => {

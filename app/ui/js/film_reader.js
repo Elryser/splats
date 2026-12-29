@@ -84,10 +84,12 @@ export const stripOf = (v, rect) => partOf(v, rect, STRIP);
 /** Looks at the whole picture while the strip is away: the opened map says who is who (1.9.6). `look(t, now)`: after each picture, `now` what the tracker made of it. */
 export function mapWatch(v, rect, tracker) {
   const cards = new Cards();
-  let last = -9;
+  let last = -9, of = null;
   return { cards, look(t, now) {
-    if (now || !tracker.cur?.running || t - last < 0.35) return;
+    if (now) return cards.back(of === tracker.cur);
+    if (!tracker.cur?.running || t - last < 0.35) return;
     last = t;
+    of = tracker.cur;
     cards.add(partOf(v, rect, WHOLE), tracker.cur.inks);
   } };
 }
