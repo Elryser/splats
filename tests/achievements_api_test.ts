@@ -16,7 +16,7 @@ Deno.test("first sync: dozens of achievements, no notification, no sound, one me
   assert(s.ach.n > 20 && s.ach.first, JSON.stringify(s.ach));
   assertEquals((await told()).filter((x) => /unlock/.test(x.sound ?? "") || /[Ss]uccès/.test(x.title ?? "")), []);
   const d = await call(app, "GET", "/api/achievements");
-  assertEquals([d.total, d.done, d.items.some((a: { isNew: boolean }) => a.isNew)], [212, s.ach.n, false]);
+  assertEquals([d.total, d.done, d.items.some((a: { isNew: boolean }) => a.isNew)], [412, s.ach.n, false]);
   assert(d.items.filter((a: { fam: string; done: boolean }) => a.fam === "secret" && !a.done).every((a: { name: string | null; desc: string | null; id: string }) => a.name === null && a.desc === null), "a secret stays one");
   await call(app, "POST", "/api/achievements/seen");
   assertEquals((await call(app, "GET", "/api/status")).ach, null);
@@ -67,7 +67,7 @@ Deno.test("a review counts at once, without waiting for a match", async () => {
   app.close();
 });
 
-Deno.test("in words: a name and a sentence for each of the 212, in every language, nothing left to fill", () => {
+Deno.test("in words: a name and a sentence for each of the 412, in every language, nothing left to fill", () => {
   for (const [lang] of LOCALES) {
     const names = new Set<string>();
     for (const l of LINES) {
@@ -77,7 +77,7 @@ Deno.test("in words: a name and a sentence for each of the 212, in every languag
         names.add(x.name);
       });
     }
-    assertEquals([lang, names.size], [lang, 212], "no name twice");
+    assertEquals([lang, names.size], [lang, 412], "no name twice");
   }
   assertEquals(achText({ line: "clean", tier: "b", say: 1 }, "fr-FR").desc, "Gagner un set X sans perdre un match");
   assertEquals(achText({ line: "fewer", tier: "b", say: 0.3 }, "fr-FR").desc, "Mourir 0,3 fois de moins par match, sur 50 matchs");
