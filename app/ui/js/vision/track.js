@@ -34,8 +34,9 @@ const SLIDES = 1.12, FITS = 0.9;
 const INKS = 24, AGAIN = 120;
 /** The same for what each head shows when nothing shines (1.9.7). */
 const HEADS = [8, INKS, 60];
-/** How much closer to the colours of the other side the icons must be before the strip is said to have turned. */
-const TURNED = 14;
+/** How much closer to the colours of the other side the icons must be before the strip is said to have turned, and how many of them have to be seen (1.9.8): in the flash at the end of a match, or with a team wiped
+ * out, one or two odd icons say nothing. */
+const TURNED = 14, FEW_UP = 3;
 /** Between two looks at the numbers of the special gauges, how long one stays true, and how fast a gauge fills at most, per second. */
 const CHARGE = 0.45, KEPT = 1.6, FILLS = 14;
 /** How much more gold than usual an icon shows when its player carries the Rainmaker or the power clam: it takes the place of the weapon. */
@@ -205,7 +206,7 @@ export class Tracker {
       gap += (far(a) - far(b)) * (k < 4 ? 1 : -1);
       n++;
     });
-    if (n && Math.abs(gap) / n > TURNED) {
+    if (n >= FEW_UP && Math.abs(gap) / n > TURNED) {
       if (!!m.turned !== gap > 0) m.turns = (m.turns ?? 0) + 1;
       m.turned = gap > 0;
     }
