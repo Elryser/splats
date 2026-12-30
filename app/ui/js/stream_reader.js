@@ -58,11 +58,13 @@ export const frameOf = (w, h) => Math.max(w, (h * 16) / 9);
 export class StreamReader {
   /** `onWide`: the whole stage may be on the picture, seen from above; `i`: the match it belongs to. @param {{ onLook?: () => void, onWide?: (px: Uint8ClampedArray, when: "start" | "end", i: number, fresh: boolean) => void, onMatch?: (raw: any, i: number) => void, onBetter?: (raw: any, i: number) => void, onJudged?: (won: 0 | 1 | null, i: number) => void, onNamed?: (no: number, i: number) => void, onEnd?: () => void,
    *   onOpened?: (px: Uint8ClampedArray, t: number) => void, onStep?: (px: Uint8ClampedArray | null, t: number) => void }} on `onOpened`: the map is open, 1280 x 720; `onStep`: a small picture many times a second, once
-   * `stepping` is set; null while the clock is hidden (1.9.8) */
+   * `stepping` is set; null while the strip of icons is hidden (1.9.8) */
   constructor(on = {}) {
     this.on = on;
     this.watcher = new Watcher({ onMatch: (r) => this.give(r, this.watcher.done.length - 1), onBetter: (r, i) => this.give(r, i, true), onJudged: ({ won }) => this.on.onJudged?.(won, this.watcher.latest), onOpened: (px, t) => this.on.onOpened?.(px, t) });
     this.stepping = false;
+    /** Whether the last look at the picture saw the strip of a match. */
+    this.there = false;
     this.near = canvas(SIZE.w, SIZE.h);
     this.stepped = -9;
     /** The game's picture, brought once per look to the size everything is read at (1.9.7): its parts are taken from there. */
@@ -173,7 +175,7 @@ export class StreamReader {
     if (this.preview && now - (this.shown ?? -9) > 0.9) this.show(f, w, h, now);
     if (!this.sure && now - (this.guessed ?? -9) > (this.field.n < MOVES.first ? MOVES.soon : MOVES.later)) this.guess(f, now, w, h);
     if (this.rect) {
-      const there = this.watcher.look(now, (a) => this.crop(f, a)), at = this.watcher.wide(now), fresh = at === "start" && this.wideWas !== "start", wide = this.on.onWide && (fresh || now - this.wideAt > WIDE) ? at : null;
+      const there = this.there = this.watcher.look(now, (a) => this.crop(f, a)), at = this.watcher.wide(now), fresh = at === "start" && this.wideWas !== "start", wide = this.on.onWide && (fresh || now - this.wideAt > WIDE) ? at : null;
       this.wideWas = at;
       if (wide) {
         this.wideAt = now;
@@ -199,7 +201,8 @@ export class StreamReader {
     this.stepped = now;
     const t = this.watcher.again ? null : this.watcher.time(now);
     if (t === null) return;
-    if (this.watcher.sec === null) return void this.on.onStep?.(null, t);
+    // The strip, not the clock: there is none in overtime, and it cannot always be read. The map hides both.
+    if (!this.there) return void this.on.onStep?.(null, t);
     const V = frameOf(this.size.w, this.size.h), r = /** @type {any} */ (this.rect);
     this.near.drawImage(f, r.x * V, (r.y * V * 9) / 16, r.w * V, (r.w * V * 9) / 16, 0, 0, SIZE.w, SIZE.h);
     this.on.onStep?.(this.near.getImageData(0, 0, SIZE.w, SIZE.h).data, t);

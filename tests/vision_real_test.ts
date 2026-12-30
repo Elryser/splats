@@ -33,13 +33,13 @@ function whole(o: { card?: boolean; bar?: number }) {
 }
 type At = { look: Partial<Look> | null; card?: boolean; bar?: number };
 function watch(at: (t: number) => At, end: number, fps = 5) {
-  const got: { from: number; to: number; whole: boolean; down: number[][][]; counts: number[][][] }[] = [], said: { won: number | null; share: number }[] = [], w = new Watcher({ onMatch: (r) => got.push(r), onJudged: (v) => said.push(v) });
+  const got: { from: number; to: number; whole: boolean; down: number[][][]; counts: number[][][] }[] = [], said: { won: number | null; share: number }[] = [], there: [number, boolean][] = [], w = new Watcher({ onMatch: (r) => got.push(r), onJudged: (v) => said.push(v) });
   for (let i = 0; i < end * fps; i++) {
     const o = at(i / fps), strip = draw({ sec: 0, places: UP, inks: INKS, guns: GUNS, seed: Math.floor(i / 2) + 1, ...(o.look ?? { map: true, card: o.card }) } as Look);
-    w.look(50 + i / fps, (a) => (a === STRIP ? strip : a === RAIL ? drawRail(null, { seed: 3 }) : a === WHOLE ? whole(o) : nothing.get(a)!) as Uint8ClampedArray<ArrayBuffer>);
+    there.push([i / fps, w.look(50 + i / fps, (a) => (a === STRIP ? strip : a === RAIL ? drawRail(null, { seed: 3 }) : a === WHOLE ? whole(o) : nothing.get(a)!) as Uint8ClampedArray<ArrayBuffer>)]);
   }
   w.close();
-  return { got, said };
+  return { got, said, there };
 }
 const sec = (left: number, more: Partial<Look> = {}): At => ({ look: { sec: Math.max(0, Math.floor(left)), counts: [100, 100], ...more } });
 
@@ -85,12 +85,15 @@ Deno.test("the next match, in the same inks and with other weapons, is another o
 
 Deno.test("an overtime goes on behind the opened map; the judges then say who won a tie", () => {
   assertEquals([mapOpen(whole({ card: true })), mapOpen(whole({})), mapOpen(whole({ bar: 0.4 }))], [true, false, false]);
-  const { got, said } = watch((t) => {
+  const { got, said, there } = watch((t) => {
     if (t < 40) return sec(40 - t);
     if (t < 100) return t > 60 && t < 70 ? { look: null, card: true } : { look: { sec: 0, over: 0.4, counts: [100, 100] } };
     return t < 106 ? { look: null } : t < 110 ? { look: null, bar: -1 } : t < 114 ? { look: null, bar: 0.31 } : { look: null };
   }, 130);
   assertEquals([got.length, got[0].whole, said.length, said[0]?.won], [1, true, 1, 1]);
+  // The strip is there without a clock, so whoever is followed still is; the map hides it (1.9.8).
+  const share = (a: number, b: number) => there.filter(([t]) => t > a && t < b).reduce((n, [, v]) => n + Number(v), 0) / there.filter(([t]) => t > a && t < b).length;
+  assertEquals([share(42, 60), share(61, 70), share(71, 99)], [1, 0, 1]);
   assert_(got[0].to > 56 && Math.abs(said[0].share - 0.31) < 0.02, JSON.stringify([got[0].to, said]));
 });
 
