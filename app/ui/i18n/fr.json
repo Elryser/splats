@@ -2576,7 +2576,7 @@
     "watch": "Regarde, puis touche ce qui t'a tué. Ça tourne en boucle.",
     "howAt": "Lance le replay sur ta Switch : l'heure de chaque mort est là. Touche ce qui t'a tué.",
     "s": {
-      "trade": "Pris dans un tir croisé",
+      "trade": "Vous vous tuez tous les deux",
       "revenge": "Tu en tues un, un autre te tue"
     }
   },

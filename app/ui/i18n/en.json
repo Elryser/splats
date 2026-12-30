@@ -2576,7 +2576,7 @@
     "watch": "Watch, then touch what killed you. It loops.",
     "howAt": "Start the replay on your Switch: the time of each death is here. Touch what killed you.",
     "s": {
-      "trade": "Caught in a crossfire",
+      "trade": "You splat each other",
       "revenge": "You splat one, another gets you"
     }
   },
