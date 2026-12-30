@@ -146,12 +146,13 @@ NOUVEAU DANS LA 1.9.8
   as déjà croisé, et avec quel bilan. Un nom jamais vu s'affiche d'abord comme le jeu l'écrit. Et il trouve la vidéo dans la fenêtre en une
   ou deux secondes, sans attendre le chrono.
 - « Où ils sont » : à côté du stream, le plan de la map montre les joueurs chaque fois que la carte du jeu est ouverte, et ceux d'en face
-  autour du joueur suivi. Une marque ancienne pâlit puis s'efface : un adversaire n'apparaît que si la carte le montre, ou quand il tombe.
+  autour du joueur suivi. Lui avance d'après le décor, et un cercle dit jusqu'où il peut être. Une marque ancienne pâlit puis s'efface :
+  un adversaire n'apparaît que si la carte le montre, ou quand il tombe.
 - « À faire maintenant », sur un stream et dans « En direct » : pendant le match, une consigne par équipe selon qui est en vie, les spéciaux
   prêts, l'objectif et le temps. Jamais pendant un match que tu joues. À la fin d'un match de stream, ce que chaque équipe doit travailler
   et ce qui a marché.
 - Le plan d'un enregistrement est posé sur la carte ouverte du jeu : les places et les morts sont les vraies. Un super saut au retour est
-  reconnu, la prolongation est suivie, et quand SPLATS n'est pas sûr, il ne place personne.
+  reconnu, la prolongation est suivie, et quand SPLATS n'est pas sûr, un cercle le dit, ou il ne place personne.
 - Le mode est reconnu à ce que le jeu garde sous le chrono, sur plusieurs images : une Tour n'est plus prise pour des Zones. Une vidéo
   pâle, sombre ou un peu décalée est remise d'aplomb.
 - Les armes qui se ressemblent sont départagées par ce qui les distingue. Les morts sont comptées aussi pendant que la carte est ouverte.
