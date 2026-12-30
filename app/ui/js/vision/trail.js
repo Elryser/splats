@@ -264,8 +264,8 @@ export function wayBetween(g, legs, from, to) {
   });
 }
 
-/** Seconds without a step that cut a life in two (the map was open); how long the last place still tells where the player is. */
-const GAP = 0.35, STAYS = 2.5;
+/** Seconds without a step that cut a life in two (the map was open); how long the last place still tells where the player is; how late the first step of a life may come for it to have begun at the base. */
+const GAP = 0.35, STAYS = 2.5, BEGINS = 4;
 /** A jump over the whole map is chosen on the open map, very often while they wait to come back (1.9.8): it is over so long after that. */
 const JUMP = 5.5, LOST = 0.35;
 /** What the eye sees of it: from high above nothing can be followed for so long in a row, half a second at most in any other moment; or for less, while the lines of the stage, seen from above, look like those of
@@ -319,7 +319,8 @@ export function trailOf({ ground: g, base, centre, lives, steps, known = [], sea
     const parts = stretches(steps.filter((s) => s.t > a && s.t <= b), a);
     parts.forEach(({ steps: l, flew, left }, i) => {
       const legs = legsOf(l), t0 = l[0].t - l[0].dt, t1 = l.at(-1).t, next = parts[i + 1]?.steps[0].t ?? b + 0.5, wait = t0 - last?.t;
-      let from = flew || !last || (i && wait > STAYS) ? null : i ? { ...last, wide: last.wide + 0.4 + 1.3 * wait, fan: 0.15 + 0.1 * wait } : last;
+      // Nobody was looking when that life began: they may be anywhere by now (1.9.8).
+      let from = flew || !last || wait > (i ? STAYS : BEGINS) ? null : i ? { ...last, wide: last.wide + 0.4 + 1.3 * wait, fan: 0.15 + 0.1 * wait } : last;
       const late = flew ? seats.filter((s) => s.t <= left + 0.3 && s.t > left - STALE && s.places.length) : [], seat = late.findLast((s) => s.sure) ?? late.at(-1);
       if (seat) from = { t: t0, ...seat.places[0], look: null, wide: LANDS, fan: 3, places: seat.places };
       from = known.findLast((k) => k.t <= t0 + 0.2 && k.t > (flew ? t0 - 0.3 : i ? parts[i - 1].steps.at(-1).t - 0.2 : a)) ?? from;

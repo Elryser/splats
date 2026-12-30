@@ -233,8 +233,9 @@ async function follow() {
 }
 
 // ---- where everybody is (1.9.8): the map each time it is open on the picture, and the way of whoever is followed in between
-/** Seconds of the match between two questions about whose eyes these are, and between two times their way goes on on the plan; how many opened maps the plan does not fit before the stage is looked for again. */
-const WHOSE = 4, GOES = 0.25, UNFIT = 3;
+/** Seconds of the match between two questions about whose eyes these are, and between two times their way goes on on the plan; their steps are counted from the first second, before anything says who they are,
+ * and for so long at most until something does; how many opened maps the plan does not fit before the stage is looked for again. */
+const WHOSE = 4, GOES = 0.25, UNKNOWN = 60, UNFIT = 3;
 /** The way of whoever is followed, worked out next to the page. @type {FarSteps | null} */
 let eye = null;
 /** @type {{ of: any, spots: LiveSpots, who: number | null, asked: number, last: number, told: number, veil: boolean, unfit: number, shots: { px: Uint8ClampedArray, t: number }[] }} `shots`: the last opened maps, for when the
@@ -276,7 +277,7 @@ function places(m, raw, made, rule, no, turf) {
     spots.on(p);
     for (const { px, t } of mine.shots.splice(0)) await spots.open(px, t, rest);
   }).catch((e) => console.error("the plan of the stage was not used", e));
-  if (session.reader) session.reader.stepping = mine.who !== null && !!spots.plan && !eye?.tired;
+  if (session.reader) session.reader.stepping = !raw.turns && (mine.who !== null || len < UNKNOWN) && !eye?.tired;
   return { place: mine.who, trails: spots.trails() };
 }
 /** The map is open on the picture. @param {Uint8ClampedArray} px @param {number} m seconds from the clock's 0:00 */
@@ -303,7 +304,7 @@ async function opened(px, m) {
 /** One small picture of the match, or none while the clock is hidden. @param {Uint8ClampedArray<ArrayBuffer> | null} px @param {number} m */
 function stepped(px, m) {
   const c = session.cur, mine = where;
-  if (!c || mine.who === null) return;
+  if (!c) return;
   const far = eye ??= new FarSteps(), t = m + c.L;
   if (!px) {
     if (!mine.veil) far.after(() => mine.spots.hidden(t)), far.cut();

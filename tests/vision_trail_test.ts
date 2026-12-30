@@ -120,3 +120,10 @@ Deno.test("a match that goes on: asked again each second, the way is the same as
   assertEquals(ask(all, mine, { known: [cross] }), ask(all, { ...g }, { known: [cross] }));
   assertEquals(ask(all, mine), want.at(-1));
 });
+Deno.test("a life whose beginning nobody followed does not start at the base: they left it long ago (1.9.8)", () => {
+  const { steps, way } = walk(ROUTE, 0), late = steps.filter((s) => s.t > 6), seen = way.find((p) => p.t > 8)!, trail = packed(trailOf({ ground: g, base, centre, lives: [[0, 60]], steps: late }));
+  assertEquals(trail, [], "nobody knows where they are");
+  // The opened map says it, then they are followed from there, and back to the first step.
+  const known = { t: seen.t, x: seen.x / u, y: seen.y / u, look: seen.look, wide: 1, fan: 0.3 }, l = packed(trailOf({ ground: g, base, centre, lives: [[0, 60]], steps: late.filter((s) => Math.abs(s.t - seen.t) > 0.3), known: [known] })), q = onTrail(l, seen.t + 2)!, p = way.find((x) => x.t > seen.t + 2)!;
+  assert(Math.hypot(q.x - p.x, q.y - p.y) < 25, JSON.stringify([q, p]));
+});

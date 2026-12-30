@@ -26,6 +26,12 @@ Deno.test("the way of a player is the same worked out next to the page, and come
   assert(!far.free);
   await new Promise((ok) => setTimeout(ok, 130));
   assert(far.free);
+  // The first ones take longer than all the others: that is soon forgotten.
+  far.cost = 1000;
+  far.due = 0;
+  for (let i = 0; i < 10; i++) await far.next(2 + i / FPS, px[i % 9].slice());
+  assert(far.cost < 250, `${far.cost}`);
+  far.due = 0;
   // Nothing links what comes after a cut to what was before.
   far.cut();
   assertEquals(await far.next(9, px[0].slice()), null);

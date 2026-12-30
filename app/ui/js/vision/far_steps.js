@@ -50,7 +50,8 @@ export class FarSteps {
   }
   /** The next picture; it does not belong to the page any more. @param {number} t in seconds @param {Uint8ClampedArray<ArrayBuffer>} px 480 × 270 @returns {Promise<Said>} in the order they were given */
   next(t, px) {
-    const { here, worker } = this, count = (/** @type {number} */ ms) => void (this.cost += (ms - this.cost) * (this.cost ? 0.05 : 1));
+    // The first pictures take far longer than those that follow: the browser is still getting ready.
+    const { here, worker } = this, count = (/** @type {number} */ ms) => void (this.cost += (ms - this.cost) * (!this.cost ? 1 : ms < this.cost ? 0.25 : 0.05));
     // The pictures of a window come at their own pace: what one lost waiting for it, the next one gets back.
     this.due = Math.max(this.due, performance.now() - 50) + this.cost * (here ? APART.here : APART.far);
     /** @type {Promise<Said>} */
