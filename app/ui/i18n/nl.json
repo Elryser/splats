@@ -2529,7 +2529,9 @@
       "special": "Vijandelijke special",
       "outnumbered": "Eén tegen twee",
       "rush": "Te gehaast",
-      "unknown": "Weet ik niet"
+      "unknown": "Weet ik niet",
+      "trade": "Trade",
+      "revenge": "Revenge"
     },
     "open": "Mijn doden bekijken",
     "death": "Dood {n} van {of}",
@@ -2572,7 +2574,11 @@
     "go": "Verder",
     "noReplay": "geen replay",
     "watch": "Kijk en tik dan aan wat je uitschakelde. Het blijft herhalen.",
-    "howAt": "Start de replay op je Switch: hier staat het tijdstip van elke dood. Tik aan wat je uitschakelde."
+    "howAt": "Start de replay op je Switch: hier staat het tijdstip van elke dood. Tik aan wat je uitschakelde.",
+    "s": {
+      "trade": "In kruisvuur geraakt",
+      "revenge": "Je pakt er een, een ander pakt jou"
+    }
   },
   "mk": {
     "title": "Je markeringen",

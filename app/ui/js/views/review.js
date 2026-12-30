@@ -11,13 +11,17 @@ import { createPlayer } from "../film_player.js";
 import { footage } from "../footage.js";
 import { cast, deathItems, figures, seen } from "./film_parts.js";
 
-const CAUSES = ["place", "duel", "flank", "special", "outnumbered", "rush"];
+const CAUSES = ["place", "duel", "flank", "special", "outnumbered", "rush", "trade", "revenge"];
+/** 1.9.9: the words of players get a line that says what they mean here. */
+const HINTS = ["trade", "revenge"];
 const DRAW = {
   place: ["M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z", "m9.8 8 4.4 4.4M14.2 8l-4.4 4.4"],
   duel: ["M3 12h6M6.5 8.5 10 12l-3.5 3.5M21 12h-6M17.5 8.5 14 12l3.5 3.5"],
   flank: ["M5 19c9 1 14-4 13-12", "m13.5 9.5 4.5-3 3 4.5", "M6 6.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"],
   special: ["m12 3 2.3 6 6.2.4-4.8 4 1.6 6.1L12 16l-5.3 3.5 1.6-6.1-4.8-4 6.2-.4z"],
   outnumbered: ["M6 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", "M17 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", "M17 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"],
+  trade: ["m3 4 6 7M21 4l-6 7", "M9 6.5V11H4.5M15 6.5V11h4.5", "M12 14.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"],
+  revenge: ["m4 4 5.5 5.5M9.5 4 4 9.5", "M20 7v4.5a5 5 0 0 1-5 5H8", "m11.5 13-3.5 3.5 3.5 3.5"],
   rush: ["m4 6 7 6-7 6zM13 6l7 6-7 6z"],
   unknown: ["M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18v.01"],
 };
@@ -74,7 +78,7 @@ export async function render(root, ctx, key) {
             : t(parts[k] ? "rv.watch" : k ? "rv.touch" : falls.length ? "rv.howAt" : "rv.how")),
           h("div", { class: "rv-grid" }, CAUSES.map((id) =>
             h("button", { type: "button", class: ["rv-cause", n(id) ? "on" : null, id === "outnumbered" && fall?.bad ? "seen" : null], disabled: done, onClick: () => save([...causes, id]) },
-              h("span", {}, causeIcon(id), n(id) ? h("b", { class: "num" }, n(id)) : null), h("strong", {}, t(`rv.c.${id}`))))),
+              h("span", {}, causeIcon(id), n(id) ? h("b", { class: "num" }, n(id)) : null), h("strong", {}, t(`rv.c.${id}`), HINTS.includes(id) ? h("small", {}, t(`rv.s.${id}`)) : null)))),
         ],
       note,
       h("div", { class: "rv-foot" },

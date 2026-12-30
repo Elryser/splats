@@ -2529,7 +2529,9 @@
       "special": "Especial rival",
       "outnumbered": "Solo contra dos",
       "rush": "Con prisas",
-      "unknown": "No lo sé"
+      "unknown": "No lo sé",
+      "trade": "Trade",
+      "revenge": "Revenge"
     },
     "open": "Repasar mis muertes",
     "death": "Muerte {n} de {of}",
@@ -2572,7 +2574,11 @@
     "go": "Continuar",
     "noReplay": "sin repetición",
     "watch": "Mira y toca lo que te ha derribado. Se repite en bucle.",
-    "howAt": "Pon la repetición en tu Switch: aquí tienes la hora de cada muerte. Toca lo que te ha derribado."
+    "howAt": "Pon la repetición en tu Switch: aquí tienes la hora de cada muerte. Toca lo que te ha derribado.",
+    "s": {
+      "trade": "Atrapado en fuego cruzado",
+      "revenge": "Derribas a uno y otro te derriba"
+    }
   },
   "mk": {
     "title": "Tus marcas",

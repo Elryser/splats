@@ -2529,7 +2529,9 @@
       "special": "Enemy special",
       "outnumbered": "One against two",
       "rush": "Too hasty",
-      "unknown": "Not sure"
+      "unknown": "Not sure",
+      "trade": "Trade",
+      "revenge": "Revenge"
     },
     "open": "Review my deaths",
     "death": "Death {n} of {of}",
@@ -2572,7 +2574,11 @@
     "go": "Continue",
     "noReplay": "no replay",
     "watch": "Watch, then touch what killed you. It loops.",
-    "howAt": "Start the replay on your Switch: the time of each death is here. Touch what killed you."
+    "howAt": "Start the replay on your Switch: the time of each death is here. Touch what killed you.",
+    "s": {
+      "trade": "Caught in a crossfire",
+      "revenge": "You splat one, another gets you"
+    }
   },
   "mk": {
     "title": "Your marks",

@@ -2529,7 +2529,9 @@
       "special": "Speciale nemica",
       "outnumbered": "Solo contro due",
       "rush": "Troppa fretta",
-      "unknown": "Non so"
+      "unknown": "Non so",
+      "trade": "Trade",
+      "revenge": "Revenge"
     },
     "open": "Rivedi le mie morti",
     "death": "Morte {n} di {of}",
@@ -2572,7 +2574,11 @@
     "go": "Continua",
     "noReplay": "senza replay",
     "watch": "Guarda, poi tocca cosa ti ha eliminato. Si ripete da solo.",
-    "howAt": "Avvia il replay sulla tua Switch: qui trovi l'ora di ogni morte. Tocca cosa ti ha eliminato."
+    "howAt": "Avvia il replay sulla tua Switch: qui trovi l'ora di ogni morte. Tocca cosa ti ha eliminato.",
+    "s": {
+      "trade": "Preso nel fuoco incrociato",
+      "revenge": "Ne abbatti uno, un altro abbatte te"
+    }
   },
   "mk": {
     "title": "I tuoi riferimenti",

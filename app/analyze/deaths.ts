@@ -4,7 +4,7 @@
 import type { Repo } from "../db/repo.ts";
 import type { MatchRow } from "../types.ts";
 
-export const CAUSES = ["place", "duel", "flank", "special", "outnumbered", "rush", "unknown"] as const;
+export const CAUSES = ["place", "duel", "flank", "special", "outnumbered", "rush", "trade", "revenge", "unknown"] as const;
 export type Cause = (typeof CAUSES)[number];
 export type DeathReviews = Record<string, { c: Cause[]; at: string }>;
 

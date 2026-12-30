@@ -8,6 +8,7 @@ const at = (d: number, h = 12) => new Date(2026, 11, d, h).toISOString();
 
 Deno.test("only known causes are kept, never more than the match's deaths", () => {
   assertEquals(cleanCauses(["place", "nope", "duel", "rush"], 2), ["place", "duel"]);
+  assertEquals(cleanCauses(["trade", "revenge"], 3), ["trade", "revenge"]); // 1.9.9
   assertEquals([cleanCauses("place", 3), cleanCauses(null, 3), cleanCauses(["place"], 0)], [[], [], []]);
   assertEquals([readDeaths("{bad"), readDeaths(null), readDeaths("[1]")], [{}, {}, {}]);
   assertEquals([cleanCue("  a \n b "), cleanCue(4), cleanCue("x".repeat(200)).length], ["a b", "", 120]);

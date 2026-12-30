@@ -2529,7 +2529,9 @@
       "special": "Spécial adverse",
       "outnumbered": "Seul contre deux",
       "rush": "Trop pressé",
-      "unknown": "Je ne sais pas"
+      "unknown": "Je ne sais pas",
+      "trade": "Trade",
+      "revenge": "Revenge"
     },
     "open": "Revoir mes morts",
     "death": "Mort {n} sur {of}",
@@ -2572,7 +2574,11 @@
     "go": "Continuer",
     "noReplay": "sans replay",
     "watch": "Regarde, puis touche ce qui t'a tué. Ça tourne en boucle.",
-    "howAt": "Lance le replay sur ta Switch : l'heure de chaque mort est là. Touche ce qui t'a tué."
+    "howAt": "Lance le replay sur ta Switch : l'heure de chaque mort est là. Touche ce qui t'a tué.",
+    "s": {
+      "trade": "Pris dans un tir croisé",
+      "revenge": "Tu en tues un, un autre te tue"
+    }
   },
   "mk": {
     "title": "Tes repères",
