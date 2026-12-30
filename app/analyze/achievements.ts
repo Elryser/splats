@@ -1,4 +1,4 @@
-// Achievements (1.9): 53 lines of 4, from bronze to diamond (the game's own badges since 1.9.1). Everything is counted from what SPLATS keeps (matches,
+// Achievements (1.9; 50 more lines in 1.9.9): 103 lines of 4, from bronze to diamond (the game's own badges since 1.9.1). Everything is counted from what SPLATS keeps (matches,
 // sets, reviews, goals) and from what Nintendo tells since the start of the game (wins per weapon, best rank, best X
 // Power): what was done before SPLATS counts too, only its date is unknown. Pure: the caller reads the database, and
 // app/coach/achievements.ts decides what is announced.
@@ -161,6 +161,65 @@ export const LINES: Line[] = [
   line("stars5", "places", [1, 5, 15, 40], ["5★", "5×5★", "15×5★", "40×5★"]),
   line("stars10", "places", [1, 2, 4, 8], ["10★", "2×10★", "4×10★", "8×10★"]),
 
+  // 1.9.9: 50 more lines. They add up over time, where the first ones reward one feat.
+  line("sumk", "feats", [1000, 5000, 15000, 40000], ["1k", "5k", "15k", "40k"]),
+  line("suma", "feats", [500, 2000, 6000, 15000], ["500", "2k", "6k", "15k"]),
+  line("sums", "feats", [300, 1500, 5000, 12000], ["300", "1.5k", "5k", "12k"]),
+  line("sump", "feats", [100_000, 500_000, 2_000_000, 5_000_000], ["100k", "500k", "2M", "5M"]),
+  line("few", "feats", [5, 25, 80, 200]),
+  line("calm", "feats", [3, 6, 10, 20]),
+  line("tenk", "feats", [10, 50, 200, 500]),
+  line("ratio", "feats", [10, 50, 150, 400]),
+  line("kos", "feats", [10, 50, 200, 500]),
+  line("tripleg", "feats", [3, 10, 30, 80]),
+  line("topk", "feats", [5, 25, 100, 300]),
+  line("topp", "feats", [5, 25, 100, 300]),
+  line("tops", "feats", [5, 25, 100, 300]),
+
+  line("xwins", "x", [50, 200, 600, 1500]),
+  line("xsets", "x", [10, 50, 150, 400]),
+  line("xmodes", "x", [2, 5, 15, 40]),
+  line("xpnew", "x", [5, 20, 60, 150]),
+  line("xdays", "x", [5, 25, 80, 200]),
+
+  line("openw", "anarchy", [25, 100, 300, 800]),
+  line("seriesw", "anarchy", [25, 100, 300, 800]),
+  line("rankpts", "anarchy", [200, 1000, 3000, 8000], ["+200", "+1k", "+3k", "+8k"]),
+  line("openrun", "anarchy", [3, 5, 8, 12]),
+  line("seriesrun", "anarchy", [2, 4, 7, 12]),
+
+  line("zonesw", "places", [25, 100, 300, 800]),
+  line("towerw", "places", [25, 100, 300, 800]),
+  line("rainw", "places", [25, 100, 300, 800]),
+  line("clamsw", "places", [25, 100, 300, 800]),
+  line("stagew", "places", [10, 40, 100, 250]),
+  line("tenmaps", "places", [3, 8, 15, 25]),
+  line("deep", "places", [2, 5, 10, 20]),
+  line("spec", "places", [5, 9, 13, 18]),
+  line("foew", "places", [30, 60, 90, 120]),
+
+  line("days", "sessions", [10, 50, 150, 365]),
+  line("wstart", "sessions", [5, 25, 80, 200]),
+  line("wend", "sessions", [5, 25, 80, 200]),
+  line("posi", "sessions", [5, 25, 80, 200]),
+  line("strong", "sessions", [2, 10, 30, 80]),
+  line("unbeaten", "sessions", [2, 5, 12, 30]),
+  line("weekend", "sessions", [10, 50, 200, 500]),
+  line("morning", "sessions", [5, 20, 60, 150]),
+
+  line("privw", "team", [5, 30, 100, 300]),
+  line("setsw", "team", [2, 10, 40, 120]),
+  line("swept", "team", [2, 8, 25, 60]),
+  line("mate", "team", [5, 30, 100, 300]),
+  line("faces", "team", [100, 500, 2000, 5000]),
+
+  line("back", "revenge", [10, 50, 200, 600]),
+  line("close", "revenge", [3, 15, 50, 150]),
+  line("same", "revenge", [3, 15, 50, 120]),
+
+  line("turfw", "more", [25, 100, 300, 800]),
+  line("over", "more", [3, 15, 50, 120]),
+
   line("s1", "secret", [1, 1, 1, 1], ["?", "?", "?", "?"]),
   line("s2", "secret", [1, 1, 1, 1], ["?", "?", "?", "?"]),
   line("s3", "secret", [1, 1, 1, 1], ["?", "?", "?", "?"]),
@@ -200,6 +259,8 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 const ranked = (r: Rule) => (RANKED_RULES as Rule[]).includes(r);
 /** A map is a weak spot from this many matches, this far under your average; taken back over as many again. */
 const WEAK_MIN = 12, WEAK_GAP = 0.1, BACK_MIN = 10;
+const RULE_LINES: Partial<Record<Rule, string>> = { zones: "zonesw", tower: "towerw", rainmaker: "rainw", clams: "clamsw" };
+const MODE_LINES: Partial<Record<MatchRow["mode"], string>> = { x: "xwins", anarchy_open: "openw", anarchy_series: "seriesw", private: "privw", turf: "turfw" };
 /** Fewer deaths: the last matches against all the ones before them. */
 const FEWER = 50;
 
@@ -241,6 +302,9 @@ export function measure(d: AchInput): Meters {
   const seasonPeak = new Map<Rule, { season: string; now: number; before: number | null }>();
   const crossing: Partial<Record<Rule, boolean>> = {}, season = seasonOf(now).id;
   let weeks: [number, number] = [-9, 0]; // the last week played, and how many in a row
+  const sums = { k: 0, a: 0, s: 0, p: 0, r: 0 }, tally = { stage: new Map<string, number>(), weapon: new Map<string, number>(), mate: new Map<string, number>() };
+  const played = new Set<number>(), xDays = new Map<number, Set<Rule>>(), xTop = new Map<Rule, number>(), faces = new Set<string>(), specials = new Set<string>(), beaten = new Set<string>();
+  let calm = 0, openRun = 0;
   for (const r of ok) {
     const at = r.playedAt, k = r.key, w = won(r);
     one("kills").up(r.kills, at, k);
@@ -286,6 +350,71 @@ export function measure(d: AchInput): Meters {
     if (week !== lw) {
       weeks = [week, week === lw + 1 ? lr + 1 : 1];
       one("weeks").up(weeks[1], at, k);
+    }
+    // ---------- 1.9.9: what adds up over time. `last`: the match before this one, whatever its mode.
+    const last = prev;
+    sums.k += r.kills ?? 0, sums.a += r.assists ?? 0, sums.s += r.specials ?? 0, sums.p += r.paint;
+    one("sumk").up(sums.k, at, k), one("suma").up(sums.a, at, k), one("sums").up(sums.s, at, k), one("sump").up(sums.p, at, k);
+    if (gold >= 3) one("tripleg").add(at, k);
+    if (real(r)) {
+      one("calm").up(calm = r.deaths! <= 5 ? calm + 1 : 0, at, k);
+      if (r.kills! >= 10) one("tenk").add(at, k);
+      if (r.kills! >= 5 && r.kills! >= 2 * r.deaths!) one("ratio").add(at, k);
+      const self = players.find((p) => p.isSelf), rest = players.filter((p) => !p.isSelf);
+      if (self && rest.length >= 7 && r.rule !== "tricolor") {
+        for (const [id, stat] of [["topk", "kills"], ["topp", "paint"], ["tops", "specials"]] as const) {
+          const mine = self[stat] ?? 0;
+          if (mine > 0 && rest.every((p) => (p[stat] ?? 0) < mine)) one(id).add(at, k);
+        }
+      }
+    }
+    const today = dayNo(at);
+    if (!played.has(today)) played.add(today), one("days").add(at, k);
+    for (const p of players) if (p.team !== "mine") faces.add(playerId(p));
+    one("faces").up(faces.size, at, k);
+    if (r.mode === "x") {
+      if (!xDays.has(today)) xDays.set(today, new Set()), one("xdays").add(at, k);
+      const seen = xDays.get(today)!;
+      if (ranked(r.rule) && seen.size < 4 && seen.add(r.rule).size === 4) one("xmodes").add(at, k);
+      if (r.xpAfter != null && ranked(r.rule)) {
+        const top = xTop.get(r.rule);
+        if (top != null && r.xpAfter > top) one("xpnew").add(at, k);
+        xTop.set(r.rule, Math.max(top ?? 0, r.xpAfter));
+      }
+    }
+    if (r.mode === "anarchy_open") {
+      one("openrun").up(openRun = w ? openRun + 1 : 0, at, k);
+      if ((r.anarchyPointsDelta ?? 0) > 0) one("rankpts").up(sums.r += r.anarchyPointsDelta!, at, k);
+    }
+    if (w) {
+      if (last?.outcome === "loss") {
+        one("back").add(at, k);
+        if (last.stageId === r.stageId) one("same").add(at, k);
+      }
+      if (r.knockout === "win") one("kos").add(at, k);
+      if (real(r) && r.deaths! <= 2) one("few").add(at, k);
+      if (ranked(r.rule) && r.knockout == null && r.myScore != null && r.theirScore != null && Math.abs(r.myScore - r.theirScore) <= 5) one("close").add(at, k);
+      if (ranked(r.rule) && r.durationSec > 300) one("over").add(at, k);
+      if (RULE_LINES[r.rule]) one(RULE_LINES[r.rule]!).add(at, k);
+      if (MODE_LINES[r.mode]) one(MODE_LINES[r.mode]!).add(at, k);
+      const here = (tally.stage.get(r.stageId) ?? 0) + 1, armed = (tally.weapon.get(r.weaponId) ?? 0) + 1;
+      tally.stage.set(r.stageId, here), tally.weapon.set(r.weaponId, armed);
+      one("stagew").up(here, at, k);
+      if (here === 10) one("tenmaps").add(at, k);
+      if (armed === 20) one("deep").add(at, k);
+      for (const p of players) {
+        if (p.isSelf && p.specialId) specials.add(p.specialId);
+        if (p.team !== "mine") beaten.add(p.weaponId);
+        else if (!p.isSelf) {
+          const id = playerId(p), n = (tally.mate.get(id) ?? 0) + 1;
+          tally.mate.set(id, n);
+          one("mate").up(n, at, k);
+        }
+      }
+      one("spec").up(specials.size, at, k), one("foew").up(beaten.size, at, k);
+      const when = new Date(at);
+      if (when.getDay() % 6 === 0) one("weekend").add(at, k);
+      if (when.getHours() >= 5 && when.getHours() < 12) one("morning").add(at, k);
     }
     // Three times the same map; a crushing defeat, then a KO.
     if (prev && prev2 && prev.stageId === r.stageId && prev2.stageId === r.stageId) s1[0].up(1, at, k);
@@ -376,12 +505,13 @@ export function measure(d: AchInput): Meters {
 
   // ---------- X sets, Anarchy Series
   const sets = xSetList(ok).filter((s) => !s.placement && s.won != null), comeback = many("comeback");
-  let setRun = 0;
+  let setRun = 0, seriesRun = 0;
   for (const s of sets) {
     const last = s.matches[s.matches.length - 1].key, [mine, theirs] = s.score.split("-").map(Number);
     setRun = s.won ? setRun + 1 : 0;
     one("setrun").up(setRun, s.at, last);
     if (!s.won) continue;
+    one("xsets").add(s.at, last);
     if (theirs === 0) one("clean").add(s.at, last);
     if (theirs === mine - 1) one("decisive").add(s.at, last);
     if (!s.whole || s.matches[0].outcome !== "loss") continue;
@@ -391,8 +521,10 @@ export function measure(d: AchInput): Meters {
   }
   const flawless = many("flawless");
   for (const s of [...anarchySeries(ok).items].reverse()) {
+    if (s.won === false) seriesRun = 0;
     if (!s.won) continue;
     const last = s.keys[s.keys.length - 1];
+    one("seriesrun").up(++seriesRun, s.end, last);
     one("series").add(s.end, last);
     if (s.losses === 2) flawless[0].up(1, s.end, last);
     if (s.losses === 1) flawless[1].up(1, s.end, last);
@@ -419,6 +551,11 @@ export function measure(d: AchInput): Meters {
     if (three.length >= 3) s3[3].up(1, three[2].at);
     if (s.current || ms.length < 3) continue; // over, and long enough to say something
     if (s.streak === -2) one("stop").add(s.end);
+    if (won(ms[0])) one("wstart").add(s.end);
+    if (won(ms[ms.length - 1])) one("wend").add(s.end);
+    if (s.wins > s.losses) one("posi").add(s.end);
+    if (ms.length >= 5 && s.wins / ms.length >= 0.7) one("strong").add(s.end);
+    if (!s.losses) one("unbeaten").add(s.end);
     green = s.wins > s.losses ? green + 1 : 0;
     one("green").up(green, s.end);
     for (const g of goalsAt(d.goals, s.start)) if (goalProgress(g, ms).met) one("promise").add(s.end);
@@ -439,6 +576,8 @@ export function measure(d: AchInput): Meters {
     const them = s.theirs.slice(0, 4);
     if (s.result === "loss") lost.push(them);
     if (s.result !== "win") continue;
+    one("setsw").add(at, last.key);
+    if (!s.losses) one("swept").add(at, last.key);
     if (lost.some((l) => l.filter((id) => them.includes(id)).length >= 3)) s3[2].up(1, at, last.key);
     if (s.wins >= 2 && s.wins <= 4) {
       bo[s.wins - 2].up(1, at, last.key);

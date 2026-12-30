@@ -26,6 +26,7 @@ Deno.test("what is wrong, once the servers were asked too", () => {
   assertEquals([verdict("signed_out", up), verdict("signed_out", { ...up, nxapi: false })], ["signed_out", "nxapi"], "signing in goes through nxapi: not now");
   assertEquals([verdict("changed", up), verdict("unplayed", up), verdict("nintendo", up), verdict("nxapi", up)], ["changed", "unplayed", "nintendo", "nxapi"]);
   assertEquals(verdict("unknown", up), "changed");
+  assertEquals([verdict("refused", up), verdict("refused", { ...up, nxapi: false }), verdict("not_linked", up), verdict("wait", up)], ["refused", "nxapi", "not_linked", "wait"]);
 });
 
 Deno.test("how long before SplatNet forgets matches SPLATS does not have, at the player's own pace", () => {
@@ -65,5 +66,28 @@ Deno.test("a match refused while nxapi is down does not hide the outage", async 
   const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false, backend: backend(source) });
   const r = await app.sync!.runOnce();
   assertEquals([r.failed, app.sync!.status().cause], [0, "nxapi"]);
+  app.close();
+});
+
+Deno.test("a sign-in that never worked is not one that ran out, and nxapi is left alone when it asks to wait (1.9.9)", async () => {
+  const source = new FakeSource(generateFixtures(42, Date.now() - 60 * 86_400_000));
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false, backend: backend(source) }), sync = app.sync!, cause = () => sync.status().cause;
+  source.failNext("auth", 1, "Nintendo Account/Login rejected authentication (9403).");
+  await sync.runOnce();
+  assertEquals(cause(), "refused");
+  await sync.runOnce();
+  assertEquals(cause(), null);
+  source.failNext("auth", 1, "Nintendo Account/Login rejected authentication (9403).");
+  await sync.runOnce();
+  assertEquals(cause(), "signed_out");
+  source.failNext("busy", 1, "nxapi f failed (HTTP 429): rate_limit. Rate limited by nxapi; wait before retrying.");
+  await sync.runOnce();
+  const next = sync.status().nextRunAt;
+  assertEquals([cause(), Date.parse(next!) - Date.now() > 14 * 60_000], ["wait", true]);
+  await sync.runOnce();
+  assertEquals([cause(), sync.status().nextRunAt], ["wait", next], "asked again too soon: nobody is called");
+  app.repo.setMeta("nxapiHold", "0");
+  await sync.runOnce();
+  assertEquals(cause(), null);
   app.close();
 });

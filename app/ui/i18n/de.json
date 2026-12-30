@@ -3586,6 +3586,306 @@
         "a": "Doppelleben",
         "o": "Vierfache Meisterschaft",
         "d": "Der ganze Himmel"
+      },
+      "sumk": {
+        "b": "Tausend Treffer",
+        "a": "Fünftausend Treffer",
+        "o": "Unermüdlicher Schütze",
+        "d": "Flutwelle"
+      },
+      "suma": {
+        "b": "Helfende Hand",
+        "a": "Offene Arme",
+        "o": "Stütze des Teams",
+        "d": "Selbstlos"
+      },
+      "sums": {
+        "b": "Gut geladen",
+        "a": "Feuerwerker",
+        "o": "Große Show",
+        "d": "Spezialregen"
+      },
+      "sump": {
+        "b": "Erster Eimer",
+        "a": "Malermeister",
+        "o": "Neu gestrichene Stadt",
+        "d": "Tintenozean"
+      },
+      "few": {
+        "b": "Gut versteckt",
+        "a": "Schwer zu fassen",
+        "o": "Glatter Aal",
+        "d": "Dickes Fell"
+      },
+      "calm": {
+        "b": "Sicherer Tritt",
+        "a": "Balanceakt",
+        "o": "Seiltänzer",
+        "d": "Nichts trifft"
+      },
+      "tenk": {
+        "b": "Zehn von zehn",
+        "a": "Heiße Hand",
+        "o": "Jäger",
+        "d": "Raubtier"
+      },
+      "ratio": {
+        "b": "Lohnt sich",
+        "a": "Guter Tausch",
+        "o": "Immer im Plus",
+        "d": "Zwei für eins"
+      },
+      "kos": {
+        "b": "Kurzer Prozess",
+        "a": "Keine Zeit verlieren",
+        "o": "Schläger",
+        "d": "KO-Meister"
+      },
+      "tripleg": {
+        "b": "Drei von drei",
+        "a": "Goldwäscher",
+        "o": "Goldmine",
+        "d": "Tresor"
+      },
+      "topk": {
+        "b": "Tabellenspitze",
+        "a": "Scharfschütze",
+        "o": "Hauptattraktion",
+        "d": "Schrecken"
+      },
+      "topp": {
+        "b": "Große Rolle",
+        "a": "König des Bodens",
+        "o": "Tintenteppich",
+        "d": "Alles deine Farbe"
+      },
+      "tops": {
+        "b": "Startbereit",
+        "a": "Feuerwerk",
+        "o": "Großes Finale",
+        "d": "Spezialist"
+      },
+      "xwins": {
+        "b": "Einstieg in X",
+        "a": "X-Stammgast",
+        "o": "X-Veteran",
+        "d": "Fünfzehnhundert in X"
+      },
+      "xsets": {
+        "b": "Zehn Sets",
+        "a": "Fünfzig Sets",
+        "o": "Set-Sammler",
+        "d": "Set-Fabrik"
+      },
+      "xmodes": {
+        "b": "Alle vier an einem Tag",
+        "a": "Vier Jahreszeiten",
+        "o": "X-Marathon",
+        "d": "Grand Slam"
+      },
+      "xpnew": {
+        "b": "Noch höher",
+        "a": "Bergsteiger",
+        "o": "Über den Wolken",
+        "d": "Stratosphäre"
+      },
+      "xdays": {
+        "b": "Dauerkarte",
+        "a": "X-Säule",
+        "o": "Dauergast",
+        "d": "In X zu Hause"
+      },
+      "openw": {
+        "b": "Offene Tür",
+        "a": "Guter Einstand",
+        "o": "Gut eingelebt",
+        "d": "Meister der Offenen"
+      },
+      "seriesw": {
+        "b": "In Serie",
+        "a": "Am Fließband",
+        "o": "Lange Serie",
+        "d": "Endlose Serie"
+      },
+      "rankpts": {
+        "b": "Kleingeld",
+        "a": "Sparstrumpf",
+        "o": "Bankier",
+        "d": "Punktevermögen"
+      },
+      "openrun": {
+        "b": "Warmgespielt",
+        "a": "Meisterhand",
+        "o": "Tür eingetreten",
+        "d": "Nichts hält dich auf"
+      },
+      "seriesrun": {
+        "b": "Zwei am Stück",
+        "a": "Vier am Stück",
+        "o": "Sieben am Stück",
+        "d": "Zwölf am Stück"
+      },
+      "zonesw": {
+        "b": "Zonenwache",
+        "a": "Grundbesitzer",
+        "o": "Herr der Zonen",
+        "d": "Sperrgebiet"
+      },
+      "towerw": {
+        "b": "Fahrgast",
+        "a": "Fahrer",
+        "o": "Bahnhofsvorsteher",
+        "d": "Kontrollturm"
+      },
+      "rainw": {
+        "b": "Angler",
+        "a": "Träger",
+        "o": "Fischerkapitän",
+        "d": "Fischbändiger"
+      },
+      "clamsw": {
+        "b": "Muschelsucher",
+        "a": "Guter Korb",
+        "o": "Torjäger",
+        "d": "Muschelkönig"
+      },
+      "stagew": {
+        "b": "Lieblingsecke",
+        "a": "Erobertes Viertel",
+        "o": "Bürgermeister der Map",
+        "d": "Straße mit deinem Namen"
+      },
+      "tenmaps": {
+        "b": "Drei Reviere",
+        "a": "Acht Reviere",
+        "o": "Fünfzehn Reviere",
+        "d": "Geograf"
+      },
+      "deep": {
+        "b": "Zwei Eisen im Feuer",
+        "a": "Werkzeugkasten",
+        "o": "Zehn Klingen",
+        "d": "Zwanzigfacher Meister"
+      },
+      "spec": {
+        "b": "Fünf Spezialwaffen",
+        "a": "Neun Spezialwaffen",
+        "o": "Großes Repertoire",
+        "d": "Fast alle"
+      },
+      "foew": {
+        "b": "Gut informiert",
+        "a": "Nichts Unbekanntes",
+        "o": "Lexikon",
+        "d": "Alles gesehen, alles besiegt"
+      },
+      "days": {
+        "b": "Zehn Tage",
+        "a": "Fünfzig Tage",
+        "o": "Hundertfünfzig Tage",
+        "d": "Ein Jahr im Spiel"
+      },
+      "wstart": {
+        "b": "Rechter Fuß",
+        "a": "Gut aufgestanden",
+        "o": "Siegreicher Start",
+        "d": "Perfektes Erwachen"
+      },
+      "wend": {
+        "b": "Schöner Abgang",
+        "a": "Letztes Wort",
+        "o": "Happy End",
+        "d": "Immer das letzte Wort"
+      },
+      "posi": {
+        "b": "Im Plus",
+        "a": "Auf der guten Seite",
+        "o": "Auf festem Boden",
+        "d": "Glücklicher Buchhalter"
+      },
+      "strong": {
+        "b": "Sternstunde",
+        "a": "Auf Wolke sieben",
+        "o": "Dominanz",
+        "d": "Außergewöhnlich"
+      },
+      "unbeaten": {
+        "b": "Makellos",
+        "a": "Weiße Weste",
+        "o": "Ungeschlagen",
+        "d": "Unschlagbar"
+      },
+      "weekend": {
+        "b": "Samstagabend",
+        "a": "Volles Wochenende",
+        "o": "Zwei heilige Tage",
+        "d": "Wochenendkrieger"
+      },
+      "morning": {
+        "b": "Frühaufsteher",
+        "a": "Kaffee und Tinte",
+        "o": "Als Erster wach",
+        "d": "Morgenhahn"
+      },
+      "privw": {
+        "b": "Unter uns",
+        "a": "Gut eingespielt",
+        "o": "Enge Kabine",
+        "d": "Dreihundert privat"
+      },
+      "setsw": {
+        "b": "Set in der Tasche",
+        "a": "Zehn Team-Sets",
+        "o": "Gefürchtetes Team",
+        "d": "Dynastie"
+      },
+      "swept": {
+        "b": "Sauber gefegt",
+        "a": "Großputz",
+        "o": "Nichts übrig",
+        "d": "Reiner Tisch"
+      },
+      "mate": {
+        "b": "Gutes Duo",
+        "a": "Komplizen",
+        "o": "Tintengeschwister",
+        "d": "Gleiches Trikot"
+      },
+      "faces": {
+        "b": "Hundert Gesichter",
+        "a": "Viel Gesellschaft",
+        "o": "Menge",
+        "d": "Ganze Stadt"
+      },
+      "back": {
+        "b": "Sofortige Antwort",
+        "a": "Kopf hoch",
+        "o": "Nerven aus Stahl",
+        "d": "Steht immer noch"
+      },
+      "close": {
+        "b": "Am seidenen Faden",
+        "a": "Hochspannung",
+        "o": "Starkes Herz",
+        "d": "Fotofinish"
+      },
+      "same": {
+        "b": "Gleicher Ort",
+        "a": "Nicht zweimal",
+        "o": "Lektion gelernt",
+        "d": "Zurück am Tatort"
+      },
+      "turfw": {
+        "b": "Nachbarschaft",
+        "a": "Guter Nachbar",
+        "o": "Erobertes Revier",
+        "d": "Imperium"
+      },
+      "over": {
+        "b": "Nachspielzeit",
+        "a": "Letzte Sekunde",
+        "o": "Nie vorbei",
+        "d": "Herr der Zeit"
       }
     },
     "d": {
@@ -3651,7 +3951,57 @@
       "stars5One": "Eine Waffe auf 5★ bringen",
       "stars5": "{n} Waffen auf 5★ bringen",
       "stars10One": "Eine Waffe auf 10★ bringen",
-      "stars10": "{n} Waffen auf 10★ bringen"
+      "stars10": "{n} Waffen auf 10★ bringen",
+      "sumk": "Insgesamt {n} Erledigungen schaffen",
+      "suma": "Insgesamt {n} Assists schaffen",
+      "sums": "Insgesamt {n} Spezialwaffen einsetzen",
+      "sump": "Insgesamt {n} Punkte einfärben",
+      "few": "{n} Matches mit höchstens 2 Toden gewinnen",
+      "calm": "{n} Matches in Folge mit höchstens 5 Toden spielen",
+      "tenk": "In {n} Matches 10 oder mehr Erledigungen schaffen",
+      "ratio": "{n} Matches mit doppelt so vielen Erledigungen wie Toden beenden (mindestens 5)",
+      "kos": "{n} Matches durch KO gewinnen",
+      "tripleg": "In {n} Matches 3 Goldmedaillen erhalten",
+      "topk": "In {n} Matches die meisten Erledigungen aller 8 Spieler schaffen",
+      "topp": "In {n} Matches mehr einfärben als die 7 anderen",
+      "tops": "In {n} Matches die meisten Spezialwaffen aller 8 Spieler einsetzen",
+      "xwins": "{n} X-Kämpfe gewinnen",
+      "xsets": "{n} X-Sets gewinnen",
+      "xmodes": "{n}-mal alle 4 Modi im X-Kampf am selben Tag spielen",
+      "xpnew": "{n}-mal deinen XP-Rekord in einem Modus brechen",
+      "xdays": "An {n} verschiedenen Tagen X-Kampf spielen",
+      "openw": "{n} Matches in Anarchie (Offen) gewinnen",
+      "seriesw": "{n} Matches in Anarchie (Serie) gewinnen",
+      "rankpts": "{n} Rangpunkte in Anarchie (Offen) verdienen",
+      "openrun": "{n} Matches in Folge in Anarchie (Offen) gewinnen",
+      "seriesrun": "{n} Serien in Folge schaffen",
+      "zonesw": "{n} Matches in Herrschaft gewinnen",
+      "towerw": "{n} Matches in Turm-Kommando gewinnen",
+      "rainw": "{n} Matches in Operation Goldfisch gewinnen",
+      "clamsw": "{n} Matches in Muschelchaos gewinnen",
+      "stagew": "{n} Matches auf derselben Map gewinnen",
+      "tenmaps": "Auf {n} Maps 10 Matches gewinnen",
+      "deep": "Mit {n} Waffen 20 Matches gewinnen",
+      "spec": "Mit {n} verschiedenen Spezialwaffen gewinnen",
+      "foew": "{n} verschiedene Waffen besiegen",
+      "days": "An {n} verschiedenen Tagen spielen",
+      "wstart": "{n} Sessions mit einem Sieg beginnen",
+      "wend": "{n} Sessions mit einem Sieg beenden",
+      "posi": "{n} Sessions mit mehr Siegen als Niederlagen beenden",
+      "strong": "{n} Sessions mit mindestens 70 % Siegen beenden (ab 5 Matches)",
+      "unbeaten": "{n} Sessions ohne Niederlage beenden (ab 3 Matches)",
+      "weekend": "{n} Matches am Wochenende gewinnen",
+      "morning": "{n} Matches vor Mittag gewinnen",
+      "privw": "{n} private Kämpfe gewinnen",
+      "setsw": "{n} private Sets gewinnen",
+      "swept": "{n} private Sets ohne verlorene Map gewinnen",
+      "mate": "{n} Matches mit demselben Mitspieler gewinnen",
+      "faces": "Gegen {n} verschiedene Spieler antreten",
+      "back": "{n}-mal direkt nach einer Niederlage gewinnen",
+      "close": "{n} Ranglisten-Matches mit höchstens 5 Punkten Abstand gewinnen",
+      "same": "{n}-mal auf der Map gewinnen, auf der du gerade verloren hast",
+      "turfw": "{n} Matches im Revierkampf gewinnen",
+      "over": "{n} Ranglisten-Matches in der Verlängerung gewinnen"
     },
     "s": {
       "alive": {
@@ -4926,7 +5276,28 @@
     "msg": "SPLATS {v} holt meine Kämpfe seit {since} nicht mehr. Angezeigt wird: „{title}“. Technische Meldung: {error}",
     "copy": "Nachricht kopieren",
     "dayOne": "Bei deinem Tempo bleibt etwa ein Tag, bevor es welche vergisst.",
-    "row": "Sehen, ob Nintendo antwortet und warum Kämpfe fehlen."
+    "row": "Sehen, ob Nintendo antwortet und warum Kämpfe fehlen.",
+    "refused": {
+      "t": "Nintendo lehnt dieses Konto ab",
+      "w": "Die Anmeldung hat damit noch nie geklappt. Meist ist es nicht das Konto, das Splatoon 3 spielt.",
+      "d": "Melde dich mit dem Nintendo-Account deiner Switch an."
+    },
+    "not_linked": {
+      "t": "Dieses Konto ist mit keiner Switch verknüpft",
+      "w": "Du hast wohl noch ein anderes Nintendo-Konto: das auf deiner Konsole.",
+      "d": "Melde dich mit dem Konto deiner Switch an. Du siehst es auf der Konsole in deinen Nutzer-Einstellungen."
+    },
+    "membership": {
+      "t": "Die Online-Mitgliedschaft fehlt",
+      "w": "Nintendo verlangt Nintendo Switch Online auf diesem Konto.",
+      "d": "Prüfe deine Mitgliedschaft oder melde dich mit dem Konto an, das sie hat."
+    },
+    "wait": {
+      "t": "Zu viele Versuche hintereinander",
+      "w": "nxapi signiert die Verbindungen zu Nintendo und bittet um etwas Geduld. Mit deinem Konto ist alles gut.",
+      "d": "Melde dich nicht neu an: SPLATS versucht es in etwa einer Viertelstunde von selbst."
+    },
+    "msgNever": "SPLATS {v} hat meine Kämpfe noch nie geholt. Angezeigt wird: „{title}“. Technische Meldung: {error}"
   },
   "mini": {
     "title": "Kleines Fenster",

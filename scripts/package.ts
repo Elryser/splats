@@ -140,6 +140,14 @@ CE QUE FAIT SPLATS
 - Toutes les langues du jeu, pour l'interface et pour les noms (armes, maps, titres des bannières...).
 - Mises à jour en un clic.
 
+NOUVEAU DANS LA 1.9.9
+- 200 succès de plus, 50 par rang : 412 en tout. Totaux d'éliminations et d'encrage, victoires par mode et par map, sets, sessions, revanches…
+  Ce que tu as déjà joué compte : ceux que tu as mérités sont débloqués d'un coup à la première ouverture, sans pluie de notifications.
+- Connexion à Nintendo : si ton compte est refusé, SPLATS dit pourquoi. Compte relié à aucune Switch, abonnement manquant, ou sans doute pas
+  le bon compte : il ne parle plus de connexion « expirée » quand elle n'a jamais marché.
+- Une maintenance de Nintendo n'est plus prise pour une connexion expirée.
+- Trop d'essais d'affilée : SPLATS attend un quart d'heure avant de redemander, au lieu d'aggraver le blocage.
+
 NOUVEAU DANS LA 1.9.8
 - Un stream : le match à l'image est toujours montré, même quand ta Switch joue en même temps.
 - « Prochain match » : les huit noms sont lus sur les bannières, avec la map et le mode, avant que le chrono parte. SPLATS te dit qui tu

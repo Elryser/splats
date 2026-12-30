@@ -3586,6 +3586,306 @@
         "a": "Double life",
         "o": "Four masteries",
         "d": "The whole sky"
+      },
+      "sumk": {
+        "b": "A thousand hits",
+        "a": "Five thousand hits",
+        "o": "Tireless shooter",
+        "d": "Tidal wave"
+      },
+      "suma": {
+        "b": "Helping hand",
+        "a": "Open arms",
+        "o": "Backbone",
+        "d": "Selfless"
+      },
+      "sums": {
+        "b": "Charged up",
+        "a": "Pyrotechnician",
+        "o": "Big show",
+        "d": "Special downpour"
+      },
+      "sump": {
+        "b": "First bucket",
+        "a": "House painter",
+        "o": "Repainted city",
+        "d": "Ocean of ink"
+      },
+      "few": {
+        "b": "Well hidden",
+        "a": "Elusive",
+        "o": "Slippery eel",
+        "d": "Thick skin"
+      },
+      "calm": {
+        "b": "Sure-footed",
+        "a": "Balancing act",
+        "o": "Tightrope walker",
+        "d": "Nothing sticks"
+      },
+      "tenk": {
+        "b": "Ten out of ten",
+        "a": "Hot hand",
+        "o": "Hunter",
+        "d": "Apex"
+      },
+      "ratio": {
+        "b": "Worth it",
+        "a": "Good trade",
+        "o": "Always ahead",
+        "d": "Two for one"
+      },
+      "kos": {
+        "b": "Quick work",
+        "a": "No time to waste",
+        "o": "Slugger",
+        "d": "KO master"
+      },
+      "tripleg": {
+        "b": "Three for three",
+        "a": "Gold panner",
+        "o": "Gold mine",
+        "d": "Vault"
+      },
+      "topk": {
+        "b": "Top of the board",
+        "a": "Sharpshooter",
+        "o": "Headliner",
+        "d": "Terror"
+      },
+      "topp": {
+        "b": "Big roller",
+        "a": "King of the floor",
+        "o": "Ink carpet",
+        "d": "All your colour"
+      },
+      "tops": {
+        "b": "Ready to fire",
+        "a": "Fireworks",
+        "o": "Grand finale",
+        "d": "Specialist"
+      },
+      "xwins": {
+        "b": "Into X",
+        "a": "X regular",
+        "o": "X veteran",
+        "d": "Fifteen hundred in X"
+      },
+      "xsets": {
+        "b": "Ten sets",
+        "a": "Fifty sets",
+        "o": "Set collector",
+        "d": "Set factory"
+      },
+      "xmodes": {
+        "b": "All four in a day",
+        "a": "Four seasons",
+        "o": "X marathoner",
+        "d": "Grand Slam"
+      },
+      "xpnew": {
+        "b": "Higher still",
+        "a": "Climber",
+        "o": "Above the clouds",
+        "d": "Stratosphere"
+      },
+      "xdays": {
+        "b": "Season ticket",
+        "a": "X pillar",
+        "o": "Resident",
+        "d": "At home in X"
+      },
+      "openw": {
+        "b": "Open door",
+        "a": "Good entrance",
+        "o": "Settled in",
+        "d": "Master of Open"
+      },
+      "seriesw": {
+        "b": "In series",
+        "a": "On the line",
+        "o": "Long series",
+        "d": "Endless series"
+      },
+      "rankpts": {
+        "b": "Small change",
+        "a": "Nest egg",
+        "o": "Banker",
+        "d": "Fortune of points"
+      },
+      "openrun": {
+        "b": "Warmed up",
+        "a": "Master's touch",
+        "o": "Door kicked in",
+        "d": "Nothing stops you"
+      },
+      "seriesrun": {
+        "b": "Two straight",
+        "a": "Four straight",
+        "o": "Seven straight",
+        "d": "Twelve straight"
+      },
+      "zonesw": {
+        "b": "Zone guard",
+        "a": "Landlord",
+        "o": "Lord of the zones",
+        "d": "No entry"
+      },
+      "towerw": {
+        "b": "Passenger",
+        "a": "Driver",
+        "o": "Station master",
+        "d": "Control tower"
+      },
+      "rainw": {
+        "b": "Angler",
+        "a": "Carrier",
+        "o": "Fishing captain",
+        "d": "Fish tamer"
+      },
+      "clamsw": {
+        "b": "Gatherer",
+        "a": "Nice basket",
+        "o": "Scorer",
+        "d": "Clam king"
+      },
+      "stagew": {
+        "b": "Favourite corner",
+        "a": "Conquered block",
+        "o": "Mayor of the map",
+        "d": "Street in your name"
+      },
+      "tenmaps": {
+        "b": "Three landmarks",
+        "a": "Eight landmarks",
+        "o": "Fifteen landmarks",
+        "d": "Geographer"
+      },
+      "deep": {
+        "b": "Two strings to your bow",
+        "a": "Toolbox",
+        "o": "Ten blades",
+        "d": "Twenty masteries"
+      },
+      "spec": {
+        "b": "Five specials",
+        "a": "Nine specials",
+        "o": "Wide repertoire",
+        "d": "Nearly all of them"
+      },
+      "foew": {
+        "b": "Well informed",
+        "a": "Nothing unknown",
+        "o": "Encyclopedia",
+        "d": "Seen it, beat it"
+      },
+      "days": {
+        "b": "Ten days",
+        "a": "Fifty days",
+        "o": "A hundred and fifty days",
+        "d": "A year of play"
+      },
+      "wstart": {
+        "b": "Right foot",
+        "a": "Good side of bed",
+        "o": "Winning start",
+        "d": "Perfect wake-up"
+      },
+      "wend": {
+        "b": "Nice exit",
+        "a": "Last word",
+        "o": "Happy ending",
+        "d": "Always the last word"
+      },
+      "posi": {
+        "b": "In the black",
+        "a": "On the right side",
+        "o": "Solid ground",
+        "d": "Happy accountant"
+      },
+      "strong": {
+        "b": "Graceful night",
+        "a": "On cloud nine",
+        "o": "Domination",
+        "d": "Out of the ordinary"
+      },
+      "unbeaten": {
+        "b": "Spotless",
+        "a": "Clean day",
+        "o": "Undefeated",
+        "d": "Unbeatable"
+      },
+      "weekend": {
+        "b": "Saturday night",
+        "a": "Busy weekend",
+        "o": "Two sacred days",
+        "d": "Weekend warrior"
+      },
+      "morning": {
+        "b": "Early bird",
+        "a": "Coffee and ink",
+        "o": "First one up",
+        "d": "Morning rooster"
+      },
+      "privw": {
+        "b": "Between us",
+        "a": "Well drilled",
+        "o": "Tight locker room",
+        "d": "Three hundred in private"
+      },
+      "setsw": {
+        "b": "Set in the bag",
+        "a": "Ten team sets",
+        "o": "Feared team",
+        "d": "Dynasty"
+      },
+      "swept": {
+        "b": "Clean sweep",
+        "a": "Spring cleaning",
+        "o": "Nothing left",
+        "d": "Clean slate"
+      },
+      "mate": {
+        "b": "Good duo",
+        "a": "Partners in ink",
+        "o": "Ink siblings",
+        "d": "Same jersey"
+      },
+      "faces": {
+        "b": "A hundred faces",
+        "a": "Good company",
+        "o": "Crowd",
+        "d": "Whole city"
+      },
+      "back": {
+        "b": "Instant reply",
+        "a": "Head high",
+        "o": "Mind of steel",
+        "d": "Still standing"
+      },
+      "close": {
+        "b": "By a thread",
+        "a": "Cliffhanger",
+        "o": "Strong heart",
+        "d": "Photo finish"
+      },
+      "same": {
+        "b": "Same place",
+        "a": "Not twice",
+        "o": "Lesson learned",
+        "d": "Back to the scene"
+      },
+      "turfw": {
+        "b": "Neighbourhood",
+        "a": "Good neighbour",
+        "o": "Conquered turf",
+        "d": "Empire"
+      },
+      "over": {
+        "b": "Added time",
+        "a": "Last second",
+        "o": "Never over",
+        "d": "Master of time"
       }
     },
     "d": {
@@ -3651,7 +3951,57 @@
       "stars5One": "Raise a weapon to 5★",
       "stars5": "Raise {n} weapons to 5★",
       "stars10One": "Raise a weapon to 10★",
-      "stars10": "Raise {n} weapons to 10★"
+      "stars10": "Raise {n} weapons to 10★",
+      "sumk": "Get {n} splats in total",
+      "suma": "Get {n} assists in total",
+      "sums": "Use {n} specials in total",
+      "sump": "Ink {n} points in total",
+      "few": "Win {n} matches with 2 deaths or fewer",
+      "calm": "Play {n} matches in a row with 5 deaths or fewer",
+      "tenk": "Get 10 or more splats in {n} matches",
+      "ratio": "End {n} matches with twice as many splats as deaths (5 or more)",
+      "kos": "Win {n} matches by KO",
+      "tripleg": "Earn 3 gold medals in {n} matches",
+      "topk": "Get the most splats of all 8 players in {n} matches",
+      "topp": "Ink more than the other 7 players in {n} matches",
+      "tops": "Use the most specials of all 8 players in {n} matches",
+      "xwins": "Win {n} X Battle matches",
+      "xsets": "Win {n} X sets",
+      "xmodes": "Play all 4 modes in X Battle on the same day, {n} times",
+      "xpnew": "Beat your best XP in a mode {n} times",
+      "xdays": "Play X Battle on {n} different days",
+      "openw": "Win {n} matches in Anarchy Open",
+      "seriesw": "Win {n} matches in Anarchy Series",
+      "rankpts": "Earn {n} rank points in Anarchy Open",
+      "openrun": "Win {n} matches in a row in Anarchy Open",
+      "seriesrun": "Win {n} series in a row",
+      "zonesw": "Win {n} Splat Zones matches",
+      "towerw": "Win {n} Tower Control matches",
+      "rainw": "Win {n} Rainmaker matches",
+      "clamsw": "Win {n} Clam Blitz matches",
+      "stagew": "Win {n} matches on the same map",
+      "tenmaps": "Win 10 matches on {n} maps",
+      "deep": "Win 20 matches with {n} weapons",
+      "spec": "Win with {n} different specials",
+      "foew": "Beat {n} different weapons",
+      "days": "Play on {n} different days",
+      "wstart": "Start {n} sessions with a win",
+      "wend": "End {n} sessions on a win",
+      "posi": "End {n} sessions with more wins than defeats",
+      "strong": "End {n} sessions at 70% wins or more (5 matches minimum)",
+      "unbeaten": "End {n} sessions without a defeat (3 matches minimum)",
+      "weekend": "Win {n} matches at the weekend",
+      "morning": "Win {n} matches before noon",
+      "privw": "Win {n} private battles",
+      "setsw": "Win {n} private sets",
+      "swept": "Win {n} private sets without losing a map",
+      "mate": "Win {n} matches with the same teammate",
+      "faces": "Face {n} different players",
+      "back": "Win {n} times right after a defeat",
+      "close": "Win {n} ranked matches by 5 points or fewer",
+      "same": "Win {n} times on the map you have just lost on",
+      "turfw": "Win {n} Turf War matches",
+      "over": "Win {n} ranked matches in overtime"
     },
     "s": {
       "alive": {
@@ -4926,7 +5276,28 @@
     "msg": "SPLATS {v} has not fetched my matches since {since}. It says: \"{title}\". Technical message: {error}",
     "copy": "Copy the message",
     "dayOne": "At your pace, about one day is left before it forgets any.",
-    "row": "See whether Nintendo answers, and why matches are missing."
+    "row": "See whether Nintendo answers, and why matches are missing.",
+    "refused": {
+      "t": "Nintendo turns this account down",
+      "w": "Signing in has never worked with it. Most of the time, it is not the account that plays Splatoon 3.",
+      "d": "Sign in with the Nintendo Account of your Switch."
+    },
+    "not_linked": {
+      "t": "This account is not linked to any Switch",
+      "w": "You probably have another Nintendo Account: the one on your console.",
+      "d": "Sign in with your Switch's account. Your user settings on the console show which one it is."
+    },
+    "membership": {
+      "t": "The online membership is missing",
+      "w": "Nintendo asks for Nintendo Switch Online on this account.",
+      "d": "Check your membership, or sign in with the account that has it."
+    },
+    "wait": {
+      "t": "Too many tries in a row",
+      "w": "nxapi, which signs the connections to Nintendo, asks to wait a little. Your account is fine.",
+      "d": "Don't sign in again: SPLATS tries by itself in about fifteen minutes."
+    },
+    "msgNever": "SPLATS {v} has never fetched my matches. It says: \"{title}\". Technical message: {error}"
   },
   "mini": {
     "title": "Small window",

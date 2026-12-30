@@ -27,7 +27,7 @@ Deno.test("nxapi or Nintendo out of order: the sign-in is not to blame, and sign
   assertEquals(cause("nxapi f failed (HTTP 502). Check https://nxapi-status.fancy.org.uk/ and retry later."), ["busy", "nxapi"]);
   assertEquals(cause("nxapi client authentication failed (HTTP 503)."), ["busy", "nxapi"]);
   assertEquals(cause("nxapi f failed (HTTP 406). nxapi does not accept Nintendo Switch app 3.2.0; update s3si.ts once nxapi supports a different app version."), ["busy", "nxapi"]);
-  assertEquals(cause("nxapi decrypt-response failed (HTTP 429). Rate limited by nxapi; wait before retrying."), ["busy", "nxapi"]);
+  assertEquals(cause("nxapi decrypt-response failed (HTTP 429). Rate limited by nxapi; wait before retrying."), ["busy", "wait"]);
   assertEquals(cause("nxapi returned invalid encrypted request data."), ["busy", "nxapi"]);
   assertEquals(cause("Nintendo Account token exchange failed (HTTP 503)."), ["busy", "nintendo"]);
   assertEquals(cause("Nintendo Account/Login failed (HTTP 500)."), ["busy", "nintendo"]);
@@ -36,6 +36,18 @@ Deno.test("nxapi or Nintendo out of order: the sign-in is not to blame, and sign
   assertEquals(cause("Nintendo Account token exchange failed (HTTP 400)."), ["auth", "signed_out"]);
   assertEquals(cause("Nintendo Account/Login rejected authentication."), ["auth", "signed_out"]);
   assertEquals(cause("nxapi authentication cancelled. No login data was sent."), ["auth", "signed_out"]);
+});
+Deno.test("Nintendo's own code says why it turned an account down (1.9.9)", () => {
+  const cause = (code: number) => {
+    const e = classify(new Error(`Nintendo Account/Login rejected authentication (${code}).`));
+    return [e.kind, causeOf(e)];
+  };
+  assertEquals(cause(9407), ["auth", "not_linked"]);
+  assertEquals(cause(9450), ["auth", "membership"]);
+  assertEquals([9403, 9404].map(cause), [["auth", "signed_out"], ["auth", "signed_out"]]);
+  // A maintenance answers the same way as a refusal: nobody has to sign in again for it.
+  for (const code of [9437, 9499, 9500, 9501, 9511, 9599]) assertEquals(cause(code), ["busy", "nintendo"], String(code));
+  assertEquals(cause(9427), ["upstream", "changed"], "the app version announced is too old");
 });
 Deno.test("SplatNet's own refusals: a maintenance, an account that never played online, or a new SplatNet", () => {
   const cause = (status: number) => causeOf(classify(fakeApiError(status)));

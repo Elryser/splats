@@ -3586,6 +3586,306 @@
         "a": "Doppia vita",
         "o": "Quattro maestrie",
         "d": "Il cielo intero"
+      },
+      "sumk": {
+        "b": "Mille colpi",
+        "a": "Cinquemila colpi",
+        "o": "Tiratore instancabile",
+        "d": "Maremoto"
+      },
+      "suma": {
+        "b": "Una mano",
+        "a": "Braccia aperte",
+        "o": "Pilastro del gruppo",
+        "d": "Altruista"
+      },
+      "sums": {
+        "b": "Ben carico",
+        "a": "Artificiere",
+        "o": "Grande spettacolo",
+        "d": "Pioggia di speciali"
+      },
+      "sump": {
+        "b": "Primo secchio",
+        "a": "Imbianchino",
+        "o": "Città ridipinta",
+        "d": "Oceano d'inchiostro"
+      },
+      "few": {
+        "b": "Ben nascosto",
+        "a": "Inafferrabile",
+        "o": "Anguilla",
+        "d": "Pelle dura"
+      },
+      "calm": {
+        "b": "Passo sicuro",
+        "a": "Equilibrista",
+        "o": "Funambolo",
+        "d": "Niente lo tocca"
+      },
+      "tenk": {
+        "b": "Dieci su dieci",
+        "a": "Mano calda",
+        "o": "Cacciatore",
+        "d": "Predatore"
+      },
+      "ratio": {
+        "b": "Conviene",
+        "a": "Buono scambio",
+        "o": "Sempre in vantaggio",
+        "d": "Due per uno"
+      },
+      "kos": {
+        "b": "Sbrigativo",
+        "a": "Niente tempo da perdere",
+        "o": "Picchiatore",
+        "d": "Maestro del KO"
+      },
+      "tripleg": {
+        "b": "Tre su tre",
+        "a": "Cercatore d'oro",
+        "o": "Miniera d'oro",
+        "d": "Cassaforte"
+      },
+      "topk": {
+        "b": "Primo in classifica",
+        "a": "Grilletto fino",
+        "o": "Protagonista",
+        "d": "Terrore"
+      },
+      "topp": {
+        "b": "Grande rullo",
+        "a": "Re del pavimento",
+        "o": "Tappeto d'inchiostro",
+        "d": "Tutto del tuo colore"
+      },
+      "tops": {
+        "b": "Pronto al lancio",
+        "a": "Fuochi d'artificio",
+        "o": "Gran finale",
+        "d": "Specialista"
+      },
+      "xwins": {
+        "b": "Ingresso in X",
+        "a": "Habitué della X",
+        "o": "Veterano della X",
+        "d": "Millecinquecento in X"
+      },
+      "xsets": {
+        "b": "Dieci set",
+        "a": "Cinquanta set",
+        "o": "Collezione di set",
+        "d": "Fabbrica di set"
+      },
+      "xmodes": {
+        "b": "Quattro in un giorno",
+        "a": "Quattro stagioni",
+        "o": "Maratoneta della X",
+        "d": "Grande Slam"
+      },
+      "xpnew": {
+        "b": "Ancora più su",
+        "a": "Alpinista",
+        "o": "Sopra le nuvole",
+        "d": "Stratosfera"
+      },
+      "xdays": {
+        "b": "Abbonato",
+        "a": "Colonna della X",
+        "o": "Residente",
+        "d": "Di casa in X"
+      },
+      "openw": {
+        "b": "Porta aperta",
+        "a": "Buon ingresso",
+        "o": "Ben sistemato",
+        "d": "Maestro dell'Aperta"
+      },
+      "seriesw": {
+        "b": "In serie",
+        "a": "A catena",
+        "o": "Grande serie",
+        "d": "Serie infinita"
+      },
+      "rankpts": {
+        "b": "Spiccioli",
+        "a": "Salvadanaio",
+        "o": "Banchiere",
+        "d": "Fortuna di punti"
+      },
+      "openrun": {
+        "b": "Riscaldato",
+        "a": "Mano da maestro",
+        "o": "Porta sfondata",
+        "d": "Niente ti ferma"
+      },
+      "seriesrun": {
+        "b": "Due d'un fiato",
+        "a": "Quattro d'un fiato",
+        "o": "Sette d'un fiato",
+        "d": "Dodici d'un fiato"
+      },
+      "zonesw": {
+        "b": "Guardia di zona",
+        "a": "Proprietario",
+        "o": "Signore delle zone",
+        "d": "Zona vietata"
+      },
+      "towerw": {
+        "b": "Passeggero",
+        "a": "Conducente",
+        "o": "Capostazione",
+        "d": "Torre di controllo"
+      },
+      "rainw": {
+        "b": "Pescatore",
+        "a": "Portatore",
+        "o": "Capitano di pesca",
+        "d": "Domatore di pesci"
+      },
+      "clamsw": {
+        "b": "Raccoglitore",
+        "a": "Bel canestro",
+        "o": "Goleador",
+        "d": "Re delle vongole"
+      },
+      "stagew": {
+        "b": "Angolo preferito",
+        "a": "Quartiere conquistato",
+        "o": "Sindaco della mappa",
+        "d": "Una via a tuo nome"
+      },
+      "tenmaps": {
+        "b": "Tre punti fermi",
+        "a": "Otto punti fermi",
+        "o": "Quindici punti fermi",
+        "d": "Geografo"
+      },
+      "deep": {
+        "b": "Due frecce all'arco",
+        "a": "Cassetta degli attrezzi",
+        "o": "Dieci lame",
+        "d": "Venti maestrie"
+      },
+      "spec": {
+        "b": "Cinque speciali",
+        "a": "Nove speciali",
+        "o": "Ampio repertorio",
+        "d": "Quasi tutte"
+      },
+      "foew": {
+        "b": "Ben informato",
+        "a": "Niente di ignoto",
+        "o": "Enciclopedia",
+        "d": "Tutto visto, tutto battuto"
+      },
+      "days": {
+        "b": "Dieci giorni",
+        "a": "Cinquanta giorni",
+        "o": "Centocinquanta giorni",
+        "d": "Un anno di gioco"
+      },
+      "wstart": {
+        "b": "Piede giusto",
+        "a": "Dalla parte giusta",
+        "o": "Partenza vincente",
+        "d": "Risveglio perfetto"
+      },
+      "wend": {
+        "b": "Bella uscita",
+        "a": "Ultima parola",
+        "o": "Lieto fine",
+        "d": "Sempre l'ultima parola"
+      },
+      "posi": {
+        "b": "Bilancio positivo",
+        "a": "Dalla parte del più",
+        "o": "Terreno solido",
+        "d": "Contabile felice"
+      },
+      "strong": {
+        "b": "Serata di grazia",
+        "a": "Al settimo cielo",
+        "o": "Dominio",
+        "d": "Fuori dal comune"
+      },
+      "unbeaten": {
+        "b": "Senza macchia",
+        "a": "Giornata pulita",
+        "o": "Imbattuto",
+        "d": "Imbattibile"
+      },
+      "weekend": {
+        "b": "Sabato sera",
+        "a": "Weekend pieno",
+        "o": "Due giorni sacri",
+        "d": "Guerriero del weekend"
+      },
+      "morning": {
+        "b": "Mattiniero",
+        "a": "Caffè e inchiostro",
+        "o": "Primo in piedi",
+        "d": "Gallo del mattino"
+      },
+      "privw": {
+        "b": "Tra noi",
+        "a": "Ben rodati",
+        "o": "Spogliatoio unito",
+        "d": "Trecento in privato"
+      },
+      "setsw": {
+        "b": "Set in tasca",
+        "a": "Dieci set di squadra",
+        "o": "Squadra temuta",
+        "d": "Dinastia"
+      },
+      "swept": {
+        "b": "Colpo di spugna",
+        "a": "Grandi pulizie",
+        "o": "Non resta niente",
+        "d": "Tabula rasa"
+      },
+      "mate": {
+        "b": "Bel duo",
+        "a": "Complici",
+        "o": "Fratelli d'inchiostro",
+        "d": "Stessa maglia"
+      },
+      "faces": {
+        "b": "Cento volti",
+        "a": "Bella compagnia",
+        "o": "Folla",
+        "d": "Città intera"
+      },
+      "back": {
+        "b": "Risposta immediata",
+        "a": "Testa alta",
+        "o": "Mente d'acciaio",
+        "d": "Sempre in piedi"
+      },
+      "close": {
+        "b": "Per un filo",
+        "a": "Fino all'ultimo",
+        "o": "Cuore forte",
+        "d": "Fotofinish"
+      },
+      "same": {
+        "b": "Stesso posto",
+        "a": "Non due volte",
+        "o": "Lezione imparata",
+        "d": "Ritorno sul luogo"
+      },
+      "turfw": {
+        "b": "Vicinato",
+        "a": "Buon vicino",
+        "o": "Territorio conquistato",
+        "d": "Impero"
+      },
+      "over": {
+        "b": "Recupero",
+        "a": "Ultimo secondo",
+        "o": "Mai finita",
+        "d": "Signore del tempo"
       }
     },
     "d": {
@@ -3651,7 +3951,57 @@
       "stars5One": "Portare un'arma a 5★",
       "stars5": "Portare {n} armi a 5★",
       "stars10One": "Portare un'arma a 10★",
-      "stars10": "Portare {n} armi a 10★"
+      "stars10": "Portare {n} armi a 10★",
+      "sumk": "Fai {n} splat in totale",
+      "suma": "Fai {n} assist in totale",
+      "sums": "Usa {n} speciali in totale",
+      "sump": "Inchiostra {n} punti in totale",
+      "few": "Vinci {n} partite con 2 morti o meno",
+      "calm": "Gioca {n} partite di fila con 5 morti o meno",
+      "tenk": "Fai 10 splat o più in {n} partite",
+      "ratio": "Finisci {n} partite con il doppio degli splat rispetto alle morti (almeno 5)",
+      "kos": "Vinci {n} partite per KO",
+      "tripleg": "Ottieni 3 medaglie d'oro in {n} partite",
+      "topk": "Fai più splat degli altri 7 giocatori in {n} partite",
+      "topp": "Inchiostra più degli altri 7 giocatori in {n} partite",
+      "tops": "Usa più speciali degli altri 7 giocatori in {n} partite",
+      "xwins": "Vinci {n} Partite X",
+      "xsets": "Vinci {n} set X",
+      "xmodes": "Gioca le 4 modalità in Partita X nello stesso giorno, {n} volte",
+      "xpnew": "Batti {n} volte il tuo record di XP in una modalità",
+      "xdays": "Gioca Partite X in {n} giorni diversi",
+      "openw": "Vinci {n} partite in Anarchica (Aperta)",
+      "seriesw": "Vinci {n} partite in Anarchica (Serie)",
+      "rankpts": "Guadagna {n} punti rango in Anarchica (Aperta)",
+      "openrun": "Vinci {n} partite di fila in Anarchica (Aperta)",
+      "seriesrun": "Supera {n} serie di fila",
+      "zonesw": "Vinci {n} partite di Zona splat",
+      "towerw": "Vinci {n} partite di Torre mobile",
+      "rainw": "Vinci {n} partite di Bazookarp",
+      "clamsw": "Vinci {n} partite di Vongol gol",
+      "stagew": "Vinci {n} partite sulla stessa mappa",
+      "tenmaps": "Vinci 10 partite su {n} mappe",
+      "deep": "Vinci 20 partite con {n} armi",
+      "spec": "Vinci con {n} speciali diverse",
+      "foew": "Batti {n} armi diverse",
+      "days": "Gioca in {n} giorni diversi",
+      "wstart": "Inizia {n} sessioni con una vittoria",
+      "wend": "Finisci {n} sessioni con una vittoria",
+      "posi": "Finisci {n} sessioni in positivo",
+      "strong": "Finisci {n} sessioni con almeno il 70 % di vittorie (minimo 5 partite)",
+      "unbeaten": "Finisci {n} sessioni senza sconfitte (minimo 3 partite)",
+      "weekend": "Vinci {n} partite nel weekend",
+      "morning": "Vinci {n} partite prima di mezzogiorno",
+      "privw": "Vinci {n} partite private",
+      "setsw": "Vinci {n} set privati",
+      "swept": "Vinci {n} set privati senza perdere una mappa",
+      "mate": "Vinci {n} partite con lo stesso compagno",
+      "faces": "Affronta {n} giocatori diversi",
+      "back": "Vinci {n} volte subito dopo una sconfitta",
+      "close": "Vinci {n} partite classificate con 5 punti di scarto o meno",
+      "same": "Vinci {n} volte sulla mappa dove hai appena perso",
+      "turfw": "Vinci {n} partite di Mischia mollusca",
+      "over": "Vinci {n} partite classificate ai supplementari"
     },
     "s": {
       "alive": {
@@ -4926,7 +5276,28 @@
     "msg": "SPLATS {v} non recupera più le mie partite da {since}. Mostra: «{title}». Messaggio tecnico: {error}",
     "copy": "Copia il messaggio",
     "dayOne": "Al tuo ritmo, resta circa un giorno prima che ne dimentichi.",
-    "row": "Vedi se Nintendo risponde e perché mancano partite."
+    "row": "Vedi se Nintendo risponde e perché mancano partite.",
+    "refused": {
+      "t": "Nintendo rifiuta questo account",
+      "w": "L'accesso non ha mai funzionato con questo. Di solito non è l'account che gioca a Splatoon 3.",
+      "d": "Accedi con l'account Nintendo della tua Switch."
+    },
+    "not_linked": {
+      "t": "Questo account non è collegato a nessuna Switch",
+      "w": "Probabilmente hai un altro account Nintendo: quello della tua console.",
+      "d": "Accedi con l'account della tua Switch. Lo vedi nelle impostazioni utente, sulla console."
+    },
+    "membership": {
+      "t": "Manca l'iscrizione online",
+      "w": "Nintendo richiede Nintendo Switch Online su questo account.",
+      "d": "Controlla l'iscrizione, o accedi con l'account che ce l'ha."
+    },
+    "wait": {
+      "t": "Troppi tentativi di fila",
+      "w": "nxapi, che firma le connessioni a Nintendo, chiede di aspettare un po'. Il tuo account è a posto.",
+      "d": "Non accedere di nuovo: SPLATS riprova da solo tra circa un quarto d'ora."
+    },
+    "msgNever": "SPLATS {v} non ha mai recuperato le mie partite. Mostra: «{title}». Messaggio tecnico: {error}"
   },
   "mini": {
     "title": "Finestrella",

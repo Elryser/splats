@@ -22,17 +22,25 @@ export function classify(e: unknown): SourceError {
   // The service that signs the requests, or Nintendo's sign-in, is out of order (1.9.3): the player's sign-in is not to blame.
   const http = Number(/\(HTTP (\d{3})\)/.exec(msg)?.[1] ?? 0), down = http >= 500 || http === 429 || /returned (invalid|an empty)/.test(msg);
   if (/^nxapi /.test(msg) && (http || down) || /^Nintendo /.test(msg) && down) return new SourceError("busy", msg);
+  // Nintendo's own code (1.9.9). A maintenance or a server at fault answers the same way as a refusal: signing in again would change nothing.
+  const code = refusal(msg);
+  if (code === 9437 || code >= 9499) return new SourceError("busy", msg);
+  if (code === 9427) return new SourceError("upstream", msg);
   if (/nxapi|token|login|session|consent|\b40[136]\b/i.test(msg)) return new SourceError("auth", msg);
   return new SourceError("upstream", msg);
 }
 
+/** Nintendo's code in "rejected authentication (9407)."; 0 when there is none. */
+const refusal = (msg: string) => Number(/rejected authentication \((\d+)\)/.exec(msg)?.[1] ?? 0);
+
 /** What the player is told: whose fault it is, and so what to do. */
-export type Cause = "network" | "nxapi" | "nintendo" | "signed_out" | "unplayed" | "changed" | "unknown";
+export type Cause = "network" | "nxapi" | "nintendo" | "signed_out" | "refused" | "not_linked" | "membership" | "wait" | "unplayed" | "changed" | "unknown";
 export function causeOf(e: unknown): Cause {
   if (!(e instanceof SourceError)) return "unknown";
-  if (e.kind === "auth") return "signed_out";
+  // "refused" is said by the sync alone: it knows whether this sign-in ever worked.
+  if (e.kind === "auth") return refusal(e.message) === 9407 ? "not_linked" : refusal(e.message) === 9450 ? "membership" : "signed_out";
   if (e.kind === "network") return "network";
-  if (e.kind === "busy") return /^nxapi /.test(e.message) ? "nxapi" : "nintendo";
+  if (e.kind === "busy") return !/^nxapi /.test(e.message) ? "nintendo" : /\(HTTP 429\)/.test(e.message) ? "wait" : "nxapi";
   if (e.kind !== "upstream") return "unknown";
   const http = Number(/^SplatNet HTTP (\d{3})/.exec(e.message)?.[1] ?? 0);
   // 204: SplatNet knows nobody by this account, which has never played online.

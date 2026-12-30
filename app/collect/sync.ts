@@ -32,6 +32,8 @@ export type SyncStatus = {
 export type SyncResult = { fetched: number; skipped: number; failed: number; newKeys: string[] };
 
 const BACKOFF_MIN = [5, 10, 20, 40, 60];
+/** nxapi said "too many attempts": it is left alone this long, whoever presses the button, a new sign-in or a restart included (1.9.9). */
+const HOLD_MS = 15 * 60_000, HOLD_KEY = "nxapiHold";
 const RECORDS_EVERY_MS = 6 * 3600_000;
 const MINUTE = 60_000;
 /** While playing, a light check (the latest battles list only) this often, so stop-loss alerts come quickly. */
@@ -219,6 +221,15 @@ export class SyncService {
     const result: SyncResult = { fetched: 0, skipped: 0, failed: 0, newKeys: [] };
     if (this.paused) return result;
     const { repo, archive, source, accountId, log } = this.d;
+    const hold = Number(repo.getMeta(HOLD_KEY) ?? 0), left = hold - this.now();
+    if (left > 0 && left <= HOLD_MS) {
+      this.state = "network_error";
+      this.reason = "busy";
+      this.cause = "wait";
+      this.lastError ??= "nxapi: too many attempts, waiting.";
+      this.nextRunAt = hold;
+      return result;
+    }
     this.state = "syncing";
     try {
       try {
@@ -350,10 +361,17 @@ export class SyncService {
       this.lastError = e instanceof Error ? e.message : String(e);
       this.reason = kind;
       this.cause = causeOf(e);
+      // A sign-in that never brought a match has not run out: it is the wrong account, more often than not (1.9.9).
+      if (this.cause === "signed_out" && !repo.outage(accountId).lastOk) this.cause = "refused";
       const wait = BACKOFF_MIN[Math.min(this.failures, BACKOFF_MIN.length - 1)];
       this.failures++;
       this.fast = false;
       this.nextRunAt = this.now() + wait * MINUTE;
+      if (this.cause === "wait") {
+        const until = this.now() + HOLD_MS;
+        this.nextRunAt = until;
+        repo.setMeta(HOLD_KEY, String(until));
+      }
       log.error(`sync failed (${kind}), retry in ${wait} min`, e);
       repo.logSync({ accountId, kind: `error:${kind}`, fetched: result.fetched, failed: result.failed, error: this.lastError });
     } finally {

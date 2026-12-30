@@ -6,6 +6,8 @@ import { fmtDateTime, fmtNum, fmtTime } from "../format.js";
 import { copyText } from "./common.js";
 
 /** What the sync alone can say, before the servers are asked (app/diag/health.ts says the same). */
+/** What signing in again can solve. */
+export const SIGN_IN = ["signed_out", "refused", "not_linked", "membership"];
 export const verdictOf = (sync) => (!sync?.cause ? "ok" : sync.cause === "unknown" ? "changed" : sync.cause);
 
 const L = () => getLang();
@@ -30,7 +32,7 @@ export async function render(root, ctx) {
     const again = h("button", { type: "button", class: ["btn-small", d.verdict === "passing" ? "primary" : null], onClick: sync }, t("common.retry"));
     return h("div", { class: "state-actions" },
       d.update ? h("a", { class: "btn-small primary", href: "#/settings/updates" }, t("update.install", { v: d.update })) : null,
-      d.verdict === "signed_out" || d.verdict === "unplayed" ? h("a", { class: ["btn-small", d.update ? null : "primary"], href: "#/welcome/again" }, t("status.reconnect")) : null, again);
+      SIGN_IN.includes(d.verdict) || d.verdict === "unplayed" ? h("a", { class: ["btn-small", d.update ? null : "primary"], href: "#/welcome/again" }, t("status.reconnect")) : null, d.verdict === "wait" ? null : again);
   };
   const dot = (on) => h("span", { class: ["hl-dot", on === null ? "wait" : on ? "on" : "off"], "aria-hidden": "true" });
   const who = () => h("section", { class: "card" }, h("h2", {}, t("health.checks")),
@@ -42,7 +44,7 @@ export async function render(root, ctx) {
     h("p", {}, t("health.safe", { n: fmtNum(d.stored, 0, L()) })), h("p", { class: "muted" }, t("health.fifty")),
     d.daysLeft === null ? null : h("p", { class: d.daysLeft < 3 ? "hl-soon" : null }, d.daysLeft === 0 ? t("health.dayNone") : d.daysLeft === 1 ? t("health.dayOne") : t("health.days", { n: d.daysLeft })));
   const help = () => {
-    const text = t("health.msg", { v: ctx.status?.version ?? "", since: when(d.since), title: t(`health.${d.verdict}.t`), error: d.error ?? "—" });
+    const text = t(d.lastOk ? "health.msg" : "health.msgNever", { v: ctx.status?.version ?? "", since: when(d.since), title: t(`health.${d.verdict}.t`), error: d.error ?? "—" });
     const copy = h("button", { type: "button", class: "btn-small", onClick: async () => (copy.textContent = await copyText(text) ? t("studio.copied") : t("studio.notCopied")) }, t("health.copy"));
     return h("section", { class: "card" }, h("h2", {}, t("health.help")), h("p", { class: "muted" }, t("health.helpText")), h("p", { class: "hl-msg" }, text),
       h("div", { class: "state-actions" }, copy, h("a", { class: "btn-small", href: "/api/diagnostics", download: "SPLATS-diagnostic.zip" }, t("app.diagnostics"))));
@@ -52,7 +54,7 @@ export async function render(root, ctx) {
     const v = d.verdict, ok = v === "ok", fine = ok || v === "passing";
     mount(root, h("h1", { class: "page-title" }, t("health.title")),
       h("div", { class: ["hl", ok ? "fine" : null] },
-        h("section", { class: ["card", "hl-main", fine ? "ok" : v === "signed_out" ? "bad" : "wait"], role: "status" },
+        h("section", { class: ["card", "hl-main", fine ? "ok" : SIGN_IN.includes(v) ? "bad" : "wait"], role: "status" },
           h("div", { class: "hl-head" }, dot(fine ? true : false), h("h2", {}, t(`health.${v}.t`))),
           h("p", { class: "hl-what" }, t(`health.${v}.w`)), ok ? null : h("p", { class: "hl-do" }, t(`health.${v}.d`)),
           d.update ? h("p", { class: "hl-do" }, t("health.update", { v: d.update })) : null, actions(),

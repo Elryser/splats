@@ -6,7 +6,7 @@ import { MISSED_GROUPS } from "../collect/sync.ts";
 import { redact } from "../log.ts";
 
 export type Checks = { net: boolean; splatnet: boolean; nxapi: boolean };
-export type Verdict = "ok" | "network" | "offline" | "nintendo" | "nxapi" | "signed_out" | "unplayed" | "changed" | "passing";
+export type Verdict = "ok" | "network" | "offline" | "nintendo" | "nxapi" | "signed_out" | "refused" | "not_linked" | "membership" | "wait" | "unplayed" | "changed" | "passing";
 const DAY = 86_400_000, HOUR = 3600_000, LISTED = 50, OVER = 30, ENOUGH = 2, WAIT_MS = 6000, KEPT_MS = 30_000;
 
 /** What the last sync met, set straight by the servers' own answers; null: they were not asked yet. */
@@ -14,7 +14,7 @@ export function verdict(cause: Cause | null, up: Checks | null): Verdict {
   if (!cause) return "ok";
   if (cause === "network") return !up ? "network" : !up.net ? "offline" : !up.splatnet ? "nintendo" : !up.nxapi ? "nxapi" : "passing";
   // Signing in again goes through nxapi: while it is down, it would only fail.
-  if (cause === "signed_out") return up && !up.nxapi ? "nxapi" : "signed_out";
+  if (cause === "signed_out" || cause === "refused") return up && !up.nxapi ? "nxapi" : cause;
   return cause === "unknown" ? "changed" : cause;
 }
 

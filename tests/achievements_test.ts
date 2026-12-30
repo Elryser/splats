@@ -18,11 +18,11 @@ const eight = (r: MatchRow, foes = "e", self: Partial<TeamRow> = {}, foe: Partia
   player(r, { isSelf: true, uid: "me", ...self }), ...["a", "b", "c"].map((u) => player(r, { uid: u })), ...[1, 2, 3, 4].map((i) => player(r, { team: "other1", uid: `${foes}${i}`, ...foe })),
 ];
 
-Deno.test("212 achievements: 53 per tier, ids once, every line in a family, each step above the one before", () => {
-  assertEquals([LINES.length, ACH_IDS.length, new Set(ACH_IDS).size], [53, 212, 212]);
+Deno.test("412 achievements: 103 per tier, ids once, every line in a family, each step above the one before", () => {
+  assertEquals([LINES.length, ACH_IDS.length, new Set(ACH_IDS).size], [103, 412, 412]);
   const list = achievements(input([]));
-  for (const t of TIERS) assertEquals(list.filter((a) => a.tier === t).length, 53);
-  assertEquals(list.reduce((a, x) => a + POINTS[x.tier], 0), 9010);
+  for (const t of TIERS) assertEquals(list.filter((a) => a.tier === t).length, 103);
+  assertEquals(list.reduce((a, x) => a + POINTS[x.tier], 0), 17510);
   assert(LINES.every((l) => FAMILIES.includes(l.fam)));
   assert(list.every((a) => !a.done && a.value === 0 && a.pct === 0), "nothing without a match");
 });
@@ -33,6 +33,32 @@ Deno.test("best of a match: each step at the match that reached it, disconnectio
   assertEquals([a.get("kills.b")!.at, a.get("kills.a")!.at, a.get("kills.o")!.key], [rows[0].playedAt, rows[1].playedAt, rows[1].key]);
   assertEquals([a.get("kills.d")!.done, a.get("kills.d")!.value, a.get("kills.d")!.pct], [false, 21, 84]);
   assertEquals([a.get("paint.o")!.pct, a.get("paint.o")!.done], [99, false], "4 points short: 99 %, never 100");
+});
+
+Deno.test("1.9.9, what adds up: totals, wins per mode, right after a defeat, close or in overtime", () => {
+  const rows = [
+    row(at(0), "loss", { mode: "anarchy_open", kills: 700, deaths: 9 }), row(at(8), "win", { mode: "anarchy_open", kills: 400, deaths: 2, anarchyPointsDelta: 8, myScore: 51, theirScore: 49, durationSec: 330 }),
+    row(at(16), "win", { mode: "anarchy_open", rule: "tower", anarchyPointsDelta: 10, knockout: "win", kills: 4, deaths: 3, durationSec: 120 }), row(at(24), "win", { mode: "turf", rule: "turf", stageId: "S2", deaths: 6, myScore: 50, theirScore: 49, paint: 1500 }),
+  ];
+  const v = (id: string, a = run(rows)) => a.get(id)!.value;
+  assertEquals([run(rows).get("sumk.b")!.key, v("sump.b"), v("openw.b"), v("turfw.b"), v("zonesw.b"), v("towerw.b")], [rows[1].key, 4500, 2, 1, 1, 1]);
+  assertEquals([v("back.b"), v("same.b"), v("close.b"), v("over.b"), v("kos.b"), v("few.b")], [1, 1, 1, 1, 1, 1], "Turf War has no close score nor overtime");
+  assertEquals([v("openrun.b"), v("rankpts.b"), v("calm.b"), v("tenk.b"), v("ratio.b"), v("days.b"), v("stagew.b")], [2, 18, 2, 2, 2, 1, 2]);
+});
+
+Deno.test("1.9.9, X: days, the four modes in a day, a record beaten, not the first number", () => {
+  const x = (rule: MatchRow["rule"], xp: number, min: number, day = 1) => row(at(min, day), "win", { rule, xpBefore: xp - 10, xpAfter: xp });
+  const a = run([x("zones", 2000, 0), x("tower", 1900, 8), x("clams", 1900, 16), x("rainmaker", 1900, 24), x("zones", 2020, 0, 2), x("zones", 2010, 8, 2)]), v = (id: string) => a.get(id)!.value;
+  assertEquals([v("xmodes.b"), v("xpnew.b"), v("xdays.b"), v("xwins.b")], [1, 1, 2, 6]);
+});
+
+Deno.test("1.9.9, sessions: first, last, ahead, strong, unbeaten; the best of the 8, faces, mates, private sets swept", () => {
+  const s = (day: number, res: string) => [...res].map((c, i) => row(at(i * 6, day), c === "w" ? "win" : "loss"));
+  const a = run([...s(3, "www"), ...s(4, "wwwwl"), ...s(5, "lww"), ...s(6, "ww")]), v = (id: string) => a.get(id)!.value;
+  assertEquals([v("wstart.b"), v("wend.b"), v("posi.b"), v("strong.b"), v("unbeaten.b")], [2, 2, 3, 1, 1], "two matches are no session");
+  const p = [0, 8, 16].map((m) => row(at(m), "win", { mode: "private" })), b = run(p, { team: p.flatMap((r) => eight(r, "e", { kills: 9, paint: 5, specials: 0, specialId: "sp" })) }), n = (id: string) => b.get(id)!.value;
+  assertEquals([n("topk.b"), n("topp.b"), n("tops.b"), n("mate.b"), n("faces.b"), n("spec.b"), n("foew.b")], [3, 3, 0, 3, 4, 1, 1]);
+  assertEquals([n("privw.b"), n("setsw.b"), n("swept.b")], [3, 1, 1]);
 });
 
 Deno.test("gold medals add up for both steps", () => {

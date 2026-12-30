@@ -16,7 +16,7 @@ import { errorCard, loading, setStored } from "./views/states.js";
 import { startWith } from "./views/filterbar.js";
 import { matchesDoor } from "./views/matches_head.js";
 import { startGroup } from "./filter_modes.js";
-import { verdictOf } from "./views/health.js";
+import { SIGN_IN, verdictOf } from "./views/health.js";
 import { pauseFromAlerts } from "./views/pause.js";
 import { achPill } from "./ach_badge.js";
 import { followVoice } from "./voice_live.js";
@@ -634,7 +634,7 @@ function renderBanner() {
 
 /** One sentence on what is wrong, what can be done at once, and the page that explains. */
 function brokenBanner(v) {
-  const out = v === "signed_out";
+  const out = SIGN_IN.includes(v);
   return h("div", { class: ["banner", out ? null : "warn"], role: out ? "alert" : "status" },
     h("div", { class: "wrap" }, h("span", {}, `${t(`health.${v}.t`)}. ${t(`health.${v}.d`)}`),
       h("div", { class: "banner-acts" }, out ? h("a", { class: "btn-small", href: "#/welcome/again" }, t("status.reconnect")) : h("button", { type: "button", class: "btn-small", onClick: resyncNow }, t("common.retry")),

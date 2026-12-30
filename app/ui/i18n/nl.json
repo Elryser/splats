@@ -3586,6 +3586,306 @@
         "a": "Dubbelleven",
         "o": "Viervoudig meester",
         "d": "De hele hemel"
+      },
+      "sumk": {
+        "b": "Duizend treffers",
+        "a": "Vijfduizend treffers",
+        "o": "Onvermoeibare schutter",
+        "d": "Vloedgolf"
+      },
+      "suma": {
+        "b": "Helpende hand",
+        "a": "Open armen",
+        "o": "Steunpilaar",
+        "d": "Onbaatzuchtig"
+      },
+      "sums": {
+        "b": "Goed geladen",
+        "a": "Vuurwerkmaker",
+        "o": "Grote show",
+        "d": "Regen van specials"
+      },
+      "sump": {
+        "b": "Eerste emmer",
+        "a": "Huisschilder",
+        "o": "Stad overgeschilderd",
+        "d": "Oceaan van inkt"
+      },
+      "few": {
+        "b": "Goed verstopt",
+        "a": "Ongrijpbaar",
+        "o": "Gladde aal",
+        "d": "Dikke huid"
+      },
+      "calm": {
+        "b": "Vaste tred",
+        "a": "Evenwichtskunst",
+        "o": "Koorddanser",
+        "d": "Niets raakt"
+      },
+      "tenk": {
+        "b": "Tien uit tien",
+        "a": "Warme hand",
+        "o": "Jager",
+        "d": "Roofdier"
+      },
+      "ratio": {
+        "b": "De moeite waard",
+        "a": "Goede ruil",
+        "o": "Altijd winst",
+        "d": "Twee voor één"
+      },
+      "kos": {
+        "b": "Snel klaar",
+        "a": "Geen tijd te verliezen",
+        "o": "Mokerslag",
+        "d": "KO-meester"
+      },
+      "tripleg": {
+        "b": "Drie op drie",
+        "a": "Goudzoeker",
+        "o": "Goudmijn",
+        "d": "Kluis"
+      },
+      "topk": {
+        "b": "Bovenaan het bord",
+        "a": "Scherpschutter",
+        "o": "Hoofdact",
+        "d": "Schrik"
+      },
+      "topp": {
+        "b": "Grote roller",
+        "a": "Koning van de vloer",
+        "o": "Inkttapijt",
+        "d": "Alles jouw kleur"
+      },
+      "tops": {
+        "b": "Klaar om te lanceren",
+        "a": "Vuurwerk",
+        "o": "Grote finale",
+        "d": "Specialist"
+      },
+      "xwins": {
+        "b": "Binnen bij X",
+        "a": "Vaste gast in X",
+        "o": "X-veteraan",
+        "d": "Vijftienhonderd in X"
+      },
+      "xsets": {
+        "b": "Tien sets",
+        "a": "Vijftig sets",
+        "o": "Setverzamelaar",
+        "d": "Setfabriek"
+      },
+      "xmodes": {
+        "b": "Vier op één dag",
+        "a": "Vier seizoenen",
+        "o": "X-marathon",
+        "d": "Grand slam"
+      },
+      "xpnew": {
+        "b": "Nog hoger",
+        "a": "Bergbeklimmer",
+        "o": "Boven de wolken",
+        "d": "Stratosfeer"
+      },
+      "xdays": {
+        "b": "Seizoenkaart",
+        "a": "X-pijler",
+        "o": "Vaste bewoner",
+        "d": "Thuis in X"
+      },
+      "openw": {
+        "b": "Open deur",
+        "a": "Goede binnenkomst",
+        "o": "Goed gesetteld",
+        "d": "Meester van open"
+      },
+      "seriesw": {
+        "b": "In serie",
+        "a": "Aan de lopende band",
+        "o": "Lange serie",
+        "d": "Eindeloze serie"
+      },
+      "rankpts": {
+        "b": "Kleingeld",
+        "a": "Spaarpot",
+        "o": "Bankier",
+        "d": "Fortuin aan punten"
+      },
+      "openrun": {
+        "b": "Opgewarmd",
+        "a": "Meesterhand",
+        "o": "Deur ingetrapt",
+        "d": "Niets houdt je tegen"
+      },
+      "seriesrun": {
+        "b": "Twee aaneen",
+        "a": "Vier aaneen",
+        "o": "Zeven aaneen",
+        "d": "Twaalf aaneen"
+      },
+      "zonesw": {
+        "b": "Zonewacht",
+        "a": "Eigenaar",
+        "o": "Heer van de zones",
+        "d": "Verboden zone"
+      },
+      "towerw": {
+        "b": "Passagier",
+        "a": "Bestuurder",
+        "o": "Stationschef",
+        "d": "Verkeerstoren"
+      },
+      "rainw": {
+        "b": "Visser",
+        "a": "Drager",
+        "o": "Viskapitein",
+        "d": "Vissentemmer"
+      },
+      "clamsw": {
+        "b": "Raper",
+        "a": "Mooie mand",
+        "o": "Doelpuntenmaker",
+        "d": "Schelpenkoning"
+      },
+      "stagew": {
+        "b": "Favoriete hoek",
+        "a": "Veroverde wijk",
+        "o": "Burgemeester van de map",
+        "d": "Straat met jouw naam"
+      },
+      "tenmaps": {
+        "b": "Drie bakens",
+        "a": "Acht bakens",
+        "o": "Vijftien bakens",
+        "d": "Geograaf"
+      },
+      "deep": {
+        "b": "Twee ijzers in het vuur",
+        "a": "Gereedschapskist",
+        "o": "Tien klingen",
+        "d": "Twintig keer meester"
+      },
+      "spec": {
+        "b": "Vijf specials",
+        "a": "Negen specials",
+        "o": "Groot repertoire",
+        "d": "Bijna allemaal"
+      },
+      "foew": {
+        "b": "Goed op de hoogte",
+        "a": "Niets onbekend",
+        "o": "Encyclopedie",
+        "d": "Alles gezien, alles verslagen"
+      },
+      "days": {
+        "b": "Tien dagen",
+        "a": "Vijftig dagen",
+        "o": "Honderdvijftig dagen",
+        "d": "Een jaar spelen"
+      },
+      "wstart": {
+        "b": "Goede been",
+        "a": "Goed uit bed",
+        "o": "Winnende start",
+        "d": "Perfect ontwaken"
+      },
+      "wend": {
+        "b": "Mooi vertrek",
+        "a": "Laatste woord",
+        "o": "Goede afloop",
+        "d": "Altijd het laatste woord"
+      },
+      "posi": {
+        "b": "Positieve balans",
+        "a": "Aan de goede kant",
+        "o": "Vaste grond",
+        "d": "Blije boekhouder"
+      },
+      "strong": {
+        "b": "Topavond",
+        "a": "In de wolken",
+        "o": "Overheersing",
+        "d": "Buitengewoon"
+      },
+      "unbeaten": {
+        "b": "Vlekkeloos",
+        "a": "Schone dag",
+        "o": "Ongeslagen",
+        "d": "Onverslaanbaar"
+      },
+      "weekend": {
+        "b": "Zaterdagavond",
+        "a": "Druk weekend",
+        "o": "Twee heilige dagen",
+        "d": "Weekendkrijger"
+      },
+      "morning": {
+        "b": "Vroege vogel",
+        "a": "Koffie en inkt",
+        "o": "Als eerste op",
+        "d": "Ochtendhaan"
+      },
+      "privw": {
+        "b": "Onder ons",
+        "a": "Goed ingespeeld",
+        "o": "Hechte kleedkamer",
+        "d": "Driehonderd privé"
+      },
+      "setsw": {
+        "b": "Set op zak",
+        "a": "Tien teamsets",
+        "o": "Gevreesd team",
+        "d": "Dynastie"
+      },
+      "swept": {
+        "b": "Schoongeveegd",
+        "a": "Grote schoonmaak",
+        "o": "Niets over",
+        "d": "Schone lei"
+      },
+      "mate": {
+        "b": "Goed duo",
+        "a": "Handlangers",
+        "o": "Inktbroeders",
+        "d": "Zelfde shirt"
+      },
+      "faces": {
+        "b": "Honderd gezichten",
+        "a": "Veel volk",
+        "o": "Menigte",
+        "d": "Hele stad"
+      },
+      "back": {
+        "b": "Direct antwoord",
+        "a": "Hoofd omhoog",
+        "o": "Stalen kop",
+        "d": "Nog steeds overeind"
+      },
+      "close": {
+        "b": "Aan een draadje",
+        "a": "Zenuwslopend",
+        "o": "Sterk hart",
+        "d": "Fotofinish"
+      },
+      "same": {
+        "b": "Zelfde plek",
+        "a": "Geen twee keer",
+        "o": "Les geleerd",
+        "d": "Terug op de plek"
+      },
+      "turfw": {
+        "b": "Buurt",
+        "a": "Goede buur",
+        "o": "Veroverd gebied",
+        "d": "Rijk"
+      },
+      "over": {
+        "b": "Extra tijd",
+        "a": "Laatste seconde",
+        "o": "Nooit voorbij",
+        "d": "Heer van de tijd"
       }
     },
     "d": {
@@ -3651,7 +3951,57 @@
       "stars5One": "Een wapen naar 5★ brengen",
       "stars5": "{n} wapens naar 5★ brengen",
       "stars10One": "Een wapen naar 10★ brengen",
-      "stars10": "{n} wapens naar 10★ brengen"
+      "stars10": "{n} wapens naar 10★ brengen",
+      "sumk": "Maak in totaal {n} splats",
+      "suma": "Geef in totaal {n} assists",
+      "sums": "Gebruik in totaal {n} specials",
+      "sump": "Kleur in totaal {n} punten",
+      "few": "Win {n} matches met hooguit 2 keer dood",
+      "calm": "Speel {n} matches op rij met hooguit 5 keer dood",
+      "tenk": "Maak 10 of meer splats in {n} matches",
+      "ratio": "Eindig {n} matches met twee keer zoveel splats als keer dood (minstens 5)",
+      "kos": "Win {n} matches met een KO",
+      "tripleg": "Verdien 3 gouden medailles in {n} matches",
+      "topk": "Maak de meeste splats van alle 8 spelers in {n} matches",
+      "topp": "Kleur meer dan de 7 andere spelers in {n} matches",
+      "tops": "Gebruik de meeste specials van alle 8 spelers in {n} matches",
+      "xwins": "Win {n} X-gevechten",
+      "xsets": "Win {n} X-sets",
+      "xmodes": "Speel {n} keer alle 4 modi in X-gevecht op dezelfde dag",
+      "xpnew": "Verbeter {n} keer je XP-record in een modus",
+      "xdays": "Speel X-gevechten op {n} verschillende dagen",
+      "openw": "Win {n} matches in Chaos (open)",
+      "seriesw": "Win {n} matches in Chaos (sessie)",
+      "rankpts": "Verdien {n} rangpunten in Chaos (open)",
+      "openrun": "Win {n} matches op rij in Chaos (open)",
+      "seriesrun": "Haal {n} series op rij",
+      "zonesw": "Win {n} matches in Spetterzone",
+      "towerw": "Win {n} matches in Torentwist",
+      "rainw": "Win {n} matches in Bazookarper",
+      "clamsw": "Win {n} matches in Schelpenstrijd",
+      "stagew": "Win {n} matches op dezelfde map",
+      "tenmaps": "Win 10 matches op {n} maps",
+      "deep": "Win 20 matches met {n} wapens",
+      "spec": "Win met {n} verschillende specials",
+      "foew": "Versla {n} verschillende wapens",
+      "days": "Speel op {n} verschillende dagen",
+      "wstart": "Begin {n} sessies met een zege",
+      "wend": "Eindig {n} sessies met een zege",
+      "posi": "Eindig {n} sessies met meer zeges dan nederlagen",
+      "strong": "Eindig {n} sessies met 70% zeges of meer (minstens 5 matches)",
+      "unbeaten": "Eindig {n} sessies zonder nederlaag (minstens 3 matches)",
+      "weekend": "Win {n} matches in het weekend",
+      "morning": "Win {n} matches voor de middag",
+      "privw": "Win {n} privégevechten",
+      "setsw": "Win {n} privésets",
+      "swept": "Win {n} privésets zonder een map te verliezen",
+      "mate": "Win {n} matches met dezelfde teamgenoot",
+      "faces": "Speel tegen {n} verschillende spelers",
+      "back": "Win {n} keer meteen na een nederlaag",
+      "close": "Win {n} ranglijstmatches met hooguit 5 punten verschil",
+      "same": "Win {n} keer op de map waar je net verloor",
+      "turfw": "Win {n} matches in Grondoorlog",
+      "over": "Win {n} ranglijstmatches in de verlenging"
     },
     "s": {
       "alive": {
@@ -4926,7 +5276,28 @@
     "msg": "SPLATS {v} haalt mijn potjes niet meer op sinds {since}. Er staat: \"{title}\". Technische melding: {error}",
     "copy": "Bericht kopiëren",
     "dayOne": "In jouw tempo duurt het nog ongeveer een dag voordat het er vergeet.",
-    "row": "Kijk of Nintendo antwoordt en waarom er potjes ontbreken."
+    "row": "Kijk of Nintendo antwoordt en waarom er potjes ontbreken.",
+    "refused": {
+      "t": "Nintendo weigert dit account",
+      "w": "Inloggen is hiermee nog nooit gelukt. Meestal is het niet het account dat Splatoon 3 speelt.",
+      "d": "Log in met het Nintendo-account van je Switch."
+    },
+    "not_linked": {
+      "t": "Dit account is aan geen enkele Switch gekoppeld",
+      "w": "Je hebt vast nog een ander Nintendo-account: dat van je console.",
+      "d": "Log in met het account van je Switch. Je ziet het op de console bij je gebruikersinstellingen."
+    },
+    "membership": {
+      "t": "Het onlinelidmaatschap ontbreekt",
+      "w": "Nintendo vraagt Nintendo Switch Online op dit account.",
+      "d": "Controleer je lidmaatschap, of log in met het account dat het heeft."
+    },
+    "wait": {
+      "t": "Te veel pogingen achter elkaar",
+      "w": "nxapi, dat de verbindingen met Nintendo ondertekent, vraagt om even te wachten. Met je account is niets mis.",
+      "d": "Log niet opnieuw in: SPLATS probeert het zelf over ongeveer een kwartier."
+    },
+    "msgNever": "SPLATS {v} heeft mijn potjes nog nooit opgehaald. Er staat: \"{title}\". Technische melding: {error}"
   },
   "mini": {
     "title": "Klein venster",

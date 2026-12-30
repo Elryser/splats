@@ -447,7 +447,9 @@ export async function getGToken(
       `Nintendo ${path} response`,
     );
     if (data.status !== 0 || !data.result) {
-      throw new Error(`Nintendo ${path} rejected authentication.`);
+      // SPLATS: Nintendo's own code says why (9407: no console, 9450: no membership, 9511: maintenance…).
+      const code = Number.isInteger(data.status) ? ` (${data.status})` : "";
+      throw new Error(`Nintendo ${path} rejected authentication${code}.`);
     }
     return data.result;
   }
