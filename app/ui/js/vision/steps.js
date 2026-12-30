@@ -65,6 +65,8 @@ function corners({ a }) {
   return Float32Array.from(out);
 }
 
+/** Further than that from the lean of a line, in radians, a tilt gets nothing from it. */
+const NEAR_LEAN = Math.sqrt(6 / 900);
 const LOW = -32, HIGH = 66, TILTS = Array.from({ length: HIGH - LOW + 1 }, (_, i) => Math.tan(((LOW + i) * Math.PI) / 180));
 /**
  * How far the eye looks down, from the upright lines of the scenery alone: walls, posts and crates all point at the place right under the eye, and the further
@@ -94,8 +96,17 @@ export function plumb({ a: sharp }) {
       if (whole < 0.86 * (xx + yy) || xx < 1.6 * yy) continue;
       const lean = -0.5 * Math.atan2(2 * xy, xx - yy), dx = x - CX, dy = y - CY, w = Math.min(1, Math.abs(dx) / 75) * Math.min(1, xx / 20000 + 0.3);
       n++;
-      for (let k = 0; k < TILTS.length; k++) {
-        const e = lean - Math.atan2(-dx * TILTS[k], LENS - dy * TILTS[k]), d = e * e * 900;
+      // The lean goes one way as the eye looks further down: only the tilts around the one that has it are asked.
+      const up = dx > 0, at = (/** @type {number} */ k) => lean - Math.atan2(-dx * TILTS[k], LENS - dy * TILTS[k]);
+      let lo = 0, hi = TILTS.length;
+      while (lo < hi) {
+        const k = (lo + hi) >> 1, e = at(k);
+        if (up ? e < -NEAR_LEAN : e > NEAR_LEAN) lo = k + 1;
+        else hi = k;
+      }
+      for (let k = lo; k < TILTS.length; k++) {
+        const e = at(k), d = e * e * 900;
+        if (up ? e > NEAR_LEAN : e < -NEAR_LEAN) break;
         if (d < 6) votes[k] += w / (1 + d * d);
       }
     }
@@ -120,7 +131,10 @@ export function level({ a: sharp }, tilt, lens = 1) {
   for (let i = 1; i < soft.length - 1; i++) soft[i] = (sharp[i - 1] + sharp[i + 1] + 2 * sharp[i]) / 4;
   for (let i = W; i < a.length - W; i++) a[i] = (soft[i - W] + soft[i + W] + 2 * soft[i]) / 4;
   const force = new Float32Array(W * H);
-  for (let y = 2; y < H - 2; y++) for (let x = 2, i = y * W + 2; x < W - 2; x++, i++) force[i] = Math.hypot(a[i + 1] - a[i - 1], a[i + W] - a[i - W]);
+  for (let y = 2; y < H - 2; y++) for (let x = 2, i = y * W + 2; x < W - 2; x++, i++) {
+    const p = a[i + 1] - a[i - 1], q = a[i + W] - a[i - W];
+    force[i] = Math.sqrt(p * p + q * q);
+  }
   // Where a line that runs so meets the line of the sky.
   const run = (x, y, u, v) => Math.abs(v) < 1e-4 ? (u * v >= 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan(((x + ((top - y) * u) / v) * c) / f);
   for (let y = 10; y < H - 10; y++) {
@@ -152,13 +166,26 @@ export function level({ a: sharp }, tilt, lens = 1) {
 /** The slide of the whole picture, on the smallest one: where most of the top of it went. @returns {[number, number]} in pixels of the biggest */
 function slide(A, B) {
   const { w, h, a } = A[LEVELS - 1], b = B[LEVELS - 1].a, top = 7, end = h - 9;
-  let best = Infinity, sx = 0, sy = 0;
+  /** How much the two differ once moved by that; no more is asked as soon as it is above `most`. */
+  const differ = (/** @type {number} */ dx, /** @type {number} */ dy, /** @type {number} */ most) => {
+    const y0 = Math.max(top, -dy), y1 = Math.min(end, h - dy), x0 = Math.max(1, -dx), x1 = Math.min(w - 1, w - dx), n = Math.max(0, y1 - y0) * Math.max(0, Math.ceil((x1 - x0) / 2)), far = 0.02 * Math.sqrt(dx * dx + dy * dy);
+    if (n < 260) return Infinity;
+    let s = 0;
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0, i = y * w + x, j = (y + dy) * w + x + dx; x < x1; x += 2, i += 2, j += 2) {
+        const d = Math.abs(a[i] - b[j]);
+        s += d < 40 ? d : 40;
+      }
+      if (s > (most - far) * n) return Infinity;
+    }
+    return s / n + far;
+  };
+  // Most pictures hardly move from the one before: that is what the others have to beat.
+  let best = Infinity, sx = 0, sy = 0, most = differ(0, 0, Infinity) + 1e-9;
   for (let dy = -7; dy <= 7; dy++) {
     for (let dx = -26; dx <= 26; dx++) {
-      let s = 0, n = 0;
-      for (let y = Math.max(top, -dy); y < Math.min(end, h - dy); y += 1) for (let x = Math.max(1, -dx), i = y * w + x, j = (y + dy) * w + x + dx; x < Math.min(w - 1, w - dx); x += 2, i += 2, j += 2) s += Math.min(40, Math.abs(a[i] - b[j])), n++;
-      const m = n < 260 ? Infinity : s / n + 0.02 * Math.hypot(dx, dy);
-      if (m < best) best = m, sx = dx, sy = dy;
+      const m = differ(dx, dy, most);
+      if (m < best) best = most = m, sx = dx, sy = dy;
     }
   }
   return [sx * 8, sy * 8];
@@ -248,7 +275,7 @@ function left(px, py, qx, qy, m, T1, r) {
   goes(px, py, m, T1);
   r[0] = qx - out[0], r[1] = qy - out[1];
   let ex = out[0] - out[2], ey = out[1] - out[3];
-  const wx = qx - out[2], wy = qy - out[3], l = Math.hypot(ex, ey);
+  const wx = qx - out[2], wy = qy - out[3], l = Math.sqrt(ex * ex + ey * ey);
   if (l < 1e-4) r[2] = wx, r[3] = wy;
   else {
     ex /= l, ey /= l;

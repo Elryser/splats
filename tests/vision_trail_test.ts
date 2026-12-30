@@ -108,3 +108,15 @@ Deno.test("the longer nothing says where they are, the wider it may be", () => {
   const { steps } = walk([...ROUTE, ...[...ROUTE].reverse(), ...ROUTE], 0), trail = packed(trailOf({ ground: g, base, centre, lives: [[0, 400]], steps })), at = [2, 14, 38].map((t) => onTrail(trail, t)?.wide ?? NaN);
   assert(at[0] < 32 && at[1] > 40 && at[2] > 40, at.map((v) => v.toFixed(0)).join(" < "));
 });
+Deno.test("a match that goes on: asked again each second, the way is the same as asked at once, and only its new steps are worked out (1.9.8)", () => {
+  const { steps, way } = walk([...ROUTE, ...[...ROUTE].reverse(), ...ROUTE], 0), end = way.at(-1)!, cross = { t: end.t + 0.1, x: end.x / u, y: end.y / u, look: null, wide: 1, fan: 3 };
+  /** What is known after so many steps; on a plan of its own, nothing is known from before. */
+  const ask = (n: number, ground: typeof g, o = {}) => packed(trailOf({ ground, base, centre, lives: [[0, steps[n - 1].t]], steps: steps.slice(0, n), ...o })), all = steps.length, cuts = Array.from({ length: 40 }, (_, i) => Math.round(all * (i + 1) / 40));
+  const a = performance.now(), want = cuts.map((n) => ask(n, { ...g })), b = performance.now(), mine = { ...g }, got = cuts.map((n) => ask(n, mine)), c = performance.now();
+  assertEquals(got, want);
+  assert(c - b < (b - a) / 2, `${Math.round(c - b)} ms, and ${Math.round(b - a)} for each of them from the start`);
+  // The last steps were none (the map was opening), then the match goes on; and where they fell weighs on the whole way, without changing what comes after.
+  assertEquals(ask(all - 30, mine), ask(all - 30, { ...g }));
+  assertEquals(ask(all, mine, { known: [cross] }), ask(all, { ...g }, { known: [cross] }));
+  assertEquals(ask(all, mine), want.at(-1));
+});

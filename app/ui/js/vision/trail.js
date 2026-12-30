@@ -146,7 +146,7 @@ class Guesses {
     this.#keep(null);
   }
   #keep(from) {
-    this.all.push({ x: this.x.slice(), y: this.y.slice(), a: this.a.slice(), from });
+    this.all.push({ x: this.x.slice(), y: this.y.slice(), c: this.a.map(Math.cos), s: this.a.map(Math.sin), from });
   }
   /** @param {Leg} l @param {Float32Array | null} north */
   leg(l, north) {
@@ -172,40 +172,69 @@ class Guesses {
     }
     return from;
   }
-  /** What is known at the end counts for the whole way. @param {Known} k @returns {boolean} whether enough of the guesses came there at all */
+  /** What is known at the end counts for the whole way. @param {Known} k @returns {Float64Array | null} what each guess is worth then; null when too few of them came there at all */
   meet(k) {
-    const best = this.where(), far = Array.from(this.x, (x, i) => ({ d: k.places ? Math.min(...k.places.map((p) => Math.hypot(x - p.x, this.y[i] - p.y))) : Math.hypot(x - k.x, this.y[i] - k.y), w: this.w[i] })).sort((a, b) => a.d - b.d);
+    const now = /** @type {any} */ (this.all.at(-1)), best = this.where(now.x, now.y, now.c, now.s), far = Array.from(this.x, (x, i) => ({ d: k.places ? Math.min(...k.places.map((p) => Math.hypot(x - p.x, this.y[i] - p.y))) : Math.hypot(x - k.x, this.y[i] - k.y), w: this.w[i] })).sort((a, b) => a.d - b.d);
     let sum = 0, miss = 0;
     for (const f of far) if (miss = f.d, (sum += f.w) >= FEW) break;
-    if (miss > ASTRAY) return false;
+    if (miss > ASTRAY) return null;
     // One of several places: whichever they came to.
-    if (k.places) return true;
+    if (k.places) return this.w;
     const wide = Math.max(k.wide, 0.35 * miss, 0.4 * best.wide), fan = Math.max(k.fan, 0.3);
+    const w = this.w.slice();
     let s = 0;
     for (let i = 0; i < MANY; i++) {
       const d = ((this.x[i] - k.x) ** 2 + (this.y[i] - k.y) ** 2) / (2 * wide * wide), t = k.look === null ? 0 : Math.atan2(Math.sin(this.a[i] - k.look), Math.cos(this.a[i] - k.look));
-      s += this.w[i] *= Math.exp(-Math.min(60, d + (t * t) / (2 * fan * fan)));
+      s += w[i] *= Math.exp(-Math.min(60, d + (t * t) / (2 * fan * fan)));
     }
-    for (let i = 0; i < MANY; i++) this.w[i] /= s || 1;
-    return true;
+    for (let i = 0; i < MANY; i++) w[i] /= s || 1;
+    return w;
   }
-  where(x = this.x, y = this.y, a = this.a, w = this.w) {
-    let mx = 0, my = 0, c = 0, s = 0, v = 0;
-    for (let i = 0; i < MANY; i++) mx += w[i] * x[i], my += w[i] * y[i], c += w[i] * Math.cos(a[i]), s += w[i] * Math.sin(a[i]);
+  /** Where they are together: their places, and their looks by cosine and sine. */
+  where(x, y, c, s, w = this.w) {
+    let mx = 0, my = 0, mc = 0, ms = 0, v = 0;
+    for (let i = 0; i < MANY; i++) mx += w[i] * x[i], my += w[i] * y[i], mc += w[i] * c[i], ms += w[i] * s[i];
     for (let i = 0; i < MANY; i++) v += w[i] * ((x[i] - mx) ** 2 + (y[i] - my) ** 2);
-    return { x: mx, y: my, look: Math.atan2(s, c), wide: Math.sqrt(v) };
+    return { x: mx, y: my, look: Math.atan2(ms, mc), wide: Math.sqrt(v) };
   }
-  /** The way of the guesses that are left, leg by leg, in the order they were made. */
-  way() {
-    const out = [], x = new Float64Array(MANY), y = new Float64Array(MANY), a = new Float64Array(MANY), at = Int32Array.from({ length: MANY }, (_, i) => i);
+  /** The way of the guesses that are left, leg by leg, in the order they were made. @param {Float64Array} w what each one is worth */
+  way(w = this.w) {
+    const out = [], [x, y, c, s] = Array.from({ length: 4 }, () => new Float64Array(MANY)), at = Int32Array.from({ length: MANY }, (_, i) => i);
     for (let k = this.all.length - 1; k >= 0; k--) {
       const l = this.all[k];
-      for (let i = 0; i < MANY; i++) x[i] = l.x[at[i]], y[i] = l.y[at[i]], a[i] = l.a[at[i]];
-      out.push(this.where(x, y, a));
+      for (let i = 0; i < MANY; i++) {
+        const j = at[i];
+        x[i] = l.x[j], y[i] = l.y[j], c[i] = l.c[j], s[i] = l.s[j];
+      }
+      out.push(this.where(x, y, c, s, w));
       if (l.from) for (let i = 0; i < MANY; i++) at[i] = l.from[at[i]];
     }
     return out.reverse();
   }
+}
+
+/** The last ways worked out on each plan: a match that goes on asks for the same one again each second, with a few more legs (1.9.8). @type {WeakMap<object, { key: string, legs: Leg[], q: Guesses }[]>} */
+const going = new WeakMap(), KEPT = 4;
+/** What the lines of a picture say of each look, asked once. @type {WeakMap<Float32Array, { g: object, says: Float32Array | null }>} */
+const heard = new WeakMap();
+function northOf(g, /** @type {Leg | undefined} */ leg) {
+  if (!leg?.ways) return null;
+  let had = heard.get(leg.ways);
+  if (had?.g !== g) heard.set(leg.ways, had = { g, says: compass(g, leg.ways) });
+  return had.says;
+}
+const same = (/** @type {Leg} */ a, /** @type {Leg} */ b) => a.t === b.t && a.dt === b.dt && a.turn === b.turn && a.right === b.right && a.ahead === b.ahead;
+/** The guesses that went through these legs from there, or back from there: taken up where they were left when it is the same way with more legs. @param {Leg[]} legs @param {Known} start @param {boolean} back */
+function guesses(g, legs, start, back) {
+  const order = back ? [...legs].reverse() : legs, key = `${back}|${JSON.stringify(start)}`, list = going.get(g) ?? [], at = list.findIndex((e) => e.key === key && (back ? e.legs.length === order.length : e.legs.length <= order.length) && e.legs.every((l, i) => same(l, order[i])));
+  const [e] = at < 0 ? [{ key, legs: /** @type {Leg[]} */ ([]), q: new Guesses(g, start, back, 11) }] : list.splice(at, 1);
+  for (let i = e.legs.length; i < order.length; i++) {
+    // Seen from its end, a leg begins where the one before it ends: so do its lines.
+    e.q.leg(order[i], northOf(g, back ? order[i + 1] : order[i]));
+    e.legs.push(order[i]);
+  }
+  going.set(g, [e, ...list].slice(0, KEPT));
+  return e.q;
 }
 
 /** @typedef {{ t: number, x: number, y: number, look: number, wide: number }} Place `wide`: how far off it may be, in units */
@@ -215,21 +244,16 @@ class Guesses {
  */
 export function wayBetween(g, legs, from, to) {
   if (!legs.length || (!from && !to)) return [];
-  const t0 = legs[0].t - legs[0].dt, times = [t0, ...legs.map((l) => l.t)], north = legs.map((l) => (l.ways ? compass(g, l.ways) : null)), go = (start, back) => {
-    const q = new Guesses(g, start, back, 11);
-    (back ? [...legs.keys()].reverse() : [...legs.keys()]).forEach((i) => q.leg(legs[i], back ? north[i - 1] ?? null : north[i]));
-    return q;
-  };
+  const t0 = legs[0].t - legs[0].dt, times = [t0, ...legs.map((l) => l.t)];
   let ahead = null, back = null;
   if (from) {
-    const q = go(from, false);
+    const q = guesses(g, legs, from, false), w = to ? q.meet(to) : q.w;
     // They never came to where they were seen: it did not begin there (1.9.8).
-    if (!to || q.meet(to)) ahead = q.way();
+    if (w) ahead = q.way(w);
   }
   if (to) {
-    const q = go(to, true);
-    if (ahead && from) q.meet(from);
-    back = q.way().reverse();
+    const q = guesses(g, legs, to, true);
+    back = q.way((ahead && from && q.meet(from)) || q.w).reverse();
   }
   return times.map((t, i) => {
     const a = ahead?.[i], b = back?.[i];

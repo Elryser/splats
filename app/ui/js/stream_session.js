@@ -8,7 +8,7 @@ import { Above } from "./vision/above.js";
 import { planIndex, shapesOf, stageIdOf, stageNames } from "./plans.js";
 import { LiveSpots } from "./vision/live_spots.js";
 import { shapeOf } from "./vision/open_map.js";
-import { Steps } from "./vision/steps.js";
+import { FarSteps } from "./vision/far_steps.js";
 import { StageName } from "./vision/stage_name.js";
 import { StreamReader } from "./stream_reader.js";
 import { filmOfAny, isTurf, ruleSeen } from "./vision/watcher.js";
@@ -62,7 +62,7 @@ function noteMatch(m, raw, w, r) {
   if (noted.of === m && (now === noted.told ? len - noted.at < 60 : len - noted.at < 2)) return;
   noted = { of: m, at: len, told: now };
   const counts = c.film.counts?.map((l) => l?.at(-1)?.[1] ?? null) ?? null, spots = Object.entries(c.trails ?? {}).map(([k, l]) => `${k}:${l.length}`).join(" ");
-  note("match", { n: w.done.length, len, ...known, counts, down: c.film.down.flat().length, seen: c.film.check.covered, light: w.light.was ?? null, spots, look: Math.round(r.spent * 1000), step: Math.round(where.cost) });
+  note("match", { n: w.done.length, len, ...known, counts, down: c.film.down.flat().length, seen: c.film.check.covered, light: w.light.was ?? null, spots, look: Math.round(r.spent * 1000), step: Math.round(eye?.cost ?? 0) });
 }
 const watchers = new Set();
 const tell = () => watchers.forEach((fn) => fn(session));
@@ -104,6 +104,8 @@ function ended() {
   timers = [];
   session.cur = session.next = null;
   session.reader = null;
+  eye?.end();
+  eye = null;
   note("stop");
   sendJournal();
   tell();
@@ -231,14 +233,16 @@ async function follow() {
 }
 
 // ---- where everybody is (1.9.8): the map each time it is open on the picture, and the way of whoever is followed in between
-/** Seconds of the match between two questions about whose eyes these are; how long one step of the way may take, in milliseconds, for the page to stay quick; how many opened maps the plan does not fit before the stage is
- * looked for again. */
-const WHOSE = 4, SLOW = 34, UNFIT = 3;
-/** @type {{ of: any, spots: LiveSpots, who: number | null, asked: number, eye: Steps, cost: number, last: number, veil: boolean, unfit: number, shots: { px: Uint8ClampedArray, t: number }[] }} `shots`: the
- * last opened maps, for when the stage is known */
+/** Seconds of the match between two questions about whose eyes these are; how many opened maps the plan does not fit before the stage is looked for again. */
+const WHOSE = 4, UNFIT = 3;
+/** The way of whoever is followed, worked out next to the page. @type {FarSteps | null} */
+let eye = null;
+/** @type {{ of: any, spots: LiveSpots, who: number | null, asked: number, last: number, veil: boolean, unfit: number, shots: { px: Uint8ClampedArray, t: number }[] }} `shots`: the last opened maps, for when the
+ * stage is known */
 let where = nowhere(null);
 function nowhere(of) {
-  return { of, spots: new LiveSpots(), who: null, asked: -99, eye: new Steps(), cost: 0, last: -9, veil: true, unfit: 0, shots: [] };
+  eye?.fresh();
+  return { of, spots: new LiveSpots(), who: null, asked: -99, last: -9, veil: true, unfit: 0, shots: [] };
 }
 /** Every stage as it is on the opened map, by mode. @type {Map<string, Promise<any[]>>} */
 const stages = new Map();
@@ -272,7 +276,7 @@ function places(m, raw, made, rule, no, turf) {
     spots.on(p);
     for (const { px, t } of mine.shots.splice(0)) await spots.open(px, t, rest);
   }).catch((e) => console.error("the plan of the stage was not used", e));
-  if (session.reader) session.reader.stepping = mine.who !== null && !!spots.plan && mine.cost < SLOW;
+  if (session.reader) session.reader.stepping = mine.who !== null && !!spots.plan && (!eye?.here || eye.free);
   return { place: mine.who, trails: spots.trails() };
 }
 /** The map is open on the picture. @param {Uint8ClampedArray} px @param {number} m seconds from the clock's 0:00 */
@@ -296,23 +300,23 @@ async function opened(px, m) {
     console.error("the opened map was not read", e);
   }
 }
-/** One small picture of the match, or none while the clock is hidden. @param {Uint8ClampedArray | null} px @param {number} m */
+/** One small picture of the match, or none while the clock is hidden. @param {Uint8ClampedArray<ArrayBuffer> | null} px @param {number} m */
 function stepped(px, m) {
   const c = session.cur, mine = where;
   if (!c || mine.who === null) return;
-  const t = m + c.L;
+  const far = eye ??= new FarSteps(), t = m + c.L;
   if (!px) {
-    if (!mine.veil) mine.spots.hidden(t), mine.eye.cut();
+    if (!mine.veil) far.after(() => mine.spots.hidden(t)), far.cut();
     mine.veil = true;
     return;
   }
-  // Moved in the video, or a moment without a picture.
-  if (t <= mine.last || t - mine.last > 0.4) mine.eye.cut();
   mine.veil = false;
+  // Those before are still being worked out: this one is let go.
+  if (!far.free) return;
+  // Moved in the video, or a moment without a picture.
+  if (t <= mine.last || t - mine.last > 0.4) far.cut();
   mine.last = t;
-  const from = performance.now(), s = mine.eye.next(t, px);
-  mine.cost += (performance.now() - from - mine.cost) * 0.05;
-  if (s) mine.spots.step(s);
+  far.next(t, px).then((s) => s && mine.spots.step(s));
 }
 
 /** The stage of each match seen, told by the views from above; one picture at a time. @type {Above[]} */
