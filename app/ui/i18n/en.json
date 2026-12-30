@@ -6183,7 +6183,7 @@
     "which": "On which map?",
     "follow": "Follow whoever films on the plan",
     "following": "Following the way from the picture: {p}%",
-    "followed": "Way read in the picture, with the map closed: {who}. It is right to within a line of the practice range. Splatted players appear where they fall. Add another player's video to follow them too.",
+    "followed": "Way read in the picture, with the map closed: {who}. It is an estimate: a circle shows roughly how far around they may be. Splatted players appear where they fall. Add another player's video to follow them too.",
     "noFollow": "The way could not be followed in this video.",
     "whole": "The whole way"
   },
@@ -6346,7 +6346,7 @@
   },
   "where": {
     "title": "Where they are",
-    "help": "The others are where the map showed them, each time it is open on the screen. The followed player moves along with the scenery: the circle shows how far around they may be. A pale mark is a moment old, a cross shows where somebody has just been splatted.",
+    "help": "The others are where the map showed them, each time it is open on the screen. The followed player moves along with the scenery: the circle shows roughly how far around they may be. A pale mark is a moment old, a cross shows where somebody has just been splatted.",
     "wait": "The plan comes as soon as the stage and the mode are known.",
     "none": "Nobody has been seen yet: the map has not been open on the screen.",
     "around": "Around {name}",

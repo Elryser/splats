@@ -6183,7 +6183,7 @@
     "which": "Welche Arena?",
     "follow": "Wer filmt, auf dem Plan verfolgen",
     "following": "Weg wird aus dem Bild verfolgt: {p} %",
-    "followed": "Weg aus dem Bild gelesen, ohne offene Karte: {who}. Er stimmt auf etwa eine Linie des Schießstands. Erledigte erscheinen dort, wo sie fallen. Mit dem Video einer weiteren Person folgst du auch ihr.",
+    "followed": "Weg aus dem Bild gelesen, ohne offene Karte: {who}. Das ist eine Schätzung: Ein Kreis zeigt ungefähr, wie weit daneben es sein kann. Erledigte erscheinen dort, wo sie fallen. Mit dem Video einer weiteren Person folgst du auch ihr.",
     "noFollow": "In diesem Video ließ sich der Weg nicht verfolgen.",
     "whole": "Der ganze Weg"
   },
@@ -6346,7 +6346,7 @@
   },
   "where": {
     "title": "Wo sie sind",
-    "help": "Die anderen sind dort, wo die Karte sie gezeigt hat, jedes Mal wenn sie zu sehen ist. Wem man folgt, der wird nach der Umgebung gesetzt: Der Kreis zeigt, wie weit daneben er sein kann. Eine blasse Marke ist schon etwas älter, ein Kreuz zeigt, wo gerade jemand erledigt wurde.",
+    "help": "Die anderen sind dort, wo die Karte sie gezeigt hat, jedes Mal wenn sie zu sehen ist. Wem man folgt, der wird nach der Umgebung gesetzt: Der Kreis zeigt ungefähr, wie weit daneben er sein kann. Eine blasse Marke ist schon etwas älter, ein Kreuz zeigt, wo gerade jemand erledigt wurde.",
     "wait": "Der Plan kommt, sobald Arena und Modus erkannt sind.",
     "none": "Noch niemand gesehen: Die Karte war noch nicht zu sehen.",
     "around": "Rund um {name}",

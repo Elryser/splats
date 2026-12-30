@@ -37,3 +37,9 @@ Deno.test("nothing is said where nobody was followed", () => {
   const w = whereabouts(null, PLAN, film([[50, 58]]), 0);
   assertEquals([w.sec, w.falls, placeFindings(w, "back")], [0, [], []]);
 });
+Deno.test("a place that may be anywhere is not a place: neither time spent there nor a death (1.9.8)", () => {
+  const wide = (l: number[][], w: number) => l.flatMap(([t, x, y]) => [t * 10, x * 10, y * 10, 0, w * 10]), go = (w: number) => [wide([[0, 100, 200], [10, 400, 200], [118, 620, 230]], w)];
+  const of = (w: number) => { const x = whereabouts(go(w), PLAN, film([[118, 126]]), 0); return [x.sec > 60, x.falls.length]; };
+  // Two lines off is good enough for thirds of the stage; four are not, and a death wants more.
+  assertEquals([of(10), of(60), of(90)], [[true, 1], [true, 0], [false, 0]]);
+});

@@ -6183,7 +6183,7 @@
     "which": "¿En qué mapa?",
     "follow": "Seguir en el plano a quien graba",
     "following": "Siguiendo el recorrido por la imagen: {p} %",
-    "followed": "Recorrido leído en la imagen, con el mapa cerrado: {who}. Es exacto a una línea del campo de tiro. Los eliminados aparecen donde caen. Añade el vídeo de otra persona para seguirla también.",
+    "followed": "Recorrido leído en la imagen, con el mapa cerrado: {who}. Es una estimación: un círculo muestra más o menos hasta dónde puede estar. Los eliminados aparecen donde caen. Añade el vídeo de otra persona para seguirla también.",
     "noFollow": "No se pudo seguir el recorrido en este vídeo.",
     "whole": "Todo el recorrido"
   },
@@ -6346,7 +6346,7 @@
   },
   "where": {
     "title": "Dónde están",
-    "help": "Los demás están donde el mapa los mostró, cada vez que se abre en pantalla. El jugador seguido avanza según el escenario: el círculo muestra hasta dónde puede estar. Una marca pálida es de hace un momento, una cruz muestra dónde acaba de caer alguien.",
+    "help": "Los demás están donde el mapa los mostró, cada vez que se abre en pantalla. El jugador seguido avanza según el escenario: el círculo muestra más o menos hasta dónde puede estar. Una marca pálida es de hace un momento, una cruz muestra dónde acaba de caer alguien.",
     "wait": "El plano aparece en cuanto se reconocen el escenario y el modo.",
     "none": "Todavía no se ha visto a nadie: el mapa no se ha abierto en pantalla.",
     "around": "Alrededor de {name}",

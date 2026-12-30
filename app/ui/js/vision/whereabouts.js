@@ -1,6 +1,6 @@
 // Where a player spends a match and where they fall (1.9.6), from their way on the plan (trail.js) and the part they have in the team: a back line that
 // falls past the middle, a front line that stays home, three deaths in the same place, the same way out after each return. The way is an estimate, good
-// to about one line of the range: only what is much larger than that is said.
+// to about two lines of the range: only what is larger than that is said.
 import { livesOf, onTrail } from "./trail.js";
 
 /** Of the way from one start to the other: up to here it is home, from there on it is theirs. */
@@ -9,6 +9,8 @@ export const HOME = 0.36, AWAY = 0.64;
 const EVERY = 0.5, BACK = 7;
 /** In lines of the range: how close is "the same place", "not moving", "the same way out"; and how long is a stay. */
 const SAME = 2.4, STILL = 0.8, WAY = 1.7, STAY = 9;
+/** How far off a place may be to count as time spent there, and as the place of a death, in lines of the range (1.9.8): it is said with the way. */
+const LOOSE = 3.6, FELL = 2.4;
 /** How far a way out is looked at, and what is needed to say anything. */
 const OUT = 0.33, ENOUGH = 60;
 
@@ -18,7 +20,7 @@ const OUT = 0.33, ENOUGH = 60;
  */
 export function whereabouts(trail, { base, line }, film, k) {
   const [a, b] = base, dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
-  const on = (q) => ({ x: q.x, y: q.y, p: ((q.x - a[0]) * dx + (q.y - a[1]) * dy) / (d * d), s: ((q.x - a[0]) * dy - (q.y - a[1]) * dx) / d / line });
+  const on = (/** @type {any} */ q, most = LOOSE) => (q.wide > most * line ? null : { x: q.x, y: q.y, p: ((q.x - a[0]) * dx + (q.y - a[1]) * dy) / (d * d), s: ((q.x - a[0]) * dy - (q.y - a[1]) * dx) / d / line });
   let sec = 0, home = 0, mid = 0, away = 0;
   /** @type {{ from: number, to: number, p: number }[]} */
   const stays = [];
@@ -55,7 +57,7 @@ export function whereabouts(trail, { base, line }, film, k) {
     left();
   }
   const falls = film.down[k].flatMap(([t]) => {
-    const q = onTrail(trail, t - 0.3) ?? onTrail(trail, t - 1), o = q && on(q);
+    const q = onTrail(trail, t - 0.3) ?? onTrail(trail, t - 1), o = q && on(q, FELL);
     return o ? [{ t, x: o.x, y: o.y, p: o.p }] : [];
   });
   const crowd = (list, near) => list.map((x) => list.filter((y) => near(x, y))).sort((x, y) => y.length - x.length)[0] ?? [];

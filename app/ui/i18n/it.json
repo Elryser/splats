@@ -6183,7 +6183,7 @@
     "which": "Su quale scenario?",
     "follow": "Segui sulla pianta chi registra",
     "following": "Percorso ricavato dall'immagine: {p}%",
-    "followed": "Percorso letto nell'immagine, a mappa chiusa: {who}. È preciso a circa una linea del poligono. Chi viene eliminato compare dove cade. Aggiungi il video di un'altra persona per seguire anche lei.",
+    "followed": "Percorso letto nell'immagine, a mappa chiusa: {who}. È una stima: un cerchio mostra più o meno fin dove può essere. Chi viene eliminato compare dove cade. Aggiungi il video di un'altra persona per seguire anche lei.",
     "noFollow": "In questo video non è stato possibile seguire il percorso.",
     "whole": "Tutto il percorso"
   },
@@ -6346,7 +6346,7 @@
   },
   "where": {
     "title": "Dove sono",
-    "help": "Gli altri sono dove la mappa li ha mostrati, ogni volta che è aperta sullo schermo. Il giocatore seguito avanza in base allo scenario: il cerchio mostra fin dove può essere. Un segno pallido è di poco fa, una croce mostra dove qualcuno è appena stato splattato.",
+    "help": "Gli altri sono dove la mappa li ha mostrati, ogni volta che è aperta sullo schermo. Il giocatore seguito avanza in base allo scenario: il cerchio mostra più o meno fin dove può essere. Un segno pallido è di poco fa, una croce mostra dove qualcuno è appena stato splattato.",
     "wait": "La piantina arriva appena scenario e modalità sono riconosciuti.",
     "none": "Nessuno è stato ancora visto: la mappa non è stata aperta sullo schermo.",
     "around": "Intorno a {name}",

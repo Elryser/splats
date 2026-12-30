@@ -6183,7 +6183,7 @@
     "which": "Welke arena?",
     "follow": "Wie filmt volgen op de plattegrond",
     "following": "Route uit het beeld volgen: {p}%",
-    "followed": "Route uit het beeld gelezen, met de kaart dicht: {who}. Die klopt tot op ongeveer één lijn van de oefenbaan. Wie wordt uitgeschakeld, verschijnt waar die valt. Voeg de video van iemand anders toe om die ook te volgen.",
+    "followed": "Route uit het beeld gelezen, met de kaart dicht: {who}. Het is een schatting: een cirkel toont ongeveer tot waar die kan zijn. Wie wordt uitgeschakeld, verschijnt waar die valt. Voeg de video van iemand anders toe om die ook te volgen.",
     "noFollow": "In deze video was de route niet te volgen.",
     "whole": "De hele route"
   },
@@ -6346,7 +6346,7 @@
   },
   "where": {
     "title": "Waar ze zijn",
-    "help": "De anderen staan waar de kaart ze liet zien, elke keer als die in beeld is. De gevolgde speler beweegt mee met de omgeving: de cirkel toont tot waar die kan zijn. Een vaag teken is van even geleden, een kruis toont waar net iemand is uitgeschakeld.",
+    "help": "De anderen staan waar de kaart ze liet zien, elke keer als die in beeld is. De gevolgde speler beweegt mee met de omgeving: de cirkel toont ongeveer tot waar die kan zijn. Een vaag teken is van even geleden, een kruis toont waar net iemand is uitgeschakeld.",
     "wait": "De plattegrond komt zodra de locatie en de modus herkend zijn.",
     "none": "Nog niemand gezien: de kaart was nog niet in beeld.",
     "around": "Rond {name}",
