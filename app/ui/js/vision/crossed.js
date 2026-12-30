@@ -1,6 +1,6 @@
 // Who is down while the map is open (1.9.8): it hides the strip, and its cards say the same, each one crossed out from corner to corner as long as its player waits. Without them a fall that begins and
 // ends behind the map was never seen (somebody who falls off the stage sees it at once), and one that began there was late.
-import { barred, cardsIn, CARDS, crossedCard, mapOpen, sidesOf } from "./names.js";
+import { barred, cardsIn, CARDS, crossedCard, openKind, sidesOf } from "./names.js";
 
 /** The two bars that cross out a row of the table of the opponents, one row under the other. */
 const ROWS = { x: 1060, y: 38, w: 136, h: 33, step: 44 };
@@ -9,8 +9,9 @@ const ROWS = { x: 1060, y: 38, w: 136, h: 33, step: 44 };
  * @returns {{ own: boolean[], them: boolean[], cast: boolean } | null} `own`: of a player's own map the cards left, above, right, then theirs; `cast`: both are in the order of the places
  */
 export function crossedOn(px, inks = null) {
-  const c = cardsIn(px), kind = c?.kind ?? (mapOpen(px) ? "own" : null);
-  if (!kind) return null;
+  const c = cardsIn(px), kind = c?.kind ?? openKind(px);
+  // A cast's with too few cards to know which side is where says nothing.
+  if (!kind || (!c && kind === "cast")) return null;
   const cards = CARDS[kind].map((at) => crossedCard(px, at));
   if (kind === "own") return { own: cards, them: [0, 1, 2, 3].map((i) => barred(px, ROWS.x, ROWS.y + i * ROWS.step, ROWS.w, ROWS.h)), cast: false };
   const sides = [cards.slice(0, 4), cards.slice(4)], turned = !!c && sidesOf(c, inks);

@@ -180,11 +180,13 @@ export function cardsIn(px) {
   }
   return null;
 }
-/** Whether the map is open, as soon as two of its cards can be read: the match goes on behind it (1.9.7). @param {ArrayLike<number>} px */
-export const mapOpen = (px) => {
+/** Whose map may be open, as soon as two of its cards can be read, or four of a cast. @param {ArrayLike<number>} px @returns {"cast" | "own" | null} */
+export const openKind = (px) => {
   const n = (/** @type {"cast" | "own"} */ kind) => CARDS[kind].filter(({ x, y }) => cardAt(px, x, y)).length;
-  return n("own") > 1 || n("cast") > 3;
+  return n("own") > 1 ? "own" : n("cast") > 3 ? "cast" : null;
 };
+/** Whether the map is open: the match goes on behind it (1.9.7). @param {ArrayLike<number>} px */
+export const mapOpen = (px) => openKind(px) !== null;
 /** The ink of a card: its special is drawn with it. */
 function inkAt(px, x, y) {
   let n = 0;

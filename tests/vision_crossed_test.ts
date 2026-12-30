@@ -11,6 +11,12 @@ Deno.test("the cards crossed out on the opened map say who is down, on both side
   assertEquals(of(NO, NO), { own: NO, them: NO, cast: false });
   for (const own of [[false, false, false, true], [true, false, true, true], [false, true, false, false]]) for (const them of [NO, [false, true, false, true]]) assertEquals(of(own, them), { own, them, cast: false });
   assertEquals(crossedOn(new Uint8ClampedArray(1280 * 720 * 4).fill(120), INKS), null, "no map");
+  // The one of a cast, with half of them down; with four of its cards under something else, nobody knows: it is no player's map.
+  const cast = openedMap(P, LAY, INKS, [], { kind: "cast", struck: [true, true, true, false, false, true, false, false] });
+  assertEquals(crossedOn(cast, INKS), { own: [true, true, true, false], them: [false, true, false, false], cast: true });
+  const hid = openedMap(P, LAY, INKS, [], { kind: "cast" });
+  for (const i of [0, 1, 4]) for (let y = 190 + 80 * (i % 4); y < 270 + 80 * (i % 4); y++) for (let x = i > 3 ? 900 : 0; x < (i > 3 ? 1280 : 380); x++) hid.fill(150, (y * 1280 + x) * 4, (y * 1280 + x) * 4 + 3);
+  assertEquals(crossedOn(hid, INKS), null);
 });
 
 const row = (t: number, down: number[]) => ({ t, dead: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (down.includes(k) ? 1 : -0.5)), ink: Array(8).fill([200, 80, 40]), tip: Array(8).fill([200, 80, 40]), top: Array(8).fill([200, 80, 40]), n: [-1, -1], sure: [0, 0], hold: [null, null], bear: null, at: null });

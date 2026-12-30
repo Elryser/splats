@@ -9,8 +9,8 @@ const HOLDS = 0.72;
 const SAME = 17, START = 26;
 /** How far a player goes in a second at most, on the plan, and how far off a place may be; a place nothing confirms has to be this clear. */
 const SPEED = 62, OFF = 12, ALONE = 150, NEXT = 1.4;
-/** Two looks this far apart are at two openings; two crosses this close are one. */
-const APART = 3, CROSS = 9;
+/** Two looks this far apart are at two openings; a map that stays open, as in a cast, is taken by parts this long; two crosses this close are one. */
+const APART = 3, LONG = 10, CROSS = 9;
 /** What a picture costs when it does not fit: a cross while that player is up, none while they are down; a cross that is nobody's, a fall whose cross nobody saw; how close to a fall or a return
  * nothing is said; and how much worse any other share has to be. */
 const GHOST = -3.5, MISSED = -1.8, NOBODY = -2.5, ALONG = -0.8, EDGE = 0.35, SURE = 1.2;
@@ -22,6 +22,15 @@ const STAYS = 6.5;
 
 /** Whether somebody can have been at both. @param {Seen} p @param {Seen} q */
 const goes = (p, q) => q.t !== p.t && Math.hypot(q.x - p.x, q.y - p.y) <= OFF + SPEED * Math.abs(q.t - p.t);
+/** What the pictures just before and just after say, next to the i-th; in the order of time, for a cast has hundreds of them. @template {Seen} T @param {T[]} l @param {number} i @returns {T[]} */
+function around(l, i) {
+  const out = [];
+  let a = i, b = i;
+  while (a > 0 && l[i].t - l[a - 1].t <= NEXT) a--;
+  while (b < l.length - 1 && l[b + 1].t - l[i].t <= NEXT) b++;
+  for (let j = a; j <= b; j++) if (j !== i) out.push(l[j]);
+  return out;
+}
 
 /**
  * What the opened map said, as it is kept: when, who, where, and 1 where they fell; somebody nobody could name is -1 on the side of the places 0 to 3, -2 on the other.
@@ -70,19 +79,19 @@ export class Sightings {
   /** What all of it says. @returns {{ me: Seen[], mates: Map<number, Seen[]>, falls: (Seen & { k: number })[], some: (Seen & { side: 0 | 1 })[], seats: { t: number, places: Seen[], sure: boolean }[] }} `t` of a fall: when it was;
    * `some`: those the map showed and nobody can name, the opponents of a player's own map, everybody else on the one of whoever comments; `seats`: where the mates were at each look, for whoever jumps to one of them, or the one they chose */
   end() {
-    const { film, place, looks } = this, side = place === null ? 0 : place < 4 ? 0 : 1, four = [0, 1, 2, 3].map((i) => side * 4 + i), others = place === null ? [] : four.filter((k) => k !== place), up = (/** @type {number} */ k, /** @type {number} */ t) => !film.down[k].some(([a, b]) => t >= a && t < b);
+    const { film, place } = this, looks = [...this.looks].sort((a, b) => a.t - b.t), side = place === null ? 0 : place < 4 ? 0 : 1, four = [0, 1, 2, 3].map((i) => side * 4 + i), others = place === null ? [] : four.filter((k) => k !== place), up = (/** @type {number} */ k, /** @type {number} */ t) => !film.down[k].some(([a, b]) => t >= a && t < b);
     /** @type {Map<number, Seen[]>} */
     const mates = new Map();
     others.forEach((k, i) => {
       const l = looks.flatMap((o) => (o.mates[i] && up(k, o.t) ? [/** @type {Seen & { clear: number }} */ (o.mates[i])] : []));
       // What the picture just before or after says as well; with none so close, what is clear enough.
-      const sure = l.filter((p) => {
-        const by = l.filter((q) => q !== p && Math.abs(q.t - p.t) <= NEXT);
+      const sure = l.filter((p, i) => {
+        const by = around(l, i);
         return by.length ? by.some((q) => goes(p, q)) : p.clear > ALONE;
       });
       if (sure.length) mates.set(k, sure.map(({ t, x, y }) => ({ t, x, y })));
     });
-    const steady = (/** @type {Seen[]} */ l) => l.filter((p) => l.some((q) => q !== p && Math.abs(q.t - p.t) <= NEXT && goes(p, q)));
+    const steady = (/** @type {Seen[]} */ l) => l.filter((p, i) => around(l, i).some((q) => goes(p, q)));
     // Of their own team, whoever is up and is none of the three.
     const me = place === null ? [] : steady(looks.flatMap((o) => (o.kind === "own" && up(place, o.t) ? o.marks.filter((m) => !m.down && m.side === side).map(({ x, y }) => ({ t: o.t, x, y })) : [])));
     const some = [0, 1].flatMap((s) => steady(looks.flatMap((o) => {
@@ -101,7 +110,7 @@ export class Sightings {
     /** @type {(typeof looks)[]} */
     const openings = [];
     for (const l of [...looks].sort((a, b) => a.t - b.t)) {
-      if (l.t - (openings.at(-1)?.at(-1)?.t ?? -99) > APART) openings.push([]);
+      if (l.t - (openings.at(-1)?.at(-1)?.t ?? -99) > APART || l.t - (openings.at(-1)?.[0].t ?? l.t) > LONG) openings.push([]);
       /** @type {typeof looks} */ (openings.at(-1)).push(l);
     }
     /** @type {(Seen & { k: number, v: number })[]} */
@@ -115,28 +124,33 @@ export class Sightings {
         if (c) c.x += (m.x - c.x) / n, c.y += (m.y - c.y) / n, c.at.add(l.t);
         else crosses.push({ x: m.x, y: m.y, at: new Set([l.t]) });
       }
-      const few = crosses.sort((p, q) => q.at.size - p.at.size).slice(0, 5), down = [0, 1, 2, 3].flatMap((i) => film.down[side * 4 + i].map(([a, b]) => ({ k: side * 4 + i, a, b: Math.min(b, a + STAYS) })).filter(({ a, b }) => b > o[0].t && a < o[o.length - 1].t));
+      const few = crosses.sort((p, q) => q.at.size - p.at.size).slice(0, 7), down = [0, 1, 2, 3].flatMap((i) => film.down[side * 4 + i].map(([a, b]) => ({ k: side * 4 + i, a, b: Math.min(b, a + STAYS) })).filter(({ a, b }) => b > o[0].t && a < o[o.length - 1].t));
       const fits = few.map((c) => down.map(({ a, b }) => o.reduce((n, { t }) => {
         // The strip and the map do not change at the very same moment.
         if (Math.abs(t - a) < EDGE || Math.abs(t - b) < EDGE) return n;
         const is = t > a && t < b, seen = c.at.has(t);
         return n + (is === seen ? 0 : seen ? GHOST : MISSED);
       }, 0)));
-      /** The best share from the i-th cross on, without giving `no` its fall. @type {(i: number, taken: number, no: number, to: number[]) => { v: number, to: number[] }} */
-      const share = (i, taken, no, to) => {
+      // Whose a cross can be at all: one that fits worse than nobody is never theirs.
+      const may = fits.map((l) => l.flatMap((v, j) => (v > NOBODY + ALONG ? [j] : [])));
+      /** The best share from the i-th cross on, without giving the cross `not` its fall. @type {(i: number, not: number, to: number[]) => { v: number, to: number[] }} */
+      const share = (i, not, to) => {
         if (i === few.length) return { v: ALONG * (down.length - to.filter((j) => j >= 0).length), to };
-        let best = share(i + 1, taken, no, [...to, -1]);
+        let best = share(i + 1, not, [...to, -1]);
         best = { v: best.v + NOBODY, to: best.to };
-        down.forEach((_, j) => {
-          if (taken & (1 << j) || no === i * 16 + j) return;
-          const r = share(i + 1, taken | (1 << j), no, [...to, j]), v = r.v + fits[i][j];
+        for (const j of may[i]) {
+          if (to.includes(j) || (i === not && j === given[i])) continue;
+          const r = share(i + 1, not, [...to, j]), v = r.v + fits[i][j];
           if (v > best.v) best = { v, to: r.to };
-        });
+        }
         return best;
       };
-      const best = share(0, 0, -1, []);
+      /** @type {number[]} */
+      let given = [];
+      const best = share(0, -1, []);
+      given = best.to;
       best.to.forEach((j, i) => {
-        const v = j < 0 ? 0 : best.v - share(0, 0, i * 16 + j, []).v;
+        const v = j < 0 ? 0 : best.v - share(0, i, []).v;
         if (v >= SURE) all.push({ t: down[j].a, x: few[i].x, y: few[i].y, k: down[j].k, v });
       });
     }

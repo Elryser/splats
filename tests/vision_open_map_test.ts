@@ -100,3 +100,18 @@ Deno.test("nobody is put where nothing says it is them: two who fell together, a
   c.looks = [at(10, [[500, 280, 1, false]], all), { ...at(10.6, [[510, 280, 1, false]], all) }];
   assertEquals([c.end().some.map((p) => [p.side, p.x]), c.end().mates.size], [[[0, 200], [0, 350], [0, 500], [0, 200], [0, 350], [0, 500], [1, 500], [1, 510]], 0]);
 });
+
+Deno.test("a cast that keeps the map open for minutes: every fall has its cross, and it takes no time (1.9.8)", () => {
+  let seed = 7;
+  const r = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+  // Somebody falls every few seconds, all along two minutes; a cross stays for six seconds and a half.
+  const down: [number, number][][] = Array.from({ length: 8 }, (_, k) => Array.from({ length: 6 }, (_, i) => 101 + k * 1.3 + i * (17 + (k % 3)) + r()).map((a) => [a, a + 8.5]));
+  const falls = down.flatMap((l, k) => l.map(([a]) => ({ k, a, x: 150 + r() * 500, y: 200 + r() * 200 })));
+  const looks = Array.from({ length: 260 }, (_, i) => 100 + i * 0.45).map((t) => ({ t, kind: "cast" as const, mates: [], marks: falls.filter((f) => t > f.a + 0.2 && t < f.a + 6.5).map((f) => ({ t, x: f.x + r() * 2, y: f.y + r() * 2, side: (f.k > 3 ? 1 : 0) as 0 | 1, down: true })) }));
+  const s = new Sightings({ film: { len: 230, down, ink: INKS }, place: null, shape: S });
+  s.looks = looks;
+  const from = performance.now(), got = s.falls(), took = performance.now() - from, right = got.filter((g) => falls.some((f) => f.k === g.k && Math.abs(f.a - g.t) < 0.01 && Math.hypot(f.x - g.x, f.y - g.y) < 4));
+  assertEquals(right.length, got.length, "each cross is theirs");
+  assert(got.length > falls.length * 0.85, `${got.length} of ${falls.length}`);
+  assert(took < 1500, `${Math.round(took)} ms`);
+});
