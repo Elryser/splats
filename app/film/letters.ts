@@ -57,6 +57,33 @@ function alike(a: ArrayLike<number>, aw: number, b: ArrayLike<number>, bw: numbe
   }
   return best;
 }
+/** Columns around a letter that go with it, and how far from its place it can be. */
+const AROUND = 1, ASIDE = 4;
+/** How well the letters of this name are found in another picture, each at its place: the worst of them, 0 to 1 (1.9.8). As a whole, a name seen in a small window and a name with one other letter look the
+ * same; letter by letter, only the first one has them all. */
+export function worstLetter(name: Pic, seen: Pic): number {
+  const p = unpack(name), q = unpack(seen);
+  let x = 0, worst = 1;
+  for (const l of pieces(name)) {
+    const a = x + l.gap - AROUND, b = x + l.gap + l.w + AROUND, n = (b - a) * ROWS;
+    x += l.gap + l.w;
+    let best = 0;
+    for (let dx = -ASIDE; dx <= ASIDE; dx++) for (let dy = -1; dy <= 1; dy++) {
+      let sp = 0, sq = 0, spp = 0, sqq = 0, spq = 0;
+      for (let i = a; i < b; i++) for (let j = 0; j < ROWS; j++) {
+        const k = i + dx, m = j + dy, u = i >= 0 && i < name.w ? p[i * ROWS + j] : 0, v = k >= 0 && k < seen.w && m >= 0 && m < ROWS ? q[k * ROWS + m] : 0;
+        sp += u;
+        sq += v;
+        spp += u * u;
+        sqq += v * v;
+        spq += u * v;
+      }
+      best = Math.max(best, (spq - (sp * sq) / n) / Math.sqrt((spp - (sp * sp) / n) * (sqq - (sq * sq) / n) || 1));
+    }
+    worst = Math.min(worst, best);
+  }
+  return worst;
+}
 const esc = (c: string) => c.replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&");
 
 /** The letters this PC has seen, each with the ways the game draws it. */

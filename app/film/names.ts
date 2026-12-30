@@ -5,7 +5,7 @@ import type { Repo } from "../db/repo.ts";
 import { SAME_NAME, sameName } from "../ui/js/vision/names.js";
 import type { Pic } from "./pic.ts";
 import { cleanWatched, type Watched } from "./watched.ts";
-import { Letters } from "./letters.ts";
+import { Letters, worstLetter } from "./letters.ts";
 
 /** Written by the player's hand: it counts at once, and more than anything else. */
 const TYPED = 100;
@@ -16,6 +16,8 @@ const SURE = 2, OPEN = 16, TWICE = 0.03;
 const NEARLY = 0.7, LONG = 4;
 /** How far the second best name must be. */
 const CLEAR = 0.03;
+/** Less alike than that as a whole, as in a small window (1.9.8): it is the same name when each of its letters is there, and the second best further. */
+const SMALL = 0.76, EACH = 0.74, APART = 0.05;
 /** Width of a letter, from the narrowest to the widest: a picture that cannot be this name is not. */
 const LETTER = [2.5, 21];
 
@@ -39,13 +41,23 @@ export function learnMatch(repo: Repo, key: string, film: { who: (number | null)
   for (const l of lists) learnNames(repo, key, film.who.map((ord, k) => ({ name: seats.find((s) => s.ord === ord)?.name ?? "", pic: l[k] ?? null })));
 }
 
+/** Which of these names one of the pictures is, if any: the one it looks like, and no other. */
+function closest(names: { name: string; pic: Pic }[], pics: Pic[]): string | null {
+  const best = new Map<string, { v: number; pic: Pic; seen: Pic }>();
+  for (const { name, pic } of names) for (const seen of pics) {
+    const v = sameName(pic, seen);
+    if (v > (best.get(name)?.v ?? 0)) best.set(name, { v, pic, seen });
+  }
+  const [one, two] = [...best].sort((a, b) => b[1].v - a[1].v);
+  if (!one) return null;
+  const ahead = one[1].v - (two?.[1].v ?? 0);
+  return (one[1].v >= SAME_NAME ? ahead >= CLEAR : one[1].v >= SMALL && ahead >= APART && worstLetter(one[1].pic, one[1].seen) >= EACH) ? one[0] : null;
+}
 /** What this picture says, as far as it is known. */
 export function nameOf(known: ReturnType<Repo["namePics"]>, pic: Pic | null): string | null {
   if (!pic) return null;
-  const best = new Map<string, number>(), enough = known.length >= OPEN && known.filter((k) => !k.n).length <= known.length * TWICE ? 1 : SURE;
-  for (const k of known) if (k.n >= enough) best.set(k.name, Math.max(best.get(k.name) ?? 0, sameName(k, pic)));
-  const [one, two] = [...best].sort((a, b) => b[1] - a[1]);
-  return one && one[1] >= SAME_NAME && one[1] - (two?.[1] ?? 0) >= CLEAR ? one[0] : null;
+  const enough = known.length >= OPEN && known.filter((k) => !k.n).length <= known.length * TWICE ? 1 : SURE;
+  return closest(known.filter((k) => k.n >= enough).map((k) => ({ name: k.name, pic: k })), [pic]);
 }
 
 /** The letters each history has taught, made again when it has taught more. */
@@ -58,16 +70,26 @@ function lettersOf(repo: Repo, known: ReturnType<Repo["namePics"]>): Letters {
   read.set(repo, { key, letters });
   return letters;
 }
+/** What was read letter by letter since SPLATS is open, and how many of them are remembered: the same name may be less clear a moment later, or in a smaller window (1.9.8). Never written down: only SplatNet and
+ * the player's hand teach a name. */
+const heard = new WeakMap<Repo, { name: string; pic: Pic }[]>(), HEARD = 200;
 /** Who these eight are (1.9.8): known by the whole name, else read letter by letter; with a letter missing, the only player met whose name it can be. `also`: the same names in the other letters the game has. */
 export function whoIs(repo: Repo, tags: (Pic | null)[], also: (Pic | null)[] = []): string[] {
   if (!tags.some(Boolean) && !also.some(Boolean)) return tags.map(() => "");
-  const known = repo.namePics(), letters = lettersOf(repo, known);
+  const known = repo.namePics(), letters = lettersOf(repo, known), texts = heard.get(repo) ?? [];
+  heard.set(repo, texts);
   let met: string[] | null = null;
   return tags.map((tag, k) => {
     const both = [tag, also[k] ?? null].filter((p): p is Pic => !!p), whole = both.map((p) => nameOf(known, p)).find(Boolean);
     if (whole) return whole;
     const said = both.map((p) => letters.read(p)), text = said.find((r) => r.text)?.text;
-    if (text) return text;
+    if (text) {
+      for (const pic of both) if (!texts.some((x) => x.name === text && sameName(x.pic, pic) >= SAME_NAME)) texts.push({ name: text, pic });
+      texts.splice(0, texts.length - HEARD);
+      return text;
+    }
+    const before = closest(texts, both);
+    if (before) return before;
     for (const r of said) {
       if (!r.like || r.sure < NEARLY) continue;
       const can = (met ??= repo.namesMet()).filter((n) => [...n].length >= LONG && r.like!.test(n.normalize("NFC").trim()));

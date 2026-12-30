@@ -2,7 +2,7 @@ import { assert_, assertEquals } from "./_assert.ts";
 import { createApp } from "../app/app.ts";
 import { Letters } from "../app/film/letters.ts";
 import { learnNames, whoIs } from "../app/film/names.ts";
-import { letters, lineAt, pack, type Pic } from "../app/ui/js/vision/names.js";
+import { letters, lineAt, pack, type Pic, SAME_NAME, sameName } from "../app/ui/js/vision/names.js";
 import { glyph, HEAVY, page, write } from "./name_draw.ts";
 
 /** A name in the two ways a game could write it: thin during the match, heavy on the banners. */
@@ -54,4 +54,52 @@ Deno.test("who is on the banners: a name met once in the history, one spelled by
   // The other way the game writes it says as much.
   learnNames(repo, "m1", [{ name: NAMES[3], pic: thin(NAMES[3]) }]);
   assertEquals(whoIs(repo, [page(1, 1) && null], [thin(NAMES[3])]), [NAMES[3]]);
+});
+Deno.test("a name that was read once stays read: the same banner, a moment later or in a smaller window, may be less clear (1.9.8)", async () => {
+  const { repo } = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  NAMES.forEach((n, i) => learnNames(repo, `m${i >> 3}`, [{ name: n, pic: heavy(n) }]));
+  // The foot of one letter is lost in what is behind it.
+  const worn = (name: string, x: number): Pic => {
+    const px = page(400, 60);
+    write(px, 400, name, 10, 14, 24, HEAVY);
+    for (let y = 30; y < 40; y++) for (let k = x; k < x + 9; k++) px.fill(22, (y * 400 + k) * 4, (y * 400 + k) * 4 + 3);
+    const step = 24 / 17.5, line = lineAt(px, 400, 4, 14 - 3.6 * step, step, 190), at = letters(line)!;
+    return pack(line, at[0], at[1]);
+  };
+  const bad = worn(NEW[1], 30);
+  assertEquals(whoIs(repo, [bad]), [""], "not all of it is there");
+  assertEquals(whoIs(repo, [heavy(NEW[1])]), [NEW[1]]);
+  assertEquals(whoIs(repo, [bad, worn(NEW[2], 30)]), [NEW[1], ""], "and nobody else takes it");
+});
+/** The same name on the banner of a video watched in a small window: fewer points, and the grain of the video. */
+const small = (name: string, seed: number): Pic => {
+  const px = page(400, 60), S = 0.7, W = 280, H = 42, out = page(W, H);
+  write(px, 400, name, 10, 14, 24, HEAVY);
+  let r = seed * 7919;
+  for (let y = 0; y < 60; y += 3) for (let x = 0; x < 400; x += 3) {
+    const d = Math.abs((r = r * 48271 % 2147483647) / 2147483647 - 0.5) * 300;
+    for (let j = 0; j < 3; j++) for (let k = ((y + j) * 400 + x) * 4; k < ((y + j) * 400 + Math.min(400, x + 3)) * 4; k++) if (k % 4 < 3) px[k] += px[k] > 120 ? -d : d * 0.35;
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let sum = 0;
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) sum += px[(Math.min(59, Math.floor((y + (j + 0.5) / 4) / S)) * 400 + Math.min(399, Math.floor((x + (i + 0.5) / 4) / S))) * 4];
+    out.fill(sum / 16, (y * W + x) * 4, (y * W + x) * 4 + 3);
+  }
+  const step = 24 / 17.5, line = lineAt(out, W, 4 * S, (14 - 3.6 * step) * S, step * S, 190), at = letters(line)!;
+  return pack(line, at[0], at[1]);
+};
+Deno.test("a player met is known in a small window as well, by each letter of the name; a name that has another letter is not theirs (1.9.8)", async () => {
+  const { repo } = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  NAMES.forEach((n, i) => learnNames(repo, `m${i >> 3}`, [{ name: n, pic: heavy(n) }]));
+  const seen = NAMES.map((n, i) => small(n, i + 1)), like = NAMES.map((n, i) => sameName(heavy(n), seen[i]));
+  assert_(like.filter((v) => v < SAME_NAME && v > 0.76).length > 35, "less alike than it takes for a whole name");
+  const said = whoIs(repo, seen), right = said.filter((n, i) => n === NAMES[i]).length;
+  assertEquals(said.filter((n, i) => n && n !== NAMES[i]), []);
+  assert_(right >= NAMES.length * 0.8, `${right} of ${NAMES.length}`);
+  // Nobody that was met: one letter is not the same.
+  const other = NAMES.flatMap((n, i) => {
+    const k = 1 + (i % (n.length - 2)), c = whole[(whole.indexOf(n[k]) + 3) % whole.length], name = n.slice(0, k) + c + n.slice(k + 1);
+    return NAMES.includes(name) ? [] : [{ name, pic: small(name, i + 1) }];
+  });
+  assertEquals(whoIs(repo, other.map((o) => o.pic)).filter((n, i) => n && n !== other[i].name), []);
 });

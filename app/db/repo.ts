@@ -712,7 +712,6 @@ export class Repo {
     if (who === null) return void this.db.prepare("DELETE FROM film_trails WHERE account_id = ? AND match_key = ?").run(accountId, key);
     this.db.prepare("INSERT OR REPLACE INTO film_trails (account_id, match_key, trails) VALUES (?, ?, ?)").run(accountId, key, JSON.stringify({ ...this.trails(accountId, key), [who]: trail, ...(seen ? { [`s${who}`]: seen } : {}) }));
   }
-  /** The names known by the way the game writes them (1.9.6): in how many matches, `last` the latest one; a hundred for one the player typed. */
   /** The matches of the history with somebody of one of these names: on which side, with what, how it ended. */
   metAs(accountId: string, names: string[]): { name: string; uid: string | null; mate: boolean; weaponId: string; outcome: string; at: string }[] {
     if (!names.length) return [];
@@ -724,6 +723,7 @@ export class Repo {
   namesMet(): string[] {
     return (this.db.prepare("SELECT DISTINCT name FROM players WHERE is_self = 0 AND name <> ''").all() as { name: string }[]).map((r) => r.name);
   }
+  /** The names known by the way the game writes them (1.9.6): in how many matches, `last` the latest one; a hundred for one the player typed. */
   namePics(): { id: number; name: string; w: number; px: string; n: number; last: string }[] {
     return this.db.prepare("SELECT id, name, w, px, n, last FROM name_pics").all() as never;
   }
