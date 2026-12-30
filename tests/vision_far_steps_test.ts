@@ -18,6 +18,14 @@ Deno.test("the way of a player is the same worked out next to the page, and come
   got.forEach((s, i) => assertEquals(s && { ...s, ways: s.ways && [...s.ways] }, want[i] && { ...want[i], ways: want[i]!.ways && [...want[i]!.ways!] }, `picture ${i}`));
   assertEquals(said.slice(4, 7), ["step 4", "hidden", "step 5"]);
   assert(far.cost > 0, "how long one takes is known");
+  // Never more than a part of what the PC can do: after one that took long, the next one waits.
+  far.cost = 90;
+  far.next(1, px[0].slice());
+  assert(!far.free && far.asked.length < 2);
+  await far.after(() => {});
+  assert(!far.free);
+  await new Promise((ok) => setTimeout(ok, 130));
+  assert(far.free);
   // Nothing links what comes after a cut to what was before.
   far.cut();
   assertEquals(await far.next(9, px[0].slice()), null);
@@ -29,7 +37,7 @@ Deno.test("where there is no worker, or once it has stopped, the page works it o
   assertEquals(await none.next(0, px[0].slice()), null);
   assert((await none.next(1 / FPS, px[1].slice()))!.sure > 0.3);
   none.cost = 200;
-  assert(!none.free, "too slow for this page: it has the match to read");
+  assert(none.tired && !none.free, "too slow for this page: it has the match to read");
   none.fresh();
   assert(none.free, "another match, another try");
   const w = { onerror: (_: unknown) => {}, postMessage() {}, terminate() {} }, lost = new FarSteps(() => w as never), p = lost.next(0, px[0].slice());

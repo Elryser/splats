@@ -6,6 +6,8 @@ import { Steps } from "./steps.js";
 const ROOM = 2;
 /** Without a worker the page does it itself, as long as one picture takes less than this, in milliseconds. */
 const SLOW = 34;
+/** From one picture to the next, in times what one takes: three quarters of one core at most, one third of the page's time. */
+const APART = { far: 1.33, here: 3 };
 
 /** @typedef {import("./steps.js").Step | null} Said */
 export class FarSteps {
@@ -15,8 +17,9 @@ export class FarSteps {
     this.asked = [];
     /** The last picture given, once it is worked out. @type {Promise<unknown>} */
     this.last = Promise.resolve();
-    /** How long one takes, in milliseconds. */
+    /** How long one takes, in milliseconds; when the next one can be given. */
     this.cost = 0;
+    this.due = 0;
     /** @type {Steps | null} */
     this.here = null;
     /** @type {Worker | null} */
@@ -37,13 +40,19 @@ export class FarSteps {
     this.end();
     this.here = new Steps();
   }
-  /** Whether one more picture can be given. The page itself, once it was too slow, waits for the next match. */
+  /** Whether the page itself was too slow for it: until the next match, then. */
+  get tired() {
+    return !!this.here && this.cost >= SLOW;
+  }
+  /** Whether one more picture can be given. */
   get free() {
-    return this.here ? this.cost < SLOW : this.asked.length < ROOM;
+    return performance.now() >= this.due && !this.tired && this.asked.length < ROOM;
   }
   /** The next picture; it does not belong to the page any more. @param {number} t in seconds @param {Uint8ClampedArray<ArrayBuffer>} px 480 × 270 @returns {Promise<Said>} in the order they were given */
   next(t, px) {
     const { here, worker } = this, count = (/** @type {number} */ ms) => void (this.cost += (ms - this.cost) * (this.cost ? 0.05 : 1));
+    // The pictures of a window come at their own pace: what one lost waiting for it, the next one gets back.
+    this.due = Math.max(this.due, performance.now() - 50) + this.cost * (here ? APART.here : APART.far);
     /** @type {Promise<Said>} */
     let p;
     if (here) {
@@ -74,7 +83,7 @@ export class FarSteps {
   /** Another match. */
   fresh() {
     this.cut();
-    this.cost = 0;
+    this.cost = this.due = 0;
   }
   end() {
     this.worker?.terminate();

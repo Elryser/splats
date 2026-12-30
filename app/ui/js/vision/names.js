@@ -145,13 +145,36 @@ function cardAt(px, x, y) {
   for (const v of line) v < DARK ? dark++ : v > WHITE ? white++ : 0;
   return dark / line.length > 0.62 && dark + white > line.length * 0.86 && white / line.length > 0.012 && white / line.length < 0.36 ? line : null;
 }
+/** Points looked at on each bar; how much lighter they are than what is above and under, on the average; how many of them have to be. */
+const POINTS = 26, APART = 9, LIGHTER = 38, NEARLY_ALL = 0.8;
+
+/** Whether that part of the picture is crossed out, from corner to corner. @param {ArrayLike<number>} px @param {number} x @param {number} y @param {number} w @param {number} h */
+export function barred(px, x, y, w, h) {
+  const light = (/** @type {number} */ u, /** @type {number} */ v) => {
+    const p = (Math.round(v) * WHOLE.w + Math.round(u)) * 4;
+    return Math.max(px[p], px[p + 1], px[p + 2]);
+  };
+  return [0, 1].every((way) => {
+    let n = 0;
+    for (let i = 0; i < POINTS; i++) {
+      const f = 0.05 + (0.9 * (i + 0.5)) / POINTS, u = x + w * f, v = way ? y + h * (1 - f) : y + h * f, on = (light(u, v - 1) + light(u, v) + light(u, v + 1)) / 3;
+      // Where the two bars meet, one is above the other.
+      if (Math.abs(f - 0.5) < 0.12 ? on > 100 : on - Math.min(light(u, v - APART), light(u, v + APART)) > LIGHTER && on > 90) n++;
+    }
+    return n >= NEARLY_ALL * POINTS;
+  });
+}
+/** The two bars of a card whose player waits: from where to where, next to where its name starts. */
+const BAR = { x: -26, y: -2, w: 220, h: 54 };
+/** @param {ArrayLike<number>} px @param {{ x: number, y: number }} at one of CARDS */
+export const crossedCard = (px, { x, y }) => barred(px, x + BAR.x, y + BAR.y, BAR.w, BAR.h);
 /** The cards of the opened map, when it is: whose it is told by their places. @param {ArrayLike<number>} px the whole picture, 1280 x 720, RGBA
  * @returns {{ kind: "cast" | "own", lines: (Float32Array | null)[], inks: ([number, number, number] | null)[] } | null} */
 export function cardsIn(px) {
   for (const kind of /** @type {const} */ (["cast", "own"])) {
     const lines = CARDS[kind].map(({ x, y }) => cardAt(px, x, y));
-    const n = lines.filter(Boolean).length;
-    // The card of whoever is down is crossed out: yours as well while you wait (1.9.7).
+    // The card of whoever is down is crossed out, yours as well while you wait (1.9.7): it hides the name, and it is a card all the same (1.9.8). The map is mostly opened just then.
+    const n = lines.filter((l, i) => l || crossedCard(px, CARDS[kind][i])).length;
     if (n < (kind === "cast" ? 6 : 3)) continue;
     return { kind, lines, inks: CARDS[kind].map(({ x, y }) => inkAt(px, x + 82.5, y + 42)) };
   }

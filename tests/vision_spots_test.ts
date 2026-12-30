@@ -49,3 +49,19 @@ Deno.test("somebody the map showed and nobody could name is there for a moment, 
   assertEquals([s.strangers(19), s.strangers(20.5).map((p) => [p.x, p.y, p.side]), s.strangers(30)], [[], [[510, 250, 1], [600, 300, 1]], []]);
 });
 
+
+Deno.test("while the match goes on, the way of whoever is followed is read a moment after the picture: they stay on the plan, and so does who is around them (1.9.8)", () => {
+  // Their way is known up to 20.0, and the match is at 20.4.
+  const now = { ...film(), len: 20.4 }, s = new Spots({ film: now, trails: { 0: way(10), s0: [[195, 5, 3300, 3000, 0]] }, line: LINE, base: BASE });
+  assertEquals([xy(s.at(0, 20.4)), s.at(0, 20.4)?.sure, s.at(0, 20.4)?.down], [[300, 300], true, false]);
+  assertEquals(s.around(0, 20.4)?.map((x) => [x.k, x.way]), [[5, "ahead"]]);
+  assertEquals(s.at(0, 21.6), null, "after a while nobody knows");
+  // Shown half a second late, they go on without a stop between two readings.
+  assertEquals([20.3, 20.4, 20.45].map((t) => xy(s.live(0, t, 0))![0]), [298, 299, 300]);
+  // Whoever is down now is so until the film ends: at its last second as well.
+  const down = new Spots({ film: { ...film({ 0: [[18, 20.4]], 5: [[19, 20.4]] }), len: 20.4 }, trails: { 0: way(10), s0: [[190, 5, 3300, 3000, 1]] }, line: LINE, base: BASE });
+  assertEquals([0, 5].map((k) => [xy(down.live(k, 20.6, 0)), down.live(k, 20.6, 0)?.down]), [[[278, 300], true], [[330, 300], true]]);
+  // Between two parts of the way, the thread is broken for an instant only.
+  const two = new Spots({ film: film(), trails: { 0: [...way(10), [207, 3100, 3000, 0, 100, 300, 4000, 3000, 0, 100]] }, line: LINE, base: BASE });
+  assertEquals([xy(two.at(0, 20.4)), xy(two.at(0, 20.7))], [[300, 300], [310, 300]]);
+});

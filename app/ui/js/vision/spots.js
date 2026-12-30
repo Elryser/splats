@@ -8,6 +8,11 @@ import { onTrail } from "./trail.js";
 const SURE = 1.2, SHOWN = 2.2;
 /** Seconds after which the last place somebody was seen says nothing any more; the same for somebody nobody could name; what was seen in the same picture. */
 const GONE = 14, BRIEF = 2.6, SAME = 0.25;
+/** Where a way stops, whoever films is still there for that long, in seconds (1.9.8): while a match goes on it is read a moment after the picture, and the thread breaks for an instant each time the clock is
+ * hidden. How much further off each second, in lines of the range. */
+const HOLDS = 1.2, DRIFTS = 0.26;
+/** Whoever is followed is shown that much late while the match goes on: their way is read by then, and never stops. */
+const LATE = 0.5;
 /** Whoever is splatted is about that far of the reach of the weapon. */
 const PART = 0.7;
 /** Lines of the range up to which somebody is close; and how old a place may be to say who is around, in seconds. */
@@ -43,9 +48,21 @@ export class Spots {
       });
     });
   }
+  /** Where a way is at one moment, or where it stopped just before. @param {number[][]} w @param {number} s */
+  #way(w, s) {
+    const on = onTrail(w, s);
+    if (on) return { ...on, ago: 0 };
+    const l = w.findLast((x) => x[x.length - 5] / 10 <= s), end = l ? l[l.length - 5] / 10 : 0, p = l && s - end <= HOLDS ? onTrail([l], end) : null;
+    return p && { ...p, wide: p.wide + DRIFTS * this.line * (s - end), ago: s - end };
+  }
+  /** The same while the match goes on (1.9.8): whoever is down now is so until the film ends. @param {number} k @param {number} s the second of the match on the picture @param {number | null} me whoever is followed @returns {Spot | null} */
+  live(k, s, me) {
+    const now = Math.min(s, this.film.len - 0.05), fell = this.film.down[k].some((/** @type {[number, number]} */ [a, b]) => now >= a && now < b);
+    return (k === me && !fell && this.at(k, s - LATE)) || this.at(k, now);
+  }
   /** @param {number} k one of the eight places @param {number} s second of the match @returns {Spot | null} */
   at(k, s) {
-    const { film, line } = this, w = this.ways[k], fell = film.down[k].find((/** @type {[number, number]} */ [a, b]) => s >= a && s < b), on = w && !fell && onTrail(w, s), spot = (/** @type {NonNullable<ReturnType<typeof onTrail>>} */ p, down = false) => (p.wide <= SHOWN * line ? { x: p.x, y: p.y, ...(down ? {} : { look: p.look }), sure: p.wide < SURE * line, down, read: true, ago: 0 } : null);
+    const { film, line } = this, w = this.ways[k], fell = film.down[k].find((/** @type {[number, number]} */ [a, b]) => s >= a && s < b), on = w && !fell ? this.#way(w, s) : null, spot = (/** @type {NonNullable<ReturnType<typeof onTrail>> & { ago?: number }} */ p, down = false) => (p.wide <= SHOWN * line ? { x: p.x, y: p.y, ...(down ? {} : { look: p.look }), sure: p.wide < SURE * line, down, read: true, ago: p.ago ?? 0 } : null);
     if (on && on.wide <= SHOWN * line) return spot(on);
     const p = whereAt(film, /** @type {any} */ (this.puts), k, s, [0, 0]);
     if (p) return p.down || s - p.at <= GONE ? { x: p.x, y: p.y, sure: p.sure, down: p.down, read: true, ago: p.down ? 0 : s - p.at } : null;

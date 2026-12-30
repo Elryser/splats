@@ -233,16 +233,16 @@ async function follow() {
 }
 
 // ---- where everybody is (1.9.8): the map each time it is open on the picture, and the way of whoever is followed in between
-/** Seconds of the match between two questions about whose eyes these are; how many opened maps the plan does not fit before the stage is looked for again. */
-const WHOSE = 4, UNFIT = 3;
+/** Seconds of the match between two questions about whose eyes these are, and between two times their way goes on on the plan; how many opened maps the plan does not fit before the stage is looked for again. */
+const WHOSE = 4, GOES = 0.25, UNFIT = 3;
 /** The way of whoever is followed, worked out next to the page. @type {FarSteps | null} */
 let eye = null;
-/** @type {{ of: any, spots: LiveSpots, who: number | null, asked: number, last: number, veil: boolean, unfit: number, shots: { px: Uint8ClampedArray, t: number }[] }} `shots`: the last opened maps, for when the
+/** @type {{ of: any, spots: LiveSpots, who: number | null, asked: number, last: number, told: number, veil: boolean, unfit: number, shots: { px: Uint8ClampedArray, t: number }[] }} `shots`: the last opened maps, for when the
  * stage is known */
 let where = nowhere(null);
 function nowhere(of) {
   eye?.fresh();
-  return { of, spots: new LiveSpots(), who: null, asked: -99, last: -9, veil: true, unfit: 0, shots: [] };
+  return { of, spots: new LiveSpots(), who: null, asked: -99, last: -9, told: -9, veil: true, unfit: 0, shots: [] };
 }
 /** Every stage as it is on the opened map, by mode. @type {Map<string, Promise<any[]>>} */
 const stages = new Map();
@@ -276,7 +276,7 @@ function places(m, raw, made, rule, no, turf) {
     spots.on(p);
     for (const { px, t } of mine.shots.splice(0)) await spots.open(px, t, rest);
   }).catch((e) => console.error("the plan of the stage was not used", e));
-  if (session.reader) session.reader.stepping = mine.who !== null && !!spots.plan && (!eye?.here || eye.free);
+  if (session.reader) session.reader.stepping = mine.who !== null && !!spots.plan && !eye?.tired;
   return { place: mine.who, trails: spots.trails() };
 }
 /** The map is open on the picture. @param {Uint8ClampedArray} px @param {number} m seconds from the clock's 0:00 */
@@ -316,7 +316,13 @@ function stepped(px, m) {
   // Moved in the video, or a moment without a picture.
   if (t <= mine.last || t - mine.last > 0.4) far.cut();
   mine.last = t;
-  far.next(t, px).then((s) => s && mine.spots.step(s));
+  far.next(t, px).then((s) => {
+    if (!s) return;
+    mine.spots.step(s);
+    if (mine !== where || !session.cur || Math.abs(t - mine.told) < GOES) return;
+    mine.told = t;
+    session.cur.trails = mine.spots.trails();
+  });
 }
 
 /** The stage of each match seen, told by the views from above; one picture at a time. @type {Above[]} */

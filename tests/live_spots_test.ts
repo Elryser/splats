@@ -32,6 +32,29 @@ Deno.test("the stage of a stream is told by its opened map, and whoever is on it
   assertEquals(named.strangers(39.2).map((p) => p.side), [1]);
 });
 
+Deno.test("the map is mostly opened by whoever has just fallen, with a mate down as well: two of its four cards are crossed out, and it says as much (1.9.8)", async () => {
+  const all = () => Promise.resolve([3, 11, 16].map((no) => plan(no, "zones")).map((p) => shapeOf(p.no, p.shapes, p.info, p.base))), f = film(40, { 0: [[36, 40]], 1: [[34, 40]] }), l = new LiveSpots();
+  l.update(f, 0);
+  const own = openedMap(P, LAY, INKS, [MATES[1], MATES[2], { x: 520, y: 260, side: 0, down: true }], { struck: [true, false, false, true] });
+  assertEquals(await l.stage(own, all), 3);
+  l.on(PLAN);
+  for (const t of [38, 38.5, 39]) assertEquals(await l.open(own, t), true);
+  const s = spots(l, f);
+  assert(near(s.at(2, 39.2), 400, 280) && near(s.at(3, 39.2), 440, 320), JSON.stringify([s.at(2, 39.2), s.at(3, 39.2)]));
+  // It is open for less than a second: what comes while the first picture is worked out is not lost, the last one shows the most.
+  const quick = new LiveSpots();
+  quick.update(f, 0);
+  quick.on(PLAN);
+  const bare = openedMap(P, LAY, INKS, [], { struck: [true, false, false, true] });
+  assertEquals(await Promise.all([quick.open(bare, 38), quick.open(bare, 38.3), quick.open(own, 38.6)]), [true, false, false]);
+  assertEquals(quick.sight!.looks.map((x) => x.t), [38, 38.6]);
+  assert(near(spots(quick, f).at(2, 38.8), 400, 280));
+  // The same for a cast, with three of the eight down.
+  const cast = new LiveSpots();
+  cast.update(f, null);
+  assertEquals(await cast.stage(openedMap(P, LAY, INKS, MATES, { kind: "cast", struck: [true, false, true, false, false, true, false, false] }), all), 3);
+});
+
 Deno.test("whoever is followed goes on between two maps, and is where the cross says once they fell", async () => {
   const l = new LiveSpots();
   l.update(film(10), 0);

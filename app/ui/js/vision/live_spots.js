@@ -28,6 +28,8 @@ export class LiveSpots {
     this.busy = false;
     /** The last picture that came while a stage was being looked for. @type {ArrayLike<number> | null} */
     this.later = null;
+    /** The last one that came while another was worked out. @type {{ px: ArrayLike<number>, t: number } | null} */
+    this.next = null;
   }
   /** The film so far, and whose eyes these are. @param {any} film @param {number | null} place */
   update(film, place) {
@@ -50,14 +52,22 @@ export class LiveSpots {
     const { no, shapes, info, base } = /** @type {NonNullable<typeof this.plan>} */ (this.plan), side = this.place !== null && this.place > 3;
     return shapeOf(no, shapes, info, side ? [base[1], base[0]] : base);
   }
-  /** The map is open. One picture at a time: the others meanwhile are let go. @param {ArrayLike<number>} px 1280 x 720 @param {number} t second of the match @param {() => Promise<void>} [rest] @returns {Promise<boolean>} whether something new is known */
+  /** The map is open. One picture at a time, then the last one that came meanwhile: it may be open for less than a second, and it shows the most at its end. @param {ArrayLike<number>} px 1280 x 720 @param {number} t second of the match @param {() => Promise<void>} [rest] @returns {Promise<boolean>} whether something new is known */
   async open(px, t, rest) {
-    if (this.busy || !this.sight || !this.film) return false;
+    if (!this.sight || !this.film) return false;
+    if (this.busy) return this.next = { px, t }, false;
     this.busy = true;
     try {
-      return await this.sight.see(px, t, rest);
+      let fits = await this.sight.see(px, t, rest);
+      while (this.next) {
+        const { px, t } = this.next;
+        this.next = null;
+        fits = await this.sight.see(px, t, rest) || fits;
+      }
+      return fits;
     } finally {
       this.busy = false;
+      this.next = null;
     }
   }
   /** The stage told by its opened map, when nothing else did. The first picture may show it while it still comes in: the last one that came meanwhile is then looked at. @param {ArrayLike<number>} px

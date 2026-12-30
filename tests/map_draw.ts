@@ -77,12 +77,12 @@ export function openedMap(p: Plan, lay: Lay, inks: [Ink, Ink], shown: Shown[], {
     line(bx + ((ex - bx) * 14) / long, by + ((ey - by) * 14) / long, ex, ey, [252, 252, 252], 1.1, 6);
     for (let i = 0; i < 3; i++) line(three[i][0], three[i][1], three[(i + 1) % 3][0], three[(i + 1) % 3][1], [255, 255, 255], 1);
   }
-  // The cards, crossed out from corner to corner for whoever is down.
+  // The cards, crossed out from corner to corner for whoever is down: bars as wide and as light as those of a real picture, which hide the name.
   const bars = (x: number, y: number, w: number, hgt: number, ink: Ink) => {
     for (const way of [0, 1]) {
       const y0 = way ? y + hgt : y, y1 = way ? y : y + hgt;
-      line(x, y0, x + w, y1, [225, 225, 225], 3.4);
-      line(x, y0, x + w, y1, ink.map((v) => v * 0.7 + 60), 2.2);
+      line(x, y0, x + w, y1, [208, 200, 196], 4.8);
+      line(x, y0, x + w, y1, ink.map((v) => v * 0.45 + 110), 3.4);
     }
   };
   const at = CARDS[kind], who = kind === "own" ? names : [...names, "Ora", "Milo", "Tal", "Rhea"];

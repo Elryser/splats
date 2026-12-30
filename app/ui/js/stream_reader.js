@@ -25,8 +25,8 @@ const GONE = 14, AGAIN = [4, 6, 9, 14, 20, 30];
 const ABOVE = { w: W, h: H }, WIDE = 0.8;
 /** Between two looks at the name of the next map, while no match is on; between two looks at what moves in the window, while no clock has said where the game is (1.9.8). */
 const NAMED = 0.4, MOVES = { soon: 0.25, first: 48, later: 1 };
-/** Between two pictures for whoever follows the way of the player (1.9.8): under twelve a second the eye turns too much from one to the next. */
-const STEP = 0.07;
+/** Between two pictures for whoever follows the way of the player (1.9.8): under twelve a second the eye turns too much from one to the next. The window gives twenty: every one of them, or it would be ten. */
+const STEP = 0.045;
 const SMALL = { w: 960, h: 540 }, TINY = { w: 64, h: 36 }, LARGE = 1920;
 /** Under this width, in dots of the window, the small numbers above the icons are not read. */
 export const FINE = 1000;

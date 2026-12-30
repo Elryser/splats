@@ -15,7 +15,7 @@ const inside = (list, s) => (list ?? []).some(([a, b]) => s >= a && s < b);
 /** @returns {{ el: HTMLElement, set: (c: any, film: any, o: { guns: Map<string, any>, name: (k: number) => string }) => void, tick: (sec: number) => void, stop: () => void }} */
 export function livePlan() {
   const v = planView({ label: t("where.title") }), near = h("div", { class: "lp-near" }), note = h("p", { class: "muted small-note", role: "status" }), el = h("section", { class: "card lp fp-in" }, h("h2", {}, t("where.title")), v.el, near, note, credit());
-  let key = "", info = null, mode = "", cur = null, film = null, words = null, spots = null, told = "", said = 0, last = 0;
+  let key = "", info = null, mode = "", cur = null, film = null, words = null, spots = null, ways = null, told = "", said = 0, last = 0;
   v.el.hidden = true;
 
   /** The plan of the stage, once it is known, in its mode; the two teams may have been swapped on the page. */
@@ -31,14 +31,17 @@ export function livePlan() {
     known();
     draw(last);
   }
-  const known = () => info && cur && (spots = new Spots({ film: cur.film, trails: cur.trails, line: info.line, base: info.rules[mode].base, reach }));
+  const known = () => info && cur && (ways = cur.trails, spots = new Spots({ film: cur.film, trails: cur.trails, line: info.line, base: info.rules[mode].base, reach }));
   const reach = (k) => rangeOn(info, words?.guns.get(cur.weapons[k])?.range) ?? 40;
   function draw(sec) {
     last = sec;
     if (!cur || !info || v.el.hidden) return void say();
-    const flip = cur.flip ? 1 : 0, s = Math.min(sec, film.len);
+    // The way of whoever is followed goes on between two films.
+    if (cur.trails !== ways) known();
+    // At its very end, whoever is down is not back.
+    const flip = cur.flip ? 1 : 0, s = Math.min(sec, film.len - 0.05);
     v.marks([0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => {
-      const p = spots?.at(k, s), g = words.guns.get(cur.weapons[k]), side = (k < 4 ? 0 : 1) ^ flip;
+      const p = spots?.live(k, sec, cur.place ?? null), g = words.guns.get(cur.weapons[k]), side = (k < 4 ? 0 : 1) ^ flip;
       return p ? [{ k, x: p.x, y: p.y, look: p.down ? null : p.look, reach: reach(k), team: side, img: g?.weaponImg ?? null, name: words.name(k), cls: [p.down ? "down" : !p.sure ? "old" : inside(cur.film.ready[k], s) ? "ready" : null, k === cur.place ? "on" : null].filter(Boolean).join(" ") }] : [];
     }));
     v.strangers((spots?.strangers(s) ?? []).map((p) => ({ ...p, side: p.side ^ flip })));
