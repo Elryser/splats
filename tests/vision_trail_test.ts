@@ -185,6 +185,10 @@ Deno.test("how far off a way may be is what it is off, when steps come out too s
   const held = all.filter((x) => x.off < 1.6 * x.wide).length / all.length, wide = all.map((x) => x.wide).sort((x, y) => x - y)[all.length >> 1];
   assert(all.length > 40 && held > 0.85 && wide < 3.2, `${all.length} places, ${(100 * held).toFixed(0)} % as said, ${wide.toFixed(1)} lines wide`);
 });
+Deno.test("when the first moments of a life were not looked at, they are as lost as any others: the way starts wider (1.9.8)", () => {
+  const { steps } = walk(ROUTE, 0), at = (from: number) => onTrail(packed(trailOf({ ground: g, base, centre, lives: [[0, 60]], steps: steps.filter((s) => s.t > from) })), 3.5)!, all = at(0), late = at(1.8);
+  assert(late.wide > all.wide * 1.25, `${late.wide.toFixed(0)} for ${all.wide.toFixed(0)}`);
+});
 Deno.test("a step that is as good as lost says nothing: a turn it gives was none, most of the time (1.9.8)", () => {
   // A flash in the middle of a straight way: one step of it comes out as a turn of 60 degrees, and nobody believes it.
   const { steps, way } = walk(ROUTE.slice(0, 5), 0), at = 14, off = (l: typeof steps) => { const q = onTrail(packed(trailOf({ ground: g, base, centre, lives: [[0, 60]], steps: l })), way.at(-1)!.t - 0.2)!, p = way.at(-3)!; return Math.hypot(q.x - p.x, q.y - p.y) / info.line; };

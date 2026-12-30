@@ -167,8 +167,8 @@ function drawn(looks, part) {
 }
 
 const MANY = 500, FIRM = 5;
-// What follows was set by hand-read places (1.9.8): 46 moments of two matches where the scenery says for sure where the player stands. Before, half of the places were 4 lines of the range off, and said to be 2 at
-// most; now half of them are less than 2 off, and as far as they are said to be.
+// What follows was set by hand-read places (1.9.8): 46 moments of two matches where the scenery says for sure where the player stands. Before, half of the places were 3 or 4 lines of the range off, and
+// said to be 2 at most; now half of them are 2 off or less, and as far as they are said to be.
 /** Every life begins with a flight from high above the base to somewhere in front of it: how far, by how much that changes, and how far to the side, in units. */
 const FLIGHT = 15, SHORTER = 5, ASIDE = 2.5;
 /** The ground is taken to be as low as the feet. Seen from a crate, a slope or the base it is further down, and the player went further than it looks; in front of a way up, less far. By which part, for about how
@@ -371,13 +371,15 @@ export function trailOf({ ground: g, base, centre, lives, steps, known = [], sea
     let last = /** @type {any} */ ({ t: a, x, y, look: null, wide: SHORTER, fan: 3, looks });
     const parts = stretches(steps.filter((s) => s.t > a && s.t <= b), a, opens);
     parts.forEach(({ steps: l, flew, left }, i) => {
-      const legs = legsOf(l), t0 = l[0].t - l[0].dt, t1 = l.at(-1).t, next = parts[i + 1]?.steps[0].t ?? b + 0.5, wait = t0 - last?.t;
+      const t0 = l[0].t - l[0].dt, t1 = l.at(-1).t, next = parts[i + 1]?.steps[0].t ?? b + 0.5, wait = t0 - last?.t;
       // Nobody was looking when that life began: they may be anywhere by now (1.9.8).
       let from = flew || !last || wait > (i ? STAYS : BEGINS) ? null : i ? { ...last, wide: last.wide + 0.4 + 1.3 * wait, fan: 0.15 + 0.1 * wait } : last;
       const late = flew ? seats.filter((s) => s.t <= left + 0.3 && s.t > left - STALE && s.places.length) : [], seat = late.findLast((s) => s.sure) ?? late.at(-1);
       if (seat) from = { t: t0, ...seat.places[0], look: null, wide: LANDS, fan: 3, places: seat.places };
       from = known.findLast((k) => k.t <= t0 + 0.2 && k.t > (flew ? t0 - 0.3 : i ? parts[i - 1].steps.at(-1).t - 0.2 : a)) ?? from;
-      const way = wayBetween(g, legs, from, known.find((k) => k.t >= t1 - 0.2 && k.t < next) ?? null);
+      // What nobody looked at after the return is as lost as any other moment.
+      const gone = from === last && !i && wait > 0.3 ? [{ ...l[0], t: t0, dt: wait, turn: 0, right: 0, ahead: 0, tilt: l[0].from, sure: 0, ways: null }] : [];
+      const way = wayBetween(g, legsOf([...gone, ...l]), from, known.find((k) => k.t >= t1 - 0.2 && k.t < next) ?? null);
       last = way.length ? way.at(-1) : null;
       if (way.length > 1) out.push(way.filter((_, k) => k % 2 === 0 || k === way.length - 1).map((p) => ({ ...p, x: p.x * u, y: p.y * u, wide: p.wide * u })));
     });
