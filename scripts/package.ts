@@ -143,6 +143,9 @@ CE QUE FAIT SPLATS
 NOUVEAU DANS LA 1.9.9
 - 200 succès de plus, 50 par rang : 412 en tout. Totaux d'éliminations et d'encrage, victoires par mode et par map, sets, sessions, revanches…
   Ce que tu as déjà joué compte : ceux que tu as mérités sont débloqués d'un coup à la première ouverture, sans pluie de notifications.
+- Top 500 croisés dans les matchs : SPLATS connaît aussi les anciens. Un actuel garde son rang, et un Top 10 ressort ; un ancien a une couronne
+  grise, sans rang : « Ex-Top 500 » ou « Ex-Top 10 ». Il est reconnu même s'il a changé de pseudo depuis.
+  Les saisons passées (depuis décembre 2022) se lisent une par une pendant que SPLATS est ouvert : les anciens arrivent petit à petit.
 - Connexion à Nintendo : si ton compte est refusé, SPLATS dit pourquoi. Compte relié à aucune Switch, abonnement manquant, ou sans doute pas
   le bon compte : il ne parle plus de connexion « expirée » quand elle n'a jamais marché.
 - Une maintenance de Nintendo n'est plus prise pour une connexion expirée.

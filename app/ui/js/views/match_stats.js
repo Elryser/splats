@@ -37,7 +37,7 @@ function team(m, list, name, own) {
   return h("table", { class: ["data", "ms-team", list[0]?.team === "mine" ? "us" : "them"] },
     h("thead", {}, h("tr", {}, h("th", {}, name), cols.map(([title, , , whole]) => h("th", { class: "num", title: whole ?? null }, title)))),
     h("tbody", {}, list.map((p) => h("tr", { class: p.isSelf ? "self" : null }, h("td", {}, h("span", { class: "with-thumb" }, weaponIcon(p.weaponImg, p.weaponName || "?", 30),
-      h("span", { class: "mn-name" }, h("span", { class: "ms-line" }, h("strong", {}, p.isSelf && own ? t("duel.you") : p.name || nameTag(p.tag) || p.weaponName || "?"), p.crown || p.crownInfo ? crownChip(p.crownInfo, { compact: true, listed: !p.crown }) : null),
+      h("span", { class: "mn-name" }, h("span", { class: "ms-line" }, h("strong", {}, p.isSelf && own ? t("duel.you") : p.name || nameTag(p.tag) || p.weaponName || "?"), p.crown || p.crownInfo || p.crownPast ? crownChip(p.crownInfo, { compact: true, listed: !p.crown, past: p.crownPast }) : null),
         h("small", { class: "muted" }, [p.name || p.tag || (p.isSelf && own) ? p.weaponName : null, p.role ? t(`role.${p.role}`) : null].filter(Boolean).join(" · "))))),
     cols.map(([, of], i) => h("td", { class: ["num", i ? null : "ms-first"] }, of(p) ?? (own && !i ? h("span", { class: "dim" }, t("match.disconnected")) : "–")))))),
     h("tfoot", {}, h("tr", {}, h("td", {}, t("film.team")), cols.map(([, , total]) => h("td", { class: "num" }, total())))));

@@ -1,6 +1,7 @@
 import { assertEquals } from "./_assert.ts";
-import { buildCrownIndex, crownKey, crownStats, findCrown } from "../app/analyze/crowns.ts";
+import { buildCrownIndex, crownKey, crownStats, findCrown, pastCrown } from "../app/analyze/crowns.ts";
 import type { TeamRow } from "../app/analyze/performance.ts";
+import { parseXRankingChunk, withOlderSeasons } from "../app/collect/records.ts";
 import { normalizeVs } from "../app/collect/normalize.ts";
 import type { VsInfo } from "../app/collect/source.ts";
 import { openDb } from "../app/db/db.ts";
@@ -148,5 +149,43 @@ Deno.test("in the top 500 without the game's crown: the rank shows on the match 
   const m = await (await handle(req(`/api/matches/${pl.matches[0].key}`), app, 47391)).json();
   const k = m.players.find((x: { name: string }) => x.name === "Kaito");
   assertEquals([k.crown, k.crownInfo?.region, k.crownInfo?.ranks[0].rank], [false, "ATLANTIC", 8]);
+  app.close();
+});
+
+// 1.9.9: the seasons before, by the player's own id.
+Deno.test("former top 500: every season before the match's, without a rank, both divisions counted once", () => {
+  const S = (n: string, start: string, end: string) => ({ id: n, name: n, start, end });
+  const list = (s: ReturnType<typeof S>, region: "PACIFIC" | "ATLANTIC", rank: number, name: string, uid: string | null) =>
+    buildCrownIndex({ ...s, region }, [{ rule: "zones" as const, entries: [{ ...entry(rank, name, "1"), uid }] }], now);
+  const spring = S("Fresh Season 2025", "2025-03-01T00:00:00Z", "2025-06-01T00:00:00Z"), fall = S("Drizzle Season 2026", "2026-09-01T00:00:00Z", "2026-12-01T00:00:00Z");
+  const lists = [list(spring, "PACIFIC", 7, "Before", "u1"), list(spring, "ATLANTIC", 300, "Before", "u1"), list(fall, "PACIFIC", 200, "Then", "u1"), pacificNow];
+  const at = "2026-12-10T20:00:00Z";
+  assertEquals(pastCrown(lists, "Now", "9", at, "u1"), { region: "PACIFIC", seasons: 2, tens: 1, seasonName: "Fresh Season 2025", start: spring.start });
+  assertEquals(pastCrown(lists, "Now", "9", at, "u2"), null, "someone else");
+  assertEquals(pastCrown(lists, "Then", "1", at, null)?.seasons, 1, "no id: by name");
+  assertEquals(pastCrown(lists, "Now", "9", "2026-10-01T00:00:00Z", "u1")?.seasons, 1, "the season of the match is not a past one");
+  assertEquals(findCrown(lists, "Now", "9", "2026-10-01T00:00:00Z", { ownSeason: true, uid: "u1" })?.ranks[0].rank, 200);
+});
+
+Deno.test("the player's id is read from the ranking; the seasons SplatNet no longer lists are found down to the first", () => {
+  const node = { id: btoa("XRankingHolder-a:18:ar:u-abcdefghij0123456789"), rank: 3, xPower: 3000, name: "Vex", nameId: "1" };
+  assertEquals(parseXRankingChunk({ node: { xRankingAr: { nodes: [node, { ...node, id: undefined, rank: 4 }] } } }, "zones").entries.map((e) => e.uid), ["abcdefghij0123456789", null]);
+  const one = (n: number, start: string, end: string, current = false) => ({ id: btoa(`XRankingSeason-p:${n}`), name: "x", start, end, updated: null, current });
+  const all = withOlderSeasons([one(18, "2026-12-01T00:00:00Z", "2027-03-01T00:00:00Z", true), one(17, "2026-09-01T00:00:00Z", "2026-12-01T00:00:00Z")]);
+  assertEquals([all.length, atob(all[2].id), all[2].name, all[2].start, all[2].end], [17, "XRankingSeason-p:16", "Sizzle Season 2026", "2026-06-01T00:00:00Z", "2026-09-01T00:00:00Z"]);
+  assertEquals([atob(all[16].id), all[16].name, all[16].start], ["XRankingSeason-p:2", "Chill Season 2022", "2022-12-01T00:00:00Z"]);
+  assertEquals(withOlderSeasons([]), []);
+});
+
+Deno.test("demo: a former top 10 under another name shows on the match and on their page, without a rank", async () => {
+  const app = await createApp({ dataDir: await Deno.makeTempDir(), demo: true, startTimers: false });
+  await app.sync!.runOnce();
+  while (await app.readPastCrowns(0)) { /* all the seasons */ }
+  assertEquals(await app.readPastCrowns(0), false, "each is read once");
+  const get = async (p: string) => await (await handle(new Request(`http://127.0.0.1:47391${p}`, { headers: { host: "127.0.0.1:47391" } }), app, 47391)).json();
+  const pl = await get("/api/players/crownren0000000000a5");
+  assertEquals([pl.crown.info, pl.crown.past.tens, pl.crown.past.seasons, "rank" in pl.crown.past], [null, 2, 3, false]);
+  const m = await get(`/api/matches/${pl.matches[0].key}`), p = m.players.find((x: { name: string }) => x.name === "Ren");
+  assertEquals([p.crown, p.crownInfo, p.crownPast.tens], [false, null, 2]);
   app.close();
 });

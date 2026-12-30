@@ -1141,13 +1141,21 @@ body.modal-open { overflow: hidden; }
   border: 1px solid rgba(255, 200, 61, 0.38); color: #FFE3A3; font-size: 12px; font-weight: 800; line-height: 1.45; white-space: nowrap; vertical-align: middle; }
 .crown-chip.compact { padding: 1px 5px; gap: 3px; }
 .crown-chip.unknown { color: var(--muted); }
+/* 1.9.9: a top 10 stands out; a former one is grey and hollow, so that it is never taken for a rank of today. */
+.crown-chip.compact .crown-text { font-size: 11px; }
+.crown-chip.former { background: none; border: 1px dashed rgba(190, 196, 208, 0.45); color: var(--muted); }
+.crown-chip.former.ten { border-style: solid; border-color: #C9CFDB; color: #E4E8EF; }
+.crown-icon.former :is(.crown-body, .crown-band) { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.crown-icon.former .crown-gem { display: none; }
+.crown-past { font-size: 13px; }
 /* 1.3.16: the division's Top 500 badge (app/ui/brand). */
 .crown-badge { display: block; flex: none; height: 20px; width: auto; }
 .crown-badge.compact { height: 17px; }
 .crown-chip.div-ATLANTIC { background: rgba(233, 76, 29, 0.13); border-color: rgba(233, 76, 29, 0.5); color: #FFCDBE; }
 .crown-chip.div-PACIFIC { background: rgba(15, 219, 155, 0.11); border-color: rgba(15, 219, 155, 0.45); color: #BFF5E3; }
 .pl-crown { margin-top: 5px; }
-.sheet-crown { display: flex; justify-content: center; margin: 8px 0 2px; }
+.crown-chip.ten:not(.former) { border-width: 2px; border-color: #FFC83D; color: #FFE9B8; }
+.sheet-crown { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; justify-content: center; text-align: center; margin: 8px 0 2px; }
 .player-id { flex: 0 1 460px; min-width: 0; }
 .player-crown { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 13px; }
 .with-icon { display: flex; align-items: center; gap: 8px; }

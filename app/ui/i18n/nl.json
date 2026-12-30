@@ -1977,7 +1977,13 @@
       "ATLANTIC": "Tentatek",
       "PACIFIC": "Takoroka"
     },
-    "listedTip": "In de top 500 van het seizoen (ranglijst gelezen door SPLATS); het spel toonde in deze match geen kroon"
+    "listedTip": "In de top 500 van het seizoen (ranglijst gelezen door SPLATS); het spel toonde in deze match geen kroon",
+    "top10": "Top 10",
+    "ex500": "Ex-Top 500",
+    "ex10": "Ex-Top 10",
+    "exLast": "Laatste keer: {season}",
+    "exCount": "{n} seizoenen in de Top 500",
+    "exTip": "In de Top 500 van een vorig seizoen, niet meer in dat van de match"
   },
   "story": {
     "title": "Waarom deze match",

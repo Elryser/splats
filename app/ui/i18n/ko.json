@@ -1977,7 +1977,13 @@
       "ATLANTIC": "아로메",
       "PACIFIC": "라이즈"
     },
-    "listedTip": "이번 시즌 Top 500에 있어요(SPLATS가 읽은 랭킹). 이 경기에서는 게임에 왕관이 표시되지 않았어요"
+    "listedTip": "이번 시즌 Top 500에 있어요(SPLATS가 읽은 랭킹). 이 경기에서는 게임에 왕관이 표시되지 않았어요",
+    "top10": "Top 10",
+    "ex500": "전 Top 500",
+    "ex10": "전 Top 10",
+    "exLast": "마지막: {season}",
+    "exCount": "Top 500 {n}시즌",
+    "exTip": "지난 시즌의 톱 500. 이 배틀의 시즌에는 순위 밖"
   },
   "story": {
     "title": "이 경기의 이유",

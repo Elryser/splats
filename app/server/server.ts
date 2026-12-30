@@ -75,6 +75,12 @@ import { filmRoute } from "../film/routes.ts";
 import { botRoute } from "../bot/routes.ts";
 import { seasonOf } from "../analyze/seasons.ts";
 
+/** A player's top 500 at the time of a match: their rank that season, and apart, the seasons before (1.9.9). */
+function crownsAt(app: App, p: { name: string; nameId: string | null; uid: string | null }, at: string, crowned: boolean) {
+  const info = app.crownOf(p.name, p.nameId, at, { ownSeason: !crowned, uid: p.uid });
+  return { info: info?.previous ? null : info, past: app.pastCrownOf(p.name, p.nameId, at, p.uid) };
+}
+
 /** Your rank and points as you gave them, for one account; null when none or unreadable. */
 /** The rank goal you set (1.3.11), kept for the season it was set in. */
 function readRankGoal(raw: string | null, now: Date): { rank: string; at: string } | null {
@@ -943,7 +949,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       };
       const crowns = {
         ...a.crowns,
-        players: a.crowns.players.slice(0, 20).map((c) => ({ ...c, info: app.crownOf(c.name, c.nameId, c.last) })),
+        players: a.crowns.players.slice(0, 20).map((c) => ({ ...c, ...crownsAt(app, { ...c, uid: c.id.startsWith("n:") ? null : c.id }, c.last, true) })),
       };
       return json({ ...a, crowns, rising });
     }
@@ -1232,11 +1238,13 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const d = id ? playerDetail(app.repo, accountId, id, loc) : null;
       if (!d) return json({ code: "not_found" }, 404);
       const c = d.lastCrown;
-      const info = c ? app.crownOf(c.name, c.nameId, c.at) : null;
-      if (c && !info) app.ensureCrowns([{ name: c.name, nameId: c.nameId, playedAt: c.at }]).catch(() => {});
+      const info = c ? app.crownOf(c.name, c.nameId, c.at, { uid: d.id }) : null;
+      if (c && !info) app.ensureCrowns([{ name: c.name, nameId: c.nameId, playedAt: c.at, uid: d.id }]).catch(() => {});
       // 1.3.16: never crowned in your matches, but in this season's top 500 SPLATS read: that rank (no date).
-      const now = c ? null : app.crownOf(d.name, d.nameId, new Date().toISOString(), { ownSeason: true });
-      return json({ ...d, crown: c ? { at: c.at, info } : now ? { at: null, info: now } : null });
+      // 1.9.9: this season's rank first; else what they were, without a rank.
+      const today = new Date().toISOString();
+      const now = app.crownOf(d.name, d.nameId, today, { ownSeason: true, uid: d.id }), past = app.pastCrownOf(d.name, d.nameId, today, d.id);
+      return json({ ...d, crown: c || now || past ? { at: c?.at ?? null, info: now ?? (past || info?.previous ? null : info), past } : null });
     }
     if (req.method === "GET" && p === "/api/xp") {
       const rule = url.searchParams.get("rule") as Rule;
@@ -1330,8 +1338,11 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
       const lm = localizeMatch(m, loc);
       // Crowned players (1.3.15): their division and rank; one not found yet sends SPLATS to read the top 500.
       // 1.3.16: also a player the game showed without a crown but who is in the top 500 of the match's season.
-      const players = lm.players.map((p) => ({ ...p, crownInfo: app.crownOf(p.name, p.nameId, m.playedAt, { ownSeason: !p.crown }) }));
-      const unknown = players.filter((p) => p.crown && !p.crownInfo).map((p) => ({ name: p.name, nameId: p.nameId, playedAt: m.playedAt }));
+      const players = lm.players.map((p) => {
+        const c = crownsAt(app, p, m.playedAt, p.crown);
+        return { ...p, crownInfo: c.info, crownPast: c.past };
+      });
+      const unknown = players.filter((p) => p.crown && !p.crownInfo).map((p) => ({ name: p.name, nameId: p.nameId, playedAt: m.playedAt, uid: p.uid }));
       if (unknown.length) app.ensureCrowns(unknown).catch(() => {});
       // "Why this match" (1.3.15): against your usual with the weapon on the rule, its mark from the form score.
       const history = app.repo.allMatches({ accountId });

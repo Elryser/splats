@@ -1977,7 +1977,13 @@
       "ATLANTIC": "Tentatek",
       "PACIFIC": "Kalamati"
     },
-    "listedTip": "In den Top 500 der Saison (von SPLATS gelesene Rangliste); das Spiel zeigte in diesem Match keine Krone an"
+    "listedTip": "In den Top 500 der Saison (von SPLATS gelesene Rangliste); das Spiel zeigte in diesem Match keine Krone an",
+    "top10": "Top 10",
+    "ex500": "Ex-Top 500",
+    "ex10": "Ex-Top 10",
+    "exLast": "Zuletzt: {season}",
+    "exCount": "{n} Saisons in den Top 500",
+    "exTip": "In den Top 500 einer früheren Saison, nicht mehr in der Saison des Matches"
   },
   "story": {
     "title": "Warum dieses Match",

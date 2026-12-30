@@ -166,11 +166,14 @@ function stamp(d: Date) {
  * Demo players wearing the top 500 crown (1.3.15), met now and then in X and Anarchy: where the demo's X Ranking
  * lists them (Hibiki: in no list, as after a change of name). Fixed ids, so the demo's random draws stay the same.
  */
-const DEMO_CROWNS: { name: string; nameId: string; uid: string; every: number; at: number; k: number; ranks: [XRegion, RankedRule, number][] }[] = [
+const DEMO_CROWNS: { name: string; nameId: string; uid: string; every: number; at: number; k: number; ranks: [XRegion, RankedRule, number][]; ex?: [XRegion, RankedRule, number, number[]][] }[] = [
   { name: "Oboro", nameId: "7310", uid: "crownoboro00000000a1", every: 11, at: 3, k: 6, ranks: [["PACIFIC", "zones", 37], ["PACIFIC", "tower", 120]] },
   { name: "Kazu", nameId: "2048", uid: "crownkazu000000000a2", every: 13, at: 5, k: 2, ranks: [["ATLANTIC", "rainmaker", 214]] },
   { name: "Nami", nameId: "5521", uid: "crownnami000000000a3", every: 17, at: 8, k: 5, ranks: [["PACIFIC", "clams", 4]] },
   { name: "Hibiki", nameId: "6408", uid: "crownhibiki0000000a4", every: 19, at: 1, k: 7, ranks: [] },
+  // 1.9.9: only in the past seasons' lists (`ex`: division, rule, rank, seasons); one had another name then.
+  { name: "Ren", nameId: "4417", uid: "crownren0000000000a5", every: 11, at: 3, k: 4, ranks: [], ex: [["PACIFIC", "tower", 8, [11, 9]], ["PACIFIC", "zones", 90, [10]]] },
+  { name: "Sachi", nameId: "3902", uid: "crownsachi00000000a6", every: 11, at: 3, k: 1, ranks: [], ex: [["ATLANTIC", "clams", 310, [10]]] },
 ];
 
 /** Demo scrims: 15 private battles = BO5 3-2 against team A, BO3 2-1 against team B, BO7 4-3 against team A. */
@@ -293,7 +296,7 @@ export function generateFixtures(seed = 42, startAt = DEFAULT_START): FixtureSet
         species: rnd() < 0.5 ? "INKLING" : "OCTOLING",
         result: { kill: kills + assists, death: int(1, 10), assist: assists, special: int(0, 5), noroshiTry: null },
         paint: int(400, 1400),
-        crown: !!crowned,
+        crown: !!crowned && !crowned.ex,
         ...(() => {
           const head = gear(MAINS_HEAD), clothing = gear(MAINS_CLOTHES), shoes = gear(MAINS_SHOES);
           return isSelf ? selfGear(i) : { headGear: head, clothingGear: clothing, shoesGear: shoes };
@@ -539,12 +542,14 @@ export function demoXRanking(region: XRegion, rule: RankedRule, page: number, se
   const entries = Array.from({ length: 100 }, (_, i) => {
     const rank = (page - 1) * 100 + i + 1;
     const w = WEAPONS[(rank * 7 + shift) % WEAPONS.length];
-    const crowned = DEMO_CROWNS.find((c) => c.ranks.some(([r, ru, n]) => r === region && ru === rule && n === rank));
+    const crowned = DEMO_CROWNS.find((c) => c.ranks.some(([r, ru, n]) => r === region && ru === rule && n === rank)
+      || c.ex?.some(([r, ru, n, on]) => r === region && ru === rule && n === rank && on.includes(past.n)));
     if (crowned) {
-      return { rank, power: Math.round((base - Math.sqrt(rank) * 38 - shift / 3) * 10) / 10, name: crowned.name, nameId: crowned.nameId, byname: null, weaponId: btoa(`Weapon-${w[0]}`), weaponName: w[1], weaponImg: null, nameplate: null };
+      return { rank, uid: crowned.uid, power: Math.round((base - Math.sqrt(rank) * 38 - shift / 3) * 10) / 10, name: crowned.ex ? `${crowned.name}_old` : crowned.name, nameId: crowned.ex ? "1001" : crowned.nameId, byname: null, weaponId: btoa(`Weapon-${w[0]}`), weaponName: w[1], weaponImg: null, nameplate: null };
     }
     return {
       rank,
+      uid: null,
       power: Math.round((base - Math.sqrt(rank) * 38 - shift / 3) * 10) / 10,
       name: `${DEMO_PLAYERS[(rank + shift) % DEMO_PLAYERS.length]}${rank % 3 === 0 ? "★" : ""}`,
       nameId: String(1000 + ((rank * 37 + shift) % 9000)),

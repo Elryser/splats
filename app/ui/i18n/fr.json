@@ -1977,7 +1977,13 @@
       "ATLANTIC": "OculR",
       "PACIFIC": "Cubic"
     },
-    "listedTip": "Dans le Top 500 de la saison (classement lu par SPLATS) ; le jeu n'affichait pas sa couronne dans ce match"
+    "listedTip": "Dans le Top 500 de la saison (classement lu par SPLATS) ; le jeu n'affichait pas sa couronne dans ce match",
+    "top10": "Top 10",
+    "ex500": "Ex-Top 500",
+    "ex10": "Ex-Top 10",
+    "exLast": "Dernière fois : {season}",
+    "exCount": "{n} saisons dans le Top 500",
+    "exTip": "Dans le Top 500 d'une saison passée, plus dans celui de la saison du match"
   },
   "story": {
     "title": "Pourquoi ce match",

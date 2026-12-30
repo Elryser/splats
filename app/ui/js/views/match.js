@@ -3,7 +3,7 @@ import { h, mount } from "../dom.js";
 import { buildsLink } from "./builds.js";
 import { t } from "../i18n.js";
 import { fmtDateTime, fmtDuration } from "../format.js";
-import { backLink, casterButton, crownChip, forCaster, crownIcon, L, medalIcon, modal, num, replayChip, replayNote, resultPill, scoreText, tintPage } from "./common.js";
+import { backLink, casterButton, crownChip, crownLines, forCaster, crownIcon, L, medalIcon, modal, num, replayChip, replayNote, resultPill, scoreText, tintPage } from "./common.js";
 import { img, initials, weaponIcon } from "../img.js";
 import { nameplate } from "./nameplate.js";
 import { journalWidget } from "./journal.js";
@@ -44,7 +44,7 @@ function playerSheet(p, ctx) {
   const stat = (label, value) => h("div", { class: "stat" }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value num" }, value ?? "—"));
   modal((close) => [
     nameplate(p, { size: "lg" }),
-    p.crown || p.crownInfo ? h("div", { class: "sheet-crown" }, crownChip(p.crownInfo, { listed: !p.crown })) : null,
+    p.crown || p.crownInfo || p.crownPast ? h("div", { class: "sheet-crown" }, crownLines(p.crownInfo, p.crownPast, { crown: p.crown })) : null,
     p.isSelf ? h("p", { class: "ok sheet-you" }, t("match.you")) : null,
     h("div", { class: "stat-grid sheet-stats" },
       stat(t("match.kam"), kad(p) ?? t("match.disconnected")),
@@ -73,7 +73,7 @@ function playerRows(players, ctx) {
       weaponIcon(p.weaponImg, p.weaponName, 36),
       h("span", { class: "pl-main" },
         h("span", { class: "pl-line" }, h("strong", { class: "pl-name" }, p.name || "?"),
-          p.crown || p.crownInfo ? crownChip(p.crownInfo, { compact: true, listed: !p.crown }) : null,
+          p.crown || p.crownInfo || p.crownPast ? crownChip(p.crownInfo, { compact: true, listed: !p.crown, past: p.crownPast }) : null,
           p.isSelf ? h("span", { class: "ok pl-you" }, t("match.you")) : null),
         h("span", { class: "pl-sub muted" }, p.weaponName)),
       h("span", { class: "pl-stats num" },
@@ -94,7 +94,7 @@ function teamTable(title, players, ctx) {
           const open = p.isSelf || !p.uid ? null : () => ctx.navigate(`#/player/${encodeURIComponent(p.uid)}`);
           return h("tr", { class: [p.isSelf ? "self" : null, open ? "clickable" : null], onClick: open, tabindex: open ? "0" : null, onKeydown: open ? (e) => e.key === "Enter" && open() : null },
             h("td", {}, nameplate(p, { size: "sm" }),
-              p.crown || p.crownInfo ? h("div", { class: "pl-crown" }, crownChip(p.crownInfo, { listed: !p.crown })) : null,
+              p.crown || p.crownInfo || p.crownPast ? h("div", { class: "pl-crown" }, crownChip(p.crownInfo, { listed: !p.crown, past: p.crownPast })) : null,
               p.isSelf ? h("div", { class: "ok", style: { fontSize: "11px", marginTop: "4px" } }, t("match.you")) : null),
             h("td", {}, h("div", { class: "kit" },
               weaponIcon(p.weaponImg, p.weaponName, 40),

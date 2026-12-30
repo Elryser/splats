@@ -188,8 +188,8 @@ export function medalIcon(kind) {
 }
 
 /** 1.3.15: SPLATS' own crown (not the game's drawing) for the players SplatNet marks with the top 500 crown. */
-export function crownIcon(size = 16) {
-  return h("svg", { class: "crown-icon", width: size, height: Math.round(size * 0.78), viewBox: "0 0 24 19", "aria-hidden": "true" },
+export function crownIcon(size = 16, former = false) {
+  return h("svg", { class: ["crown-icon", former ? "former" : null], width: size, height: Math.round(size * 0.78), viewBox: "0 0 24 19", "aria-hidden": "true" },
     h("path", { class: "crown-body", d: "M2.2 14.2 3.6 4.6l5.1 4.9L12 2.4l3.3 7.1 5.1-4.9 1.4 9.6z" }),
     h("rect", { class: "crown-band", x: 2.2, y: 14.8, width: 19.6, height: 3.4, rx: 1.4 }),
     h("circle", { class: "crown-gem", cx: 12, cy: 16.5, r: 1.2 }));
@@ -204,19 +204,41 @@ const crownBadge = (region, compact) =>
  * A crowned player's mark: their division's Top 500 badge and best rank when SPLATS found them in a top 500 (`info`
  * from the API), else the crown and "Top 500" (division unknown). `compact`: the badge only (phone rows).
  */
-export function crownChip(info, { compact = false, listed = false } = {}) {
+export function crownChip(info, { compact = false, listed = false, past = null } = {}) {
+  if (!info && past) return formerChip(past, compact);
   const rank = (r) => t("crowns.rank", { rank: r.rank });
   // listed (1.3.16): in the season's top 500 SPLATS read, without the game's crown in that match.
   const tip = info
     ? [...(listed ? [t("crowns.listedTip")] : []), t(`profile.division.${info.region}`),
       ...info.ranks.map((r) => `${t(`rulesShort.${r.rule}`)} ${rank(r)}${r.power != null ? ` (${num(r.power, 1)})` : ""}`),
-      info.previous ? t("crowns.previousSeason", { season: info.seasonName }) : info.seasonName].join(" · ")
+      crownSeason(info)].join(" · ")
     : t("crowns.unknownTip");
-  const best = info?.ranks[0];
-  return h("span", { class: ["crown-chip", info ? `div-${info.region}` : "unknown", compact ? "compact" : null], title: tip, "aria-label": `${t("crowns.label")} · ${tip}`, role: "img" },
+  const best = info?.ranks[0], ten = best && best.rank <= 10;
+  return h("span", { class: ["crown-chip", info ? `div-${info.region}` : "unknown", compact ? "compact" : null, ten ? "ten" : null], title: tip, "aria-label": `${t("crowns.label")} · ${tip}`, role: "img" },
     info ? crownBadge(info.region, compact) : crownIcon(compact ? 14 : 15),
-    compact ? null : h("span", { class: "crown-text" },
-      info ? `${t(`crowns.div.${info.region}`)} · ${rank(best)} ${t(`rulesShort.${best.rule}`)}` : t("crowns.top500")));
+    compact ? (best ? h("span", { class: "crown-text num" }, best.rank) : null) : h("span", { class: "crown-text" },
+      info ? `${ten ? `${t("crowns.top10")} · ` : ""}${t(`crowns.div.${info.region}`)} · ${rank(best)} ${t(`rulesShort.${best.rule}`)}` : t("crowns.top500")));
+}
+
+/** The season in the user's words ("Saison du frimas 2026"), from its first day; as Nintendo wrote it when there is none. */
+function crownSeason(x) {
+  const d = x.start ? new Date(x.start) : null, key = d ? { 11: "chill", 2: "fresh", 5: "sizzle", 8: "drizzle" }[d.getUTCMonth()] : null;
+  return key ? `${t(`season.${key}`)} ${d.getUTCFullYear()}` : x.seasonName;
+}
+
+/** 1.9.9: a former top 500 or top 10: a grey, hollow crown and no rank, which is no longer theirs. */
+function formerChip(past, compact) {
+  const what = t(past.tens ? "crowns.ex10" : "crowns.ex500"), tip = [what, ...formerWords(past), t("crowns.exTip")].join(" · ");
+  return h("span", { class: ["crown-chip former", past.tens ? "ten" : null, compact ? "compact" : null], title: tip, "aria-label": tip, role: "img" },
+    crownIcon(compact ? 14 : 15, true), compact ? (past.tens ? h("span", { class: "crown-text num" }, "T10") : null) : h("span", { class: "crown-text" }, what));
+}
+const formerWords = (past) => [t("crowns.exLast", { season: crownSeason(past) }), ...(past.seasons > 1 ? [t("crowns.exCount", { n: past.seasons })] : [])];
+
+/** Everything known of a player's top 500s, with room for words (their card, their page): the rank now, then before. */
+export function crownLines(info, past, { crown = false } = {}) {
+  return [info || (crown && !past) ? crownChip(info, { listed: !crown }) : null,
+    past ? crownChip(null, { past }) : null,
+    past ? h("span", { class: "muted crown-past" }, formerWords(past).join(" · ")) : null].filter(Boolean);
 }
 
 /** The medals of a match that matter, as marks with their names on hover; nothing when it has none. */

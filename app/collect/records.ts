@@ -3,6 +3,7 @@
 // per-stage win rates (StageRecordQuery)
 // and the X Rankings (XRankingQuery and its detail pages). Parsers are defensive: Nintendo adds fields
 // with each web app version, and a missing field must leave a blank, not break the sync.
+import { playerUidFromId } from "./match_key.ts";
 import type { Rule } from "../types.ts";
 import { put } from "../analyze/group.ts";
 
@@ -53,6 +54,8 @@ export type RawStageRecord = { id: string; name: string; img: string | null; las
 export type XRegion = "ATLANTIC" | "PACIFIC";
 export type XRankingEntry = {
   rank: number;
+  /** The player's own id, the same as in the matches: it stays when the name changes (1.9.9). */
+  uid: string | null;
   power: number | null;
   name: string;
   nameId: string | null;
@@ -285,6 +288,35 @@ export function parseXSeasons(data: Any): (XRankingSeasonInfo & { current: boole
   return [one(x?.currentSeason, true), ...past.map((s) => one(s, false))].filter((s) => s !== null);
 }
 
+/**
+ * SplatNet lists the ten seasons before the current one; the older ones can still be read, their id only counts down
+ * (XRankingSeason-a:17, a:16…). The X Ranking began with season 2, in December 2022; a season lasts three months.
+ */
+export function withOlderSeasons<T extends XRankingSeasonInfo & { current: boolean }>(seasons: T[]): (XRankingSeasonInfo & { current: boolean })[] {
+  const at = (s: T) => {
+    try {
+      const m = /^XRankingSeason-([ap]):(\d+)$/.exec(atob(s.id));
+      return m && s.start ? { area: m[1], n: Number(m[2]), start: s.start } : null;
+    } catch {
+      return null;
+    }
+  };
+  const known = seasons.map(at).filter((s) => s !== null), oldest = known.sort((a, b) => a.n - b.n)[0];
+  if (!oldest) return seasons;
+  const out: (XRankingSeasonInfo & { current: boolean })[] = [...seasons];
+  const month = (iso: string, back: number) => {
+    const d = new Date(iso);
+    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - back, 1));
+  };
+  const iso = (d: Date) => d.toISOString().replace(".000Z", "Z");
+  for (let n = oldest.n - 1; n >= 2; n--) {
+    const start = month(oldest.start, (oldest.n - n) * 3), name = { 2: "Fresh", 5: "Sizzle", 8: "Drizzle", 11: "Chill" }[start.getUTCMonth()];
+    if (!name || start.getTime() < Date.UTC(2022, 11, 1)) break;
+    out.push({ id: btoa(`XRankingSeason-${oldest.area}:${n}`), name: `${name} Season ${start.getUTCFullYear()}`, start: iso(start), end: iso(month(iso(start), -3)), updated: null, current: false });
+  }
+  return out;
+}
+
 export type XRankingChunk = { entries: XRankingEntry[]; endCursor: string | null; hasNext: boolean };
 
 function rgb(c: Any): string | null {
@@ -308,6 +340,7 @@ export function parseXRankingChunk(data: Any, rule: RankedRule, field: "xRanking
     const np = p.nameplate;
     entries.push({
       rank,
+      uid: str(p.id) ? playerUidFromId(p.id) : null,
       power: num(p.xPower),
       name: str(p.name) ?? "",
       nameId: str(p.nameId),

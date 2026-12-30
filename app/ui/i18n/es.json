@@ -1977,7 +1977,13 @@
       "ATLANTIC": "Arome",
       "PACIFIC": "Sepioca"
     },
-    "listedTip": "En el Top 500 de la temporada (clasificación leída por SPLATS); el juego no mostraba su corona en este combate"
+    "listedTip": "En el Top 500 de la temporada (clasificación leída por SPLATS); el juego no mostraba su corona en este combate",
+    "top10": "Top 10",
+    "ex500": "Ex-Top 500",
+    "ex10": "Ex-Top 10",
+    "exLast": "Última vez: {season}",
+    "exCount": "{n} temporadas en el Top 500",
+    "exTip": "En el Top 500 de una temporada pasada, ya no en la de la partida"
   },
   "story": {
     "title": "Por qué este combate",

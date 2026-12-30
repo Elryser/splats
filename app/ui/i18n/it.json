@@ -1977,7 +1977,13 @@
       "ATLANTIC": "Arome",
       "PACIFIC": "Sepia"
     },
-    "listedTip": "Nella Top 500 della stagione (classifica letta da SPLATS); il gioco non mostrava la sua corona in questa partita"
+    "listedTip": "Nella Top 500 della stagione (classifica letta da SPLATS); il gioco non mostrava la sua corona in questa partita",
+    "top10": "Top 10",
+    "ex500": "Ex Top 500",
+    "ex10": "Ex Top 10",
+    "exLast": "Ultima volta: {season}",
+    "exCount": "{n} stagioni nella Top 500",
+    "exTip": "Nella Top 500 di una stagione passata, non più in quella della partita"
   },
   "story": {
     "title": "Perché questa partita",

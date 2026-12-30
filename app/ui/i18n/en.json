@@ -1977,7 +1977,13 @@
       "ATLANTIC": "Tentatek",
       "PACIFIC": "Takoroka"
     },
-    "listedTip": "In this season's Top 500 (ranking read by SPLATS); the game did not show their crown in this match"
+    "listedTip": "In this season's Top 500 (ranking read by SPLATS); the game did not show their crown in this match",
+    "top10": "Top 10",
+    "ex500": "Ex Top 500",
+    "ex10": "Ex Top 10",
+    "exLast": "Last time: {season}",
+    "exCount": "{n} seasons in the Top 500",
+    "exTip": "In the Top 500 of a past season, no longer in that of the match's season"
   },
   "story": {
     "title": "Why this match",

@@ -1,7 +1,7 @@
 import { h, mount } from "../dom.js";
 import { t } from "../i18n.js";
 import { fmtDateTime } from "../format.js";
-import { backLink, crownChip, L, PAGE_SIZES, pager, pageSize, pct, resultPill } from "./common.js";
+import { backLink, crownLines, L, PAGE_SIZES, pager, pageSize, pct, resultPill } from "./common.js";
 import { nameplate } from "./nameplate.js";
 import { weaponIcon } from "../img.js";
 
@@ -26,7 +26,7 @@ export async function render(root, ctx, id) {
       h("div", { class: "player-id" },
         nameplate(p, { size: "lg" }),
         p.crown
-          ? h("div", { class: "player-crown" }, crownChip(p.crown.info, { listed: !p.crown.at }),
+          ? h("div", { class: "player-crown" }, crownLines(p.crown.info, p.crown.past, { crown: !!p.crown.at }),
             p.crown.at ? h("span", { class: "muted" }, t("crowns.lastSeen", { date: fmtDateTime(p.crown.at, L()) })) : null)
           : null),
       h("div", { class: "stat-grid" },

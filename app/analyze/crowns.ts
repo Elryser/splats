@@ -20,6 +20,8 @@ export type CrownIndex = {
   /** The season is over: its top 500 no longer changes. */
   final: boolean;
   players: Record<string, [RankedRule, number, number | null][]>;
+  /** The key above of each player's own id, which stays when the name changes (1.9.9; missing from older lists). */
+  uids?: Record<string, string>;
 };
 
 export type CrownInfo = {
@@ -32,17 +34,29 @@ export type CrownInfo = {
   previous: boolean;
 };
 
+/** Former top 500 (1.9.9): the seasons over before the match. No rank: it is no longer theirs. */
+export type PastCrown = {
+  region: XRegion;
+  /** How many past seasons in a top 500, and in a top 10. */
+  seasons: number;
+  tens: number;
+  /** The latest one: in the top 10 when they were in one, else in the top 500. */
+  seasonName: string;
+  start: string | null;
+};
+
 export const crownKey = (name: string, nameId: string | null) => `${name}#${nameId ?? ""}`;
 
 type Season = { region: XRegion; id: string; name: string; start: string | null; end: string | null };
-type Entry = { rank: number; power: number | null; name: string; nameId: string | null };
+type Entry = { uid?: string | null; rank: number; power: number | null; name: string; nameId: string | null };
 
 export function buildCrownIndex(season: Season, pages: { rule: RankedRule; entries: Entry[] }[], at: Date): CrownIndex {
-  const players: CrownIndex["players"] = {};
+  const players: CrownIndex["players"] = {}, uids: Record<string, string> = {};
   for (const { rule, entries } of pages) {
     for (const e of entries) {
       if (!e.name) continue;
-      const k = crownKey(e.name, e.nameId);
+      const k = (e.uid && uids[e.uid]) || crownKey(e.name, e.nameId);
+      if (e.uid) uids[e.uid] = k;
       const list = players[k] ?? (players[k] = []);
       if (!list.some(([r]) => r === rule)) list.push([rule, e.rank, e.power]);
     }
@@ -56,6 +70,7 @@ export function buildCrownIndex(season: Season, pages: { rule: RankedRule; entri
     at: at.toISOString(),
     final: season.end != null && Date.parse(season.end) <= at.getTime(),
     players,
+    uids,
   };
 }
 
@@ -71,10 +86,13 @@ export function seasonsAround<T extends { start: string | null; end: string | nu
   return { own, before: ended.filter((s) => Date.parse(s.end!) === lastEnd) };
 }
 
-function hit(indexes: CrownIndex[], key: string, previous: boolean): CrownInfo | null {
+/** By their own id first, by name for the lists read before 1.9.9. */
+const ranksOf = (i: CrownIndex, key: string, uid?: string | null) => (uid && i.uids?.[uid] ? i.players[i.uids[uid]] : null) ?? i.players[key];
+
+function hit(indexes: CrownIndex[], key: string, previous: boolean, uid?: string | null): CrownInfo | null {
   let best: CrownInfo | null = null;
   for (const i of indexes) {
-    const list = i.players[key];
+    const list = ranksOf(i, key, uid);
     if (!list?.length) continue;
     const ranks = list.map(([rule, rank, power]) => ({ rule, rank, power })).sort((a, b) => a.rank - b.rank);
     if (!best || ranks[0].rank < best.ranks[0].rank) {
@@ -88,15 +106,35 @@ function hit(indexes: CrownIndex[], key: string, previous: boolean): CrownInfo |
  * Division and ranks of a crowned player at the time of a match, or null when no list SPLATS has holds them.
  * `ownSeason` (1.3.16): for a player the game showed without a crown, only the match's own season counts.
  */
-export function findCrown(indexes: CrownIndex[], name: string, nameId: string | null, playedAt: string, opts: { ownSeason?: boolean } = {}): CrownInfo | null {
+export function findCrown(indexes: CrownIndex[], name: string, nameId: string | null, playedAt: string, opts: { ownSeason?: boolean; uid?: string | null } = {}): CrownInfo | null {
   const key = crownKey(name, nameId);
   const t = Date.parse(playedAt);
   const own = indexes.filter((i) => startOf(i) <= t && t < endOf(i));
-  const found = hit(own, key, false);
+  const found = hit(own, key, false, opts.uid);
   if (found || opts.ownSeason) return found;
   const ended = indexes.filter((i) => endOf(i) <= t);
   const lastEnd = Math.max(...ended.map(endOf));
-  return hit(ended.filter((i) => endOf(i) === lastEnd), key, true);
+  return hit(ended.filter((i) => endOf(i) === lastEnd), key, true, opts.uid);
+}
+
+/** The top 500s a player was in before the season of the match, both divisions; null when none SPLATS has read. */
+export function pastCrown(indexes: CrownIndex[], name: string, nameId: string | null, playedAt: string, uid?: string | null): PastCrown | null {
+  const key = crownKey(name, nameId), t = Date.parse(playedAt);
+  const seen = new Set<number>(), tens = new Set<number>();
+  let last: CrownIndex | null = null, lastTen: CrownIndex | null = null;
+  for (const i of indexes) {
+    if (endOf(i) > t) continue;
+    const list = ranksOf(i, key, uid);
+    if (!list?.length) continue;
+    const season = startOf(i);
+    seen.add(season);
+    if (!last || startOf(i) > startOf(last)) last = i;
+    if (!list.some(([, rank]) => rank <= 10)) continue;
+    tens.add(season);
+    if (!lastTen || startOf(i) > startOf(lastTen)) lastTen = i;
+  }
+  const shown = lastTen ?? last;
+  return shown && { region: shown.region, seasons: seen.size, tens: tens.size, seasonName: shown.seasonName, start: shown.start };
 }
 
 export type CrownBucket = WinRate & { id: string };

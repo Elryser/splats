@@ -61,7 +61,7 @@ function who(q, openSheet) {
   return h("button", { type: "button", class: ["du-who", p.isSelf ? "self" : null], "aria-haspopup": "dialog", onClick: () => openSheet(p), title: `${p.weaponName} · ${t("match.kam")} · ${t("match.paint")} · ${t("match.specials")}` },
     weaponIcon(p.weaponImg, p.weaponName, 40),
     h("span", { class: "du-id" },
-      h("span", { class: "du-name" }, h("strong", {}, p.isSelf ? t("duel.you") : p.name || "?"), p.crown || p.crownInfo ? crownChip(p.crownInfo, { compact: true, listed: !p.crown }) : null),
+      h("span", { class: "du-name" }, h("strong", {}, p.isSelf ? t("duel.you") : p.name || "?"), p.crown || p.crownInfo || p.crownPast ? crownChip(p.crownInfo, { compact: true, listed: !p.crown, past: p.crownPast }) : null),
       h("span", { class: "du-line num" }, line)));
 }
 

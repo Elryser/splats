@@ -21,7 +21,7 @@ import {
   parseWeaponRecords,
   parseXRankingChunk,
   parseSeriesState,
-  parseXSeasons,
+  parseXSeasons, withOlderSeasons,
   type RankedRule,
   type RawStageRecord,
   type RawFriend,
@@ -305,7 +305,7 @@ export class S3siSource implements SplatnetSource {
   private async xSeasonList(region: XRegion): Promise<(XRankingSeasonInfo & { current: boolean })[]> {
     const cached = this.xSeasonLists.get(region);
     if (cached && Date.now() - cached.at < 3600_000) return cached.seasons;
-    const seasons = parseXSeasons(await this.named("XRankingQuery", { region }));
+    const seasons = withOlderSeasons(parseXSeasons(await this.named("XRankingQuery", { region })));
     if (!seasons.length) throw new SourceError("upstream", "XRankingQuery: no season in the response");
     this.xSeasonLists.set(region, { at: Date.now(), seasons });
     return seasons;
