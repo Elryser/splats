@@ -1,5 +1,5 @@
 import { assert_ as assert, assertAlmostEquals } from "./_assert.ts";
-import { greys, level, plumb, type Step, Steps } from "../app/ui/js/vision/steps.js";
+import { greys, level, plumb, SIZE, type Step, Steps } from "../app/ui/js/vision/steps.js";
 import { compass, groundOf, legsOf } from "../app/ui/js/vision/trail.js";
 import { CRATES, picture, type Pose } from "./place_draw.ts";
 
@@ -39,4 +39,44 @@ Deno.test("a walk is followed from the pictures alone: a few steps, two turns, b
   const long = 3.5 + 2.4 + 2 + 0.8 + 5.4, off = Math.hypot(x - end.x, y - end.y);
   assert(off < 0.1 * long, `off by ${off.toFixed(1)} after ${long} units: ${x.toFixed(1)},${y.toFixed(1)} for ${end.x.toFixed(1)},${end.y.toFixed(1)}`);
   assert(Math.abs(around(look - end.look)) < 6 * DEG, `look ${(look / DEG).toFixed(0)} for ${(end.look / DEG).toFixed(0)}`);
+});
+
+Deno.test("the edge of a wall that looks upright for a moment does not say where the eye looks, as long as the ground is followed for sure, however many pictures a second there are (1.9.8)", () => {
+  /** Slanted edges on the left of the picture: all of them point at the place that would be right above an eye that looks up by 22 degrees. */
+  const wall = (px: Uint8ClampedArray) => {
+    const W = SIZE.w, H = SIZE.h, top = H / 2 - (H / 2 / Math.tan((55 * Math.PI) / 360)) / Math.tan(22 * DEG);
+    for (let y = 44; y < 215; y++) for (let k = 0; k < 9; k++) {
+      const x0 = 12 + k * 17, x = x0 + ((W / 2 - x0) * (215 - y)) / (215 - top), v = k % 2 ? 235 : 12;
+      for (let x1 = Math.round(x); x1 < x + ((W / 2 - x0) * 0) + 17; x1++) if (x1 < 175) px.fill(v, (y * W + x1) * 4, (y * W + x1) * 4 + 3);
+    }
+    return px;
+  };
+  for (const fps of [15, 30]) {
+    const s = new Steps(), sure: number[] = [], tilt: number[] = [];
+    for (let i = 0; i < fps * 1.2; i++) {
+      const t = i / fps, px = picture({ x: t * 4, y: 0, look: 0, tilt: 14 * DEG }), x = s.next(t, t > 0.3 && t < 0.95 ? wall(px) : px);
+      if (x) sure.push(x.sure), tilt.push(x.tilt / DEG);
+    }
+    assert(Math.min(...tilt) > 6 && Math.max(...tilt) < 24, `${fps} a second: from ${Math.min(...tilt).toFixed(0)} to ${Math.max(...tilt).toFixed(0)} degrees`);
+    assert(sure.filter((v) => v < 0.35).length < 4, `${fps} a second: ${sure.map((v) => v.toFixed(1)).join(" ")}`);
+  }
+});
+Deno.test("in the air above the base, where nothing can be followed, the lines of the stage look like those of somebody who looks up: the eye is not thought to (1.9.8)", () => {
+  // The floor of the base runs away from them on both sides, over a picture that changes too fast.
+  const W = SIZE.w, H = SIZE.h, top = H / 2 - (H / 2 / Math.tan((55 * Math.PI) / 360)) / Math.tan(33 * DEG);
+  let n = 5;
+  const r = () => (n = (n * 48271) % 2147483647) / 2147483647, above = () => {
+    const px = new Uint8ClampedArray(W * H * 4).fill(255);
+    for (let i = 0; i < 500; i++) for (let x = r() * W | 0, y = r() * H | 0, v = 90 + r() * 60, a = 0; a < 90; a++) px.fill(v, ((Math.min(H - 1, y + (a / 10 | 0))) * W + Math.min(W - 1, x + a % 10)) * 4, ((Math.min(H - 1, y + (a / 10 | 0))) * W + Math.min(W - 1, x + a % 10)) * 4 + 3);
+    for (let k = -14; k < 15; k++) for (let y = 30, x0 = W / 2 + k * 34 + r() * 6; y < H - 10; y++) for (let x = Math.round(x0 + ((W / 2 - x0) * (H - y)) / (H - top)), i = 0; i < 9; i++) if (x + i > 0 && x + i < W) px.fill(k % 2 ? 235 : 12, (y * W + x + i) * 4, (y * W + x + i) * 4 + 3);
+    return px;
+  };
+  for (const fps of [6, 15]) {
+    const s = new Steps(), tilt: number[] = [], back: number[] = [];
+    s.next(0, picture({ x: 0, y: 0, look: 0, tilt: 14 * DEG }));
+    for (let i = 1; i <= fps * 1.3; i++) tilt.push(s.next(i / fps, above())!.tilt / DEG);
+    for (let i = 0, t0 = 1.3 + 1 / fps; i < 6; i++) back.push(s.next(t0 + i / 15, picture({ x: 2 + i * 0.3, y: 0, look: 0, tilt: 14 * DEG }))!.sure);
+    assert(Math.min(...tilt) > -9, `${fps} a second: ${tilt.map((v) => v.toFixed(0)).join(" ")}`);
+    assert(back.slice(2).every((v) => v > 0.5), `${fps} a second, back on the ground: ${back.map((v) => v.toFixed(1)).join(" ")}`);
+  }
 });

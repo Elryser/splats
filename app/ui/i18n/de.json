@@ -6346,7 +6346,7 @@
   },
   "where": {
     "title": "Wo sie sind",
-    "help": "Die Plätze kommen von der Karte, jedes Mal wenn sie zu sehen ist. Eine blasse Marke ist schon etwas älter, ein Kreuz zeigt, wo gerade jemand erledigt wurde.",
+    "help": "Die anderen sind dort, wo die Karte sie gezeigt hat, jedes Mal wenn sie zu sehen ist. Wem man folgt, der wird nach der Umgebung gesetzt: Der Kreis zeigt, wie weit daneben er sein kann. Eine blasse Marke ist schon etwas älter, ein Kreuz zeigt, wo gerade jemand erledigt wurde.",
     "wait": "Der Plan kommt, sobald Arena und Modus erkannt sind.",
     "none": "Noch niemand gesehen: Die Karte war noch nicht zu sehen.",
     "around": "Rund um {name}",

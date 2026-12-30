@@ -214,17 +214,20 @@ export async function readTrail(src, { segs, film, place, stage, rule, length = 
     // Then the map, each time it was open: while the clock was hidden, and after each fall.
     const side = place < 4 ? 0 : 1, sight = new Sightings({ film, place, shape: shapeOf(stage, shapes, info, [r.base[side], r.base[1 - side]]) });
     const opened = segs.flatMap(([a, b, m]) => joined([...veils, ...film.down[place].map(([x, y]) => /** @type {[number, number]} */ ([x + 0.5, y]))]).flatMap(([x, y]) => (Math.min(y, m + b - a) > Math.max(x, m) ? [[Math.max(x, m), Math.min(y, m + b - a), a - m]] : [])));
+    const opens = veils.flat();
     for (const [i, [from, to, shift]] of opened.entries()) {
       for (let t = from; t <= to;) {
         check();
         await seek(v, t + shift);
-        t += (await sight.see(light.clear(drawn(whole, v, rect, WHOLE.w, WHOLE.h)), t, rest)) ? LOOK : TRY;
+        const px = light.clear(drawn(whole, v, rect, WHOLE.w, WHOLE.h));
+        if (mapOpen(px)) opens.push(t);
+        t += (await sight.see(px, t, rest)) ? LOOK : TRY;
         said(0.85 + (0.15 * (i + (t - from) / (to - from + TRY))) / opened.length);
       }
     }
     const got = sight.end(), u = ground.unit, known = [...got.me, ...got.falls.filter((f) => f.k === place)].map((p) => ({ t: p.t, x: p.x / u, y: p.y / u, look: null, wide: EXACT, fan: 3 })).sort((a, b) => a.t - b.t);
     const base = r.base[side], centre = [(r.base[0][0] + r.base[1][0]) / 2, (r.base[0][1] + r.base[1][1]) / 2];
-    return { trail: packed(trailOf({ ground, base, centre, lives, steps, known, seats: got.seats.map(({ t, places, sure }) => ({ t, sure, places: places.map((p) => ({ x: p.x / u, y: p.y / u })) })) })), seen: spotsOf(got, film.who) };
+    return { trail: packed(trailOf({ ground, base, centre, lives, steps, known, opens, seats: got.seats.map(({ t, places, sure }) => ({ t, sure, places: places.map((p) => ({ x: p.x / u, y: p.y / u })) })) })), seen: spotsOf(got, film.who) };
   } finally {
     closeVideo(v);
   }

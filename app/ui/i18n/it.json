@@ -6346,7 +6346,7 @@
   },
   "where": {
     "title": "Dove sono",
-    "help": "Le posizioni vengono dalla mappa, ogni volta che è aperta sullo schermo. Un segno pallido è di poco fa, una croce mostra dove qualcuno è appena stato splattato.",
+    "help": "Gli altri sono dove la mappa li ha mostrati, ogni volta che è aperta sullo schermo. Il giocatore seguito avanza in base allo scenario: il cerchio mostra fin dove può essere. Un segno pallido è di poco fa, una croce mostra dove qualcuno è appena stato splattato.",
     "wait": "La piantina arriva appena scenario e modalità sono riconosciuti.",
     "none": "Nessuno è stato ancora visto: la mappa non è stata aperta sullo schermo.",
     "around": "Intorno a {name}",

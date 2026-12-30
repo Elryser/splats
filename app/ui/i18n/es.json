@@ -6346,7 +6346,7 @@
   },
   "where": {
     "title": "Dónde están",
-    "help": "Las posiciones salen del mapa, cada vez que se abre en pantalla. Una marca pálida es de hace un momento, una cruz muestra dónde acaba de caer alguien.",
+    "help": "Los demás están donde el mapa los mostró, cada vez que se abre en pantalla. El jugador seguido avanza según el escenario: el círculo muestra hasta dónde puede estar. Una marca pálida es de hace un momento, una cruz muestra dónde acaba de caer alguien.",
     "wait": "El plano aparece en cuanto se reconocen el escenario y el modo.",
     "none": "Todavía no se ha visto a nadie: el mapa no se ha abierto en pantalla.",
     "around": "Alrededor de {name}",

@@ -10,9 +10,10 @@ const xy = (p: { x: number; y: number } | null) => p && [Math.round(p.x), Math.r
 
 Deno.test("whoever films is on their way as long as it is known well enough", () => {
   const at = (wide: number) => new Spots({ film: film(), trails: { 0: way(wide) }, line: LINE, base: BASE }).at(0, 15);
-  assertEquals([xy(at(10)), at(10)?.sure], [[250, 300], true]);
-  // About two lines off: shown as such; more than that says nothing.
-  assertEquals([xy(at(40)), at(40)?.sure], [[250, 300], false]);
+  assertEquals([xy(at(10)), at(10)?.sure, at(10)?.wide], [[250, 300], true, undefined]);
+  // Two lines off, or three and a half: somewhere around there, and how far around; more than that says nothing.
+  assertEquals([xy(at(40)), at(40)?.sure, at(40)?.wide], [[250, 300], false, 40]);
+  assertEquals([at(70)?.sure, at(70)?.wide], [false, 70]);
   assertEquals(at(80), null);
   // The whole way as it is drawn: only the parts that are known.
   const parts = [[...way(10)[0], 300, 4000, 3000, 0, 900, 400, 5000, 3000, 0, 100, 500, 5200, 3000, 0, 100]];
@@ -40,6 +41,9 @@ Deno.test("who is around whoever is followed, from where they look", () => {
   // The player walks to the right of the plan: down is their right hand.
   const s0 = [[148, 4, 2900, 3000, 0], [148, 5, 2500, 3900, 0], [148, 6, 2120, 2990, 0], [60, 7, 2500, 2000, 0], [149, -2, 2500, 2200, 0], [149, -1, 2600, 3000, 0]], s = new Spots({ film: film(), trails: { 0: way(10), s0 }, line: LINE, base: BASE, reach: (k) => (k === 5 ? 120 : 60) });
   assertEquals(s.around(0, 15)?.map((x) => [x.k, x.way, x.far]), [[6, "behind", "close"], [4, "ahead", "close"], [null, "left", "away"], [5, "right", "reach"]]);
+  // About two lines off is still good enough to say it; more than three are not.
+  const about = (wide: number) => new Spots({ film: film(), trails: { 0: way(wide), s0 }, line: LINE, base: BASE, reach: (k) => (k === 5 ? 120 : 60) }).around(0, 15);
+  assertEquals([about(45)?.length, about(65)], [4, null]);
   // Nobody knows where they are themself, or they are down: nothing to say.
   assertEquals([s.around(1, 15), new Spots({ film: film({ 0: [[14, 20]] }), trails: { 0: way(10), s0 }, line: LINE, base: BASE }).around(0, 15)], [null, null]);
 });

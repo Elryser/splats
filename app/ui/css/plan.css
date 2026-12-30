@@ -21,6 +21,7 @@
 .pm-signs .pm-stop { fill: var(--bg-deep); stroke: #fff; stroke-width: 1.6; }
 .pm-signs .pm-tower { fill: var(--t, #fff); stroke: var(--bg-deep); stroke-width: 3; transition: transform .3s linear; }
 .pm-ranges circle { fill: color-mix(in srgb, var(--t) 13%, transparent); stroke: var(--t); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.pm-ranges .zone { fill: color-mix(in srgb, var(--t) 17%, transparent); stroke: color-mix(in srgb, var(--t) 70%, transparent); stroke-dasharray: 5 5; }
 .plan .pm-look { fill: color-mix(in srgb, var(--t) 26%, transparent); stroke: none; }
 .plan .pm-trail.all { stroke-dasharray: none; stroke-width: 2.2; opacity: .5; }
 .plan .pm-trail.fell { stroke-dasharray: none; stroke-width: 3.4; opacity: 1; }
@@ -38,6 +39,7 @@
 .pm-one.down .pm-dot { stroke: var(--muted); }
 .pm-one.down .pm-cross { display: inline; }
 .pm-one.old { opacity: .45; }
+.pm-one.about { opacity: .85; }
 .pm-some circle { fill: var(--t); stroke: var(--bg-deep); stroke-width: 3; }
 .pm-some .old { opacity: .45; }
 /* Where everybody is, beside a match being watched (1.9.8). */

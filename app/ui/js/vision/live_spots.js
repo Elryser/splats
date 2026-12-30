@@ -26,6 +26,9 @@ export class LiveSpots {
     /** The ways of the lives that are over, by their beginning. @type {Map<number, number[][]>} */
     this.over = new Map();
     this.busy = false;
+    /** When the clock was hidden, and when it came back: the map may have been open. @type {number[]} */
+    this.veils = [];
+    this.veiled = false;
     /** The last picture that came while a stage was being looked for. @type {ArrayLike<number> | null} */
     this.later = null;
     /** The last one that came while another was worked out. @type {{ px: ArrayLike<number>, t: number } | null} */
@@ -92,9 +95,13 @@ export class LiveSpots {
   /** One step of the eye. @param {any} s */
   step(s) {
     this.steps.push(s);
+    if (this.veiled) this.veils.push(s.t);
+    this.veiled = false;
   }
   /** The clock is hidden: what was measured just before was no way walked. @param {number} t */
   hidden(t) {
+    this.veils.push(t);
+    this.veiled = true;
     while (this.steps.length && this.steps.at(-1).t > t - LATE) this.steps.pop();
   }
   /** What is known so far, as it is kept with a film: the way of whoever is followed, and whom the map showed. @returns {Record<string, number[][]>} */
@@ -111,7 +118,7 @@ export class LiveSpots {
       const [from, to] = life;
       let had = this.over.get(from);
       if (!had) {
-        had = packed(trailOf({ ground: plan.ground, base: a, centre, lives: [life], steps: this.steps.filter((s) => s.t > from && s.t <= to), known: known.filter((k) => k.t >= from - 1 && k.t <= to + 1), seats: seats.filter((s) => s.t > from - 6 && s.t <= to) }));
+        had = packed(trailOf({ opens: [...this.veils, ...sight.looks.map((l) => l.t)], ground: plan.ground, base: a, centre, lives: [life], steps: this.steps.filter((s) => s.t > from && s.t <= to), known: known.filter((k) => k.t >= from - 1 && k.t <= to + 1), seats: seats.filter((s) => s.t > from - 6 && s.t <= to) }));
         if (film.len > to + DONE) this.over.set(from, had);
       }
       way.push(...had);

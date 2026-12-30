@@ -42,7 +42,7 @@ export function livePlan() {
     const flip = cur.flip ? 1 : 0, s = Math.min(sec, film.len - 0.05);
     v.marks([0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => {
       const p = spots?.live(k, sec, cur.place ?? null), g = words.guns.get(cur.weapons[k]), side = (k < 4 ? 0 : 1) ^ flip;
-      return p ? [{ k, x: p.x, y: p.y, look: p.down ? null : p.look, reach: reach(k), team: side, img: g?.weaponImg ?? null, name: words.name(k), cls: [p.down ? "down" : !p.sure ? "old" : inside(cur.film.ready[k], s) ? "ready" : null, k === cur.place ? "on" : null].filter(Boolean).join(" ") }] : [];
+      return p ? [{ k, x: p.x, y: p.y, look: p.down ? null : p.look, reach: reach(k), zone: p.wide ?? null, team: side, img: g?.weaponImg ?? null, name: words.name(k), cls: [p.down ? "down" : p.wide ? "about" : !p.sure ? "old" : null, !p.down && (p.sure || p.wide) && inside(cur.film.ready[k], s) ? "ready" : null, k === cur.place ? "on" : null].filter(Boolean).join(" ") }] : [];
     }));
     v.strangers((spots?.strangers(s) ?? []).map((p) => ({ ...p, side: p.side ^ flip })));
     const hold = [0, 1].find((x) => inside(film.hold[x], s)) ?? null, line = cur.rule === "tower" ? film.line?.findLast(([a]) => a <= s)?.[1] ?? null : null;

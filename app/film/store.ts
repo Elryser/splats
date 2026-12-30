@@ -169,7 +169,7 @@ function cleanEyes(raw: unknown, len: number): Eyes | null {
 /** A way on the plan, in its bounds: stretches of five whole numbers for each place (tenths of a second, tenths of a unit twice, degrees, how far off it may be). */
 export function cleanTrail(raw: unknown, len: number): number[][] | null {
   if (!Array.isArray(raw) || raw.length > 120) return null;
-  const most = [(len + 5) * 10, 9000, 9000, 360, 999], ok = (l: unknown) => Array.isArray(l) && l.length >= 10 && l.length <= 9000 && l.length % 5 === 0 && l.every((v, i) => Number.isInteger(v) && v >= (i % 5 === 0 ? 0 : i % 5 < 3 ? -500 : 0) && v <= most[i % 5]);
+  const most = [(len + 5) * 10, 9000, 9000, 360, 9999], ok = (l: unknown) => Array.isArray(l) && l.length >= 10 && l.length <= 9000 && l.length % 5 === 0 && l.every((v, i) => Number.isInteger(v) && v >= (i % 5 === 0 ? 0 : i % 5 < 3 ? -500 : 0) && v <= most[i % 5]);
   return raw.every(ok) && raw.reduce((n, l) => n + l.length, 0) <= 12_000 ? raw as number[][] : null;
 }
 /** Who the opened map showed, and where somebody fell (1.9.8): tenths of a second, the player (or -1 and -2 for somebody of either side), tenths of a unit twice, 1 for a fall. */

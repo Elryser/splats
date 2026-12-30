@@ -6346,7 +6346,7 @@
   },
   "where": {
     "title": "Waar ze zijn",
-    "help": "De plekken komen van de kaart, elke keer als die in beeld is. Een vaag teken is van even geleden, een kruis toont waar net iemand is uitgeschakeld.",
+    "help": "De anderen staan waar de kaart ze liet zien, elke keer als die in beeld is. De gevolgde speler beweegt mee met de omgeving: de cirkel toont tot waar die kan zijn. Een vaag teken is van even geleden, een kruis toont waar net iemand is uitgeschakeld.",
     "wait": "De plattegrond komt zodra de locatie en de modus herkend zijn.",
     "none": "Nog niemand gezien: de kaart was nog niet in beeld.",
     "around": "Rond {name}",

@@ -219,7 +219,8 @@ export function planView({ onDrop, onTap, onDraw, onGrab, label = "" } = {}) {
       if (!same) goalNow();
       else towerNow();
     },
-    /** The eight: those given are on the map, the others are not. @param {{ k: number, x: number, y: number, team: number, img?: string | null, name?: string, cls?: string | null, range?: number | null, look?: number | null, reach?: number }[]} list `look`: which way they look, in degrees; `reach`: how far that is drawn */
+    /** The eight: those given are on the map, the others are not. @param {{ k: number, x: number, y: number, team: number, img?: string | null, name?: string, cls?: string | null, range?: number | null, look?: number | null, reach?: number, zone?: number | null }[]} list `look`: which way they look, in degrees; `reach`: how far that is drawn;
+     * `zone`: they are somewhere around there, up to that far (1.9.8) */
     marks(list) {
       const here = new Set(list.map((o) => o.k));
       for (const [k, o] of ones) if (!here.has(k) && hold?.k !== k) {
@@ -233,7 +234,7 @@ export function planView({ onDrop, onTap, onDraw, onGrab, label = "" } = {}) {
         one.el.setAttribute("class", ["pm-one", o.team ? "them" : "us", o.cls].filter(Boolean).join(" "));
         set(one);
       }
-      mount(ranges, list.filter((o) => typeof o.look === "number").map((o) => {
+      mount(ranges, list.filter((o) => o.zone).map((o) => h("circle", { class: ["zone", o.team ? "them" : "us"], cx: view([o.x, o.y])[0].toFixed(1), cy: view([o.x, o.y])[1].toFixed(1), r: o.zone })), list.filter((o) => typeof o.look === "number").map((o) => {
         const [x, y] = view([o.x, o.y]), a = ((o.look + p.turn * 90) * Math.PI) / 180, r = o.reach ?? 40, end = (b) => `${(x + r * Math.cos(b)).toFixed(1)} ${(y + r * Math.sin(b)).toFixed(1)}`;
         return h("path", { class: ["pm-look", o.team ? "them" : "us"], d: `M${x.toFixed(1)} ${y.toFixed(1)}L${end(a - 0.42)}A${r} ${r} 0 0 1 ${end(a + 0.42)}Z` });
       }), list.filter((o) => o.range).map((o) => h("circle", { class: o.team ? "them" : "us", cx: view([o.x, o.y])[0], cy: view([o.x, o.y])[1], r: o.range })));

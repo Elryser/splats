@@ -70,7 +70,7 @@ export function filmPlan(ctx, d, { stageName, now = null, pause = null, go = nul
     if (!board) return;
     const list = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => {
       const p = place(k, at), g = gun(k);
-      return p ? [{ k, x: p.x, y: p.y, look: p.down ? null : p.look, reach: rangeOn(info, g?.range) ?? 40, team: k < 4 ? 0 : 1, img: g?.weaponImg ?? null, name: c.name(film.who[k]), cls: [p.down ? "down" : !p.sure ? "old" : inside(film.ready[k], at) ? "ready" : null, k === chosen ? "on" : null, (film.carry ?? []).some(([a, b, x]) => x === k && at >= a && at < b) ? "carries" : null].filter(Boolean).join(" ") }] : [];
+      return p ? [{ k, x: p.x, y: p.y, look: p.down ? null : p.look, reach: rangeOn(info, g?.range) ?? 40, zone: p.wide ?? null, team: k < 4 ? 0 : 1, img: g?.weaponImg ?? null, name: c.name(film.who[k]), cls: [p.down ? "down" : p.wide ? "about" : !p.sure ? "old" : null, !p.down && (p.sure || p.wide) && inside(film.ready[k], at) ? "ready" : null, k === chosen ? "on" : null, (film.carry ?? []).some(([a, b, x]) => x === k && at >= a && at < b) ? "carries" : null].filter(Boolean).join(" ") }] : [];
     });
     v.marks(list);
     v.strangers(known?.strangers(at) ?? []);
@@ -81,7 +81,7 @@ export function filmPlan(ctx, d, { stageName, now = null, pause = null, go = nul
     // The words and the ways a few times a second; the last call of all is never lost.
     if (!all && time - drawn < 180) return void (late = setTimeout(() => show(at, true), 200));
     drawn = time;
-    v.trails([...(whole ? everywhere() : []), ...list.filter((m) => !/down|old/.test(m.cls)).flatMap((m) => {
+    v.trails([...(whole ? everywhere() : []), ...list.filter((m) => !/down|old|about/.test(m.cls)).flatMap((m) => {
       const way = [];
       for (let s = Math.max(0, at - TRAIL); s < at; s += 0.5) {
         const p = place(m.k, s);

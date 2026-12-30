@@ -5,7 +5,7 @@ import { createApp } from "../app/app.ts";
 import { handle } from "../app/server/server.ts";
 import { cleanSpots, cleanTrail } from "../app/film/store.ts";
 import { findFile } from "../app/film/videos.ts";
-import { livesOf } from "../app/ui/js/vision/trail.js";
+import { livesOf, packed } from "../app/ui/js/vision/trail.js";
 
 const PORT = 47331;
 async function open() {
@@ -21,6 +21,9 @@ const WAY = [[0, 938, 3104, 358, 45, 4, 1200, 3100, 2, 30], [300, 2000, 2500, 90
 
 Deno.test("a way on the plan is kept in its bounds", () => {
   assertEquals(cleanTrail(WAY, 300), WAY);
+  // As far off as half the stage: it is kept as said, or it would look as if it were known.
+  const lost = packed([[{ t: 1, x: 200, y: 300, look: 0, wide: 210.04 }, { t: 2, x: 210, y: 300, look: 0, wide: 215 }]]);
+  assertEquals([lost[0][4], cleanTrail(lost, 300)], [2100, lost]);
   for (const bad of [null, [[1, 2, 3]], [[0, 1, 2, 3, 4, 5]], [[0, 1, 2, 3, 4, 1, 1.5, 2, 3, 4]], [[0, 1, 2, 3, 4, 99999, 1, 2, 3, 4]], [[0, 1, 2, 400, 4, 1, 1, 2, 3, 4]], Array(121).fill(WAY[0])]) assertEquals(cleanTrail(bad, 300), null);
 });
 

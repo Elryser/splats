@@ -63,8 +63,9 @@ Deno.test("whoever is followed goes on between two maps, and is where the cross 
   for (let t = 0.1; t < 8; t += 0.1) l.step({ t, dt: 0.1, turn: 0, right: 0, ahead: 0.6, from: 0.2, tilt: 0.2, sure: 0.9, ways: null });
   const before = spots(l, film(10)).at(0, 2);
   assert(before && before.x > P.base[0][0] + 20, JSON.stringify(before));
-  // Nothing says which way they really went: after a while nobody knows any more.
-  assertEquals(spots(l, film(10)).at(0, 7.5), null);
+  // Nothing says which way they really went: after a while it is only about there, and the circle says so.
+  const late = spots(l, film(10)).at(0, 7.5);
+  assert(!late || (!late.sure && late.wide! > 2.4 * P.info.line), JSON.stringify(late));
   // The map opens: the last steps were none. Then they fall, and the map says where.
   l.hidden(8.2);
   assert(l.steps.at(-1)!.t < 7.6);
@@ -74,5 +75,8 @@ Deno.test("whoever is followed goes on between two maps, and is where the cross 
   for (const t of [9, 9.5, 10]) await l.open(px, t);
   const after = spots(l, f);
   assert(near(after.at(0, 10), 330, 330) && after.at(0, 10)!.down);
+  // The clock was hidden from there on, and came back with the next picture.
+  l.step({ t: 14.2, dt: 0.1, turn: 0, right: 0, ahead: 0.6, from: 0.2, tilt: 0.2, sure: 0.9, ways: null });
+  assertEquals(l.veils, [8.2, 14.2]);
   assert(near(after.at(0, 7.4), 320, 325, 45), JSON.stringify(after.at(0, 7.4)));
 });

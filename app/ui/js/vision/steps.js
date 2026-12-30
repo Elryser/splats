@@ -375,6 +375,9 @@ function spin({ n, p, q }) {
  */
 /** A picture is the mark the next ones are measured from for so long at most, and as long as so many of its points are still in sight. */
 const MARK = 0.5, KEEP = 0.55, NORTH = 0.18, NONE = [0, 0, 0, 0, 0, 0, 1];
+/** Seconds during which upright lines have to say the same tilt, far from the one that was thought, to be believed: when the last pictures were not followed; when they were for sure, for the edge of a wall
+ * right beside the player says anything for a moment (1.9.8). And when they say that the eye looks up, this far: in the air above the base the floor runs away from the player as such lines do. In radians. */
+const LOST = 0.4, SURE = 2, UP = -0.15;
 /**
  * Follows the eye from picture to picture. Each one is measured from the same mark for a while, not from the one before: a small mistake is then made once, and not thirty times a second.
  */
@@ -389,12 +392,14 @@ export class Steps {
   /** The lens, next to the one of a player on foot: a swimmer sees wider. */
   #lens = 1;
   #speed = [0, 0];
-  /** How far down the eye looks, and how far off that may be; `odd`: how many times in a row the upright lines said something else, and what. */
+  /** How far down the eye looks, and how far off that may be; `odd`: for how many seconds the upright lines have said something else, and what. */
   #down = { tilt: 0.2, wide: 0.5, last: 0.2, odd: 0, said: 0 };
+  /** How well the last step held, from 0 to 1. */
+  #held = 0;
 
   /** A cut, a jump in time, a picture that is not the game's: nothing links the next picture to the last one. */
   cut() {
-    this.#last = null, this.#north = -1, this.#lens = 1, this.#speed = [0, 0], this.#down.wide = 0.5;
+    this.#last = null, this.#north = -1, this.#lens = 1, this.#speed = [0, 0], this.#down.wide = 0.5, this.#held = 0;
   }
   get tilt() {
     return this.#down.tilt;
@@ -406,8 +411,8 @@ export class Steps {
     if (!p || p.clear < 2.4) return;
     const off = p.tilt - tilt, noise = 0.024 + 0.05 * Math.max(0, 3.4 - p.clear), far = Math.abs(off) > 2.6 * Math.hypot(noise, d.wide);
     // Far from what was thought: a line that only looks upright. It has to say the same again and again to be believed.
-    d.odd = far ? d.odd + (Math.abs(off - d.said) < 0.08 ? 1 : -d.odd) : 0, d.said = off;
-    if (far && d.odd < 7) return;
+    d.odd = far && Math.abs(off - d.said) < 0.08 ? d.odd + dt : 0, d.said = off;
+    if (far && d.odd < (this.#held > 0.5 || p.tilt < UP ? SURE : LOST)) return;
     const k = far ? 1 : d.wide ** 2 / (d.wide ** 2 + noise ** 2);
     d.tilt += k * off, d.wide = Math.max(0.012, far ? noise : d.wide * Math.sqrt(1 - k)), d.odd = 0, d.last = d.tilt;
   }
@@ -469,9 +474,10 @@ export class Steps {
     if (!best) {
       if (!looked) this.#look(pic, tilt0, dt);
       this.#setMark(t, pic, this.tilt);
+      this.#held = 0;
       return { t, dt, turn: 0, right: 0, ahead: 0, from: tilt0, tilt: this.tilt, sure: 0, ways: null };
     }
-    const { m: mv, two } = best, high = eyeAt(mv[0]), dx = (mv[3] - old[3]) * high, dz = (mv[4] - old[4]) * high, sure = Math.min(1, best.fit / (0.6 * two.n)) * Math.min(1, best.held / 14);
+    const { m: mv, two } = best, high = eyeAt(mv[0]), dx = (mv[3] - old[3]) * high, dz = (mv[4] - old[4]) * high, sure = this.#held = Math.min(1, best.fit / (0.6 * two.n)) * Math.min(1, best.held / 14);
     m.from = Float32Array.from(two.from), m.now = Float32Array.from(two.now);
     // Seen from where the eye looked at the last picture.
     const step = { t, dt, turn: mv[2] - old[2], right: dx * c0 - dz * s0, ahead: dx * s0 + dz * c0, from: tilt0, tilt: mv[0] + mv[1], sure, ways: null };

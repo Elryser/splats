@@ -3,9 +3,9 @@
 import { whereAt } from "../plans.js";
 import { onTrail } from "./trail.js";
 
-/** How far off the way of whoever films may be for the place to be theirs, and up to where it is worth being shown, in lines of the range: measured against the crosses of the opened map, it is off by up to
- * twice what it thinks. */
-const SURE = 1.2, SHOWN = 2.2;
+/** How far off the way of whoever films may be, in lines of the range (it is about what it says, see trail.js): for the place to be theirs, for it to be drawn as a line, to say who is around them, and to be shown
+ * at all, with a circle that says how far around it may be (1.9.8). A stage is about twenty lines long. */
+const SURE = 1.6, DRAWN = 2.4, NEAR = 2.6, SHOWN = 3.6;
 /** Seconds after which the last place somebody was seen says nothing any more; the same for somebody nobody could name; what was seen in the same picture. */
 const GONE = 14, BRIEF = 2.6, SAME = 0.25;
 /** Where a way stops, whoever films is still there for that long, in seconds (1.9.8): while a match goes on it is read a moment after the picture, and the thread breaks for an instant each time the clock is
@@ -18,7 +18,8 @@ const PART = 0.7;
 /** Lines of the range up to which somebody is close; and how old a place may be to say who is around, in seconds. */
 const CLOSE = 2, FRESH = 6;
 
-/** @typedef {{ x: number, y: number, look?: number, sure: boolean, down: boolean, read: boolean, ago: number }} Spot `sure`: false for about there, or a while ago; `ago`: seconds since they were seen there */
+/** @typedef {{ x: number, y: number, look?: number, sure: boolean, down: boolean, read: boolean, ago: number, wide?: number }} Spot `sure`: false for about there, or a while ago; `ago`: seconds since they were seen
+ * there; `wide`: how far around it may be, on the plan, for somebody who is only about there */
 export class Spots {
   /**
    * @param {{ film: any, trails: Record<string, number[][]> | null | undefined, line: number, base: [number, number][], ours?: number, me?: number | null, views?: { who: number | string, eyes?: any }[], reach?: (k: number) => number }} o
@@ -62,7 +63,7 @@ export class Spots {
   }
   /** @param {number} k one of the eight places @param {number} s second of the match @returns {Spot | null} */
   at(k, s) {
-    const { film, line } = this, w = this.ways[k], fell = film.down[k].find((/** @type {[number, number]} */ [a, b]) => s >= a && s < b), on = w && !fell ? this.#way(w, s) : null, spot = (/** @type {NonNullable<ReturnType<typeof onTrail>> & { ago?: number }} */ p, down = false) => (p.wide <= SHOWN * line ? { x: p.x, y: p.y, ...(down ? {} : { look: p.look }), sure: p.wide < SURE * line, down, read: true, ago: p.ago ?? 0 } : null);
+    const { film, line } = this, w = this.ways[k], fell = film.down[k].find((/** @type {[number, number]} */ [a, b]) => s >= a && s < b), on = w && !fell ? this.#way(w, s) : null, spot = (/** @type {NonNullable<ReturnType<typeof onTrail>> & { ago?: number }} */ p, down = false) => (p.wide <= SHOWN * line ? { x: p.x, y: p.y, ...(down ? {} : { look: p.look }), sure: p.wide < SURE * line, down, read: true, ago: p.ago ?? 0, ...(p.wide < SURE * line ? {} : { wide: p.wide }) } : null);
     if (on && on.wide <= SHOWN * line) return spot(on);
     const p = whereAt(film, /** @type {any} */ (this.puts), k, s, [0, 0]);
     if (p) return p.down || s - p.at <= GONE ? { x: p.x, y: p.y, sure: p.sure, down: p.down, read: true, ago: p.down ? 0 : s - p.at } : null;
@@ -74,7 +75,7 @@ export class Spots {
   }
   /** The way of whoever films, in the parts that are known well enough to be drawn. @param {number} k @returns {number[][][]} */
   paths(k) {
-    const most = SHOWN * this.line * 10;
+    const most = DRAWN * this.line * 10;
     /** @type {number[][][]} */
     const out = [];
     for (const l of this.ways[k] ?? []) {
@@ -100,7 +101,7 @@ export class Spots {
    */
   around(k, s) {
     const me = this.at(k, s);
-    if (!me?.sure || me.down) return null;
+    if (!me || me.down || (me.wide === undefined ? !me.sure : me.wide > NEAR * this.line)) return null;
     const side = k < 4 ? 0 : 1, one = (/** @type {number | null} */ foe, /** @type {{ x: number, y: number, ago: number }} */ p) => {
       const d = Math.hypot(p.x - me.x, p.y - me.y), turn = me.look === undefined ? null : ((((Math.atan2(p.y - me.y, p.x - me.x) * 180) / Math.PI - me.look) % 360) + 540) % 360 - 180, reach = Math.max(this.reach(k), foe === null ? 0 : this.reach(foe));
       return { k: foe, way: turn === null ? null : Math.abs(turn) <= 45 ? /** @type {const} */ ("ahead") : Math.abs(turn) >= 135 ? /** @type {const} */ ("behind") : turn > 0 ? /** @type {const} */ ("right") : /** @type {const} */ ("left"), far: d <= CLOSE * this.line ? /** @type {const} */ ("close") : d <= reach ? /** @type {const} */ ("reach") : /** @type {const} */ ("away"), ago: p.ago, d };

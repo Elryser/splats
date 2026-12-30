@@ -6346,7 +6346,7 @@
   },
   "where": {
     "title": "Où ils sont",
-    "help": "Les places viennent de la map, chaque fois qu'elle est ouverte à l'écran. Une marque pâle date d'un moment, une croix montre où quelqu'un vient de tomber.",
+    "help": "Les autres sont là où la map les a montrés, chaque fois qu'elle est ouverte à l'écran. Le joueur suivi avance d'après le décor : le cercle montre jusqu'où il peut être. Une marque pâle date d'un moment, une croix montre où quelqu'un vient de tomber.",
     "wait": "Le plan arrive dès que la map et le mode sont reconnus.",
     "none": "Personne n'a encore été vu : la map n'a pas été ouverte à l'écran.",
     "around": "Autour de {name}",

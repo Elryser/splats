@@ -6,8 +6,8 @@ import { Steps } from "./steps.js";
 const ROOM = 2;
 /** Without a worker the page does it itself, as long as one picture takes less than this, in milliseconds. */
 const SLOW = 34;
-/** From one picture to the next, in times what one takes: three quarters of one core at most, one third of the page's time. */
-const APART = { far: 1.33, here: 3 };
+/** From one picture to the next, in times what one takes: half of one core, up to three quarters where that is needed for fifteen a second; one third of the page's time. */
+const APART = { half: 2, most: 1.33, here: 3 }, ENOUGH = 66;
 
 /** @typedef {import("./steps.js").Step | null} Said */
 export class FarSteps {
@@ -53,7 +53,7 @@ export class FarSteps {
     // The first pictures take far longer than those that follow: the browser is still getting ready.
     const { here, worker } = this, count = (/** @type {number} */ ms) => void (this.cost += (ms - this.cost) * (!this.cost ? 1 : ms < this.cost ? 0.25 : 0.05));
     // The pictures of a window come at their own pace: what one lost waiting for it, the next one gets back.
-    this.due = Math.max(this.due, performance.now() - 50) + this.cost * (here ? APART.here : APART.far);
+    this.due = Math.max(this.due, performance.now() - 50) + (here ? this.cost * APART.here : Math.max(this.cost * APART.most, Math.min(this.cost * APART.half, ENOUGH)));
     /** @type {Promise<Said>} */
     let p;
     if (here) {
