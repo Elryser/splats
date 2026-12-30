@@ -107,6 +107,11 @@ Deno.test("a jump where one picture in four can be followed is known by the line
   assertEquals(of(true), [], "nobody knows where they landed");
   assert(of(false).length === 1, "lost now and then, but on the ground");
 });
+Deno.test("where a slow PC follows four pictures a second, three of them lost in a row are no jump; a whole flight still is one (1.9.8)", () => {
+  const b = walk(ROUTE.slice(0, 5), 31), few = (n: number) => Array.from({ length: n }, (_, i) => ({ t: 30 + (i + 1) * 0.27, dt: 0.27, turn: 0, right: 0, ahead: 0, from: 0.2, tilt: 0.2, sure: 0, ways: null }));
+  const of = (n: number) => packed(trailOf({ ground: g, base, centre, lives: [[30, 60]], steps: [...few(n), ...b.steps.map((s) => ({ ...s, t: s.t + n * 0.27 - 1 }))] }));
+  assertEquals([of(3).length, of(10).length], [1, 0]);
+});
 Deno.test("nobody jumps without the map: when it was not open just before, a second lost on the way back is no jump (1.9.8)", () => {
   const c = walk(ROUTE.slice(0, 5), 31.4), steps = [...flight(30.3, 1.1), ...c.steps], of = (opens?: number[]) => packed(trailOf({ ground: g, base, centre, lives: [[30, 60]], steps, opens }));
   assertEquals([of(), of([12, 28.5])], [[], []], "it was open while they waited: it may have been one");

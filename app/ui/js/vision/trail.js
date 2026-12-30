@@ -324,14 +324,17 @@ const JUMP = 5.5, LOST = 0.35;
 /** What the eye sees of it: from high above nothing can be followed for so long in a row, half a second at most in any other moment; or for less, while the lines of the stage, seen from above, look like those of
  * somebody who looks up. Measured on 25 returns, 9 of them with a jump. */
 const RUN = 0.75, BLIND = 0.8, UP = -0.15, HIGH = 0.4;
+/** What one lost picture counts for at most, in seconds: where they are few and far apart, on a slow PC, each may be lost for that alone. */
+const APART = 0.1;
 /** @param {import("./steps.js").Step[]} l the steps of its first seconds */
 function leapt(l) {
   let run = 0, most = 0, miss = 0, blind = 0, up = 0;
   for (const s of l) {
-    if (s.aloft || s.tilt < UP) up += s.dt;
-    if (s.sure < LOST) run += s.dt + miss, miss = 0, blind += s.dt, most = Math.max(most, run);
+    const long = Math.min(APART, s.dt);
+    if (s.aloft || s.tilt < UP) up += long;
+    if (s.sure < LOST) run += long + miss, miss = 0, blind += long, most = Math.max(most, run);
     // One step that holds in between says nothing.
-    else if (run && !miss) miss = s.dt;
+    else if (run && !miss) miss = long;
     else run = miss = 0;
   }
   return most >= RUN || (blind >= BLIND && up >= HIGH);
