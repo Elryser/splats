@@ -21,9 +21,14 @@ const SMALL = 0.76, EACH = 0.74, APART = 0.05;
 /** Width of a letter, from the narrowest to the widest: a picture that cannot be this name is not. */
 const LETTER = [2.5, 21];
 
+/** Whose pictures were told since something was last learned, and how many of them are remembered: the same name may be less clear a moment later, or in a smaller window (1.9.8). Never written down: only
+ * SplatNet and the player's hand teach a name. */
+const heard = new WeakMap<Repo, { name: string; pic: Pic }[]>(), HEARD = 200;
+
 /** Learns names from pictures: from a match of the history (`key`), or typed by the player for one they watched. */
 export function learnNames(repo: Repo, key: string, list: { name: string; pic: Pic | null }[], typed = false, now = new Date()) {
   const known = repo.namePics(), at = now.toISOString();
+  heard.delete(repo);
   for (const { name, pic } of list) {
     const n = [...name.trim()].length;
     if (!pic || !n || pic.w < n * LETTER[0] || pic.w > n * LETTER[1]) continue;
@@ -70,30 +75,28 @@ function lettersOf(repo: Repo, known: ReturnType<Repo["namePics"]>): Letters {
   read.set(repo, { key, letters });
   return letters;
 }
-/** What was read letter by letter since SPLATS is open, and how many of them are remembered: the same name may be less clear a moment later, or in a smaller window (1.9.8). Never written down: only SplatNet and
- * the player's hand teach a name. */
-const heard = new WeakMap<Repo, { name: string; pic: Pic }[]>(), HEARD = 200;
 /** Who these eight are (1.9.8): known by the whole name, else read letter by letter; with a letter missing, the only player met whose name it can be. `also`: the same names in the other letters the game has. */
 export function whoIs(repo: Repo, tags: (Pic | null)[], also: (Pic | null)[] = []): string[] {
   if (!tags.some(Boolean) && !also.some(Boolean)) return tags.map(() => "");
-  const known = repo.namePics(), letters = lettersOf(repo, known), texts = heard.get(repo) ?? [];
-  heard.set(repo, texts);
+  const known = repo.namePics(), letters = lettersOf(repo, known), told = heard.get(repo) ?? [];
+  heard.set(repo, told);
   let met: string[] | null = null;
+  const said = (name: string, both: Pic[]) => {
+    for (const pic of both) if (!told.some((x) => x.name === name && sameName(x.pic, pic) >= SAME_NAME)) told.push({ name, pic });
+    told.splice(0, told.length - HEARD);
+    return name;
+  };
   return tags.map((tag, k) => {
     const both = [tag, also[k] ?? null].filter((p): p is Pic => !!p), whole = both.map((p) => nameOf(known, p)).find(Boolean);
-    if (whole) return whole;
-    const said = both.map((p) => letters.read(p)), text = said.find((r) => r.text)?.text;
-    if (text) {
-      for (const pic of both) if (!texts.some((x) => x.name === text && sameName(x.pic, pic) >= SAME_NAME)) texts.push({ name: text, pic });
-      texts.splice(0, texts.length - HEARD);
-      return text;
-    }
-    const before = closest(texts, both);
+    if (whole) return said(whole, both);
+    const read = both.map((p) => letters.read(p)), text = read.find((r) => r.text)?.text;
+    if (text) return said(text, both);
+    const before = closest(told, both);
     if (before) return before;
-    for (const r of said) {
+    for (const r of read) {
       if (!r.like || r.sure < NEARLY) continue;
       const can = (met ??= repo.namesMet()).filter((n) => [...n].length >= LONG && r.like!.test(n.normalize("NFC").trim()));
-      if (can.length === 1) return can[0];
+      if (can.length === 1) return said(can[0], both);
     }
     return "";
   });

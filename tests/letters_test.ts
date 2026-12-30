@@ -72,12 +72,12 @@ Deno.test("a name that was read once stays read: the same banner, a moment later
   assertEquals(whoIs(repo, [bad, worn(NEW[2], 30)]), [NEW[1], ""], "and nobody else takes it");
 });
 /** The same name on the banner of a video watched in a small window: fewer points, and the grain of the video. */
-const small = (name: string, seed: number): Pic => {
+const small = (name: string, seed: number, grain = 300): Pic => {
   const px = page(400, 60), S = 0.7, W = 280, H = 42, out = page(W, H);
   write(px, 400, name, 10, 14, 24, HEAVY);
   let r = seed * 7919;
   for (let y = 0; y < 60; y += 3) for (let x = 0; x < 400; x += 3) {
-    const d = Math.abs((r = r * 48271 % 2147483647) / 2147483647 - 0.5) * 300;
+    const d = Math.abs((r = r * 48271 % 2147483647) / 2147483647 - 0.5) * grain;
     for (let j = 0; j < 3; j++) for (let k = ((y + j) * 400 + x) * 4; k < ((y + j) * 400 + Math.min(400, x + 3)) * 4; k++) if (k % 4 < 3) px[k] += px[k] > 120 ? -d : d * 0.35;
   }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -96,10 +96,14 @@ Deno.test("a player met is known in a small window as well, by each letter of th
   const said = whoIs(repo, seen), right = said.filter((n, i) => n === NAMES[i]).length;
   assertEquals(said.filter((n, i) => n && n !== NAMES[i]), []);
   assert_(right >= NAMES.length * 0.8, `${right} of ${NAMES.length}`);
+  // Known on one picture, they are on the next one, which is worse.
+  const later = NAMES.map((n, i) => small(n, i + 1, 340));
+  assert_(later.filter((p, i) => said[i] && sameName(heavy(NAMES[i]), p) < 0.76).length > 20, "too far from what is known of them");
+  assertEquals(whoIs(repo, later).filter((n, i) => said[i] && n !== said[i]), []);
   // Nobody that was met: one letter is not the same.
   const other = NAMES.flatMap((n, i) => {
     const k = 1 + (i % (n.length - 2)), c = whole[(whole.indexOf(n[k]) + 3) % whole.length], name = n.slice(0, k) + c + n.slice(k + 1);
-    return NAMES.includes(name) ? [] : [{ name, pic: small(name, i + 1) }];
+    return NAMES.includes(name) ? [] : [{ name, pic: small(name, i + 101) }];
   });
   assertEquals(whoIs(repo, other.map((o) => o.pic)).filter((n, i) => n && n !== other[i].name), []);
 });
