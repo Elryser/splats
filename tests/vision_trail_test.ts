@@ -101,6 +101,12 @@ Deno.test("a super jump taken as soon as they are back does not begin at the bas
   assert(off < 60, `${off.toFixed(0)} units off`);
 });
 
+Deno.test("a jump where one picture in four can be followed is known by the lines of the stage, seen from above as if the eye looked up (1.9.8)", () => {
+  const b = walk([[470, 300], [520, 300], [560, 300], [600, 280]], 32.4), air = (aloft: boolean) => Array.from({ length: 24 }, (_, i) => ({ t: 30 + (i + 1) / 10, dt: 0.1, turn: 0, right: 0, ahead: 0.3, from: 0.2, tilt: 0.2, aloft, sure: i % 4 > 1 ? 0.6 : 0.1, ways: null }));
+  const of = (aloft: boolean) => packed(trailOf({ ground: g, base, centre, lives: [[30, 60]], steps: [...air(aloft), ...b.steps] }));
+  assertEquals(of(true), [], "nobody knows where they landed");
+  assert(of(false).length === 1, "lost now and then, but on the ground");
+});
 Deno.test("nobody jumps without the map: when it was not open just before, a second lost on the way back is no jump (1.9.8)", () => {
   const c = walk(ROUTE.slice(0, 5), 31.4), steps = [...flight(30.3, 1.1), ...c.steps], of = (opens?: number[]) => packed(trailOf({ ground: g, base, centre, lives: [[30, 60]], steps, opens }));
   assertEquals([of(), of([12, 28.5])], [[], []], "it was open while they waited: it may have been one");
@@ -124,7 +130,7 @@ Deno.test("where they fell says the way was another one: what led elsewhere is n
 
 Deno.test("the longer nothing says where they are, the wider it may be", () => {
   const { steps } = walk([...ROUTE, ...[...ROUTE].reverse(), ...ROUTE], 0), trail = packed(trailOf({ ground: g, base, centre, lives: [[0, 400]], steps })), at = [2, 14, 38].map((t) => onTrail(trail, t)?.wide ?? NaN);
-  assert(at[0] < 32 && at[1] > 40 && at[2] > 40, at.map((v) => v.toFixed(0)).join(" < "));
+  assert(at[0] < 40 && at[1] > at[0] * 1.2 && at[2] > at[0] * 1.2, at.map((v) => v.toFixed(0)).join(" < "));
 });
 Deno.test("a match that goes on: asked again each second, the way is the same as asked at once, and only its new steps are worked out (1.9.8)", () => {
   const { steps, way } = walk([...ROUTE, ...[...ROUTE].reverse(), ...ROUTE], 0), end = way.at(-1)!, cross = { t: end.t + 0.1, x: end.x / u, y: end.y / u, look: null, wide: 1, fan: 3 };

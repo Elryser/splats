@@ -370,8 +370,9 @@ function spin({ n, p, q }) {
 }
 
 /**
- * One step of the eye in the game's units, seen from where it looked before; `from`: its tilt before, `sure` from 0 (lost) to 1, `ways`: a few times a second, which ways the level lines run.
- * @typedef {{ t: number, dt: number, turn: number, right: number, ahead: number, from: number, tilt: number, sure: number, ways: Float32Array | null }} Step
+ * One step of the eye in the game's units, seen from where it looked before; `from`: its tilt before, `sure` from 0 (lost) to 1, `ways`: a few times a second, which ways the level lines run,
+ * `aloft`: nothing is followed, and the lines have said for a while that the eye looks up: so it is high above the stage (1.9.8).
+ * @typedef {{ t: number, dt: number, turn: number, right: number, ahead: number, from: number, tilt: number, sure: number, ways: Float32Array | null, aloft?: boolean }} Step
  */
 /** A picture is the mark the next ones are measured from for so long at most, and as long as so many of its points are still in sight. */
 const MARK = 0.5, KEEP = 0.55, NORTH = 0.18, NONE = [0, 0, 0, 0, 0, 0, 1];
@@ -394,12 +395,13 @@ export class Steps {
   #speed = [0, 0];
   /** How far down the eye looks, and how far off that may be; `odd`: for how many seconds the upright lines have said something else, and what. */
   #down = { tilt: 0.2, wide: 0.5, last: 0.2, odd: 0, said: 0 };
+  #aloft = false;
   /** How well the last step held, from 0 to 1. */
   #held = 0;
 
   /** A cut, a jump in time, a picture that is not the game's: nothing links the next picture to the last one. */
   cut() {
-    this.#last = null, this.#north = -1, this.#lens = 1, this.#speed = [0, 0], this.#down.wide = 0.5, this.#held = 0;
+    this.#last = null, this.#north = -1, this.#lens = 1, this.#speed = [0, 0], this.#down.wide = 0.5, this.#held = 0, this.#aloft = false;
   }
   get tilt() {
     return this.#down.tilt;
@@ -412,7 +414,10 @@ export class Steps {
     const off = p.tilt - tilt, noise = 0.024 + 0.05 * Math.max(0, 3.4 - p.clear), far = Math.abs(off) > 2.6 * Math.hypot(noise, d.wide);
     // Far from what was thought: a line that only looks upright. It has to say the same again and again to be believed.
     d.odd = far && Math.abs(off - d.said) < 0.08 ? d.odd + dt : 0, d.said = off;
-    if (far && d.odd < (this.#held > 0.5 || p.tilt < UP ? SURE : LOST)) return;
+    const up = p.tilt < UP;
+    if (far && up && this.#held <= 0.5 && d.odd >= LOST) this.#aloft = true;
+    if (far && d.odd < (this.#held > 0.5 || up ? SURE : LOST)) return;
+    this.#aloft = false;
     const k = far ? 1 : d.wide ** 2 / (d.wide ** 2 + noise ** 2);
     d.tilt += k * off, d.wide = Math.max(0.012, far ? noise : d.wide * Math.sqrt(1 - k)), d.odd = 0, d.last = d.tilt;
   }
@@ -475,12 +480,12 @@ export class Steps {
       if (!looked) this.#look(pic, tilt0, dt);
       this.#setMark(t, pic, this.tilt);
       this.#held = 0;
-      return { t, dt, turn: 0, right: 0, ahead: 0, from: tilt0, tilt: this.tilt, sure: 0, ways: null };
+      return { t, dt, turn: 0, right: 0, ahead: 0, from: tilt0, tilt: this.tilt, sure: 0, ways: null, aloft: this.#aloft };
     }
     const { m: mv, two } = best, high = eyeAt(mv[0]), dx = (mv[3] - old[3]) * high, dz = (mv[4] - old[4]) * high, sure = this.#held = Math.min(1, best.fit / (0.6 * two.n)) * Math.min(1, best.held / 14);
     m.from = Float32Array.from(two.from), m.now = Float32Array.from(two.now);
     // Seen from where the eye looked at the last picture.
-    const step = { t, dt, turn: mv[2] - old[2], right: dx * c0 - dz * s0, ahead: dx * s0 + dz * c0, from: tilt0, tilt: mv[0] + mv[1], sure, ways: null };
+    const step = { t, dt, turn: mv[2] - old[2], right: dx * c0 - dz * s0, ahead: dx * s0 + dz * c0, from: tilt0, tilt: mv[0] + mv[1], sure, ways: null, aloft: this.#aloft };
     // How fast the player goes, seen from their own look: what is left once the turn around them is taken off.
     const b1 = EYE.back * Math.cos(step.tilt), c1 = Math.cos(step.turn), s1 = Math.sin(step.turn), px = step.right + b1 * s1, pz = step.ahead + b1 * c1 - back, go = Math.hypot(px, pz) / dt, slow = go > 16 ? 16 / go : 1;
     this.#speed = sure > 0.3 ? [((px * c1 - pz * s1) / dt) * slow, ((px * s1 + pz * c1) / dt) * slow] : [v[0] * 0.7, v[1] * 0.7];

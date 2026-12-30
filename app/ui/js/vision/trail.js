@@ -328,7 +328,7 @@ const RUN = 0.75, BLIND = 0.8, UP = -0.15, HIGH = 0.4;
 function leapt(l) {
   let run = 0, most = 0, miss = 0, blind = 0, up = 0;
   for (const s of l) {
-    if (s.tilt < UP) up += s.dt;
+    if (s.aloft || s.tilt < UP) up += s.dt;
     if (s.sure < LOST) run += s.dt + miss, miss = 0, blind += s.dt, most = Math.max(most, run);
     // One step that holds in between says nothing.
     else if (run && !miss) miss = s.dt;

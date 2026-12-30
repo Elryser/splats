@@ -1,4 +1,4 @@
-import { assert_ as assert, assertAlmostEquals } from "./_assert.ts";
+import { assert_ as assert, assertAlmostEquals, assertEquals } from "./_assert.ts";
 import { greys, level, plumb, SIZE, type Step, Steps } from "../app/ui/js/vision/steps.js";
 import { compass, groundOf, legsOf } from "../app/ui/js/vision/trail.js";
 import { CRATES, picture, type Pose } from "./place_draw.ts";
@@ -72,11 +72,16 @@ Deno.test("in the air above the base, where nothing can be followed, the lines o
     return px;
   };
   for (const fps of [6, 15]) {
-    const s = new Steps(), tilt: number[] = [], back: number[] = [];
+    const s = new Steps(), tilt: number[] = [], high: boolean[] = [], back: number[] = [];
     s.next(0, picture({ x: 0, y: 0, look: 0, tilt: 14 * DEG }));
-    for (let i = 1; i <= fps * 1.3; i++) tilt.push(s.next(i / fps, above())!.tilt / DEG);
+    for (let i = 1; i <= fps * 1.3; i++) {
+      const x = s.next(i / fps, above())!;
+      tilt.push(x.tilt / DEG), high.push(!!x.aloft);
+    }
     for (let i = 0, t0 = 1.3 + 1 / fps; i < 6; i++) back.push(s.next(t0 + i / 15, picture({ x: 2 + i * 0.3, y: 0, look: 0, tilt: 14 * DEG }))!.sure);
     assert(Math.min(...tilt) > -9, `${fps} a second: ${tilt.map((v) => v.toFixed(0)).join(" ")}`);
+    // What the lines say is told all the same, once it has lasted: it is how a jump over the map is known.
+    assertEquals([high[0], high.at(-1)], [false, true], `${fps} a second: ${high.map(Number).join("")}`);
     assert(back.slice(2).every((v) => v > 0.5), `${fps} a second, back on the ground: ${back.map((v) => v.toFixed(1)).join(" ")}`);
   }
 });
