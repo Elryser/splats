@@ -33,7 +33,7 @@ import { buildCrownIndex, type CrownIndex, type CrownInfo, findCrown, type PastC
 import { compareVersions } from "./update/version.ts";
 import { dict, fill } from "./i18n_server.ts";
 import { createLogger, type Logger } from "./log.ts";
-import { openDb } from "./db/db.ts";
+import { openDb, MIGRATIONS } from "./db/db.ts";
 import type { Vault } from "./vault.ts";
 import { isLoggedIn, sealStates, STATE_FILE } from "./collect/state_file.ts";
 import { Repo } from "./db/repo.ts";
@@ -327,6 +327,8 @@ export type App = {
   exitForUpdate: (() => void) | null;
   /** The version SPLATS ran before an update, until the "updated" notice is dismissed. */
   updatedFrom(): string | null;
+  /** The version this PC had before the last update, kept after its notice (1.9.9). */
+  cameFrom(): string | null;
   markUpdateSeen(): void;
 };
 
@@ -428,7 +430,10 @@ export async function createApp(
   });
   // After a self-update (or any newer version), remember where we came from until the user saw the notice.
   const lastRun = repo.getMeta("lastRunVersion");
-  if (lastRun && compareVersions(lastRun, APP_VERSION) < 0) repo.setMeta("updatedFrom", lastRun);
+  if (lastRun && compareVersions(lastRun, APP_VERSION) < 0) {
+    repo.setMeta("updatedFrom", lastRun);
+    repo.setMeta("cameFrom", lastRun);
+  }
   repo.setMeta("lastRunVersion", APP_VERSION);
   const updater = opts.updater ?? new Updater({
     installDir: demo ? null : opts.installDir ?? null,
@@ -436,6 +441,7 @@ export async function createApp(
     repo: UPDATE_REPO,
     log,
     userAgent: USER_AGENT,
+    schema: MIGRATIONS.length,
   });
   await updater.init();
   const schedules = new Schedules(
@@ -763,6 +769,7 @@ export async function createApp(
     micro: null as unknown as Micro,
     bot: null as unknown as Bot,
     updatedFrom: () => repo.getMeta("updatedFrom"),
+    cameFrom: () => repo.getMeta("cameFrom"),
     markUpdateSeen: () => repo.deleteMeta("updatedFrom"),
     settings,
     async saveSettings(s) {

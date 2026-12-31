@@ -4,7 +4,7 @@ import { makeZip, packageFiles, sha256Hex } from "./_zip.ts";
 import { compareVersions, parseVersion } from "../app/update/version.ts";
 import { parseRelease } from "../app/update/release.ts";
 import { extractZip, ZipError } from "../app/update/zip.ts";
-import { Updater } from "../app/update/updater.ts";
+import { schemaOf, Updater } from "../app/update/updater.ts";
 import { nxapiClientFor } from "../app/collect/nxapi_client.ts";
 import type { Logger } from "../app/log.ts";
 
@@ -285,4 +285,35 @@ Deno.test("SPLATS's own nxapi client id replaces the stored one only when it is 
   assertEquals(nxapiClientFor("erdX8zpYJYNSP02ZJisdQQ", null), "erdX8zpYJYNSP02ZJisdQQ");
   assertEquals(nxapiClientFor(undefined, null), undefined);
   assertEquals(nxapiClientFor("erdX8zpYJYNSP02ZJisdQQ", "MyOwnId_123"), "MyOwnId_123");
+});
+
+// 1.9.9: back to the version before.
+Deno.test("going back: the version this PC had, else the latest older one; never past a database it cannot read", async () => {
+  const older = ["1.9.2", "1.9.5", "1.9.7", "1.9.8", "2.0.0"], db = (n: number) => `export const MIGRATIONS: string[] = [\n${"  // a `word` in a comment\n  `CREATE`,\n".repeat(n)}\n];\n`;
+  const zips: Record<string, Uint8Array<ArrayBuffer>> = {}, list: unknown[] = [];
+  for (const v of older) {
+    const zip = await makeZip([...packageFiles(v), { name: "SPLATS/app/db/db.ts", data: db(v === "1.9.5" ? 1 : 2) }]);
+    zips[`${DL}/v${v}/SPLATS-${v}-win64.zip`] = zip;
+    list.push(release(v, {}, { size: zip.length, digest: `sha256:${await sha256Hex(zip)}` }));
+  }
+  const get = ((u: string | URL | Request) => Promise.resolve(String(u).includes("/releases?") ? new Response(JSON.stringify(list)) : zips[String(u)] ? new Response(new Blob([zips[String(u)]])) : new Response("", { status: 404 }))) as typeof fetch;
+  const make = async () => {
+    const dir = await installDir();
+    return { dir, u: new Updater({ installDir: dir, current: "1.9.9", repo: REPO, fetch: get, log, userAgent: "t", schema: 2 }) };
+  };
+  const a = await make();
+  assertEquals((await a.u.goBack()).state, "idle", "nothing before it was looked for");
+  assertEquals((await a.u.findPrevious("1.9.7")).previous?.version, "1.9.7");
+  assertEquals((await a.u.findPrevious("1.9.2")).previous?.version, "1.9.8", "before 1.9.3 the secrets cannot be read");
+  assertEquals((await a.u.findPrevious(null)).previous?.version, "1.9.8");
+  const s = await a.u.goBack();
+  assertEquals([s.state, s.latest?.version, await Deno.readTextFile(join(a.dir, ".update", "ready"))], ["ready", "1.9.8", "1.9.8"]);
+  const b = await make();
+  await b.u.findPrevious("1.9.5");
+  assertEquals([(await b.u.goBack()).error, await exists(join(b.dir, ".update", "ready"))], ["too_old", false]);
+});
+
+Deno.test("the steps of the database are counted in its source as they are in the code", async () => {
+  const { MIGRATIONS } = await import("../app/db/db.ts");
+  assertEquals(schemaOf(await Deno.readTextFile(new URL("../app/db/db.ts", import.meta.url))), MIGRATIONS.length);
 });

@@ -1054,8 +1054,16 @@
       "bad_hash": "Il file scaricato non corrisponde all'impronta pubblicata: non è stato installato nulla.",
       "bad_package": "Il file pubblicato non è una versione valida di SPLATS: non è stato installato nulla.",
       "not_writable": "SPLATS non può scrivere nella sua cartella. Sposta la cartella SPLATS in Documenti e riprova.",
-      "apply_failed": "Un file era bloccato durante l'aggiornamento: SPLATS è rimasto alla versione attuale. Riprova."
-    }
+      "apply_failed": "Un file era bloccato durante l'aggiornamento: SPLATS è rimasto alla versione attuale. Riprova.",
+      "no_previous": "Non c'è una versione precedente a cui tornare.",
+      "too_old": "Quella versione non sa leggere i tuoi dati attuali: SPLATS non ha cambiato nulla."
+    },
+    "back": "Problemi dopo l'aggiornamento?",
+    "backHelp": "Puoi tornare alla versione precedente. Partite e impostazioni restano.",
+    "backFind": "Torna indietro",
+    "backAsk": "Tornare alla {v}?",
+    "backWhat": "SPLATS fa un backup, scarica la {v} e si riavvia. Potrai rimettere la {now} quando vuoi.",
+    "backGo": "Installa la {v}"
   },
   "form": {
     "label": "Forma",
@@ -1184,7 +1192,12 @@
     "sgDay": "Quel giorno",
     "sgRule": "Modalità più giocata",
     "sgOpen": "Apri le sessioni",
-    "defis": "Sfide superate"
+    "defis": "Sfide superate",
+    "year": "Anno",
+    "titleYear": "Bilancio dell'anno",
+    "vsPrevYear": "Rispetto all'anno prima",
+    "prevFormYear": "{v} l'anno prima",
+    "emptyYear": "Nessuna partita quell'anno."
   },
   "bench": {
     "title": "Tu contro gli altri {weapon} delle tue partite",
@@ -2893,6 +2906,18 @@
     "story": {
       "t": "Di cosa parlare tra due mappe",
       "x": "Regia OBS: appena finisce una mappa, il caster ha la svolta, la rimonta, il vantaggio passato di mano. E se niente dice chi ha vinto, il set va comunque alla mappa dopo."
+    },
+    "year": {
+      "t": "Il tuo anno in un'immagine",
+      "x": "Nei Bilanci, la scheda Anno: mese per mese, la sessione migliore, la mappa portafortuna e l'XP più alta. Con un'immagine per i tuoi amici."
+    },
+    "former": {
+      "t": "Anche gli ex Top 500",
+      "x": "In una partita, un Top 500 attuale mantiene il suo posto. Un ex porta una corona grigia, senza posto, anche se ha cambiato nome. Arrivano a poco a poco: SPLATS legge una stagione alla volta."
+    },
+    "goback": {
+      "t": "Problemi? Torna indietro",
+      "x": "In Impostazioni, Aggiornamenti, un pulsante rimette la versione precedente e conserva le tue partite. E in fondo a ogni pagina, «Segnala un problema» prepara tutto ciò che serve inviare."
     }
   },
   "studio": {
@@ -6362,7 +6387,7 @@
   },
   "report": {
     "open": "Rapporto per il coach",
-    "title": "Rapporto dello scrim",
+    "title": "Segnala un problema",
     "help": "Un'immagine che invii tu. Nessun avversario è nominato.",
     "hideNames": "Nascondi i nomi della squadra",
     "opponent": "Avversario",
@@ -6384,7 +6409,31 @@
     "well": "Quello che funziona",
     "theirs": "I loro punti deboli",
     "of": "{n} partite su {of}",
-    "ofOne": "{n} partita su {of}"
+    "ofOne": "{n} partita su {of}",
+    "more": "Con la diagnostica",
+    "about": "Di cosa si tratta?",
+    "ph": "Cosa stavi facendo e cosa è successo",
+    "k": {
+      "login": "Accesso a Nintendo",
+      "missing": "Mancano partite",
+      "bug": "Bug o visualizzazione strana",
+      "video": "Video, stream o OBS",
+      "update": "L'ultimo aggiornamento",
+      "other": "Altro"
+    },
+    "tip": {
+      "login": "La pagina di connessione dice da dove viene il guasto e cosa fare: guarda prima lì.",
+      "missing": "Nintendo conserva solo le ultime 50 partite di ogni modalità: una più vecchia non si può più recuperare.",
+      "video": "Scrivi la mappa, la modalità e il momento del video: è ciò che aiuta di più.",
+      "update": "Nel frattempo puoi tornare alla versione precedente."
+    },
+    "newer": "È uscita la {v}: forse il problema è già risolto.",
+    "send": "Da inviare",
+    "sendHelp": "Copia il messaggio, scarica la diagnostica e invia entrambi a chi ti ha dato SPLATS, o sul suo Discord. Aiuta anche uno screenshot: Windows + Maiusc + S.",
+    "copy": "Copia il messaggio",
+    "copied": "Copiato: incollalo nella tua conversazione.",
+    "safe": "Nella diagnostica: versioni, registro tecnico e una partita senza i nomi. Mai la tua password né il tuo accesso a Nintendo.",
+    "onPc": "La diagnostica si scarica da SPLATS sul tuo PC."
   },
   "sit": {
     "wipe": "Tutti e quattro a terra insieme",
@@ -6780,5 +6829,19 @@
     "after": "Cosa dice questa partita delle due squadre",
     "nothing": "Niente di chiaro da correggere in questa partita.",
     "open": "Vedi la partita nel dettaglio"
+  },
+  "year": {
+    "mine": "Il mio anno",
+    "months": "Mese per mese",
+    "image": "Immagine da condividere",
+    "streak": "Vittorie di fila",
+    "session": "Sessione migliore",
+    "map": "Mappa portafortuna",
+    "weapon": "La mia arma",
+    "xp": "XP più alta",
+    "kills": "Splat",
+    "paint": "Punti inchiostrati",
+    "rate": "{p} di vittorie",
+    "since": "SPLATS ti segue da {d}: le partite precedenti non sono contate."
   }
 }

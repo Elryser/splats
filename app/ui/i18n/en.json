@@ -1054,8 +1054,16 @@
       "bad_hash": "The downloaded file does not match the published fingerprint: nothing was installed.",
       "bad_package": "The published file is not a valid SPLATS version: nothing was installed.",
       "not_writable": "SPLATS cannot write to its folder. Move the SPLATS folder to Documents, then try again.",
-      "apply_failed": "A file was locked during the update: SPLATS stayed on its current version. Try again."
-    }
+      "apply_failed": "A file was locked during the update: SPLATS stayed on its current version. Try again.",
+      "no_previous": "There is no older version to go back to.",
+      "too_old": "That version cannot read your current data: SPLATS changed nothing."
+    },
+    "back": "Trouble since the update?",
+    "backHelp": "You can go back to the version before. Your matches and settings stay.",
+    "backFind": "Go back",
+    "backAsk": "Go back to {v}?",
+    "backWhat": "SPLATS makes a backup, downloads {v} and restarts. You can put {now} back whenever you like.",
+    "backGo": "Install {v}"
   },
   "form": {
     "label": "Form",
@@ -1184,7 +1192,12 @@
     "sgDay": "That day",
     "sgRule": "Most played mode",
     "sgOpen": "Open the sessions",
-    "defis": "Challenges done"
+    "defis": "Challenges done",
+    "year": "Year",
+    "titleYear": "Review of the year",
+    "vsPrevYear": "Compared with the year before",
+    "prevFormYear": "{v} the year before",
+    "emptyYear": "No match that year."
   },
   "bench": {
     "title": "You against the other {weapon} players in your matches",
@@ -2893,6 +2906,18 @@
     "story": {
       "t": "Something to say between two maps",
       "x": "OBS studio: as soon as a map ends, the caster has the turning point, the comeback, the lead that changed hands. And if nothing says who won, the set still moves on to the next map."
+    },
+    "year": {
+      "t": "Your year in one picture",
+      "x": "In Reviews, the Year tab: month by month, your best session, your lucky map and your highest XP. With a picture to send to your friends."
+    },
+    "former": {
+      "t": "Former Top 500 players too",
+      "x": "In a match, a current Top 500 keeps their rank. A former one wears a grey crown, without a rank, even under a new name. They come little by little: SPLATS reads one season at a time."
+    },
+    "goback": {
+      "t": "Trouble? Go back",
+      "x": "In Settings, Updates, a button puts the version before back and keeps your matches. And at the foot of every page, \"Report a problem\" prepares all there is to send."
     }
   },
   "studio": {
@@ -6362,7 +6387,7 @@
   },
   "report": {
     "open": "Report for the coach",
-    "title": "Report of the scrim",
+    "title": "Report a problem",
     "help": "An image for you to send. No opponent is named.",
     "hideNames": "Hide the team's names",
     "opponent": "Opponent",
@@ -6384,7 +6409,31 @@
     "well": "What works",
     "theirs": "Their weak points",
     "of": "{n} matches of {of}",
-    "ofOne": "{n} match of {of}"
+    "ofOne": "{n} match of {of}",
+    "more": "With the diagnostic",
+    "about": "What is it about?",
+    "ph": "What you were doing, what happened",
+    "k": {
+      "login": "Nintendo sign-in",
+      "missing": "Matches are missing",
+      "bug": "Bug or odd display",
+      "video": "Video, stream or OBS",
+      "update": "The latest update",
+      "other": "Something else"
+    },
+    "tip": {
+      "login": "The connection page says where the fault is and what to do: look there first.",
+      "missing": "Nintendo keeps only your last 50 matches of each mode: an older one can no longer be fetched.",
+      "video": "Write the map, the mode and the moment of the video: that helps the most.",
+      "update": "Meanwhile, you can go back to the version before."
+    },
+    "newer": "{v} is out: the problem may already be fixed there.",
+    "send": "To send",
+    "sendHelp": "Copy the message, download the diagnostic, and send both to the person who gave you SPLATS, or on their Discord. A screenshot helps too: Windows + Shift + S.",
+    "copy": "Copy the message",
+    "copied": "Copied: paste it into your conversation.",
+    "safe": "In the diagnostic: versions, the technical log and one match without the names. Never your password nor your Nintendo sign-in.",
+    "onPc": "The diagnostic is downloaded from SPLATS on your PC."
   },
   "sit": {
     "wipe": "All four down at once",
@@ -6780,5 +6829,19 @@
     "after": "What this match says about both teams",
     "nothing": "Nothing plain to fix in this match.",
     "open": "See the match in detail"
+  },
+  "year": {
+    "mine": "My year",
+    "months": "Month by month",
+    "image": "Picture to share",
+    "streak": "Wins in a row",
+    "session": "Best session",
+    "map": "Lucky map",
+    "weapon": "My weapon",
+    "xp": "Highest XP",
+    "kills": "Splats",
+    "paint": "Points inked",
+    "rate": "{p} wins",
+    "since": "SPLATS has followed you since {d}: matches before that are not counted."
   }
 }

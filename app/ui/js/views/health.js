@@ -47,7 +47,7 @@ export async function render(root, ctx) {
     const text = t(d.lastOk ? "health.msg" : "health.msgNever", { v: ctx.status?.version ?? "", since: when(d.since), title: t(`health.${d.verdict}.t`), error: d.error ?? "—" });
     const copy = h("button", { type: "button", class: "btn-small", onClick: async () => (copy.textContent = await copyText(text) ? t("studio.copied") : t("studio.notCopied")) }, t("health.copy"));
     return h("section", { class: "card" }, h("h2", {}, t("health.help")), h("p", { class: "muted" }, t("health.helpText")), h("p", { class: "hl-msg" }, text),
-      h("div", { class: "state-actions" }, copy, h("a", { class: "btn-small", href: "/api/diagnostics", download: "SPLATS-diagnostic.zip" }, t("app.diagnostics"))));
+      h("div", { class: "state-actions" }, copy, h("a", { class: "btn-small", href: "/api/diagnostics?kind=login", download: "SPLATS-diagnostic.zip" }, t("app.diagnostics"))));
   };
   const draw = () => {
     if (gone) return;

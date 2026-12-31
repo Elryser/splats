@@ -1054,8 +1054,16 @@
       "bad_hash": "El archivo descargado no coincide con la huella publicada: no se ha instalado nada.",
       "bad_package": "El archivo publicado no es una versión válida de SPLATS: no se ha instalado nada.",
       "not_writable": "SPLATS no puede escribir en su carpeta. Mueve la carpeta SPLATS a Documentos e inténtalo de nuevo.",
-      "apply_failed": "Un archivo estaba bloqueado durante la actualización: SPLATS sigue en su versión actual. Inténtalo de nuevo."
-    }
+      "apply_failed": "Un archivo estaba bloqueado durante la actualización: SPLATS sigue en su versión actual. Inténtalo de nuevo.",
+      "no_previous": "No hay ninguna versión anterior a la que volver.",
+      "too_old": "Esa versión no sabe leer tus datos actuales: SPLATS no ha cambiado nada."
+    },
+    "back": "¿Problemas desde la actualización?",
+    "backHelp": "Puedes volver a la versión anterior. Tus partidas y ajustes se conservan.",
+    "backFind": "Volver atrás",
+    "backAsk": "¿Volver a la {v}?",
+    "backWhat": "SPLATS hace una copia, descarga la {v} y se reinicia. Podrás volver a poner la {now} cuando quieras.",
+    "backGo": "Instalar la {v}"
   },
   "form": {
     "label": "Forma",
@@ -1184,7 +1192,12 @@
     "sgDay": "Ese día",
     "sgRule": "Modo más jugado",
     "sgOpen": "Abrir las sesiones",
-    "defis": "Retos superados"
+    "defis": "Retos superados",
+    "year": "Año",
+    "titleYear": "Balance del año",
+    "vsPrevYear": "Respecto al año anterior",
+    "prevFormYear": "{v} el año anterior",
+    "emptyYear": "Ninguna partida ese año."
   },
   "bench": {
     "title": "Tú frente a los demás {weapon} de tus combates",
@@ -2893,6 +2906,18 @@
     "story": {
       "t": "De qué hablar entre dos mapas",
       "x": "Realización OBS: en cuanto acaba un mapa, el caster tiene el giro, la remontada, el liderato que cambió de manos. Y si nada dice quién ganó, el set pasa igualmente al mapa siguiente."
+    },
+    "year": {
+      "t": "Tu año en una imagen",
+      "x": "En Balances, la pestaña Año: mes a mes, tu mejor sesión, tu mapa talismán y tu XP más alta. Con una imagen para tus amigos."
+    },
+    "former": {
+      "t": "También los ex-Top 500",
+      "x": "En una partida, un Top 500 actual conserva su puesto. Uno antiguo lleva una corona gris, sin puesto, aunque haya cambiado de nombre. Llegan poco a poco: SPLATS lee una temporada cada vez."
+    },
+    "goback": {
+      "t": "¿Problemas? Vuelve atrás",
+      "x": "En Ajustes, Actualizaciones, un botón recupera la versión anterior y conserva tus partidas. Y al pie de cada página, «Informar de un problema» prepara todo lo que hay que enviar."
     }
   },
   "studio": {
@@ -6362,7 +6387,7 @@
   },
   "report": {
     "open": "Informe para el coach",
-    "title": "Informe del scrim",
+    "title": "Informar de un problema",
     "help": "Una imagen que envías tú. No se nombra a ningún rival.",
     "hideNames": "Ocultar los nombres del equipo",
     "opponent": "Rival",
@@ -6384,7 +6409,31 @@
     "well": "Lo que funciona",
     "theirs": "Sus puntos débiles",
     "of": "{n} combates de {of}",
-    "ofOne": "{n} combate de {of}"
+    "ofOne": "{n} combate de {of}",
+    "more": "Con el diagnóstico",
+    "about": "¿De qué se trata?",
+    "ph": "Qué hacías y qué pasó",
+    "k": {
+      "login": "Conexión con Nintendo",
+      "missing": "Faltan partidas",
+      "bug": "Error o algo se ve raro",
+      "video": "Vídeo, stream u OBS",
+      "update": "La última actualización",
+      "other": "Otra cosa"
+    },
+    "tip": {
+      "login": "La página de conexión dice dónde está el fallo y qué hacer: mírala primero.",
+      "missing": "Nintendo solo guarda tus últimas 50 partidas de cada modo: una más antigua ya no se puede recuperar.",
+      "video": "Escribe el mapa, el modo y el momento del vídeo: es lo que más ayuda.",
+      "update": "Mientras tanto, puedes volver a la versión anterior."
+    },
+    "newer": "Ya ha salido la {v}: puede que el problema esté resuelto.",
+    "send": "Para enviar",
+    "sendHelp": "Copia el mensaje, descarga el diagnóstico y envía ambos a quien te dio SPLATS, o en su Discord. Una captura también ayuda: Windows + Mayús + S.",
+    "copy": "Copiar el mensaje",
+    "copied": "Copiado: pégalo en tu conversación.",
+    "safe": "En el diagnóstico: las versiones, el registro técnico y una partida sin los nombres. Nunca tu contraseña ni tu conexión con Nintendo.",
+    "onPc": "El diagnóstico se descarga desde SPLATS en tu PC."
   },
   "sit": {
     "wipe": "Los cuatro caídos a la vez",
@@ -6780,5 +6829,19 @@
     "after": "Lo que dice este combate de los dos equipos",
     "nothing": "Nada claro que corregir en este combate.",
     "open": "Ver el combate en detalle"
+  },
+  "year": {
+    "mine": "Mi año",
+    "months": "Mes a mes",
+    "image": "Imagen para compartir",
+    "streak": "Victorias seguidas",
+    "session": "Mejor sesión",
+    "map": "Mapa talismán",
+    "weapon": "Mi arma",
+    "xp": "XP más alta",
+    "kills": "Derribos",
+    "paint": "Puntos entintados",
+    "rate": "{p} de victorias",
+    "since": "SPLATS te sigue desde {d}: las partidas anteriores no cuentan."
   }
 }

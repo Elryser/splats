@@ -7,7 +7,7 @@ import { miniPayload } from "../share/mini.ts";
 import { overlayPayload } from "../share/overlay.ts";
 import { postTest, publicDiscord, readDiscord, saveDiscord } from "../share/discord_service.ts";
 import { matchesCsv } from "../backup/csv.ts";
-import { BackupError, backupName, MAX_BACKUP_BYTES } from "../backup/backup.ts";
+import { BackupError, backupName, MAX_BACKUP_BYTES, writeLocalBackup } from "../backup/backup.ts";
 import { forget, restart } from "../team/era_api.ts";
 import { answerNews, nameOpponent, opponentSheet, playerInTeam, readTeam, setTrial, setPayload, teamMatchKeys, teamPayload } from "../team/team_api.ts";
 import { analysisPayload, goalsPayload, saveGoals } from "../analyze/analysis_api.ts";
@@ -408,6 +408,17 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     }
     if (req.method === "POST" && p === "/api/update/install") {
       app.updater.install().catch(() => {}); // runs in the background; the page polls GET /api/update
+      return json(updatePayload(app));
+    }
+    // 1.9.9: back to the version before. A backup is kept first, whatever that version makes of the data.
+    if (req.method === "POST" && p === "/api/update/previous") {
+      await app.updater.findPrevious(app.cameFrom());
+      return json(updatePayload(app));
+    }
+    if (req.method === "POST" && p === "/api/update/back") {
+      if (!app.updater.status().previous) return json({ code: "not_ready" }, 409);
+      await writeLocalBackup(app.repo, app.paths, app.version);
+      app.updater.goBack().catch(() => {});
       return json(updatePayload(app));
     }
     if (req.method === "POST" && p === "/api/update/restart") {
@@ -881,6 +892,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
         calendar: w.calendar?.map((d) => ({ ...d, weaponName: d.weaponId ? loc.name("weapon", d.weaponId, d.weaponName ?? "") : null })) ?? null,
         weapons: w.weapons.map((x) => ({ ...x, weaponName: loc.name("weapon", x.weaponId, x.weaponName), weaponImg: loc.img("weapon", x.weaponId) })),
         seriesPower: w.seriesPower ? { ...w.seriesPower, weaponName: loc.name("weapon", w.seriesPower.weaponId, w.seriesPower.weaponName) } : null,
+        year: w.year ? { ...w.year, map: w.year.map ? stage(w.year.map) : null } : null,
         records,
         defis: period === "week" ? weekDone(app.repo, accountId, weekStart(new Date(), offset)) : null,
       });
@@ -1353,6 +1365,7 @@ export async function handle(req: Request, app: App, port: number, opts: { readO
     if (req.method === "GET" && p === "/api/diagnostics") {
       const zip = await buildDiagnostics({
         paths: app.paths, repo: app.repo, archive: app.archive, accountId, status: app.sync?.status() ?? null, version: app.version,
+        about: { kind: url.searchParams.get("kind"), note: url.searchParams.get("note"), page: url.searchParams.get("page"), error: url.searchParams.get("error"), cameFrom: app.cameFrom() },
       });
       return new Response(zip as Uint8Array<ArrayBuffer>, {
         headers: { "content-type": "application/zip", "content-disposition": 'attachment; filename="SPLATS-diagnostic.zip"' },

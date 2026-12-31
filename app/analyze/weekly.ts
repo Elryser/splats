@@ -6,6 +6,7 @@ import { buildSessions } from "./sessions.ts";
 import { type WinRate, winRate } from "./stats.ts";
 import { type Season, seasonOf } from "./seasons.ts";
 import { put } from "./group.ts";
+import { yearStory } from "./year.ts";
 
 const TILT_STREAK = 3;
 
@@ -16,8 +17,8 @@ export function weekStart(now: Date, offset = 0): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() - back - 7 * offset);
 }
 
-export type Period = "day" | "week" | "month" | "season";
-export const PERIODS: Period[] = ["day", "week", "month", "season"];
+export type Period = "day" | "week" | "month" | "season" | "year";
+export const PERIODS: Period[] = ["day", "week", "month", "season", "year"];
 
 /** The season containing `now`, `offset` seasons back (three months each). */
 function seasonBack(now: Date, offset: number): Season {
@@ -30,6 +31,7 @@ function seasonBack(now: Date, offset: number): Season {
 export function periodStart(now: Date, period: Period, offset = 0): Date {
   if (period === "season") return seasonBack(now, offset).start;
   if (period === "week") return weekStart(now, offset);
+  if (period === "year") return new Date(now.getFullYear() - offset, 0, 1);
   if (period === "month") return new Date(now.getFullYear(), now.getMonth() - offset, 1);
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
 }
@@ -38,6 +40,7 @@ export function periodStart(now: Date, period: Period, offset = 0): Date {
 function periodEnd(from: Date, period: Period): Date {
   if (period === "season") return seasonOf(from).end;
   if (period === "week") return new Date(from.getFullYear(), from.getMonth(), from.getDate() + 7);
+  if (period === "year") return new Date(from.getFullYear() + 1, 0, 1);
   if (period === "month") return new Date(from.getFullYear(), from.getMonth() + 1, 1);
   return new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
 }
@@ -132,6 +135,7 @@ export function buildPeriod(rows: MatchRow[], gapMin: number, now: Date, period:
     form: form(ms),
     tilts,
     calendar: period === "month" || period === "season" ? calendarOf(ms, from, to) : null,
+    year: period === "year" ? yearStory(ms, sessions, rows.reduce<string | null>((a, r) => (a === null || r.playedAt < a ? r.playedAt : a), null)) : null,
     season: period === "season" ? (({ id, name, year }) => ({ id, name, year }))(seasonOf(from)) : null,
   };
 }

@@ -1054,8 +1054,16 @@
       "bad_hash": "Die heruntergeladene Datei passt nicht zum veröffentlichten Fingerabdruck: Es wurde nichts installiert.",
       "bad_package": "Die veröffentlichte Datei ist keine gültige SPLATS-Version: Es wurde nichts installiert.",
       "not_writable": "SPLATS kann nicht in seinen Ordner schreiben. Verschiebe den SPLATS-Ordner nach Dokumente und versuch es erneut.",
-      "apply_failed": "Während des Updates war eine Datei gesperrt: SPLATS bleibt auf der aktuellen Version. Versuch es noch einmal."
-    }
+      "apply_failed": "Während des Updates war eine Datei gesperrt: SPLATS bleibt auf der aktuellen Version. Versuch es noch einmal.",
+      "no_previous": "Es gibt keine ältere Version zum Zurückgehen.",
+      "too_old": "Diese Version kann deine aktuellen Daten nicht lesen: SPLATS hat nichts geändert."
+    },
+    "back": "Probleme seit dem Update?",
+    "backHelp": "Du kannst zur vorherigen Version zurück. Matches und Einstellungen bleiben.",
+    "backFind": "Zurückgehen",
+    "backAsk": "Zurück zu {v}?",
+    "backWhat": "SPLATS macht eine Sicherung, lädt {v} und startet neu. {now} kannst du jederzeit wieder installieren.",
+    "backGo": "{v} installieren"
   },
   "form": {
     "label": "Form",
@@ -1184,7 +1192,12 @@
     "sgDay": "Dieser Tag",
     "sgRule": "Meistgespielter Modus",
     "sgOpen": "Sessions öffnen",
-    "defis": "Geschaffte Herausforderungen"
+    "defis": "Geschaffte Herausforderungen",
+    "year": "Jahr",
+    "titleYear": "Rückblick auf das Jahr",
+    "vsPrevYear": "Im Vergleich zum Vorjahr",
+    "prevFormYear": "{v} im Vorjahr",
+    "emptyYear": "Keine Matches in diesem Jahr."
   },
   "bench": {
     "title": "Du gegen die anderen {weapon}-Spieler deiner Kämpfe",
@@ -2893,6 +2906,18 @@
     "story": {
       "t": "Gesprächsstoff zwischen zwei Arenen",
       "x": "OBS-Regie: Sobald eine Arena endet, hat der Caster den Wendepunkt, den aufgeholten Rückstand, die wechselnde Führung. Und wenn nicht klar ist, wer gewonnen hat, geht das Set trotzdem weiter."
+    },
+    "year": {
+      "t": "Dein Jahr in einem Bild",
+      "x": "In den Rückblicken der Reiter Jahr: Monat für Monat, deine beste Session, deine Lieblingsmap und deine höchste XP. Mit einem Bild für deine Freunde."
+    },
+    "former": {
+      "t": "Auch ehemalige Top 500",
+      "x": "Im Match behält ein aktueller Top 500 seinen Rang. Ein ehemaliger trägt eine graue Krone ohne Rang, auch unter neuem Namen. Sie kommen nach und nach: SPLATS liest Saison für Saison."
+    },
+    "goback": {
+      "t": "Probleme? Geh zurück",
+      "x": "Unter Einstellungen, Updates holt ein Knopf die vorherige Version zurück und behält deine Matches. Und unten auf jeder Seite bereitet „Problem melden“ alles zum Verschicken vor."
     }
   },
   "studio": {
@@ -6362,7 +6387,7 @@
   },
   "report": {
     "open": "Bericht für den Coach",
-    "title": "Bericht zum Scrim",
+    "title": "Problem melden",
     "help": "Ein Bild, das du selbst verschickst. Gegner werden nicht genannt.",
     "hideNames": "Namen des Teams verbergen",
     "opponent": "Gegner",
@@ -6384,7 +6409,31 @@
     "well": "Was funktioniert",
     "theirs": "Ihre Schwachstellen",
     "of": "{n} von {of} Kämpfen",
-    "ofOne": "{n} von {of} Kämpfen"
+    "ofOne": "{n} von {of} Kämpfen",
+    "more": "Mit Diagnose",
+    "about": "Worum geht es?",
+    "ph": "Was du gemacht hast, was passiert ist",
+    "k": {
+      "login": "Nintendo-Anmeldung",
+      "missing": "Matches fehlen",
+      "bug": "Fehler oder seltsame Anzeige",
+      "video": "Video, Stream oder OBS",
+      "update": "Das letzte Update",
+      "other": "Etwas anderes"
+    },
+    "tip": {
+      "login": "Die Verbindungsseite sagt, woran es liegt und was hilft: Schau zuerst dort.",
+      "missing": "Nintendo behält nur deine letzten 50 Matches je Modus: Ältere lassen sich nicht mehr holen.",
+      "video": "Schreib Map, Modus und Zeitpunkt im Video dazu: Das hilft am meisten.",
+      "update": "In der Zwischenzeit kannst du zur vorherigen Version zurück."
+    },
+    "newer": "{v} ist da: Vielleicht ist das Problem dort schon behoben.",
+    "send": "Zum Verschicken",
+    "sendHelp": "Kopiere die Nachricht, lade die Diagnose herunter und schick beides der Person, von der du SPLATS hast, oder auf deren Discord. Ein Screenshot hilft auch: Windows + Umschalt + S.",
+    "copy": "Nachricht kopieren",
+    "copied": "Kopiert: Füg es in deinen Chat ein.",
+    "safe": "In der Diagnose: Versionen, das technische Protokoll und ein Match ohne Namen. Nie dein Passwort oder deine Nintendo-Anmeldung.",
+    "onPc": "Die Diagnose lädst du in SPLATS auf deinem PC herunter."
   },
   "sit": {
     "wipe": "Alle vier gleichzeitig am Boden",
@@ -6780,5 +6829,19 @@
     "after": "Was dieser Kampf über beide Teams sagt",
     "nothing": "Nichts Klares zu verbessern in diesem Kampf.",
     "open": "Kampf im Detail ansehen"
+  },
+  "year": {
+    "mine": "Mein Jahr",
+    "months": "Monat für Monat",
+    "image": "Bild zum Teilen",
+    "streak": "Siege in Folge",
+    "session": "Beste Session",
+    "map": "Lieblingsmap",
+    "weapon": "Meine Waffe",
+    "xp": "Höchste XP",
+    "kills": "Erledigungen",
+    "paint": "Eingefärbte Punkte",
+    "rate": "{p} Siege",
+    "since": "SPLATS begleitet dich seit {d}: Frühere Matches zählen nicht mit."
   }
 }

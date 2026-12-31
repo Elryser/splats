@@ -1054,8 +1054,16 @@
       "bad_hash": "Het gedownloade bestand komt niet overeen met de gepubliceerde vingerafdruk: er is niets geïnstalleerd.",
       "bad_package": "Het gepubliceerde bestand is geen geldige SPLATS-versie: er is niets geïnstalleerd.",
       "not_writable": "SPLATS kan niet in zijn map schrijven. Verplaats de map SPLATS naar Documenten en probeer het opnieuw.",
-      "apply_failed": "Tijdens de update was een bestand vergrendeld: SPLATS is op de huidige versie gebleven. Probeer het opnieuw."
-    }
+      "apply_failed": "Tijdens de update was een bestand vergrendeld: SPLATS is op de huidige versie gebleven. Probeer het opnieuw.",
+      "no_previous": "Er is geen oudere versie om naar terug te gaan.",
+      "too_old": "Die versie kan je huidige gegevens niet lezen: SPLATS heeft niets gewijzigd."
+    },
+    "back": "Problemen sinds de update?",
+    "backHelp": "Je kunt terug naar de vorige versie. Je matches en instellingen blijven.",
+    "backFind": "Teruggaan",
+    "backAsk": "Terug naar {v}?",
+    "backWhat": "SPLATS maakt een back-up, downloadt {v} en start opnieuw. Je kunt {now} altijd weer terugzetten.",
+    "backGo": "{v} installeren"
   },
   "form": {
     "label": "Vorm",
@@ -1184,7 +1192,12 @@
     "sgDay": "Die dag",
     "sgRule": "Meest gespeelde modus",
     "sgOpen": "Sessies openen",
-    "defis": "Uitdagingen gehaald"
+    "defis": "Uitdagingen gehaald",
+    "year": "Jaar",
+    "titleYear": "Jaaroverzicht",
+    "vsPrevYear": "Vergeleken met het jaar ervoor",
+    "prevFormYear": "{v} het jaar ervoor",
+    "emptyYear": "Geen matches dat jaar."
   },
   "bench": {
     "title": "Jij tegen de andere {weapon}-spelers in je gevechten",
@@ -2893,6 +2906,18 @@
     "story": {
       "t": "Stof tot praten tussen twee arena's",
       "x": "OBS-regie: zodra een arena klaar is, heeft de caster het keerpunt, de inhaalrace en de wisselende voorsprong. En als niets zegt wie er won, gaat de set toch door naar de volgende arena."
+    },
+    "year": {
+      "t": "Jouw jaar in één beeld",
+      "x": "In Overzichten het tabblad Jaar: maand na maand, je beste sessie, je geluksmap en je hoogste XP. Met een afbeelding voor je vrienden."
+    },
+    "former": {
+      "t": "Ook de vroegere Top 500",
+      "x": "In een match houdt een huidige Top 500 zijn rang. Een vroegere draagt een grijze kroon zonder rang, ook onder een nieuwe naam. Ze komen beetje bij beetje: SPLATS leest één seizoen per keer."
+    },
+    "goback": {
+      "t": "Problemen? Ga terug",
+      "x": "Bij Instellingen, Updates zet een knop de vorige versie terug en houdt je matches. En onderaan elke pagina zet \"Probleem melden\" alles klaar om te versturen."
     }
   },
   "studio": {
@@ -6362,7 +6387,7 @@
   },
   "report": {
     "open": "Verslag voor de coach",
-    "title": "Verslag van de scrim",
+    "title": "Probleem melden",
     "help": "Een afbeelding die je zelf verstuurt. Geen tegenstander wordt genoemd.",
     "hideNames": "Namen van het team verbergen",
     "opponent": "Tegenstander",
@@ -6384,7 +6409,31 @@
     "well": "Wat werkt",
     "theirs": "Hun zwakke punten",
     "of": "{n} van {of} gevechten",
-    "ofOne": "{n} van {of} gevechten"
+    "ofOne": "{n} van {of} gevechten",
+    "more": "Met diagnose",
+    "about": "Waar gaat het over?",
+    "ph": "Wat je deed en wat er gebeurde",
+    "k": {
+      "login": "Inloggen bij Nintendo",
+      "missing": "Er ontbreken matches",
+      "bug": "Bug of vreemde weergave",
+      "video": "Video, stream of OBS",
+      "update": "De laatste update",
+      "other": "Iets anders"
+    },
+    "tip": {
+      "login": "De verbindingspagina zegt waar het misgaat en wat je kunt doen: kijk daar eerst.",
+      "missing": "Nintendo bewaart alleen je laatste 50 matches per modus: een oudere is niet meer op te halen.",
+      "video": "Schrijf de map, de modus en het moment in de video erbij: dat helpt het meest.",
+      "update": "Intussen kun je terug naar de vorige versie."
+    },
+    "newer": "{v} is uit: misschien is het probleem daar al opgelost.",
+    "send": "Om te versturen",
+    "sendHelp": "Kopieer het bericht, download de diagnose en stuur beide naar wie je SPLATS gaf, of op diens Discord. Een schermafbeelding helpt ook: Windows + Shift + S.",
+    "copy": "Bericht kopiëren",
+    "copied": "Gekopieerd: plak het in je gesprek.",
+    "safe": "In de diagnose: versies, het technische logboek en één match zonder namen. Nooit je wachtwoord of je Nintendo-login.",
+    "onPc": "De diagnose download je vanuit SPLATS op je pc."
   },
   "sit": {
     "wipe": "Alle vier tegelijk uitgeschakeld",
@@ -6780,5 +6829,19 @@
     "after": "Wat dit gevecht over beide teams zegt",
     "nothing": "Niets duidelijks om te verbeteren in dit gevecht.",
     "open": "Gevecht in detail bekijken"
+  },
+  "year": {
+    "mine": "Mijn jaar",
+    "months": "Maand na maand",
+    "image": "Afbeelding om te delen",
+    "streak": "Zeges op rij",
+    "session": "Beste sessie",
+    "map": "Geluksmap",
+    "weapon": "Mijn wapen",
+    "xp": "Hoogste XP",
+    "kills": "Splats",
+    "paint": "Gekleurde punten",
+    "rate": "{p} zeges",
+    "since": "SPLATS volgt je sinds {d}: eerdere matches tellen niet mee."
   }
 }

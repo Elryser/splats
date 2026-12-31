@@ -19,7 +19,9 @@ export type UpdateError =
   | "bad_hash"
   | "bad_package"
   | "not_writable"
-  | "apply_failed";
+  | "apply_failed"
+  | "no_previous"
+  | "too_old";
 export type UpdateInfo = { version: string; notes: string; publishedAt: string | null; page: string; size: number };
 export type UpdateStatus = {
   state: UpdateState;
@@ -31,6 +33,8 @@ export type UpdateStatus = {
   error: UpdateError | null;
   /** A newer release is known and nothing is staged yet: install() would start (again after an error). */
   installable: boolean;
+  /** The version to go back to, once looked for (1.9.9). */
+  previous: UpdateInfo | null;
 };
 
 export type UpdaterOptions = {
@@ -43,9 +47,19 @@ export type UpdaterOptions = {
   log: Logger;
   userAgent: string;
   now?: () => Date;
+  /** Steps of the database in use: see schemaOf. */
+  schema?: number;
 };
 
 const REQUIRED = [["SPLATS.exe"], ["app", "main.ts"], ["runtime", "deno.exe"]];
+
+/** Older ones cannot read the secrets sealed by Windows since then. */
+const FLOOR = "1.9.3";
+/** How many steps a version's database went through, read in its db.ts: a version that knows fewer must not open a newer database. */
+export const schemaOf = (db: string) => {
+  const list = /MIGRATIONS: string\[\] = \[([\s\S]*?)\n\];/.exec(db)?.[1];
+  return list ? (list.replace(/^\s*\/\/.*$/gm, "").match(/`/g)?.length ?? 0) / 2 : 0;
+};
 
 const exists = async (p: string) => !!(await Deno.stat(p).catch(() => null));
 const removeAll = (p: string) => Deno.remove(p, { recursive: true }).catch(() => {});
@@ -95,7 +109,8 @@ function info(r: Release): UpdateInfo {
 }
 
 export class Updater {
-  private st: Omit<UpdateStatus, "installable">;
+  private st: Omit<UpdateStatus, "installable" | "previous">;
+  private older: Release | null = null;
   private release: Release | null = null;
   private busy: Promise<UpdateStatus> | null = null;
   private fetch: typeof fetch;
@@ -123,7 +138,7 @@ export class Updater {
   }
 
   status(): UpdateStatus {
-    return { ...this.st, latest: this.st.latest && { ...this.st.latest }, installable: this.installable() };
+    return { ...this.st, latest: this.st.latest && { ...this.st.latest }, installable: this.installable(), previous: this.older && info(this.older) };
   }
 
   private installable(): boolean {
@@ -213,6 +228,43 @@ export class Updater {
     return this.status();
   }
 
+  /**
+   * The version to go back to (1.9.9): `from`, the one this PC had before, when it is still published; else the latest
+   * one older than this one. Its details are in status().previous.
+   */
+  async findPrevious(from: string | null): Promise<UpdateStatus> {
+    if (!this.o.installDir || this.busy) return this.status();
+    try {
+      const res = await this.fetch(`https://api.github.com/repos/${this.o.repo}/releases?per_page=30`, {
+        headers: { accept: "application/vnd.github+json", "user-agent": this.o.userAgent, "x-github-api-version": "2022-11-28" },
+      }).catch((e) => {
+        throw new UpdateFailure("network", String(e));
+      });
+      if (!res.ok) {
+        await res.body?.cancel();
+        throw new UpdateFailure(res.status === 429 || res.status === 403 ? "rate_limited" : "network", `HTTP ${res.status}`);
+      }
+      const all = await res.json().catch(() => null);
+      const older = (Array.isArray(all) ? all : []).map((r) => parseRelease(r, this.o.repo))
+        .filter((r): r is Release => !!r && compareVersions(r.version, this.o.current) < 0 && compareVersions(r.version, FLOOR) >= 0)
+        .sort((a, b) => compareVersions(b.version, a.version));
+      this.older = older.find((r) => r.version === from) ?? older[0] ?? null;
+      if (!this.older) throw new UpdateFailure("no_previous");
+      if (this.st.state === "error") this.st = { ...this.st, state: "idle", error: null };
+    } catch (e) {
+      this.fail(e, "way back");
+    }
+    return this.status();
+  }
+
+  /** Downloads and stages the version found by findPrevious(). */
+  goBack(): Promise<UpdateStatus> {
+    if (this.busy) return this.busy;
+    if (!this.o.installDir || !this.older) return Promise.resolve(this.status());
+    this.busy = this.stage(this.older).finally(() => (this.busy = null));
+    return this.busy;
+  }
+
   /** Downloads and stages the release found by check(). Resolves once staged (state "ready") or failed. */
   install(): Promise<UpdateStatus> {
     if (this.busy) return this.busy;
@@ -242,6 +294,7 @@ export class Updater {
       const config = (await readText(join(partial, "app", "config.ts"))) ?? "";
       const inside = /APP_VERSION = "([^"]+)"/.exec(config)?.[1];
       if (inside !== rel.version) throw new UpdateFailure("bad_package", `contains ${inside ?? "no version"}, not ${rel.version}`);
+      if (compareVersions(rel.version, this.o.current) < 0 && schemaOf((await readText(join(partial, "app", "db", "db.ts"))) ?? "") < (this.o.schema ?? 0)) throw new UpdateFailure("too_old", rel.version);
       try {
         await Deno.rename(partial, staged);
         await Deno.writeTextFile(join(this.dir, "release.json"), JSON.stringify(info(rel)));
@@ -249,7 +302,7 @@ export class Updater {
       } catch (e) {
         throw new UpdateFailure("not_writable", String(e));
       }
-      this.st = { ...this.st, state: "ready", progress: 1 };
+      this.st = { ...this.st, state: "ready", progress: 1, latest: info(rel) };
       this.o.log.info(`update ${rel.version} staged`);
     } catch (e) {
       if (this.o.installDir) await this.discardStaged();

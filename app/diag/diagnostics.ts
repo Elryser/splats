@@ -128,6 +128,8 @@ export async function buildDiagnostics(opts: {
   accountId: string | null;
   status: unknown;
   version: string;
+  /** What the player says of the problem (1.9.9): their own words, the page, its last error. */
+  about?: Partial<Record<"kind" | "note" | "page" | "error" | "cameFrom", string | null>>;
 }): Promise<Uint8Array> {
   const { paths, repo, archive, accountId } = opts;
   const enc = new TextEncoder();
@@ -155,9 +157,12 @@ export async function buildDiagnostics(opts: {
     counts,
     replays,
     status: opts.status,
+    cameFrom: opts.about?.cameFrom ?? null,
     syncLog: repo.recentSyncLog(50),
   };
+  const said = (["kind", "page", "error", "note"] as const).filter((k) => opts.about?.[k]).map((k) => `${k}: ${opts.about![k]!.slice(0, 1500)}`).join("\n");
   return makeZip({
+    ...(said ? { "problem.txt": enc.encode(redact(`SPLATS ${opts.version}\n${said}\n`)) } : {}),
     "info.json": enc.encode(redact(JSON.stringify(info, null, 2))),
     "engine.log": enc.encode(redact(await tail(join(paths.logs, "engine.log")))),
     "watch.log": enc.encode(redact(await tail(join(paths.logs, "watch.log")))),

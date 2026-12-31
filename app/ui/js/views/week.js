@@ -9,17 +9,50 @@ import { img, weaponIcon } from "../img.js";
 import { bestDay, seasonGrid } from "../season_grid.js";
 import { cutOf, levelClass, LEVELS, rateClass, relWordKey, sumWr } from "../reliability.js";
 import { viewSwitch } from "./filterbar.js";
+import { drawYear, monthsShown } from "../yearimg.js";
 
 const day = (iso) => new Date(iso).toLocaleDateString(L(), { weekday: "long", day: "numeric", month: "long" });
 
-const TITLE = { day: "week.titleDay", week: "week.title", month: "week.titleMonth", season: "week.titleSeason" };
-const VS_PREV = { day: "week.vsPrevDay", week: "week.vsPrev", month: "week.vsPrevMonth", season: "week.vsPrevSeason" };
-const PREV_FORM = { day: "week.prevFormDay", week: "week.prevForm", month: "week.prevFormMonth", season: "week.prevFormSeason" };
-const EMPTY = { day: "week.emptyDay", week: "week.empty", month: "week.emptyMonth", season: "week.emptySeason" };
+const TITLE = { day: "week.titleDay", week: "week.title", month: "week.titleMonth", season: "week.titleSeason", year: "week.titleYear" };
+const VS_PREV = { day: "week.vsPrevDay", week: "week.vsPrev", month: "week.vsPrevMonth", season: "week.vsPrevSeason", year: "week.vsPrevYear" };
+const PREV_FORM = { day: "week.prevFormDay", week: "week.prevForm", month: "week.prevFormMonth", season: "week.prevFormSeason", year: "week.prevFormYear" };
+const EMPTY = { day: "week.emptyDay", week: "week.empty", month: "week.emptyMonth", season: "week.emptySeason", year: "week.emptyYear" };
 
 function parseArg(arg) {
-  const m = /^(day|week|month|season)-(\d+)$/.exec(arg ?? "");
+  // In January, "the year" is the one that has just ended.
+  if (arg === "year") return { period: "year", offset: new Date().getMonth() === 0 ? 1 : 0 };
+  const m = /^(day|week|month|season|year)-(\d+)$/.exec(arg ?? "");
   return m ? { period: m[1], offset: Number(m[2]) } : { period: "week", offset: Math.max(0, Number(arg) || 0) };
+}
+
+/** 1.9.9: the year: one bar per month (wins under, defeats above), what marked it, and its picture to send. */
+function yearCard(w, ctx) {
+  const y = w.year, top = Math.max(1, ...y.months.map((m) => m.wins + m.losses)), year = new Date(w.from).getFullYear(), box = h("div", {}), from = monthsShown(y);
+  const month = (i, style) => new Date(year, i, 1).toLocaleDateString(L(), { month: style });
+  const open = async () => {
+    const { imageBox } = await import("../recapimg.js");
+    const image = imageBox((hide) => drawYear(w, { name: ctx.status?.account?.name ?? "", hideName: hide, num }), `SPLATS-${year}.png`, () => mount(box));
+    image.el.classList.add("tall");
+    mount(box, image.el);
+    await image.ready;
+    box.scrollIntoView({ block: "nearest" });
+  };
+  const fact = (label, value, sub) => value == null ? null : h("div", { class: "stat" }, h("span", { class: "stat-label" }, label), h("span", { class: "stat-value small" }, value), sub ? h("span", { class: "muted num" }, sub) : null);
+  return h("section", { class: "card yr" },
+    h("div", { class: "between" }, h("h2", {}, t("year.months")), h("button", { type: "button", class: "btn-small primary", onClick: open }, t("year.image"))),
+    box,
+    h("div", { class: "yr-bars", style: { "--n": 12 - from }, role: "img", "aria-label": y.months.map((m, i) => `${month(i, "long")} ${m.wins} – ${m.losses}`).join(", ") },
+      y.months.map((m, i) => i < from ? null : h("div", { class: "yr-m", title: `${month(i, "long")} · ${m.wins} – ${m.losses}` },
+        h("div", { class: "yr-col" }, h("i", { class: "l", style: { height: `${(m.losses / top) * 100}%` } }), h("i", { class: "w", style: { height: `${(m.wins / top) * 100}%` } })),
+        h("span", { class: "muted" }, month(i, from > 2 ? "short" : "narrow"))))),
+    h("div", { class: "stat-grid" },
+      fact(t("analysis.matches"), num(y.matches)),
+      fact(t("year.streak"), y.streak ? num(y.streak) : null),
+      fact(t("year.session"), y.session ? `${y.session.wins} – ${y.session.losses}` : null, y.session ? day(y.session.start) : null),
+      fact(t("year.map"), y.map?.stageName, y.map ? `${pct(y.map.wr.rate)} · ${y.map.wr.wins} – ${y.map.wr.losses}` : null),
+      fact(t("year.xp"), y.xp ? num(y.xp.value, 1) : null, y.xp ? t(`rules.${y.xp.rule}`) : null),
+      fact(t("year.kills"), num(y.kills)), fact(t("year.paint"), num(y.paint))),
+    y.since ? h("p", { class: "muted set-help" }, t("year.since", { d: day(y.since) })) : null);
 }
 
 /** The month as a grid, Monday first: matches and win % of each day; a day played opens its sessions. */
@@ -115,15 +148,17 @@ export async function render(root, ctx, arg) {
         h("h1", { class: "page-title" }, t(TITLE[period])),
         h("div", { class: "muted" }, period === "day" ? day(w.from)
           : period === "season" ? `${t(`season.${w.season.name.toLowerCase()}`)} ${w.season.year}`
+          : period === "year" ? new Date(w.from).getFullYear()
           : period === "month" ? new Date(w.from).toLocaleDateString(L(), { month: "long", year: "numeric" })
           : t("week.range", { from: day(w.from), to: day(w.to) }))),
       h("div", { class: "head-side" },
-        viewSwitch([{ id: "day", label: t("week.day") }, { id: "week", label: t("week.week") }, { id: "month", label: t("week.month") }, { id: "season", label: t("season.label") }],
-          period, (p) => ctx.navigate(`#/week/${p}-0`), t("week.reviews")),
+        viewSwitch([{ id: "day", label: t("week.day") }, { id: "week", label: t("week.week") }, { id: "month", label: t("week.month") }, { id: "season", label: t("season.label") }, { id: "year", label: t("week.year") }],
+          period, (p) => ctx.navigate(p === "year" ? "#/week/year" : `#/week/${p}-0`), t("week.reviews")),
         h("a", { class: "btn-small", href: `#/week/${period}-${offset + 1}` }, t("common.prev")),
         offset > 0 ? h("a", { class: "btn-small", href: `#/week/${period}-${offset - 1}` }, t("common.next")) : null)),
     period === "month" && w.calendar ? calendar(w) : null,
     period === "season" && w.wr.n ? seasonCalendar(w) : null,
+    w.year && w.wr.n ? yearCard(w, ctx) : null,
     !w.wr.n
       ? h("section", { class: "card" }, h("p", { class: "muted" }, t(EMPTY[period])))
       : [

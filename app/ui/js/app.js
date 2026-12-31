@@ -22,7 +22,7 @@ import { achPill } from "./ach_badge.js";
 import { followVoice } from "./voice_live.js";
 import { followBubble } from "./bubble.js";
 import { tellAlerts, tellSaid } from "./captions.js";
-import { keepErrors } from "./oops.js";
+import { keepErrors, pageLabel } from "./oops.js";
 import { quietCard } from "./views/achievements.js";
 import { createTrail } from "./trail.js";
 import { followWhy } from "./views/why.js";
@@ -54,6 +54,7 @@ const VIEWS = {
   studio: () => import("./views/studio.js"),
   discord: () => import("./views/discord.js"),
   health: () => import("./views/health.js"),
+  report: () => import("./views/report.js"),
   watch: () => import("./views/watch.js"),
   live: () => import("./views/live.js"),
   stream: () => import("./views/stream.js"),
@@ -672,7 +673,7 @@ function renderFooter() {
   mount(shell.footer, h("footer", { class: "footer" },
     h("div", { class: "wrap" },
       h("span", {}, `${t("app.notAffiliated")} · ${t("plan.footer", { name: "Sunfish (まんぼう)" })} · ${t("app.version", { v: ctx.status?.version ?? "" })} · `,
-        h("a", { href: "/api/diagnostics", download: "SPLATS-diagnostic.zip" }, t("app.diagnostics"))),
+        h("a", { href: "#/report", onClick: (e) => (e.currentTarget.href = `#/report/${pageLabel(location.hash.slice(2) || "home").replace("/", ".")}`) }, t("report.title"))),
       h("a", { class: "go", href: "https://lp1.nso.nintendo.net/", target: "_blank", rel: "noopener" }, icon.chevron(), t("app.goSplatnet")))));
 }
 

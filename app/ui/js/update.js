@@ -24,7 +24,10 @@ export function updateError(code) {
  * version answers. onState receives each status ({ state, progress, ... }) plus "restarting" and "slow".
  */
 export async function runInstall(api, onState) {
-  let s = await api.post("/api/update/install");
+  return await follow(api, await api.post("/api/update/install"), onState);
+}
+
+async function follow(api, s, onState) {
   onState(s);
   while (s.state === "downloading") {
     await sleep(700);
@@ -33,6 +36,14 @@ export async function runInstall(api, onState) {
   }
   if (s.state !== "ready") return s;
   return await restartInto(api, s, onState);
+}
+
+/** Back to the version before (1.9.9), found by /api/update/previous: the same way as an update, the other way round. */
+export async function runBack(api, onState) {
+  try {
+    localStorage.setItem(LATER_KEY, (await api.get("/api/update")).current); // not offered again at once
+  } catch { /* private mode */ }
+  return await follow(api, await api.post("/api/update/back"), onState);
 }
 
 /** Asks the engine to restart into the staged version and reloads the page once that version answers. */
@@ -112,6 +123,7 @@ export function updateBanner(ctx) {
 /** Settings > Updates. */
 export async function updateCard(ctx) {
   let s = await ctx.api.get("/api/update").catch(() => null);
+  let asked = false;
   const body = h("div");
   const card = h("section", { class: "card", id: "updates" }, h("h2", {}, t("update.title")), body);
   const draw = () => {
@@ -145,6 +157,25 @@ export async function updateCard(ctx) {
         draw();
       }
     });
+    // 1.9.9: this version gives trouble: the one before, after a word on what happens.
+    const back = busy || s.state === "unsupported" || s.state === "ready" || ctx.status?.readOnly ? null : h("div", { class: "set-row" },
+      h("div", {}, h("strong", {}, s.previous && asked ? t("update.backAsk", { v: s.previous.version }) : t("update.back")),
+        h("p", { class: "muted set-help" }, s.previous && asked ? t("update.backWhat", { v: s.previous.version, now: s.current }) : t("update.backHelp"))),
+      s.previous && asked
+        ? h("div", { class: "set-inline" },
+          h("button", { type: "button", class: "btn-small primary", onClick: async () => {
+            const onState = (x) => ((s = { ...s, ...x }), draw());
+            onState({ state: "downloading", progress: 0 });
+            const end = await runBack(ctx.api, onState).catch((e) => ({ state: "error", error: e.code ?? "network" }));
+            if (end) asked = false, onState(end);
+          } }, t("update.backGo", { v: s.previous.version })),
+          h("button", { type: "button", class: "btn-small", onClick: () => (asked = false, draw()) }, t("team.cancel")))
+        : h("button", { type: "button", class: "btn-small", onClick: async (e) => {
+          e.currentTarget.disabled = true;
+          s = await ctx.api.post("/api/update/previous").catch((x) => ({ ...s, state: "error", error: x.code ?? "network" }));
+          asked = !!s.previous;
+          draw();
+        } }, t("update.backFind")));
     const line = stateLine(s);
     const news = h("button", { type: "button", class: "btn-small", onClick: async () => (await import("./views/news.js")).newsAgain(s.current) }, t("news.again"));
     mount(body,
@@ -159,7 +190,8 @@ export async function updateCard(ctx) {
       s.latest?.page && canInstall ? h("a", { href: s.latest.page, target: "_blank", rel: "noopener" }, t("update.page")) : null,
       h("div", { class: "set-row" },
         h("div", {}, h("strong", {}, t("update.auto")), h("p", { class: "muted set-help" }, t("update.autoHelp"))),
-        h("label", { class: "set-check switch" }, auto, h("span", { class: "sr-only" }, t("settings.on")))));
+        h("label", { class: "set-check switch" }, auto, h("span", { class: "sr-only" }, t("settings.on")))),
+      back);
   };
   draw();
   return card;

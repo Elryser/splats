@@ -1249,3 +1249,14 @@ button.st-map:hover { outline: 2px solid var(--muted); outline-offset: 2px; } .s
 .pp-weak { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pp-weak li { padding: 11px 15px; border-radius: 14px; background: var(--surface-2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
 .pp-weak p { flex-basis: 100%; margin: 0; font-size: 13.5px; }
+
+/* 1.9.9: the year, month by month, and its upright picture. */
+.yr { gap: 18px; } .yr-bars { display: grid; grid-template-columns: repeat(var(--n, 12), minmax(0, 1fr)); gap: 10px; }
+.yr-m { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; }
+.yr-col { width: 100%; max-width: 96px; height: 170px; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; border-bottom: 3px solid var(--border-strong); }
+.yr-col i { display: block; border-radius: 6px; } .yr-col .w { background: var(--win); } .yr-col .l { background: var(--loss); }
+.recap-box.tall .recap-canvas { width: auto; max-width: 100%; max-height: 78vh; }
+/* 1.9.9: "report a problem". */
+.rp { gap: 14px; } .rp-kinds { display: flex; flex-wrap: wrap; gap: 8px; } .rp textarea.input { width: 100%; height: auto; min-height: 132px; padding: 14px 16px; font: inherit; font-weight: 600; line-height: 1.45; resize: vertical; }
+.rp-tip { margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--surface-2); font-weight: 700; line-height: 1.45; }
+@media (max-width: 640px) { .view-switch > :nth-child(5):last-child { grid-column: 1 / -1; } .yr-bars { gap: 5px; } .yr-col { height: 130px; } }

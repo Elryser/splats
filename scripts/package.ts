@@ -147,6 +147,9 @@ NOUVEAU DANS LA 1.9.9
   grise, sans rang : « Ex-Top 500 » ou « Ex-Top 10 ». Il est reconnu même s'il a changé de pseudo depuis.
   Les saisons passées (depuis décembre 2022) se lisent une par une pendant que SPLATS est ouvert : les anciens arrivent petit à petit.
 - Revoir tes morts : deux boutons de plus. « Trade » (vous vous tuez tous les deux) et « Revenge » (tu en tues un, un autre te tue juste après).
+- Revenir à la version d'avant : Réglages, Mises à jour. SPLATS fait une sauvegarde, remet l'ancienne version et garde tes matchs et tes réglages.
+- « Signaler un problème », en bas de chaque page : ce qui s'est passé, un message à copier et le diagnostic qui va avec.
+- Ton année : Bilans, Année. Mois par mois, ta meilleure session, ta map fétiche, et une image à partager.
 - Connexion à Nintendo : si ton compte est refusé, SPLATS dit pourquoi. Compte relié à aucune Switch, abonnement manquant, ou sans doute pas
   le bon compte : il ne parle plus de connexion « expirée » quand elle n'a jamais marché.
 - Une maintenance de Nintendo n'est plus prise pour une connexion expirée.

@@ -22,6 +22,8 @@ export function keepErrors() {
   });
 }
 
+export const theLastError = () => lastError;
+
 const KINDS = ["missing", "unclear", "bug"];
 /** The panel: `page`, the one the player is on; `done`, back to the conversation. */
 export function oopsPanel({ page, version, draft, done }) {
@@ -35,5 +37,5 @@ export function oopsPanel({ page, version, draft, done }) {
   const draw = () => mount(chips, KINDS.map((k) => h("button", { type: "button", class: "btn-small", "aria-pressed": String(kind === k), onClick: () => (kind = kind === k ? null : k, draw()) }, t(`oops.${k}`))));
   draw();
   setTimeout(() => text.focus({ preventScroll: true }));
-  return h("div", { class: "bub-oops" }, h("h2", {}, t("oops.title")), text, chips, h("p", { class: "muted" }, t("oops.with")), h("div", { class: "bub-next" }, go, h("button", { type: "button", class: "btn-small", onClick: done }, t("match.back"))), said);
+  return h("div", { class: "bub-oops" }, h("h2", {}, t("oops.title")), text, chips, h("p", { class: "muted" }, t("oops.with")), h("div", { class: "bub-next" }, go, h("button", { type: "button", class: "btn-small", onClick: done }, t("match.back")), h("a", { class: "btn-small", href: `#/report/${pageLabel(page).replace("/", ".")}` }, t("report.more"))), said);
 }

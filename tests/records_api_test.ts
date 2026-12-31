@@ -141,7 +141,7 @@ Deno.test("weekly review endpoint: this week and the weeks before", async () => 
     const d = await (await handle(get("/api/week?period=day&offset=1"), app, 47321)).json();
     assertEquals([m.period, d.period, w0.period], ["month", "day", "week"]);
     assertEquals(m.calendar.length >= 28 && d.calendar === null, true);
-    assertEquals((await (await handle(get("/api/week?period=year"), app, 47321)).json()).period, "week");
+    assertEquals((await (await handle(get("/api/week?period=decade"), app, 47321)).json()).period, "week");
   } finally {
     app.close();
   }
